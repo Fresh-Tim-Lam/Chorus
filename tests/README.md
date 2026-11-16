@@ -24,6 +24,6 @@ tests/
 
 ## 当前状态
 
-- 基线（2026-11-16）：`tests/unit/runtime-config.test.ts`，3 tests / 1 file 通过；
+- 基线（2026-11-16）：`tests/unit/` 3 files / 6 tests 通过（runtime-config 3、task-board 2、n1-runner 1）；
 - `pnpm test`（vitest，`pool: 'threads'`）在受限沙箱下仍会因 esbuild 需要子进程而失败，需完全权限或 CI；
 - 验收 L1 基线数字记录在 `AGENTS.md` §4，新增测试同步更新。

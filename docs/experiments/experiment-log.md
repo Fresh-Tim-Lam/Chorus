@@ -46,7 +46,7 @@
 
 ### EXP-001 N1 基线：orchestrator 垂直切片（baseline，非机制变更）
 
-- 状态：planned
+- 状态：running（orchestration 阶段通过；integration 未跑）
 - 日期：2026-11-16 → 待执行
 - 负责人：lead
 - 类型：**baseline 测量**（不改变任何机制；M2 只采集，M1/M3/M4/M5/M6 = `off`）
@@ -71,6 +71,14 @@
 - 关联：`docs/experiments/n1-experiment-protocol.md`、`benchmarks/n1/README.md`、`.chorus/runtime.json`。
 
 > 说明：本块是 P1 基线测量，不声称机制收益；任何机制实验必须另开 EXP 编号并预注册 Δ。
+
+### 阶段结果（2026-11-16，orchestration O1）
+
+- 运行：`node dist/cli/main.js bench --profile orchestration --runs 3 --out benchmarks/n1/results/2026-11-16-orchestration-o1`；
+- 结果：**3 runs 复现一致**；completed 11/12（RS-02 按场景拒绝认领）；acceptance 全 true；
+- 指标（fake 虚拟时间，仅作 orchestration 自检，**不是团队真实基线**）：G02=0.1818、G03=1、G05=0、G08 p50=99、G28 p50=29、G29 p50=190、G30=1、G31=0；写域告警 1 次、实际并发重叠 0；
+- 证据：`benchmarks/n1/results/2026-11-16-orchestration-o1/summary.json`；
+- 结论：orchestration 阶段 accept；EXP-001 整体仍为 `inconclusive`（integration_smoke 未跑，N1 功能验收第 4 条未满足）。
 
 ## 4. 常见错误
 

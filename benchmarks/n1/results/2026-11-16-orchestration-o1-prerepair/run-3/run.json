@@ -1,0 +1,38 @@
+{
+  "run_id": "orchestration-run-3",
+  "profile": "orchestration",
+  "worker": "fake",
+  "seed": 20261116,
+  "agents": 3,
+  "tasks": 12,
+  "completed": 11,
+  "metrics": {
+    "G02": 0.18181818181818182,
+    "G03": 1,
+    "G05": 0,
+    "G08": 99,
+    "G28": 29,
+    "G29": 189,
+    "G30": 1,
+    "G31": 2
+  },
+  "details": {
+    "completed": 11,
+    "reopened": 2,
+    "evidenceOk": 11,
+    "duplicateClaims": [
+      "DOC-03:owner-changed",
+      "RV-02:owner-changed"
+    ],
+    "wakeSamples": 13,
+    "claimSamples": 13,
+    "cycleSamples": 11,
+    "warnings": 0
+  },
+  "acceptance": {
+    "completedAtLeast10": true,
+    "boardConsistency": false,
+    "eventCoverage95": true,
+    "evidenceCoverage": true
+  }
+}

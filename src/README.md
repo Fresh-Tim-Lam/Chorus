@@ -8,12 +8,13 @@
 
 | 模块 | 职责 | 状态 |
 |---|---|---|
+| [`benchmarks/`](benchmarks/README.md) | N1 基准 harness：任务加载、确定性模拟、指标重算 | 已实现（orchestration） |
 | [`config/`](config/README.md) | 运行时配置：资源预算 / 实验档位加载与校验 | 骨架（loader 已实现） |
 | [`runtime/`](runtime/README.md) | 宿主接入层：DSH 会话 / 进程 / 工具桥 | 骨架 |
 | [`team/`](team/README.md) | 团队编制、生态位、派发不变量与路由 | 骨架 |
-| [`tasks/`](tasks/README.md) | 任务板、就绪、CAS 认领、写域、证据 | 骨架 |
+| [`tasks/`](tasks/README.md) | 任务板、就绪、CAS 认领、写域、证据 | 部分实现（task-board） |
 | [`mechanisms/`](mechanisms/README.md) | M1–M6 状态机、开关、失效条件、健康检查 | 骨架 |
-| [`metrics/`](metrics/README.md) | 事件日志、G 指标计算、基线、窗口切片 | 骨架 |
+| [`metrics/`](metrics/README.md) | 事件日志、G 指标计算、基线、窗口切片 | 部分实现（event-log；指标在 benchmarks） |
 | [`traces/`](traces/README.md) | 痕迹存取、schema 校验、TTL、注入预算 | 骨架 |
 | [`review/`](review/README.md) | quorum、盲评 payload、verdict 汇总、审计抽样 | 骨架 |
 | [`policy/`](policy/README.md) | 策略表加载 / 校验 / 变更记录（M5） | 骨架 |

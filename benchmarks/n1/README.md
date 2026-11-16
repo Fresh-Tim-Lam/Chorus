@@ -51,5 +51,7 @@
 
 ## 5. 当前状态
 
-- 任务集与协议已预注册；runner 尚未实现（N1-2）。
-- 未产生任何基线数值；`metrics.yaml` 的 `baseline` 仍为 `null`。
+- 任务集、协议与 EXP-001 已预注册；
+- **runner 已实现**（orchestration fake 档）：`node dist/cli/main.js bench --profile orchestration --runs 3 --out benchmarks/n1/results/<id>`；
+- 首次有效结果：[`results/2026-11-16-orchestration-o1/`](results/2026-11-16-orchestration-o1/README.md)：3 runs 复现、G31=0、completed 11/12；另有修复前失败对照 `o1-prerepair`；
+- integration 档未跑（需要 `src/runtime/` 的 DSH worker）；`metrics.yaml` 的 baseline 仍为 `null`。

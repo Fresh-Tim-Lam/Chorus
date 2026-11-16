@@ -62,3 +62,17 @@
 - **基准集**：`benchmarks/n1/tasks.jsonl` 12 任务（doc/code-small/code-large/review/research 五类），两层设计：orchestration fake（确定性、0 token）与 integration real（采样）；runner 待实现。
 - **验收基线**：`pnpm test` 3 tests / 1 file 通过（vitest threads 池；受限沙箱需完全权限）。
 - **边界**：N1 未开始实现；尚无 orchestrator 代码；integration 未跑。
+
+## 8. N1 实现（同日续）
+
+- 代码：
+  - `src/metrics/event-log.ts`（append-only 事件日志）；
+  - `src/tasks/task-board.ts`（add/ready/CAS claim/complete/reopen/skip）；
+  - `src/benchmarks/`（任务加载、确定性 runner、指标重算）；
+  - `src/cli/main.ts`（`chorus bench`）+ `package.json bin/scripts`。
+- 基准结果：
+  - `node dist/cli/main.js bench --profile orchestration --runs 3 --out benchmarks/n1/results/2026-11-16-orchestration-o1`；
+  - 3 runs 复现一致；completed 11/12（RS-02 按场景拒绝认领）；G02=0.1818、G03=1、G05=0、G08 p50=99、G28 p50=29、G29 p50=190、G30=1、G31=0；写域告警 1 次、实际并发重叠 0；
+  - 修复前失败对照：`o1-prerepair`（G31=2，reopen 后 owner 误报）。
+- 验证：`pnpm typecheck` / `pnpm build` / `pnpm test`（6 tests / 3 files）通过；`pnpm check` 通过。
+- 边界：fake 档只验证 orchestration 逻辑，不产生真实模型质量结论；integration 档未跑；`metrics.yaml` 基线仍为 `null`。

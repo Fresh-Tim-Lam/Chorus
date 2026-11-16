@@ -36,8 +36,8 @@
 | P0-N1 | 集群 MVP（3–5 agent + scheduler + 任务板 + 事件 + CLI） | **进行中（准备完成）** | 垂直切片可跑、事件可算指标 |
 | N1-1 | 资源预算/实验档位（`.chorus/runtime.json` + loader + 测试） | **已完成（2026-11-16）** | `src/config/runtime.ts`、3 个单测通过 |
 | N1-2 | N1 实验协议 + 基准集 + EXP-001 预注册 | **已完成（2026-11-16）** | `docs/experiments/n1-experiment-protocol.md`、`benchmarks/n1/tasks.jsonl` |
-| N1-3 | 基准 runner（orchestration fake）与结果归档 | 未开始 | 12 任务可复现跑通、事件/指标落盘 |
-| N1-4 | orchestrator 核心（roster/scheduler/task board/events/metrics） | 未开始 | orchestration 档 N1 验收全过 |
+| N1-3 | 基准 runner（orchestration fake）与结果归档 | **已完成（2026-11-16）** | 12 任务 3 runs 复现、acceptance 全 true；结果见 `benchmarks/n1/results/2026-11-16-orchestration-o1/` |
+| N1-4 | orchestrator 核心（roster/scheduler/task board/events/metrics） | **部分完成（2026-11-16）** | event log、task board、benchmark 内确定性 scheduler 已实现；独立 `src/scheduler/` 与 roster 未抽离 |
 | N1-5 | DSH worker 适配器（SDK：reasoning off、maxTokens、超时、事件） | 未开始 | integration_smoke 3 任务通过 |
 
 ## P1 准备

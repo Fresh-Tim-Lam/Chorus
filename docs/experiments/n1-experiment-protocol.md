@@ -106,5 +106,7 @@
 
 ## 10. 当前状态
 
-- 协议已预注册；基准集已冻结；runner 尚未实现；
-- 未产生任何基线数值；`metrics.yaml` 基线仍为 `null`。
+- 协议已预注册；基准集已冻结；
+- orchestration runner 已实现并跑通 O1（3 runs 复现；completed 11/12；G31=0）；结果见 `benchmarks/n1/results/2026-11-16-orchestration-o1/`；
+- integration 档未跑（等待 `src/runtime/` 的 DSH worker）；EXP-001 整体仍为 running / 部分 inconclusive；
+- 未产生团队真实基线；`metrics.yaml` 基线仍为 `null`。

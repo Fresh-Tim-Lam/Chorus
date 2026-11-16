@@ -26,7 +26,8 @@
 | 合并自检 | `pnpm check` | 已执行通过（2026-11-16） |
 | 安装依赖 | `pnpm install` | 已执行通过（2026-11-16；需在可启动子进程的环境执行） |
 | 静态检查（验收 L0） | `pnpm typecheck` | 已执行通过（2026-11-16） |
-| 单测（验收 L1） | `pnpm test` | 已跑通（2026-11-16；3 tests / 1 file）；`vitest.config.ts` 用 threads 池，但 esbuild 仍需子进程，受限沙箱需完全权限 |
+| 单测（验收 L1） | `pnpm test` | 已跑通（2026-11-16；6 tests / 3 files）；`vitest.config.ts` 用 threads 池，但 esbuild 仍需子进程，受限沙箱需完全权限 |
+| N1 orchestration 基准 | `pnpm build && node dist/cli/main.js bench --profile orchestration --runs 3 --out benchmarks/n1/results/<id>` | 已跑通（2026-11-16；fake worker、0 token） |
 | 构建（验收 L4） | `pnpm build` | 已执行通过（2026-11-16） |
 | 版本同步 | `pnpm version:sync` | 已实现（改完 `src/version.ts` 后执行） |
 

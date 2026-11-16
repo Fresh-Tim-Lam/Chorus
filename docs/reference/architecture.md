@@ -25,7 +25,9 @@ Chorus 是面向 DSH 的多 Agent 协作 harness：用可测量、可回滚的�
 
 ```text
 src/
-├─ cli/          命令行入口（chorus ...），参数校验与命令分发
+├─ cli/          命令行入口（chorus bench ...），参数校验与命令分发
+├─ benchmarks/   N1 基准 harness：任务加载、确定性模拟、指标重算
+├─ config/       运行时配置：资源预算 / 实验档位
 ├─ runtime/      宿主接入层：DSH 会话 / 进程 / 工具桥；屏蔽宿主差异
 ├─ team/         团队编制、生态位、成员状态、派发不变量、路由
 ├─ tasks/        任务板：创建/就绪/认领 CAS/写域/证据/完成

@@ -2,7 +2,7 @@
 
 > **用途**：`chorus` 命令的参数解析、命令分发、输出格式；所有用户可执行动作的唯一入口。
 > **目标读者**：CLI owner、需要运行 Chorus 的用户与 Agent。
-> **状态**：骨架，未实现。命令面见 [`../../docs/guides/operations.md`](../../docs/guides/operations.md)。
+> **状态**：部分实现。`main.ts` 已提供 `chorus bench --profile orchestration`（fake worker 基准）；其余命令未实现。
 
 ## 职责
 

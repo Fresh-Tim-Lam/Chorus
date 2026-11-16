@@ -2,7 +2,7 @@
 
 > **用途**：事件日志读写、G01–G27 指标计算、基线采集与窗口切片；为机制与治理提供可重算的事实。
 > **目标读者**：指标官、Lead、metrics owner。
-> **状态**：骨架，未实现。指标定义见 [`../../.chorus/metrics.yaml`](../../.chorus/metrics.yaml)。
+> **状态**：部分实现。`event-log.ts`（append-only 事件日志）已实现；G 指标计算在 `src/benchmarks/metrics.ts`（N1 先落 G02/G03/G05/G08/G28–G31）。
 
 ## 职责
 

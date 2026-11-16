@@ -2,7 +2,7 @@
 
 > **用途**：任务创建、就绪判定、CAS 认领、写域与证据校验、完成与重开；任务状态变化产生事件。
 > **目标读者**：Lead、tasks owner、所有执行成员。
-> **状态**：骨架，未实现。任务生命周期见 [`../../docs/guides/collaboration.md`](../../docs/guides/collaboration.md)。
+> **状态**：部分实现。`task-board.ts` 已实现 add/markReady/claim/complete/reopen/skip 与事件发射；排期/租约/心跳仍在 N1 后续。
 
 ## 职责
 
