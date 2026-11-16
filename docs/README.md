@@ -1,0 +1,53 @@
+# docs/ — 文档中心
+
+> **用途**：Chorus 文档总索引与单一事实源入口；按类型分目录，禁止在 docs 根堆放正文文档。
+> **目标读者**：所有 Agent 与维护者；跨会话交接先读本页。
+> **关联文档**：[`../AGENTS.md`](../AGENTS.md)（团队契约）、[`../AGENT.md`](../AGENT.md)（接入指南）、[`../todo/plan.md`](../todo/plan.md)（活跃计划）。
+
+## 子目录
+
+| 目录 | 职责 | 入口 |
+|---|---|---|
+| `conventions/` | 契约性规范（人机都遵守的规则） | [`conventions/README.md`](conventions/README.md) |
+| `guides/` | 操作指引 how-to | [`guides/README.md`](guides/README.md) |
+| `reference/` | 参考说明 understand（是什么/为何） | [`reference/README.md`](reference/README.md) |
+| `design/` | 设计文档与决策记录（ADR） | [`design/README.md`](design/README.md) |
+| `experiments/` | 机制实验预注册与结论 | [`experiments/README.md`](experiments/README.md) |
+| `sessions/` | 会话交接摘要 | [`sessions/README.md`](sessions/README.md) |
+| `prompts/` | 可复用提示词模板 | [`prompts/README.md`](prompts/README.md) |
+| `refs/` | 开发参考资料摘录 | [`refs/README.md`](refs/README.md) |
+
+## 决策表（新文档放哪）
+
+`契约规则? → conventions` ｜ `how-to? → guides` ｜ `理解系统? → reference` ｜ `设计决策? → design` ｜ `实验? → experiments` ｜ `会话? → sessions` ｜ `提示词? → prompts` ｜ `参考摘录? → refs`
+
+## 关键文档
+
+| 文档 | 说明 |
+|---|---|
+| [`conventions/directory-organization.md`](conventions/directory-organization.md) | 目录契约：顶层职责、根白名单、临时区铁律、文件夹 README 五段语料 |
+| [`conventions/docs-management.md`](conventions/docs-management.md) | 文档管理：子目录职责、头部三要素、索引维护、目录登记表 |
+| [`conventions/meta-rules.md`](conventions/meta-rules.md) | 规范元规则：结论落盘、状态标记、违规分级、协作规则 |
+| [`conventions/version.md`](conventions/version.md) | 版本唯一事实源与同步校验 |
+| [`conventions/logging.md`](conventions/logging.md) | 日志与临时产物规则 |
+| [`conventions/naming.md`](conventions/naming.md) | 命名规则（文件、ID、任务类、指标） |
+| [`conventions/review-protocol.md`](conventions/review-protocol.md) | 评审协议（M4）：payload、盲评、检查单、quorum、反共谋 |
+| [`guides/collaboration.md`](guides/collaboration.md) | 协作指引：任务、认领、证据、记忆卡、机制状态 |
+| [`guides/operations.md`](guides/operations.md) | 操作手册：安装、开发、测试、构建、校验命令 |
+| [`reference/architecture.md`](reference/architecture.md) | 架构草案：分层、模块、数据流、开放决策 |
+| [`reference/glossary.md`](reference/glossary.md) | 术语表 |
+| [`design/0001-positioning-and-modules.md`](design/0001-positioning-and-modules.md) | ADR：项目定位与初始模块划分（提议） |
+| [`design/0002-output-form-spike-first.md`](design/0002-output-form-spike-first.md) | ADR：产出形态先做能力 spike（D），自用优先 |
+| [`design/0003-capability-spike.md`](design/0003-capability-spike.md) | 能力 spike 方案与判定规则 |
+| [`design/0004-cluster-native-orchestrator.md`](design/0004-cluster-native-orchestrator.md) | ADR：集群原生 orchestrator + DSH SDK 作为个体 agent runtime（提议） |
+| [`design/0005-sdk-worker-spike.md`](design/0005-sdk-worker-spike.md) | N0 spike：DSH SDK 多 session worker 验证 |
+| [`experiments/experiment-log.md`](experiments/experiment-log.md) | 机制实验日志（预注册与结论） |
+| [`refs/dsh-capability-notes.md`](refs/dsh-capability-notes.md) | DSH 插件能力静态核对（C1–C10） |
+| [`sessions/2026-11-16-initialization.md`](sessions/2026-11-16-initialization.md) | 2026-11-16 初始化会话记录 |
+
+## 纪律
+
+- docs 根只放本索引与子目录；正文文档按决策表落位；
+- 头部三要素（用途 / 目标读者 / 关联文档）缺失的文档视为未完成，不得正式引用；
+- 新增 / 移动 / 删除文档必须同步父目录 README 与本索引；
+- 活跃计划与待办在 [`../todo/plan.md`](../todo/plan.md)，不在 docs 设并行 `to-dolist.md`（决策 D-009）。

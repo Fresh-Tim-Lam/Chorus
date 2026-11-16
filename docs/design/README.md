@@ -1,0 +1,22 @@
+# docs/design/ — 设计文档与决策记录（ADR）
+
+> **用途**：存放设计决策记录（ADR）与重构方案；一个决策一篇，状态显式（提议 / 采纳 / 废弃）。
+> **目标读者**：架构负责人、模块 owner、需要理解决策背景的 Agent。
+> **关联文档**：[`../README.md`](../README.md)（docs 总索引）、[`../../todo/decisions.md`](../../todo/decisions.md)（决策索引，ADR 的轻量登记处）。
+
+## 文档
+
+| 文档 | 用途 | 状态 |
+|---|---|---|
+| [`0001-positioning-and-modules.md`](0001-positioning-and-modules.md) | 项目定位、单包模块划分、L0/L1 分层与默认机制状态 | 提议（待架构评审） |
+| [`0002-output-form-spike-first.md`](0002-output-form-spike-first.md) | 产出形态：先做能力 spike（D），自用优先；A/B/C 待证据 | 采纳（2026-11-16） |
+| [`0003-capability-spike.md`](0003-capability-spike.md) | 能力 spike 方案：must-have 清单、测试矩阵、判定规则 | 已被 0004/0005 取代（插件对照保留） |
+| [`0004-cluster-native-orchestrator.md`](0004-cluster-native-orchestrator.md) | ADR：集群原生 orchestrator + DSH SDK 作为个体 agent runtime（C'） | 采纳（2026-11-16），N0 通过 |
+| [`0005-sdk-worker-spike.md`](0005-sdk-worker-spike.md) | N0 spike：验证 DSH SDK 多 session worker 是否成立 | 已完成（2026-11-16 通过） |
+
+## ADR 规则
+
+- 编号 `NNNN-kebab-title.md`，一位数补零；
+- 必含：状态 / 日期 / 背景 / 决策 / 后果（正负）/ 替代方案 / 开放问题 / 关联；
+- 采纳后不可改写内容，只能新增 ADR 取代；被取代的 ADR 更新状态并链接新 ADR；
+- 与 `todo/decisions.md` 的关系：ADR 是详细论证，决策索引是一行登记；两者互链，不重复事实。

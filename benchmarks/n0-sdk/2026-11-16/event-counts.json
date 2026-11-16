@@ -1,0 +1,22 @@
+{
+  "file": "artifacts/spike-sdk/out/n0-events.jsonl",
+  "lines": 562,
+  "counts": {
+    "notify:session.event": 265,
+    "notify:session.status": 32,
+    "event:agent/inbox/spliced": 44,
+    "event:turn/start": 16,
+    "event:step/start": 18,
+    "event:system/message": 12,
+    "event:user/message": 64,
+    "event:request/header": 13,
+    "event:request/context": 12,
+    "event:session/title": 12,
+    "event:session-log-deepseek/delivery-accepted": 18,
+    "event:assistant/message": 18,
+    "event:step/end": 18,
+    "event:turn/end": 16,
+    "event:tool/call": 2,
+    "event:tool/result": 2
+  }
+}

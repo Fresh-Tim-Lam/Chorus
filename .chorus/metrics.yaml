@@ -1,0 +1,334 @@
+# 指标 / 开关 / 策略的单一事实源（chorus-meta-spec）
+# 用法：本文件即项目实例；M2 采集默认开、其余机制默认关；
+#       baseline 留空，measure 期完成 N>=10 同类任务后回填 {value, n, window, commit, date}。
+# 纪律：grade=experimental 的指标不得作为门禁/放行/冻结判据；F 永不入门禁。
+# 配置键约定：全包唯一路径 mechanisms.<id>.*；kill switch = mechanisms.<id>.state: off。
+# owner 角色名映射：lead=Lead；指标官=metrics owner；评审协调员=评审员轮值；
+#   痕迹管理员=trace admin；拓扑官=topology officer。
+# manual_judgment=true 表示该指标含人工判定成分，永不得单独触发冻结/放行。
+
+schema_version: chorus-meta-spec/metrics/v1
+project: "Chorus"
+metrics_owner: "指标官（support 轮值）"
+metrics_version: 1
+
+paths:
+  events_log: ".chorus/metrics/events.jsonl"   # 每行 {ts, kind, task, owner, class, note}
+  traces_dir: ".chorus/traces"                 # 痕迹 JSONL，schema 见 trace-entry.schema.json
+  experiments: "docs/experiments/experiment-log.md"
+
+# 任务类：统计与灰度都按它分层；先定义后统计，不允许临时新造
+task_classes:
+  - doc
+  - code-small
+  - code-large
+  - review
+  - research
+
+# 机制状态：off | measure | shadow | active | frozen；kill switch = 置 off；枚举值一律加引号
+mechanisms:
+  organisms:      { state: "off",     self_claim: false, stale_sla_minutes: 30 }
+  fitness:        { state: "measure", collect: true, enforce: false }
+  stigmergy:      { state: "off",     inject: false, max_entries: 8, max_bytes: 4096, half_life_days: 14, default_ttl_days: 30 }
+  consensus:      { state: "off",     quorum: "none", blind: true, audit_sample_pct: 10 }
+  policy_update:  { state: "off",     apply_mode: "suggest", max_changes_per_window: 1 }
+  topology:       { state: "off",     preset: "hub", per_class: { doc: "hub", code-small: "hub", code-large: "hub", review: "hub", research: "hub" } }
+
+# 策略表：每个 slot 当前值与依据实验；改表必须带 experiment id
+policy:
+  dispatch.owner:      { value: "domain-match", experiment: null }
+  dispatch.topology:   { value: "hub",          experiment: null }
+  dispatch.explore:    { value: "0",            experiment: null }
+  review.level:        { value: "risk-tiered",  experiment: null }
+  memory.cards:        { value: "scope-topk",   experiment: null }
+  prompt.template:     { value: "v1",           experiment: null }
+  route.escalation:    { value: "owner-domain-lead-human", experiment: null }
+
+# 指标字典（定义/公式/数据源/owner/基线/反 gaming）
+# grade: stable | experimental | unsupported；stable* 需 events_log 或 M4 开启，否则视为 unsupported
+metrics:
+  G01:
+    name: "验收一次通过率"
+    grade: "stable*"
+    manual_judgment: false
+    definition: "完成时未经返工即通过的任务占比（M4 未开时只用 reopen 口径）"
+    formula: "一次通过数 / 完成数（窗口内同类任务）"
+    source: ["task-board", "events_log", "review(M4 开启后)"]
+    owner: "lead"
+    baseline: null
+    anti_gaming: "与 G08 配对；按 task class 分层；10% 评审审计"
+  G02:
+    name: "返工率"
+    grade: "stable*"
+    manual_judgment: false
+    definition: "完成后再被重开或二次触达同一产物的任务占比"
+    formula: "reopen 任务数 / 完成数"
+    source: ["events_log", "trajectory"]
+    owner: "lead"
+    baseline: null
+    anti_gaming: "返工定义冻结；git/轨迹交叉核对；禁止不重开就不算"
+  G03:
+    name: "证据覆盖率"
+    grade: "stable"
+    manual_judgment: false
+    definition: "complete 时带至少一个路径存在的证据的任务占比（相关性不进核心口径）"
+    formula: "有证据完成数 / 完成数"
+    source: ["task-board"]
+    owner: "lead"
+    baseline: null
+    anti_gaming: "相关性由评审抽查；空/无关文件由评审驳回"
+  G04:
+    name: "门禁声称—实测一致率"
+    grade: "stable*"
+    manual_judgment: false
+    definition: "gate 声称结果与实际结果一致的比例"
+    formula: "一致 gate 次数 / gate 总次数"
+    source: ["trajectory.gate_run"]
+    owner: "指标官"
+    baseline: null
+    anti_gaming: "只认首跑；重跑至绿不算通过"
+  G05:
+    name: "写域冲突率"
+    grade: "stable"
+    manual_judgment: false
+    definition: "在飞任务写域与其它在飞任务重叠的占比"
+    formula: "重叠任务数 / 在飞任务数"
+    source: ["task-board"]
+    owner: "lead"
+    baseline: null
+    anti_gaming: "目标为 0；不得用共享临时区绕开"
+  G06:
+    name: "认领时延"
+    grade: "stable*"
+    manual_judgment: false
+    definition: "任务就绪到首次认领的时长 p50/p90"
+    formula: "claim.ts - task_ready.ts"
+    source: ["events_log"]
+    owner: "lead"
+    baseline: null
+    anti_gaming: "与 G07 配对；就绪以 blocked_by 清零为准"
+  G07:
+    name: "任务饿死率"
+    grade: "stable*"
+    manual_judgment: false
+    definition: "超过 stale_sla 未认领的就绪任务占比"
+    formula: "超时未认领数 / 就绪任务数"
+    source: ["events_log", "task-board"]
+    owner: "lead"
+    baseline: null
+    anti_gaming: "不得把任务标 blocked 降饿死率；原因需可核"
+  G08:
+    name: "周期时间"
+    grade: "stable*"
+    manual_judgment: false
+    definition: "认领到完成的时长 p50/p90，仅同类任务可比"
+    formula: "complete.ts - claim.ts"
+    source: ["events_log"]
+    owner: "lead"
+    baseline: null
+    anti_gaming: "按 task class 分层；与 G01/G02 配对"
+  G09:
+    name: "评审分歧率"
+    grade: "stable*"
+    manual_judgment: false
+    definition: "多个评审者结论不一致的评审占比"
+    formula: "不一致评审数 / 有>=2评审的评审数"
+    source: ["review"]
+    owner: "评审协调员"
+    baseline: null
+    anti_gaming: "同时防全票通过与为不同而不同；检查单缺项=无效票"
+  G10:
+    name: "评审—返工一致率"
+    grade: "experimental"
+    manual_judgment: false
+    definition: "评审结论与 14 天后返工事实一致的比例"
+    formula: "一致评审数 / 可观测评审数"
+    source: ["review", "events_log"]
+    owner: "指标官"
+    baseline: null
+    anti_gaming: "小样本不决策；不得据此处罚评审员"
+  G11:
+    name: "协调开销比"
+    grade: "experimental"
+    manual_judgment: false
+    definition: "每完成任务的消息与转述成本（仅观测）"
+    formula: "(消息调用数 + Lead 转述数) / 完成任务数"
+    source: ["trajectory", "events_log"]
+    owner: "拓扑官"
+    baseline: null
+    anti_gaming: "与 G22/G01/G02 配对；仅展示，不参与字典序与放行/回退判据"
+  G12:
+    name: "上下文注入量"
+    grade: "experimental"
+    manual_judgment: true
+    definition: "每任务注入的痕迹/记忆字节数或 token 估算"
+    formula: "注入 bytes 累计 / 完成任务数"
+    source: ["injector-log(自报)"]
+    owner: "痕迹管理员"
+    baseline: null
+    anti_gaming: "注入少但返工涨 = 输质量；与 G02 配对"
+  G13:
+    name: "痕迹条数"
+    grade: "stable"
+    manual_judgment: false
+    definition: "每任务新增痕迹条数（只算条数，不判重复/质量）"
+    formula: "痕迹条数 / 完成任务数"
+    source: ["traces_dir"]
+    owner: "痕迹管理员"
+    baseline: null
+    anti_gaming: "与 G14 及关键决策无痕迹率配对"
+  G13b:
+    name: "痕迹重复率"
+    grade: "experimental"
+    manual_judgment: true
+    definition: "重复/低信息痕迹占新痕迹的比例"
+    formula: "重复条数 / 总条数（人工抽检 20 条判重）"
+    source: ["traces_dir"]
+    owner: "痕迹管理员"
+    baseline: null
+    anti_gaming: "判重人轮换、抽样随机；不得单独触发冻结"
+  G14:
+    name: "痕迹命中率"
+    grade: "experimental"
+    manual_judgment: true
+    definition: "被注入痕迹中后续被引用/采纳的比例"
+    formula: "被引用条数 / 注入条数"
+    source: ["traces_dir", "task-board"]
+    owner: "痕迹管理员"
+    baseline: null
+    anti_gaming: "命中需评审确认真实有用；禁止注入废话"
+  G15:
+    name: "群体适应度 F"
+    grade: "experimental"
+    manual_judgment: false
+    definition: "stable 分量归一化加权和，仅趋势展示"
+    formula: "sum(w_i * z_i), sum(w_i)=1, 分量>=3"
+    source: ["metrics"]
+    owner: "指标官"
+    baseline: null
+    anti_gaming: "永不入门禁、永不个人排名；报告必须给全部分量"
+  G16:
+    name: "上下文收益"
+    grade: "experimental"
+    manual_judgment: false
+    definition: "配对设计下每千字节注入带来的返工率变化"
+    formula: "delta G02 / delta G12（需配对）"
+    source: ["metrics(G02/G12)"]
+    owner: "指标官"
+    baseline: null
+    anti_gaming: "预注册配对方式；禁止事后挑窗口"
+  G17:
+    name: "个体贡献度"
+    grade: "experimental"
+    manual_judgment: false
+    definition: "个体同类任务的 G01/G02 分层对比"
+    formula: "按 owner 分组的 G01/G02"
+    source: ["task-board", "events_log", "review"]
+    owner: "lead"
+    baseline: null
+    anti_gaming: "禁止淘汰/降级/公开排名；小样本不计算"
+  G18:
+    name: "认领冲突率"
+    grade: "stable*"
+    manual_judgment: false
+    definition: "CAS 认领失败占认领尝试的比例"
+    formula: "失败 claim 次数 / claim 尝试次数"
+    source: ["events_log", "task-board(revision 冲突)"]
+    owner: "lead"
+    baseline: null
+    anti_gaming: "逐次记录，不得少报；高冲突先查生态位重叠"
+  G19:
+    name: "负荷集中度"
+    grade: "experimental"
+    manual_judgment: false
+    definition: "在飞任务在成员间分布的 HHI"
+    formula: "sum(s_i^2)，s_i=成员在飞占比"
+    source: ["task-board", "events_log"]
+    owner: "lead"
+    baseline: null
+    anti_gaming: "均衡不等于好；仅作辅助信号"
+  G20:
+    name: "评审覆盖率"
+    grade: "stable*"
+    manual_judgment: false
+    definition: "应评审任务中达到 quorum 的比例"
+    formula: "满足 quorum 任务数 / 应评审任务数"
+    source: ["review", "task-board"]
+    owner: "评审协调员"
+    baseline: null
+    anti_gaming: "不得降风险级来覆盖；风险级变更需人类确认"
+  G21:
+    name: "评审时延"
+    grade: "stable*"
+    manual_judgment: false
+    definition: "评审任务创建到首个 verdict 的时长"
+    formula: "verdict.ts - review_created.ts"
+    source: ["events_log"]
+    owner: "评审协调员"
+    baseline: null
+    anti_gaming: "快不等于好；与 G09/G10 配对"
+  G22:
+    name: "问询响应时延"
+    grade: "stable*"
+    manual_judgment: false
+    definition: "问题发出到可判定回答的时长（被提问者标记 resolved 或任务 evidence 引用）"
+    formula: "answer.ts - question.ts"
+    source: ["traces_dir", "events_log"]
+    owner: "拓扑官"
+    baseline: null
+    anti_gaming: "不得靠少提问降时延；未答问题必须登记"
+  G23:
+    name: "Lead 中转比"
+    grade: "experimental"
+    manual_judgment: true
+    definition: "跨域决策经 Lead 转述的比例"
+    formula: "经转述跨域决策数 / 跨域决策总数"
+    source: ["task-board", "trajectory"]
+    owner: "拓扑官"
+    baseline: null
+    anti_gaming: "低中转可能是私自扩权；须同时满足 L0 写域与风险规则"
+  G24:
+    name: "变更后回归率"
+    grade: "stable*"
+    manual_judgment: false
+    definition: "被 accept 的策略变更中，下一窗口 G02 或 G05 恶化的占比"
+    formula: "回归变更数 / accept 变更数"
+    source: ["experiment-log", "events_log"]
+    owner: "指标官"
+    baseline: null
+    anti_gaming: "不得漏记 accept；窗口预注册；只判安全不证收益"
+  G25:
+    name: "实验完成率"
+    grade: "stable*"
+    manual_judgment: false
+    definition: "窗口内给出结论的实验占已预注册实验的比例"
+    formula: "有结论实验数 / 预注册实验数"
+    source: ["experiment-log"]
+    owner: "指标官"
+    baseline: null
+    anti_gaming: "inconclusive 需样本不足证据；只记成功实验会计虚高"
+  G26:
+    name: "策略漂移数"
+    grade: "experimental"
+    manual_judgment: true
+    definition: "实际派发/执行与策略表不一致的抽样实例数"
+    formula: "不一致实例数 / 抽样实例数"
+    source: ["task-board", "events_log", "policy-snapshot"]
+    owner: "lead"
+    baseline: null
+    anti_gaming: "随机抽样、审计者轮换；漂移需连事实记录"
+  G27:
+    name: "策略震荡次数"
+    grade: "experimental"
+    manual_judgment: false
+    definition: "同一策略槽 90 天内被改回先前值的次数"
+    formula: "count(同 slot 90 天内 revert)"
+    source: ["git log(policy)"]
+    owner: "lead"
+    baseline: null
+    anti_gaming: "不得漏记变更；震荡是信号不是惩罚依据"
+
+# 复合分权重（experimental；预注册、sum=1、>=3 个 stable 分量）
+composite_fitness:
+  enabled: false
+  weights: { G01: 0.4, G02: 0.4, G03: 0.2 }

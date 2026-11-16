@@ -1,0 +1,23 @@
+# 决策索引（decisions.md）
+
+> **用途**：记录所有可回退决策与理由；被推翻的决策保留原行，另增新行说明取代关系。提交内的可回退决策同时写 `Decision:` + `Why:`。
+> **目标读者**：Lead、需求解读角色、后续维护者。
+> **关联文档**：[`../AGENTS.md`](../AGENTS.md) §0.5 L10、[`../docs/conventions/meta-rules.md`](../docs/conventions/meta-rules.md)。
+
+| ID | 日期 | 决策 | 理由 | 状态 | 依据 / 关联 |
+|---|---|---|---|---|---|
+| D-001 | 2026-11-16 | 项目定位为「多 Agent 协作 harness」，直接重构而非改造现有 DSH Agent Teams 插件 | 用户原话：现有插件不完善、改造 slop；群体智能路线更适合大型研发项目 | 生效 | `requests.md` 2026-11-16 |
+| D-002 | 2026-11-16 | 技术栈：TypeScript / Node ≥20 / pnpm | 与 DSH、Covenant 生态一致，工具链现成 | 生效 | `requests.md` 2026-11-16 |
+| D-003 | 2026-11-16 | 单包 `src/` 模块化布局（暂不拆 pnpm workspace 多包） | 早期模块边界未定；文件夹即语义单元，后续按分发边界再拆包 | 生效（可重评） | `docs/reference/architecture.md` |
+| D-004 | 2026-11-16 | L1 机制默认：M2=`measure`，其余 `off`（M6 off 时行为=hub） | chorus-meta-spec 最小启动路径；无基线不开机制 | 生效 | `.chorus/metrics.yaml` |
+| D-005 | 2026-11-16 | 基线留空，P1 完成 ≥10 个同类任务后回填 | 空目录项目最缺基线，不伪造数字 | 生效 | `todo/plan.md` |
+| D-006 | 2026-11-16 | 运行形态（DSH 插件 vs 独立进程）暂不定稿 | 需要先确认 DSH 插件/会话边界与宿主能力；属于单向门，需用户确认 | **待定** | `todo/plan.md` 开放问题 1 |
+| D-007 | 2026-11-16 | 不创建 LICENSE、不配置 git 远端 | 用户未指定许可证与远端；不虚构法律与托管决策 | 待用户确认 | `todo/plan.md` 开放问题 2 |
+| D-008 | 2026-11-16 | 版本事实源放 `src/version.ts`，`package.json` 由脚本同步 | 避免包清单手改导致双源漂移；校验可机器执行 | 生效 | `docs/conventions/version.md` |
+| D-009 | 2026-11-16 | 活跃计划放 `todo/`，不在 `docs/` 设并行 `to-dolist.md` | L0 团队契约规定计划归 `todo/`；并行待办会造成双源漂移 | 生效 | `AGENTS.md` §1 |
+| D-010 | 2026-11-16 | 中文文档为权威，`README.en.md` 为同步摘要 | 用户默认语言习惯为中文；英文仅对外摘要 | 生效 | `README.md` |
+| D-011 | 2026-11-16 | 产出形态先做能力 spike（D），目标先自用；A（插件）/ C（SDK 新壳）/ B（fork）由 spike 证据决定 | 用户判断 A 可能行不通；fork 成本高、属单向门；先验证再投入 | 生效（形态待定） | `docs/design/0002-output-form-spike-first.md`、`0003-capability-spike.md` |
+| D-012 | 2026-11-16 | 官方 DSH 源码浅克隆到 `.refs/dsh`（gitignore，只读参考） | 插件能力核对需要源码证据；不把 147MB 参考源码入库 | 生效 | `docs/refs/README.md`、`.refs/dsh` @39163dd |
+| D-013 | 2026-11-16 | 方向：集群原生 orchestrator + DSH SDK 作为个体 agent runtime（C'）；不做插件、不重写单 agent harness、不 fork | DSH 的团队模型（单根会话 + subagent 树 + cap + 回合驱动）是硬约束；SDK 支持另进程多 session；差异化在团队层与度量 | **生效（2026-11-16 采纳）** | `docs/design/0004-cluster-native-orchestrator.md` |
+| D-014 | 2026-11-16 | N0 spike 验证 SDK 多 session、独立 cwd、事件、唤醒、恢复、资源上限 | 用证据决定 C'/N1/A，不在未验证前投入实现 | **已完成（2026-11-16 通过）** | `docs/design/0005-sdk-worker-spike.md`、`benchmarks/n0-sdk/2026-11-16/` |
+| D-015 | 2026-11-16 | Covenant 用途：L0 图示契约 + 架构一致性基准 + Agent 架构上下文；不进产品核心、不 fork | 图示契约必须有可判定基准；Covenant 是 AGPL-3.0，独立 CLI/MCP 调用可，嵌入需另评估；任务板/指标不用它 | 生效（接入待 N1） | `arch/README.md`、`AGENTS.md` §2 |

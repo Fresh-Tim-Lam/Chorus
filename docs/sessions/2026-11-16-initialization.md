@@ -1,0 +1,54 @@
+# 2026-11-16 初始化会话记录
+
+> **用途**：记录 Chorus 首次初始化会话的产出、验证、决策与遗留项，供下次会话接续。
+> **目标读者**：下一次会话的 Lead / 执行 Agent。
+> **关联**：[`../../todo/plan.md`](../../todo/plan.md)（活跃计划）、[`../../todo/decisions.md`](../../todo/decisions.md)（决策索引）、[`../design/0004-cluster-native-orchestrator.md`](../design/0004-cluster-native-orchestrator.md)、[`../design/0005-sdk-worker-spike.md`](../design/0005-sdk-worker-spike.md)。
+
+## 1. 会话目标
+
+用 `chorus-meta-spec` 初始化空目录项目 Chorus（多 Agent 协作 harness），并在架构方向上做出可证据化的决策。
+
+## 2. 产出
+
+| 类别 | 内容 |
+|---|---|
+| P0 目录骨架 | `src/`（9 个语义模块 README + `version.ts`/`index.ts`）、`tests/`、`docs/`、`team/`、`todo/`、`.chorus/`、`arch/`、`scripts/`、`resources/`、`config/`、`packaging/`、`artifacts/`、`logs/`、`benchmarks/` |
+| 团队契约 | `AGENTS.md`（L0 派发不变量、验收 L0–L6、A1–A8 审计、记忆机制、L1 涌现层追加段）、`AGENT.md` |
+| L1 模板 | `.chorus/metrics.yaml`（G01–G27、机制开关、策略表）、`docs/experiments/experiment-log.md`、`docs/conventions/review-protocol.md`、`.chorus/traces/trace-entry.schema.json` |
+| 文档体系 | `docs/{conventions,guides,reference,design,experiments,sessions,prompts,refs}` + 索引 |
+| 脚本 | `scripts/{sync-version,check-version,check-layout}.mjs`；版本单一事实源 + 布局自检 |
+| 架构决策 | ADR-0002（spike-first）、ADR-0004（C' 采纳）、N0 方案 0005；DSH 源码参考 `.refs/dsh` @ `39163dd` |
+| 证据 | `benchmarks/n0-sdk/2026-11-16/`（N0 汇总、事件计数） |
+
+## 3. 关键决策
+
+- **产出形态**：先 spike（D）→ 排除 A（插件）作为核心架构 → 采纳 **C'：集群原生 orchestrator + DSH SDK 作为个体 agent runtime**；不 fork、不重写单 agent harness（D-011/D-013）。
+- **N0 通过**：单 DSH runtime 承载 3/6 个独立 session 并发、独立 cwd、唤醒、`ask_user_question`、恢复均成立（D-014）。
+- **Covenant**：只做 L0 图示契约/一致性基准/架构上下文；不进产品核心，不 fork（D-015）。
+- **机制默认**：M2=`measure`，其余 `off`；基线留空（D-004/D-005）。
+
+## 4. 验证
+
+| 检查 | 结果 |
+|---|---|
+| `node scripts/check-version.mjs` | `version OK: 0.0.0` |
+| `node scripts/check-layout.mjs` | `layout OK`（根白名单、目录 README、docs 索引、关键文件） |
+| `pnpm install` / `pnpm typecheck` / `pnpm build` / `pnpm check` | 全部 exit 0（2026-11-16；install 需可启动子进程的环境） |
+| N0 spike `node artifacts/spike-sdk/n0.mjs` | S1–S7 pass；S8（6 session）pass；见 `docs/design/0005-sdk-worker-spike.md` §5；环境变量凭据单独验证可用 |
+
+## 5. 遗留 / 未验证
+
+1. **根依赖安装**：已完成（`pnpm install` / `typecheck` / `build` / `check` 通过）；`pnpm test` 仍无测试，基线未建。
+2. **approval 路径**：N0 中未触发审批；需在 N1 用真实写操作测试。
+3. **资源/token**：N0 未量化子进程内存与 token；6 session 只是可用性下限。
+4. **N1 未开始**：集群 MVP（scheduler / 任务板 / 事件 / CLI）尚不存在。
+5. **工具链未接入**：Covenant/AOCI/XERJ、架构图、规划门禁均未落地。
+6. **License/远端**：未创建 LICENSE、未配置 git 远端（D-007）。
+7. **测试 key**：仅通过环境变量传入，未写入仓库；临时 `dsh-home` 中由运行时写出的凭据文件已删除，后续用环境变量。
+
+## 6. 下一步（N1）
+
+1. 建最小 orchestrator：roster/角色、scheduler、任务板（认领/租约/心跳）、事件日志、CLI；
+2. 3–5 个 DSH session agent 的垂直切片：调度器唤醒 → 认领 → 完成 → 事件 → 指标；
+3. 接入 `.chorus/metrics/events.jsonl` 与 G02/G03/G05/G08 基线采集；
+4. 再评估 UI、Covenant 图示契约、AOCI/XERJ。

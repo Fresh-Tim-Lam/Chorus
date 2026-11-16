@@ -1,0 +1,12 @@
+# pnpm 工作区设置（v11+ 设置唯一入口；不再读 package.json 的 pnpm 字段）
+# 单包阶段：根包即唯一包；后续拆 packages/* 时在此追加。
+packages:
+  - '.'
+
+# 依赖构建脚本白名单（pnpm v11 的 allowBuilds；不批准会以 ERR_PNPM_IGNORED_BUILDS 失败）
+allowBuilds:
+  esbuild: true
+
+# 本仓库在受限沙箱下运行：pnpm run 前自动 install 会被子进程管道限制拦截。
+# 依赖安装由人显式执行（pnpm install），校验脚本只跑 node，不自动改 node_modules。
+verifyDepsBeforeRun: false

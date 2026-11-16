@@ -1,0 +1,21 @@
+# .chorus/ — 指标、开关、事件、痕迹、评审
+
+> **用途**：Chorus 涌现层（L1）的唯一事实源目录：指标与机制开关、事件日志、痕迹、评审记录。所有机制状态与指标口径只从这里读，不在别处复制。
+> **目标读者**：Lead、指标官、痕迹管理员、评审协调员、拓扑官、所有执行成员。
+> **关联文档**：[`../AGENTS.md`](../AGENTS.md) §7（涌现层规则）、[`../docs/experiments/experiment-log.md`](../docs/experiments/experiment-log.md)（实验预注册）、[`../docs/conventions/review-protocol.md`](../docs/conventions/review-protocol.md)（评审协议）。
+
+## 内容
+
+| 路径 | 内容 | 写纪律 |
+|---|---|---|
+| [`metrics.yaml`](metrics.yaml) | 指标字典 + 基线 + 机制开关 + 策略表（唯一事实源） | 改口径需 Lead 批且 `metrics_version` +1 |
+| [`metrics/README.md`](metrics/README.md) | 事件日志格式说明；[`metrics/events.jsonl`](metrics/events.jsonl) 为一手事件流 | append-only，不改写 |
+| [`traces/README.md`](traces/README.md) | 痕迹纪律；`traces/YYYY-MM.jsonl`；[`traces/trace-entry.schema.json`](traces/trace-entry.schema.json) | append-only，纠错用 `supersedes` |
+| [`reviews/README.md`](reviews/README.md) | 评审 verdict 落盘目录（M4 开启后使用） | 一份 verdict 一个文件，不覆盖 |
+
+## 纪律
+
+1. 机制状态只允许 `off → measure → shadow → active → frozen`（及回退）；kill switch 一律 `mechanisms.<id>.state: off`；
+2. 只有 `stable` 指标可做门禁；`experimental` 只能观测；`unsupported` 只能人工抽样；
+3. 事件 / 痕迹 / 评审记录都不改写；纠错走新条目；
+4. 基线未采集前，`metrics.yaml` 的 `baseline` 保持 `null`，不得填估计值。

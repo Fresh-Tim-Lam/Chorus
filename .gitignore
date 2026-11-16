@@ -1,0 +1,48 @@
+# --- 依赖与缓存 ---
+node_modules/
+.pnpm-store/
+.vite/
+*.tsbuildinfo
+
+# --- 构建产物（生成物，不手改、不提交） ---
+dist/
+build/
+coverage/
+*.tgz
+
+# --- 运行与调试产物 ---
+artifacts/*
+!artifacts/README.md
+!artifacts/.gitkeep
+logs/*
+!logs/README.md
+!logs/.gitkeep
+
+# --- 参考源码（只读克隆，不入库） ---
+.refs/
+
+# --- 配置与机密 ---
+.env
+.env.*
+!.env.example
+secrets/
+config/local.*
+config/*.local.*
+
+# --- 操作系统 / 编辑器 ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# --- 根级兜底：临时/诊断产物一律归 artifacts/，禁止留在根目录 ---
+/*.log
+/diag-*.json
+/debug-*.txt
+/test-*.html
+/shot-*.png
+/tmp-*
+/_*

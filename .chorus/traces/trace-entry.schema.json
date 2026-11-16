@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "chorus-meta-spec/trace-entry.schema.json",
+  "title": "Chorus trace entry",
+  "description": "痕迹条目：一条一主题，追加不改写，纠错用 supersedes。写入 .chorus/traces/YYYY-MM.jsonl，每行一个对象。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "ts",
+    "author",
+    "kind",
+    "scope",
+    "visibility",
+    "priority",
+    "confidence",
+    "body"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^tr-[a-z0-9]{8,32}$",
+      "description": "稳定唯一 id，建议 tr-<随机或序号>；被引用与命中统计依赖它。"
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 时间戳（含时区）。"
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "写入者标识（成员名）。禁止匿名痕迹。"
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["observation", "decision", "constraint", "warning", "question", "result"],
+      "description": "类型固定六种：observation=观察到的事实；decision=已做决定+理由；constraint=硬约束；warning=已知坑；question=待回答问题；result=产物/结论指向。不得私扩。"
+    },
+    "scope": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "仓库相对路径或模块 id；用于与任务写域做重叠匹配。"
+    },
+    "visibility": {
+      "type": "string",
+      "enum": ["public", "team", "lead"],
+      "default": "public",
+      "description": "public=全员；team=同组；lead=仅 Lead（风险/人员敏感，需在 meta.reason 说明）。"
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3,
+      "description": "0=背景，1=一般，2=重要，3=硬约束/阻塞。注入排序权重 = priority + 1（避免 0 分永不注入）。"
+    },
+    "ttl_days": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3650,
+      "default": 30,
+      "description": "过期后默认不注入，但仍可显式检索；constraint 类不衰减，仅可被 supersede。"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "写入者置信度；无 evidence 时 <0.7。"
+    },
+    "body": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "一条一主题；禁止贴原始日志；建议包含结论 + 理由。"
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 16,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "可打开的 workspace 相对路径（或 sha256 绑定）；无证据的高置信 observation 无效。"
+    },
+    "supersedes": {
+      "type": "array",
+      "maxItems": 8,
+      "items": { "type": "string", "pattern": "^tr-[a-z0-9]{8,32}$" },
+      "description": "被本条纠正/替代的旧痕迹 id；旧条目保留、标记 superseded。"
+    },
+    "tags": {
+      "type": "array",
+      "maxItems": 8,
+      "items": { "type": "string", "minLength": 1, "maxLength": 32 }
+    },
+    "task": {
+      "type": "string",
+      "description": "关联任务 id（可选）；decision 类建议必填。"
+    },
+    "experiment": {
+      "type": "string",
+      "pattern": "^EXP-[A-Za-z0-9-]+$",
+      "description": "若该痕迹来自某机制实验，填实验 id，便于按实验回溯。"
+    },
+    "meta": {
+      "type": "object",
+      "description": "扩展字段（如 visibility=lead 的理由、引用来源等）；不得放密钥/个人敏感信息。",
+      "additionalProperties": true
+    }
+  }
+}

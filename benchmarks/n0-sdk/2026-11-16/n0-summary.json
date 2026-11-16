@@ -1,0 +1,141 @@
+{
+  "at": "2026-11-16T12:19:21.412Z",
+  "phases": {
+    "A": {
+      "totalMs": 1438,
+      "sessions": [
+        {
+          "tag": "A1",
+          "sessionId": "session-908edf0f28a94cc7ab48e4d538433b97",
+          "finishReason": "completed",
+          "finalResponse": "A-OK",
+          "events": 18,
+          "notifications": 20,
+          "ms": 1258,
+          "cwd": "D:\\AAA_Project\\Chorus\\artifacts\\spike-sdk\\workspaces\\agent-a"
+        },
+        {
+          "tag": "A2",
+          "sessionId": "session-a50b344e3b62424c9761730f0502bdcb",
+          "finishReason": "completed",
+          "finalResponse": "B-OK",
+          "events": 18,
+          "notifications": 20,
+          "ms": 1392,
+          "cwd": "D:\\AAA_Project\\Chorus\\artifacts\\spike-sdk\\workspaces\\agent-b"
+        },
+        {
+          "tag": "A3",
+          "sessionId": "session-4ce4c28d97924384a5ad99b8e0a3589d",
+          "finishReason": "completed",
+          "finalResponse": "C-OK",
+          "events": 18,
+          "notifications": 20,
+          "ms": 1327,
+          "cwd": "D:\\AAA_Project\\Chorus\\artifacts\\spike-sdk\\workspaces\\agent-c"
+        }
+      ],
+      "distinctSessionIds": 3,
+      "finals": [
+        "A-OK",
+        "B-OK",
+        "C-OK"
+      ],
+      "sessionIds": [
+        "session-908edf0f28a94cc7ab48e4d538433b97",
+        "session-a50b344e3b62424c9761730f0502bdcb",
+        "session-4ce4c28d97924384a5ad99b8e0a3589d"
+      ]
+    },
+    "B": {
+      "ok": true,
+      "run": {
+        "tag": "B-wake",
+        "sessionId": "session-908edf0f28a94cc7ab48e4d538433b97",
+        "finishReason": "completed",
+        "finalResponse": "WAKE-OK",
+        "events": 9,
+        "notifications": 11,
+        "ms": 1482
+      }
+    },
+    "C": {
+      "proofExists": true,
+      "finalResponse": "WROTE",
+      "finishReason": "completed",
+      "events": 15,
+      "cwd": "D:\\AAA_Project\\Chorus\\artifacts\\spike-sdk\\workspaces\\agent-b"
+    },
+    "D": {
+      "finalResponse": "A",
+      "userQuestions": 1,
+      "finishReason": "completed"
+    },
+    "E": {
+      "totalMs": 3589,
+      "runs": [
+        {
+          "tag": "E1",
+          "sessionId": "session-0a80b394c9f64d6eb282ca7e4db24df5",
+          "finishReason": "completed",
+          "finalResponse": "A-OK",
+          "events": 18,
+          "notifications": 20,
+          "ms": 775
+        },
+        {
+          "tag": "E2",
+          "sessionId": "session-fda855f86938421dab042d3109a7ea42",
+          "finishReason": "completed",
+          "finalResponse": "B-OK",
+          "events": 18,
+          "notifications": 20,
+          "ms": 743
+        },
+        {
+          "tag": "E3",
+          "sessionId": "session-0c0ee5d9e6ec44c88e444064ab90790b",
+          "finishReason": "completed",
+          "finalResponse": "C-OK",
+          "events": 18,
+          "notifications": 20,
+          "ms": 1957
+        }
+      ]
+    },
+    "F": {
+      "totalMs": 2208,
+      "count": 6,
+      "finals": [
+        "FAN-1",
+        "FAN-2",
+        "FAN-3",
+        "FAN-4",
+        "FAN-5",
+        "FAN-6"
+      ],
+      "errors": 0
+    },
+    "G": {
+      "sessionId": "session-908edf0f28a94cc7ab48e4d538433b97",
+      "cwd": "D:\\AAA_Project\\Chorus\\artifacts\\spike-sdk\\workspaces\\agent-a",
+      "finalResponse": "RESUME-OK",
+      "finishReason": "completed"
+    }
+  },
+  "approvals": [],
+  "userQuestions": [
+    {
+      "at": "2026-11-16T12:19:33.513Z",
+      "requestId": "daad30db-1ae7-40f3-81b1-109ac6371593",
+      "answers": [
+        {
+          "id": "pick",
+          "selected": [
+            "A"
+          ]
+        }
+      ]
+    }
+  ]
+}
