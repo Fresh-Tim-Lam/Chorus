@@ -44,7 +44,33 @@
 
 ## 3. 当前实验
 
-**无。** P1 基线采集完成前不得开任何机制实验（见 `todo/plan.md`）。
+### EXP-001 N1 基线：orchestrator 垂直切片（baseline，非机制变更）
+
+- 状态：planned
+- 日期：2026-11-16 → 待执行
+- 负责人：lead
+- 类型：**baseline 测量**（不改变任何机制；M2 只采集，M1/M3/M4/M5/M6 = `off`）
+- 机制/策略槽：无（不是机制实验；为后续 M1/M4 实验建立基线）
+- 变更：无
+- 基准集：`benchmarks/n1/tasks.jsonl`（12 任务：doc 3 / code-small 3 / code-large 2 / review 2 / research 2）
+- 灰度范围：orchestration 档（fake worker，确定性）→ integration_smoke（3 任务）→ integration_baseline（12 任务，若预算允许）
+- 新决策自由度（Δ）：无（本次只测量现状；Δ 留给后续机制实验）
+- 预期收益：不是收益实验；验收「调度器可唤醒 idle agent、任务无需 Lead 指派即可认领、事件/证据完整可重算」
+- 预注册指标与阈值：
+  - G28 唤醒延迟（stable，p50/p90，仅记录）；
+  - G29 认领时延（stable，p50/p90，仅记录）；
+  - G30 事件完整率（stable，目标 ≥95%，按任务类型分层）；
+  - G31 任务板一致性（stable，目标 0 违规）；
+  - G02 返工率 / G03 证据覆盖率 / G05 写域冲突 / G08 周期时间（stable，记录基线）；
+  - G32 每任务 token 估算（experimental，仅观测，不作门禁）。
+- 安全指标（不得恶化）：G03 不降、G05 = 0、无越权写。
+- 反作弊/配对设计：orchestration 档用固定 seed 的 fake worker 重跑 3 次，事件序列应可复现；integration 档记录完整环境与版本，禁止改 prompt/预算/任务集后合并统计。
+- kill switch：停止实验进程；不改任何机制状态（当前全部 off）。
+- 判定规则：orchestration 档 S1–S8 全过 + integration_smoke 通过 → N1 垂直切片成立；integration_baseline 的指标只作基线，不作放行依据。
+- 证据路径：`benchmarks/n1/`（任务集与 runner）、`benchmarks/n1/results/`（结果）；原始事件流按实验日志归档。
+- 关联：`docs/experiments/n1-experiment-protocol.md`、`benchmarks/n1/README.md`、`.chorus/runtime.json`。
+
+> 说明：本块是 P1 基线测量，不声称机制收益；任何机制实验必须另开 EXP 编号并预注册 Δ。
 
 ## 4. 常见错误
 
@@ -68,3 +94,5 @@
 | 日期 | 变更 |
 |---|---|
 | 2026-11-16 | 初始化模板（无实验） |
+| 2026-11-16 | `metrics_version` 1→2：新增 G28 唤醒延迟、G29 认领时延、G30 事件完整率、G31 任务板一致性、G32 每任务 token 估算（G32 experimental）；旧结论不得与新口径混比 |
+| 2026-11-16 | 预注册 EXP-001（N1 baseline，非机制变更） |

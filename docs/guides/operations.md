@@ -26,7 +26,7 @@
 | 合并自检 | `pnpm check` | 已执行通过（2026-11-16） |
 | 安装依赖 | `pnpm install` | 已执行通过（2026-11-16；需在可启动子进程的环境执行） |
 | 静态检查（验收 L0） | `pnpm typecheck` | 已执行通过（2026-11-16） |
-| 单测（验收 L1） | `pnpm test` | 当前无测试；基线未建立 |
+| 单测（验收 L1） | `pnpm test` | 已跑通（2026-11-16；3 tests / 1 file）；`vitest.config.ts` 用 threads 池，但 esbuild 仍需子进程，受限沙箱需完全权限 |
 | 构建（验收 L4） | `pnpm build` | 已执行通过（2026-11-16） |
 | 版本同步 | `pnpm version:sync` | 已实现（改完 `src/version.ts` 后执行） |
 

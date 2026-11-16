@@ -8,6 +8,7 @@
 
 | 模块 | 职责 | 状态 |
 |---|---|---|
+| [`config/`](config/README.md) | 运行时配置：资源预算 / 实验档位加载与校验 | 骨架（loader 已实现） |
 | [`runtime/`](runtime/README.md) | 宿主接入层：DSH 会话 / 进程 / 工具桥 | 骨架 |
 | [`team/`](team/README.md) | 团队编制、生态位、派发不变量与路由 | 骨架 |
 | [`tasks/`](tasks/README.md) | 任务板、就绪、CAS 认领、写域、证据 | 骨架 |

@@ -24,5 +24,6 @@ tests/
 
 ## 当前状态
 
-- 无测试；`pnpm test`（vitest）待 `pnpm install` 后可用；
-- 验收 L1 基线未建立（见 `todo/plan.md` P0-5）。
+- 基线（2026-11-16）：`tests/unit/runtime-config.test.ts`，3 tests / 1 file 通过；
+- `pnpm test`（vitest，`pool: 'threads'`）在受限沙箱下仍会因 esbuild 需要子进程而失败，需完全权限或 CI；
+- 验收 L1 基线数字记录在 `AGENTS.md` §4，新增测试同步更新。

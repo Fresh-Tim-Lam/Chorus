@@ -53,3 +53,12 @@
 2. 3–5 个 DSH session agent 的垂直切片：调度器唤醒 → 认领 → 完成 → 事件 → 指标；
 3. 接入 `.chorus/metrics/events.jsonl` 与 G02/G03/G05/G08 基线采集；
 4. 再评估 UI、Covenant 图示契约、AOCI/XERJ。
+
+## 7. N1 准备（同日续）
+
+- **资源预算**：新增 `.chorus/runtime.json`（reasoning effort=`off`、max output 1024、2 轮/4 工具调用、并发/总 token/墙钟上限、三个实验档位）+ `src/config/runtime.ts` loader；单测 3 个通过。
+- **指标口径**：`metrics.yaml` `metrics_version` 1→2，新增 G28 唤醒延迟、G29 认领时延、G30 事件完整率、G31 任务板一致性、G32 每任务 token 估算（experimental）。
+- **实验规范**：`docs/experiments/n1-experiment-protocol.md`（环境、档位、基准集、复现性、判定、中止）；`experiment-log.md` 预注册 EXP-001（baseline，非机制变更）。
+- **基准集**：`benchmarks/n1/tasks.jsonl` 12 任务（doc/code-small/code-large/review/research 五类），两层设计：orchestration fake（确定性、0 token）与 integration real（采样）；runner 待实现。
+- **验收基线**：`pnpm test` 3 tests / 1 file 通过（vitest threads 池；受限沙箱需完全权限）。
+- **边界**：N1 未开始实现；尚无 orchestrator 代码；integration 未跑。

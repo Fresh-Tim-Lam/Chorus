@@ -57,6 +57,7 @@ const rootWhitelist = new Set([
   'package.json',
   'pnpm-lock.yaml',
   'pnpm-workspace.yaml',
+  'vitest.config.ts',
   'tsconfig.json',
   '.editorconfig',
   '.gitattributes',
@@ -82,6 +83,7 @@ const requiredFiles = [
   'src/version.ts',
   'src/index.ts',
   '.chorus/metrics.yaml',
+  '.chorus/runtime.json',
   '.chorus/metrics/events.jsonl',
   '.chorus/metrics/README.md',
   '.chorus/traces/trace-entry.schema.json',
@@ -122,7 +124,7 @@ for (const d of requiredDirs) {
 }
 
 // 4. src 模块 README
-const srcModules = ['runtime', 'team', 'tasks', 'mechanisms', 'metrics', 'traces', 'review', 'policy', 'cli'];
+const srcModules = ['config', 'runtime', 'team', 'tasks', 'mechanisms', 'metrics', 'traces', 'review', 'policy', 'cli'];
 for (const m of srcModules) {
   if (!existsSync(join(`src/${m}/README.md`))) findings.push(`src/${m}/ 缺少 README.md`);
 }

@@ -8,7 +8,8 @@
 
 | 文档 | 用途 |
 |---|---|
-| [`experiment-log.md`](experiment-log.md) | 实验日志：预注册字段、结论、回滚与复盘（当前无进行中实验） |
+| [`experiment-log.md`](experiment-log.md) | 实验日志：预注册字段、结论、回滚与复盘（当前 EXP-001 planned） |
+| [`n1-experiment-protocol.md`](n1-experiment-protocol.md) | N1 基线实验协议：环境、资源档位、基准集、指标、复现性与判定 |
 
 ## 规则
 

@@ -1,0 +1,52 @@
+{
+  "schema_version": "chorus/runtime/v1",
+  "comment": "N1 资源预算与实验档位。改这里等于改实验口径：必须同步 docs/experiments/n1-experiment-protocol.md 与 experiment-log 预注册。",
+  "defaults": {
+    "profile": "sdk",
+    "provider": "deepseek-official",
+    "model": "deepseek-v4-flash",
+    "reasoning_effort": "off",
+    "max_output_tokens": 1024,
+    "max_turns_per_task": 2,
+    "max_tool_calls_per_task": 4,
+    "task_wall_timeout_ms": 120000,
+    "context": {
+      "compaction": true,
+      "input_budget_tokens": 12000,
+      "note": "输入预算由短 prompt + 单任务上下文控制；真实 token 用量当前只能代理估算，标 experimental。"
+    }
+  },
+  "limits": {
+    "max_agents": 6,
+    "max_concurrent_turns": 3,
+    "max_total_tokens": 200000,
+    "max_wall_time_ms": 1800000
+  },
+  "profiles": {
+    "orchestration": {
+      "worker": "fake",
+      "seed": 20261116,
+      "runs": 3,
+      "agents": 3,
+      "reasoning_effort": "off"
+    },
+    "integration_smoke": {
+      "worker": "dsh",
+      "agents": 3,
+      "tasks": ["DOC-01", "CS-01", "RV-01"],
+      "reasoning_effort": "off",
+      "max_output_tokens": 512,
+      "token_budget": 30000,
+      "wall_time_ms": 300000
+    },
+    "integration_baseline": {
+      "worker": "dsh",
+      "agents": 3,
+      "tasks": "all",
+      "reasoning_effort": "low",
+      "max_output_tokens": 1024,
+      "token_budget": 200000,
+      "wall_time_ms": 1800000
+    }
+  }
+}

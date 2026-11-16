@@ -27,19 +27,18 @@
 | P0-2 | 团队契约 L0 + 涌现层追加段 | **已完成（2026-11-16）** | `AGENTS.md` 落盘，生态位表无空行 |
 | P0-3 | 指标字典 / 实验日志 / 评审协议 / 痕迹 schema | **已完成（2026-11-16）** | 文件存在且交叉链接 |
 | P0-4 | 版本单一事实源 + 布局自检脚本 | **已完成（2026-11-16）** | `node scripts/check-version.mjs`、`node scripts/check-layout.mjs` 通过 |
-| P0-5 | `pnpm install` + typecheck / test / build 跑通，记录基线 | **部分完成（2026-11-16）** | install/typecheck/build/check 通过；测试基线未建 |
+| P0-5 | `pnpm install` + typecheck / test / build 跑通，记录基线 | **已完成（2026-11-16）** | install/typecheck/test/build/check 通过；测试基线 3 tests |
 | P0-6 | CLI 骨架（`chorus` 入口）与最小任务板 / 事件日志实现 | 未开始 | 真实命令可跑，事件落盘 |
 | P0-7 | 工具链接入：Covenant（看板）、AOCI（FRAS 索引）、XERJ（检索） | 未开始 | 看板可构建、索引可维护、检索可用 |
 | P0-8 | 架构图 + 批注规范 + L0–L4 校验 | 未开始 | 图校验全绿 |
 | P0-9 | 漂移审计命令（A1–A8）+ selftest | 未开始 | 注入假违规能被判定 |
 | P0-10 | 团队常驻成员建立（按 `AGENTS.md` §2/§7.3） | 未开始 | spawn 带 mode/task/write_scopes |
-| P0-D1 | 产出形态能力 spike：静态核对 DSH 扩展点（C1–C10） | **已完成（2026-11-16）** | 每个 C 有源码证据，见 `docs/refs/dsh-capability-notes.md` |
-| P0-D2 | 最小 bundle 安装进一次性 `chorus-spike` profile | 未开始 | 插件行激活且能力可观察 |
-| P0-D3 | 动态验证 C2–C9，填 `docs/design/0003-capability-spike.md` §5 | 未开始 | 每项 pass/fail + 证据路径 |
-| P0-D4 | 依 spike 结论更新 ADR-0002（A/C/B） | 未开始 | 决策有证据、用户确认 |
-| P0-N0 | N0 spike：DSH SDK 多 session / 并发 / 独立 cwd / 事件 / 唤醒 / 恢复 / 资源 | **已完成（2026-11-16 通过）** | `docs/design/0005-sdk-worker-spike.md` §5、`benchmarks/n0-sdk/2026-11-16/` |
-| P0-N1 | 集群 MVP（3–5 agent + scheduler + 任务板 + 事件 + CLI） | 未开始 | 垂直切片可跑、事件可算指标 |
-| P0-N2 | 复核 D-013：C'（orchestrator + SDK）是否采纳 | 未开始 | 用户确认 + N0 证据 |
+| P0-N1 | 集群 MVP（3–5 agent + scheduler + 任务板 + 事件 + CLI） | **进行中（准备完成）** | 垂直切片可跑、事件可算指标 |
+| N1-1 | 资源预算/实验档位（`.chorus/runtime.json` + loader + 测试） | **已完成（2026-11-16）** | `src/config/runtime.ts`、3 个单测通过 |
+| N1-2 | N1 实验协议 + 基准集 + EXP-001 预注册 | **已完成（2026-11-16）** | `docs/experiments/n1-experiment-protocol.md`、`benchmarks/n1/tasks.jsonl` |
+| N1-3 | 基准 runner（orchestration fake）与结果归档 | 未开始 | 12 任务可复现跑通、事件/指标落盘 |
+| N1-4 | orchestrator 核心（roster/scheduler/task board/events/metrics） | 未开始 | orchestration 档 N1 验收全过 |
+| N1-5 | DSH worker 适配器（SDK：reasoning off、maxTokens、超时、事件） | 未开始 | integration_smoke 3 任务通过 |
 
 ## P1 准备
 

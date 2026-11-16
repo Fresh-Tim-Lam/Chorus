@@ -9,6 +9,7 @@
 | 路径 | 内容 | 写纪律 |
 |---|---|---|
 | [`metrics.yaml`](metrics.yaml) | 指标字典 + 基线 + 机制开关 + 策略表（唯一事实源） | 改口径需 Lead 批且 `metrics_version` +1 |
+| [`runtime.json`](runtime.json) | N1 资源预算与实验档位（reasoning effort / 输出上限 / 并发 / 预算） | 改档位必须同步实验协议与预注册 |
 | [`metrics/README.md`](metrics/README.md) | 事件日志格式说明；[`metrics/events.jsonl`](metrics/events.jsonl) 为一手事件流 | append-only，不改写 |
 | [`traces/README.md`](traces/README.md) | 痕迹纪律；`traces/YYYY-MM.jsonl`；[`traces/trace-entry.schema.json`](traces/trace-entry.schema.json) | append-only，纠错用 `supersedes` |
 | [`reviews/README.md`](reviews/README.md) | 评审 verdict 落盘目录（M4 开启后使用） | 一份 verdict 一个文件，不覆盖 |

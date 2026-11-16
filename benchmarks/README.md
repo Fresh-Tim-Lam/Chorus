@@ -14,5 +14,6 @@
 
 ## 当前状态
 
+- **N1 基准集（预注册）**：[`n1/README.md`](n1/README.md) + [`n1/tasks.jsonl`](n1/tasks.jsonl)（12 任务、两层：orchestration fake / integration real）；runner 尚未实现；
 - **N0 SDK worker spike（2026-11-16）**：归档在 [`n0-sdk/2026-11-16/`](n0-sdk/2026-11-16/README.md)（3/6 session 并发、独立 cwd、唤醒、恢复的汇总证据）；
 - 指标基线（G02/G03/G05/G08）仍为空，P1 尚未开始（见 `todo/plan.md`）。

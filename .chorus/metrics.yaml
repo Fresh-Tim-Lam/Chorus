@@ -10,7 +10,7 @@
 schema_version: chorus-meta-spec/metrics/v1
 project: "Chorus"
 metrics_owner: "指标官（support 轮值）"
-metrics_version: 1
+metrics_version: 2
 
 paths:
   events_log: ".chorus/metrics/events.jsonl"   # 每行 {ts, kind, task, owner, class, note}
@@ -327,6 +327,56 @@ metrics:
     owner: "lead"
     baseline: null
     anti_gaming: "不得漏记变更；震荡是信号不是惩罚依据"
+  G28:
+    name: "唤醒延迟"
+    grade: "stable"
+    manual_judgment: false
+    definition: "调度器决定唤醒 idle agent 到该 agent 首次进入 step 的时长 p50/p90"
+    formula: "first step/start time - wake_request time（按 fake/dsh 档位分层）"
+    source: ["events_log", "scheduler"]
+    owner: "lead"
+    baseline: null
+    anti_gaming: "已唤醒不得漏记；区分排队等待与调度失败"
+  G29:
+    name: "认领时延"
+    grade: "stable"
+    manual_judgment: false
+    definition: "任务就绪到首次成功认领的时长 p50/p90"
+    formula: "claim.ts - ready.ts"
+    source: ["events_log", "task-board"]
+    owner: "lead"
+    baseline: null
+    anti_gaming: "就绪判定用 blocked_by 清零；失败 claim 不计入首认领"
+  G30:
+    name: "事件完整率"
+    grade: "stable"
+    manual_judgment: false
+    definition: "每任务预注册的预期事件类型中实际出现的比例"
+    formula: "observed expected kinds / expected kinds"
+    source: ["events_log"]
+    owner: "lead"
+    baseline: null
+    anti_gaming: "预期事件类型在实验日志预注册；不得事后缩减清单"
+  G31:
+    name: "任务板一致性"
+    grade: "stable"
+    manual_judgment: false
+    definition: "每 100 次任务板操作中重复 owner、并发 claim 成功、状态回退等一致性违规数"
+    formula: "violations / operations * 100"
+    source: ["task-board", "events_log"]
+    owner: "lead"
+    baseline: null
+    anti_gaming: "违规定义冻结；每条违规附事件证据"
+  G32:
+    name: "每任务 token 估算"
+    grade: "experimental"
+    manual_judgment: false
+    definition: "由 request/header 与事件负载估算的每任务 token 代理值（非 provider usage）"
+    formula: "estimated input+output tokens / completed tasks"
+    source: ["events_log"]
+    owner: "指标官"
+    baseline: null
+    anti_gaming: "仅观测、不得用于门禁；与 G02 配对；不得把估算当真实账单"
 
 # 复合分权重（experimental；预注册、sum=1、>=3 个 stable 分量）
 composite_fitness:

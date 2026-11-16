@@ -25,7 +25,7 @@
 
 ## 2. 根目录白名单
 
-根目录只允许：`README.md`、`README.en.md`、`AGENT.md`、`AGENTS.md`、`package.json`、`tsconfig.json`、`pnpm-lock.yaml`、`.gitignore`、`.gitattributes`、`.editorconfig`、LICENSE（待定）、CI 配置目录、以及 §1 的顶层目录。其他文件一律归位到对应子目录。
+根目录只允许：`README.md`、`README.en.md`、`AGENT.md`、`AGENTS.md`、`package.json`、`tsconfig.json`、`vitest.config.ts`、`pnpm-workspace.yaml`、`.gitignore`、`.gitattributes`、`.editorconfig`、`.env` / `.env.example`（本地密钥，`.env` gitignore）、LICENSE（待定）、CI 配置目录、以及 §1 的顶层目录。其他文件一律归位到对应子目录。
 
 ## 3. 临时文件铁律
 

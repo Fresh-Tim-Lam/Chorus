@@ -23,7 +23,7 @@
 | **Δ（新决策自由度）** | 机制上线新增的「谁做/怎么做」决策；写不出 Δ 不上线 | chorus-meta-spec |
 | **状态机** | 机制状态 `off → measure → shadow → active → frozen` | `AGENTS.md` §7.1 |
 | **kill switch** | `mechanisms.<id>.state: off`，置 off 即回滚，不改代码不删数据 | `AGENTS.md` §7.9 |
-| **G01–G27** | 适应度指标；定义/公式/owner/基线唯一定义在 `.chorus/metrics.yaml` | `.chorus/metrics.yaml` |
+| **G01–G32** | 适应度指标；定义/公式/owner/基线唯一定义在 `.chorus/metrics.yaml` | `.chorus/metrics.yaml` |
 | **stable / experimental / unsupported** | 指标分级；只有 stable 可做门禁 | `.chorus/metrics.yaml` |
 | **F（群体适应度）** | 复合分，仅趋势展示，永不入门禁、永不排名个人 | `.chorus/metrics.yaml` |
 | **事件日志** | `.chorus/metrics/events.jsonl`，一行一 JSON，追加不改写 | `.chorus/metrics/README.md` |
