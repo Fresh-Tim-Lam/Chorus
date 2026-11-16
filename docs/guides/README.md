@@ -9,4 +9,5 @@
 | 文档 | 用途 |
 |---|---|
 | [`collaboration.md`](collaboration.md) | 协作指引：任务生命周期、认领、证据、记忆卡、机制状态对协作的影响 |
+| [`observability.md`](observability.md) | 任务 / 协作过程 / 产出的检查方式与报告说明 |
 | [`operations.md`](operations.md) | 操作手册：依赖安装、开发、测试、构建、校验命令与当前可用状态 |

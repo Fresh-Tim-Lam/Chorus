@@ -2,7 +2,7 @@
 
 > 面向 DSH（DeepSeek Harness）的多 Agent 协作 harness。目标：用可测量、可回滚的「群体智能涌现层」重构现有 Agent Teams 插件——先保证可靠性（L0），再逐项启用机制（L1），项目参数与基线归本仓库所有（L2）。
 
-**状态（2026-11-16）**：P0 骨架初始化完成；架构方向已定为 **C'：集群原生 orchestrator + DSH SDK 作为个体 agent runtime**（ADR-0004 采纳），N0 能力 spike 通过（`docs/design/0005-sdk-worker-spike.md`）。**N1 orchestration 基准 harness 已跑通**（fake worker，3 runs 复现；见 `benchmarks/n1/results/2026-11-16-orchestration-o1/`）；integration 真实 session 档与 L0 验收未完成。
+**状态（2026-11-16）**：P0 骨架初始化完成；架构方向已定为 **C'：集群原生 orchestrator + DSH SDK 作为个体 agent runtime**（ADR-0004 采纳），N0 能力 spike 通过（`docs/design/0005-sdk-worker-spike.md`）。**N1 orchestration 基准 harness 已跑通**（fake worker，3 runs 复现），并生成可检查的静态报告（`benchmarks/n1/results/2026-11-16-orchestration-o1/report.html`：任务 / 协作过程 / 产出 / 指标）；integration 真实 session 档与 L0 验收未完成。
 
 - 机制：M2 适应度 = `measure`（只采集，不影响决策）；其余机制 `off`（M6 关闭时行为 = hub）；
 - 基线：尚未采集。P1 完成 ≥10 个同类任务后回填 [`.chorus/metrics.yaml`](.chorus/metrics.yaml)；

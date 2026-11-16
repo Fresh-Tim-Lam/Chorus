@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { runBenchmark } from '../../src/benchmarks/runner';
@@ -16,6 +16,12 @@ describe('N1 orchestration benchmark', () => {
       expect(summary.acceptance.evidenceCoverage).toBe(true);
       expect(summary.runs[0]?.completed).toBeGreaterThanOrEqual(10);
       expect(summary.runs[0]?.metrics.G31).toBe(0);
+      const report = path.join(out, 'run', 'run-1', 'report.html');
+      expect(existsSync(report)).toBe(true);
+      const html = readFileSync(report, 'utf8');
+      expect(html).toContain('DOC-01');
+      expect(html).toContain('协作过程');
+      expect(html).toContain('产出');
     } finally {
       rmSync(out, { recursive: true, force: true });
     }

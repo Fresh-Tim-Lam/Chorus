@@ -75,4 +75,5 @@
   - 3 runs 复现一致；completed 11/12（RS-02 按场景拒绝认领）；G02=0.1818、G03=1、G05=0、G08 p50=99、G28 p50=29、G29 p50=190、G30=1、G31=0；写域告警 1 次、实际并发重叠 0；
   - 修复前失败对照：`o1-prerepair`（G31=2，reopen 后 owner 误报）。
 - 验证：`pnpm typecheck` / `pnpm build` / `pnpm test`（6 tests / 3 files）通过；`pnpm check` 通过。
+- 报告：`src/report/` 生成单文件 `report.html`（任务表 / 时间线 / 产出预览 / 指标验收）；O1 报告在 `benchmarks/n1/results/2026-11-16-orchestration-o1/report.html`，`chorus report --run <dir>` 可重生成。
 - 边界：fake 档只验证 orchestration 逻辑，不产生真实模型质量结论；integration 档未跑；`metrics.yaml` 基线仍为 `null`。

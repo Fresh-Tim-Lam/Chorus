@@ -53,5 +53,5 @@
 
 - 任务集、协议与 EXP-001 已预注册；
 - **runner 已实现**（orchestration fake 档）：`node dist/cli/main.js bench --profile orchestration --runs 3 --out benchmarks/n1/results/<id>`；
-- 首次有效结果：[`results/2026-11-16-orchestration-o1/`](results/2026-11-16-orchestration-o1/README.md)：3 runs 复现、G31=0、completed 11/12；另有修复前失败对照 `o1-prerepair`；
+- 首次有效结果：[`results/2026-11-16-orchestration-o1/`](results/2026-11-16-orchestration-o1/README.md)：3 runs 复现、G31=0、completed 11/12；报告 [`report.html`](results/2026-11-16-orchestration-o1/report.html)（任务 / 协作过程 / 产出 / 指标）；另有修复前失败对照 `o1-prerepair`；
 - integration 档未跑（需要 `src/runtime/` 的 DSH worker）；`metrics.yaml` 的 baseline 仍为 `null`。

@@ -8,6 +8,7 @@
 
 | 模块 | 职责 | 状态 |
 |---|---|---|
+| [`report/`](report/README.md) | 静态运行报告：任务板 / 协作时间线 / 产出预览 | 已实现 |
 | [`benchmarks/`](benchmarks/README.md) | N1 基准 harness：任务加载、确定性模拟、指标重算 | 已实现（orchestration） |
 | [`config/`](config/README.md) | 运行时配置：资源预算 / 实验档位加载与校验 | 骨架（loader 已实现） |
 | [`runtime/`](runtime/README.md) | 宿主接入层：DSH 会话 / 进程 / 工具桥 | 骨架 |

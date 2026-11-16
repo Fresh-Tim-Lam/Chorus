@@ -9,6 +9,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { loadRuntimeConfig, resolveProfile } from '../config/runtime.js';
 import { EventLog } from '../metrics/event-log.js';
+import { writeReport } from '../report/html.js';
 import { TaskBoard, type TaskDefinition } from '../tasks/task-board.js';
 import { computeMetrics } from './metrics.js';
 import { loadBenchmarkTasks, type BenchmarkTask } from './tasks.js';
@@ -40,6 +41,7 @@ export interface BenchRunSummary {
   metrics: Record<string, number | null>;
   details: Record<string, unknown>;
   acceptance: Record<string, boolean | number>;
+  report?: string;
 }
 
 export interface BenchSummary {
@@ -47,6 +49,7 @@ export interface BenchSummary {
   runs: BenchRunSummary[];
   reproducible: boolean | null;
   acceptance: Record<string, boolean>;
+  report?: string;
 }
 
 function hash(value: string): number {
@@ -233,6 +236,8 @@ function runOnce(options: BenchOptions, tasks: BenchmarkTask[], runIndex: number
   };
   events.append('run_finished', { run_id: runId, metrics: metrics.values, acceptance: summary.acceptance }, now);
   writeFileSync(path.join(runDir, 'run.json'), JSON.stringify(summary, null, 2));
+  summary.report = writeReport(runDir, undefined, options.tasksPath);
+  writeFileSync(path.join(runDir, 'run.json'), JSON.stringify(summary, null, 2));
   return { summary, events: normalized(events), eventsFile };
 }
 
@@ -263,6 +268,7 @@ export function runBenchmark(options: BenchOptions): BenchSummary {
     reproducible: reproducible !== false,
   };
   const summary: BenchSummary = { profile: options.profile, runs: results, reproducible, acceptance };
+  summary.report = writeReport(path.join(options.outDir, 'run-1'), path.join(options.outDir, 'report.html'), options.tasksPath);
   writeFileSync(path.join(options.outDir, 'summary.json'), JSON.stringify(summary, null, 2));
   return summary;
 }

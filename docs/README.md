@@ -34,12 +34,13 @@
 | [`conventions/review-protocol.md`](conventions/review-protocol.md) | 评审协议（M4）：payload、盲评、检查单、quorum、反共谋 |
 | [`guides/collaboration.md`](guides/collaboration.md) | 协作指引：任务、认领、证据、记忆卡、机制状态 |
 | [`guides/operations.md`](guides/operations.md) | 操作手册：安装、开发、测试、构建、校验命令 |
+| [`guides/observability.md`](guides/observability.md) | 怎么检查任务 / 协作过程 / 产出（静态报告与原始数据） |
 | [`reference/architecture.md`](reference/architecture.md) | 架构草案：分层、模块、数据流、开放决策 |
 | [`reference/glossary.md`](reference/glossary.md) | 术语表 |
 | [`design/0001-positioning-and-modules.md`](design/0001-positioning-and-modules.md) | ADR：项目定位与初始模块划分（提议） |
 | [`design/0002-output-form-spike-first.md`](design/0002-output-form-spike-first.md) | ADR：产出形态先做能力 spike（D），自用优先 |
 | [`design/0003-capability-spike.md`](design/0003-capability-spike.md) | 能力 spike 方案与判定规则 |
-| [`design/0004-cluster-native-orchestrator.md`](design/0004-cluster-native-orchestrator.md) | ADR：集群原生 orchestrator + DSH SDK 作为个体 agent runtime（提议） |
+| [`design/0004-cluster-native-orchestrator.md`](design/0004-cluster-native-orchestrator.md) | ADR：集群原生 orchestrator + DSH SDK 作为个体 agent runtime（采纳） |
 | [`design/0005-sdk-worker-spike.md`](design/0005-sdk-worker-spike.md) | N0 spike：DSH SDK 多 session worker 验证 |
 | [`experiments/experiment-log.md`](experiments/experiment-log.md) | 机制实验日志（EXP-001 N1 baseline 预注册） |
 | [`experiments/n1-experiment-protocol.md`](experiments/n1-experiment-protocol.md) | N1 实验协议：环境、资源档位、基准集、复现性与判定 |

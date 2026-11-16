@@ -39,6 +39,7 @@
 | N1-3 | 基准 runner（orchestration fake）与结果归档 | **已完成（2026-11-16）** | 12 任务 3 runs 复现、acceptance 全 true；结果见 `benchmarks/n1/results/2026-11-16-orchestration-o1/` |
 | N1-4 | orchestrator 核心（roster/scheduler/task board/events/metrics） | **部分完成（2026-11-16）** | event log、task board、benchmark 内确定性 scheduler 已实现；独立 `src/scheduler/` 与 roster 未抽离 |
 | N1-5 | DSH worker 适配器（SDK：reasoning off、maxTokens、超时、事件） | 未开始 | integration_smoke 3 任务通过 |
+| N1-6 | 运行报告（任务 / 协作过程 / 产出 / 指标） | **已完成（2026-11-16）** | `chorus report`、`src/report/`、O1 `report.html` |
 
 ## P1 准备
 
