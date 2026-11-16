@@ -34,6 +34,7 @@
 | `node scripts/check-version.mjs` | `version OK: 0.0.0` |
 | `node scripts/check-layout.mjs` | `layout OK`（根白名单、目录 README、docs 索引、关键文件） |
 | `pnpm install` / `pnpm typecheck` / `pnpm build` / `pnpm check` | 全部 exit 0（2026-11-16；install 需可启动子进程的环境） |
+| `git init` + 初始提交 | `40d7e35`，82 个文件；`.refs/`、`artifacts/`、`node_modules` 未入库；密钥扫描无命中 |
 | N0 spike `node artifacts/spike-sdk/n0.mjs` | S1–S7 pass；S8（6 session）pass；见 `docs/design/0005-sdk-worker-spike.md` §5；环境变量凭据单独验证可用 |
 
 ## 5. 遗留 / 未验证
