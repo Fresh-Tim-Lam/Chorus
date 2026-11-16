@@ -52,6 +52,8 @@ const rootWhitelist = new Set([
   'CHANGELOG.md',
   'LICENSE',
   'LICENSE.md',
+  '.env',
+  '.env.example',
   'package.json',
   'pnpm-lock.yaml',
   'pnpm-workspace.yaml',

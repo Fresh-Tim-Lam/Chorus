@@ -10,6 +10,13 @@
 - pnpm（`pnpm --version`）；
 - Windows 下使用 PowerShell 7（`pwsh`）。
 
+### 凭据（本地）
+
+- 根目录 `.env` 存 `DEEPSEEK_API_KEY=...`，**已被 `.gitignore` 排除**，禁止提交；
+- 无凭据时复制 `.env.example` 为 `.env` 再填值；
+- 运行需要模型轮次的脚本时显式加载：`node --env-file=.env <script>`（Node ≥20.6），或 PowerShell 中读入环境变量；
+- 凭据不得写入文档、日志、任务 evidence 或代码注释。
+
 ## 2. 命令表
 
 | 目的 | 命令 | 当前状态 |

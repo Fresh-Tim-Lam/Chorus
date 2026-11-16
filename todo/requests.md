@@ -39,3 +39,11 @@
 **对 spike 范围的补充（原话）**：
 
 > C1-C6  我感觉dsh 把单agent harness得很好，但是对于群体智能agent集群，我不清楚我们应不应该一步一步搓（架构上：个体agent harness的重构以及团队能力的适配，只挖来dsh已有的沙箱等零件）
+
+## 2026-11-16 凭据存放要求
+
+**用户原话**：
+
+> sk-16bff135b6fa4f1e8fbcea82e03e3498存入根目录，git ignore
+
+**处理**：写入根目录 `.env`（gitignored），提交前确认 `git check-ignore` 命中；仓库内只保留 `.env.example` 占位。
