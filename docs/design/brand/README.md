@@ -4,6 +4,15 @@
 > **目标读者**：用户、设计小组、Lead、桌面壳实现者。
 > **关联**：[`../../design/0010-mvp-shell-and-resident-workspace.md`](../0010-mvp-shell-and-resident-workspace.md) §6（品牌硬性验收）、[`../../design/0011-icon-concepts.md`](../0011-icon-concepts.md)（**已撤回的 Lead 临时草图**，仅作反例/边界说明）、[`../../conventions/lexicon.md`](../../conventions/lexicon.md)。
 
+## 当前产出（2026-11-17）
+
+| 文件 | 内容 | 状态 |
+|---|---|---|
+| [`brief.md`](brief.md) | 品牌叙事、DSH 五维差异、5 个方向、色板/几何/图标约束、生图提示词 brief、用户选择问题 | 设计小组草案（待用户选） |
+| [`concepts/shortlist.md`](concepts/shortlist.md) | D3 概念 4 选 1 + 设计小组推荐 + 3 个用户问题 | 待用户选 |
+| [`concepts/concepts.md`](concepts/concepts.md) | 每个方向的几何、色值、16px 处理、风险与生图提示词 | 概念阶段 |
+| [`concepts/boards/overview-board.png`](concepts/boards/overview-board.png) | 4 个方向总览板（自绘矢量，不是 AI 成品） | 概念阶段 |
+
 ## 职责
 
 - 品牌核心叙事：把 Chorus 的内核（多声部、合鸣、组织、循环、可靠基座 + 涌现）转成视觉语言；

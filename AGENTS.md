@@ -35,7 +35,7 @@ L12. 文件粒度：文件夹承载高一级语义，文件只承载一个可命
        引用写「文件夹/文件」，禁止「文件:行号」
 ```
 
-> Chorus 当前处于 P0；已 spawn **DSH 过渡开发团队**（Lead + docs-curator + dev-implementer + dev-reviewer），L1–L12 自第一个常驻成员起生效。
+> Chorus 当前处于 P0；已 spawn **DSH 过渡开发团队**（Lead + docs-curator + dev-implementer + dev-reviewer + design-lead + visual-designer），L1–L12 自第一个常驻成员起生效。
 
 ---
 
