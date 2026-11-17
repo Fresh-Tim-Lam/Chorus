@@ -16,4 +16,4 @@
 1. 派发日志字段：`ts` / `actor` / `phase` / `target` / `desc` 必填；spawn 带 `task` + `mode`，done 带 `evidence` + `verdict`；
 2. 宿主插件写入可能缺字段，Lead 必须追加 `lead-spawn` / `lead-verdict` 行；
 3. 记忆卡不是客观事实；不得写入密钥与个人敏感信息；
-4. 当前尚无成员：日志为空文件，表示「没有派发」，不是「派发全部成功」。
+4. **已有成员**：`docs-curator`（DSH 过渡文档辅助，domain=docs，写域 `docs/working/`）；task-1 已完成并记录在 `dispatch-log.jsonl`；其余为计划成员。日志中的 spawn/done 行是事实来源。

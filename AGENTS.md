@@ -1,7 +1,7 @@
 # Chorus 开发团队契约（AGENTS.md）
 
 > **用途**：开发、维护、验收 Chorus 的团队（人 + AI）的强制契约，含 L0 可靠性规则与 L1 涌现层追加段。**不约束 Chorus 运行时里的任务团队**；任务团队契约将来另立（`mission contract`）。任何 agent 进入本仓库、任何 Lead 派发任务前必须读完本文件。
-> **当前团队事实（2026-11-17）**：开发团队 = 用户 + Lead（**1 人 + 1 agent**），无其他常驻成员；`research/` 是**计划中的研究任务团队**，尚未 spawn。
+> **当前团队事实（2026-11-17）**：开发团队 = 用户 + Lead + **docs-curator**（DSH 过渡文档辅助，domain=docs，写域 `docs/working/`）；无其他常驻成员；`research/` 是**计划中的研究任务团队**，尚未 spawn；Implementer/Reviewer 仍是 0007 计划。
 > **目标读者**：项目负责人、Lead Agent、所有模块 owner、评审员、后续维护者。
 > **关联文档**：[`AGENT.md`](AGENT.md)（接入指南）、[`docs/README.md`](docs/README.md)（文档总索引）、[`.chorus/metrics.yaml`](.chorus/metrics.yaml)（指标与开关唯一事实源）、[`docs/experiments/experiment-log.md`](docs/experiments/experiment-log.md)（实验预注册）、[`docs/conventions/review-protocol.md`](docs/conventions/review-protocol.md)（评审协议）。
 > **状态**：生效中（核验于 2026-11-16）。

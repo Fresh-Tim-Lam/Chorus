@@ -138,7 +138,7 @@ for (const m of srcModules) {
 }
 
 // 5. docs 结构
-const docsSubdirs = ['conventions', 'guides', 'reference', 'design', 'experiments', 'sessions', 'prompts', 'refs'];
+const docsSubdirs = ['conventions', 'guides', 'reference', 'design', 'experiments', 'sessions', 'prompts', 'refs', 'working'];
 const docsIndex = existsSync(join('docs/README.md')) ? read('docs/README.md') : '';
 for (const entry of readdirSync(join('docs'))) {
   if (entry === 'README.md') continue;

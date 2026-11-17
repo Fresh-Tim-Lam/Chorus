@@ -24,12 +24,13 @@
 2. **Chorus 不是团队，运行也不是团队**：Chorus 是产品；运行是任务团队的一次执行。
 3. **不用裸词“产物”**：分别说 `开发成果` / `运行记录` / `研究成果`；汇报时标明“这是哪一类”。
 
-## 当前事实（2026-11-17）
+## 当前事实（2026-11-17，Lead 裁决 C-01/C-02）
 
-- **开发团队只有你 + 我（Lead）**；没有第二个常驻 agent。之前说的“研究团队”是编制计划，不是已存在的成员。
+- **开发团队 = 用户 + Lead + docs-curator**：docs-curator 是 **DSH 过渡期文档辅助成员**（domain=`docs`，写域 `docs/working/`），属于开发团队辅助，不是任务团队；没有其他常驻 agent。
 - **没有运行中的任务团队**；integration smoke 的 3 个 DSH session 是一次**测试运行**，跑完即销毁。
 - **研究任务团队尚未 spawn**；`research/roster.md` 是编制与写域，不是成员表。
-- Chorus 本体还不是能承载常驻任务团队的完整运行时；先把最小运行时做出来，再让开发团队/研究任务团队在 Chorus 上跑（dogfooding）。
+- **Lead 写域**：`docs/` 的正式文档（`docs/working/` 除外，归 docs-curator）；`team/`、`todo/`、`.chorus/`。
+- **DSH 过渡团队**：当前实际只有 Lead + docs-curator；0007 中的 Implementer/Reviewer 仍是计划，待用户确认后 spawn。
 
 ## 文件放哪
 
