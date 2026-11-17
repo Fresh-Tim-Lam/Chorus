@@ -60,6 +60,18 @@
 - 研究线：建立 `research/`（团队编制、议程、来源地图、Feng-Feng Wei 笔记）；
 - 确认检索对象为 **Feng-Feng Wei**（华南理工，EC × MAS），并与同名/相邻的 **Wei Feng**（LLM agent 批量 makespan，arXiv 2611.16661）区分。
 
+## 2026-11-17 Chorus MVP 桌面壳与常驻工作区
+
+**用户原话**：
+
+> chorus MVP中， chorus项目本身应该作为 MVP里面的常驻项目工作区，并且你们得移植团队过去，然后后面我就在那边给你们下达指令了，桌面壳你们可以先用dev态，也就是web 打端口那种程序窗口，  未来再考虑打包态，然后至于你们桌面壳打算从零开发，拆卸dsh组件，还是在dsh上面改装，请告诉我权衡和分析，但是必须做的一件事情就是，程序图标和名称得替换以便我区分
+
+**处理**：
+
+- 写 ADR-0010 提案：推荐 A 自建薄壳（Electron dev shell + Chorus Web UI + DSH SDK headless runtime），不 fork DSH 壳；
+- 常驻工作区 `chorus` + 团队迁移步骤 + 5 屏 MVP + 品牌验收；
+- 待用户确认路线、名称、图标方向后进入 S1。
+
 ## 2026-11-17 术语与团队事实澄清
 
 **用户原话**：

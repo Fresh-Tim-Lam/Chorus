@@ -59,6 +59,12 @@
 | MEM-1 | 记忆卫生：trash 目录 + TTL + memory-janitor + 禁止否定式 prompt | 提议（0009） | 注入路径不含 trash；删除审计可查 |
 | B1-1 | 元团队 v0（Lead + Implementer + Reviewer） | 未开始（B0 验收后） | 3 个真实开发任务 + review + 过程指标 |
 | B2-1 | 研发过程基线 + 一次策略/拓扑预注册实验 | 未开始（B1 后） | baseline + 预注册 + 可回滚 |
+| S0-1 | 桌面壳路线确认（A 自建薄壳/B 拆件/C 改装）+ 名称/图标方向 | 待用户确认 | ADR-0010 决策生效 |
+| S0-2 | Chorus 图标草案 2–3 个 + 应用名/`appId` 定稿 | 待确认 | 用户选定，能区分 DSH |
+| S1-1 | Electron dev shell + Vite web 骨架 + Chorus 名称/图标 | 未开始 | 窗口标题/任务栏/关于页为 Chorus |
+| S2-1 | Chorus daemon + 常驻工作区 `chorus` + 团队/任务/指令/事件 5 屏 | 未开始 | 用户能在 Chorus 窗口创建/查看任务 |
+| S3-1 | 团队迁移：导入任务/记忆卡，重建 DSH sessions | 未开始 | 用户在新窗口下第一条指令，旧 DSH 任务板停用 |
+| S4-1 | 打包态（后续） | 未开始 | 安装包/图标/签名 |
 
 ## P1 准备
 
