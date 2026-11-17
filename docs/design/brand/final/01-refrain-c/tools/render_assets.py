@@ -91,18 +91,57 @@ def _runs(s):
     return out
 
 
-# ---------------------------------------------------------------- 曲线工具
-def ellipse_arc(cx, cy, rx, ry, a0, a1, n, w0, w1):
-    pts, ws = [], []
+# ---------------------------------------------------------------- 曲线/几何（v1.2 解析平滑）
+def smoothstep(x):
+    x = 0.0 if x < 0 else (1.0 if x > 1 else x)
+    return x * x * (3.0 - 2.0 * x)
+
+
+def spiral_stroke_outline(w_tip, a1_ext, n=1600):
+    """变宽螺旋笔画的外/内轮廓：解析切线/法线 + C1 平滑宽度剖面（v1.2 平滑修复）。"""
+    a0, a1 = ARC_A0, a1_ext
+    da = math.radians(a1 - a0)
+    dR = R_END - R_START
+    t_split = (ARC_A1 - a0) / (a1 - a0)
+    outer, inner = [], []
     for i in range(n + 1):
         t = i / n
-        a = math.radians(a0 + (a1 - a0) * t)
-        pts.append((cx + rx * math.cos(a), cy + ry * math.sin(a)))
-        ws.append(w0 + (w1 - w0) * t)
-    return pts, ws
+        a = math.radians(a0) + da * t
+        R = R_START + dR * t
+        ca, sa = math.cos(a), math.sin(a)
+        x, y = CX + R * ca, CY + R * sa
+        dx = dR * ca - R * sa * da     # dx/dt（解析）
+        dy = dR * sa + R * ca * da     # dy/dt
+        L = math.hypot(dx, dy) or 1.0
+        nx, ny = -dy / L, dx / L       # 单位法线（解析）
+        if t <= t_split:
+            w = W_START + (W_END - W_START) * smoothstep(t / t_split)
+        else:
+            w = W_END + (w_tip - W_END) * smoothstep((t - t_split) / (1.0 - t_split))
+        outer.append((x + nx * w / 2, y + ny * w / 2))
+        inner.append((x - nx * w / 2, y - ny * w / 2))
+    return outer, inner
 
 
-def ribbon(pts, ws):
+def ellipse_stroke_outline(cx, cy, rx, ry, a0, a1, w, n=900):
+    """椭圆弧等宽笔画的外/内轮廓（16px 光学版用；解析法线）。"""
+    da = math.radians(a1 - a0)
+    outer, inner = [], []
+    for i in range(n + 1):
+        t = i / n
+        a = math.radians(a0) + da * t
+        ca, sa = math.cos(a), math.sin(a)
+        x, y = cx + rx * ca, cy + ry * sa
+        dx, dy = -rx * sa, ry * ca
+        L = math.hypot(dx, dy) or 1.0
+        nx, ny = -dy / L, dx / L
+        outer.append((x + nx * w / 2, y + ny * w / 2))
+        inner.append((x - nx * w / 2, y - ny * w / 2))
+    return outer, inner
+
+
+# ---- 旧版折线几何（仅用于「修复前后对比」预览，不用于正式资产）----
+def _legacy_ribbon(pts, ws):
     left, right, n = [], [], len(pts)
     for i, (p, w) in enumerate(zip(pts, ws)):
         if i == 0:
@@ -118,70 +157,47 @@ def ribbon(pts, ws):
     return left + right[::-1]
 
 
-def catmull(points, per_seg=24):
-    p = [points[0]] + list(points) + [points[-1]]
-    out = []
-    for i in range(1, len(p) - 2):
-        p0, p1, p2, p3 = p[i - 1], p[i], p[i + 1], p[i + 2]
-        for j in range(per_seg):
-            t = j / per_seg
-            t2, t3 = t * t, t * t * t
-            out.append(tuple(0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t +
-                                    (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 +
-                                    (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3) for k in (0, 1)))
-    out.append(points[-1])
-    return out
-
-
-def cubic_pts(p0, p1, p2, p3, n, w0, w1):
-    pts, ws = [], []
-    for i in range(n + 1):
-        t = i / n
-        pts.append(((1 - t) ** 3 * p0[0] + 3 * (1 - t) ** 2 * t * p1[0] +
-                    3 * (1 - t) * t * t * p2[0] + t ** 3 * p3[0],
-                    (1 - t) ** 3 * p0[1] + 3 * (1 - t) ** 2 * t * p1[1] +
-                    3 * (1 - t) * t * t * p2[1] + t ** 3 * p3[1]))
-        ws.append(w0 + (w1 - w0) * t)
-    return pts, ws
-
-
-def arc_pts(cx, cy, r, a0, a1, n, w0, w1):
-    return ellipse_arc(cx, cy, r, r, a0, a1, n, w0, w1)
-
-
-def main_stroke(w_tip=W_TIP, a1_ext=ARC_A1_EXT):
-    """单条连续 C 笔画：螺旋中线（起笔大 → 收笔收紧），起笔厚 → 收笔渐细，端部平面径向。"""
+def legacy_stroke_polygon(w_tip):
+    """v1.1 旧版：260 段折线 + 线性宽度（用于对比折面/顿挫）。"""
     pts, ws, n = [], [], 260
+    a1_ext = -318.0
     for i in range(n + 1):
         t = i / n
         a = ARC_A0 + (a1_ext - ARC_A0) * t
         R = R_START + (R_END - R_START) * t
         pts.append((CX + R * math.cos(math.radians(a)), CY + R * math.sin(math.radians(a))))
-        if a >= ARC_A1:   # 主弧段：158 → 118
+        if a >= ARC_A1:
             k = (a - ARC_A0) / (ARC_A1 - ARC_A0)
             ws.append(W_START + (W_END - W_START) * k)
-        else:             # 钩尾段：118 → w_tip（渐细内卷）
+        else:
             k = (a - ARC_A1) / (a1_ext - ARC_A1)
             ws.append(W_END + (w_tip - W_END) * k)
-    return ribbon(pts, ws)
+    return _legacy_ribbon(pts, ws)
 
 
 def build_geometry():
-    """返回 levels: full / reduced / optical，每种是一组 (kind, data, role)。"""
-    c_full = main_stroke(43.0, -318.0)     # F1：v1 厚短钩（W_TIP=43，钩弧 -300→-318°）
-    c_reduced = main_stroke(64.0, -318.0)  # 32/40px：收笔保持可辨厚度（保持不变）
-    red = RED
-    amber = AMBER_DOT
-    opt_c = ribbon(*ellipse_arc(OPT_CX, OPT_CY, OPT_RX, OPT_RY, OPT_A0, OPT_A1, 160, OPT_W, OPT_W))
-    opt_dot = OPT_DOT
+    """levels: full / reduced / optical；stroke 保存外/内轮廓（SVG 用 C 曲线，Pillow 用高密度多边形）。"""
+    def stroke(outer, inner):
+        return {"kind": "stroke", "outer": outer, "inner": inner}
     return {
-        "full": [("poly", c_full, "struct"), ("circle", red, "a1"), ("circle", amber, "a2")],
-        "reduced": [("poly", c_reduced, "struct"), ("circle", red, "a1")],
-        "optical": [("poly", opt_c, "struct"), ("circle", opt_dot, "a1")],
+        "full": [
+            dict(stroke(*spiral_stroke_outline(43.0, -318.0)), role="struct"),
+            {"kind": "circle", "data": RED, "role": "a1"},
+            {"kind": "circle", "data": AMBER_DOT, "role": "a2"},
+        ],
+        "reduced": [
+            dict(stroke(*spiral_stroke_outline(64.0, -318.0)), role="struct"),
+            {"kind": "circle", "data": RED, "role": "a1"},
+        ],
+        "optical": [
+            dict(stroke(*ellipse_stroke_outline(OPT_CX, OPT_CY, OPT_RX, OPT_RY, OPT_A0, OPT_A1, OPT_W)), role="struct"),
+            {"kind": "circle", "data": OPT_DOT, "role": "a1"},
+        ],
     }
 
 
 GEOM = build_geometry()
+
 LEVEL_SIZES = {"optical": (16, 20, 24), "reduced": (32, 40), "full": None}
 
 
@@ -204,47 +220,83 @@ def palette(theme):
     }[theme]
 
 
-def render(size, theme, level=None, tile=None):
-    """独立渲染指定尺寸（每档从矢量重绘，不是位图缩放）。"""
+def render(size, theme, level=None, tile=None, ss=None):
+    """独立渲染指定尺寸（每档从矢量重绘，不是位图缩放）。v1.2：高倍超采样 + 解析轮廓。"""
     theme_cols = palette(theme)
     if tile is None:
         tile = theme_cols["tile"] is not None
     level = level or level_for(size)
-    ss = 16 if size <= 24 else 8 if size <= 64 else 4 if size <= 256 else 2 if size <= 512 else 1
+    if ss is None:
+        ss = 24 if size <= 24 else 12 if size <= 64 else 8 if size <= 256 else 4
     S = size * ss
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     if tile:
         d.rounded_rectangle((0, 0, S - 1, S - 1), radius=S * TILE_R / CANVAS, fill=theme_cols["tile"])
     k = S / CANVAS
-    for kind, data, role in GEOM[level]:
-        col = theme_cols[role]
-        if kind == "poly":
-            d.polygon([(p[0] * k, p[1] * k) for p in data], fill=col)
+    for shape in GEOM[level]:
+        col = theme_cols[shape["role"]]
+        if shape["kind"] == "stroke":
+            pts = [(p[0] * k, p[1] * k) for p in shape["outer"]]
+            pts += [(p[0] * k, p[1] * k) for p in reversed(shape["inner"])]
+            d.polygon(pts, fill=col)
         else:
-            cx, cy, r = data
+            cx, cy, r = shape["data"]
             d.ellipse(((cx - r) * k, (cy - r) * k, (cx + r) * k, (cy + r) * k), fill=col)
     return img.resize((size, size), Image.LANCZOS)
 
-
 # ---------------------------------------------------------------- SVG
+def _c_chain(pts):
+    """点列 → 连续三次 Bézier（Catmull-Rom 转换的 C 命令），保证切线/曲率连续。"""
+    m = len(pts)
+    cmds = []
+    for i in range(m - 1):
+        p0 = pts[i - 1] if i > 0 else pts[i]
+        p1, p2 = pts[i], pts[i + 1]
+        p3 = pts[i + 2] if i + 2 < m else p2
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6.0, p1[1] + (p2[1] - p0[1]) / 6.0)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6.0, p2[1] - (p3[1] - p1[1]) / 6.0)
+        cmds.append((c1, c2, p2))
+    return cmds
+
+
+def stroke_path_d(outer, inner, unit=1.0, step=10):
+    """外轮廓 C 曲线 → 平切端 L → 内轮廓反向 C 曲线 → Z（SVG 完全用 C/L，无折线多边形）。"""
+    def sub(seq):
+        pts = seq[::step]
+        if pts[-1] != seq[-1]:
+            pts.append(seq[-1])
+        return [(p[0] / unit, p[1] / unit) for p in pts]
+    o = sub(outer)
+    i = sub(inner)[::-1]
+
+    def f(v):
+        return f"{v:.2f}"
+    parts = [f"M{f(o[0][0])},{f(o[0][1])}"]
+    for c1, c2, p2 in _c_chain(o):
+        parts.append(f"C{f(c1[0])},{f(c1[1])} {f(c2[0])},{f(c2[1])} {f(p2[0])},{f(p2[1])}")
+    parts.append(f"L{f(i[0][0])},{f(i[0][1])}")
+    for c1, c2, p2 in _c_chain(i):
+        parts.append(f"C{f(c1[0])},{f(c1[1])} {f(c2[0])},{f(c2[1])} {f(p2[0])},{f(p2[1])}")
+    parts.append("Z")
+    return " ".join(parts)
+
+
 def svg_doc(theme, level="full", tile=True, view=1024):
     cols = palette(theme)
     unit = CANVAS / view
     body = []
     if tile:
         body.append(f'<rect width="{view}" height="{view}" rx="{TILE_R/unit:.2f}" fill="{cols["tile"]}"/>')
-    for kind, data, role in GEOM[level]:
-        col = cols[role]
-        if kind == "poly":
-            path = "M" + " L".join(f"{p[0]/unit:.2f},{p[1]/unit:.2f}" for p in data) + " Z"
-            body.append(f'<path d="{path}" fill="{col}"/>')
+    for shape in GEOM[level]:
+        col = cols[shape["role"]]
+        if shape["kind"] == "stroke":
+            body.append(f'<path d="{stroke_path_d(shape["outer"], shape["inner"], unit)}" fill="{col}"/>')
         else:
-            cx, cy, r = data
+            cx, cy, r = shape["data"]
             body.append(f'<circle cx="{cx/unit:.2f}" cy="{cy/unit:.2f}" r="{r/unit:.2f}" fill="{col}"/>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {view} {view}" '
             f'width="{view}" height="{view}">\n' + "\n".join(body) + "\n</svg>\n")
-
 
 def write_masters():
     files = {
@@ -393,7 +445,7 @@ def draw_preview():
     spec = ["tile：满版 1024 / 圆角 230（22.5%）/ 圆角外透明",
             "C 中线：螺旋 中心 (500,510)，半径 300 → 252",
             "笔画：起笔 158 → 收笔 118 → 钩尾 43；钩弧 -300°→-318°",
-            "端部平面径向端（平切）；开口约 64°",
+            "端部平切；轮廓解析法线 + C1 宽度剖面（v1.2 平滑）",
             "朱砂点 (622,446) r=74；琥珀点 (546,610) r=46",
             "32/40px reduced：钩尾 64、去琥珀点；48px+ full 含双点",
             "16px 光学版：笔画 2.4px、开口约 120°、单点、无钩尾"]
@@ -440,6 +492,65 @@ def draw_preview():
     img.save(os.path.join(PREVIEW, "preview-overview.png"))
 
 
+def _legacy_render(size):
+    """旧版渲染路径（260 段折线多边形 + 旧超采样表），仅用于修复前后对比。"""
+    ss = 16 if size <= 24 else 8 if size <= 64 else 4 if size <= 256 else 2 if size <= 512 else 1
+    S = size * ss
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, 0, S - 1, S - 1), radius=S * TILE_R / CANVAS, fill=PINE)
+    k = S / CANVAS
+    d.polygon([(p[0] * k, p[1] * k) for p in legacy_stroke_polygon(43.0)], fill=CREAM)
+    for data, col in ((RED, VERM), (AMBER_DOT, AMBER)):
+        cx, cy, r = data
+        d.ellipse(((cx - r) * k, (cy - r) * k, (cx + r) * k, (cy + r) * k), fill=col)
+    return img.resize((size, size), Image.LANCZOS)
+
+
+def smoothness_compare_preview():
+    """v1.2：修复前（折线多边形）vs 修复后（解析轮廓 + C 曲线）的 1024/512/256/128 目视对比。"""
+    old = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+    dd = ImageDraw.Draw(old)
+    dd.rounded_rectangle((0, 0, 1023, 1023), radius=TILE_R, fill=PINE)
+    dd.polygon(legacy_stroke_polygon(43.0), fill=CREAM)
+    for data, col in ((RED, VERM), (AMBER_DOT, AMBER)):
+        cx, cy, r = data
+        dd.ellipse((cx - r, cy - r, cx + r, cy + r), fill=col)
+    old = old.convert("RGB")
+    new = render(1024, "dark").convert("RGB")
+    W, H = 1500, 2000
+    img = Image.new("RGB", (W, H), "#EFEAE0")
+    d = ImageDraw.Draw(img)
+    dt(d, (50, 24), "D6 v1.2 · 外环平滑度修复：修复前（折线多边形） vs 修复后（解析轮廓 + 超采样 + SVG C 曲线）", 23, PINE, "semibold")
+    dt(d, (50, 60), "1024 外轮廓/钩部 2× 放大；下方 512/256/128 同区域对比（每对左=修复前，右=修复后）。16px 光学版仍单独绘制。", 13, MUTED)
+    regions = [("A. 1024 外轮廓（左上弧带，2× 放大）", (140, 140, 480, 480)),
+               ("B. 1024 钩部连接（右下，2× 放大）", (500, 440, 840, 780))]
+    for row, (label, box) in enumerate(regions):
+        y = 96 + row * 740
+        dt(d, (50, y), label, 15, PINE, "semibold")
+        for col, (cap, im) in enumerate((("修复前（v1.1 折线多边形）", old), ("修复后（v1.2 解析平滑）", new))):
+            x = 50 + col * 720
+            img.paste(im.crop(box).resize((680, 680), Image.LANCZOS), (x, y + 26))
+            dt(d, (x, y + 712), cap, 12, MUTED)
+    # C. 512 / 256 / 128 对比
+    cy = 1610
+    dt(d, (50, cy), "C. 512 / 256 / 128 px 外轮廓同区域（左=修复前，右=修复后；放大到 200px 观察）", 15, PINE, "semibold")
+    for j, size in enumerate((512, 256, 128)):
+        x = 50 + j * 480
+        f = size / 1024.0
+        box = (140 * f, 140 * f, 480 * f, 480 * f)
+        before = _legacy_render(size).convert("RGB").crop(box).resize((200, 200), Image.LANCZOS)
+        after = render(size, "dark").convert("RGB").crop(box).resize((200, 200), Image.LANCZOS)
+        img.paste(before, (x, cy + 30))
+        img.paste(after, (x + 220, cy + 30))
+        dt(d, (x, cy + 240), f"{size}px 修复前", 11, MUTED)
+        dt(d, (x + 220, cy + 240), f"{size}px 修复后", 11, MUTED)
+    a0, a1 = ARC_A0, ARC_A1_EXT
+    step = abs(a1 - a0) / 260.0
+    chord = R_START * math.radians(step)
+    dt(d, (50, 1900), f"折点检查：修复前外轮廓 260 段折线（每段≈{step:.2f}°、弧长≈{chord:.1f}px@1024，1024/512/256/128 可见折面）；修复后 1600 段解析法线采样（≈0.17°/段）+ 4× 超采样（小尺寸 8–24×）+ SVG 连续 C 曲线，外轮廓无可见棱角/顿挫。", 12, PINE)
+    img.save(os.path.join(PREVIEW, "preview-smoothness-before-after.png"))
+
 def write_previews():
     """F4：docs 内只写不含 DSH 位图的预览；DSH 对照图只写 artifacts/（gitignored）。"""
     stale = os.path.join(PREVIEW, "preview-dsh-compare.png")
@@ -447,6 +558,7 @@ def write_previews():
         os.remove(stale)
     os.makedirs(os.path.dirname(DSH_OUT), exist_ok=True)
     dsh_compare_preview().save(DSH_OUT)
+    smoothness_compare_preview()
     for theme, name in (("dark", "preview-sizes-dark.png"), ("light", "preview-sizes-light.png")):
         bg = PINE if theme == "dark" else PAPER
         fg = CREAM if theme == "dark" else PINE

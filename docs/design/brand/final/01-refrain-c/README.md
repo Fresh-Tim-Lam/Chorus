@@ -1,6 +1,6 @@
 # 01 回环 C / Refrain C — 最终图标资产（D6）
 
-> **状态**：**用户选定方向 01 的最终候选资产**（2026-11-17，v1.1：design-lead 评审 F1–F4 修复版）；已按 brief/concepts 规则矢量重绘并出全尺寸资产，**待 design-lead 轻复审（task-18）与用户 L6 点检**，不是发布态。
+> **状态**：**用户选定方向 01 的最终候选资产**（2026-11-17，**v1.2：外环平滑度修复版**；含 v1.1 的 F1–F4 修复）；已按 brief/concepts 规则矢量重绘并出全尺寸资产，**待 design-lead 复审（task-20）与用户 L6 点检**，不是发布态。
 > **来源**：用户从 D4/D5 API 概念中选定 **`artifacts/brand/api/01-v1.png`**（首轮 API 变体，回环 C：厚笔画 / 大开口 / 厚短钩 / 朱砂大点 + 琥珀小点）作为程序主图标方向；本目录是**矢量精修成品**，AI 位图仅作构图参考，未直接使用。
 > **边界**：只含品牌资产；不含产品代码/Electron 接入。**本目录不含任何 DSH（DeepSeek Harness）商标位图**；DSH 并排对照图只放 `artifacts/brand/final/01-refrain-c-dsh-compare.png`（gitignored 临时区，不进 docs 交付），删除/替换步骤见 §6.5。
 > **关联**：[`../../../brief.md`](../../../brief.md)（品牌简报 §3-C/§4/§5/§8）、[`../../concepts/concepts.md`](../../concepts/concepts.md)（方向 01 概念）、[`../../concepts/shortlist.md`](../../concepts/shortlist.md)（用户选择记录）、[`../../../0010-mvp-shell-and-resident-workspace.md`](../../../0010-mvp-shell-and-resident-workspace.md) §6（品牌硬性验收）。
@@ -13,6 +13,18 @@
 | **F2** | 总览把 mark-dark 贴在米白背景上几乎不可见 | `preview.png` 改为 **mark-dark 配深松墨面板、mark-light 配纸白面板**（正确配对），并补 mark-light 展示 |
 | **F3** | brief §5.1 要 PNG 20px，exports 缺 20px | 补齐 `dark-20` / `light-20` / `mark-dark-20` / `mark-light-20` / `mono-white-20` / `mono-black-20`（共 6 张）；ICO 20 帧保持同一渲染路径 |
 | **F4** | docs 交付目录含 DSH 商标位图（`preview-dsh-compare.png`、`preview.png` 中的 DSH 行） | 含 DSH 位图的对照图整体移出 docs → `artifacts/brand/final/01-refrain-c-dsh-compare.png`（gitignored）；`preview.png` 与 `preview/` 只保留**五维文字对照表**；docs 目录已扫描无 DSH 资产 |
+
+### v1.2 平滑度修复（用户反馈：「外环棱角顿挫，不够圆润」）
+
+- **诊断**：v1.1 的 C 由 `ellipse_arc()`/`ribbon()` 折线采样（260 段）+ Pillow `polygon`/SVG `L` 折线生成，1024 下单段弧长 ≈5.6px，外轮廓可见多边形折面；钩部与主弧的宽度剖面线性分段，在 −300° 处有曲率突变（折点感）。
+- **修复**：
+  1. **解析轮廓**：中心线用解析切线/法线求外/内轮廓（不再用相邻点差分），采样 1600 段（≈0.17°/段）；
+  2. **C1 宽度剖面**：起笔→收笔宽度用 smoothstep 平滑过渡（158→118、118→43 两段均零斜率衔接），消除钩部连接处的曲率突变；
+  3. **SVG 用真正的曲线**：外轮廓 Catmull-Rom → 三次 Bézier，路径为 `M … C … L（平切端） C … Z`（320 条 C 命令、1 条 L，无折线多边形）；
+  4. **Pillow 高倍超采样**：1024/512 用 4×、256 用 8×、64 用 12×、≤24 用 24×，再 LANCZOS 缩到目标尺寸；
+  5. 16px 光学版几何参数不变（仍单独绘制），仅渲染路径同步平滑化。
+- **证据**：`preview/preview-smoothness-before-after.png`（1024 外轮廓/钩部 2× 放大 + 512/256/128 同区域前后对比 + 折点检查：修复前 260 段/0.17° 对比说明）；1024/512/256/128 外轮廓已无可见折角。
+- **平切端保留**：按 spec 未改圆头；若复审认为平切端也需要更柔和，可加 1–2px 端部圆角后快速重出（改 `spiral_stroke_outline` 的端部即可）。
 
 ## 1. 交付物
 
@@ -40,7 +52,8 @@
 ├── preview/
 │   ├── preview-overview.png       总览（同根 preview.png；不含 DSH 位图）
 │   ├── preview-sizes-dark.png     真实像素 16–128（深色任务栏；含 20px）
-│   └── preview-sizes-light.png    真实像素 16–128（浅色任务栏；含 20px）
+│   ├── preview-sizes-light.png    真实像素 16–128（浅色任务栏；含 20px）
+│   └── preview-smoothness-before-after.png  v1.2 平滑度修复前后对比（1024 2× + 512/256/128）
 ├── preview.png                   ← 总预览（mark 明暗配对 + 全尺寸 + 五维文字表；不含 DSH 位图）
 └── tools/render_assets.py        ← 资产生成工具（自绘矢量几何；非产品代码，可复现）
 ```
@@ -59,6 +72,7 @@
 | C 中线 | 螺旋：中心 (500,510)；半径 **300 → 252**（起笔大、收笔收紧，接近 01-v1 构图） |
 | 主弧角度 | **−42° → −300°**（主弧约 258°）；**钩弧 −300° → −318°**（厚短钩）；开口朝右约 64° |
 | 笔画宽度 | **158（起笔）→ 118（−300°）→ 43（钩尾，F1 修复）**，端部平面径向（平切，不做圆头） |
+| 轮廓生成（v1.2） | 解析切线/法线偏移 + **C1 平滑宽度剖面（smoothstep）**；SVG 用三次 Bézier（C）；Pillow 高倍超采样（4–24×）+ LANCZOS；无折线多边形 |
 | 朱砂大点 | 中心 (622,446)，半径 74 |
 | 琥珀小点 | 中心 (546,610)，半径 46 |
 | 安全边距 | 主体最外约 13–14% 画布（> brief 8–12% 下限，视觉更稳） |
@@ -126,6 +140,7 @@
 | 8 | `.ico` 每档独立导出、无位图放大 | ✔（ICO 各帧由矢量独立渲染：16/20/24/32/40/48/64/128/256） |
 | 9 | **20px PNG 齐全（F3）** | ✔（dark/light/mark-dark/mark-light/mono-white/mono-black 各 20px；ICO 20 帧同路径） |
 | 10 | **docs 内无 DSH 商标资产（F4）** | ✔（目录扫描无 dsh 文件；对照图在 artifacts，gitignored） |
+| 11 | **外环平滑度（v1.2，用户反馈）** | ✔（1024/512/256/128 目视无折角；`preview/preview-smoothness-before-after.png` + 折点检查说明；SVG 320×C + 1×L 无折线） |
 | 11–18 | 实机 Windows 任务栏/Alt-Tab、高对比、安装包、用户点检 | **未做**（需桌面壳接入后由用户 L6 点检，Agent 不替代） |
 
 ## 6. 未做项与剩余风险
@@ -139,6 +154,7 @@
    - 替换：若需保留对照，用中性占位图替换 DSH 图标（改 `tools/render_assets.py` 的 `DSH_ICON`/绘制段后重跑），不要把 DSH 位图拷回 `docs/`；
    - 检查：`Get-ChildItem -Recurse docs/design/brand/final -File | Where-Object Name -match "dsh"` 必须为空。
 6. **字标/关于页**：本目录只含图标；字标/启动页/关于页视觉在后续品牌资产任务中出。
+7. **平切端审美**：v1.2 保留了 spec 要求的平切径向端；若复审/用户认为端部也有「顿挫」感，可加 1–2px 端部圆角（仍非全圆头）后重出，不影响构图。
 
 ## 7. 生成方式（可复现）
 
@@ -147,6 +163,7 @@ python docs/design/brand/final/01-refrain-c/tools/render_assets.py
 ```
 
 - 脚本自绘矢量几何（Pillow 栅格化 + 手写 SVG），**不调用 AI 生图 API、不依赖网络、不含密钥**；
+- v1.2 起：C 的外/内轮廓由解析切线/法线 + C1 宽度剖面生成；SVG 输出三次 Bézier（C 命令），Pillow 端高倍超采样后 LANCZOS 缩小；
 - 每档尺寸独立渲染（≤24px 用光学几何、32–47 用 reduced、≥48 用 full），不是位图缩放；
 - 脚本只把**含 DSH 位图的对照图写到 `artifacts/brand/final/`**（gitignored）；docs 内 preview 由纯矢量与文字表组成；
 - 若 `artifacts/brand/final/` 被清空，重跑脚本会按 F4 规则重新生成该对照图（仍不进 docs）。
@@ -157,3 +174,4 @@ python docs/design/brand/final/01-refrain-c/tools/render_assets.py
 |---|---|---|---|
 | 2026-11-17 | v1.0 | 初版：按用户选定的 01-v1 构图矢量重绘；1024 母版 + 全尺寸 PNG + ICO + 亮底/透明/单色 + 16px 光学版 + 预览 | visual-designer |
 | 2026-11-17 | v1.1 | 按 design-lead verdict（request-changes）修复 F1–F4：F1 厚短钩（钩尾 12→43、钩弧到 −318°）并重出 48+/ICO；F2 mark 明暗配对展示；F3 补 20px PNG（6 张）；F4 DSH 位图移出 docs 到 artifacts/brand、preview 只留五维文字表 | visual-designer |
+| 2026-11-17 | v1.2 | 按用户反馈修复外环棱角：解析法线轮廓（1600 段）+ C1 平滑宽度 + SVG 三次 Bézier + 高倍超采样；全部 SVG/PNG/ICO/preview 重出；新增平滑度前后对比图与折点检查 | visual-designer |

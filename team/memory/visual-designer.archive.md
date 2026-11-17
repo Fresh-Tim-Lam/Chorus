@@ -23,3 +23,46 @@ authority: machine
 
 
 
+
+<!-- archived team-memory-card section -->
+## visual-designer · D3：Chorus 图标概念板（3–5 版）
+<!-- task-id: task-12 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-12「D3：Chorus 图标概念板（3–5 版）」：docs/design/brand/concepts/README.md, docs/design/brand/concepts/shortlist.md, docs/design/brand/concepts/concepts.md, docs/design/brand/concepts/boards/overview-board.png, docs/design/brand/concepts/boards/01-refrain-c-board.png, docs/design/brand/concepts/boards/02-gather-ring-board.png, docs/design/brand/concepts/boards/03-ensemble-stage-board.png, docs/design/brand/concepts/boards/04-three-into-one-board.png, artifacts/brand/concepts/CHECKLIST.md, artifacts/brand/concepts/dsh-comparison/cmp-refrain-c.png, artifacts/brand/concepts/boards/mono-check.png, artifacts/brand/concepts/render_concepts.py
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 bash 失败：Error: unknown tool "bash"
+- 工具 web_search 失败：Error: queries must contain at most 4 queries
+- 工具 web_fetch 失败：Error: URL hostname "127.0.0.1" resolves to a non-public IP address
+- 工具 web_fetch 失败：Error: web fetch failed: TypeError: fetch failed
+- 工具 read_image 失败：Error: cannot read "D:\AAA_Project\Chorus\artifacts\brand\refs\direction-moodboards\01-refrain-c.png": not found
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+## visual-designer · D4：用方舟 API 生成 01/02 图标概念变体
+<!-- task-id: task-13 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-13「D4：用方舟 API 生成 01/02 图标概念变体」：artifacts/brand/api/api-variants.md, artifacts/brand/api/contact-sheet.png, artifacts/brand/api/01-v1.png, artifacts/brand/api/01-v2.png, artifacts/brand/api/01-v3.png, artifacts/brand/api/02-v1.png, artifacts/brand/api/02-v2.png, artifacts/brand/api/02-v3.png, artifacts/brand/api/api-log.json, artifacts/brand/api/generate_variants.py, artifacts/brand/api/_validation-test.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
