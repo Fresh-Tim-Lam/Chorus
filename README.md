@@ -2,7 +2,7 @@
 
 > 面向 DSH（DeepSeek Harness）的多 Agent 协作 harness。目标：用可测量、可回滚的「群体智能涌现层」重构现有 Agent Teams 插件——先保证可靠性（L0），再逐项启用机制（L1），项目参数与基线归本仓库所有（L2）。
 
-**状态（2026-11-16）**：P0 骨架初始化完成；架构方向已定为 **C'：集群原生 orchestrator + DSH SDK 作为个体 agent runtime**（ADR-0004 采纳），N0 能力 spike 通过（`docs/design/0005-sdk-worker-spike.md`）。**N1 orchestration 基准 harness 已跑通**（fake worker，3 runs 复现），并生成可检查的静态报告（`benchmarks/n1/results/2026-11-16-orchestration-o1/report.html`：任务 / 协作过程 / 产出 / 指标）；integration 真实 session 档与 L0 验收未完成。
+**状态（2026-11-17）**：P0 骨架初始化完成；架构方向已定为 **C'：集群原生 orchestrator + DSH SDK 作为个体 agent runtime**（ADR-0004 采纳），N0 能力 spike 通过。**N1 垂直切片已通过**：orchestration 基准（3 runs 复现）+ integration_smoke（真实 DSH 3 sessions，3/3 任务完成、证据可验证），报告见 `benchmarks/n1/results/2026-11-17T12-29-39-314Z-integration-smoke/report.html`。真实 12 任务 baseline、产品化 DSH worker、UI/L0 验收仍未完成。
 
 - 机制：M2 适应度 = `measure`（只采集，不影响决策）；其余机制 `off`（M6 关闭时行为 = hub）；
 - 基线：尚未采集。P1 完成 ≥10 个同类任务后回填 [`.chorus/metrics.yaml`](.chorus/metrics.yaml)；
@@ -38,6 +38,7 @@
 | [`arch/`](arch/README.md) | 图示契约（Covenant 看板，待接入） |
 | [`scripts/`](scripts/README.md) | 可复用开发脚本（版本同步、布局自检） |
 | [`benchmarks/`](benchmarks/README.md) | 基线与基准数据 |
+| [`research/`](research/README.md) | 多智能体论文科研线：团队、议程、来源地图、复现与论文 |
 | [`resources/`](resources/README.md) | 随项目分发的静态资源 |
 | [`config/`](config/README.md) | 本机配置样例（真实配置不入库） |
 | [`packaging/`](packaging/README.md) | 打包发布脚本与配置（待建立） |
@@ -64,6 +65,7 @@ pnpm build            # 依赖安装后可用
 - 实验预注册：[`docs/experiments/experiment-log.md`](docs/experiments/experiment-log.md)
 - 评审协议：[`docs/conventions/review-protocol.md`](docs/conventions/review-protocol.md)
 - 术语表：[`docs/reference/glossary.md`](docs/reference/glossary.md)
+- 研究线：[`research/README.md`](research/README.md)（多智能体论文科研团队与议程）
 
 ## 语言约定
 

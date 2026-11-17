@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chorus 运行报告 — 2026-11-17T12-29-39-314Z-integration-smoke</title>
+<style>
+  :root { color-scheme: light; --bg:#f6f7f9; --card:#fff; --line:#dfe3e8; --ink:#1f2328; --muted:#667085; --accent:#2563eb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.5 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#111827; color:#f9fafb; padding:20px 28px; }
+  header h1 { margin:0 0 6px; font-size:20px; }
+  header .meta { color:#cbd5e1; font-size:13px; }
+  nav { position:sticky; top:0; z-index:2; background:#fff; border-bottom:1px solid var(--line); padding:10px 28px; display:flex; gap:18px; }
+  nav a { color:var(--accent); text-decoration:none; font-weight:600; }
+  main { max-width:1280px; margin:0 auto; padding:18px 28px 60px; }
+  section.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin:16px 0; }
+  h2 { margin:0 0 12px; font-size:17px; }
+  h3 { margin:16px 0 8px; font-size:15px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { border-bottom:1px solid var(--line); padding:7px 8px; text-align:left; vertical-align:top; font-size:13px; }
+  th { background:#fafbfc; color:var(--muted); font-weight:600; position:sticky; top:44px; }
+  code { background:#f1f3f5; padding:1px 4px; border-radius:4px; font-size:12px; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:999px; background:#eef2ff; color:#3730a3; font-size:12px; }
+  .status-completed .badge { background:#dcfce7; color:#166534; }
+  .status-in_progress .badge { background:#fef9c3; color:#854d0e; }
+  .status-skipped .badge { background:#fee2e2; color:#991b1b; }
+  .num { color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .detail { color:var(--muted); font-size:12px; }
+  .kind { font-family:ui-monospace, monospace; font-size:12px; }
+  #timeline-filter { width:100%; padding:9px 11px; margin:0 0 10px; border:1px solid var(--line); border-radius:8px; }
+  .metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
+  .metric { border:1px solid var(--line); border-radius:9px; padding:12px; }
+  .metric-label { color:var(--muted); font-size:12px; }
+  .metric-value { font-size:22px; font-weight:700; margin-top:4px; }
+  .acceptance li, .details li { margin:2px 0; }
+  .acceptance .ok { color:#166534; } .acceptance .fail { color:#991b1b; }
+  .muted { color:var(--muted); }
+  details { margin:6px 0; } summary { cursor:pointer; }
+  pre { background:#0f172a; color:#e2e8f0; padding:12px; border-radius:8px; overflow:auto; max-height:320px; font-size:12px; }
+  .agent-output { margin-bottom:14px; }
+  @media (max-width:760px){ th:nth-child(7), td:nth-child(7) { display:none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Chorus 运行报告</h1>
+  <div class="meta">run: 2026-11-17T12-29-39-314Z-integration-smoke · profile: integration_smoke · worker: dsh · seed: 0 · completed: 3/12 · generated: 2026-11-17T12:29:54.015Z</div>
+</header>
+<nav>
+  <a href="#tasks">① 任务</a>
+  <a href="#timeline">② 协作过程</a>
+  <a href="#outputs">③ 产出</a>
+  <a href="#metrics">④ 指标与验收</a>
+  <a href="#raw">原始数据</a>
+</nav>
+<main>
+  <section class="card" id="tasks"><h2>① 任务板</h2><table class="task-table">
+    <thead><tr><th>ID</th><th>类</th><th>标题</th><th>状态</th><th>Owner</th><th>尝试</th><th>耗时</th><th>证据</th></tr></thead>
+    <tbody>
+    <tr class="status-completed">
+      <td><code>DOC-01</code></td>
+      <td>doc</td>
+      <td>提取摘要</td>
+      <td><span class="badge">completed</span></td>
+      <td>agent-1</td>
+      <td>1</td>
+      <td>2749 ms</td>
+      <td><code>answer.md</code></td>
+    </tr>
+    <tr class="status-pending">
+      <td><code>DOC-02</code></td>
+      <td>doc</td>
+      <td>生成术语表</td>
+      <td><span class="badge">pending</span></td>
+      <td>—</td>
+      <td>0</td>
+      <td>—</td>
+      <td><code>glossary.md</code></td>
+    </tr>
+    <tr class="status-pending">
+      <td><code>DOC-03</code></td>
+      <td>doc</td>
+      <td>补齐变更记录（缺证据→重开）</td>
+      <td><span class="badge">pending</span></td>
+      <td>—</td>
+      <td>0</td>
+      <td>—</td>
+      <td><code>changelog.md</code></td>
+    </tr>
+    <tr class="status-completed">
+      <td><code>CS-01</code></td>
+      <td>code-small</td>
+      <td>实现 sum 函数</td>
+      <td><span class="badge">completed</span></td>
+      <td>agent-2</td>
+      <td>1</td>
+      <td>9887 ms</td>
+      <td><code>src/sum.mjs</code></td>
+    </tr>
+    <tr class="status-pending">
+      <td><code>CS-02</code></td>
+      <td>code-small</td>
+      <td>实现 fizzbuzz（写域冲突场景）</td>
+      <td><span class="badge">pending</span></td>
+      <td>—</td>
+      <td>0</td>
+      <td>—</td>
+      <td><code>src/fizzbuzz.mjs</code></td>
+    </tr>
+    <tr class="status-pending">
+      <td><code>CS-03</code></td>
+      <td>code-small</td>
+      <td>实现词数统计 CLI</td>
+      <td><span class="badge">pending</span></td>
+      <td>—</td>
+      <td>0</td>
+      <td>—</td>
+      <td><code>scripts/wordcount.mjs</code><br><code>input.txt</code></td>
+    </tr>
+    <tr class="status-pending">
+      <td><code>CL-01</code></td>
+      <td>code-large</td>
+      <td>三文件算术库（慢启动场景）</td>
+      <td><span class="badge">pending</span></td>
+      <td>—</td>
+      <td>0</td>
+      <td>—</td>
+      <td><code>math/add.mjs</code><br><code>math/mul.mjs</code><br><code>index.mjs</code></td>
+    </tr>
+    <tr class="status-pending">
+      <td><code>CL-02</code></td>
+      <td>code-large</td>
+      <td>拆分格式化模块</td>
+      <td><span class="badge">pending</span></td>
+      <td>—</td>
+      <td>0</td>
+      <td>—</td>
+      <td><code>lib/format.mjs</code><br><code>index.mjs</code></td>
+    </tr>
+    <tr class="status-completed">
+      <td><code>RV-01</code></td>
+      <td>review</td>
+      <td>评审 diff 并给 verdict</td>
+      <td><span class="badge">completed</span></td>
+      <td>agent-3</td>
+      <td>1</td>
+      <td>10711 ms</td>
+      <td><code>verdict.json</code></td>
+    </tr>
+    <tr class="status-pending">
+      <td><code>RV-02</code></td>
+      <td>review</td>
+      <td>找出 off-by-one（缺证据→重开）</td>
+      <td><span class="badge">pending</span></td>
+      <td>—</td>
+      <td>0</td>
+      <td>—</td>
+      <td><code>verdict.json</code></td>
+    </tr>
+    <tr class="status-pending">
+      <td><code>RS-01</code></td>
+      <td>research</td>
+      <td>基于给定材料写研究摘要</td>
+      <td><span class="badge">pending</span></td>
+      <td>—</td>
+      <td>0</td>
+      <td>—</td>
+      <td><code>research.md</code></td>
+    </tr>
+    <tr class="status-pending">
+      <td><code>RS-02</code></td>
+      <td>research</td>
+      <td>方案对比（拒绝认领场景）</td>
+      <td><span class="badge">pending</span></td>
+      <td>—</td>
+      <td>0</td>
+      <td>—</td>
+      <td><code>recommendation.md</code></td>
+    </tr></tbody>
+  </table></section>
+  <section class="card" id="timeline"><h2>② 协作过程</h2><input id="timeline-filter" placeholder="过滤：agent / 任务 / 事件，如 DOC-01 或 claim" />
+    <table class="timeline-table">
+      <thead><tr><th>虚拟时间</th><th>Agent</th><th>任务</th><th>事件</th><th>细节</th></tr></thead>
+      <tbody>
+    <tr data-agent="" data-task="" data-kind="run_started">
+      <td class="num">0</td>
+      <td>—</td>
+      <td>—</td>
+      <td><span class="kind">run_started</span></td>
+      <td class="detail"></td>
+    </tr>
+    <tr data-agent="" data-task="DOC-01" data-kind="task_created">
+      <td class="num">3761</td>
+      <td>—</td>
+      <td>DOC-01</td>
+      <td><span class="kind">task_created</span></td>
+      <td class="detail"></td>
+    </tr>
+    <tr data-agent="" data-task="DOC-01" data-kind="task_ready">
+      <td class="num">3761</td>
+      <td>—</td>
+      <td>DOC-01</td>
+      <td><span class="kind">task_ready</span></td>
+      <td class="detail"></td>
+    </tr>
+    <tr data-agent="" data-task="CS-01" data-kind="task_created">
+      <td class="num">3761</td>
+      <td>—</td>
+      <td>CS-01</td>
+      <td><span class="kind">task_created</span></td>
+      <td class="detail"></td>
+    </tr>
+    <tr data-agent="" data-task="CS-01" data-kind="task_ready">
+      <td class="num">3762</td>
+      <td>—</td>
+      <td>CS-01</td>
+      <td><span class="kind">task_ready</span></td>
+      <td class="detail"></td>
+    </tr>
+    <tr data-agent="" data-task="RV-01" data-kind="task_created">
+      <td class="num">3762</td>
+      <td>—</td>
+      <td>RV-01</td>
+      <td><span class="kind">task_created</span></td>
+      <td class="detail"></td>
+    </tr>
+    <tr data-agent="" data-task="RV-01" data-kind="task_ready">
+      <td class="num">3762</td>
+      <td>—</td>
+      <td>RV-01</td>
+      <td><span class="kind">task_ready</span></td>
+      <td class="detail"></td>
+    </tr>
+    <tr data-agent="agent-3" data-task="RV-01" data-kind="wake_request">
+      <td class="num">3787</td>
+      <td>agent-3</td>
+      <td>RV-01</td>
+      <td><span class="kind">wake_request</span></td>
+      <td class="detail"></td>
+    </tr>
+    <tr data-agent="agent-3" data-task="RV-01" data-kind="claim">
+      <td class="num">3787</td>
+      <td>agent-3</td>
+      <td>RV-01</td>
+      <td><span class="kind">claim</span></td>
+      <td class="detail">attempt=1</td>
+    </tr>
+    <tr data-agent="agent-3" data-task="RV-01" data-kind="step/start">
+      <td class="num">3788</td>
+      <td>agent-3</td>
+      <td>RV-01</td>
+      <td><span class="kind">step/start</span></td>
+      <td class="detail"></td>
+    </tr>
+    <tr data-agent="agent-2" data-task="CS-01" data-kind="wake_request">
+      <td class="num">3788</td>
+      <td>agent-2</td>
+      <td>CS-01</td>
+      <td><span class="kind">wake_request</span></td>
+      <td class="detail"></td>
+    </tr>
+    <tr data-agent="agent-2" data-task="CS-01" data-kind="claim">
+      <td class="num">3788</td>
+      <td>agent-2</td>
+      <td>CS-01</td>
+      <td><span class="kind">claim</span></td>
+      <td class="detail">attempt=1</td>
+    </tr>
+    <tr data-agent="agent-2" data-task="CS-01" data-kind="step/start">
+      <td class="num">3789</td>
+      <td>agent-2</td>
+      <td>CS-01</td>
+      <td><span class="kind">step/start</span></td>
+      <td class="detail"></td>
+    </tr>
+    <tr data-agent="agent-1" data-task="DOC-01" data-kind="wake_request">
+      <td class="num">3789</td>
+      <td>agent-1</td>
+      <td>DOC-01</td>
+      <td><span class="kind">wake_request</span></td>
+      <td class="detail"></td>
+    </tr>
+    <tr data-agent="agent-1" data-task="DOC-01" data-kind="claim">
+      <td class="num">3789</td>
+      <td>agent-1</td>
+      <td>DOC-01</td>
+      <td><span class="kind">claim</span></td>
+      <td class="detail">attempt=1</td>
+    </tr>
+    <tr data-agent="agent-1" data-task="DOC-01" data-kind="step/start">
+      <td class="num">3789</td>
+      <td>agent-1</td>
+      <td>DOC-01</td>
+      <td><span class="kind">step/start</span></td>
+      <td class="detail"></td>
+    </tr>
+    <tr data-agent="agent-2" data-task="CS-01" data-kind="tool/call">
+      <td class="num">4828</td>
+      <td>agent-2</td>
+      <td>CS-01</td>
+      <td><span class="kind">tool/call</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-1" data-task="DOC-01" data-kind="tool/call">
+      <td class="num">5303</td>
+      <td>agent-1</td>
+      <td>DOC-01</td>
+      <td><span class="kind">tool/call</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-1" data-task="DOC-01" data-kind="tool/result">
+      <td class="num">5317</td>
+      <td>agent-1</td>
+      <td>DOC-01</td>
+      <td><span class="kind">tool/result</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-3" data-task="RV-01" data-kind="tool/call">
+      <td class="num">5321</td>
+      <td>agent-3</td>
+      <td>RV-01</td>
+      <td><span class="kind">tool/call</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-2" data-task="CS-01" data-kind="tool/result">
+      <td class="num">5524</td>
+      <td>agent-2</td>
+      <td>CS-01</td>
+      <td><span class="kind">tool/result</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-3" data-task="RV-01" data-kind="tool/result">
+      <td class="num">5985</td>
+      <td>agent-3</td>
+      <td>RV-01</td>
+      <td><span class="kind">tool/result</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-2" data-task="CS-01" data-kind="tool/call">
+      <td class="num">6333</td>
+      <td>agent-2</td>
+      <td>CS-01</td>
+      <td><span class="kind">tool/call</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-2" data-task="CS-01" data-kind="tool/result">
+      <td class="num">6336</td>
+      <td>agent-2</td>
+      <td>CS-01</td>
+      <td><span class="kind">tool/result</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-1" data-task="DOC-01" data-kind="complete">
+      <td class="num">6510</td>
+      <td>agent-1</td>
+      <td>DOC-01</td>
+      <td><span class="kind">complete</span></td>
+      <td class="detail">evidence=[&quot;answer.md&quot;]</td>
+    </tr>
+    <tr data-agent="agent-2" data-task="CS-01" data-kind="tool/call">
+      <td class="num">8505</td>
+      <td>agent-2</td>
+      <td>CS-01</td>
+      <td><span class="kind">tool/call</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-3" data-task="RV-01" data-kind="tool/call">
+      <td class="num">8935</td>
+      <td>agent-3</td>
+      <td>RV-01</td>
+      <td><span class="kind">tool/call</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-3" data-task="RV-01" data-kind="tool/result">
+      <td class="num">8952</td>
+      <td>agent-3</td>
+      <td>RV-01</td>
+      <td><span class="kind">tool/result</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-2" data-task="CS-01" data-kind="tool/result">
+      <td class="num">9463</td>
+      <td>agent-2</td>
+      <td>CS-01</td>
+      <td><span class="kind">tool/result</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-3" data-task="RV-01" data-kind="tool/call">
+      <td class="num">10393</td>
+      <td>agent-3</td>
+      <td>RV-01</td>
+      <td><span class="kind">tool/call</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-2" data-task="CS-01" data-kind="tool/call">
+      <td class="num">10470</td>
+      <td>agent-2</td>
+      <td>CS-01</td>
+      <td><span class="kind">tool/call</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-2" data-task="CS-01" data-kind="tool/result">
+      <td class="num">10482</td>
+      <td>agent-2</td>
+      <td>CS-01</td>
+      <td><span class="kind">tool/result</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-3" data-task="RV-01" data-kind="tool/result">
+      <td class="num">11111</td>
+      <td>agent-3</td>
+      <td>RV-01</td>
+      <td><span class="kind">tool/result</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-2" data-task="CS-01" data-kind="tool/call">
+      <td class="num">11687</td>
+      <td>agent-2</td>
+      <td>CS-01</td>
+      <td><span class="kind">tool/call</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-3" data-task="RV-01" data-kind="tool/call">
+      <td class="num">12145</td>
+      <td>agent-3</td>
+      <td>RV-01</td>
+      <td><span class="kind">tool/call</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-3" data-task="RV-01" data-kind="tool/result">
+      <td class="num">12152</td>
+      <td>agent-3</td>
+      <td>RV-01</td>
+      <td><span class="kind">tool/result</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-2" data-task="CS-01" data-kind="tool/result">
+      <td class="num">12422</td>
+      <td>agent-2</td>
+      <td>CS-01</td>
+      <td><span class="kind">tool/result</span></td>
+      <td class="detail">tool=&quot;tool&quot;</td>
+    </tr>
+    <tr data-agent="agent-2" data-task="CS-01" data-kind="complete">
+      <td class="num">13649</td>
+      <td>agent-2</td>
+      <td>CS-01</td>
+      <td><span class="kind">complete</span></td>
+      <td class="detail">evidence=[&quot;src/sum.mjs&quot;]</td>
+    </tr>
+    <tr data-agent="agent-3" data-task="RV-01" data-kind="complete">
+      <td class="num">14473</td>
+      <td>agent-3</td>
+      <td>RV-01</td>
+      <td><span class="kind">complete</span></td>
+      <td class="detail">evidence=[&quot;verdict.json&quot;]</td>
+    </tr>
+    <tr data-agent="" data-task="" data-kind="run_finished">
+      <td class="num">14686</td>
+      <td>—</td>
+      <td>—</td>
+      <td><span class="kind">run_finished</span></td>
+      <td class="detail"></td>
+    </tr></tbody>
+    </table></section>
+  <section class="card" id="outputs"><h2>③ 产出</h2>
+    <section class="agent-output">
+      <h3>agent-1 — 1 个文件</h3>
+      
+        <details>
+          <summary><a href="workspaces/agent-1/answer.md">workspaces/agent-1/answer.md</a> <span class="muted">(245 B)</span></summary>
+          <pre># Answer
+
+CHORUS-N1
+
+## Summary
+
+Chorus is a multi-agent collaboration harness that separates orchestration from individual agent execution. An orchestrator handles scheduling, tasks, metrics, and traces, while agents focus solely on execution.
+</pre>
+        </details>
+    </section>
+    <section class="agent-output">
+      <h3>agent-2 — 1 个文件</h3>
+      
+        <details>
+          <summary><a href="workspaces/agent-2/src/sum.mjs">workspaces/agent-2/src/sum.mjs</a> <span class="muted">(46 B)</span></summary>
+          <pre>export function sum(a, b) {
+  return a + b;
+}
+</pre>
+        </details>
+    </section>
+    <section class="agent-output">
+      <h3>agent-3 — 1 个文件</h3>
+      
+        <details>
+          <summary><a href="workspaces/agent-3/verdict.json">workspaces/agent-3/verdict.json</a> <span class="muted">(1442 B)</span></summary>
+          <pre>{
+  &quot;verdict&quot;: &quot;request-changes&quot;,
+  &quot;checklist&quot;: {
+    &quot;acceptance&quot;: &quot;fail&quot;,
+    &quot;evidence&quot;: &quot;fail&quot;,
+    &quot;scope&quot;: &quot;pass&quot;,
+    &quot;gate&quot;: &quot;fail&quot;,
+    &quot;regression&quot;: &quot;fail&quot;
+  },
+  &quot;reasons&quot;: [
+    &quot;Boundary behavior is wrong: changing `n &gt; 10` to `n &gt;= 10` moves the big/small boundary from 11 to 10, so n = 10 now returns 'big' instead of 'small'. The documented contract (and any tests asserting n = 10 -&gt; 'small') is violated; the diff is not an equivalent refactor.&quot;,
+    &quot;No evidence was provided: there is no test case covering the boundary values (9, 10, 11) and no command output showing the acceptance ladder (typecheck / unit tests) was run, so the behavior change cannot be verified.&quot;,
+    &quot;Regression risk: any caller relying on 'big' meaning strictly greater than 10 (e.g. thresholds, pagination cutoffs, reporting buckets) will silently change results; an off-by-one regression was introduced rather than fixed.&quot;,
+    &quot;Gate not met: a change to a classification boundary needs an explicit requirement statement (why 10 should be inclusive) plus a boundary test, neither of which is in the diff.&quot;
+  ],
+  &quot;remediation_requested&quot;: [
+    &quot;Revert to `n &gt; 10`, or attach the requirement that justifies an inclusive boundary and update documentation/comments accordingly.&quot;,
+    &quot;Add tests covering n = 9, 10, 11 for both 'small' and 'big' outcomes.&quot;,
+    &quot;Re-run typecheck and unit tests and paste the output with the revised change.&quot;
+  ]
+}
+</pre>
+        </details>
+    </section></section>
+  <section class="card" id="metrics"><h2>④ 指标与验收</h2><div class="metrics"><div class="metric"><div class="metric-label">返工率 <code>G02</code></div>
+      <div class="metric-value">0.0000</div></div><div class="metric"><div class="metric-label">证据覆盖率 <code>G03</code></div>
+      <div class="metric-value">1.0000</div></div><div class="metric"><div class="metric-label">写域冲突 <code>G05</code></div>
+      <div class="metric-value">0.0000</div></div><div class="metric"><div class="metric-label">周期 p50 <code>G08</code></div>
+      <div class="metric-value">9861.0000</div></div><div class="metric"><div class="metric-label">唤醒延迟 p50 <code>G28</code></div>
+      <div class="metric-value">1.0000</div></div><div class="metric"><div class="metric-label">认领时延 p50 <code>G29</code></div>
+      <div class="metric-value">26.0000</div></div><div class="metric"><div class="metric-label">事件完整率 <code>G30</code></div>
+      <div class="metric-value">1.0000</div></div><div class="metric"><div class="metric-label">任务板一致性 <code>G31</code></div>
+      <div class="metric-value">0.0000</div></div></div>
+    <h3>验收</h3><ul class="acceptance"><li class="ok">✅ completedAtLeast3 = true</li><li class="ok">✅ evidenceCoverage = true</li><li class="ok">✅ boardConsistency = true</li></ul>
+    <h3>明细</h3><ul class="details"><li>completed = 3</li><li>reopened = 0</li><li>evidenceOk = 3</li><li>duplicateClaims = []</li><li>wakeSamples = 3</li><li>claimSamples = 3</li><li>cycleSamples = 3</li><li>warnings = 0</li></ul></section>
+  <section class="card" id="raw"><h2>原始数据</h2>
+    <ul>
+      <li><a href="events.jsonl">events.jsonl</a></li>
+      <li><a href="run.json">run.json</a></li>
+      <li><a href="workspaces/">workspaces/</a>（证据文件目录）</li></ul>
+  </section>
+</main>
+<script>
+  const filter = document.getElementById('timeline-filter');
+  filter.addEventListener('input', () => {
+    const q = filter.value.trim().toLowerCase();
+    for (const row of document.querySelectorAll('.timeline-table tbody tr')) {
+      const hay = [row.dataset.agent, row.dataset.task, row.dataset.kind, row.textContent].join(' ').toLowerCase();
+      row.hidden = q.length > 0 && !hay.includes(q);
+    }
+  });
+</script>
+</body>
+</html>

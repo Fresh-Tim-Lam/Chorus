@@ -47,3 +47,15 @@
 > sk-16bff135b6fa4f1e8fbcea82e03e3498存入根目录，git ignore
 
 **处理**：写入根目录 `.env`（gitignored），提交前确认 `git check-ignore` 命中；仓库内只保留 `.env.example` 占位。
+
+## 2026-11-17 研究线与 WEI FENG FENG
+
+**用户原话**：
+
+> 继续，然后准备组织团队专职负责多智能体论文科研，可以搜索WEI FENG FENG入手
+
+**处理**：
+
+- 继续 N1：integration_smoke 真实 DSH 3 sessions 跑通（3/3），报告已生成；
+- 研究线：建立 `research/`（团队编制、议程、来源地图、Feng-Feng Wei 笔记）；
+- 确认检索对象为 **Feng-Feng Wei**（华南理工，EC × MAS），并与同名/相邻的 **Wei Feng**（LLM agent 批量 makespan，arXiv 2611.16661）区分。

@@ -108,5 +108,5 @@
 
 - 协议已预注册；基准集已冻结；
 - orchestration runner 已实现并跑通 O1（3 runs 复现；completed 11/12；G31=0）；结果见 `benchmarks/n1/results/2026-11-16-orchestration-o1/`；
-- integration 档未跑（等待 `src/runtime/` 的 DSH worker）；EXP-001 整体仍为 running / 部分 inconclusive；
-- 未产生团队真实基线；`metrics.yaml` 基线仍为 `null`。
+- integration_smoke 已于 2026-11-17 跑通：3/3 任务完成、证据可验证、acceptance 全 true；结果见 `benchmarks/n1/results/2026-11-17T12-29-39-314Z-integration-smoke/`；
+- EXP-001 判定：N1 垂直切片 accept；integration_baseline（12 任务真实基线）未跑，团队真实 baseline 仍为 `null`。

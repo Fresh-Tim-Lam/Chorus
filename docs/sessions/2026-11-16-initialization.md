@@ -77,3 +77,11 @@
 - 验证：`pnpm typecheck` / `pnpm build` / `pnpm test`（6 tests / 3 files）通过；`pnpm check` 通过。
 - 报告：`src/report/` 生成单文件 `report.html`（任务表 / 时间线 / 产出预览 / 指标验收）；O1 报告在 `benchmarks/n1/results/2026-11-16-orchestration-o1/report.html`，`chorus report --run <dir>` 可重生成。
 - 边界：fake 档只验证 orchestration 逻辑，不产生真实模型质量结论；integration 档未跑；`metrics.yaml` 基线仍为 `null`。
+
+## 9. 2026-11-17：integration smoke + 研究线启动
+
+- **N1 垂直切片通过**：真实 DSH 3 sessions（DOC-01/CS-01/RV-01）3/3 完成、证据可验证；报告 `benchmarks/n1/results/2026-11-17T12-29-39-314Z-integration-smoke/report.html`；
+- **EXP-001** 更新：N1 垂直切片 accept；integration_baseline 未跑，团队真实 baseline 仍为 `null`；
+- **研究线**：新增 `research/`（README、roster、agenda、sources/source-map、notes/Feng-Feng Wei 笔记）；
+- **起点人物**：Feng-Feng Wei（华南理工，EC × MAS；IEEE/CAA JAS 2025 综述）；区分同名相邻作者 Wei Feng（arXiv 2611.16661）；
+- 待办：研究线 30 篇来源地图、2 篇复现计划、研究基准 v0；产品线 DSH worker 产品化与 12 任务真实基线。

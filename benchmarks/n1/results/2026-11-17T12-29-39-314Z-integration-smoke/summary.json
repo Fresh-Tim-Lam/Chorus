@@ -1,0 +1,78 @@
+{
+  "profile": "integration_smoke",
+  "runs": [
+    {
+      "run_id": "2026-11-17T12-29-39-314Z-integration-smoke",
+      "profile": "integration_smoke",
+      "worker": "dsh",
+      "seed": 0,
+      "agents": 3,
+      "tasks": 3,
+      "completed": 3,
+      "metrics": {
+        "G02": 0,
+        "G03": 1,
+        "G05": 0,
+        "G08": 9861,
+        "G28": 1,
+        "G29": 26,
+        "G30": 1,
+        "G31": 0
+      },
+      "details": {
+        "completed": 3,
+        "reopened": 0,
+        "evidenceOk": 3,
+        "duplicateClaims": [],
+        "wakeSamples": 3,
+        "claimSamples": 3,
+        "cycleSamples": 3,
+        "warnings": 0
+      },
+      "acceptance": {
+        "completedAtLeast3": true,
+        "evidenceCoverage": true,
+        "boardConsistency": true
+      },
+      "results": [
+        {
+          "task": "DOC-01",
+          "agent": "agent-1",
+          "finalResponse": "The file was written to `answer.md` in the current workspace, which is the benchmark agent-1 workspace:\n\n- The marker `CHORUS-N1` is on its own line.\n- The summary is 24 words: \"Chorus is a multi-agent collaboration harness that separates orchestration from individual agent execution. An orchestrator handles scheduling, tasks, metrics, and traces, while agents focus solely on execution.\"",
+          "finishReason": "completed",
+          "check": {
+            "ok": true,
+            "reason": null
+          }
+        },
+        {
+          "task": "CS-01",
+          "agent": "agent-2",
+          "finalResponse": "Created [src/sum.mjs](src/sum.mjs) in the workspace:\n\n```js\nexport function sum(a, b) {\n  return a + b;\n}\n```\n\nThis is ESM: it uses an `export` statement, and the `.mjs` extension makes Node treat the file as an ES module. I checked it with a real `import`: `sum(2, 3)` returned `5`, and Node reported that `sum` is a function. `package.json` is not needed.",
+          "finishReason": "completed",
+          "check": {
+            "ok": true,
+            "reason": null
+          }
+        },
+        {
+          "task": "RV-01",
+          "agent": "agent-3",
+          "finalResponse": "I reviewed the diff and wrote [verdict.json](verdict.json). The file is valid JSON.\n\n**Verdict: `request-changes`**\n\n| Check | Result |\n|---|---|\n| acceptance | fail |\n| evidence | fail |\n| scope | pass |\n| gate | fail |\n| regression | fail |\n\n**The key problem:** changing `n > 10` to `n >= 10` moves the **boundary** where `'big'` starts from 11 down to 10. When `n = 10`, the function now returns `'big'` instead of `'small'`. The reasons in the file mention this `boundary` change:\n\n1. The boundary change is not equivalent to a refactor: `n = 10` now gives a different result, which violates the documented contract and any test that expects `n = 10 -> 'small'`.\n2. There is no evidence: no tests cover boundary values (9, 10, 11), and no output from typecheck or unit tests is included.\n3. Regression risk: any caller that reads `'big'` as “strictly greater than 10” will silently produce different results.\n4. The gate is not met: making the boundary inclusive requires a stated requirement plus a boundary test; the diff includes neither.\n\n**What I asked for in the revision:** revert to `n > 10` (or justify the inclusive boundary and update the docs), add tests for 9, 10, and 11, and paste the typecheck and test output.",
+          "finishReason": "completed",
+          "check": {
+            "ok": true,
+            "reason": null
+          }
+        }
+      ]
+    }
+  ],
+  "reproducible": null,
+  "acceptance": {
+    "completedAtLeast3": true,
+    "evidenceCoverage": true,
+    "boardConsistency": true
+  },
+  "report": "D:\\AAA_Project\\Chorus\\benchmarks\\n1\\results\\2026-11-17T12-29-39-314Z-integration-smoke\\report.html"
+}

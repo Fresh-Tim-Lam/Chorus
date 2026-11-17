@@ -33,13 +33,19 @@
 | P0-8 | 架构图 + 批注规范 + L0–L4 校验 | 未开始 | 图校验全绿 |
 | P0-9 | 漂移审计命令（A1–A8）+ selftest | 未开始 | 注入假违规能被判定 |
 | P0-10 | 团队常驻成员建立（按 `AGENTS.md` §2/§7.3） | 未开始 | spawn 带 mode/task/write_scopes |
-| P0-N1 | 集群 MVP（3–5 agent + scheduler + 任务板 + 事件 + CLI） | **进行中（准备完成）** | 垂直切片可跑、事件可算指标 |
+| P0-N1 | 集群 MVP（3–5 agent + scheduler + 任务板 + 事件 + CLI） | **基本完成（2026-11-17，垂直切片）** | orchestration + integration_smoke 通过；真实 12 任务 baseline 未跑 |
 | N1-1 | 资源预算/实验档位（`.chorus/runtime.json` + loader + 测试） | **已完成（2026-11-16）** | `src/config/runtime.ts`、3 个单测通过 |
 | N1-2 | N1 实验协议 + 基准集 + EXP-001 预注册 | **已完成（2026-11-16）** | `docs/experiments/n1-experiment-protocol.md`、`benchmarks/n1/tasks.jsonl` |
 | N1-3 | 基准 runner（orchestration fake）与结果归档 | **已完成（2026-11-16）** | 12 任务 3 runs 复现、acceptance 全 true；结果见 `benchmarks/n1/results/2026-11-16-orchestration-o1/` |
 | N1-4 | orchestrator 核心（roster/scheduler/task board/events/metrics） | **部分完成（2026-11-16）** | event log、task board、benchmark 内确定性 scheduler 已实现；独立 `src/scheduler/` 与 roster 未抽离 |
-| N1-5 | DSH worker 适配器（SDK：reasoning off、maxTokens、超时、事件） | 未开始 | integration_smoke 3 任务通过 |
+| N1-5 | DSH worker 适配器（SDK：reasoning off、maxTokens、超时、事件） | **已验证（2026-11-17，临时 harness）** | integration_smoke 3/3 任务通过；产品化 `src/runtime/dsh-worker.ts` 未抽离 |
 | N1-6 | 运行报告（任务 / 协作过程 / 产出 / 指标） | **已完成（2026-11-16）** | `chorus report`、`src/report/`、O1 `report.html` |
+| R0-1 | 研究线来源地图（30 篇目标；当前 11 条） | 进行中（2026-11-17） | `research/sources/source-map.md` |
+| R0-2 | Feng-Feng Wei EC×MAS 深读 + 概念矩阵 | 进行中（初始笔记） | `research/notes/2026-11-17-wei-feng-feng.md` |
+| R0-3 | 研究团队编制与 spawn 规格 | **已完成（2026-11-17）** | `research/roster.md` |
+| R0-4 | 研究议程 / 假设 / 90 天计划 | **已完成（2026-11-17）** | `research/agenda.md` |
+| R0-5 | 选 2 篇 LLM MAS 基准做复现计划 | 未开始 | `research/reproductions/plan-*.md` |
+| R0-6 | 研究基准 v0（协作任务 + 确定性验收 + 成本口径） | 未开始 | `research/benchmarks/README.md` |
 
 ## P1 准备
 

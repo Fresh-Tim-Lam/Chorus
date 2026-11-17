@@ -1,0 +1,40 @@
+{"ts":0,"kind":"run_started","run_id":"2026-11-17T12-29-39-314Z-integration-smoke","profile":"integration_smoke","worker":"dsh","seed":0,"agents":["agent-1","agent-2","agent-3"],"tasks":["DOC-01","CS-01","RV-01"]}
+{"ts":3761,"kind":"task_created","task":"DOC-01","class":"doc"}
+{"ts":3761,"kind":"task_ready","task":"DOC-01","class":"doc"}
+{"ts":3761,"kind":"task_created","task":"CS-01","class":"code-small"}
+{"ts":3762,"kind":"task_ready","task":"CS-01","class":"code-small"}
+{"ts":3762,"kind":"task_created","task":"RV-01","class":"review"}
+{"ts":3762,"kind":"task_ready","task":"RV-01","class":"review"}
+{"ts":3787,"kind":"wake_request","task":"RV-01","agent":"agent-3"}
+{"ts":3787,"kind":"claim","task":"RV-01","agent":"agent-3","attempt":1}
+{"ts":3788,"kind":"step/start","task":"RV-01","agent":"agent-3"}
+{"ts":3788,"kind":"wake_request","task":"CS-01","agent":"agent-2"}
+{"ts":3788,"kind":"claim","task":"CS-01","agent":"agent-2","attempt":1}
+{"ts":3789,"kind":"step/start","task":"CS-01","agent":"agent-2"}
+{"ts":3789,"kind":"wake_request","task":"DOC-01","agent":"agent-1"}
+{"ts":3789,"kind":"claim","task":"DOC-01","agent":"agent-1","attempt":1}
+{"ts":3789,"kind":"step/start","task":"DOC-01","agent":"agent-1"}
+{"ts":4828,"kind":"tool/call","task":"CS-01","agent":"agent-2","tool":"tool"}
+{"ts":5303,"kind":"tool/call","task":"DOC-01","agent":"agent-1","tool":"tool"}
+{"ts":5317,"kind":"tool/result","task":"DOC-01","agent":"agent-1","tool":"tool"}
+{"ts":5321,"kind":"tool/call","task":"RV-01","agent":"agent-3","tool":"tool"}
+{"ts":5524,"kind":"tool/result","task":"CS-01","agent":"agent-2","tool":"tool"}
+{"ts":5985,"kind":"tool/result","task":"RV-01","agent":"agent-3","tool":"tool"}
+{"ts":6333,"kind":"tool/call","task":"CS-01","agent":"agent-2","tool":"tool"}
+{"ts":6336,"kind":"tool/result","task":"CS-01","agent":"agent-2","tool":"tool"}
+{"ts":6510,"kind":"complete","task":"DOC-01","agent":"agent-1","evidence":["answer.md"],"final":"The file was written to `answer.md` in the current workspace, which is the benchmark agent-1 workspace:\n\n- The marker `CHORUS-N1` is on its own line.\n- The summary is 24 words: \"Chorus is a multi-agen"}
+{"ts":8505,"kind":"tool/call","task":"CS-01","agent":"agent-2","tool":"tool"}
+{"ts":8935,"kind":"tool/call","task":"RV-01","agent":"agent-3","tool":"tool"}
+{"ts":8952,"kind":"tool/result","task":"RV-01","agent":"agent-3","tool":"tool"}
+{"ts":9463,"kind":"tool/result","task":"CS-01","agent":"agent-2","tool":"tool"}
+{"ts":10393,"kind":"tool/call","task":"RV-01","agent":"agent-3","tool":"tool"}
+{"ts":10470,"kind":"tool/call","task":"CS-01","agent":"agent-2","tool":"tool"}
+{"ts":10482,"kind":"tool/result","task":"CS-01","agent":"agent-2","tool":"tool"}
+{"ts":11111,"kind":"tool/result","task":"RV-01","agent":"agent-3","tool":"tool"}
+{"ts":11687,"kind":"tool/call","task":"CS-01","agent":"agent-2","tool":"tool"}
+{"ts":12145,"kind":"tool/call","task":"RV-01","agent":"agent-3","tool":"tool"}
+{"ts":12152,"kind":"tool/result","task":"RV-01","agent":"agent-3","tool":"tool"}
+{"ts":12422,"kind":"tool/result","task":"CS-01","agent":"agent-2","tool":"tool"}
+{"ts":13649,"kind":"complete","task":"CS-01","agent":"agent-2","evidence":["src/sum.mjs"],"final":"Created [src/sum.mjs](src/sum.mjs) in the workspace:\n\n```js\nexport function sum(a, b) {\n  return a + b;\n}\n```\n\nThis is ESM: it uses an `export` statement, and the `.mjs` extension makes Node treat the"}
+{"ts":14473,"kind":"complete","task":"RV-01","agent":"agent-3","evidence":["verdict.json"],"final":"I reviewed the diff and wrote [verdict.json](verdict.json). The file is valid JSON.\n\n**Verdict: `request-changes`**\n\n| Check | Result |\n|---|---|\n| acceptance | fail |\n| evidence | fail |\n| scope | pa"}
+{"ts":14686,"kind":"run_finished","run_id":"2026-11-17T12-29-39-314Z-integration-smoke","metrics":{"G02":0,"G03":1,"G05":0,"G08":9861,"G28":1,"G29":26,"G30":1,"G31":0},"acceptance":{"completedAtLeast3":true,"evidenceCoverage":true,"boardConsistency":true}}

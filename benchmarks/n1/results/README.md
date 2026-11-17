@@ -11,6 +11,7 @@
 | `2026-11-16-orchestration-o1/report.html` | O1 静态报告（任务 / 协作过程 / 产出 / 指标）；双击打开 |
 | `2026-11-16-orchestration-o1/run-N/report.html` | 单次运行报告 |
 | `2026-11-16-orchestration-o1-prerepair/` | 修复前运行：G31=2（reopen 后 owner 误报），仅作失败对照，不用于统计 |
+| `2026-11-17T12-29-39-314Z-integration-smoke/` | I1 真实 DSH session：3/3 任务完成、证据可验证；`report.html` 打开检查 |
 
 ## 结果摘要（O1，fake worker）
 

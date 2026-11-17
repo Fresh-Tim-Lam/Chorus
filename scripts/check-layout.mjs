@@ -39,6 +39,7 @@ const rootWhitelist = new Set([
   'logs',
   'node_modules',
   'packaging',
+  'research',
   'resources',
   'scripts',
   'src',
@@ -114,6 +115,7 @@ const requiredDirs = [
   'artifacts',
   'logs',
   'benchmarks',
+  'research',
 ];
 for (const d of requiredDirs) {
   if (!isDir(d)) {

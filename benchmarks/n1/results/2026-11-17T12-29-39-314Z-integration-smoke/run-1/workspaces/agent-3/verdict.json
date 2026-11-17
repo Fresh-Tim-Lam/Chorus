@@ -1,0 +1,21 @@
+{
+  "verdict": "request-changes",
+  "checklist": {
+    "acceptance": "fail",
+    "evidence": "fail",
+    "scope": "pass",
+    "gate": "fail",
+    "regression": "fail"
+  },
+  "reasons": [
+    "Boundary behavior is wrong: changing `n > 10` to `n >= 10` moves the big/small boundary from 11 to 10, so n = 10 now returns 'big' instead of 'small'. The documented contract (and any tests asserting n = 10 -> 'small') is violated; the diff is not an equivalent refactor.",
+    "No evidence was provided: there is no test case covering the boundary values (9, 10, 11) and no command output showing the acceptance ladder (typecheck / unit tests) was run, so the behavior change cannot be verified.",
+    "Regression risk: any caller relying on 'big' meaning strictly greater than 10 (e.g. thresholds, pagination cutoffs, reporting buckets) will silently change results; an off-by-one regression was introduced rather than fixed.",
+    "Gate not met: a change to a classification boundary needs an explicit requirement statement (why 10 should be inclusive) plus a boundary test, neither of which is in the diff."
+  ],
+  "remediation_requested": [
+    "Revert to `n > 10`, or attach the requirement that justifies an inclusive boundary and update documentation/comments accordingly.",
+    "Add tests covering n = 9, 10, 11 for both 'small' and 'big' outcomes.",
+    "Re-run typecheck and unit tests and paste the output with the revised change."
+  ]
+}

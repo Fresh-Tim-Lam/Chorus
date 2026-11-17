@@ -46,7 +46,7 @@
 
 ### EXP-001 N1 基线：orchestrator 垂直切片（baseline，非机制变更）
 
-- 状态：running（orchestration 阶段通过；integration 未跑）
+- 状态：decided（N1 垂直切片 accept；真实团队 baseline 尚未建立）
 - 日期：2026-11-16 → 待执行
 - 负责人：lead
 - 类型：**baseline 测量**（不改变任何机制；M2 只采集，M1/M3/M4/M5/M6 = `off`）
@@ -79,6 +79,14 @@
 - 指标（fake 虚拟时间，仅作 orchestration 自检，**不是团队真实基线**）：G02=0.1818、G03=1、G05=0、G08 p50=99、G28 p50=29、G29 p50=190、G30=1、G31=0；写域告警 1 次、实际并发重叠 0；
 - 证据：`benchmarks/n1/results/2026-11-16-orchestration-o1/summary.json`；
 - 结论：orchestration 阶段 accept；EXP-001 整体仍为 `inconclusive`（integration_smoke 未跑，N1 功能验收第 4 条未满足）。
+
+### 阶段结果（2026-11-17，integration_smoke I1）
+
+- 运行：`node --env-file=.env artifacts/spike-sdk/integration.mjs`（真实 DSH SDK，3 sessions，reasoning=off，max_output_tokens=512）；
+- 结果：3/3 任务完成且证据可验证（DOC-01 `answer.md`、CS-01 `src/sum.mjs`、RV-01 `verdict.json`）；
+- 指标（真实 session，样本 3）：completed=3、G02=0、G03=1、G05=0、G08≈9861 ms、G28≈1 ms、G29≈26 ms、G30=1、G31=0；acceptance 全 true；
+- 证据：`benchmarks/n1/results/2026-11-17T12-29-39-314Z-integration-smoke/`（`report.html`、`run.json`、`events.jsonl`、workspaces）；
+- 结论：**N1 垂直切片 accept**（orchestration + integration_smoke 通过）；EXP-001 的 integration_baseline（12 任务真实基线）未跑，团队真实 baseline 仍为 `null`；不声称任何机制收益。
 
 ## 4. 常见错误
 

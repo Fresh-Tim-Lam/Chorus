@@ -21,3 +21,4 @@
 | D-013 | 2026-11-16 | 方向：集群原生 orchestrator + DSH SDK 作为个体 agent runtime（C'）；不做插件、不重写单 agent harness、不 fork | DSH 的团队模型（单根会话 + subagent 树 + cap + 回合驱动）是硬约束；SDK 支持另进程多 session；差异化在团队层与度量 | **生效（2026-11-16 采纳）** | `docs/design/0004-cluster-native-orchestrator.md` |
 | D-014 | 2026-11-16 | N0 spike 验证 SDK 多 session、独立 cwd、事件、唤醒、恢复、资源上限 | 用证据决定 C'/N1/A，不在未验证前投入实现 | **已完成（2026-11-16 通过）** | `docs/design/0005-sdk-worker-spike.md`、`benchmarks/n0-sdk/2026-11-16/` |
 | D-015 | 2026-11-16 | Covenant 用途：L0 图示契约 + 架构一致性基准 + Agent 架构上下文；不进产品核心、不 fork | 图示契约必须有可判定基准；Covenant 是 AGPL-3.0，独立 CLI/MCP 调用可，嵌入需另评估；任务板/指标不用它 | 生效（接入待 N1） | `arch/README.md`、`AGENTS.md` §2 |
+| D-016 | 2026-11-17 | 建立研究线：`research/` 专职多智能体论文科研；首批角色 research-lead / paper-scout / reproducer；以 Feng-Feng Wei（EC × MAS）为起点；N1 垂直切片以 integration_smoke 通过 | 产品需机制证据；科研线负责分类、复现、基准与论文，避免产品线凭直觉设计机制 | **生效（2026-11-17）** | `research/README.md`、`research/roster.md`、`research/agenda.md`、`research/sources/source-map.md` |
