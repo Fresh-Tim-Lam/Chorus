@@ -8,6 +8,7 @@
 
 | 文档 | 用途 |
 |---|---|
+| [`lexicon.md`](lexicon.md) | 极简项目术语：开发团队 / 任务团队 / Chorus / 运行 / 三类记录 |
 | [`directory-organization.md`](directory-organization.md) | 目录契约：顶层目录职责、根目录白名单、临时文件铁律、文件夹 README 五段语料 |
 | [`docs-management.md`](docs-management.md) | 文档管理：子目录职责、头部三要素、单一事实源、索引维护、目录登记表 |
 | [`meta-rules.md`](meta-rules.md) | 规范元规则：结论落盘、状态标记、违规分级、协作规则 |

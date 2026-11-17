@@ -1,9 +1,11 @@
-# 研究团队编制（R0）
+# 研究任务团队编制（计划中，未 spawn）
 
 > **用途**：多智能体科研线的角色、写域、spawn 规格与首批任务；对应 `AGENTS.md` 的 Lead 派发不变量。
 > **目标读者**：Lead、研究团队 Owner、后续 spawn 的成员。
-> **关联**：[`README.md`](README.md)、[`agenda.md`](agenda.md)、[`../AGENTS.md`](../AGENTS.md)。
-> **状态**：编制已定义，尚未常驻；首批成员待 Lead spawn。
+> **关联**：[`README.md`](README.md)、[`agenda.md`](agenda.md)、[`../AGENTS.md`](../AGENTS.md)、[`../docs/conventions/lexicon.md`](../docs/conventions/lexicon.md)。
+> **状态**：编制已定义，**尚未 spawn**；这不是开发团队，也不是已存在的成员表。开发团队当前 = 用户 + Lead（1 人 + 1 agent）。
+
+> 术语：本文件的“研究任务团队”= 由 Chorus 运行时承载、专职做多智能体论文科研的**任务团队**；与造 Chorus 的**开发团队**分开。首批成员建议等最小 Chorus 运行时能承载任务团队后再 spawn；过渡期可用 DSH Agent Teams，但必须标“临时测试运行/过渡团队”。
 
 ## 设计原则
 

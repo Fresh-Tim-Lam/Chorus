@@ -2,7 +2,20 @@
 
 > **用途**：统一 Chorus 专有名词、机制/指标/审计编号与 DSH 相关术语，减少歧义。
 > **目标读者**：所有 Agent 与维护者；读其它文档遇到陌生缩写时查这里。
-> **关联文档**：[`architecture.md`](architecture.md)（架构）、[`../../AGENTS.md`](../../AGENTS.md)（契约）、[`../../.chorus/metrics.yaml`](../../.chorus/metrics.yaml)（指标定义）。
+> **关联文档**：[`architecture.md`](architecture.md)（架构）、[`../conventions/lexicon.md`](../conventions/lexicon.md)（项目层极简术语）、[`../../AGENTS.md`](../../AGENTS.md)（契约）、[`../../.chorus/metrics.yaml`](../../.chorus/metrics.yaml)（指标定义）。
+
+## 项目层术语（先看这个）
+
+| 术语 | 定义 |
+|---|---|
+| **开发团队** | 开发/维护 Chorus 的人 + agent；当前为用户 + Lead（1 人 + 1 agent），无常驻成员 |
+| **任务团队** | 由 Chorus 运行时组织起来完成任务的 agent 组合；研究任务团队 = 计划中的一个任务团队 |
+| **运行** | 任务团队的一次执行；不是团队 |
+| **开发成果** | 源码 / 文档 / 决策 / 测试 |
+| **运行记录** | 一次运行产生的事件、报告、工作区文件、证据 |
+| **研究成果** | 论文 / 综述 / 复现报告 / 研究基准 |
+
+> 完整规则见 [`../conventions/lexicon.md`](../conventions/lexicon.md)。
 
 | 术语 | 定义 | 出处 |
 |---|---|---|

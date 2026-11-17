@@ -3,7 +3,9 @@
 > **用途**：Chorus 的专职科研线：多智能体系统（MAS）/ 群体智能 / LLM agent 团队的论文研读、分类、复现、基准与写作。产品线是 `src/`，科研线是这里。
 > **目标读者**：研究团队 Owner、Lead、论文合作者。
 > **关联**：[`roster.md`](roster.md)（角色与写域）、[`agenda.md`](agenda.md)（研究议程与 90 天计划）、[`sources/`](sources/README.md)（来源地图）、[`../docs/experiments/`](../docs/experiments/README.md)（实验规范）。
-> **状态**：R0 启动（2026-11-17）；只有来源地图与团队编制，尚无实验/论文产出。
+> **状态**：R0 启动（2026-11-17）；**研究任务团队（计划中，未 spawn；不是开发团队）**，目前只有编制、议程与来源地图，无实验/论文产出。
+
+> 术语约定：本目录的“团队”一律指 **研究任务团队**（由 Chorus 运行时承载的任务团队），不是造 Chorus 的 **开发团队**。开发团队当前 = 用户 + Lead（1 人 + 1 agent）。见 [`../docs/conventions/lexicon.md`](../docs/conventions/lexicon.md)。
 
 ## 定位
 

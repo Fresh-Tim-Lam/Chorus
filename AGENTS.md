@@ -1,6 +1,7 @@
-# Chorus 团队契约（AGENTS.md）
+# Chorus 开发团队契约（AGENTS.md）
 
-> **用途**：Chorus 仓库的多 Agent（人 + AI 混合）协作强制契约，含 L0 可靠性规则与 L1 涌现层追加段。任何 agent 进入本仓库、任何 Lead 派发任务前必须读完本文件。
+> **用途**：开发、维护、验收 Chorus 的团队（人 + AI）的强制契约，含 L0 可靠性规则与 L1 涌现层追加段。**不约束 Chorus 运行时里的任务团队**；任务团队契约将来另立（`mission contract`）。任何 agent 进入本仓库、任何 Lead 派发任务前必须读完本文件。
+> **当前团队事实（2026-11-17）**：开发团队 = 用户 + Lead（**1 人 + 1 agent**），无其他常驻成员；`research/` 是**计划中的研究任务团队**，尚未 spawn。
 > **目标读者**：项目负责人、Lead Agent、所有模块 owner、评审员、后续维护者。
 > **关联文档**：[`AGENT.md`](AGENT.md)（接入指南）、[`docs/README.md`](docs/README.md)（文档总索引）、[`.chorus/metrics.yaml`](.chorus/metrics.yaml)（指标与开关唯一事实源）、[`docs/experiments/experiment-log.md`](docs/experiments/experiment-log.md)（实验预注册）、[`docs/conventions/review-protocol.md`](docs/conventions/review-protocol.md)（评审协议）。
 > **状态**：生效中（核验于 2026-11-16）。
@@ -73,6 +74,8 @@ L12. 文件粒度：文件夹承载高一级语义，文件只承载一个可命
 ```
 
 > 团队尚未常驻。下表是**契约预期**，不是现状；成员必须在 spawn 时声明 mode/task/write_scopes。
+
+> **术语**：本节描述的是**开发团队**（造 Chorus）的分层；Chorus 运行时里的**任务团队**不适用本表，见 [`docs/conventions/lexicon.md`](docs/conventions/lexicon.md)。
 
 | 角色 | 职责 | 写域（计划） | 对应生态位 |
 |---|---|---|---|

@@ -25,6 +25,7 @@
 
 | 文档 | 说明 |
 |---|---|
+| [`conventions/lexicon.md`](conventions/lexicon.md) | 极简项目术语：开发团队 / 任务团队 / Chorus / 运行 / 三类记录 |
 | [`conventions/directory-organization.md`](conventions/directory-organization.md) | 目录契约：顶层职责、根白名单、临时区铁律、文件夹 README 五段语料 |
 | [`conventions/docs-management.md`](conventions/docs-management.md) | 文档管理：子目录职责、头部三要素、索引维护、目录登记表 |
 | [`conventions/meta-rules.md`](conventions/meta-rules.md) | 规范元规则：结论落盘、状态标记、违规分级、协作规则 |

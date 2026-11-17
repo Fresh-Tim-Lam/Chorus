@@ -1,8 +1,8 @@
-# team/ — 团队运行痕迹
+# team/ — 开发团队运行痕迹
 
-> **用途**：团队运行期的两类落盘产物：派发日志（append-only）与成员记忆卡；跨会话交接的事实来源之一。
-> **目标读者**：Lead、所有成员、需要审计派发的维护者。
-> **关联文档**：[`../AGENTS.md`](../AGENTS.md) §3（派发记录契约）、§6（记忆机制）、[`../.chorus/metrics/README.md`](../.chorus/metrics/README.md)（事件日志）。
+> **用途**：**开发团队**运行期的两类落盘产物：派发日志（append-only）与成员记忆卡；跨会话交接的事实来源之一。**不是** Chorus 运行时里任务团队的运行记录（那在 run 目录里）。
+> **目标读者**：Lead、所有开发团队成员、需要审计派发的维护者。
+> **关联文档**：[`../AGENTS.md`](../AGENTS.md) §3（派发记录契约）、§6（记忆机制）、[`../docs/conventions/lexicon.md`](../docs/conventions/lexicon.md)（术语）。
 
 ## 文件与目录
 

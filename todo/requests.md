@@ -59,3 +59,15 @@
 - 继续 N1：integration_smoke 真实 DSH 3 sessions 跑通（3/3），报告已生成；
 - 研究线：建立 `research/`（团队编制、议程、来源地图、Feng-Feng Wei 笔记）；
 - 确认检索对象为 **Feng-Feng Wei**（华南理工，EC × MAS），并与同名/相邻的 **Wei Feng**（LLM agent 批量 makespan，arXiv 2611.16661）区分。
+
+## 2026-11-17 术语与团队事实澄清
+
+**用户原话**：
+
+> 我发现现在项目开发团队只有你一个人我很奇怪；术语太多复杂了，再设计一下，这个很重要，然后你说的写到什么文件夹那个点我认可
+
+**处理**：
+
+- 承认事实：开发团队当前 = 用户 + Lead（1 人 + 1 agent），无常驻成员；`research/` 只是计划中的研究任务团队，未 spawn；
+- 术语极简为「两团队、一产品、三记录」：开发团队 / 任务团队 / Chorus / 运行 / 开发成果 / 运行记录 / 研究成果；
+- 写入 `docs/conventions/lexicon.md`，并在 `AGENTS.md` 头部、`research/README.md`、`README.md`、`team/README.md` 标注当前团队事实。
