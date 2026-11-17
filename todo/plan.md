@@ -60,10 +60,15 @@
 | B1-1 | 元团队 v0（Lead + Implementer + Reviewer） | 未开始（B0 验收后） | 3 个真实开发任务 + review + 过程指标 |
 | B2-1 | 研发过程基线 + 一次策略/拓扑预注册实验 | 未开始（B1 后） | baseline + 预注册 + 可回滚 |
 | S0-1 | 桌面壳路线确认（A 自建薄壳/B 拆件/C 改装）+ 名称/图标方向 | **已完成（2026-11-17：A + 名称 Chorus；迁移门槛确认）** | ADR-0010 决策生效 |
-| S0-2 | Chorus 图标草案 2–3 个 + 应用名/`appId` 定稿 | **4 版概念已出（待用户选；D3 完成）** | 用户选定，能区分 DSH |
+| S0-2 | Chorus 图标草案 2–3 个 + 应用名/`appId` 定稿 | **已完成（01-v1 矢量资产；design-lead approve；用户 L6 待 S1）** | 用户选定，能区分 DSH |
 | D1 | 设计小组 Art Director：品牌与图标方向简报（task-10） | **已完成** | brief 通过、用户可选 |
 | D2 | 视觉设计师：竞品审计与参考板（task-11） | **已完成** | 参考板/约束可执行 |
 | D3 | 图标概念板 3–5 版（task-12） | **已完成（4 版 + shortlist）** | 用户选方向 |
+| D4 | 方舟 API 首轮 01/02 变体（task-13） | **已完成（6/6）** | 用户认可 01 v1/v3 |
+| D5 | 回环 C 第二轮变体（task-14） | **已完成（8/8）** | 用户最终选 01-v1 |
+| D6 | 01-v1 矢量精修 + 16px 光学版 + ico/png（task-15 + fix task-17） | **已完成（v1.1；71 文件）** | 资产齐全、design-lead 评审通过 |
+| D7 | design-lead 独立设计评审（task-16 + 复审 task-18） | **已完成（request-changes → 修复 → approve）** | verdict + 必须修项 |
+| D8 | S1 桌面壳接入 + 用户 L6 四场景点检 | 未开始（待 S1） | 任务栏/Alt-Tab/窗口标题/关于页点检 |
 | S1-1 | Electron dev shell + Vite web 骨架 + Chorus 名称/图标 | 未开始 | 窗口标题/任务栏/关于页为 Chorus |
 | S2-1 | Chorus daemon + 常驻工作区 `chorus` + 团队/任务/指令/事件 5 屏 | 未开始 | 用户能在 Chorus 窗口创建/查看任务 |
 | S3-1 | 团队迁移：导入任务/记忆卡，重建 DSH sessions | 未开始 | 用户在新窗口下第一条指令，旧 DSH 任务板停用 |
