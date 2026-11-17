@@ -1,6 +1,6 @@
 # 2026-11-17 会话想法规范化笔记（B0 自举 / Leader 能力 / Covenant / 过渡团队 / N1）
 
-> **用途**：把 2026-11-17 会话中关于 B0 自举、DSH 过渡开发团队、Leader 组织能力矩阵、Covenant 开发循环、术语极简、当前团队事实与 N1 垂直切片结果的想法整理成结构化笔记，供 Lead 在长会话/上下文压缩后恢复上下文，并作为升级 ADR/决策/任务的候选输入；2026-11-17 晚追加"集体判断与记忆卫生"（§2.10）。**不是决策源**：正式结论以 [`todo/decisions.md`](../../todo/decisions.md)、[`todo/plan.md`](../../todo/plan.md)、[`../design/`](../design/README.md) 为准。
+> **用途**：把 2026-11-17 会话中关于 B0 自举、DSH 过渡开发团队、Leader 组织能力矩阵、Covenant 开发循环、术语极简、当前团队事实与 N1 垂直切片结果的想法整理成结构化笔记，供 Lead 在长会话/上下文压缩后恢复上下文，并作为升级 ADR/决策/任务的候选输入；2026-11-17 晚追加"集体判断与记忆卫生"（§2.10）与"B0-1 完成与独立评审"（§2.11）。**不是决策源**：正式结论以 [`todo/decisions.md`](../../todo/decisions.md)、[`todo/plan.md`](../../todo/plan.md)、[`../design/`](../design/README.md) 为准。
 > **目标读者**：Lead、用户、后续承接 B0 / Covenant 任务的成员、docs-curator 后续维护者。
 > **关联**：[`ideas.md`](ideas.md)（想法索引）、[`README.md`](README.md)（本目录职责）、[`../design/0006-bootstrap-development.md`](../design/0006-bootstrap-development.md)、[`../design/0007-leader-capabilities.md`](../design/0007-leader-capabilities.md)、[`../design/0008-covenant-development-loop.md`](../design/0008-covenant-development-loop.md)、[`../design/0009-collective-judgment-and-memory-hygiene.md`](../design/0009-collective-judgment-and-memory-hygiene.md)、[`../conventions/lexicon.md`](../conventions/lexicon.md)。
 > **状态**：工作笔记（非权威；2026-11-17 整理，来源与核验见 §6）。
@@ -9,9 +9,10 @@
 
 - **会话日期**：2026-11-17（Asia/Shanghai）。
 - **基线 commit**：`git rev-parse HEAD` = `506f5f0f156a0f0e81c5d1ac3573ed975284c95f`（`docs: define leader capabilities, DSH transition team and Covenant development loop`）。
-- **本次相关提交**：`2eac01c`（0006 自举开发提案）、`74cd438`（术语极简）、`d83d581`（integration smoke 通过 + 研究线）、`506f5f0`（0007 Leader 能力 / 0008 Covenant 开发循环）。
-- **工作区状态**：`665013e`（2026-11-17 晚）已提交本目录工作笔记；其后 Lead 继续维护正式文档（AGENTS / lexicon / 0007 / README / todo 等）并新增 [`../design/0009`](../design/0009-collective-judgment-and-memory-hygiene.md)（未提交）。本笔记按"工作笔记"记录，提交由 Lead 统一处理。
-- **后续追加**：2026-11-17 晚用户提出"多声音淹没少数 / 白熊效应与垃圾记忆"，见 §2.10（来源 0009，未提交）。
+- **本次相关提交**：`2eac01c`（0006 自举开发提案）、`74cd438`（术语极简）、`d83d581`（integration smoke 通过 + 研究线）、`506f5f0`（0007 Leader 能力 / 0008 Covenant 开发循环）、`665013e`（工作笔记提交）、`e01c3bd`（B0-1 持久任务板通过独立评审 + 0009/工作笔记提交）。
+- **当前 HEAD**：`e01c3bd`（2026-11-17 晚，B0-1 独立评审通过后的提交）。
+- **工作区状态**：`e01c3bd` 已提交 B0-1、0009 与本目录工作笔记；当前仅 `team/dispatch-log.jsonl` 等 Lead 维护项未提交，提交由 Lead 统一处理。
+- **后续追加**：2026-11-17 晚用户提出"多声音淹没少数 / 白熊效应与垃圾记忆"，见 §2.10（0009 已随 `e01c3bd` 提交）；同晚 B0-1 完成并过独立评审，见 §2.11。
 - **本目录维护者**：docs-curator（DSH 过渡期文档辅助成员，domain=docs，写域 `docs/working/`；Lead 裁决 2026-11-17，见 §2.8）。
 - **笔记范围**：默认覆盖会话中与 B0 / 组织 / Covenant / 术语 / N1 相关的想法；实现细节以 `src/` 与 `benchmarks/` 为准，本笔记只留要点与链接。
 
@@ -53,7 +54,7 @@
 - **一句话**：B0 阶段用 DSH Agent Teams 做**执行器**（session 运行时），组织语义（角色、任务、写域、验收、记录）由 Chorus 账本/事件/报告承载；MVP 后按能力检查表搬家。
 - **来源**：0007 §3–§4、§6；提交 `506f5f0`；决策 D-018（执行修订）、D-013（集群原生 orchestrator）。
 
-**计划中的过渡团队编制（0007 §4）**
+**计划中的过渡团队编制（0007 §4 原始编制）**
 
 | 角色 | 人数 | 职责 | 写域（0007 原文） |
 |---|---|---|---|
@@ -61,9 +62,11 @@
 | Implementer | 1 | 实现 B0/MVP 任务；带测试与证据 | `src/`、`tests/`、`scripts/` |
 | Reviewer/Researcher | 1 | 独立评审、测试复核、必要文献/资料 | `.chorus/reviews/`、`docs/reviews/`（代码只读） |
 
+> 实际成员与最终写域见 §2.8；2026-11-17 晚已全部 spawn（dev-implementer / dev-reviewer + docs-curator 文档辅助）。
+
 - **运作规则**：不建 DSH 子 agent 树，三人平铺，Lead 通过任务与消息协调；每轮先写任务卡（目标/验收/写域/证据）再 spawn/派发；权威记录 = `team/dev-ledger.jsonl`（B0 先落最小版）+ `team/dispatch-log.jsonl`，DSH 任务板只作执行提示；同一时刻只允许一个成员写 `src/`；reviewer 不改代码只出 verdict；人类 gate 保留在改核心调度/安全策略、删除、发版、改 schema 之前。
 - **不照搬 DSH 的 7 条理由**（0007 §3）：单根会话 + subagent 树把组织结构绑死在宿主；`maxActiveSubagents=8` / `maxDepth=1` 是宿主参数不是组织模型；任务变更不唤醒 idle agent；不自动释放 owner 会出幽灵 owner；任务板只读不能当组织契约；无独立 cwd 会写域冲突；宿主 UI 即组织视图。→ Chorus 对应做法：roster/roles 定义团队、调度器主动 wake + lease、任务板可写 + 事件化、每 agent 独立 workspace + write_scopes、报告从事件生成。
-- **本会话状态**：原则已由 D-018 生效；**编制**——`plan.md` D0-1（spawn Implementer + Reviewer）标"待用户确认"，D0-2（`team/dev-ledger.jsonl`）待确认且文件尚不存在；实际首个 spawn 的文档角色 docs-curator 已按 Lead 裁决 2026-11-17 纳入过渡团队"文档辅助成员"（C-02 resolved）。
+- **本会话状态**：原则已由 D-018 生效；**编制已落地**——`plan.md` D0-1 已完成（2026-11-17：dev-implementer / dev-reviewer 已 spawn；docs-curator 为文档辅助成员；C-02 全部 resolved）；D0-2（`team/dev-ledger.jsonl`）仍待确认（C-07）。
 
 ### 2.4 Leader 组织能力矩阵（12 项，当前 1 ✅ / 6 🟡 / 5 ❌）
 
@@ -109,12 +112,15 @@
 
 ### 2.8 当前团队事实（2026-11-17）
 
-- **Lead 裁决（2026-11-17，C-01/C-02 resolved）**：开发团队 = **用户 + Lead + docs-curator**，无其他常驻成员（来源：[`lexicon.md`](../conventions/lexicon.md) §当前事实（Lead 裁决 2026-11-17）、[`AGENTS.md`](../../AGENTS.md) 头部、[`README.md`](../../README.md)、[`team/README.md`](../../team/README.md)、[`0007`](../design/0007-leader-capabilities.md) §4）。
-- **docs-curator 定位**：DSH 过渡期**文档辅助成员**（domain=docs，写域 `docs/working/`），属于**开发团队辅助，不是任务团队**；本次会话通过 DSH Agent Teams spawn（`team/dispatch-log.jsonl` 2026-11-17T13:04:09.966Z spawn 行）。
-- **Lead 写域**（裁决）：`docs/` 的正式文档（`docs/working/` 除外，归 docs-curator）、`team/`、`todo/`、`.chorus/`。
+- **当前团队**（来源：[`AGENTS.md`](../../AGENTS.md) 头部、[`lexicon.md`](../conventions/lexicon.md) §当前事实、[`team/dispatch-log.jsonl`](../../team/dispatch-log.jsonl) spawn 行；核验于 2026-11-17 晚）：**开发团队（DSH 过渡）= 用户 + Lead + docs-curator + dev-implementer + dev-reviewer**；无其他常驻成员。
+  - docs-curator：文档辅助（domain=docs，写域 `docs/working/`）；
+  - dev-implementer：实现（domain=core，写域 `src/`、`tests/`）；
+  - dev-reviewer：独立评审（domain=review，写域 `.chorus/reviews/`）；
+  - 以上 DSH 成员均属开发团队，**不是任务团队**。
+- **Lead 写域**：`docs/` 正式文档（`docs/working/` 除外，归 docs-curator）、`team/`、`todo/`、`.chorus/`（AGENTS §2/§7.3 已对齐，C-03 resolved）。
 - **没有运行中的任务团队**；integration smoke 的 3 个 DSH session 是一次测试运行，跑完即销毁（来源：lexicon；experiment-log）。
-- **研究任务团队尚未 spawn**；`research/roster.md` 是编制与写域，不是成员表（来源：lexicon；`research/README.md`）。裁决明确该事实不变。
-- **DSH 过渡团队编制**：当前实际只有 Lead + docs-curator；0007 中的 Implementer/Reviewer 仍是**计划**，待用户确认后 spawn（0007 §4；plan.md D0-1）。
+- **研究任务团队尚未 spawn**；`research/roster.md` 是编制与写域，不是成员表（来源：lexicon；`research/README.md`）。
+- **DSH 过渡团队编制**：0007 的计划角色已全部落地——Lead + dev-implementer + dev-reviewer，外加 docs-curator 文档辅助（spawn 行：2026-11-17T13:04 / 13:16）；`plan.md` D0-1 已完成（2026-11-17）。
 - 详细核验表见 §3。
 
 ### 2.9 N1 垂直切片通过：orchestration 3 runs + integration_smoke 3/3
@@ -127,7 +133,7 @@
 
 ### 2.10 2026-11-17 追加：集体判断与记忆卫生（多声音淹没少数 / 白熊效应）
 
-- **来源**：用户 2026-11-17 会话提出；设计文档 [`0009-collective-judgment-and-memory-hygiene.md`](../design/0009-collective-judgment-and-memory-hygiene.md)（状态：提议 proposed，2026-11-17，待用户确认；HEAD `665013e` 之后新增、**未提交**）；本笔记只记录与链接，**不改** 0009 / AGENTS / review-protocol 等正式文档。
+- **证据路径/来源**：用户 2026-11-17 会话提出；设计文档 [`0009-collective-judgment-and-memory-hygiene.md`](../design/0009-collective-judgment-and-memory-hygiene.md)（状态：提议 proposed，2026-11-17，待用户确认；**已随 `e01c3bd` 提交**）；本笔记只记录与链接，**不改** 0009 / AGENTS / review-protocol 等正式文档。
 - **用户原话要点**：① "团队里多个人根据相似的依据进行论证，'声音'盖过少数，有时会让正确判断被淹没。" ② "越强迫自己不要想某事，就越容易想；对垃圾记忆的处理手段是**彻底删除**，不是打标记；团队可以专门有人负责垃圾桶文件夹的管理和清理维护。"
 
 **现象一：相似依据的多声音淹没少数**
@@ -158,18 +164,29 @@
 
 - **关联想法**：[`ideas.md`](ideas.md) I-017（多声音淹没少数）、I-018（白熊效应/垃圾彻底删除/trash janitor）；升级建议见 §7。
 
+### 2.11 B0-1 完成与独立评审（2026-11-17 晚）
+
+- **结果**：B0-1「最小持久任务板 + `chorus task` CLI」通过独立评审并提交：commit `e01c3bd`（`feat: pass B0-1 persistent task board after independent review`）。门禁基线：`pnpm test` **4 files / 19 tests**（task-store 13）；`typecheck` / `build` / `test` / `check` 全通过（复审亲跑，2026-11-17）。
+- **独立评审链路**（review 文件：[`.chorus/reviews/B0-1-review.md`](../../.chorus/reviews/B0-1-review.md)、[`.chorus/reviews/B0-1-review-r2.md`](../../.chorus/reviews/B0-1-review-r2.md)；任务 task-3 → task-6 → task-7 → task-8）：
+  1. **首轮评审**（task-6，dev-reviewer）verdict = **request-changes**：F1（必须修）并发 lost-update——`TaskStore` last-write-wins、无跨进程互斥；确定性探针显示 stale claim 双成功、owner 覆盖、seq 重复，stale create 同 id 覆盖导致任务丢失。另有 F2 重复 complete 拒绝原因误报、F3 退出码分类不一致、F4 `src/tasks/README.md` 与 `StoredTask` 不一致。
+  2. **修复**（task-7，dev-implementer）：create/claim/complete 加跨进程互斥 **`board.lock`**（`openSync(lock,'wx')` 原子创建、有界重试、stale 锁 rename 抢占、token 防误删），**取得锁后重新加载 board 再校验/写入**（锁内重读，消除 stale 实例覆盖）；补跨实例回归测试；修 F2/F3/F4。
+  3. **复审**（task-8，dev-reviewer）verdict = **approve**：8 进程并行 claim 仅 1 成功、6 进程并行 create 无重复 id/丢任务、旧反例探针复跑通过、锁语义（超时/抢占/异常释放）实测通过；无必须修项。
+- **残余风险 → B0-1b 候选**（复审 §5 的 R1–R6 + 首轮遗留）：崩溃残留锁恢复时延（默认锁超时 2s < stale 判定 10s）；>10s 操作可能被 stale 抢占；读侧不取锁的极限一致性；`board.lock` 未 gitignore；`task-store.ts` 已达 300 行上限需拆分；evidence 存在性未校验；board 与 events 两文件非原子；`task-board`/`task-store` 双状态机收敛；lease/心跳/reopen 归 B0-1b/B0-3；跨机器/网络文件系统不在 B0-1。
+- **边界**：M4 未启用；复审 approve 仅代表独立评审通过，不等于 Lead 的验收 L0–L6 亲跑；B0-1 最终验收结论由 Lead 记录。
+- **来源**：commit `e01c3bd`；`.chorus/reviews/B0-1-review.md` / `B0-1-review-r2.md`；任务板 task-3 / task-6 / task-7 / task-8；[`AGENTS.md`](../../AGENTS.md) §4 门禁基线（4 files / 19 tests）；[`plan.md`](../../todo/plan.md) B0-1 / B0-1b / D0-1 行（2026-11-17 更新）。
+
 ## 3. 当前团队事实核验表
 
 | 事实 | 内容 | 证据 | 时效/备注 |
 |---|---|---|---|
-| 开发团队规模 | **用户 + Lead + docs-curator**，无其他常驻成员（docs-curator = DSH 过渡期文档辅助成员） | [`lexicon.md`](../conventions/lexicon.md) §当前事实（Lead 裁决 2026-11-17）；[`AGENTS.md`](../../AGENTS.md) 头部；[`README.md`](../../README.md) | ✅ 已裁决（C-01/C-02 resolved） |
-| Lead 写域 | `docs/` 正式文档（`docs/working/` 除外，归 docs-curator）、`team/`、`todo/`、`.chorus/` | lexicon §当前事实；[`0007`](../design/0007-leader-capabilities.md) §4 | ✅ 已裁决（C-03：0007/lexicon 已对齐；AGENTS.md §2/§7.3 待同步） |
+| 开发团队规模 | **用户 + Lead + docs-curator + dev-implementer + dev-reviewer**，无其他常驻成员 | [`AGENTS.md`](../../AGENTS.md) 头部；[`lexicon.md`](../conventions/lexicon.md) §当前事实；[`team/dispatch-log.jsonl`](../../team/dispatch-log.jsonl) spawn 行 | ✅ 2026-11-17 晚核验 |
+| Lead 写域 | `docs/` 正式文档（`docs/working/` 除外，归 docs-curator）、`team/`、`todo/`、`.chorus/` | lexicon §当前事实；[`AGENTS.md`](../../AGENTS.md) §2/§7.3；0007 §4 | ✅ 已对齐（C-03 resolved） |
 | 任务团队 | 无运行中的任务团队 | lexicon §当前事实；EXP-001（integration smoke 是测试运行） | 2026-11-17 |
 | 研究任务团队 | 计划中，未 spawn；`research/roster.md` 是编制不是成员表 | lexicon；`research/README.md` | 2026-11-17 |
-| DSH 过渡期实际成员 | Lead + docs-curator（文档辅助成员，domain=docs，写域 `docs/working/`） | [`team/dispatch-log.jsonl`](../../team/dispatch-log.jsonl) spawn 行（2026-11-17T13:04:09.966Z）；0007 §4；[`team/README.md`](../../team/README.md) | ✅ 已裁决（C-01/C-02 resolved） |
-| DSH 过渡团队编制 | Lead（在）+ docs-curator（在，文档辅助）；Implementer + Reviewer 仍为计划，待用户确认后 spawn | 0007 §4（已更新）；`plan.md` D0-1（待确认） | 部分执行（C-02 resolved 对 docs-curator；spawn 仍待用户确认） |
-| 任务载体 | 本会话任务在本机 DSH Agent Teams 共享任务板（task-1）；Chorus 任务板未接管 | 0007 §4 "DSH 任务板只作执行提示"；`plan.md` B0-1 未开始 | 过渡期 |
-| 研发账本 | `team/dev-ledger.jsonl` 不存在，`team/` 只有 `dispatch-log.jsonl` + `memory/` | [`team/`](../../team/README.md)；0007 §4；`plan.md` D0-2（待确认） | 缺口（C-07） |
+| DSH 过渡期实际成员 | Lead + docs-curator（文档辅助，domain=docs，写域 `docs/working/`）+ dev-implementer（实现，domain=core，写域 `src/`、`tests/`）+ dev-reviewer（评审，domain=review，写域 `.chorus/reviews/`） | [`team/dispatch-log.jsonl`](../../team/dispatch-log.jsonl) spawn 行（2026-11-17T13:04:09.966Z / 13:16:01Z）；[`AGENTS.md`](../../AGENTS.md) 头部；0007 §4 | ✅ 已全部 spawn（2026-11-17） |
+| DSH 过渡团队编制 | 0007 计划角色 + 文档辅助全部落地：Lead / dev-implementer / dev-reviewer / docs-curator | 0007 §4；[`plan.md`](../../todo/plan.md) D0-1（已完成 2026-11-17） | ✅ 已执行（D0-1 完成） |
+| 任务载体 | Lead 派发仍走 DSH 共享任务板；Chorus 任务板 B0-1 已实现（`.chorus/tasks/board.jsonl` + `chorus task` CLI，`e01c3bd`），尚未接管派发 | 0007 §4 "DSH 任务板只作执行提示"；[`.chorus/tasks/README.md`](../../.chorus/tasks/README.md)；本笔记 §2.11 | 过渡期（B0-1 已交付） |
+| 研发账本 | `team/dev-ledger.jsonl` 仍不存在（B0-1 的任务板 `.chorus/tasks/board.jsonl` 是 Chorus 任务板，不等同研发账本） | [`team/`](../../team/README.md)；0007 §4；`plan.md` D0-2（待确认） | 缺口（C-07，仍未解决） |
 
 ## 4. 冲突与待决问题
 
@@ -185,15 +202,15 @@
 ### C-02 过渡团队编制（Implementer + Reviewer）与实际首个成员（docs-curator）不一致（✅ 已解决，Lead ruling 2026-11-17）
 
 - **原冲突**：0007 §4/§6 计划 3 角色（Lead / Implementer / Reviewer）并建议先 spawn Implementer + Reviewer；实际第一个 spawn 的是文档维护角色 docs-curator，不在 3 角色表中。
-- **裁决（Lead，2026-11-17）**：docs-curator 作为"过渡团队文档辅助成员"纳入过渡团队（0007 §4 已新增该角色行，写域 `docs/working/`，职责 = 工作笔记与想法规范化）；Implementer/Reviewer 仍是**计划**，待用户确认后 spawn。
+- **裁决（Lead，2026-11-17）**：docs-curator 作为"过渡团队文档辅助成员"纳入过渡团队（0007 §4 已新增该角色行，写域 `docs/working/`，职责 = 工作笔记与想法规范化）；Implementer/Reviewer 当时仍是**计划**。→ **后续（2026-11-17 晚）**：dev-implementer / dev-reviewer 已 spawn，编制全部落地（见 §2.8 / §2.11）。
 - **落盘位置**：[`0007`](../design/0007-leader-capabilities.md) §4、[`team/README.md`](../../team/README.md)、[`lexicon.md`](../conventions/lexicon.md) §当前事实。
 - **状态**：`resolved`（docs-curator 归属已定；剩余等待项是 `plan.md` D0-1 的用户确认，该等待项不属于本冲突）。
 
-### C-03 写域表不一致：0007 的 Lead 含 `docs/`，AGENTS.md §2/§7.3 的 Lead 不含 `docs/`
+### C-03 写域表不一致：0007 的 Lead 含 `docs/`，AGENTS.md §2/§7.3 的 Lead 不含 `docs/`（✅ 已解决，2026-11-17 晚）
 
-- **冲突**：0007 §4 写 Lead 写域 = `team/`、`todo/`、`docs/`、`.chorus/`；[`AGENTS.md`](../../AGENTS.md) §2 团队成员表与 §7.3 生态位表写 Lead 写域 = `team/`、`todo/`、`.chorus/metrics/`（无 `docs/`）。本次实际把 `docs/working/` 委派给 docs-curator，而 Lead 仍直接新增/修改过 `docs/working/README.md`。
-- **建议**：明确 `docs/working/` 为 docs-curator 专属写域；Lead 对 `docs/` 的写权限定为"经任务声明的整理/登记类写入"，并在 AGENTS.md 与 0007 写域表中对齐（正式契约修改由 Lead 处理）。
-- **状态**：🟡 **部分解决**（Lead ruling 2026-11-17）：[`0007`](../design/0007-leader-capabilities.md) §4 与 [`lexicon.md`](../conventions/lexicon.md) §当前事实已按"Lead 写 `docs/` 正式文档、`docs/working/` 归 docs-curator"对齐；[`AGENTS.md`](../../AGENTS.md) §2/§7.3 写域表尚未同步（该文件属人 + Lead 权限，待 Lead 决定是否更新）。
+- **冲突**：0007 §4 原写 Lead 写域 = `team/`、`todo/`、`docs/`、`.chorus/`；[`AGENTS.md`](../../AGENTS.md) §2 团队成员表与 §7.3 生态位表原写 Lead 写域 = `team/`、`todo/`、`.chorus/metrics/`（无 `docs/`）。本次实际把 `docs/working/` 委派给 docs-curator，而 Lead 仍直接新增/修改过 `docs/working/README.md`。
+- **建议**：明确 `docs/working/` 为 docs-curator 专属写域；Lead 对 `docs/` 的写权限定为`docs/` 正式文档（`docs/working/` 除外），并在 AGENTS.md 与 0007 写域表中对齐（正式契约修改由 Lead 处理）。
+- **状态**：`resolved`（2026-11-17 晚）：[`0007`](../design/0007-leader-capabilities.md) §4、[`lexicon.md`](../conventions/lexicon.md) §当前事实与 [`AGENTS.md`](../../AGENTS.md) §2/§7.3 写域表均已对齐。
 - **归属**：Lead；涉及 AGENTS.md（人 + Lead 权限）时必须 Ask First。
 
 ### C-04 0006 §6 用户确认项与 D-018 "生效"状态之间的确认缺口
@@ -237,7 +254,7 @@
 | 候选 | 建议去向 | 依据 | 建议动作 | 状态 |
 |---|---|---|---|---|
 | 候选-01 0007 转 ADR（Leader 组织能力矩阵 + 搬家门槛） | `docs/design/0007` 状态改"采纳"；必要时登记 ADR 编号 | 0007 标题、§2、§5；C-05 | 用户确认后转 ADR，回填矩阵复核结果 | ⏳ 待用户确认 |
-| 候选-02 DSH 过渡团队编制与写域口径（含 docs 辅助角色） | `todo/decisions.md` 新增 1 行 + 更新 AGENTS.md §2/§7.3 写域表 | C-01 / C-02 / C-03 | ✅ Lead 裁决 2026-11-17：docs-curator = 过渡团队文档辅助成员（domain=docs，写域 `docs/working/`），Lead 写域含 `docs/` 正式文档；已落 AGENTS.md 头部、lexicon、README、team/README、0007 §4；剩余 AGENTS.md §2/§7.3 写域表按需同步 | ✅ 已裁决（2026-11-17） |
+| 候选-02 DSH 过渡团队编制与写域口径（含 docs 辅助角色） | `todo/decisions.md` 新增 1 行 + 更新 AGENTS.md §2/§7.3 写域表 | C-01 / C-02 / C-03 | ✅ Lead 裁决 2026-11-17：docs-curator = 过渡团队文档辅助成员（domain=docs，写域 `docs/working/`），Lead 写域含 `docs/` 正式文档；已落 AGENTS.md 头部/§2/§7.3、lexicon、README、team/README、0007 §4 | ✅ 已裁决（2026-11-17） |
 | 候选-03 `team/dev-ledger.jsonl` 最小 schema 与启用时点 | `plan.md` D0-2 + `team/` 契约说明（0007 §4） | C-07；0007 §4 | 定 schema，从本会话起补记 | ⏳ 待确认 |
 | 候选-04 Covenant 接入范围与触发条件（D-019 转正/暂缓） | `todo/decisions.md` D-019 状态；`plan.md` C0-1/C0-2 | C-06；0008 §5/§6 | 明确触发条件，再排 C0-1 → C0-2 | ⏳ 待用户确认 |
 | 候选-05 是否跑 EXP-001 `integration_baseline`（12 任务真实基线） | `docs/experiments/experiment-log.md` + `plan.md` N1 缺口 | I-014；EXP-001 | 用户确认预算（200k token / 30 min）与目的；工作区干净才开跑 | ⏳ 待用户确认 |
@@ -253,12 +270,14 @@
 |---|---|
 | 会话日期 | 2026-11-17（Asia/Shanghai） |
 | 基线 commit | `506f5f0f156a0f0e81c5d1ac3573ed975284c95f` |
-| 相关提交 | `2eac01c`（0006）、`74cd438`（lexicon）、`d83d581`（integration smoke + research）、`506f5f0`（0007/0008） |
+| 当前 HEAD | `e01c3bd`（2026-11-17 晚，B0-1 独立评审通过后的提交） |
+| 相关提交 | `2eac01c`（0006）、`74cd438`（lexicon）、`d83d581`（integration smoke + research）、`506f5f0`（0007/0008）、`665013e`（工作笔记）、`e01c3bd`（B0-1 + 0009 + 工作笔记提交） |
 | 主要文档 | [`0006`](../design/0006-bootstrap-development.md)、[`0007`](../design/0007-leader-capabilities.md)、[`0008`](../design/0008-covenant-development-loop.md)、[`lexicon`](../conventions/lexicon.md)、[`decisions`](../../todo/decisions.md)、[`plan`](../../todo/plan.md)、[`experiment-log`](../experiments/experiment-log.md)、[`n1-protocol`](../experiments/n1-experiment-protocol.md) |
 | 记录类证据 | [`team/dispatch-log.jsonl`](../../team/dispatch-log.jsonl)（2026-11-17T13:04:09.966Z spawn 行） |
 | Lead 裁决（2026-11-17） | C-01/C-02 resolved：docs-curator = DSH 过渡期文档辅助成员（domain=docs，写域 `docs/working/`），属开发团队辅助、不是任务团队；开发团队 = 用户 + Lead + docs-curator；落盘于 [`AGENTS.md`](../../AGENTS.md) 头部、[`lexicon.md`](../conventions/lexicon.md) §当前事实、[`README.md`](../../README.md)、[`team/README.md`](../../team/README.md)、[`0007`](../design/0007-leader-capabilities.md) §4 |
-| 追加来源（0009，2026-11-17 晚） | 用户会话提出"多声音淹没少数 / 白熊效应与垃圾记忆"；设计文档 [`0009-collective-judgment-and-memory-hygiene.md`](../design/0009-collective-judgment-and-memory-hygiene.md)（提议，未提交，HEAD `665013e` 之后新增）→ 本笔记 §2.10 |
-| 提交状态 | 本笔记与 `ideas.md` 已于 `665013e` 提交（工作笔记）；0009 与部分正式文档改动未提交，提交由 Lead 统一处理 |
+| 追加来源（0009，2026-11-17 晚） | 用户会话提出"多声音淹没少数 / 白熊效应与垃圾记忆"；设计文档 [`0009-collective-judgment-and-memory-hygiene.md`](../design/0009-collective-judgment-and-memory-hygiene.md)（提议，已随 `e01c3bd` 提交）→ 本笔记 §2.10 |
+| B0-1 证据（2026-11-17 晚） | commit `e01c3bd`（`feat: pass B0-1 persistent task board after independent review`）；评审 [`B0-1-review.md`](../../.chorus/reviews/B0-1-review.md)（request-changes）→ [`B0-1-review-r2.md`](../../.chorus/reviews/B0-1-review-r2.md)（approve）；任务 task-3 / task-6 / task-7 / task-8；门禁 4 files / 19 tests → 本笔记 §2.11 |
+| 提交状态 | 本笔记与 `ideas.md` 已于 `e01c3bd` 提交（工作笔记）；当前仅 `team/dispatch-log.jsonl` 等 Lead 维护项未提交，提交由 Lead 统一处理 |
 
 ### 6.2 N1 证据表
 
@@ -277,7 +296,7 @@
 | Covenant CLI 可用性、路径与版本 | 0008 标"路径待定"；未核验 `D:\AAA_Project\Covenant` 的可调用性（C-06） |
 | docs-curator 的长期保有/退役口径 | 归属已裁决（C-01/C-02 resolved，2026-11-17）；长期保有/退役仍由 Lead 按任务决定，无单独文档 |
 | `docs/working/` 是否登记进 `docs-management.md` 目录登记表 | 当前未登记（C-08） |
-| 测试基线数字 3 vs 6 | 当前 `tests/` 实测 3 files / 6 IT 用例（grep `it(`），与 AGENTS.md §4 一致，与 plan.md P0-5 不一致（C-08） |
+| 测试基线数字 | 2026-11-17 晚实测 **4 files / 19 tests**（AGENTS §4 已同步，R5 已由 Lead 处理）；[`plan.md`](../../todo/plan.md) P0-5 的旧数字仍待需求解读角色更新（C-08） |
 
 ### 6.4 本笔记自检
 
@@ -291,13 +310,14 @@
 | 类型 | 建议对象 | 依据 | 建议动作 | 负责角色 |
 |---|---|---|---|---|
 | **ADR** | 0007 → ADR-0007（Leader 组织能力矩阵 + DSH→Chorus 搬家门槛） | C-05；0007 状态"检查用，待用户确认后转 ADR" | 用户确认后转 ADR，复核矩阵状态并补"临时 harness 证据不算产品化"注解 | Lead / 用户 |
-| **决策** | 过渡团队编制与写域口径（含 docs 辅助角色、docs/working 写域） | C-01 / C-02 / C-03 | ✅ 已裁决（Lead ruling 2026-11-17，已落 AGENTS.md 头部、lexicon、README、team/README、0007 §4）；剩余 AGENTS.md §2/§7.3 写域表按需同步 | Lead（剩余 AGENTS.md 修改需 Ask First） |
+| **决策** | 过渡团队编制与写域口径（含 docs 辅助角色、docs/working 写域） | C-01 / C-02 / C-03 | ✅ 已裁决（Lead ruling 2026-11-17，已落 AGENTS.md 头部、lexicon、README、team/README、0007 §4；AGENTS.md §2/§7.3 写域表已于 2026-11-17 晚同步） | Lead |
 | **决策** | `team/dev-ledger.jsonl` 最小 schema 与从第一天记录 | C-07；0007 §4；D0-2 | 定 schema 并补记本会话 task-1 | Lead |
 | **决策** | Covenant 接入范围与触发条件（D-019 转正/暂缓） | C-06；D-015；0008 §6 | 明确触发条件后更新 D-019 状态与 C0-1/C0-2 排期 | Lead / 用户 |
 | **决策** | 是否跑 EXP-001 `integration_baseline`（12 任务真实基线） | I-014；EXP-001 | 确认预算与目的；工作区干净才开跑；跑完回填 baseline | Lead / 用户 |
 | **决策** | B0 范围冻结 + 人类 gate 清单（0006 §6 #2/#4） | C-04 | 记录用户确认结果，防 B0 蔓延 | 用户 / 需求解读角色 |
 | **决策 / ADR** | 0009 集体判断与记忆卫生：两条设计约束是否写入 AGENTS §7.5/§7.6；`.chorus/trash/` TTL 与清理频率；`memory-janitor` 角色归属；`dev-reviewer` 是否兼任红队 | 0009 §4/§5；本笔记 §2.10 | 用户确认后由 Lead 更新 AGENTS（Ask First）并把 0009 状态改为采纳；docs-curator 只维护笔记链接 | 用户 / Lead |
-| **任务** | D0-1（spawn Implementer + Reviewer）、D0-2（dev-ledger）、C0-1/C0-2（Covenant 契约与任务卡） | plan.md；C-02 / C-06 / C-07 | 按 Lead 裁决确认后作为 B0 前置任务排期 | Lead |
+| **任务** | ✅ D0-1 已完成（dev-implementer / dev-reviewer 于 2026-11-17 spawn）；剩余 D0-2（`team/dev-ledger.jsonl`）、C0-1/C0-2（Covenant 契约与任务卡） | plan.md；C-07 / C-06 | D0-2 定 schema 并补记；C0-1/C0-2 按 Lead 裁决排期 | Lead |
+| **任务** | B0-1b：B0-1 残余风险（崩溃残留锁恢复时延、>10s stale 抢占、读侧一致性、`board.lock` gitignore、`task-store` 300 行拆分、evidence 存在性、board/events 原子性、双状态机收敛、lease/心跳/reopen） | 复审 §5 R1–R6；`e01c3bd`；本笔记 §2.11 | Lead 排期：任务卡带验收/写域；lease/心跳/reopen 归 B0-1b 或 B0-3 | Lead |
 | **任务** | B0-1～B0-4 依赖排序（建议 B0-1 → B0-3 → B0-4 → B0-2） | 0006 §3；plan.md | plan.md 补依赖/顺序说明；B0-2 依赖 worker 产品化证据 | Lead / 需求解读角色 |
 | **文档修正** | C-08 三处漂移（EXP-001 日期、plan 测试基线、docs-management 登记表） | C-08 | 由对应 owner 修正；docs-curator 只维护 `ideas.md` 状态 | 需求解读角色 / Lead |
 | **流程** | `docs/working/` 维护节奏（每会话收口、状态流转责任、ADR 升格提醒） | I-015；候选-07 | ✅ 已裁决（Lead ruling 2026-11-17）：docs-curator = 开发团队文档辅助成员，写域 `docs/working/`；每会话收口按本目录 README 执行 | Lead |
@@ -310,3 +330,4 @@
 | 2026-11-17 | 自检：`node scripts/check-layout.mjs` 通过；`docs/working/` 3 个文件相对链接 0 缺失。 |
 | 2026-11-17 | 同步 Lead 裁决（task-2）：C-01/C-02 标 `resolved`（Lead ruling 2026-11-17）并写裁决摘要；§2.8/§3 当前事实更新为"用户 + Lead + docs-curator"；§2.3/§2.7/§5/§6/§7 同步；未改正式文档。 |
 | 2026-11-17 | 追加 §2.10「集体判断与记忆卫生」（多声音淹没少数 / 白熊效应与垃圾记忆，来源 0009 提议，HEAD `665013e` 之后新增）；§1/§6.1/§7 同步；I-017/I-018 已在 `ideas.md` 登记；未改正式文档。 |
+| 2026-11-17 | 同步 B0-1 完成与团队事实（task-9）：§2.8/§3 更新为 5 人开发团队；新增 §2.11「B0-1 完成与独立评审」（首轮 request-changes F1 → `board.lock` + 锁内重读 → 复审 approve；4 files / 19 tests；`e01c3bd`）；C-03 标 resolved；§1/§2.3/§6.1/§6.3/§7 同步；`ideas.md` 新增 I-019、更新 I-005/I-012；未改正式文档。 |
