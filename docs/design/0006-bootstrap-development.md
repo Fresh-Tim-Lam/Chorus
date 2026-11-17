@@ -1,6 +1,6 @@
 # ADR-0006：自举开发与元团队（Bootstrap Development / Meta-Team）
 
-> **状态**：提议（proposed，2026-11-17），待用户确认。
+> **状态**：采纳（accepted，2026-11-17）。**执行修订（2026-11-17）**：B0 由 **DSH 过渡开发团队**（Lead + Implementer + Reviewer）执行，Chorus 同时记录研发任务/事件；MVP 后按能力检查表搬家到 Chorus 任务团队。见 [`0007-leader-capabilities.md`](0007-leader-capabilities.md)、[`0008-covenant-development-loop.md`](0008-covenant-development-loop.md)。
 > **用途**：回答两个问题：① 单人开发还能撑多久；② 是否/何时搭建元团队；③ 开发范式是否为「先用 Chorus 雏形，再在 Chorus 上自迭代，并记录研发过程指标」。
 > **目标读者**：用户、Lead、后续开发团队成员。
 > **关联**：[`0004-cluster-native-orchestrator.md`](0004-cluster-native-orchestrator.md)、[`../conventions/lexicon.md`](../conventions/lexicon.md)、[`../../todo/plan.md`](../../todo/plan.md)、[`../experiments/n1-experiment-protocol.md`](../experiments/n1-experiment-protocol.md)。

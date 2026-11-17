@@ -46,10 +46,14 @@
 | R0-4 | 研究议程 / 假设 / 90 天计划 | **已完成（2026-11-17）** | `research/agenda.md` |
 | R0-5 | 选 2 篇 LLM MAS 基准做复现计划 | 未开始 | `research/reproductions/plan-*.md` |
 | R0-6 | 研究基准 v0（协作任务 + 确定性验收 + 成本口径） | 未开始 | `research/benchmarks/README.md` |
-| B0-1 | 持久任务板（跨 session：创建/认领/租约/心跳/重开/证据） | 未开始（提议） | 重启后可恢复任务 |
-| B0-2 | 产品化 DSH worker（`src/runtime/dsh-worker.ts`，超时/审批/事件） | 未开始（提议） | integration 走产品代码而非临时 harness |
-| B0-3 | 研发事件 schema + `report.html` 开发视图 | 未开始（提议） | `dev.task.*` / `dev.commit` / `dev.review` / `dev.context.*` 可算 |
-| B0-4 | 上下文 handoff（预算阈值 → 新 session + 记忆卡） | 未开始（提议） | 触发一次 handoff 并恢复成功 |
+| B0-1 | 持久任务板（跨 session：创建/认领/租约/心跳/重开/证据） | 未开始（DSH 过渡团队执行） | 重启后可恢复任务 |
+| B0-2 | 产品化 DSH worker（`src/runtime/dsh-worker.ts`，超时/审批/事件） | 未开始（DSH 过渡团队执行） | integration 走产品代码而非临时 harness |
+| B0-3 | 研发事件 schema + `report.html` 开发视图 | 未开始（DSH 过渡团队执行） | `dev.task.*` / `dev.commit` / `dev.review` / `dev.context.*` 可算 |
+| B0-4 | 上下文 handoff（预算阈值 → 新 session + 记忆卡） | 未开始（DSH 过渡团队执行） | 触发一次 handoff 并恢复成功 |
+| D0-1 | spawn DSH 过渡开发团队（Implementer + Reviewer） | 待用户确认 | 成员/任务/写域记录在案 |
+| D0-2 | `team/dev-ledger.jsonl` 最小研发账本（任务/派发/证据） | 待确认 | DSH 任务板不作组织真相 |
+| C0-1 | Covenant 契约：`arch/chorus.cvn.yaml` / `development-flow.cvn.yaml` / `organization.cvn.yaml` | 待确认 | `covenant check` 0 error + 看板可开 |
+| C0-2 | B0 任务卡加 `cvn_refs` / `architecture_change`；首个任务走 C0–C3 | 待确认 | 一次真实变更带契约 diff |
 | B1-1 | 元团队 v0（Lead + Implementer + Reviewer） | 未开始（提议，B0 验收后） | 3 个真实开发任务 + review + 过程指标 |
 | B2-1 | 研发过程基线 + 一次策略/拓扑预注册实验 | 未开始（提议，B1 后） | baseline + 预注册 + 可回滚 |
 

@@ -13,7 +13,9 @@
 | [`0003-capability-spike.md`](0003-capability-spike.md) | 能力 spike 方案：must-have 清单、测试矩阵、判定规则 | 已被 0004/0005 取代（插件对照保留） |
 | [`0004-cluster-native-orchestrator.md`](0004-cluster-native-orchestrator.md) | ADR：集群原生 orchestrator + DSH SDK 作为个体 agent runtime（C'） | 采纳（2026-11-16），N0 通过 |
 | [`0005-sdk-worker-spike.md`](0005-sdk-worker-spike.md) | N0 spike：验证 DSH SDK 多 session worker 是否成立 | 已完成（2026-11-16 通过） |
-| [`0006-bootstrap-development.md`](0006-bootstrap-development.md) | ADR：自举开发与元团队（B0 种子 → B1 狗粮 → B2 自迭代 → B3 产品化） | 提议（待用户确认） |
+| [`0006-bootstrap-development.md`](0006-bootstrap-development.md) | ADR：自举开发与元团队（B0 种子 → B1 狗粮 → B2 自迭代 → B3 产品化） | 采纳（2026-11-17，DSH 过渡团队执行 B0） |
+| [`0007-leader-capabilities.md`](0007-leader-capabilities.md) | Leader 组织能力矩阵与 DSH→Chorus 搬家检查表 | 检查用（待确认） |
+| [`0008-covenant-development-loop.md`](0008-covenant-development-loop.md) | Covenant 驱动开发：架构/组织/流程契约与变更门禁 | 提议（待确认） |
 
 ## ADR 规则
 

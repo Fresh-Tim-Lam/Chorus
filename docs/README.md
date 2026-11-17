@@ -44,6 +44,8 @@
 | [`design/0004-cluster-native-orchestrator.md`](design/0004-cluster-native-orchestrator.md) | ADR：集群原生 orchestrator + DSH SDK 作为个体 agent runtime（采纳） |
 | [`design/0005-sdk-worker-spike.md`](design/0005-sdk-worker-spike.md) | N0 spike：DSH SDK 多 session worker 验证 |
 | [`design/0006-bootstrap-development.md`](design/0006-bootstrap-development.md) | ADR：自举开发与元团队（B0→B1→B2→B3） |
+| [`design/0007-leader-capabilities.md`](design/0007-leader-capabilities.md) | Leader 组织能力矩阵与 DSH→Chorus 搬家检查表 |
+| [`design/0008-covenant-development-loop.md`](design/0008-covenant-development-loop.md) | Covenant 驱动开发：架构/组织/流程契约与门禁 |
 | [`experiments/experiment-log.md`](experiments/experiment-log.md) | 机制实验日志（EXP-001 N1 baseline 预注册） |
 | [`experiments/n1-experiment-protocol.md`](experiments/n1-experiment-protocol.md) | N1 实验协议：环境、资源档位、基准集、复现性与判定 |
 | [`refs/dsh-capability-notes.md`](refs/dsh-capability-notes.md) | DSH 插件能力静态核对（C1–C10） |
