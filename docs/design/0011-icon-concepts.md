@@ -1,6 +1,6 @@
 # 0011：Chorus 图标概念与生图提示词
 
-> **状态**：概念板（2026-11-17），待用户选择方向/提供生图 API。
+> **状态**：**撤回（withdrawn，2026-11-17）**。这是 Lead 自己做的临时几何草图，按用户要求**不再由 Lead 做美术设计**；正式品牌/图标由设计小组在 [`brand/README.md`](brand/README.md) 下产出。本文件仅保留作边界反例，不作为设计输入或验收依据。
 > **用途**：给 Chorus 桌面壳与应用图标出 4 个方向的概念板、设计理由和可直接提交给生图 API 的提示词；避免“先随便找个图标再改”。
 > **目标读者**：用户、Lead、后续桌面壳/品牌负责人。
 > **关联**：[`0010-mvp-shell-and-resident-workspace.md`](0010-mvp-shell-and-resident-workspace.md) §6（品牌硬性验收）、[`../conventions/lexicon.md`](../conventions/lexicon.md)（Chorus 内核）。

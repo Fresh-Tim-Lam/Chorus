@@ -18,7 +18,8 @@
 | [`0008-covenant-development-loop.md`](0008-covenant-development-loop.md) | Covenant 驱动开发：架构/组织/流程契约与变更门禁 | 提议（待确认） |
 | [`0009-collective-judgment-and-memory-hygiene.md`](0009-collective-judgment-and-memory-hygiene.md) | 集体判断（防多声音淹没少数）与记忆卫生（白熊效应/彻底删除/trash janitor） | 提议（待确认） |
 | [`0010-mvp-shell-and-resident-workspace.md`](0010-mvp-shell-and-resident-workspace.md) | MVP 桌面壳路线、常驻工作区、团队迁移与 Chorus 品牌替换 | 提议（待确认） |
-| [`0011-icon-concepts.md`](0011-icon-concepts.md) | Chorus 图标 4 版概念、色彩、生图提示词与选择建议 | 概念板（待选） |
+| [`0011-icon-concepts.md`](0011-icon-concepts.md) | Chorus 图标 4 版概念、色彩、生图提示词与选择建议 | **撤回（Lead 临时草图；正式由 `brand/` 设计小组产出）** |
+| [`brand/README.md`](brand/README.md) | 品牌与视觉设计小组：职责、边界、产出与验收 | 生效（设计小组） |
 
 ## ADR 规则
 

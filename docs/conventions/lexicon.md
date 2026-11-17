@@ -26,10 +26,12 @@
 
 ## 当前事实（2026-11-17，Lead 裁决 + DSH 过渡团队成员）
 
-- **开发团队（DSH 过渡）= 用户 + Lead + docs-curator + dev-implementer + dev-reviewer**：
+- **开发团队（DSH 过渡）= 用户 + Lead + docs-curator + dev-implementer + dev-reviewer + design-lead + visual-designer**：
   - docs-curator：文档辅助（domain=`docs`，写域 `docs/working/`）；
   - dev-implementer：实现（domain=`core`，写域 `src/`、`tests/`）；
   - dev-reviewer：独立评审（domain=`review`，写域 `.chorus/reviews/`）；
+  - design-lead：品牌/Art Director（domain=`design`，写域 `docs/design/brand/`）；
+  - visual-designer：视觉/图标（domain=`design`，写域 `artifacts/brand/`）；
   - 以上均不是任务团队。
 - **没有运行中的任务团队**；integration smoke 的 3 个 DSH session 是一次**测试运行**，跑完即销毁。
 - **研究任务团队尚未 spawn**；`research/roster.md` 是编制与写域，不是成员表。
