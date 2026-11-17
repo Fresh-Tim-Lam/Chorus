@@ -2,7 +2,7 @@
 
 > **用途**：`chorus` 命令的参数解析、命令分发、输出格式；所有用户可执行动作的唯一入口。
 > **目标读者**：CLI owner、需要运行 Chorus 的用户与 Agent。
-> **状态**：部分实现。`main.ts` 已提供 `chorus bench --profile orchestration`（fake worker 基准）；其余命令未实现。
+> **状态**：部分实现。`main.ts` 已提供 `chorus bench ...`（fake worker 基准）与 `chorus task ...`（持久任务板，见 `task-command.ts`）；其余命令未实现。
 
 ## 职责
 
@@ -30,6 +30,6 @@
 
 ## 约束
 
-- 退出码语义稳定：0 成功、非 0 失败；脚本可依赖；
+- 退出码语义稳定：0 成功、1 业务拒绝（未知任务/重复认领/完成被拒）、2 用法或参数错误；脚本可依赖；
 - 不把敏感信息写进 stdout / 日志；
 - 命令帮助必须写明当前能力状态（off / measure / shadow / active）。

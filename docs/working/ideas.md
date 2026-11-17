@@ -3,7 +3,7 @@
 > **用途**：索引 2026-11-17 会话产生的全部想法、状态与来源，让 Lead 在长会话/上下文压缩后一页恢复"想法池"；正式结论以 [`todo/decisions.md`](../../todo/decisions.md)、[`todo/plan.md`](../../todo/plan.md)、[`../design/`](../design/README.md) 为准。
 > **目标读者**：Lead、用户、docs-curator 后续维护者、承接候选想法升格的成员。
 > **关联**：[`README.md`](README.md)（本目录职责与状态规则）、[`2026-11-17-session-ideas.md`](2026-11-17-session-ideas.md)（结构化笔记）、[`../../todo/decisions.md`](../../todo/decisions.md)、[`../../todo/plan.md`](../../todo/plan.md)。
-> **状态**：工作索引（非权威；核验于 2026-11-17，基线 commit `506f5f0`；2026-11-17 已同步 Lead 裁决 C-01/C-02）。
+> **状态**：工作索引（非权威；核验于 2026-11-17，基线 commit `506f5f0`；2026-11-17 已同步 Lead 裁决 C-01/C-02；2026-11-17 晚追加 0009 相关 I-017/I-018，HEAD `665013e`）。
 
 ## 1. 状态定义
 
@@ -35,6 +35,8 @@
 | I-014 | EXP-001 真实团队 baseline 仍为 `null`（`integration_baseline` 12 任务未跑） | `normalized` | 2026-11-17；[`experiment-log.md`](../experiments/experiment-log.md) §3；[`n1-experiment-protocol.md`](../experiments/n1-experiment-protocol.md) §10 | [§6.2](2026-11-17-session-ideas.md#62-n1-证据表) |
 | I-015 | `docs/working/` 工作笔记与想法规范化机制：docs-curator = DSH 过渡期文档辅助成员（domain=docs，写域 `docs/working/`），属开发团队辅助、不是任务团队 | `decided` | 2026-11-17；**Lead 裁决（2026-11-17，task-2）**；[`AGENTS.md`](../../AGENTS.md) 头部；[`lexicon.md`](../conventions/lexicon.md) §当前事实；[`0007`](../design/0007-leader-capabilities.md) §4；[`team/README.md`](../../team/README.md) | [§2.8](2026-11-17-session-ideas.md#28-当前团队事实2026-11-17) |
 | I-016 | 文档漂移修复建议：EXP-001 日期字段、plan 测试基线数字、docs-management 目录登记表缺 `docs/working/` | `inbox` | 2026-11-17；`506f5f0`；交叉核对 [`experiment-log.md`](../experiments/experiment-log.md)、[`plan.md`](../../todo/plan.md)、[`docs-management.md`](../conventions/docs-management.md) | [§4 C-08](2026-11-17-session-ideas.md#c-08-文档轻微漂移3-处建议修正但不属于-docs-curator-写域) |
+| I-017 | 多声音淹没少数：相似依据的多声音盖过正确少数；按独立证据根计数、先独立后讨论、保留少数派报告、红队、多数票不定义真 | `decision-candidate` | 2026-11-17 用户会话；[`0009`](../design/0009-collective-judgment-and-memory-hygiene.md) §1（提议，HEAD `665013e` 之后新增、未提交） | [§2.10](2026-11-17-session-ideas.md#210-2026-11-17-追加集体判断与记忆卫生多声音淹没少数--白熊效应) |
+| I-018 | 白熊效应与垃圾记忆：垃圾彻底删除而非打标记；可注入记忆 vs 审计账本分离；禁止否定式指令进 prompt；`.chorus/trash/` + TTL + 删除审计；memory-janitor 角色 | `decision-candidate` | 2026-11-17 用户会话；[`0009`](../design/0009-collective-judgment-and-memory-hygiene.md) §2/§3（提议，同上） | [§2.10](2026-11-17-session-ideas.md#210-2026-11-17-追加集体判断与记忆卫生多声音淹没少数--白熊效应) |
 
 ### 2.1 冲突与裁决状态（详见笔记 §4）
 
@@ -53,7 +55,7 @@
 
 | 笔记 | 覆盖内容 | 状态 |
 |---|---|---|
-| [`2026-11-17-session-ideas.md`](2026-11-17-session-ideas.md) | 2026-11-17 会话结构化笔记：B0 自举、DSH 过渡团队、Leader 能力矩阵、搬家检查表、Covenant C0–C4、术语极简、当前团队事实、N1/EXP-001 结果、8 项冲突、8 项候选决策、升级建议清单 | 现行（基线 commit `506f5f0`） |
+| [`2026-11-17-session-ideas.md`](2026-11-17-session-ideas.md) | 2026-11-17 会话结构化笔记：B0 自举、DSH 过渡团队、Leader 能力矩阵、搬家检查表、Covenant C0–C4、术语极简、当前团队事实、N1/EXP-001 结果、集体判断与记忆卫生（§2.10）、8 项冲突、8 项候选决策、升级建议清单 | 现行（`665013e` 已提交；2026-11-17 晚追加 §2.10） |
 | [`README.md`](README.md) | 本目录职责、边界、依赖、设计取舍、约束与维护规则 | 现行 |
 
 ## 4. 维护规则
@@ -70,3 +72,4 @@
 |---|---|
 | 2026-11-17 | 初始化：登记 16 条想法（I-001～I-016）与首篇结构化笔记 [`2026-11-17-session-ideas.md`](2026-11-17-session-ideas.md)；基线 commit `506f5f0`（docs-curator）。 |
 | 2026-11-17 | 同步 Lead 裁决（task-2）：I-012 当前事实改为"用户 + Lead + docs-curator"、I-015 改 `decided`；新增 §2.1 冲突与裁决状态（C-01/C-02 resolved、C-03 partial）；未改正式文档。 |
+| 2026-11-17 | 追加 I-017（多声音淹没少数）、I-018（白熊效应/垃圾彻底删除/trash janitor），状态 `decision-candidate`，来源 = 2026-11-17 会话 + 0009 提议（HEAD `665013e` 之后新增）；关联笔记 §2.10；未改正式文档。 |

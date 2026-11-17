@@ -1,8 +1,8 @@
 # 2026-11-17 会话想法规范化笔记（B0 自举 / Leader 能力 / Covenant / 过渡团队 / N1）
 
-> **用途**：把 2026-11-17 会话中关于 B0 自举、DSH 过渡开发团队、Leader 组织能力矩阵、Covenant 开发循环、术语极简、当前团队事实与 N1 垂直切片结果的想法整理成结构化笔记，供 Lead 在长会话/上下文压缩后恢复上下文，并作为升级 ADR/决策/任务的候选输入。**不是决策源**：正式结论以 [`todo/decisions.md`](../../todo/decisions.md)、[`todo/plan.md`](../../todo/plan.md)、[`../design/`](../design/README.md) 为准。
+> **用途**：把 2026-11-17 会话中关于 B0 自举、DSH 过渡开发团队、Leader 组织能力矩阵、Covenant 开发循环、术语极简、当前团队事实与 N1 垂直切片结果的想法整理成结构化笔记，供 Lead 在长会话/上下文压缩后恢复上下文，并作为升级 ADR/决策/任务的候选输入；2026-11-17 晚追加"集体判断与记忆卫生"（§2.10）。**不是决策源**：正式结论以 [`todo/decisions.md`](../../todo/decisions.md)、[`todo/plan.md`](../../todo/plan.md)、[`../design/`](../design/README.md) 为准。
 > **目标读者**：Lead、用户、后续承接 B0 / Covenant 任务的成员、docs-curator 后续维护者。
-> **关联**：[`ideas.md`](ideas.md)（想法索引）、[`README.md`](README.md)（本目录职责）、[`../design/0006-bootstrap-development.md`](../design/0006-bootstrap-development.md)、[`../design/0007-leader-capabilities.md`](../design/0007-leader-capabilities.md)、[`../design/0008-covenant-development-loop.md`](../design/0008-covenant-development-loop.md)、[`../conventions/lexicon.md`](../conventions/lexicon.md)。
+> **关联**：[`ideas.md`](ideas.md)（想法索引）、[`README.md`](README.md)（本目录职责）、[`../design/0006-bootstrap-development.md`](../design/0006-bootstrap-development.md)、[`../design/0007-leader-capabilities.md`](../design/0007-leader-capabilities.md)、[`../design/0008-covenant-development-loop.md`](../design/0008-covenant-development-loop.md)、[`../design/0009-collective-judgment-and-memory-hygiene.md`](../design/0009-collective-judgment-and-memory-hygiene.md)、[`../conventions/lexicon.md`](../conventions/lexicon.md)。
 > **状态**：工作笔记（非权威；2026-11-17 整理，来源与核验见 §6）。
 
 ## 1. 会话背景
@@ -10,7 +10,8 @@
 - **会话日期**：2026-11-17（Asia/Shanghai）。
 - **基线 commit**：`git rev-parse HEAD` = `506f5f0f156a0f0e81c5d1ac3573ed975284c95f`（`docs: define leader capabilities, DSH transition team and Covenant development loop`）。
 - **本次相关提交**：`2eac01c`（0006 自举开发提案）、`74cd438`（术语极简）、`d83d581`（integration smoke 通过 + 研究线）、`506f5f0`（0007 Leader 能力 / 0008 Covenant 开发循环）。
-- **工作区状态**：HEAD 之后存在未提交改动——`docs/README.md`、`scripts/check-layout.mjs`、`team/dispatch-log.jsonl`，以及本目录 `docs/working/` 未被跟踪；本笔记按"未提交工作笔记"记录，提交由 Lead 统一处理。
+- **工作区状态**：`665013e`（2026-11-17 晚）已提交本目录工作笔记；其后 Lead 继续维护正式文档（AGENTS / lexicon / 0007 / README / todo 等）并新增 [`../design/0009`](../design/0009-collective-judgment-and-memory-hygiene.md)（未提交）。本笔记按"工作笔记"记录，提交由 Lead 统一处理。
+- **后续追加**：2026-11-17 晚用户提出"多声音淹没少数 / 白熊效应与垃圾记忆"，见 §2.10（来源 0009，未提交）。
 - **本目录维护者**：docs-curator（DSH 过渡期文档辅助成员，domain=docs，写域 `docs/working/`；Lead 裁决 2026-11-17，见 §2.8）。
 - **笔记范围**：默认覆盖会话中与 B0 / 组织 / Covenant / 术语 / N1 相关的想法；实现细节以 `src/` 与 `benchmarks/` 为准，本笔记只留要点与链接。
 
@@ -124,6 +125,39 @@
 - **报告路径**：integration smoke → `benchmarks/n1/results/2026-11-17T12-29-39-314Z-integration-smoke/report.html`；orchestration O1 → `benchmarks/n1/results/2026-11-16-orchestration-o1/report.html`（两个文件均已核验存在，2026-11-17）。
 - **证据路径**：见 §6.2 证据表。
 
+### 2.10 2026-11-17 追加：集体判断与记忆卫生（多声音淹没少数 / 白熊效应）
+
+- **来源**：用户 2026-11-17 会话提出；设计文档 [`0009-collective-judgment-and-memory-hygiene.md`](../design/0009-collective-judgment-and-memory-hygiene.md)（状态：提议 proposed，2026-11-17，待用户确认；HEAD `665013e` 之后新增、**未提交**）；本笔记只记录与链接，**不改** 0009 / AGENTS / review-protocol 等正式文档。
+- **用户原话要点**：① "团队里多个人根据相似的依据进行论证，'声音'盖过少数，有时会让正确判断被淹没。" ② "越强迫自己不要想某事，就越容易想；对垃圾记忆的处理手段是**彻底删除**，不是打标记；团队可以专门有人负责垃圾桶文件夹的管理和清理维护。"
+
+**现象一：相似依据的多声音淹没少数**
+
+- **机制**：不是"人多错"，而是**证据相关性**——多个 agent 共享同一来源/同一 prompt/同一模型偏见时，票数 ≠ 独立证据；讨论顺序、表达自信、消息长度会放大"音量"，但都不是正确性证据；多数派一旦形成，少数派会自我审查（沉默螺旋）。
+- **设计约束**（0009 §1）：① 按**独立证据根**计数，不按人头/消息数（同一来源的多个复述合并为一个证据根）；② **先独立、后讨论**（先各自写 verdict 与理由，再看他人结论）；③ **保留少数派报告**（少数意见、反例、未解释证据必须进入最终记录）；④ **红队角色**（至少一人构造反方论证与反例，不以"同意"为产出）；⑤ **多数票不定义真**（Lead/人类 gate 依可复核证据与检查单，多数票只是信号）；⑥ 反模式：把"大家都同意"写成"已验证"、用人数/消息数当证据强度、同一模型/同一上下文多次复述算多票。
+- **指标**（M2 只测、不作门禁）：独立证据根多样性；少数派意见存活率（是否进入最终记录）；相关票占比（同来源票 / 总票）；结论翻转率 / 事后被推翻率；自信度与正确率偏差（overconfidence）。
+
+**现象二：白熊效应与垃圾记忆**
+
+- **机制**："不要想 X"会在 prompt/记忆里反复出现 X，等于持续注入；"标记为忽略/废弃"仍留在检索/注入路径，模型仍可能看到并受其影响；真正有效的是**从可注入记忆中移除**，审计层只留不可注入的摘要（hash/reason/actor/time），并让删除不可逆。
+- **设计约束**（0009 §2）：① **可注入记忆 vs 审计账本分离**（memory cards / traces / scratchpads / 检索索引中的垃圾物理删除；event log / decisions / ADR append-only 且永不注入，删除事件只记 `hash/reason/actor/time`）；② **禁止"忽略/不要想"进入 prompt**（不写"不要使用 X""忘记 X"；直接移除 X，并用正向任务说明替代）；③ **垃圾桶目录** `.chorus/trash/`（不可被检索/注入）+ 默认 TTL 7 天（可配置）+ 删除审计；④ **专门角色 `memory-janitor`**（support 生态位：垃圾桶日常管理、过期清理、删除审计、验证检索/注入路径不含 trash、维护"应删/不可删"清单、每周报告）；⑤ **白熊效应防护**：prompt 组装器不得生成"不要想/不要用"否定指令，正确动作是删除 + 替换上下文。
+- **角色与写域**（0009 §3）：`dev-reviewer` → `.chorus/reviews/`（红队反例，不参与多数投票）；`memory-janitor`（计划）→ `.chorus/trash/`、`.chorus/memory/`（清理记录）；`docs-curator` → `docs/working/`（不删正式记录）。memory-janitor **不删** decisions/ADR/event log/源码。
+- **指标**（M2 只测）：注入中的过期/废弃项数（目标 0）；垃圾桶平均停留时长、清理延迟；删除后重现率（目标 0）；否定式 prompt 指令数（目标 0）。
+
+**对机制的影响（0009 §4）**
+
+- **M3 痕迹**：新增 `visibility: trash` 不是方案——trash 必须移出检索/注入索引；痕迹过期进 trash，再彻底删除；注入器只读 active。
+- **M4 共识**：默认仍 `off`；若未来启用，必须支持独立证据根、先独立后讨论、少数派报告、红队；禁止简单多数票决定事实；没有这些前置条件，M4 不得从 `off` 进入 `measure` 之外的状态。
+- **M2 适应度**：上述指标先只测、不排名个人；相关票/多声音不是正面指标。
+
+**开放问题（待用户/Lead 确认，0009 §5）**
+
+1. 两条设计约束是否写进 AGENTS §7.5/§7.6（涉及契约，需确认）；
+2. `.chorus/trash/` 的 TTL（建议 7 天）与清理频率（建议每周）；
+3. `memory-janitor` 是固定角色还是由 docs-curator 兼任；
+4. 是否允许 `dev-reviewer` 兼任红队（本轮倾向先这样，避免再增成员）。
+
+- **关联想法**：[`ideas.md`](ideas.md) I-017（多声音淹没少数）、I-018（白熊效应/垃圾彻底删除/trash janitor）；升级建议见 §7。
+
 ## 3. 当前团队事实核验表
 
 | 事实 | 内容 | 证据 | 时效/备注 |
@@ -223,7 +257,8 @@
 | 主要文档 | [`0006`](../design/0006-bootstrap-development.md)、[`0007`](../design/0007-leader-capabilities.md)、[`0008`](../design/0008-covenant-development-loop.md)、[`lexicon`](../conventions/lexicon.md)、[`decisions`](../../todo/decisions.md)、[`plan`](../../todo/plan.md)、[`experiment-log`](../experiments/experiment-log.md)、[`n1-protocol`](../experiments/n1-experiment-protocol.md) |
 | 记录类证据 | [`team/dispatch-log.jsonl`](../../team/dispatch-log.jsonl)（2026-11-17T13:04:09.966Z spawn 行） |
 | Lead 裁决（2026-11-17） | C-01/C-02 resolved：docs-curator = DSH 过渡期文档辅助成员（domain=docs，写域 `docs/working/`），属开发团队辅助、不是任务团队；开发团队 = 用户 + Lead + docs-curator；落盘于 [`AGENTS.md`](../../AGENTS.md) 头部、[`lexicon.md`](../conventions/lexicon.md) §当前事实、[`README.md`](../../README.md)、[`team/README.md`](../../team/README.md)、[`0007`](../design/0007-leader-capabilities.md) §4 |
-| 提交状态 | 本笔记与 `ideas.md` 为未提交工作文件（`docs/working/` 未跟踪）；提交由 Lead 统一处理 |
+| 追加来源（0009，2026-11-17 晚） | 用户会话提出"多声音淹没少数 / 白熊效应与垃圾记忆"；设计文档 [`0009-collective-judgment-and-memory-hygiene.md`](../design/0009-collective-judgment-and-memory-hygiene.md)（提议，未提交，HEAD `665013e` 之后新增）→ 本笔记 §2.10 |
+| 提交状态 | 本笔记与 `ideas.md` 已于 `665013e` 提交（工作笔记）；0009 与部分正式文档改动未提交，提交由 Lead 统一处理 |
 
 ### 6.2 N1 证据表
 
@@ -261,6 +296,7 @@
 | **决策** | Covenant 接入范围与触发条件（D-019 转正/暂缓） | C-06；D-015；0008 §6 | 明确触发条件后更新 D-019 状态与 C0-1/C0-2 排期 | Lead / 用户 |
 | **决策** | 是否跑 EXP-001 `integration_baseline`（12 任务真实基线） | I-014；EXP-001 | 确认预算与目的；工作区干净才开跑；跑完回填 baseline | Lead / 用户 |
 | **决策** | B0 范围冻结 + 人类 gate 清单（0006 §6 #2/#4） | C-04 | 记录用户确认结果，防 B0 蔓延 | 用户 / 需求解读角色 |
+| **决策 / ADR** | 0009 集体判断与记忆卫生：两条设计约束是否写入 AGENTS §7.5/§7.6；`.chorus/trash/` TTL 与清理频率；`memory-janitor` 角色归属；`dev-reviewer` 是否兼任红队 | 0009 §4/§5；本笔记 §2.10 | 用户确认后由 Lead 更新 AGENTS（Ask First）并把 0009 状态改为采纳；docs-curator 只维护笔记链接 | 用户 / Lead |
 | **任务** | D0-1（spawn Implementer + Reviewer）、D0-2（dev-ledger）、C0-1/C0-2（Covenant 契约与任务卡） | plan.md；C-02 / C-06 / C-07 | 按 Lead 裁决确认后作为 B0 前置任务排期 | Lead |
 | **任务** | B0-1～B0-4 依赖排序（建议 B0-1 → B0-3 → B0-4 → B0-2） | 0006 §3；plan.md | plan.md 补依赖/顺序说明；B0-2 依赖 worker 产品化证据 | Lead / 需求解读角色 |
 | **文档修正** | C-08 三处漂移（EXP-001 日期、plan 测试基线、docs-management 登记表） | C-08 | 由对应 owner 修正；docs-curator 只维护 `ideas.md` 状态 | 需求解读角色 / Lead |
@@ -273,3 +309,4 @@
 | 2026-11-17 | 初版：docs-curator 整理 2026-11-17 会话想法（B0 自举、DSH 过渡团队、Leader 能力矩阵、搬家检查表、Covenant C0–C4、术语极简、当前团队事实、N1/EXP-001 结果）；登记 8 项冲突（C-01～C-08）与 8 项候选决策；基线 commit `506f5f0`。 |
 | 2026-11-17 | 自检：`node scripts/check-layout.mjs` 通过；`docs/working/` 3 个文件相对链接 0 缺失。 |
 | 2026-11-17 | 同步 Lead 裁决（task-2）：C-01/C-02 标 `resolved`（Lead ruling 2026-11-17）并写裁决摘要；§2.8/§3 当前事实更新为"用户 + Lead + docs-curator"；§2.3/§2.7/§5/§6/§7 同步；未改正式文档。 |
+| 2026-11-17 | 追加 §2.10「集体判断与记忆卫生」（多声音淹没少数 / 白熊效应与垃圾记忆，来源 0009 提议，HEAD `665013e` 之后新增）；§1/§6.1/§7 同步；I-017/I-018 已在 `ideas.md` 登记；未改正式文档。 |

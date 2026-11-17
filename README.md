@@ -2,7 +2,7 @@
 
 > 面向 DSH（DeepSeek Harness）的多 Agent 协作 harness。目标：用可测量、可回滚的「群体智能涌现层」重构现有 Agent Teams 插件——先保证可靠性（L0），再逐项启用机制（L1），项目参数与基线归本仓库所有（L2）。
 
-**状态（2026-11-17）**：**开发团队 = 用户 + Lead + docs-curator（DSH 过渡文档辅助）**；没有运行中的任务团队。P0 骨架初始化完成；架构方向已定为 **C'：集群原生 orchestrator + DSH SDK 作为个体 agent runtime**（ADR-0004 采纳），N0 能力 spike 通过。**N1 垂直切片已通过**：orchestration 基准（3 runs 复现）+ integration_smoke（真实 DSH 3 sessions，3/3 任务完成、证据可验证），报告见 `benchmarks/n1/results/2026-11-17T12-29-39-314Z-integration-smoke/report.html`。研究任务团队（计划中，未 spawn）、真实 12 任务 baseline、产品化 DSH worker、UI/L0 验收仍未完成。术语见 [`docs/conventions/lexicon.md`](docs/conventions/lexicon.md)。
+**状态（2026-11-17）**：**开发团队（DSH 过渡）= 用户 + Lead + docs-curator + dev-implementer + dev-reviewer**；没有运行中的任务团队。P0 骨架初始化完成；架构方向已定为 **C'：集群原生 orchestrator + DSH SDK 作为个体 agent runtime**（ADR-0004 采纳），N0 能力 spike 通过。**N1 垂直切片已通过**：orchestration 基准（3 runs 复现）+ integration_smoke（真实 DSH 3 sessions，3/3 任务完成、证据可验证），报告见 `benchmarks/n1/results/2026-11-17T12-29-39-314Z-integration-smoke/report.html`。**B0-1 已通过**：持久任务板 + `chorus task` CLI，独立评审发现并修复跨进程 lost-update（board.lock + 锁内重读），复审 approve；4 files / 19 tests。研究任务团队（计划中，未 spawn）、B0-2/B0-3/B0-4、真实 12 任务 baseline、UI/L0 验收仍未完成。术语见 [`docs/conventions/lexicon.md`](docs/conventions/lexicon.md)。
 
 - 机制：M2 适应度 = `measure`（只采集，不影响决策）；其余机制 `off`（M6 关闭时行为 = hub）；
 - 基线：尚未采集。P1 完成 ≥10 个同类任务后回填 [`.chorus/metrics.yaml`](.chorus/metrics.yaml)；

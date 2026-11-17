@@ -4,9 +4,11 @@
  *
  * 当前命令：
  *   chorus bench --profile orchestration [--runs 3] [--out DIR] [--tasks FILE] [--config FILE]
+ *   chorus task create|list|show|claim|complete ...（持久任务板，见 `task-command.ts`）
  */
 import { runBenchmark } from '../benchmarks/runner.js';
 import { writeReport } from '../report/html.js';
+import { runTaskCommand } from './task-command.js';
 
 interface Args {
   profile: string;
@@ -34,6 +36,10 @@ function parseArgs(argv: string[]): Args {
 
 function main(): void {
   const [command, ...rest] = process.argv.slice(2);
+  if (command === 'task') {
+    runTaskCommand(rest);
+    return;
+  }
   if (command === 'report') {
     const args = parseArgs(rest);
     if (!args.run) {
@@ -48,6 +54,8 @@ function main(): void {
   if (command !== 'bench') {
     console.error('usage: chorus bench --profile orchestration [--runs N] [--out DIR] [--tasks FILE] [--config FILE]');
     console.error('       chorus report --run <run-dir> [--tasks FILE]');
+    console.error('       chorus task create --title <t> [--acceptance <a>] [--write-scope <p>]...');
+    console.error('       chorus task list [--json] | show <id> | claim <id> --agent <n> | complete <id> --agent <n> --evidence <p>...');
     process.exitCode = 2;
     return;
   }

@@ -61,11 +61,11 @@
 | 角色 | 人数 | 职责 | 写域 |
 |---|---|---|---|
 | Lead（我） | 1 | 分解、派发、验收、记录、人类接口 | `team/`、`todo/`、`docs/`（`docs/working/` 除外）、`.chorus/` |
-| Implementer（计划） | 1 | 实现 B0/MVP 任务；带测试与证据 | `src/`、`tests/`、`scripts/` |
-| Reviewer（计划） | 1 | 独立评审、测试复核、必要文献/资料 | `.chorus/reviews/`、`docs/reviews/`（只读代码） |
+| Implementer（dev-implementer，已 spawn） | 1 | 实现 B0/MVP 任务；带测试与证据 | `src/`、`tests/`、`scripts/` |
+| Reviewer（dev-reviewer，已 spawn） | 1 | 独立评审、测试复核、红队反例 | `.chorus/reviews/`（只读代码） |
 | docs-curator（已 spawn） | 1 | 工作笔记与想法规范化；维护 `docs/working/` | `docs/working/` |
 
-> 当前实际成员：Lead + docs-curator；Implementer/Reviewer 待用户确认。docs-curator 是过渡团队辅助，不是任务团队。
+> 当前实际成员：Lead + docs-curator + dev-implementer + dev-reviewer；均为 DSH 过渡开发团队，不是任务团队。首批任务：task-3（实现 B0-1）、task-4（评审准备）。
 
 - **不建立 DSH 子 agent 树**；三人平铺，Lead 通过任务与消息协调；
 - 每轮任务先写任务卡（目标/验收/写域/证据），再 spawn/派发；

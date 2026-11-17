@@ -16,6 +16,7 @@
 | [`0006-bootstrap-development.md`](0006-bootstrap-development.md) | ADR：自举开发与元团队（B0 种子 → B1 狗粮 → B2 自迭代 → B3 产品化） | 采纳（2026-11-17，DSH 过渡团队执行 B0） |
 | [`0007-leader-capabilities.md`](0007-leader-capabilities.md) | Leader 组织能力矩阵与 DSH→Chorus 搬家检查表 | 检查用（待确认） |
 | [`0008-covenant-development-loop.md`](0008-covenant-development-loop.md) | Covenant 驱动开发：架构/组织/流程契约与变更门禁 | 提议（待确认） |
+| [`0009-collective-judgment-and-memory-hygiene.md`](0009-collective-judgment-and-memory-hygiene.md) | 集体判断（防多声音淹没少数）与记忆卫生（白熊效应/彻底删除/trash janitor） | 提议（待确认） |
 
 ## ADR 规则
 

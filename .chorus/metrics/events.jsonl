@@ -1,0 +1,6 @@
+{"ts":1794921524588,"kind":"task.created","task":"T-0001","title":"B0-1 smoke task","writeScopes":["src/tasks"]}
+{"ts":1794921524998,"kind":"task.claimed","task":"T-0001","agent":"dev-implementer","revision":1}
+{"ts":1794921528427,"kind":"task.completion_rejected","task":"T-0001","agent":"dev-implementer","reason":"invalid-evidence-path:C:\\Windows\\System32\\x.dll"}
+{"ts":1794921528610,"kind":"task.completion_rejected","task":"T-0001","agent":"dev-implementer","reason":"invalid-evidence-path:../outside.md"}
+{"ts":1794921528754,"kind":"task.completion_rejected","task":"T-0001","agent":"dev-implementer","reason":"missing-evidence"}
+{"ts":1794921532999,"kind":"task.completed","task":"T-0001","agent":"dev-implementer","evidence":["src/tasks/task-store.ts","tests/unit/task-store.test.ts"],"revision":2}

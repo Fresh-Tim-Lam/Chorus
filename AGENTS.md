@@ -1,7 +1,7 @@
 # Chorus 开发团队契约（AGENTS.md）
 
 > **用途**：开发、维护、验收 Chorus 的团队（人 + AI）的强制契约，含 L0 可靠性规则与 L1 涌现层追加段。**不约束 Chorus 运行时里的任务团队**；任务团队契约将来另立（`mission contract`）。任何 agent 进入本仓库、任何 Lead 派发任务前必须读完本文件。
-> **当前团队事实（2026-11-17）**：开发团队 = 用户 + Lead + **docs-curator**（DSH 过渡文档辅助，domain=docs，写域 `docs/working/`）；无其他常驻成员；`research/` 是**计划中的研究任务团队**，尚未 spawn；Implementer/Reviewer 仍是 0007 计划。
+> **当前团队事实（2026-11-17）**：开发团队（DSH 过渡）= 用户 + Lead + docs-curator（文档辅助，写域 `docs/working/`）+ dev-implementer（实现，写域 `src/`、`tests/`）+ dev-reviewer（独立评审，写域 `.chorus/reviews/`）；无任务团队；`research/` 是计划中的研究任务团队，尚未 spawn。
 > **目标读者**：项目负责人、Lead Agent、所有模块 owner、评审员、后续维护者。
 > **关联文档**：[`AGENT.md`](AGENT.md)（接入指南）、[`docs/README.md`](docs/README.md)（文档总索引）、[`.chorus/metrics.yaml`](.chorus/metrics.yaml)（指标与开关唯一事实源）、[`docs/experiments/experiment-log.md`](docs/experiments/experiment-log.md)（实验预注册）、[`docs/conventions/review-protocol.md`](docs/conventions/review-protocol.md)（评审协议）。
 > **状态**：生效中（核验于 2026-11-16）。
@@ -35,7 +35,7 @@ L12. 文件粒度：文件夹承载高一级语义，文件只承载一个可命
        引用写「文件夹/文件」，禁止「文件:行号」
 ```
 
-> Chorus 当前处于 P0，尚未 spawn 常驻成员；L1–L12 从第一个常驻成员建立起生效。
+> Chorus 当前处于 P0；已 spawn **DSH 过渡开发团队**（Lead + docs-curator + dev-implementer + dev-reviewer），L1–L12 自第一个常驻成员起生效。
 
 ---
 
@@ -73,13 +73,13 @@ L12. 文件粒度：文件夹承载高一级语义，文件只承载一个可命
 辅助人员          支撑角色
 ```
 
-> 团队尚未常驻。下表是**契约预期**，不是现状；成员必须在 spawn 时声明 mode/task/write_scopes。
+> 当前为 **DSH 过渡开发团队**（成员见头部）；下表是**契约预期**，不是现状；成员必须在 spawn 时声明 mode/task/write_scopes。
 
 > **术语**：本节描述的是**开发团队**（造 Chorus）的分层；Chorus 运行时里的**任务团队**不适用本表，见 [`docs/conventions/lexicon.md`](docs/conventions/lexicon.md)。
 
 | 角色 | 职责 | 写域（计划） | 对应生态位 |
 |---|---|---|---|
-| **Lead** | 拆解、派单、验收、发布决策、kill switch 执行 | `team/`、`todo/`、`.chorus/metrics/` | `lead` |
+| **Lead** | 拆解、派单、验收、发布决策、kill switch 执行 | `team/`、`todo/`、`docs/`（`docs/working/` 除外）、`.chorus/metrics/` | `lead` |
 | **需求解读角色** | 读用户原话与需求，产出计划/决策/开放问题；维护 `todo/` | `todo/` | `requirements` |
 | **架构组织者 / 架构负责人** | 划分架构层次；保证本层内容与 Covenant 看板一致；维护 `arch/` | `arch/`、`docs/reference/` | `architect` |
 | **混合角色（架构-开发交织）** | 最底部板块最小粒度架构人员兼职开发，同时负责该板块架构语义与实现 | `src/` | `core-dev` |
@@ -112,7 +112,7 @@ L12. 文件粒度：文件夹承载高一级语义，文件只承载一个可命
 | 级 | 动作 | 何时必跑 | 当前状态 |
 |---|---|---|---|
 | 验收 L0 | 静态检查：`pnpm typecheck` | 任何代码改动 | 已跑通（2026-11-16） |
-| 验收 L1 | 单测：`pnpm test`（基线：6 tests / 3 files，核验于 2026-11-16） | 任何代码改动 | 已跑通（2026-11-16；受限沙箱需完全权限，vitest/esbuild 需子进程） |
+| 验收 L1 | 单测：`pnpm test`（基线：4 files / 19 tests，核验于 2026-11-17） | 任何代码改动 | 已跑通（2026-11-17） |
 | 验收 L2 | 黄金 / 基准：`golden` / `benchmark` | 改了输出格式、指标口径或性能 | 未建立 |
 | 验收 L3 | 索引：`verify`（索引 / ADR / 模块 README / 测试） | 提交前；**先 `index --write`** | AOCI 未接入 |
 | 验收 L4 | 构建：`pnpm build` | 改了构建链 | 已跑通（2026-11-16） |
@@ -187,7 +187,7 @@ L12. 文件粒度：文件夹承载高一级语义，文件只承载一个可命
 
 | 生态位 | 角色 | 领域 | 写域前缀 | 在飞上限 |
 |---|---|---|---|---|
-| `lead` | Lead | `coordination` | `team/`、`todo/`、`.chorus/metrics/` | 3 |
+| `lead` | Lead | `coordination` | `team/`、`todo/`、`docs/`（`docs/working/` 除外）、`.chorus/metrics/` | 3 |
 | `requirements` | 需求解读 | `requirements` | `todo/` | 2 |
 | `architect` | 架构组织者 / 架构负责人 | `architecture` | `arch/`、`docs/reference/` | 2 |
 | `core-dev` | 混合角色 / 开发成员 | `core` | `src/` | 2 |
