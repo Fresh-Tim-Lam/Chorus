@@ -77,6 +77,7 @@
 | D14 | S3-3b：持久 daemon 拆分 + 6 角色 session + 审批/工具策略 | 未开始 | 壳重启不中断团队；6/6 session、工具审批、上下文延续 |
 | D17 | S3-3b-2：graceful drain + Lead session resume | **已完成（12/91 tests；drain 等完 67.2s、session 重启后回答 42）** | 计划内重启不丢任务/上下文 |
 | D18 | S3-3b-3：6 角色 worker pool + supervisor/双实例 + 团队迁移演练 | 未开始 | 团队搬入 Chorus 且可自举 |
+| D19 | S3-3c：工作区简报注入 + Lead maxTokens 4096 | **已完成（13/97 tests；C-0024 总结 850 字、finish=completed）** | 总结类命令有真实内容 |
 | D15 | Covenant 工具接入：`tool/covenant` + Chorus 架构/流程契约 + 看板 | **已完成（kit 0.4.0、2 docs check 0 error、board 已生成）** | 用户可通过 Covenant 看板查看 |
 | S1-1 | Electron dev shell + Vite web 骨架 + Chorus 名称/图标 | 未开始 | 窗口标题/任务栏/关于页为 Chorus |
 | S2-1 | Chorus daemon + 常驻工作区 `chorus` + 团队/任务/指令/事件 5 屏 | 未开始 | 用户能在 Chorus 窗口创建/查看任务 |

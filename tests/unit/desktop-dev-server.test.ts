@@ -328,7 +328,7 @@ describe('S3-3a command dispatch API', () => {
 
     const settled = await waitForCommandResult(server.url, 'C-0001');
     expect(settled).toMatchObject({ status: 'completed', result: 'CHORUS_LEAD_OK', sessionId: 'session-fake' });
-    expect(runtime.calls).toEqual(['只回复 CHORUS_LEAD_OK，不要修改任何文件']);
+    expect(runtime.calls[0]).toMatch(/只读工作区简报[\s\S]*只回复 CHORUS_LEAD_OK，不要修改任何文件/);
     expect(runtime.closed).toBe(1);
 
     const merged = (await (await fetch(`${server.url}/api/commands`)).json()) as Array<{ id: string; result: { status: string; sessionId: string } | null }>;

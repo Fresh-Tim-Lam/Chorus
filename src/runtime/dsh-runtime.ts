@@ -2,7 +2,7 @@
  * DSH Lead runtime 适配器（S3-3a + fix2）：单个 Lead session 的只读单轮执行。
  *
  * 用 `@deepseek-ai/dsh-sdk-client` 的 `DeepSeekHarness` 起 profile=sdk 的 dsh runtime 子进程，
- * provider=deepseek-official / model=deepseek-v4-flash / maxTokens=1024，dshHome 固定在工作区的
+ * provider=deepseek-official / model=deepseek-v4-flash / maxTokens=4096，dshHome 固定在工作区的
  * `.chorus/runtime/dsh-home`。只做「单轮 → 结果 → close」；不建 6 角色 session（S3-3b）。
  * 安全/兼容：env 策略见 `runtime-env.ts`——强制 read-only、清洗宿主危险 DSH_PERMISSION_MODE，
  * **Electron 宿主追加 ELECTRON_RUN_AS_NODE=1**（SDK 用 process.execPath=electron.exe spawn，需以 Node 模式执行）；
@@ -23,7 +23,7 @@ export const DSH_LEAD_DEFAULTS = {
   profile: 'sdk',
   provider: 'deepseek-official',
   model: 'deepseek-v4-flash',
-  maxTokens: 1024,
+  maxTokens: 4096,
   dshHomeRelative: ['.chorus', 'runtime', 'dsh-home'] as const,
   timeoutMs: 120_000,
   initializeTimeoutMs: 30_000,

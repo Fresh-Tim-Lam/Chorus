@@ -169,3 +169,25 @@ authority: machine
 
 
 
+
+<!-- archived team-memory-card section -->
+## dev-implementer · S3-3a：单 Lead DSH session + Command 真实派发垂直切片
+<!-- task-id: task-34 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-34「S3-3a：单 Lead DSH session + Command 真实派发垂直切片」：src/runtime/dsh-runtime.ts, src/runtime/command-dispatcher.ts, src/runtime/command-results.ts, src/runtime/README.md, src/daemon/api.ts, src/desktop/dev-server.ts, src/desktop/renderer/views.js, src/desktop/renderer/app.js, src/desktop/renderer/api.js, src/desktop/renderer/styles.css, tests/unit/command-dispatcher.test.ts, tests/unit/dsh-runtime.test.ts, tests/unit/desktop-dev-server.test.ts, tests/unit/desktop-renderer.test.ts, package.json, pnpm-lock.yaml, .gitignore, artifacts/s3-lead/dispatch-report.json, artifacts/s3-lead/dispatch.log, artifacts/s3-lead/command.png, artifacts/s3-lead/capture-report.json, artifacts/s3-lead/run-dispatch.mjs, artifacts/s3-lead/capture-command.mjs, artifacts/s3-lead/README.md, artifacts/s3-lead/npm-install.log
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\api.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\dev-server.ts": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+

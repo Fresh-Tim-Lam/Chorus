@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { CommandDispatcher } from '../../src/runtime/command-dispatcher';
+import { buildLeadDispatchPrompt } from '../../src/daemon/workspace-brief';
 import { DshRuntimeError, type LeadRuntime, type LeadTurnOptions, type LeadTurnResult } from '../../src/runtime/dsh-runtime';
 
 const roots: string[] = [];
@@ -179,5 +180,27 @@ describe('CommandDispatcher', () => {
       { commandId: 'C-0001', status: 'completed', attempt: 2 },
     ]);
     expect(closed).toBe(2);
+  });
+
+  it('wraps the command with the read-only workspace brief before calling the runtime', async () => {
+    const root = newRepo([{ id: 'C-0001', text: '总结当前工作区的任务和团队状态' }]);
+    writeFileSync(
+      path.join(root, '.chorus', 'workspace.json'),
+      JSON.stringify({ schema: 'chorus/workspace/v1', id: 'chorus', name: 'Chorus', root: '.', status: 'active', developmentTeam: [], taskTeams: [], notes: [] }),
+    );
+    const runtime = new FakeRuntime('success');
+    const dispatcher = new CommandDispatcher({
+      repoRoot: root,
+      createRuntime: () => runtime,
+      defaultTimeoutMs: 1000,
+      promptBuilder: (commandText) => buildLeadDispatchPrompt({ rootDir: root, commandText }).prompt,
+    });
+    dispatcher.dispatch('C-0001');
+    const settled = await dispatcher.waitForSettled('C-0001', { timeoutMs: 2000, pollMs: 10 });
+    expect(settled?.status).toBe('completed');
+    expect(runtime.calls).toHaveLength(1);
+    expect(runtime.calls[0]).toContain('你是 Chorus Lead（只读单轮');
+    expect(runtime.calls[0]).toContain('总结当前工作区的任务和团队状态');
+    expect(runtime.calls[0]).not.toBe('总结当前工作区的任务和团队状态');
   });
 });

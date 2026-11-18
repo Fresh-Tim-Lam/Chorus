@@ -13,6 +13,7 @@ import { CommandResultStore } from '../runtime/command-results.js';
 import { CommandDispatcher } from '../runtime/command-dispatcher.js';
 import { DshRuntime, type LeadRuntime } from '../runtime/dsh-runtime.js';
 import { getDrainState, isDraining, requestDrain } from './drain-state.js';
+import { buildLeadDispatchPrompt } from './workspace-brief.js';
 
 export interface DaemonApiOptions {
   /** 工作区根目录（仓库根）。 */
@@ -90,6 +91,8 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
       createRuntime: options.leadRuntimeFactory ?? (() => new DshRuntime({ repoRoot: options.rootDir })),
       now: options.now,
       lockTimeoutMs: options.lockTimeoutMs,
+      // S3-3c：派发时注入 ≤4KB 只读工作区简报 + 只读单轮指令（每次派发重建快照）。
+      promptBuilder: (commandText) => buildLeadDispatchPrompt({ rootDir: options.rootDir, now: options.now, commandText }).prompt,
     });
     return dispatcher;
   };

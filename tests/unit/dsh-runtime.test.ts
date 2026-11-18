@@ -118,11 +118,12 @@ describe('DshRuntime with injected fake harness', () => {
     const runtime = new DshRuntime({ repoRoot: root, env: {}, harnessFactory: captureFactory(harness, captures) as never });
     const result = await runtime.runLeadTurn('只回复 CHORUS_LEAD_OK，不要修改任何文件');
     expect(result).toMatchObject({ finalResponse: 'CHORUS_LEAD_OK', finishReason: 'completed', sessionId: 'session-fake', events: 1, notifications: 2 });
+    expect(DSH_LEAD_DEFAULTS.maxTokens).toBe(4096);
     expect(captures[0]).toMatchObject({
       profile: DSH_LEAD_DEFAULTS.profile,
       provider: DSH_LEAD_DEFAULTS.provider,
       model: DSH_LEAD_DEFAULTS.model,
-      maxTokens: DSH_LEAD_DEFAULTS.maxTokens,
+      maxTokens: 4096,
     });
     expect(String(captures[0]?.dshHome)).toBe(path.join(root, '.chorus', 'runtime', 'dsh-home'));
     expect((captures[0]?.env as Record<string, string>)?.DEEPSEEK_API_KEY).toBe('sk-dotenv-placeholder-123');

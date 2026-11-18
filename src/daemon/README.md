@@ -8,6 +8,7 @@
 
 - [`workspace-store.ts`](workspace-store.ts)：只读聚合 `.chorus/workspace.json`（工作区 + 开发团队 roster + taskTeams）、`.chorus/tasks/board.jsonl`（last-write-wins 回放）、`.chorus/metrics/events.jsonl`（时间线）、命令日志；提供 `getSnapshot()` / `listTasks()` / `getTask(id)` / `getTeam()` / `listEvents(limit)` / `listCommands()`；
 - [`command-store.ts`](command-store.ts)：append-only `.chorus/commands.jsonl`，`appendCommand(text, actor)` 校验文本（非空/≤4000 字符）、生成 `C-0001` 递增 id、`status: "pending"`、真实时间；跨进程追加用 `.chorus/commands.lock` 串行化；
+- [`workspace-brief.ts`](workspace-brief.ts)：**S3-3c 只读工作区简报 + Lead prompt wrapper**——派发时把 workspace 元数据/counts/任务简表/团队/taskTeams/最近事件命令压成 ≤4KB 快照（明确标注「派发时快照、不是实时、禁止改文件」），并包一层只读单轮/优先直接回答/总结类不调工具的指令；超长逐级裁剪、按字节硬截断，不读 `.env`/不含 key；
 - [`api.ts`](api.ts)：`/api/*` 路由与 JSON 语义（200/201/202/400/404/405/409/500），含请求体解析与 loopback 校验；S3-3a 增加 `POST /api/commands/:id/dispatch`（委托 `src/runtime/command-dispatcher`）与 `GET /api/commands` 结果合并；S3-3b-2 增加内部 `POST /api/daemon/drain`（跨进程优雅停止）并在 draining 期间对写路由返回 503；由 `src/desktop/dev-server.ts` 挂载；
 - [`main.ts`](main.ts)：**`chorusd` CLI 入口**（`--foreground` 前台常驻、`--ensure` 复用或拉起、`--stop` 优雅停止、`--status` 打印健康、`--drain-timeout` 秒）；启动 `src/desktop/dev-server.ts` 的 `startDevServer`（复用现有静态资源/API 行为），写 pid/json、打印 URL、SIGTERM/SIGINT/HTTP drain 进入 graceful drain、启动恢复 running command；
 - [`drain.ts`](drain.ts)：**S3-3b-2 graceful drain 纯逻辑**——轮询 `.chorus/command-results.jsonl` 等待 running command 完成；超时用 `markInterruptedCommands` 标 interrupted；返回 `{drained,timedOut,waitedMs,running,interrupted}`；
@@ -49,6 +50,13 @@ SIGTERM/SIGINT/HTTP drain ──► draining: POST /api/commands、POST .../disp
 - **Lead session resume**：`src/runtime/lead-session.ts` 持久化 `.chorus/runtime/lead-session.json`；daemon 重启后下一次派发先 `resumeSession`+`session.run`，失败 fallback 新 session 且 `resumed=false/reason` 落盘（详见 `src/runtime/README.md`）。
 - **与启动恢复的关系**：drain 成功完成 → 重启后无 running 需要恢复；daemon 被强杀/崩溃 → 下次启动恢复 running→interrupted（S3-3b-1 已有）。
 
+## S3-3c 工作区简报注入 + 输出预算
+
+- **简报**：`api.ts` 创建 dispatcher 时传 `promptBuilder`，每次派发调用 `buildLeadDispatchPrompt()` 重新读 `.chorus/` 快照（任务/团队/事件/命令可能已变），生成 ≤4096B 只读简报；`workspace-brief.ts` 负责数据压缩、控制字符清洗、超长逐级裁剪与硬截断标记。
+- **prompt wrapper**：`你是 Chorus Lead（只读单轮）… [只读工作区简报 | 派发时快照] … [用户命令] … [执行要求]`——总结/状态类问题优先直接引用简报回答、不调工具、不改文件。
+- **输出预算**：`DSH_LEAD_DEFAULTS.maxTokens` 1024 → **4096**（S3-3c），避免总结类命令 completed 但 `finishReason=max-tokens` 空 result；`requestTimeoutMs` 不变。
+- **证据**：`artifacts/s3c/workspace-brief-report.json` + `command.png`（真实 Electron 窗口派发，brief 1965B / prompt 2735B / result 850 字 / finish=completed；旧 C-0005/C-0006 记录不变）。
+
 ## HTTP API（本模块提供，dev server 挂载）
 
 | 方法与路径 | 说明 | 成功状态 |
@@ -70,6 +78,7 @@ S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提�
 
 - `POST /api/commands/:id/dispatch` 只做「抢占 + 调度」：立即 202，真实执行在后台；结果由 `GET /api/commands` 的 `result` 字段反映（pending→running→completed/failed）。
 - 幂等/重试：同一 commandId 最新结果 running/completed 时再次派发返回 409 `{error:"already-dispatched", status}`；**最新结果 failed 时允许重试**（202，追加 attempt+1 的新 running→completed/failed，历史行保留、不覆盖）；同一时刻只允许一条命令在跑，第二条返回 409 `{reason:"runtime-busy"}`。
+- **S3-3c 派发 prompt**：每次派发由 `workspace-brief.ts` 构造 ≤4KB 只读工作区简报并包一层「只读单轮/优先直接回答/总结类不调工具/不要改文件」wrapper；简报是派发时快照，不是实时数据。
 - 失败不伪造：runtime 抛错/`finishReason=error` 时写 `failed`（无 `result` 字段），`error` 含 redact 后的类别/消息；`GET /api/commands` 的 `result` 含 `attempt`，UI 对 failed 行展示「重试」按钮（重试走同一 dispatch 接口）。
 - **Electron 宿主**：`src/runtime/` 会对 Electron 主进程的 runtime 子进程注入 `ELECTRON_RUN_AS_NODE=1`（SDK 用 electron.exe 作 Node 运行 dsh bin），daemon 侧无需感知；普通 Node 宿主不注入。
 - **只读强制**：派发下层 `src/runtime/dsh-runtime.ts` 固定子进程 `DSH_PERMISSION_MODE=read-only`，并清洗宿主继承的 danger-full-access/workspace-write；用户命令不能执行 shell 或写工作区文件（dsh sandbox 拦截）。被拦截时模型文本（如 `CHORUS_READONLY_BLOCKED`）落在 `result`，状态可能仍是 `completed`——调用方不能把 completed 一律当成功（S3-3b 增加 denied 语义）。
