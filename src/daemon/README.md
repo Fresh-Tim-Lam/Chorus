@@ -8,9 +8,11 @@
 
 - [`workspace-store.ts`](workspace-store.ts)：只读聚合 `.chorus/workspace.json`（工作区 + 开发团队 roster + taskTeams）、`.chorus/tasks/board.jsonl`（last-write-wins 回放）、`.chorus/metrics/events.jsonl`（时间线）、命令日志；提供 `getSnapshot()` / `listTasks()` / `getTask(id)` / `getTeam()` / `listEvents(limit)` / `listCommands()`；
 - [`command-store.ts`](command-store.ts)：append-only `.chorus/commands.jsonl`，`appendCommand(text, actor)` 校验文本（非空/≤4000 字符）、生成 `C-0001` 递增 id、`status: "pending"`、真实时间；跨进程追加用 `.chorus/commands.lock` 串行化；
-- [`api.ts`](api.ts)：`/api/*` 路由与 JSON 语义（200/201/202/400/404/405/409/500），含请求体解析与 loopback 校验；S3-3a 增加 `POST /api/commands/:id/dispatch`（委托 `src/runtime/command-dispatcher`）与 `GET /api/commands` 结果合并；由 `src/desktop/dev-server.ts` 挂载；
-- [`main.ts`](main.ts)：**`chorusd` CLI 入口**（`--foreground` 前台常驻、`--ensure` 复用或拉起、`--stop` 优雅停止、`--status` 打印健康）；启动 `src/desktop/dev-server.ts` 的 `startDevServer`（复用现有静态资源/API 行为），写 pid/json、打印 URL、SIGTERM/SIGINT 退出、启动恢复 running command；
-- [`daemon-control.ts`](daemon-control.ts)：daemon 生命周期控制纯逻辑——pid/json 读写、`/health` 探测、detached spawn（Electron 宿主自动加 `ELECTRON_RUN_AS_NODE=1`）、已有健康 daemon 复用、SIGTERM→SIGKILL 优雅停止；
+- [`api.ts`](api.ts)：`/api/*` 路由与 JSON 语义（200/201/202/400/404/405/409/500），含请求体解析与 loopback 校验；S3-3a 增加 `POST /api/commands/:id/dispatch`（委托 `src/runtime/command-dispatcher`）与 `GET /api/commands` 结果合并；S3-3b-2 增加内部 `POST /api/daemon/drain`（跨进程优雅停止）并在 draining 期间对写路由返回 503；由 `src/desktop/dev-server.ts` 挂载；
+- [`main.ts`](main.ts)：**`chorusd` CLI 入口**（`--foreground` 前台常驻、`--ensure` 复用或拉起、`--stop` 优雅停止、`--status` 打印健康、`--drain-timeout` 秒）；启动 `src/desktop/dev-server.ts` 的 `startDevServer`（复用现有静态资源/API 行为），写 pid/json、打印 URL、SIGTERM/SIGINT/HTTP drain 进入 graceful drain、启动恢复 running command；
+- [`drain.ts`](drain.ts)：**S3-3b-2 graceful drain 纯逻辑**——轮询 `.chorus/command-results.jsonl` 等待 running command 完成；超时用 `markInterruptedCommands` 标 interrupted；返回 `{drained,timedOut,waitedMs,running,interrupted}`；
+- [`drain-state.ts`](drain-state.ts)：draining 进程内状态 + 跨进程 drain 请求（Windows 外部 SIGTERM 不触发 JS handler，`daemon:stop` 走 `POST /api/daemon/drain`）；
+- [`daemon-control.ts`](daemon-control.ts)：daemon 生命周期控制纯逻辑——pid/json 读写、`/health` 探测、detached spawn（Electron 宿主自动加 `ELECTRON_RUN_AS_NODE=1`）、已有健康 daemon 复用、优雅停止（先 HTTP drain，等待 > drain timeout，超时才 SIGKILL）；
 - [`daemon-recovery.ts`](daemon-recovery.ts)：启动恢复（latest `running` → 追加 `failed(interrupted)`，历史保留、可重试）与 `artifacts/s3-daemon/daemon-events.jsonl` 生命周期证据；
 - [`jsonl.ts`](jsonl.ts)：容错 JSON/JSONL 读取（缺失/坏行不抛错，计数返回）；
 - [`types.ts`](types.ts)：数据与传输类型。
@@ -24,11 +26,28 @@ Electron 壳 (客户端) --HTTP--> chorusd (独立 node 进程; pid/health 落�
 ```
 
 - **启动**：`pnpm daemon:dev`（build + 前台 `node dist/daemon/main.js`）；`pnpm desktop:dev`（build + `--ensure` + electron 壳）；壳启动时也会 `ensureDaemon()`（探测 `/health` → 复用；无则 detached spawn，Electron 宿主用 `ELECTRON_RUN_AS_NODE=1`）。
-- **停止**：`pnpm daemon:stop`（读 `.chorus/daemon/chorusd.pid`，SIGTERM 优雅停止，超时升级 SIGKILL）；`pnpm daemon:status` 看 pid/health。
+- **停止**：`pnpm daemon:stop`（读 `.chorus/daemon/chorusd.pid` → `POST /api/daemon/drain` 请求 drain；等待时间 > `drainTimeoutMs` + 余量，绝不 SIGKILL 正在 drain 的进程）；`pnpm daemon:status` 看 pid/health。
 - **落盘**：`.chorus/daemon/chorusd.pid`、`.chorus/daemon/chorusd.json`（pid/port/url/workspace/version/startedAt）、`.chorus/daemon/daemon-events.jsonl`（启动/停止/复用/恢复事件）；整个目录 gitignored。
 - **壳边界**：`src/desktop/main.ts` 不再 `startDevServer`；`window-all-closed` 只 `app.quit()`，不杀 daemon（daemon 生命周期由 `daemon:stop` 管理）。
 - **启动恢复**：daemon 启动时若 `command-results.jsonl` 最新状态仍为 `running`，追加 `failed`（`error.category="interrupted"`、`name="DaemonRestartError"`），不覆盖历史；因 dispatcher 允许 latest=failed 重试，UI「重试」即可恢复。
 - **端口**：默认 5178，占用时沿用 `startDevServer` 的自动递增；pid/json 记录实际端口/URL。
+
+## S3-3b-2 graceful drain + Lead session resume
+
+```text
+SIGTERM/SIGINT/HTTP drain ──► draining: POST /api/commands、POST .../dispatch → 503
+                              │
+                              ├─ 等待 running command 到 completed/failed（--drain-timeout，默认 30s）
+                              ├─ 超时仍 running → 追加 failed(interrupted)（历史保留、可重试）
+                              └─ 事件日志 draining / drain-waited|drain-timeout / drain-interrupted / stopped
+```
+
+- **触发**：POSIX 下 SIGTERM/SIGINT；**Windows 外部 `process.kill(pid,'SIGTERM')` 不会触发 JS handler**，因此 `daemon:stop` 优先调用内部 `POST /api/daemon/drain`（幂等），由 daemon 主进程执行同一 drain 流程；`--drain-timeout <秒>` 默认 30（可传 90 等）。
+- **drain 期间**：`GET /api/*` 仍可读；新 command/dispatch 返回 503 `{error:"daemon-draining",detail}`；已接受的 running command 不被取消，等它自然完成。
+- **stop 等待**：`daemon-control.stopDaemon` 从 `chorusd.json` 读 `drainTimeoutMs`，默认等待 `drainTimeoutMs + 15s` 后才 SIGKILL；正常路径不 forced（证据 `stop.forced` 不存在/`stopDidNotForce`）。
+- **事件**：`artifacts/s3-daemon/daemon-events.jsonl` 追加 `draining`、`drain-waited`（含 waitedMs/running/drained）或 `drain-timeout`、`drain-interrupted`、`stopped`。
+- **Lead session resume**：`src/runtime/lead-session.ts` 持久化 `.chorus/runtime/lead-session.json`；daemon 重启后下一次派发先 `resumeSession`+`session.run`，失败 fallback 新 session 且 `resumed=false/reason` 落盘（详见 `src/runtime/README.md`）。
+- **与启动恢复的关系**：drain 成功完成 → 重启后无 running 需要恢复；daemon 被强杀/崩溃 → 下次启动恢复 running→interrupted（S3-3b-1 已有）。
 
 ## HTTP API（本模块提供，dev server 挂载）
 
@@ -40,8 +59,9 @@ Electron 壳 (客户端) --HTTP--> chorusd (独立 node 进程; pid/health 落�
 | `GET /api/team` | `{ developmentTeam, taskTeams }` | 200 |
 | `GET /api/timeline?limit=50` | 事件倒序（limit 1..500，非法 400） | 200 / 400 |
 | `GET /api/commands` | 命令数组（按 id 升序），每条合并 `result`（`null` 或 `{status: running/completed/failed, result?, error?, sessionId?, durationMs?, startedAt, completedAt?}`，来源 `.chorus/command-results.jsonl`） | 200 |
-| `POST /api/commands` | body `{text, actor?}`；返回 pending command | 201 / 400 |
-| `POST /api/commands/:id/dispatch` | 触发单条命令异步派发（不阻塞 HTTP），命令不存在 404、已有 running/completed/failed 或 runtime 忙 409；成功返回 `{commandId,status:"running",startedAt}` | **202** / 404 / 409 |
+| `POST /api/commands` | body `{text, actor?}`；返回 pending command（draining 时 503） | 201 / 400 / 503 |
+| `POST /api/commands/:id/dispatch` | 触发单条命令异步派发（不阻塞 HTTP），命令不存在 404、已有 running/completed/failed 或 runtime 忙 409；成功返回 `{commandId,status:"running",startedAt}`；draining 时 503 | **202** / 404 / 409 / 503 |
+| `POST /api/daemon/drain` | 内部跨进程优雅停止请求（`daemon:stop` 用）：进入 draining 并返回 202；幂等 | **202** / 405 |
 
 S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提供、行为不变。
 所有响应 `content-type: application/json; charset=utf-8`；错误体为 `{ error, detail? }`。

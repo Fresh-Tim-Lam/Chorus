@@ -96,7 +96,7 @@ export function renderCommandRows(commands) {
         ? '<span class="command-result-line muted">运行中…（单 Lead session；完成后自动刷新）</span>'
         : '';
       const completed = result?.status === 'completed'
-        ? `<span class="command-result-line muted">${escapeHtml(String(result.durationMs ?? 0))}ms · session ${escapeHtml(result.sessionId ?? '—')} · finish=${escapeHtml(result.finishReason ?? '—')}</span>
+        ? `<span class="command-result-line muted">${escapeHtml(String(result.durationMs ?? 0))}ms · session ${escapeHtml(result.sessionId ?? '—')} · finish=${escapeHtml(result.finishReason ?? '—')} · ${escapeHtml(result.resumed === true ? 'resumed' : 'new-session')}</span>
            <p class="command-result-text">${escapeHtml(result.result ?? '')}</p>`
         : '';
       const failed = result?.status === 'failed'

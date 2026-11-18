@@ -148,3 +148,24 @@ authority: machine
 
 
 
+
+<!-- archived team-memory-card section -->
+## dev-implementer · S3-2 spike：DSH SDK 单 session 起 runtime + 单轮对话
+<!-- task-id: task-33 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-33「S3-2 spike：DSH SDK 单 session 起 runtime + 单轮对话」：artifacts/research/dsh-spike/spike-report.json, artifacts/research/dsh-spike/spike.log, artifacts/research/dsh-spike/spike.mjs, artifacts/research/dsh-spike/README.md, artifacts/research/dsh-spike/package.json, artifacts/research/dsh-spike/package-lock.json, artifacts/research/dsh-spike/npm-install.log, artifacts/research/dsh-spike/dist-tags.json
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+

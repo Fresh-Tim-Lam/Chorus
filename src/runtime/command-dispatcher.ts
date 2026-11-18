@@ -150,6 +150,8 @@ export class CommandDispatcher {
           finishReason: turn.finishReason,
           sessionId: turn.sessionId,
           durationMs,
+          resumed: turn.resumed ?? false,
+          resumeReason: turn.resumeReason ?? null,
         });
       }
     } catch (error) {

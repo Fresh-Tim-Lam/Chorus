@@ -32,6 +32,8 @@ export interface DaemonInfo {
   workspaceId: string;
   platform: string;
   startedAt: string;
+  /** S3-3b-2：SIGTERM 后等待 running command 的毫秒上限；stopDaemon 据此决定 SIGKILL 前的等待。 */
+  drainTimeoutMs?: number;
 }
 
 export interface DaemonPaths {
@@ -131,6 +133,7 @@ export interface LaunchDaemonOptions {
   workspaceId?: string;
   port?: number;
   host?: string;
+  drainTimeoutMs?: number;
   electronHost?: boolean;
   launcherScript?: string;
   env?: NodeJS.ProcessEnv;
@@ -164,6 +167,7 @@ export function launchDaemonDetached(options: LaunchDaemonOptions): number {
     '--workspace-id', options.workspaceId ?? 'chorus',
     '--host', options.host ?? DEFAULT_DAEMON_HOST,
     '--port', String(options.port ?? DEFAULT_DAEMON_PORT),
+    '--drain-timeout', String(Math.max(0, Math.round((options.drainTimeoutMs ?? 30_000) / 1000))),
   ];
   const child = spawnImpl(process.execPath, args, {
     cwd: path.resolve(options.workspaceRoot),
@@ -241,7 +245,7 @@ export interface StopDaemonResult {
   forced?: boolean;
 }
 
-/** 读 pid 优雅停止：SIGTERM → 等退出；超时升级 SIGKILL（仍失败则抛错，不静默）。 */
+/** 读 pid 优雅停止：SIGTERM → 等 daemon 自己 drain（等待 > drainTimeout，绝不在 drain 中 SIGKILL）→ 超时升级 SIGKILL。 */
 export async function stopDaemon(options: StopDaemonOptions): Promise<StopDaemonResult> {
   const info = readDaemonInfo(options.workspaceRoot);
   if (!info) {
@@ -249,12 +253,29 @@ export async function stopDaemon(options: StopDaemonOptions): Promise<StopDaemon
     return { stopped: false };
   }
   const killImpl = options.killImpl ?? ((pid: number, signal: NodeJS.Signals) => process.kill(pid, signal));
-  const timeoutMs = options.timeoutMs ?? 15_000;
+  const drainTimeoutMs = typeof info.drainTimeoutMs === 'number' ? info.drainTimeoutMs : 30_000;
+  // 默认等 drain 完成 + 15s 收尾余量；显式 timeoutMs 仅测试/诊断用。
+  const timeoutMs = options.timeoutMs ?? Math.max(15_000, drainTimeoutMs + 15_000);
   if (!isProcessAlive(info.pid)) {
     clearDaemonInfo(options.workspaceRoot);
     return { stopped: false, pid: info.pid };
   }
-  killImpl(info.pid, 'SIGTERM');
+  // Windows 上外部 SIGTERM 不会触发 daemon 的 JS handler：优先用 HTTP drain 请求
+  // （daemon 主进程执行真正的 SIGTERM 等价 drain 流程，且 stop 等待时间 > drain timeout）。
+  let drainRequested = false;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2000);
+    try {
+      const response = await fetch(`${info.url}/api/daemon/drain`, { method: 'POST', signal: controller.signal });
+      drainRequested = response.ok;
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch {
+    drainRequested = false;
+  }
+  if (!drainRequested) killImpl(info.pid, 'SIGTERM');
   const deadline = Date.now() + timeoutMs;
   while (Date.now() <= deadline) {
     if (!isProcessAlive(info.pid)) {

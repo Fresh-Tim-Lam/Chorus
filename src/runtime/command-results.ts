@@ -29,6 +29,9 @@ export interface CommandResultRecord {
   sessionId?: string;
   result?: string;
   finishReason?: string | null;
+  /** S3-3b-2：本轮是否从持久 Lead session resume（false 时 resumeReason 说明原因）。 */
+  resumed?: boolean;
+  resumeReason?: string | null;
   error?: CommandResultError;
 }
 
@@ -131,7 +134,7 @@ export class CommandResultStore {
   /** running → completed；若已不是 running（例如已被并发写 failed）则保留原记录，不伪造成功。 */
   complete(
     commandId: string,
-    patch: { result: string; finishReason: string | null; sessionId: string; durationMs: number },
+    patch: { result: string; finishReason: string | null; sessionId: string; durationMs: number; resumed?: boolean; resumeReason?: string | null },
   ): CommandResultRecord {
     return this.transition(commandId, (running) => ({
       ...running,
@@ -141,6 +144,8 @@ export class CommandResultStore {
       sessionId: patch.sessionId,
       result: patch.result,
       finishReason: patch.finishReason,
+      ...(patch.resumed === undefined ? {} : { resumed: patch.resumed }),
+      ...(patch.resumeReason === undefined ? {} : { resumeReason: patch.resumeReason }),
     }));
   }
 

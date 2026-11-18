@@ -12,8 +12,12 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { DSH_READ_ONLY_MODE, detectElectronHost, sanitizeLeadRuntimeEnv } from './runtime-env.js';
+import { DshRuntimeError, classifyRuntimeError, redactSecrets } from './runtime-errors.js';
+import { readLeadSession, runLeadTurnOnHarness, writeLeadSession, type HarnessSessionLike } from './lead-session.js';
 
 export { DSH_ELECTRON_RUN_AS_NODE_ENV, DSH_PERMISSION_MODE_ENV, DSH_READ_ONLY_MODE, sanitizeLeadRuntimeEnv, type SanitizedLeadEnv } from './runtime-env.js';
+export { DshRuntimeError, classifyRuntimeError, redactSecrets } from './runtime-errors.js';
+export type { RuntimeErrorCategory } from './runtime-errors.js';
 
 export const DSH_LEAD_DEFAULTS = {
   profile: 'sdk',
@@ -26,20 +30,6 @@ export const DSH_LEAD_DEFAULTS = {
   closeTimeoutMs: 20_000,
 };
 
-export type RuntimeErrorCategory = 'timeout' | 'auth' | 'protocol' | 'runtime-exit' | 'dependency' | 'runtime-closed' | 'unknown';
-
-export class DshRuntimeError extends Error {
-  readonly category: RuntimeErrorCategory;
-  readonly detail: string;
-
-  constructor(category: RuntimeErrorCategory, message: string, detail?: string) {
-    super(message);
-    this.name = 'DshRuntimeError';
-    this.category = category;
-    this.detail = detail ?? '';
-  }
-}
-
 export interface LeadTurnOptions {
   timeoutMs?: number;
 }
@@ -51,6 +41,10 @@ export interface LeadTurnResult {
   durationMs: number;
   events: number;
   notifications: number;
+  /** S3-3b-2：本轮是否真的从持久 session resume（false 表示新 session，不伪造上下文）。 */
+  resumed: boolean;
+  /** resumed=false 的原因（no-saved-session / harness-no-resume-support / resume-failed:…）。 */
+  resumeReason: string | null;
 }
 
 /** runtime 抽象：dispatcher 只依赖这个接口，测试用 fake 实现。 */
@@ -59,7 +53,7 @@ export interface LeadRuntime {
   close(): Promise<void>;
 }
 
-/** SDK harness 的最小结构（DeepSeekHarness 满足）；测试可注入 fake。 */
+/** SDK harness 的最小结构（DeepSeekHarness 满足）；resumeSession 可选，测试 fake 可只实现 run。 */
 export interface HarnessLike {
   run(prompt: string): Promise<{
     finalResponse?: unknown;
@@ -68,6 +62,7 @@ export interface HarnessLike {
     events?: unknown[];
     notifications?: unknown[];
   }>;
+  resumeSession?(sessionId: string): Promise<HarnessSessionLike>;
   close(): Promise<void>;
 }
 
@@ -103,15 +98,6 @@ export interface ApiKeyResolution {
   source: 'env' | '.env' | 'missing';
 }
 
-const SECRET_PLACEHOLDER = '[REDACTED]';
-
-export function redactSecrets(text: string, secrets: string[]): string {
-  let output = text;
-  for (const secret of secrets) {
-    if (secret.length >= 8) output = output.split(secret).join(SECRET_PLACEHOLDER);
-  }
-  return output;
-}
 
 /** 从进程环境或仓库根 `.env` 解析 key；只返回布尔/来源，值不落日志。 */
 export function resolveDshApiKey(options: { repoRoot: string; env?: NodeJS.ProcessEnv }): ApiKeyResolution {
@@ -136,18 +122,6 @@ export function resolveDshApiKey(options: { repoRoot: string; env?: NodeJS.Proce
     return { source: 'missing' };
   }
   return { source: 'missing' };
-}
-
-export function classifyRuntimeError(error: unknown): RuntimeErrorCategory {
-  const name = typeof (error as { name?: unknown })?.name === 'string' ? String((error as { name?: unknown }).name) : 'Error';
-  const message = typeof (error as { message?: unknown })?.message === 'string' ? String((error as { message?: unknown }).message) : '';
-  if (name === 'TransportClosedError') return 'runtime-exit';
-  if (name === 'RequestTimeoutError') return 'timeout';
-  if (name === 'JsonRpcResponseError' || name === 'SdkProtocolError') return 'protocol';
-  if (/timeout/i.test(message)) return 'timeout';
-  if (/ENOENT|ERR_MODULE_NOT_FOUND|Cannot find package|Cannot find module/i.test(message)) return 'dependency';
-  if (/401|403|unauthorized|forbidden|api key|authentication/i.test(message)) return 'auth';
-  return 'unknown';
 }
 
 async function defaultHarnessFactory(launch: DshHarnessLaunchOptions): Promise<HarnessLike> {
@@ -206,21 +180,17 @@ export class DshRuntime implements LeadRuntime {
     const timeoutMs = options.timeoutMs ?? this.timeoutMs;
     const harness = await this.ensureHarness(timeoutMs);
     const started = Date.now();
-    let timer: ReturnType<typeof setTimeout> | null = null;
     try {
-      const runPromise = harness.run(prompt);
-      const timeoutPromise = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new DshRuntimeError('timeout', `lead turn timeout after ${timeoutMs}ms`)), timeoutMs);
+      const saved = readLeadSession(this.repoRoot);
+      const turn = await runLeadTurnOnHarness({
+        harness,
+        prompt,
+        savedSessionId: saved?.sessionId ?? null,
+        timeoutMs,
+        redact: (text) => redactSecrets(text, this.secrets),
       });
-      const result = await Promise.race([runPromise, timeoutPromise]);
-      return {
-        finalResponse: typeof result.finalResponse === 'string' ? result.finalResponse : String(result.finalResponse ?? ''),
-        finishReason: typeof result.finishReason === 'string' ? result.finishReason : null,
-        sessionId: typeof result.sessionId === 'string' ? result.sessionId : '',
-        durationMs: Date.now() - started,
-        events: Array.isArray(result.events) ? result.events.length : 0,
-        notifications: Array.isArray(result.notifications) ? result.notifications.length : 0,
-      };
+      if (turn.sessionId) writeLeadSession(this.repoRoot, { sessionId: turn.sessionId, dshHome: this.dshHome, now: this.now });
+      return { ...turn, durationMs: Date.now() - started };
     } catch (error) {
       if (error instanceof DshRuntimeError) {
         if (error.category === 'timeout') await this.close().catch(() => undefined);
@@ -232,10 +202,8 @@ export class DshRuntime implements LeadRuntime {
         String((error as { data?: unknown })?.data ?? (error as { stderrTail?: unknown })?.stderrTail ?? ''),
         this.secrets,
       );
-      if (category === 'timeout') await this.close().catch(() => undefined); // 超时后回收子进程，避免僵尸
+      if (category === 'timeout') await this.close().catch(() => undefined);
       throw new DshRuntimeError(category, message.slice(0, 2000), detail.slice(0, 2000));
-    } finally {
-      if (timer) clearTimeout(timer);
     }
   }
 

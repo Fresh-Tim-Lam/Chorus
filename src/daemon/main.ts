@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 /**
- * chorusd：Chorus 独立 daemon 进程入口（S3-3b-1）。
+ * chorusd：Chorus 独立 daemon 进程入口（S3-3b-1 + S3-3b-2）。
  *
  * 用法：
- *   node dist/daemon/main.js                 # 前台启动（写 .chorus/daemon/pid+json、打印 URL、SIGTERM/SIGINT 优雅停止）
+ *   node dist/daemon/main.js                 # 前台启动（写 .chorus/daemon/pid+json、打印 URL）
+ *   node dist/daemon/main.js --drain-timeout 30  # SIGTERM/SIGINT 时等待 running command 的上限秒数（默认 30）
  *   node dist/daemon/main.js --ensure        # 有健康 daemon 就复用，否则 detached 启动并等 health（壳/脚本用）
- *   node dist/daemon/main.js --stop          # 读 pid 优雅停止（SIGTERM，超时升级 SIGKILL）
+ *   node dist/daemon/main.js --stop          # 读 pid 优雅停止（SIGTERM；等待时间 > drain timeout，不中途 SIGKILL）
  *   node dist/daemon/main.js --status        # 打印 daemon 健康/pid JSON（healthy=0 / 否则 1）
  *
  * 设计见 `docs/design/0012-self-iteration-and-daemon-lifetime.md`：Electron 壳只是客户端，
- * 关闭窗口不影响本进程；启动时把残留 running command 标记 failed(interrupted)，保证不丢、可重试。
+ * 关闭窗口不影响本进程；重启时先 drain（新 dispatch 503），超时未完成才标 interrupted，保证不丢、可重试。
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -28,6 +29,8 @@ import {
   type DaemonInfo,
 } from './daemon-control.js';
 import { appendDaemonEvent, markInterruptedCommands } from './daemon-recovery.js';
+import { beginDraining, onDrainRequested } from './drain-state.js';
+import { drainRunningCommands } from './drain.js';
 
 interface CliConfig {
   workspaceRoot: string;
@@ -39,6 +42,8 @@ interface CliConfig {
   workspaceId: string;
   host: string;
   port: number;
+  /** SIGTERM/SIGINT 后等待 running command 完成的毫秒上限（--drain-timeout 秒，默认 30s）。 */
+  drainTimeoutMs: number;
 }
 
 function parseArgv(argv: string[]): { flags: Set<string>; values: Map<string, string> } {
@@ -83,6 +88,7 @@ function resolveConfig(values: Map<string, string>): CliConfig {
     workspaceId: values.get('workspace-id') ?? 'chorus',
     host: values.get('host') ?? DEFAULT_DAEMON_HOST,
     port: Number(values.get('port') ?? DEFAULT_DAEMON_PORT) || DEFAULT_DAEMON_PORT,
+    drainTimeoutMs: Math.max(0, Number(values.get('drain-timeout') ?? 30) * 1000) || 0,
   };
 }
 
@@ -105,6 +111,7 @@ async function runEnsure(config: CliConfig): Promise<number> {
     workspaceId: config.workspaceId,
     host: config.host,
     port: config.port,
+    drainTimeoutMs: config.drainTimeoutMs,
     electronHost: Boolean(process.versions.electron),
     log,
   });
@@ -177,6 +184,7 @@ async function runForeground(config: CliConfig): Promise<number> {
     workspaceId: config.workspaceId,
     platform: process.platform,
     startedAt: new Date().toISOString(),
+    drainTimeoutMs: config.drainTimeoutMs,
   };
   writeDaemonInfo(config.workspaceRoot, info);
   appendDaemonEvent(config.workspaceRoot, { event: 'listening', pid: info.pid, port: info.port, url: info.url, version: info.version, interrupted });
@@ -188,16 +196,31 @@ async function runForeground(config: CliConfig): Promise<number> {
       process.exit(1);
     }
     stopping = true;
-    log(`${signal} received, graceful shutdown`);
-    appendDaemonEvent(config.workspaceRoot, { event: 'stopping', pid: info.pid, signal });
+    beginDraining(signal);
+    log(`${signal} received, draining (timeout ${config.drainTimeoutMs}ms; new dispatch returns 503)`);
+    appendDaemonEvent(config.workspaceRoot, { event: 'draining', pid: info.pid, signal, drainTimeoutMs: config.drainTimeoutMs });
     const forceTimer = setTimeout(() => {
-      log('graceful shutdown timeout, forcing exit');
+      log('drain/shutdown exceeded safety window, forcing exit');
       appendDaemonEvent(config.workspaceRoot, { event: 'forced-exit', pid: info.pid });
       clearDaemonInfo(config.workspaceRoot);
       process.exit(1);
-    }, 10_000);
+    }, config.drainTimeoutMs + 30_000);
     forceTimer.unref();
     try {
+      const outcome = await drainRunningCommands({ workspaceRoot: config.workspaceRoot, timeoutMs: config.drainTimeoutMs });
+      appendDaemonEvent(config.workspaceRoot, {
+        event: outcome.timedOut ? 'drain-timeout' : 'drain-waited',
+        pid: info.pid,
+        waitedMs: outcome.waitedMs,
+        running: outcome.running,
+        drained: outcome.drained,
+      });
+      if (outcome.interrupted.length > 0) {
+        appendDaemonEvent(config.workspaceRoot, { event: 'drain-interrupted', pid: info.pid, interrupted: outcome.interrupted });
+        log(`drain timeout: marked ${outcome.interrupted.length} command(s) interrupted`);
+      } else {
+        log(`drain ${outcome.drained ? 'complete' : 'timeout'} waitedMs=${outcome.waitedMs}`);
+      }
       server.server.closeAllConnections?.();
       await server.close();
     } finally {
@@ -210,6 +233,8 @@ async function runForeground(config: CliConfig): Promise<number> {
   };
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
   process.on('SIGINT', () => void shutdown('SIGINT'));
+  const unsubscribeDrain = onDrainRequested((reason) => void shutdown(`HTTP-drain:${reason}`));
+  process.on('exit', () => unsubscribeDrain());
   await new Promise<void>(() => {
     /* 前台 daemon 常驻，直到信号触发 shutdown */
   });

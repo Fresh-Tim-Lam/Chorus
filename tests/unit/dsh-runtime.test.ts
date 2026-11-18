@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { readLeadSession, writeLeadSession } from '../../src/runtime/lead-session';
 import {
   DSH_ELECTRON_RUN_AS_NODE_ENV,
   DSH_LEAD_DEFAULTS,
@@ -207,5 +208,89 @@ describe('DshRuntime with injected fake harness', () => {
     expect(error).toBeInstanceOf(DshRuntimeError);
     expect((error as DshRuntimeError).message).not.toContain('sk-dotenv-placeholder-123');
     expect((error as DshRuntimeError).message).toContain('[REDACTED]');
+  });
+
+  it('persists the lead session id after a successful first turn', async () => {
+    const root = newRepo('DEEPSEEK_API_KEY=sk-dotenv-placeholder-123\n');
+    const prompts: string[] = [];
+    const harness: HarnessLike = {
+      run: async (prompt) => {
+        prompts.push(prompt);
+        return { finalResponse: 'STORED', finishReason: 'completed', sessionId: 'session-first' };
+      },
+      close: async () => undefined,
+    };
+    const runtime = new DshRuntime({ repoRoot: root, env: {}, harnessFactory: (async () => harness) as never });
+    const result = await runtime.runLeadTurn('记住数字 42，只回复 STORED');
+    await runtime.close();
+    expect(result).toMatchObject({ finalResponse: 'STORED', resumed: false, resumeReason: 'no-saved-session', sessionId: 'session-first' });
+    expect(prompts).toEqual(['记住数字 42，只回复 STORED']);
+    expect(readLeadSession(root)).toMatchObject({ sessionId: 'session-first' });
+  });
+
+  it('resumes the saved session and reports resumed=true', async () => {
+    const root = newRepo('DEEPSEEK_API_KEY=sk-dotenv-placeholder-123\n');
+    writeLeadSession(root, { sessionId: 'session-saved', dshHome: 'home' });
+    const calls: string[] = [];
+    const harness: HarnessLike = {
+      run: async () => {
+        calls.push('run');
+        return {};
+      },
+      resumeSession: async (sessionId) => {
+        calls.push(`resume:${sessionId}`);
+        return {
+          run: async (prompt) => {
+            calls.push(`session.run:${prompt}`);
+            return { finalResponse: '42', finishReason: 'completed', sessionId };
+          },
+        };
+      },
+      close: async () => undefined,
+    };
+    const runtime = new DshRuntime({ repoRoot: root, env: {}, harnessFactory: (async () => harness) as never });
+    const result = await runtime.runLeadTurn('我让你记住的数字是多少？只回复数字');
+    await runtime.close();
+    expect(result).toMatchObject({ finalResponse: '42', resumed: true, resumeReason: null, sessionId: 'session-saved' });
+    expect(calls).toEqual(['resume:session-saved', 'session.run:我让你记住的数字是多少？只回复数字']);
+  });
+
+  it('falls back to a new session when resume fails, recording resumed=false/reason', async () => {
+    const root = newRepo('DEEPSEEK_API_KEY=sk-dotenv-placeholder-123\n');
+    writeLeadSession(root, { sessionId: 'session-gone', dshHome: 'home' });
+    const calls: string[] = [];
+    const harness: HarnessLike = {
+      run: async () => {
+        calls.push('run');
+        return { finalResponse: 'NEW', finishReason: 'completed', sessionId: 'session-fallback' };
+      },
+      resumeSession: async () => {
+        calls.push('resume');
+        throw new Error('session not found in persistence store');
+      },
+      close: async () => undefined,
+    };
+    const runtime = new DshRuntime({ repoRoot: root, env: {}, harnessFactory: (async () => harness) as never });
+    const result = await runtime.runLeadTurn('hello');
+    await runtime.close();
+    expect(result).toMatchObject({ finalResponse: 'NEW', resumed: false, sessionId: 'session-fallback' });
+    expect(result.resumeReason).toContain('resume-failed');
+    expect(result.resumeReason).toContain('session not found');
+    expect(calls).toEqual(['resume', 'run']);
+    expect(readLeadSession(root)).toMatchObject({ sessionId: 'session-fallback' });
+  });
+
+  it('falls back with harness-no-resume-support when the harness cannot resume', async () => {
+    const root = newRepo('DEEPSEEK_API_KEY=sk-dotenv-placeholder-123\n');
+    writeLeadSession(root, { sessionId: 'session-old', dshHome: 'home' });
+    const harness: HarnessLike = {
+      run: async () => ({ finalResponse: 'NEW2', finishReason: 'completed', sessionId: 'session-new2' }),
+      close: async () => undefined,
+    };
+    const runtime = new DshRuntime({ repoRoot: root, env: {}, harnessFactory: (async () => harness) as never });
+    const result = await runtime.runLeadTurn('hello');
+    await runtime.close();
+    expect(result).toMatchObject({ finalResponse: 'NEW2', resumed: false, resumeReason: 'harness-no-resume-support' });
+    expect(readLeadSession(root)).toMatchObject({ sessionId: 'session-new2' });
   });
 });

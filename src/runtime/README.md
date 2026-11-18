@@ -6,9 +6,11 @@
 
 ## 职责
 
-- [`dsh-runtime.ts`](dsh-runtime.ts)：`DshRuntime.runLeadTurn(prompt, options)` 用 `@deepseek-ai/dsh-sdk-client` 的 `DeepSeekHarness` 起 `profile=sdk` 的 dsh runtime（provider `deepseek-official` / model `deepseek-v4-flash` / maxTokens 1024 / `dshHome=.chorus/runtime/dsh-home`），单轮返回 `{finalResponse, finishReason, sessionId, durationMs, events, notifications}`；**强制子进程 `DSH_PERMISSION_MODE=read-only` 并清洗宿主继承的危险模式（danger-full-access/workspace-write 不透传）**，**Electron 宿主自动加 `ELECTRON_RUN_AS_NODE=1`**（fix2：SDK 用 `process.execPath=electron.exe` spawn，必须让子进程以 Node 模式跑 dsh bin），`getInfo()` 返回 `permissionMode/hostPermissionMode/electronHost/electronRunAsNode` 供审计；提供超时、错误分类（timeout/auth/protocol/runtime-exit/dependency）、`close()` 回收；key 只从进程环境或仓库根 `.env` 读取，不打印/不落日志（错误信息统一 redact）；
+- [`dsh-runtime.ts`](dsh-runtime.ts)：`DshRuntime.runLeadTurn(prompt, options)` 用 `@deepseek-ai/dsh-sdk-client` 的 `DeepSeekHarness` 起 `profile=sdk` 的 dsh runtime（provider `deepseek-official` / model `deepseek-v4-flash` / maxTokens 1024 / `dshHome=.chorus/runtime/dsh-home`），单轮返回 `{finalResponse, finishReason, sessionId, durationMs, events, notifications, resumed, resumeReason}`；**强制子进程 `DSH_PERMISSION_MODE=read-only` 并清洗宿主继承的危险模式（danger-full-access/workspace-write 不透传）**，**Electron 宿主自动加 `ELECTRON_RUN_AS_NODE=1`**（fix2：SDK 用 `process.execPath=electron.exe` spawn，必须让子进程以 Node 模式跑 dsh bin），`getInfo()` 返回 `permissionMode/hostPermissionMode/electronHost/electronRunAsNode` 供审计；提供超时、错误分类（timeout/auth/protocol/runtime-exit/dependency）、`close()` 回收；key 只从进程环境或仓库根 `.env` 读取，不打印/不落日志（错误信息统一 redact）；
+- [`lead-session.ts`](lead-session.ts)：**S3-3b-2 Lead session 持久恢复**——成功一轮后原子写 `.chorus/runtime/lead-session.json`（`chorus/lead-session/v1`：sessionId/updatedAt/dshHome）；下一轮先 `harness.resumeSession(savedId)` + `session.run(prompt)`，resume 失败 fallback 新 session 并如实返回 `resumed=false/reason`（不伪造上下文）；
+- [`runtime-errors.ts`](runtime-errors.ts)：`DshRuntimeError` / 错误分类 / key 脱敏纯函数（从 dsh-runtime 拆出，供 session/超时逻辑共用）；
 - [`runtime-env.ts`](runtime-env.ts)：子进程 env 纯函数策略（只读强制 + 宿主危险模式清洗 + Electron run-as-node 追加；测试可直接单测，不依赖真实 SDK）；
-- [`command-dispatcher.ts`](command-dispatcher.ts)：从 `.chorus/commands.jsonl` 只读取 pending 命令 → 单个 Lead runtime 执行 → 写 append-only `.chorus/command-results.jsonl`（running/completed/failed）；幂等（running/completed 不重复执行）、**failed 可重试**（追加 attempt+1 的新记录，历史行保留）、单 Lead session（同时只允许一条在跑）、失败不伪造 result；
+- [`command-dispatcher.ts`](command-dispatcher.ts)：从 `.chorus/commands.jsonl` 只读取 pending 命令 → 单个 Lead runtime 执行 → 写 append-only `.chorus/command-results.jsonl`（running/completed/failed，completed 记录带 `resumed/resumeReason`）；幂等（running/completed 不重复执行）、**failed 可重试**（追加 attempt+1 的新记录，历史行保留）、单 Lead session（同时只允许一条在跑）、失败不伪造 result；
 - [`command-results.ts`](command-results.ts)：结果日志的锁内追加与容错读取（last-write-wins），供 dispatcher 与 daemon 共用。
 
 ## 边界
@@ -23,16 +25,16 @@
 ## 依赖
 
 - 上游（npm 根依赖，exact 同版本）：`@deepseek-ai/dsh@0.2.2-rc.4`、`@deepseek-ai/dsh-sdk-client@0.2.2-rc.4`；
-- 上游（文件）：`.chorus/commands.jsonl`（命令）、`.env` 或 `DEEPSEEK_API_KEY`（凭据，只读）、`.chorus/runtime/dsh-home`（隔离 dsh home，gitignored）；
-- 下游：`src/daemon/api.ts`（派发 API 与状态合并）、`src/desktop/renderer/`（Command 屏）、S3-3b 多角色扩展。
+- 上游（文件）：`.chorus/commands.jsonl`（命令）、`.env` 或 `DEEPSEEK_API_KEY`（凭据，只读）、`.chorus/runtime/dsh-home`（隔离 dsh home，gitignored）、`.chorus/runtime/lead-session.json`（持久 Lead sessionId，gitignored）；
+- 下游：`src/daemon/api.ts`（派发 API 与状态合并）、`src/daemon/`（drain/停止时读取结果）、`src/desktop/renderer/`（Command 屏）、S3-3b-3 多角色 session 扩展。
 
 ## 设计取舍
 
 - **SDK 懒加载 + 可注入 harness**：默认动态 `import('@deepseek-ai/dsh-sdk-client')`，测试用 fake harness/runtime，避免单测碰真实模型；
 - **Electron 宿主兼容（fix2）**：SDK 的 `installedDshNodeLaunch()` 固定用 `process.execPath` spawn 运行时；Electron 主进程的 `process.execPath` 是 `electron.exe`，因此仅 Electron 宿主在子进程 env 注入 `ELECTRON_RUN_AS_NODE=1`，让 electron.exe 以 Node 模式执行 dsh bin（普通 Node 宿主不注入）；不采用「另找系统 node」方案，避免环境依赖但需信任 electron.exe 的 run-as-node 语义；
 - **权限模式只由本模块决定**：`runtime-env.ts` 以 `{...宿主 env, DSH_PERMISSION_MODE: 'read-only'}` 构造子进程 env——宿主即使带 `danger-full-access`/`workspace-write` 也会被覆盖，绝不透传；`DSH_PERMISSION_MODE` 是 dsh-base `cordis.patch.yml` 的 sandbox-policy 输入（未设置时默认 `workspace-write`，会允许写文件，因此必须显式覆盖）；
-- **每次派发独立 runtime、执行完立即 close**：保证 dsh 子进程必退出（证据要求），代价是命令间不保留对话上下文（S3-3b 用持久 session 方案替换）；
-- **append-only 结果日志 + 锁内抢占**：running 先落盘，并发/重复派发以 409 拒绝，崩溃后留下 running 记录可审计（不自动重试、不伪成功）；
+- **每次派发独立 runtime**：保证 dsh 子进程必退出（证据要求）；**S3-3b-2 起跨命令/daemon 重启用持久 Lead session 恢复上下文**（`.chorus/runtime/lead-session.json` + `resumeSession`），resume 失败 fallback 新 session 且 `resumed=false/reason` 如实落盘，不假装记住；
+- **append-only 结果日志 + 锁内抢占**：running 先落盘，并发/重复派发以 409 拒绝，崩溃后留下 running 记录可审计（daemon 启动恢复标 interrupted；不伪成功）；
 - **单 Lead session 串行**：dispatcher 用 `runtime-busy` 拒绝并发执行，避免同一时刻起多个 Lead session。
 
 ## 约束

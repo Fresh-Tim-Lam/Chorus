@@ -92,6 +92,7 @@ describe('screen content and three states', () => {
     expect(viewsJs).toContain('data-dispatch-command=');
     expect(viewsJs).toContain('重试');
     expect(viewsJs).toContain('data-retry-command=');
+    expect(viewsJs).toContain('resumed');
     expect(appJs).toContain('data-retry-command');
     expect(viewsJs).toContain('command-result');
     expect(viewsJs).toContain('data-testid="command-note"');

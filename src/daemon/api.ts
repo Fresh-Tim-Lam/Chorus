@@ -12,6 +12,7 @@ import { DEFAULT_EVENT_LIMIT, MAX_EVENT_LIMIT, WorkspaceStore } from './workspac
 import { CommandResultStore } from '../runtime/command-results.js';
 import { CommandDispatcher } from '../runtime/command-dispatcher.js';
 import { DshRuntime, type LeadRuntime } from '../runtime/dsh-runtime.js';
+import { getDrainState, isDraining, requestDrain } from './drain-state.js';
 
 export interface DaemonApiOptions {
   /** 工作区根目录（仓库根）。 */
@@ -113,10 +114,26 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
         sendError(response, 405, 'method-not-allowed');
         return false;
       };
+      // S3-3b-2：draining 期间拒绝新的写操作（已接受的 running command 允许完成）。
+      const rejectIfDraining = (): boolean => {
+        if (!isDraining()) return false;
+        sendError(response, 503, 'daemon-draining', getDrainState().reason ?? 'daemon is shutting down');
+        return true;
+      };
 
       if (pathname === '/api/workspace') {
         if (!allowRead()) return;
         sendJson(response, 200, store.getSnapshot());
+        return;
+      }
+      // S3-3b-2：跨进程优雅停止入口（daemon:stop 使用；Windows 无 SIGTERM handler）。
+      if (pathname === '/api/daemon/drain') {
+        if (method !== 'POST') {
+          sendError(response, 405, 'method-not-allowed');
+          return;
+        }
+        requestDrain('daemon-stop');
+        sendJson(response, 202, { status: 'draining', ...getDrainState() });
         return;
       }
       if (pathname === '/api/tasks') {
@@ -167,6 +184,7 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
           sendError(response, 405, 'method-not-allowed');
           return;
         }
+        if (rejectIfDraining()) return;
         let commandId: string;
         try {
           commandId = decodeURIComponent(dispatchMatch[1] ?? '');
@@ -212,6 +230,7 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
           sendError(response, 405, 'method-not-allowed');
           return;
         }
+        if (rejectIfDraining()) return;
         let body: unknown;
         try {
           body = await readJsonBody(request);

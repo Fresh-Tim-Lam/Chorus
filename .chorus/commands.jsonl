@@ -7,3 +7,15 @@
 {"id":"C-0007","text":"只回复 CHORUS_RETRY_OK，不要修改任何文件。","actor":"user","status":"pending","ts":1794971103489}
 {"id":"C-0008","text":"只回复 CHORUS_INTERRUPTED_OK，不要修改任何文件。","actor":"daemon-lifetime-evidence","status":"pending","ts":1794972145209}
 {"id":"C-0009","text":"只回复 CHORUS_INTERRUPTED_OK，不要修改任何文件。","actor":"daemon-lifetime-evidence","status":"pending","ts":1794972238689}
+{"id":"C-0010","text":"记住数字 42，只回复 STORED。","actor":"s3b2-evidence","status":"pending","ts":1794973016719}
+{"id":"C-0011","text":"我让你记住的数字是多少？只回复数字。","actor":"s3b2-evidence","status":"pending","ts":1794973023969}
+{"id":"C-0012","text":"总结当前工作区的任务和团队状态，尽量详细。","actor":"s3b2-evidence","status":"pending","ts":1794973029193}
+{"id":"C-0013","text":"只回复 CHORUS_DRAIN_BLOCKED_OK。","actor":"s3b2-evidence","status":"pending","ts":1794973029206}
+{"id":"C-0014","text":"记住数字 42，只回复 STORED。","actor":"s3b2-evidence","status":"pending","ts":1794973086740}
+{"id":"C-0015","text":"我让你记住的数字是多少？只回复数字。","actor":"s3b2-evidence","status":"pending","ts":1794973093174}
+{"id":"C-0016","text":"总结当前工作区的任务和团队状态，尽量详细。","actor":"s3b2-evidence","status":"pending","ts":1794973098398}
+{"id":"C-0017","text":"只回复 CHORUS_DRAIN_BLOCKED_OK。","actor":"s3b2-evidence","status":"pending","ts":1794973098410}
+{"id":"C-0018","text":"记住数字 42，只回复 STORED。","actor":"s3b2-evidence","status":"pending","ts":1794973193271}
+{"id":"C-0019","text":"我让你记住的数字是多少？只回复数字。","actor":"s3b2-evidence","status":"pending","ts":1794973200739}
+{"id":"C-0020","text":"总结当前工作区的任务和团队状态，尽量详细。","actor":"s3b2-evidence","status":"pending","ts":1794973207009}
+{"id":"C-0021","text":"只回复 CHORUS_DRAIN_BLOCKED_OK。","actor":"s3b2-evidence","status":"pending","ts":1794973207015}
