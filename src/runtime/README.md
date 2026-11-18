@@ -1,34 +1,42 @@
-# src/runtime/ — 宿主接入层（骨架）
+# src/runtime/ — 宿主接入层（S3-3a：单 Lead 只读 DSH session）
 
-> **用途**：隔离 Chorus 核心与宿主（DSH）：会话创建/恢复、成员 spawn、消息投递、工具调用桥、事件上报。
-> **目标读者**：runtime owner、需要接入宿主能力的实现者。
-> **状态**：骨架，未实现。运行形态见 [`../../todo/decisions.md`](../../todo/decisions.md) D-006（待定）。
+> **用途**：把 Chorus 的「命令 → 真实执行」接到 DSH runtime：构造单个 Lead session、跑单轮、回收子进程，并把结果落盘给 daemon/UI 消费。**S3-3a 强制只读沙箱（P0 修复）**：用户命令不能执行 shell 或写工作区文件；多角色 session（6 人）在 S3-3b 扩展。
+> **目标读者**：runtime owner、daemon/UI 实现者、S3-3b 实现者、审计者。
+> **关联文档**：[`../../docs/design/0004-cluster-native-orchestrator.md`](../../docs/design/0004-cluster-native-orchestrator.md)、[`../../docs/design/0005-sdk-worker-spike.md`](../../docs/design/0005-sdk-worker-spike.md)、[`../../docs/migration/dsh-transition-2026-11-18/session-rebuild-plan.md`](../../docs/migration/dsh-transition-2026-11-18/session-rebuild-plan.md)、[`../daemon/README.md`](../daemon/README.md)（API 契约）。
 
 ## 职责
 
-- 定义与宿主交互的稳定接口（session / spawn / message / tool / event）；
-- 把宿主差异收敛在适配器内，核心模块只依赖接口；
-- 把宿主事件（完成、失败、消息、工具调用）转成统一事件，交给 `src/metrics/`。
+- [`dsh-runtime.ts`](dsh-runtime.ts)：`DshRuntime.runLeadTurn(prompt, options)` 用 `@deepseek-ai/dsh-sdk-client` 的 `DeepSeekHarness` 起 `profile=sdk` 的 dsh runtime（provider `deepseek-official` / model `deepseek-v4-flash` / maxTokens 1024 / `dshHome=.chorus/runtime/dsh-home`），单轮返回 `{finalResponse, finishReason, sessionId, durationMs, events, notifications}`；**强制子进程 `DSH_PERMISSION_MODE=read-only` 并清洗宿主继承的危险模式（danger-full-access/workspace-write 不透传）**，`getInfo()` 返回 `permissionMode/hostPermissionMode` 供审计；提供超时、错误分类（timeout/auth/protocol/runtime-exit/dependency）、`close()` 回收；key 只从进程环境或仓库根 `.env` 读取，不打印/不落日志（错误信息统一 redact）；
+- [`command-dispatcher.ts`](command-dispatcher.ts)：从 `.chorus/commands.jsonl` 只读取 pending 命令 → 单个 Lead runtime 执行 → 写 append-only `.chorus/command-results.jsonl`（running/completed/failed）；幂等（同 id 已有结果不重复执行）、单 Lead session（同时只允许一条在跑）、失败不伪造 result；
+- [`command-results.ts`](command-results.ts)：结果日志的锁内追加与容错读取（last-write-wins），供 dispatcher 与 daemon 共用。
 
 ## 边界
 
-- 不实现团队编制、任务板、指标、机制逻辑；
-- 不定义指标口径与阈值；
-- 不假设宿主能力（例如「平台会自动采集 token」）；未核实的能力必须标「未核实」。
+- 不建 6 角色 session、不做任务团队编排（S3-3b）；不迁移 DSH active sessions；
+- 不实现 UI/HTTP：daemon 负责 API（`POST /api/commands/:id/dispatch`、`GET /api/commands` 合并状态），renderer 负责按钮/轮询；
+- 不改 `.chorus/commands.jsonl`（只读），不修改任务板/工作区；
+- **只读边界（S3-3a P0）**：子进程固定 `DSH_PERMISSION_MODE=read-only`（dsh-base sandbox-policy 读取），shell/写文件类工具会被 dsh sandbox 拦截；拦截时模型回复文本（如 `CHORUS_READONLY_BLOCKED`）落为 result，命令状态仍可能是 `completed`——UI/调用方必须按文本判断“被拦截”，不能把 completed 当成功（S3-3b 增加 denied 语义）；
+- **无审批流**：S3-3a 未启用 `approvalRequests`/审批 UI，因此只允许纯文本无副作用命令；S3-3b 若需要工具能力，必须先实现审批 answerer/更细沙箱，不能依赖 prompt 约束。
+- 不在日志/报告/异常里输出 API key。
 
 ## 依赖
 
-- 上游：宿主（DSH）API / CLI / IPC，具体形态待定；
-- 下游：`src/team/`、`src/tasks/`、`src/metrics/` 通过接口消费。
+- 上游（npm 根依赖，exact 同版本）：`@deepseek-ai/dsh@0.2.2-rc.4`、`@deepseek-ai/dsh-sdk-client@0.2.2-rc.4`；
+- 上游（文件）：`.chorus/commands.jsonl`（命令）、`.env` 或 `DEEPSEEK_API_KEY`（凭据，只读）、`.chorus/runtime/dsh-home`（隔离 dsh home，gitignored）；
+- 下游：`src/daemon/api.ts`（派发 API 与状态合并）、`src/desktop/renderer/`（Command 屏）、S3-3b 多角色扩展。
 
 ## 设计取舍
 
-- 先做**接口 + 空实现**，避免在 D-006 决策前写死宿主假设；
-- 适配器模式：插件形态与独立进程形态可以共享同一核心库；
-- 事件优先：宿主回调先落事件，再驱动其它模块，避免隐式状态。
+- **SDK 懒加载 + 可注入 harness**：默认动态 `import('@deepseek-ai/dsh-sdk-client')`，测试用 fake harness/runtime，避免单测碰真实模型；
+- **权限模式只由本模块决定**：`sanitizeLeadRuntimeEnv()` 以 `{...宿主 env, DSH_PERMISSION_MODE: 'read-only'}` 构造子进程 env——宿主即使带 `danger-full-access`/`workspace-write` 也会被覆盖，绝不透传；`DSH_PERMISSION_MODE` 是 dsh-base `cordis.patch.yml` 的 sandbox-policy 输入（未设置时默认 `workspace-write`，会允许写文件，因此必须显式覆盖）；
+- **每次派发独立 runtime、执行完立即 close**：保证 dsh 子进程必退出（证据要求），代价是命令间不保留对话上下文（S3-3b 用持久 session 方案替换）；
+- **append-only 结果日志 + 锁内抢占**：running 先落盘，并发/重复派发以 409 拒绝，崩溃后留下 running 记录可审计（不自动重试、不伪成功）；
+- **单 Lead session 串行**：dispatcher 用 `runtime-busy` 拒绝并发执行，避免同一时刻起多个 Lead session。
 
 ## 约束
 
-- 不把宿主异常吞掉；失败必须转成可见事件（不变量 L6）；
-- 不在核心模块里出现宿主专有类型（除非经适配器转换）；
-- 一期不追求多宿主支持；先完成一个主形态再抽象。
+- 文件 ≤300 行；不打印 key；`close()` 必须执行，dsh 进程不得残留；
+- 根依赖 dsh 与 SDK 必须 exact 同版本（SDK 默认解析同版本 dsh）；升级需重跑 spike 验证；
+- npm 11 阻断的生命周期脚本（subprocess-local/node-pty/koffi 等）暂未启用：纯文本单轮可用，S3-3b 用 shell/tool 前必须评估/批准；
+- 已知限制：单轮无上下文、无审批、无并发、无重试；dshHome 状态可清理；失败只落 error 类别/消息（已 redact）；
+- 真实证据：`artifacts/s3-lead/readonly-report.json`（危险宿主 env 被覆盖、写文件命令被拦截且 marker 不存在、只读下普通回复仍 completed）。

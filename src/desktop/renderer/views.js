@@ -76,17 +76,43 @@ export function renderEventRows(events) {
     .join('');
 }
 
+function commandStatusTone(status) {
+  return status === 'completed' ? 'ok' : status === 'failed' ? 'bad' : status === 'running' ? 'warn' : 'info';
+}
+
 export function renderCommandRows(commands) {
   return commands
-    .map(
-      (command) => `<li class="command-row" data-command-id="${escapeHtml(command.id)}">
+    .map((command) => {
+      const result = command.result ?? null;
+      const status = result?.status ?? command.status ?? 'pending';
+      const tone = commandStatusTone(status);
+      const badgeHtml = `<span class="badge badge-${tone}">${escapeHtml(status)}</span>`;
+      const dispatchButton = result
+        ? ''
+        : `<button class="btn btn-small btn-dispatch" type="button" data-dispatch-command="${escapeHtml(command.id)}" data-testid="dispatch-${escapeHtml(command.id)}">派发到 Lead</button>`;
+      const running = result?.status === 'running'
+        ? '<span class="command-result-line muted">运行中…（单 Lead session；完成后自动刷新）</span>'
+        : '';
+      const completed = result?.status === 'completed'
+        ? `<span class="command-result-line muted">${escapeHtml(String(result.durationMs ?? 0))}ms · session ${escapeHtml(result.sessionId ?? '—')} · finish=${escapeHtml(result.finishReason ?? '—')}</span>
+           <p class="command-result-text">${escapeHtml(result.result ?? '')}</p>`
+        : '';
+      const failed = result?.status === 'failed'
+        ? `<span class="command-result-line command-result-error">失败 · ${escapeHtml(result.error?.category ?? 'unknown')} · ${escapeHtml(result.error?.message ?? '')}</span>`
+        : '';
+      const resultBlock = result
+        ? `<div class="command-result" data-result-status="${escapeHtml(result.status)}">${running}${completed}${failed}</div>`
+        : '';
+      return `<li class="command-row" data-command-id="${escapeHtml(command.id)}">
         <code class="command-id">${escapeHtml(command.id)}</code>
         <span class="command-text">${escapeHtml(command.text)}</span>
         <span class="command-actor">${escapeHtml(command.actor ?? 'user')}</span>
-        ${badge(command.status ?? 'pending')}
+        ${badgeHtml}
         <time class="command-time">${formatTime(command.ts)}</time>
-      </li>`,
-    )
+        ${dispatchButton}
+        ${resultBlock}
+      </li>`;
+    })
     .join('');
 }
 
@@ -238,13 +264,13 @@ export function renderCommandScreen(commands) {
   const list = Array.isArray(commands) ? commands : [];
   return `<div class="screen" data-screen="command">
     <div class="banner banner-info" data-testid="command-note">
-      <strong>只记录，待 S3 调度执行。</strong>
-      <span>提交会写入 .chorus/commands.jsonl（status=pending），不会立即执行、不改变任务状态。</span>
+      <strong>S3-3a：单 Lead 只读 session 真实派发。</strong>
+      <span>提交只记录命令（不会自动执行）；点「派发到 Lead」才会启动本机只读 runtime 执行。当前只建 1 个 Lead session，不建 6 角色；写操作会被拦截，结果写入 .chorus/command-results.jsonl，失败不伪造成功。</span>
     </div>
     ${panel(
       '提交命令',
       `<form class="command-form" data-command-form>
-        <label class="field"><span>命令文本</span><textarea data-testid="command-input" name="text" rows="3" maxlength="4000" placeholder="例如：把 S2-2 的 Tasks 屏加一个状态筛选" required></textarea></label>
+        <label class="field"><span>命令文本</span><textarea data-testid="command-input" name="text" rows="3" maxlength="4000" placeholder="例如：只回复 CHORUS_LEAD_OK，不要修改任何文件" required></textarea></label>
         <div class="form-row">
           <label class="field field-inline"><span>actor</span><input data-testid="command-actor" name="actor" value="user" /></label>
           <button class="btn btn-primary" type="submit" data-testid="command-submit">提交命令</button>
@@ -254,7 +280,7 @@ export function renderCommandScreen(commands) {
     )}
     ${panel(
       `命令记录（${list.length}）`,
-      `<div data-command-list data-testid="command-list">${list.length > 0 ? `<ul class="command-list">${renderCommandRows(list)}</ul>` : emptyState('暂无命令', '提交后以 C-#### 递增写入命令日志。')}</div>`,
+      `<div data-command-list data-testid="command-list">${list.length > 0 ? `<ul class="command-list">${renderCommandRows(list)}</ul>` : emptyState('暂无命令', '提交后以 C-#### 递增写入命令日志；点击「派发到 Lead」才会真实执行。')}</div>`,
     )}
   </div>`;
 }

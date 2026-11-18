@@ -51,3 +51,9 @@ Desktop.ini
 
 # --- Electron dev shell ??? profile(??????? Chromium ??,???) ---
 .chorus/desktop/
+
+# --- S3-3a runtime state（dshHome / command dispatch results） ---
+.chorus/runtime/
+.chorus/command-results.jsonl
+.chorus/command-results.lock
+.chorus/commands.lock

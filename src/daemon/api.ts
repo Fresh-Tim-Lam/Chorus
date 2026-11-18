@@ -1,20 +1,25 @@
 /**
- * Chorus daemon HTTP API（S2-1）：挂载到 desktop dev server 的 `/api/*`。
+ * Chorus daemon HTTP API（S2-1 + S3-3a）：挂载到 desktop dev server 的 `/api/*`。
  *
  * 只读视图：`/api/workspace`、`/api/tasks`、`/api/tasks/:id`、`/api/team`、`/api/timeline`；
- * 命令：`GET /api/commands`、`POST /api/commands`（`{ text, actor? }`，201 返回 pending command）。
- * 仅 loopback 可访问；JSON 响应 UTF-8；非法输入 400、未知路径 404、方法不匹配 405、
- * 命令校验失败 400，其余未预期异常 500（不泄露内部堆栈）。
+ * 命令：`GET /api/commands`（合并 command-results 状态）、`POST /api/commands`（追加 pending）、
+ * `POST /api/commands/:id/dispatch`（202 触发单 Lead session 异步派发；404/409）。
+ * 仅 loopback 可访问；JSON 响应 UTF-8；非法输入 400、未知路径 404、方法不匹配 405。
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { CommandValidationError } from './command-store.js';
 import { DEFAULT_EVENT_LIMIT, MAX_EVENT_LIMIT, WorkspaceStore } from './workspace-store.js';
+import { CommandResultStore } from '../runtime/command-results.js';
+import { CommandDispatcher } from '../runtime/command-dispatcher.js';
+import { DshRuntime, type LeadRuntime } from '../runtime/dsh-runtime.js';
 
 export interface DaemonApiOptions {
   /** 工作区根目录（仓库根）。 */
   rootDir: string;
   now?: () => number;
   lockTimeoutMs?: number;
+  /** Lead runtime 工厂（S3-3a）；默认真实 DshRuntime，测试可注入 fake。 */
+  leadRuntimeFactory?: () => LeadRuntime;
 }
 
 export interface DaemonApi {
@@ -76,6 +81,17 @@ function readJsonBody(request: IncomingMessage): Promise<unknown> {
 /** 创建 daemon API；每个请求都从磁盘重读数据（见 WorkspaceStore），因此命令提交后立即可见。 */
 export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
   const store = new WorkspaceStore({ rootDir: options.rootDir, now: options.now, lockTimeoutMs: options.lockTimeoutMs });
+  const resultStore = new CommandResultStore({ rootDir: options.rootDir, now: options.now, lockTimeoutMs: options.lockTimeoutMs });
+  let dispatcher: CommandDispatcher | null = null;
+  const getDispatcher = (): CommandDispatcher => {
+    dispatcher ??= new CommandDispatcher({
+      repoRoot: options.rootDir,
+      createRuntime: options.leadRuntimeFactory ?? (() => new DshRuntime({ repoRoot: options.rootDir })),
+      now: options.now,
+      lockTimeoutMs: options.lockTimeoutMs,
+    });
+    return dispatcher;
+  };
 
   const handle = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
     try {
@@ -145,9 +161,51 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
         sendJson(response, 200, store.listEvents(limit));
         return;
       }
+      const dispatchMatch = /^\/api\/commands\/([^/]+)\/dispatch$/.exec(pathname);
+      if (dispatchMatch) {
+        if (method !== 'POST') {
+          sendError(response, 405, 'method-not-allowed');
+          return;
+        }
+        let commandId: string;
+        try {
+          commandId = decodeURIComponent(dispatchMatch[1] ?? '');
+        } catch {
+          sendError(response, 400, 'bad-request');
+          return;
+        }
+        if (commandId === '') {
+          sendError(response, 404, 'command-not-found');
+          return;
+        }
+        const outcome = getDispatcher().dispatch(commandId);
+        if (outcome.kind === 'not-found') {
+          sendError(response, 404, 'command-not-found');
+          return;
+        }
+        if (outcome.kind === 'conflict') {
+          sendJson(response, 409, {
+            error: 'already-dispatched',
+            reason: outcome.reason ?? 'already-dispatched',
+            status: outcome.status ?? 'running',
+          });
+          return;
+        }
+        sendJson(response, 202, {
+          commandId,
+          status: 'running',
+          startedAt: outcome.result?.startedAt ?? null,
+        });
+        return;
+      }
       if (pathname === '/api/commands') {
         if (method === 'GET' || method === 'HEAD') {
-          sendJson(response, 200, store.listCommands());
+          const results = resultStore.read().results;
+          const commands = store.listCommands().map((command) => ({
+            ...command,
+            result: results.get(command.id) ?? null,
+          }));
+          sendJson(response, 200, commands);
           return;
         }
         if (method !== 'POST') {

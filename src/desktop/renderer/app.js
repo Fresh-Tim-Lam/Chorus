@@ -118,10 +118,52 @@ async function refreshCommandList() {
     container.innerHTML =
       commands.length > 0
         ? `<ul class="command-list">${renderCommandRows(commands)}</ul>`
-        : emptyState('暂无命令', '提交后以 C-#### 递增写入命令日志。');
+        : emptyState('暂无命令', '提交后以 C-#### 递增写入命令日志；点击「派发到 Lead」才会真实执行。');
+    return commands;
   } catch {
     /* 列表刷新失败不覆盖已有提交成功提示；下次进入 Command 屏会重新加载。 */
+    return null;
   }
+}
+
+function commandMessage(text, tone) {
+  const message = document.querySelector('[data-command-message]');
+  if (!message) return;
+  message.textContent = text;
+  message.dataset.tone = tone;
+}
+
+/** S3-3a：派发单条命令给 Lead runtime；轮询结果直到 completed/failed。 */
+async function dispatchCommand(commandId) {
+  commandMessage(`派发 ${commandId} 中…`, 'pending');
+  try {
+    const dispatch = await api.dispatchCommand(commandId);
+    commandMessage(`已派发 ${commandId} · ${dispatch.status}（单 Lead session 运行中）`, 'pending');
+  } catch (error) {
+    commandMessage(`派发失败：${error instanceof Error ? error.message : String(error)}`, 'error');
+    await refreshCommandList();
+    return;
+  }
+  await pollDispatchResult(commandId);
+}
+
+async function pollDispatchResult(commandId) {
+  for (let attempt = 0; attempt < 120; attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    const commands = await refreshCommandList();
+    if (!commands) continue;
+    const record = commands.find((command) => command.id === commandId)?.result;
+    if (!record) continue;
+    if (record.status === 'completed') {
+      commandMessage(`完成 ${commandId} · ${record.durationMs ?? 0}ms · session ${record.sessionId ?? '—'}`, 'ok');
+      return;
+    }
+    if (record.status === 'failed') {
+      commandMessage(`失败 ${commandId} · ${record.error?.category ?? 'unknown'} · ${record.error?.message ?? ''}`, 'error');
+      return;
+    }
+  }
+  commandMessage(`${commandId} 仍在运行（可稍后刷新 Command 屏查看结果）`, 'pending');
 }
 
 async function submitCommand(form) {
@@ -174,6 +216,11 @@ root.addEventListener('click', (event) => {
   const retry = target.closest('[data-retry]');
   if (retry) {
     void renderScreen(currentScreen ?? routeFromHash());
+    return;
+  }
+  const dispatchButton = target.closest('[data-dispatch-command]');
+  if (dispatchButton) {
+    void dispatchCommand(dispatchButton.dataset.dispatchCommand ?? '');
     return;
   }
   const filter = target.closest('[data-task-filter]');

@@ -82,14 +82,23 @@ describe('screen content and three states', () => {
     expect(appJs).toContain('errorState(');
   });
 
-  it('shows the S3 execution disclaimer and command form on the Command screen', () => {
-    expect(viewsJs).toContain('只记录，待 S3 调度执行');
-    expect(viewsJs).toContain('不会立即执行');
+  it('shows the S3-3a single-Lead read-only dispatch UI and command form on the Command screen', () => {
+    expect(viewsJs).toContain('S3-3a：单 Lead 只读 session 真实派发');
+    expect(viewsJs).toContain('只读 runtime');
+    expect(viewsJs).toContain('写操作会被拦截');
+    expect(viewsJs).toContain('不会自动执行');
+    expect(viewsJs).toContain('不建 6 角色');
+    expect(viewsJs).toContain('派发到 Lead');
+    expect(viewsJs).toContain('data-dispatch-command=');
+    expect(viewsJs).toContain('command-result');
     expect(viewsJs).toContain('data-testid="command-note"');
     expect(viewsJs).toContain('data-testid="command-input"');
     expect(viewsJs).toContain('data-testid="command-actor"');
     expect(viewsJs).toContain('data-testid="command-submit"');
     expect(appJs).toContain('api.postCommand');
+    expect(appJs).toContain('api.dispatchCommand');
+    expect(appJs).toContain('pollDispatchResult');
+    expect(apiJs).toContain('/dispatch');
     expect(viewsJs).toContain('C-####');
   });
 

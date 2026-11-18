@@ -46,6 +46,8 @@ export const api = {
   getTeam: () => request('/api/team'),
   getTimeline: (limit = 50) => request(`/api/timeline?limit=${encodeURIComponent(String(limit))}`),
   getCommands: () => request('/api/commands'),
+  dispatchCommand: (id) =>
+    request(`/api/commands/${encodeURIComponent(id)}/dispatch`, { method: 'POST' }),
   postCommand: (text, actor) =>
     request('/api/commands', {
       method: 'POST',

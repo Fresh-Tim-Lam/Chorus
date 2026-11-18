@@ -15,6 +15,7 @@ import {
   type DevServerHandle,
 } from '../../src/desktop/dev-server';
 import { SNAPSHOT_SCHEMA } from '../../src/daemon/types';
+import type { LeadRuntime, LeadTurnOptions, LeadTurnResult } from '../../src/runtime/dsh-runtime';
 
 const testDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(testDir, '..', '..');
@@ -65,10 +66,52 @@ function createFixtureWorkspace(): string {
   return root;
 }
 
-async function startWithWorkspace(workspaceRoot: string): Promise<DevServerHandle> {
-  const handle = await startDevServer({ rendererDir, assetsDir, state: baseState, port: 0, workspaceRoot });
+async function startWithWorkspace(workspaceRoot: string, leadRuntimeFactory?: () => LeadRuntime): Promise<DevServerHandle> {
+  const handle = await startDevServer({ rendererDir, assetsDir, state: baseState, port: 0, workspaceRoot, leadRuntimeFactory });
   handles.push(handle);
   return handle;
+}
+
+/** S3-3a 派发 API 测试：带一条 pending 命令的工作区 */
+function createDispatchFixture(): string {
+  const root = createFixtureWorkspace();
+  writeFileSync(
+    path.join(root, '.chorus', 'commands.jsonl'),
+    `${JSON.stringify({ id: 'C-0001', text: '只回复 CHORUS_LEAD_OK，不要修改任何文件', actor: 'user', status: 'pending', ts: 1000 })}\n`,
+  );
+  return root;
+}
+
+/** 测试用 Lead runtime：不启动真实 dsh，直接返回固定结果。 */
+class FakeLeadRuntime implements LeadRuntime {
+  calls: string[] = [];
+  closed = 0;
+
+  constructor(private readonly outcome: 'success' | 'failure' = 'success', private readonly delayMs = 0) {}
+
+  async runLeadTurn(prompt: string, _options?: LeadTurnOptions): Promise<LeadTurnResult> {
+    this.calls.push(prompt);
+    if (this.delayMs > 0) await new Promise((resolve) => setTimeout(resolve, this.delayMs));
+    if (this.outcome === 'failure') throw new Error('fake runtime failure');
+    return { finalResponse: 'CHORUS_LEAD_OK', finishReason: 'completed', sessionId: 'session-fake', durationMs: 5, events: 1, notifications: 2 };
+  }
+
+  async close(): Promise<void> {
+    this.closed += 1;
+  }
+}
+
+async function waitForCommandResult(
+  url: string,
+  commandId: string,
+): Promise<{ status?: string; result?: string; error?: { category: string } } | null> {
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    const commands = (await (await fetch(`${url}/api/commands`)).json()) as Array<{ id: string; result: { status?: string } | null }>;
+    const record = commands.find((command) => command.id === commandId)?.result ?? null;
+    if (record && record.status !== 'running') return record as never;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  return null;
 }
 
 afterEach(async () => {
@@ -266,5 +309,70 @@ describe('daemon API on the dev server', () => {
 
     const workspace = (await (await fetch(`${server.url}/api/workspace`)).json()) as { counts: Record<string, number> };
     expect(workspace.counts).toMatchObject({ commands: 2, commandsPending: 2 });
+  });
+});
+
+describe('S3-3a command dispatch API', () => {
+  it('POST /api/commands/:id/dispatch returns 202 and GET /api/commands merges the completed result', async () => {
+    const root = createDispatchFixture();
+    const runtime = new FakeLeadRuntime('success');
+    const server = await startWithWorkspace(root, () => runtime);
+    const commandsBefore = readFileSync(path.join(root, '.chorus', 'commands.jsonl'), 'utf8');
+
+    const before = (await (await fetch(`${server.url}/api/commands`)).json()) as Array<{ id: string; result: unknown }>;
+    expect(before).toEqual([expect.objectContaining({ id: 'C-0001', result: null })]);
+
+    const dispatch = await fetch(`${server.url}/api/commands/C-0001/dispatch`, { method: 'POST' });
+    expect(dispatch.status).toBe(202);
+    expect(await dispatch.json()).toMatchObject({ commandId: 'C-0001', status: 'running' });
+
+    const settled = await waitForCommandResult(server.url, 'C-0001');
+    expect(settled).toMatchObject({ status: 'completed', result: 'CHORUS_LEAD_OK', sessionId: 'session-fake' });
+    expect(runtime.calls).toEqual(['只回复 CHORUS_LEAD_OK，不要修改任何文件']);
+    expect(runtime.closed).toBe(1);
+
+    const merged = (await (await fetch(`${server.url}/api/commands`)).json()) as Array<{ id: string; result: { status: string; sessionId: string } | null }>;
+    expect(merged[0]?.result).toMatchObject({ status: 'completed', sessionId: 'session-fake' });
+    expect(readFileSync(path.join(root, '.chorus', 'commands.jsonl'), 'utf8')).toBe(commandsBefore);
+  });
+
+  it('returns 404 for unknown commands and 405 for unsupported methods', async () => {
+    const root = createDispatchFixture();
+    const runtime = new FakeLeadRuntime('success');
+    const server = await startWithWorkspace(root, () => runtime);
+
+    const missing = await fetch(`${server.url}/api/commands/C-9999/dispatch`, { method: 'POST' });
+    expect(missing.status).toBe(404);
+    expect(await missing.json()).toMatchObject({ error: 'command-not-found' });
+
+    const wrongMethod = await fetch(`${server.url}/api/commands/C-0001/dispatch`);
+    expect(wrongMethod.status).toBe(405);
+    expect((await fetch(`${server.url}/api/commands/C-0001`)).status).toBe(404);
+  });
+
+  it('returns 409 when the same command is dispatched again (no fake rerun)', async () => {
+    const root = createDispatchFixture();
+    const runtime = new FakeLeadRuntime('success');
+    const server = await startWithWorkspace(root, () => runtime);
+
+    expect((await fetch(`${server.url}/api/commands/C-0001/dispatch`, { method: 'POST' })).status).toBe(202);
+    await waitForCommandResult(server.url, 'C-0001');
+
+    const again = await fetch(`${server.url}/api/commands/C-0001/dispatch`, { method: 'POST' });
+    expect(again.status).toBe(409);
+    expect(await again.json()).toMatchObject({ error: 'already-dispatched', status: 'completed' });
+    expect(runtime.calls).toHaveLength(1);
+  });
+
+  it('records failed results (and no result text) when the runtime fails', async () => {
+    const root = createDispatchFixture();
+    const runtime = new FakeLeadRuntime('failure');
+    const server = await startWithWorkspace(root, () => runtime);
+
+    expect((await fetch(`${server.url}/api/commands/C-0001/dispatch`, { method: 'POST' })).status).toBe(202);
+    const settled = await waitForCommandResult(server.url, 'C-0001');
+    expect(settled).toMatchObject({ status: 'failed' });
+    expect((settled as { result?: string }).result).toBeUndefined();
+    expect((settled as { error?: { category: string } }).error?.category).toBe('unknown');
   });
 });

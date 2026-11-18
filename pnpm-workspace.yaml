@@ -7,6 +7,11 @@ packages:
 allowBuilds:
   electron: true
   esbuild: true
+  '@deepseek-ai/dsh-subprocess-local': true
+  koffi: true
+  node-pty: true
+  '@google/genai': true
+  protobufjs: true
 
 # 本仓库在受限沙箱下运行：pnpm run 前自动 install 会被子进程管道限制拦截。
 # 依赖安装由人显式执行（pnpm install），校验脚本只跑 node，不自动改 node_modules。

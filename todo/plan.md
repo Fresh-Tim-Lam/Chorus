@@ -71,9 +71,10 @@
 | D8 | 外环平滑 + 端部直角修复（用户两轮反馈） | **已完成（解析轮廓+真 Bezier；两端圆头）** | 1024/512/256/128 无直角、无折面 |
 | D9 | S1 桌面壳接入 + 用户 L6 四场景点检 | **S1-1 壳完成；S1-2 图标 v1.4 已更新并重启；用户 L6 待实机点检** | 任务栏/Alt-Tab/窗口标题/关于页点检 |
 | D10 | S2：5 屏 MVP（Workspace/Team/Tasks/Command/Timeline）+ daemon 骨架 | **S2-1/S2-2 完成；独立验收 request-changes（M1 只读截图/M2 seed 未入库/M3 基线）已修；用户 L6 待点检** | 5 屏可用、状态落 `.chorus/` |
-| D11 | S3：团队迁移 + DSH session 重建 + 命令真实调度 | **S3-1 冻结/迁移清单完成（8 files/51 tests）；S3-2 SDK spike 进行中** | 用户可在 Chorus 窗口下指令 |
-| D12 | S3-2：DSH SDK 单 session spike（go/no-go） | 进行中 | 能起 runtime/单轮对话/证据 |
-| D13 | S3-3：6 角色 session 重建 + Command 路由 | 未开始 | 6/6 session、命令不丢 |
+| D11 | S3：团队迁移 + DSH session 重建 + 命令真实调度 | **S3-1 冻结/迁移清单；S3-2 SDK spike go；S3-3a 单 Lead 只读真实派发完成；S3-3b 6 角色待做** | 用户可在 Chorus 窗口下指令 |
+| D12 | S3-2：DSH SDK 单 session spike（go/no-go） | **已完成：GO（约 7s，CHORUS_SDK_OK）** | 能起 runtime/单轮对话/证据 |
+| D13 | S3-3a：单 Lead session + Command 真实派发 | **已完成（read-only P0 修复；10/70 tests）** | Command 可派发并显示结果 |
+| D14 | S3-3b：6 角色 session + 持久 Lead session + 审批/工具策略 | 未开始 | 6/6 session、工具审批、上下文延续 |
 | S1-1 | Electron dev shell + Vite web 骨架 + Chorus 名称/图标 | 未开始 | 窗口标题/任务栏/关于页为 Chorus |
 | S2-1 | Chorus daemon + 常驻工作区 `chorus` + 团队/任务/指令/事件 5 屏 | 未开始 | 用户能在 Chorus 窗口创建/查看任务 |
 | S3-1 | 团队迁移：导入任务/记忆卡，重建 DSH sessions | 未开始 | 用户在新窗口下第一条指令，旧 DSH 任务板停用 |

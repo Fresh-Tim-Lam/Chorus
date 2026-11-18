@@ -1,77 +1,6 @@
 # 记忆卡：dev-implementer
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 1 older section(s) · truncated: true -->
-
-## dev-implementer · B0-1 修复：并发 lost-update（F1）+ 错误语义 F2/F3/F4
-<!-- task-id: task-7 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-7「B0-1 修复：并发 lost-update（F1）+ 错误语义 F2/F3/F4」：src/tasks/task-store.ts, src/tasks/board-lock.ts, src/tasks/workspace-path.ts, src/cli/task-command.ts, tests/unit/task-store.test.ts, src/tasks/README.md, src/cli/README.md, .chorus/tasks/README.md, artifacts/b0-1-fix/20261117-212941/gate-typecheck.log, artifacts/b0-1-fix/20261117-212941/gate-build.log, artifacts/b0-1-fix/20261117-212941/gate-test.log, artifacts/b0-1-fix/20261117-212941/gate-check.log, artifacts/b0-1-fix/20261117-212941/probe-stale-writer.mjs, artifacts/b0-1-fix/20261117-212941/probe-stale-writer.log, artifacts/b0-1-fix/20261117-212941/reviewer-probe-rerun.log, artifacts/b0-1-fix/20261117-212941/smoke-concurrency.mjs, artifacts/b0-1-fix/20261117-212941/smoke-concurrency.log, artifacts/b0-1-fix/20261117-212941/corrupt-lock-release.log
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\tasks\task-store.ts": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: old_string and new_string must differ
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-
-
-
-## dev-implementer · S1-1：Chorus 品牌化 Electron dev 壳 + 本地端口 + 截图
-<!-- task-id: task-23 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-23「S1-1：Chorus 品牌化 Electron dev 壳 + 本地端口 + 截图」：src/desktop/main.ts, src/desktop/dev-server.ts, src/desktop/preload.ts, src/desktop/renderer/index.html, src/desktop/renderer/styles.css, src/desktop/renderer/app.js, src/desktop/assets/chorus-app.ico, src/desktop/assets/chorus-mark-dark-256.png, src/desktop/README.md, src/README.md, package.json, pnpm-lock.yaml, tests/unit/desktop-dev-server.test.ts, artifacts/s1-shell/chorus-window.png, artifacts/s1-shell/README.md, artifacts/s1-shell/electron-smoke.log, artifacts/s1-shell/electron-window.log, artifacts/s1-shell/electron-smoke-devtools.log, artifacts/s1-shell/port-increment.log, artifacts/s1-shell/gate.log
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-（本段会话没有记录到失败的调用）
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-
-
-## dev-implementer · S1-2：桌面壳图标更新到 v1.4 全圆头并重启验证
-<!-- task-id: task-27 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-27「S1-2：桌面壳图标更新到 v1.4 全圆头并重启验证」：src/desktop/assets/chorus-app.ico, src/desktop/assets/chorus-mark-dark-256.png, src/desktop/README.md, artifacts/s1-shell/chorus-window.png, artifacts/s1-shell/README.md, artifacts/s1-shell/v1.4-restart.log, artifacts/s1-shell/v1.4-smoke.log, artifacts/s1-shell/v1.4-asset-serve.log, artifacts/s1-shell/verify-v1.4-assets.mjs
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-（本段会话没有记录到失败的调用）
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-
-## dev-implementer · S2-1：Chorus daemon 数据层 + workspace/tasks/team/timeline/commands API
-<!-- task-id: task-28 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-28「S2-1：Chorus daemon 数据层 + workspace/tasks/team/timeline/commands API」：src/daemon/workspace-store.ts, src/daemon/command-store.ts, src/daemon/api.ts, src/daemon/jsonl.ts, src/daemon/types.ts, src/daemon/README.md, .chorus/workspace.json, src/desktop/dev-server.ts, tests/unit/workspace-store.test.ts, tests/unit/desktop-dev-server.test.ts
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-（本段会话没有记录到失败的调用）
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 5 older section(s) · truncated: true -->
 
 ## dev-implementer · S2-2：五屏 MVP UI（Workspace/Team/Tasks/Command/Timeline）
 <!-- task-id: task-30 -->
@@ -88,6 +17,9 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
+
+
 ## dev-implementer · S3-1：DSH 过渡团队冻结/迁移清单 + chorus-dev taskTeam
 <!-- task-id: task-32 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -96,6 +28,58 @@ authority: machine
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
 （本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+## dev-implementer · S3-2 spike：DSH SDK 单 session 起 runtime + 单轮对话
+<!-- task-id: task-33 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-33「S3-2 spike：DSH SDK 单 session 起 runtime + 单轮对话」：artifacts/research/dsh-spike/spike-report.json, artifacts/research/dsh-spike/spike.log, artifacts/research/dsh-spike/spike.mjs, artifacts/research/dsh-spike/README.md, artifacts/research/dsh-spike/package.json, artifacts/research/dsh-spike/package-lock.json, artifacts/research/dsh-spike/npm-install.log, artifacts/research/dsh-spike/dist-tags.json
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+## dev-implementer · S3-3a：单 Lead DSH session + Command 真实派发垂直切片
+<!-- task-id: task-34 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-34「S3-3a：单 Lead DSH session + Command 真实派发垂直切片」：src/runtime/dsh-runtime.ts, src/runtime/command-dispatcher.ts, src/runtime/command-results.ts, src/runtime/README.md, src/daemon/api.ts, src/desktop/dev-server.ts, src/desktop/renderer/views.js, src/desktop/renderer/app.js, src/desktop/renderer/api.js, src/desktop/renderer/styles.css, tests/unit/command-dispatcher.test.ts, tests/unit/dsh-runtime.test.ts, tests/unit/desktop-dev-server.test.ts, tests/unit/desktop-renderer.test.ts, package.json, pnpm-lock.yaml, .gitignore, artifacts/s3-lead/dispatch-report.json, artifacts/s3-lead/dispatch.log, artifacts/s3-lead/command.png, artifacts/s3-lead/capture-report.json, artifacts/s3-lead/run-dispatch.mjs, artifacts/s3-lead/capture-command.mjs, artifacts/s3-lead/README.md, artifacts/s3-lead/npm-install.log
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\api.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\dev-server.ts": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · S3-3a-fix：Lead runtime 强制 read-only + 危险 env 清洗
+<!-- task-id: task-36 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-36「S3-3a-fix：Lead runtime 强制 read-only + 危险 env 清洗」：src/runtime/dsh-runtime.ts, src/runtime/README.md, src/daemon/README.md, src/desktop/renderer/views.js, tests/unit/dsh-runtime.test.ts, tests/unit/desktop-renderer.test.ts, artifacts/s3-lead/readonly-report.json, artifacts/s3-lead/readonly.log, artifacts/s3-lead/run-readonly-check.mjs, artifacts/s3-lead/command.png, artifacts/s3-lead/capture-report.json, artifacts/s3-lead/capture-command.mjs, artifacts/s3-lead/README.md, artifacts/s3-lead/dispatch-report.json
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 grep 失败：Error: grep search failed (exit 2): rg: D:\AAA_Project\Chorus\node_modules\@deepseek-ai\dsh-base: IO error for operation on D:\AAA_Project\Chorus\node_modules\@deepseek-ai\dsh-base: 系统找不到指定的文件。 (os error 2)
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\dsh-runtime.test.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\views.js": file has not been read — read the file, then retry
+- 工具 team_task_update 失败：Error: only an in-progress task can complete
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）

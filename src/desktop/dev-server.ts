@@ -17,6 +17,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { createDaemonApi, type DaemonApi } from '../daemon/api.js';
+import type { LeadRuntime } from '../runtime/dsh-runtime.js';
 
 export const DEFAULT_DEV_PORT = 5178;
 export const MAX_PORT_ATTEMPTS = 20;
@@ -47,6 +48,8 @@ export interface DevServerOptions {
   host?: string;
   /** 工作区根目录（`.chorus/` 所在）；省略时由 rendererDir 上溯三级推断（仓库根）。 */
   workspaceRoot?: string;
+  /** S3-3a：Lead runtime 工厂（测试注入 fake；默认 daemon 内建真实 DshRuntime）。 */
+  leadRuntimeFactory?: () => LeadRuntime;
 }
 
 export interface DevServerHandle {
@@ -203,7 +206,7 @@ export async function startDevServer(options: DevServerOptions): Promise<DevServ
   const indexHtml = readIfFile(path.join(options.rendererDir, 'index.html'));
   if (!indexHtml) throw new Error(`desktop dev server: missing renderer/index.html under ${options.rendererDir}`);
   const workspaceRoot = options.workspaceRoot ?? path.resolve(options.rendererDir, '..', '..', '..');
-  const daemonApi = createDaemonApi({ rootDir: workspaceRoot });
+  const daemonApi = createDaemonApi({ rootDir: workspaceRoot, leadRuntimeFactory: options.leadRuntimeFactory });
   const portRef = { current: requestedPort };
 
   for (let attempt = 0; attempt < MAX_PORT_ATTEMPTS; attempt += 1) {
