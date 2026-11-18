@@ -12,7 +12,7 @@
 | [`concepts/shortlist.md`](concepts/shortlist.md) | D3 概念 4 选 1 + 设计小组推荐 + 3 个用户问题 | 待用户选 |
 | [`concepts/concepts.md`](concepts/concepts.md) | 每个方向的几何、色值、16px 处理、风险与生图提示词 | 概念阶段 |
 | [`concepts/boards/overview-board.png`](concepts/boards/overview-board.png) | 4 个方向总览板（自绘矢量，不是 AI 成品） | 概念阶段 |
-| [`final/01-refrain-c/`](final/01-refrain-c/) | 用户选定的 **01-v1** 矢量精修、16px 光学版、`.ico`/`.png` 全尺寸 | **资产层完成（design-lead approve）；用户 L6 待 S1** |
+| [`final/01-refrain-c/`](final/01-refrain-c/) | 用户选定的 **01-v1** 矢量精修（v1.4 两端真半圆）、16px 光学版、`.ico`/`.png` 全尺寸 | **资产层完成（design-lead r5 approve）；用户 L6 待 S1 实机** |
 
 ## 职责
 

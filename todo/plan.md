@@ -69,7 +69,7 @@
 | D6 | 01-v1 矢量精修 + 16px 光学版 + ico/png（task-15 + fix17 + smooth19 + corners21） | **已完成（v1.3；73 文件）** | 资产齐全、design-lead 评审通过 |
 | D7 | design-lead 独立设计评审（r1–r4） | **已完成（request-changes → approve → r3/r4 approve）** | verdict + 必须修项 |
 | D8 | 外环平滑 + 端部直角修复（用户两轮反馈） | **已完成（解析轮廓+真 Bezier；两端圆头）** | 1024/512/256/128 无直角、无折面 |
-| D9 | S1 桌面壳接入 + 用户 L6 四场景点检 | **S1-1 已完成（品牌 Electron dev 壳 + 截图 + 独立验收 request-changes 已修 M1/M2）；用户 L6 待实机点检** | 任务栏/Alt-Tab/窗口标题/关于页点检 |
+| D9 | S1 桌面壳接入 + 用户 L6 四场景点检 | **S1-1 壳完成；S1-2 图标 v1.4 已更新并重启；用户 L6 待实机点检** | 任务栏/Alt-Tab/窗口标题/关于页点检 |
 | D10 | S2：5 屏 MVP（Workspace/Team/Tasks/Command/Timeline）+ daemon 骨架 | 未开始 | 5 屏可用、状态落 `.chorus/` |
 | S1-1 | Electron dev shell + Vite web 骨架 + Chorus 名称/图标 | 未开始 | 窗口标题/任务栏/关于页为 Chorus |
 | S2-1 | Chorus daemon + 常驻工作区 `chorus` + 团队/任务/指令/事件 5 屏 | 未开始 | 用户能在 Chorus 窗口创建/查看任务 |

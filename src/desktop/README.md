@@ -86,8 +86,8 @@ pnpm desktop:dev --no-sandbox                # 常驻窗口，窗口标题为 Ch
 
 | 本地文件 | 设计源 | sha256 |
 |---|---|---|
-| `assets/chorus-app.ico` | `docs/design/brand/final/01-refrain-c/exports/01-refrain-c-app.ico` | `29D203CAAFEABAFC2B7E4A236B92EF2F89112DCB7B57BF851B7F68A9D6435F4C` |
-| `assets/chorus-mark-dark-256.png` | `docs/design/brand/final/01-refrain-c/exports/01-refrain-c-mark-dark-256.png` | `D8D182DCCA51AAB589B0FFAEB656B5C3A8969C99AA22129E38567EB0DAA0698B` |
+| `assets/chorus-app.ico` | `docs/design/brand/final/01-refrain-c/exports/01-refrain-c-app.ico` | `5B2DC5E6D83E8E222807C7FEC8535EEED9A797BB36BEB56683EF3D74A9A338DA` |
+| `assets/chorus-mark-dark-256.png` | `docs/design/brand/final/01-refrain-c/exports/01-refrain-c-mark-dark-256.png` | `9B6E77FD2DC060D2FDC95963576974EE6C301B347E26642C17C4EFD9829C4B4B` |
 
-图标为 01 回环 C / Refrain C v1.3（方案 A 全圆头），用户选定；`.ico` 用于窗口/任务栏，
-mark-dark PNG 用于 landing 页。更换资产时同步更新本表 sha256。
+图标为 01 回环 C / Refrain C **v1.4（两端真半圆端帽，r5 approve；由 v1.3 方案 A 全圆头升级）**，
+用户选定；`.ico` 用于窗口/任务栏，mark-dark PNG 用于 landing 页。更换资产时同步更新本表 sha256。
