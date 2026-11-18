@@ -21,6 +21,7 @@
 | [`0011-icon-concepts.md`](0011-icon-concepts.md) | Chorus 图标 4 版概念、色彩、生图提示词与选择建议 | **撤回（Lead 临时草图；正式由 `brand/` 设计小组产出）** |
 | [`0012-self-iteration-and-daemon-lifetime.md`](0012-self-iteration-and-daemon-lifetime.md) | 自举迭代时壳/daemon/Agent 生命周期：UI 可死、团队不死，drain/resume/双实例 | 提议（S3-3b 实现） |
 | [`0013-agent-skill-and-worklog.md`](0013-agent-skill-and-worklog.md) | 单 agent skill 沉淀（生命周期/晋升/TTL）与逐任务/日/周日志机制；服务派单与经验积累 | 提议（待确认，P0–P3） |
+| [`0014-software-engineering-knowledge-team.md`](0014-software-engineering-knowledge-team.md) | 软件工程知识团队：真实事例分析、方法研讨、案例库/编码手册，服务基准/实验/指标基础设施 | 提议（待确认，P0–P3） |
 | [`brand/README.md`](brand/README.md) | 品牌与视觉设计小组：职责、边界、产出与验收 | 生效（设计小组） |
 
 ## ADR 规则

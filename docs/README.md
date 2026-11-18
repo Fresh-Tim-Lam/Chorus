@@ -54,6 +54,7 @@
 | [`design/0011-icon-concepts.md`](design/0011-icon-concepts.md) | Chorus 图标 4 版概念与生图提示词（**已撤回**，仅反例） |
 | [`design/0012-self-iteration-and-daemon-lifetime.md`](design/0012-self-iteration-and-daemon-lifetime.md) | 自举迭代时壳/daemon/Agent 生命周期：壳可重启、团队不中断的拆分与切换协议 |
 | [`design/0013-agent-skill-and-worklog.md`](design/0013-agent-skill-and-worklog.md) | 单 agent skill 沉淀 + 逐任务/日/周日志机制（组织辅助与经验积累；P0–P3 提议） |
+| [`design/0014-software-engineering-knowledge-team.md`](design/0014-software-engineering-knowledge-team.md) | 软件工程知识团队：案例分析、方法研讨、服务基准/实验基础设施（P0–P3 提议） |
 | [`design/brand/README.md`](design/brand/README.md) | 品牌与视觉设计小组：职责、边界、产出与验收 |
 | [`experiments/experiment-log.md`](experiments/experiment-log.md) | 机制实验日志（EXP-001 N1 baseline 预注册） |
 | [`experiments/n1-experiment-protocol.md`](experiments/n1-experiment-protocol.md) | N1 实验协议：环境、资源档位、基准集、复现性与判定 |

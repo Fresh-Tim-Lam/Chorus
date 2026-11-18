@@ -102,6 +102,22 @@
 
 **硬约束**：worklog/skill 不作验收事实；不做个人绩效排名；不复制 memory card/events/trajectory 原文；不引入新服务（检索需另立 ADR）。
 
+## 后续工作项：软件工程知识团队（D29–D35）
+
+> 来源：用户 2026-11-19 原话（`requests.md`）+ 提案 [`docs/design/0014-software-engineering-knowledge-team.md`](../docs/design/0014-software-engineering-knowledge-team.md)（task-44）。**在 0014 获用户/Lead 裁决前不建目录、不 spawn。**
+
+| ID | 工作项 | 优先级 | 依赖 | 验收 |
+|---|---|---|---|---|
+| D29 | P0：SE 知识团队定位裁决 + `team/knowledge/` 目录/README 五段 + 案例模板与选择协议 | P1 | 0014 确认；Lead 在 AGENTS/team 登记写域 | 目录/模板/协议存在；写域已登记 |
+| D30 | P0：3 个真实案例报告（B0-1 并发 lost-update / S3-3a read-only P0 / S3-3b drain-resume）+ 独立复核 | P1 | D29 | 证据链（路径/哈希/窗口）可复核；含 ≥1 失败案例；评审意见 |
+| D31 | P1：案例库 + 编码手册 v0 + 失败模式分类 v0（双人编码一致性） | P1 | D30 | 判定规则可执行；≥2 案例使用同一手册；一致性记录 |
+| D32 | P1：1 个基准任务规格交 benchmark owner（任务/验收/污染/成本） | P1 | D30、D31 | owner 采纳或拒绝且有理由；任务可执行 |
+| D33 | P2：1 个 EXP 预注册草案 + 测量方案 + metrics 口径提案 | P2 | D32、EXP-001 | experiment owner 采纳；指标提案含反 gaming；口径变更走 `metrics_version` |
+| D34 | P2：双周案例/方法研讨 + 月度“案例→方法→任务”gate | P2 | D29 | 研讨 memo；每月 1 页简报；产出任务进计划 |
+| D35 | P3：案例自动采集/回放 + 与 Chorus 事件导出/报告集成 | P3 | D31、D33、S3 运行时事件 | 自动骨架人工复核通过；重放两次一致 |
+
+**硬约束**：SE 团队产出只作提案（基准/实验/指标由各自 owner 定稿）；不复制原始事件/命令输出；不做个人绩效排名；不替代评审/验收；不新增顶层目录。
+
 ## P1 准备
 
 - 任务类固定为 `doc` / `code-small` / `code-large` / `review` / `research`（见 `.chorus/metrics.yaml`），不得临时新造；
@@ -116,3 +132,4 @@
 3. 团队常驻成员的起始编制（先最小 3 人还是直接按生态位全建）。
 4. must-have 能力清单（spike §2）是否需要增删：尤其是「自定义工作台 UI」「替换 agent loop」是否属于自用必需。
 5. skill 沉淀与日志机制的存储位置/写域/保留期/是否晋升 DSH 全局库：见 `docs/design/0013-agent-skill-and-worklog.md` §10（Q1–Q7），待用户/Lead 裁决后启动 D20。
+6. 软件工程知识团队的定位/起步人数/存储与**案例数据边界**/与论文团队及基准实验接口：见 `docs/design/0014-software-engineering-knowledge-team.md` §11（Q1–Q7），待用户/Lead 裁决后启动 D29。

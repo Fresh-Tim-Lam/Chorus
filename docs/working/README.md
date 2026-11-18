@@ -43,6 +43,7 @@
 | [`ideas.md`](ideas.md) | 想法索引：全部想法的 id / 状态 / 来源 / 笔记链接 | 现行（2026-11-17 初始化） |
 | [`2026-11-17-session-ideas.md`](2026-11-17-session-ideas.md) | 2026-11-17 会话结构化笔记：B0 自举、DSH 过渡团队、Leader 能力矩阵、搬家检查表、Covenant C0–C4、术语极简、当前团队事实、N1/EXP-001 结果、集体判断与记忆卫生（§2.10）、B0-1 完成与独立评审（§2.11）、冲突与候选决策 | 现行（`e01c3bd` 已提交；2026-11-17 晚追加 §2.10/§2.11） |
 | [`2026-11-18-agent-skill-and-worklog.md`](2026-11-18-agent-skill-and-worklog.md) | 单 agent skill 沉淀 + 日志撰写机制：提案摘要、设计缺口、待裁决 Q1–Q7、候选去向（对应 0013 / plan D20–D27） | 现行（2026-11-18，task-42） |
+| [`2026-11-19-software-engineering-knowledge-team.md`](2026-11-19-software-engineering-knowledge-team.md) | 软件工程知识团队：提案摘要、设计缺口、待裁决 Q1–Q7、候选去向（对应 0014 / plan D29–D35） | 现行（2026-11-19，task-44） |
 
 ## 变更记录
 
@@ -54,3 +55,4 @@
 | 2026-11-17 | 追加"集体判断与记忆卫生"记录（I-017/I-018 + 笔记 §2.10，来源 0009 提议）（docs-curator，任务 task-5）。 |
 | 2026-11-17 | 同步 B0-1 完成与团队事实（I-019 + 笔记 §2.11；I-012/I-005 更新）（docs-curator，任务 task-9）。 |
 | 2026-11-18 | 登记 `2026-11-18-agent-skill-and-worklog.md`：单 agent skill 沉淀 + 日志撰写机制提案（0013 / plan D20–D27）（todo-curator，任务 task-42）。 |
+| 2026-11-19 | 登记 `2026-11-19-software-engineering-knowledge-team.md`：软件工程知识团队提案（0014 / plan D29–D35）（todo-curator，任务 task-44）。 |

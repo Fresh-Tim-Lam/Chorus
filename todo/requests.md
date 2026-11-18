@@ -156,3 +156,15 @@
 - 规划提案 [`docs/design/0013-agent-skill-and-worklog.md`](../docs/design/0013-agent-skill-and-worklog.md)：skill 定义/生命周期（候选→draft→review→active→deprecated）/晋升门槛/TTL/作用域；逐任务/日/周日志字段、存储、保留、脱敏、与 memory card/trajectory/events 分工；组织落点（派单/交接/评审/复盘）与经验落点；MVP P0–P3 与验收；明确不做；
 - `todo/plan.md` 续接 D20–D27（优先级/依赖/验收）；工作笔记 [`docs/working/2026-11-18-agent-skill-and-worklog.md`](../docs/working/2026-11-18-agent-skill-and-worklog.md)；
 - 当前为**提议**，待用户/Lead 裁决 0013 §10 的 Q1–Q7 后启动 D20；未改代码/AGENTS/品牌。
+
+## 2026-11-19 软件工程知识团队
+
+**用户原话**：
+
+> 进todo: 除了调研论文的研发团队， 还得有懂开发协作流程的软件工程知识的团队，专门对事例进行分析，然后内部研讨系统的分析方法，服务于我们的基准、实验等基础设施
+
+**处理**：
+
+- 规划提案 [`docs/design/0014-software-engineering-knowledge-team.md`](../docs/design/0014-software-engineering-knowledge-team.md)：与论文调研团队分工、使命/边界（不做产品实现/个人排名/替代评审）、最小角色（case curator / SE methodologist / benchmark-experiment liaison / reviewer / seminar convener，2–3 人起步）、事例来源与数据边界（trajectory/dispatch/events/command-results/reviews/benchmarks，脱敏+证据链）、分析方法（案例协议/编码/过程挖掘/失败分类/对照消融/预注册）、基础设施接口（benchmarks/experiment-log/metrics/research）、内部研讨机制、P0–P3、风险；
+- `todo/plan.md` 续接 D29–D35（优先级/依赖/验收）；工作笔记 [`docs/working/2026-11-19-software-engineering-knowledge-team.md`](../docs/working/2026-11-19-software-engineering-knowledge-team.md)；
+- 当前为**提议**，待用户/Lead 裁决 0014 §11 的 Q1–Q7 后启动 D29；未改代码/AGENTS/实验数据/品牌。
