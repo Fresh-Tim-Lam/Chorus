@@ -52,6 +52,7 @@
 | [`design/0009-collective-judgment-and-memory-hygiene.md`](design/0009-collective-judgment-and-memory-hygiene.md) | 集体判断与记忆卫生：防多声音淹没少数、白熊效应与垃圾彻底删除 |
 | [`design/0010-mvp-shell-and-resident-workspace.md`](design/0010-mvp-shell-and-resident-workspace.md) | MVP 桌面壳路线、常驻工作区、团队迁移与品牌替换 |
 | [`design/0011-icon-concepts.md`](design/0011-icon-concepts.md) | Chorus 图标 4 版概念与生图提示词（**已撤回**，仅反例） |
+| [`design/0012-self-iteration-and-daemon-lifetime.md`](design/0012-self-iteration-and-daemon-lifetime.md) | 自举迭代时壳/daemon/Agent 生命周期：壳可重启、团队不中断的拆分与切换协议 |
 | [`design/brand/README.md`](design/brand/README.md) | 品牌与视觉设计小组：职责、边界、产出与验收 |
 | [`experiments/experiment-log.md`](experiments/experiment-log.md) | 机制实验日志（EXP-001 N1 baseline 预注册） |
 | [`experiments/n1-experiment-protocol.md`](experiments/n1-experiment-protocol.md) | N1 实验协议：环境、资源档位、基准集、复现性与判定 |
