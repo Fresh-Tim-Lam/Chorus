@@ -17,6 +17,7 @@
 | `working/` | 工作笔记与临时想法规范化（docs-curator 维护） | [`working/README.md`](working/README.md) |
 | `prompts/` | 可复用提示词模板 | [`prompts/README.md`](prompts/README.md) |
 | `refs/` | 开发参考资料摘录 | [`refs/README.md`](refs/README.md) |
+| `migration/` | DSH 过渡团队/工作区迁移冻结包与 parity 记录 | [`migration/README.md`](migration/README.md) |
 
 ## 决策表（新文档放哪）
 

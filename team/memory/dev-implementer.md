@@ -1,25 +1,6 @@
 # 记忆卡：dev-implementer
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 0 older section(s) · truncated: false -->
-
-## dev-implementer · B0-1：最小持久任务板 + chorus task CLI
-<!-- task-id: task-3 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-3「B0-1：最小持久任务板 + chorus task CLI」：src/tasks/task-store.ts, src/cli/task-command.ts, src/cli/main.ts, tests/unit/task-store.test.ts, .chorus/tasks/board.jsonl, .chorus/metrics/events.jsonl, .chorus/tasks/README.md
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-（本段会话没有记录到失败的调用）
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 1 older section(s) · truncated: true -->
 
 ## dev-implementer · B0-1 修复：并发 lost-update（F1）+ 错误语义 F2/F3/F4
 <!-- task-id: task-7 -->
@@ -36,6 +17,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 
@@ -57,6 +39,7 @@ authority: machine
 
 
 
+
 ## dev-implementer · S1-2：桌面壳图标更新到 v1.4 全圆头并重启验证
 <!-- task-id: task-27 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -71,6 +54,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 ## dev-implementer · S2-1：Chorus daemon 数据层 + workspace/tasks/team/timeline/commands API
@@ -88,6 +72,7 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## dev-implementer · S2-2：五屏 MVP UI（Workspace/Team/Tasks/Command/Timeline）
 <!-- task-id: task-30 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -96,6 +81,21 @@ authority: machine
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
 - 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\index.html": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · S3-1：DSH 过渡团队冻结/迁移清单 + chorus-dev taskTeam
+<!-- task-id: task-32 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-32「S3-1：DSH 过渡团队冻结/迁移清单 + chorus-dev taskTeam」：docs/migration/README.md, docs/migration/dsh-transition-2026-11-18/README.md, docs/migration/dsh-transition-2026-11-18/manifest.json, docs/migration/dsh-transition-2026-11-18/roster.json, docs/migration/dsh-transition-2026-11-18/memory-summary.json, docs/migration/dsh-transition-2026-11-18/task-board.json, docs/migration/dsh-transition-2026-11-18/dispatch-summary.json, docs/migration/dsh-transition-2026-11-18/parity-report.md, docs/migration/dsh-transition-2026-11-18/session-rebuild-plan.md, .chorus/workspace.json, scripts/export-dsh-transition.mjs, tests/unit/dsh-transition-export.test.ts
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）

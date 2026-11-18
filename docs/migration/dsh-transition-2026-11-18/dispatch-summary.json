@@ -1,0 +1,26 @@
+{
+  "schema": "chorus/migration-dispatch-summary/v1",
+  "migrationDate": "2026-11-18",
+  "source": {
+    "path": "team/dispatch-log.jsonl",
+    "sha256": "b8b4f80311015d1a42cca95999ef946a7d2bb67853b31da497e46ad8a2a0a14a",
+    "lines": 96,
+    "malformedLines": 0,
+    "byPhase": {
+      "done": 31,
+      "message": 60,
+      "spawn": 5
+    },
+    "byActor": {
+      "design-lead": 12,
+      "dev-implementer": 15,
+      "dev-reviewer": 10,
+      "docs-curator": 8,
+      "lead": 33,
+      "visual-designer": 18
+    },
+    "firstTs": "2026-11-17T13:04:09.966Z",
+    "lastTs": "2026-11-18T02:04:13.734Z"
+  },
+  "note": "这是 DSH 宿主写入的派发日志计数摘要；完整协作语义仍以原日志与任务板为准。"
+}

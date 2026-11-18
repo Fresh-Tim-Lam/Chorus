@@ -1,0 +1,108 @@
+{
+  "schema": "chorus/migration-roster/v1",
+  "migrationDate": "2026-11-18",
+  "status": "migrating",
+  "source": "docs/migration/dsh-transition-2026-11-18",
+  "members": [
+    {
+      "id": "lead",
+      "name": "Lead",
+      "role": "Lead",
+      "domain": "coordination",
+      "status": "migrating",
+      "writeScopes": [
+        "team/",
+        "todo/",
+        "docs/（docs/working/ 除外）",
+        ".chorus/metrics/"
+      ],
+      "source": "docs/migration/dsh-transition-2026-11-18（冻结自 .chorus/workspace.json#developmentTeam）",
+      "memoryCard": null
+    },
+    {
+      "id": "dev-implementer",
+      "name": "dev-implementer",
+      "role": "Implementer",
+      "domain": "core",
+      "status": "migrating",
+      "writeScopes": [
+        "src/",
+        "tests/",
+        "scripts/",
+        "artifacts/"
+      ],
+      "source": "docs/migration/dsh-transition-2026-11-18（冻结自 .chorus/workspace.json#developmentTeam）",
+      "memoryCard": {
+        "path": "team/memory/dev-implementer.md",
+        "sha256": "fbfc2bcda9506ba2fe1f70eef75ce7ab862cd8a253922788ca10eb7a1015224b",
+        "lines": 87
+      }
+    },
+    {
+      "id": "dev-reviewer",
+      "name": "dev-reviewer",
+      "role": "Reviewer",
+      "domain": "review",
+      "status": "migrating",
+      "writeScopes": [
+        ".chorus/reviews/"
+      ],
+      "source": "docs/migration/dsh-transition-2026-11-18（冻结自 .chorus/workspace.json#developmentTeam）",
+      "memoryCard": {
+        "path": "team/memory/dev-reviewer.md",
+        "sha256": "c835be0188fc3311cbff81cddc9027fcc2773e4a0a1016e2b97ac39c0d1dcd3b",
+        "lines": 72
+      }
+    },
+    {
+      "id": "docs-curator",
+      "name": "docs-curator",
+      "role": "Docs Curator",
+      "domain": "docs",
+      "status": "migrating",
+      "writeScopes": [
+        "docs/working/",
+        "docs/"
+      ],
+      "source": "docs/migration/dsh-transition-2026-11-18（冻结自 .chorus/workspace.json#developmentTeam）",
+      "memoryCard": {
+        "path": "team/memory/docs-curator.md",
+        "sha256": "567a704a1aaecd1525eecac0026bfb9d6264e5df7c3ded4595b3cf12fc2a5187",
+        "lines": 58
+      }
+    },
+    {
+      "id": "design-lead",
+      "name": "design-lead",
+      "role": "Art Director",
+      "domain": "brand",
+      "status": "migrating",
+      "writeScopes": [
+        "docs/design/brand/"
+      ],
+      "source": "docs/migration/dsh-transition-2026-11-18（冻结自 .chorus/workspace.json#developmentTeam）",
+      "memoryCard": {
+        "path": "team/memory/design-lead.md",
+        "sha256": "c447513f1c4506a6ff460bcef25541808655bad0a4846d8aaa8a4612fd069578",
+        "lines": 86
+      }
+    },
+    {
+      "id": "visual-designer",
+      "name": "visual-designer",
+      "role": "Visual Designer",
+      "domain": "visual",
+      "status": "migrating",
+      "writeScopes": [
+        "artifacts/brand/",
+        "docs/design/brand/"
+      ],
+      "source": "docs/migration/dsh-transition-2026-11-18（冻结自 .chorus/workspace.json#developmentTeam）",
+      "memoryCard": {
+        "path": "team/memory/visual-designer.md",
+        "sha256": "9ac18b555fdc838786e2c713e5412525131635b6ebd339042aa3af6c45ee625a",
+        "lines": 58
+      }
+    }
+  ]
+}

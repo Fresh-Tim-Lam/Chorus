@@ -1,0 +1,165 @@
+{
+  "schema": "chorus/migration-manifest/v1",
+  "migrationDate": "2026-11-18",
+  "exportedAt": "2026-11-18T09:55:46+08:00",
+  "source": {
+    "repo": "Chorus",
+    "headCommit": "026c001b5545e86175b6237904aaf2c32fe32750",
+    "headCommittedAt": "2026-11-18T09:55:46+08:00",
+    "exportScript": "scripts/export-dsh-transition.mjs",
+    "workingTree": "unknown（脚本不判定 dirty；以 headCommit + 源文件哈希为准）"
+  },
+  "sourceTeam": {
+    "count": 6,
+    "ids": [
+      "lead",
+      "dev-implementer",
+      "dev-reviewer",
+      "docs-curator",
+      "design-lead",
+      "visual-designer"
+    ],
+    "from": ".chorus/workspace.json#developmentTeam"
+  },
+  "roster": {
+    "path": "roster.json",
+    "sha256": "9cb5d8cca0811b23c50b962b3bdfa83d37b19218640966eaee891a943226fea7"
+  },
+  "memoryCards": [
+    {
+      "member": "design-lead",
+      "archive": false,
+      "path": "team/memory/design-lead.md",
+      "sha256": "c447513f1c4506a6ff460bcef25541808655bad0a4846d8aaa8a4612fd069578",
+      "lines": 86
+    },
+    {
+      "member": "dev-implementer",
+      "archive": true,
+      "path": "team/memory/dev-implementer.archive.md",
+      "sha256": "5540c2aa25b8df51466f3780d9f0c3596b227edbdd55d788dd5c8df99e66b217",
+      "lines": 15
+    },
+    {
+      "member": "dev-implementer",
+      "archive": false,
+      "path": "team/memory/dev-implementer.md",
+      "sha256": "fbfc2bcda9506ba2fe1f70eef75ce7ab862cd8a253922788ca10eb7a1015224b",
+      "lines": 87
+    },
+    {
+      "member": "dev-reviewer",
+      "archive": false,
+      "path": "team/memory/dev-reviewer.md",
+      "sha256": "c835be0188fc3311cbff81cddc9027fcc2773e4a0a1016e2b97ac39c0d1dcd3b",
+      "lines": 72
+    },
+    {
+      "member": "docs-curator",
+      "archive": false,
+      "path": "team/memory/docs-curator.md",
+      "sha256": "567a704a1aaecd1525eecac0026bfb9d6264e5df7c3ded4595b3cf12fc2a5187",
+      "lines": 58
+    },
+    {
+      "member": "visual-designer",
+      "archive": true,
+      "path": "team/memory/visual-designer.archive.md",
+      "sha256": "f4655099d152772e6c6c9b13fa1659d9e651d19ed23753d9a826fa323c1c1e71",
+      "lines": 82
+    },
+    {
+      "member": "visual-designer",
+      "archive": false,
+      "path": "team/memory/visual-designer.md",
+      "sha256": "9ac18b555fdc838786e2c713e5412525131635b6ebd339042aa3af6c45ee625a",
+      "lines": 58
+    }
+  ],
+  "taskBoard": {
+    "path": ".chorus/tasks/board.jsonl",
+    "sha256": "a981da0988fd8dc8fd3f99363862dfb358a619bfcbe0c7c9e9e67b75b397b50e",
+    "lines": 6,
+    "tasks": [
+      {
+        "id": "T-0001",
+        "title": "B0-1 smoke task",
+        "status": "completed",
+        "revision": 2
+      }
+    ]
+  },
+  "dispatchLog": {
+    "path": "team/dispatch-log.jsonl",
+    "sha256": "b8b4f80311015d1a42cca95999ef946a7d2bb67853b31da497e46ad8a2a0a14a",
+    "lines": 96,
+    "malformedLines": 0,
+    "byPhase": {
+      "done": 31,
+      "message": 60,
+      "spawn": 5
+    },
+    "byActor": {
+      "design-lead": 12,
+      "dev-implementer": 15,
+      "dev-reviewer": 10,
+      "docs-curator": 8,
+      "lead": 33,
+      "visual-designer": 18
+    },
+    "firstTs": "2026-11-17T13:04:09.966Z",
+    "lastTs": "2026-11-18T02:04:13.734Z"
+  },
+  "outputs": [
+    {
+      "path": "roster.json",
+      "sha256": "9cb5d8cca0811b23c50b962b3bdfa83d37b19218640966eaee891a943226fea7",
+      "bytes": 3253
+    },
+    {
+      "path": "memory-summary.json",
+      "sha256": "a00dbd402cb5d97443d59ccbc025a2b725386cc6ed85202d37ffe1587a8711fb",
+      "bytes": 1761
+    },
+    {
+      "path": "task-board.json",
+      "sha256": "0ab9b982bc5e68fd193232611b074b3172613bd9e3a7aad41948f7b4026b4357",
+      "bytes": 495
+    },
+    {
+      "path": "dispatch-summary.json",
+      "sha256": "2a22c962dd88be9816247ee5c21a2656469fece4217522fc3004118358457923",
+      "bytes": 730
+    }
+  ],
+  "documents": [
+    {
+      "path": "README.md",
+      "sha256": "b54041de511480d676588a3679b123a3c842378d1ea2a66b825fb8d1ec4d2547",
+      "bytes": 3425
+    },
+    {
+      "path": "parity-report.md",
+      "sha256": "d1a5cc9fa87d490e0caca39c26ca74738fd9d359a3bc55710d3ea290da2b40a0",
+      "bytes": 3979
+    },
+    {
+      "path": "session-rebuild-plan.md",
+      "sha256": "bbc3485ff8c3c2097ea21bea7d674481a7ed17c99b4f80082b29f32253f83649",
+      "bytes": 3958
+    }
+  ],
+  "limits": {
+    "generatedFiles": 5,
+    "frozenScope": "文件化团队资产（roster/memory 摘要/task board 快照/dispatch 计数）",
+    "refreshPolicy": "源文件更新后用 --check 审计漂移；需要新冻结点用 --force 重新生成"
+  },
+  "knownGaps": [
+    "DSH Agent Teams 的 task board 全量历史：插件宿主内部状态，没有文件化导出；仓库只有 B0-1 本地任务板快照。",
+    "active sessions 与对话/轨迹原文：由 DSH 运行时持有，仓库内只有 team/trajectory/*.jsonl 事件元数据，未复制进冻结包。",
+    "工具权限 / 审批流 / sandbox 策略：DSH 宿主配置，不在仓库文件内，无法随团队冻结迁移。",
+    "记忆注入语义：只冻结记忆卡文本与哈希；下次会话如何注入、注入预算与去重仍由 DSH 决定。",
+    "任务/轨迹全量归档：team/trajectory（约 36 个 jsonl）保留原位置，未复制进冻结包，仅 roster/memory 引用。",
+    "Lead 没有独立记忆卡：Lead 上下文本地由 task board / dispatch log / todo 承担（事实，不是缺陷）。"
+  ]
+}

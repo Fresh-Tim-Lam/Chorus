@@ -1,0 +1,56 @@
+{
+  "schema": "chorus/migration-memory-summary/v1",
+  "migrationDate": "2026-11-18",
+  "note": "只冻结记忆卡文本、行数与 sha256；注入语义与预算仍由 DSH 运行时决定。",
+  "cards": [
+    {
+      "member": "design-lead",
+      "archive": false,
+      "path": "team/memory/design-lead.md",
+      "sha256": "c447513f1c4506a6ff460bcef25541808655bad0a4846d8aaa8a4612fd069578",
+      "lines": 86
+    },
+    {
+      "member": "dev-implementer",
+      "archive": true,
+      "path": "team/memory/dev-implementer.archive.md",
+      "sha256": "5540c2aa25b8df51466f3780d9f0c3596b227edbdd55d788dd5c8df99e66b217",
+      "lines": 15
+    },
+    {
+      "member": "dev-implementer",
+      "archive": false,
+      "path": "team/memory/dev-implementer.md",
+      "sha256": "fbfc2bcda9506ba2fe1f70eef75ce7ab862cd8a253922788ca10eb7a1015224b",
+      "lines": 87
+    },
+    {
+      "member": "dev-reviewer",
+      "archive": false,
+      "path": "team/memory/dev-reviewer.md",
+      "sha256": "c835be0188fc3311cbff81cddc9027fcc2773e4a0a1016e2b97ac39c0d1dcd3b",
+      "lines": 72
+    },
+    {
+      "member": "docs-curator",
+      "archive": false,
+      "path": "team/memory/docs-curator.md",
+      "sha256": "567a704a1aaecd1525eecac0026bfb9d6264e5df7c3ded4595b3cf12fc2a5187",
+      "lines": 58
+    },
+    {
+      "member": "visual-designer",
+      "archive": true,
+      "path": "team/memory/visual-designer.archive.md",
+      "sha256": "f4655099d152772e6c6c9b13fa1659d9e651d19ed23753d9a826fa323c1c1e71",
+      "lines": 82
+    },
+    {
+      "member": "visual-designer",
+      "archive": false,
+      "path": "team/memory/visual-designer.md",
+      "sha256": "9ac18b555fdc838786e2c713e5412525131635b6ebd339042aa3af6c45ee625a",
+      "lines": 58
+    }
+  ]
+}

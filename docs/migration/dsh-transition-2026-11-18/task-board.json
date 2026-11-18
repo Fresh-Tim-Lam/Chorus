@@ -1,0 +1,18 @@
+{
+  "schema": "chorus/migration-task-board/v1",
+  "migrationDate": "2026-11-18",
+  "source": {
+    "path": ".chorus/tasks/board.jsonl",
+    "sha256": "a981da0988fd8dc8fd3f99363862dfb358a619bfcbe0c7c9e9e67b75b397b50e",
+    "lines": 6,
+    "tasks": [
+      {
+        "id": "T-0001",
+        "title": "B0-1 smoke task",
+        "status": "completed",
+        "revision": 2
+      }
+    ]
+  },
+  "note": "这是仓库内 B0-1 本地任务板；DSH Agent Teams 的任务板全量历史未迁移。"
+}
