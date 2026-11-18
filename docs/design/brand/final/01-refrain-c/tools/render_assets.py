@@ -38,8 +38,9 @@ W_START, W_END = 158.0, 118.0  # 主弧笔画宽度：起笔厚 → 收笔渐细
 ARC_A0, ARC_A1 = -42.0, -300.0 # 主弧角度（递减方向；开口朝右）
 RED = (622.0, 446.0, 74.0)     # 朱砂大点（主声部）
 AMBER_DOT = (546.0, 610.0, 46.0)  # 琥珀小点（次声部）
-ARC_A1_EXT = -318.0   # 主弧延伸（v1 厚短钩：钩弧缩短）
-W_TIP = 43.0          # 收笔宽度（起笔 158 → 钩尾 43，平面径向端）
+ARC_A1_EXT = -324.0   # 主弧延伸（v1.4：钩弧略延 + 端部加厚，保证全圆头）
+W_TIP = 90.0          # 收笔宽度（v1.4：起笔 158 → 钩尾 90，端帽 r=45 全圆头）
+RED_TIP = 100.0       # 32/40px reduced 几何的收笔宽度（端帽 r=50，小尺寸仍圆润）
 # 16px 光学版：单独绘制（16 单位网格 ×64 映射到 1024 画布）
 OPT_CX, OPT_CY = 499.2, 505.6
 OPT_RX, OPT_RY, OPT_W = 275.2, 281.6, 153.6
@@ -181,7 +182,8 @@ def _spiral_core(w_tip, a1_ext, n):
 
 def spiral_stroke_shape(w_tip, a1_ext, cap=CAP_ROUND, n=1600):
     outer, inner, s0, s1 = _spiral_core(w_tip, a1_ext, n)
-    shape = {"kind": "stroke", "outer": outer, "inner": inner, "cap_start": [], "cap_end": []}
+    shape = {"kind": "stroke", "outer": outer, "inner": inner, "cap_start": [], "cap_end": [],
+             "cap_round": cap == CAP_ROUND}
     if cap != CAP_FLAT:
         P0, T0, N0, W0 = s0
         P1, T1, N1, W1 = s1
@@ -189,6 +191,10 @@ def spiral_stroke_shape(w_tip, a1_ext, cap=CAP_ROUND, n=1600):
         a1 = W1 / 2 if cap == CAP_ROUND else min(W1 / 2, 18.0)
         shape["cap_end"] = _cap_arc(P1, T1, N1, W1, a1, True)
         shape["cap_start"] = _cap_arc(P0, T0, N0, W0, a0, False)
+        shape["cap_end_r"] = W1 / 2
+        shape["cap_start_r"] = W0 / 2
+        shape["cap_end_bulge"] = (P1[0] + T1[0] * a1, P1[1] + T1[1] * a1)
+        shape["cap_start_bulge"] = (P0[0] - T0[0] * a0, P0[1] - T0[1] * a0)
     return shape
 
 
@@ -213,7 +219,8 @@ def _ellipse_core(cx, cy, rx, ry, a0, a1, w, n):
 
 def optical_stroke_shape(cap=CAP_ROUND, n=900):
     outer, inner, s0, s1 = _ellipse_core(OPT_CX, OPT_CY, OPT_RX, OPT_RY, OPT_A0, OPT_A1, OPT_W, n)
-    shape = {"kind": "stroke", "outer": outer, "inner": inner, "cap_start": [], "cap_end": []}
+    shape = {"kind": "stroke", "outer": outer, "inner": inner, "cap_start": [], "cap_end": [],
+             "cap_round": cap == CAP_ROUND}
     if cap != CAP_FLAT:
         P0, T0, N0, W0 = s0
         P1, T1, N1, W1 = s1
@@ -221,6 +228,10 @@ def optical_stroke_shape(cap=CAP_ROUND, n=900):
         a1 = W1 / 2 if cap == CAP_ROUND else min(W1 / 2, 18.0)
         shape["cap_end"] = _cap_arc(P1, T1, N1, W1, a1, True)
         shape["cap_start"] = _cap_arc(P0, T0, N0, W0, a0, False)
+        shape["cap_end_r"] = W1 / 2
+        shape["cap_start_r"] = W0 / 2
+        shape["cap_end_bulge"] = (P1[0] + T1[0] * a1, P1[1] + T1[1] * a1)
+        shape["cap_start_bulge"] = (P0[0] - T0[0] * a0, P0[1] - T0[1] * a0)
     return shape
 
 
@@ -235,16 +246,21 @@ def shape_polygon(shape):
     return pts
 
 
-def build_geometry(cap=CAP_ROUND):
-    """levels: full / reduced / optical；stroke 保存外/内轮廓 + 起笔/收笔端帽点列。"""
+def build_geometry(cap=CAP_ROUND, full_tip=None, full_ext=None, red_tip=None, red_ext=None):
+    """levels: full / reduced / optical；stroke 保存外/内轮廓 + 起笔/收笔端帽点列。
+    参数可覆盖收笔宽/钩弧，用于「修复前后对比」重建旧版几何。"""
+    ft = W_TIP if full_tip is None else full_tip
+    fe = ARC_A1_EXT if full_ext is None else full_ext
+    rt = RED_TIP if red_tip is None else red_tip
+    re_ = ARC_A1_EXT if red_ext is None else red_ext
     return {
         "full": [
-            dict(spiral_stroke_shape(43.0, -318.0, cap), role="struct"),
+            dict(spiral_stroke_shape(ft, fe, cap), role="struct"),
             {"kind": "circle", "data": RED, "role": "a1"},
             {"kind": "circle", "data": AMBER_DOT, "role": "a2"},
         ],
         "reduced": [
-            dict(spiral_stroke_shape(64.0, -318.0, cap), role="struct"),
+            dict(spiral_stroke_shape(rt, re_, cap), role="struct"),
             {"kind": "circle", "data": RED, "role": "a1"},
         ],
         "optical": [
@@ -336,12 +352,49 @@ def _stroke_loop(shape, step=10):
     return pts
 
 
+def _arc_cmd(S, E, r, bulge, f):
+    """半圆端帽的 SVG 圆弧命令：在两种 sweep 中选凸出方向与 bulge 一致者。"""
+    def mid(sweep):
+        cx, cy = (S[0] + E[0]) / 2.0, (S[1] + E[1]) / 2.0
+        a1 = math.atan2(S[1] - cy, S[0] - cx)
+        ma = a1 + (math.pi if sweep == 1 else -math.pi) / 2.0
+        return (cx + r * math.cos(ma), cy + r * math.sin(ma))
+    m1, m0 = mid(1), mid(0)
+    d1 = (m1[0] - bulge[0]) ** 2 + (m1[1] - bulge[1]) ** 2
+    d0 = (m0[0] - bulge[0]) ** 2 + (m0[1] - bulge[1]) ** 2
+    sweep = 1 if d1 <= d0 else 0
+    return f"A{f(r)},{f(r)} 0 0 {sweep} {f(E[0])},{f(E[1])}"
+
+
 def stroke_path_d(shape, unit=1.0, step=10):
-    """闭合平滑轮廓：M + 连续 C 曲线 + Z（无直切边 L，端帽为曲线端）。"""
-    pts = [(p[0] / unit, p[1] / unit) for p in _stroke_loop(shape, step)]
+    """闭合平滑轮廓：全圆头用 M + C（主弧）+ A（半圆端帽）+ C（内轮廓）+ A（半圆端帽）+ Z；
+    其他端帽模式回退为单环 C 曲线。"""
+    def sub(seq):
+        pts = seq[::step]
+        if pts[-1] != seq[-1]:
+            pts.append(seq[-1])
+        return [(p[0] / unit, p[1] / unit) for p in pts]
 
     def f(v):
         return f"{v:.2f}"
+
+    o = sub(shape["outer"])
+    i = sub(list(reversed(shape["inner"])))
+    parts = [f"M{f(o[0][0])},{f(o[0][1])}"]
+    if shape.get("cap_round") and shape["cap_end"] and shape["cap_start"]:
+        for c1, c2, p2 in _c_chain(o):
+            parts.append(f"C{f(c1[0])},{f(c1[1])} {f(c2[0])},{f(c2[1])} {f(p2[0])},{f(p2[1])}")
+        r1 = shape["cap_end_r"] / unit
+        b1 = (shape["cap_end_bulge"][0] / unit, shape["cap_end_bulge"][1] / unit)
+        parts.append(_arc_cmd(o[-1], i[0], r1, b1, f))
+        for c1, c2, p2 in _c_chain(i):
+            parts.append(f"C{f(c1[0])},{f(c1[1])} {f(c2[0])},{f(c2[1])} {f(p2[0])},{f(p2[1])}")
+        r0 = shape["cap_start_r"] / unit
+        b0 = (shape["cap_start_bulge"][0] / unit, shape["cap_start_bulge"][1] / unit)
+        parts.append(_arc_cmd(i[-1], o[0], r0, b0, f))
+        parts.append("Z")
+        return " ".join(parts)
+    pts = [(p[0] / unit, p[1] / unit) for p in _stroke_loop(shape, step)]
     parts = [f"M{f(pts[0][0])},{f(pts[0][1])}"]
     for c1, c2, p2 in _c_chain(pts):
         parts.append(f"C{f(c1[0])},{f(c1[1])} {f(c2[0])},{f(c2[1])} {f(p2[0])},{f(p2[1])}")
@@ -513,7 +566,7 @@ def draw_preview():
     spec = ["tile：满版 1024 / 圆角 230（22.5%）/ 圆角外透明",
             "C 中线：螺旋 中心 (500,510)，半径 300 → 252",
             "笔画：起笔 158 → 收笔 118 → 钩尾 43；钩弧 -300°→-318°",
-            "端部圆头端（A 方案，G1 连续）；轮廓解析法线 + C1 宽度（v1.3）",
+            "端部全圆头 r=79/45（v1.4）；轮廓解析法线 + C1 宽度（v1.2）",
             "朱砂点 (622,446) r=74；琥珀点 (546,610) r=46",
             "32/40px reduced：钩尾 64、去琥珀点；48px+ full 含双点",
             "16px 光学版：笔画 2.4px、开口约 120°、单点、无钩尾"]
@@ -642,6 +695,39 @@ def corners_compare_preview():
     dt(d, (50, 1090), "推荐方案 A（全圆头）：两端为半圆端帽（半径 = 笔画宽/2），起笔与钩尾均无直角；方案 B（小圆角，a=18）保留平切主体、仅端角小圆角，若复审要求更「平」可切 B。", 12, PINE)
     img.save(os.path.join(PREVIEW, "preview-corners-before-after.png"))
 
+def round_caps_compare_preview():
+    """v1.4：两端全圆头修复对比（上端/钩尾端 3× 放大 + 小尺寸检查）。"""
+    old = render(1024, "dark", geom=build_geometry(CAP_ROUND, 43.0, -318.0, 64.0, -318.0)).convert("RGB")
+    new = render(1024, "dark", geom=build_geometry()).convert("RGB")
+    regions = [("A. 上端（起笔端，3× 放大）", (590, 180, 830, 420)),
+               ("B. 钩尾端（3× 放大）", (560, 550, 800, 790))]
+    W, H = 1520, 2040
+    img = Image.new("RGB", (W, H), "#EFEAE0")
+    d = ImageDraw.Draw(img)
+    dt(d, (50, 24), "D6 v1.4 · 两端全圆头修复：v1.3（钩尾小端帽/小凸点） → v1.4（真半圆端帽）", 23, PINE, "semibold")
+    dt(d, (50, 60), "端帽 = 真半圆（半径 = 局部笔画宽/2：起笔 79、钩尾 45），与主弧/钩部 G1 连续；无平边、无凹口、无小凸点。", 13, MUTED)
+    for row, (label, box) in enumerate(regions):
+        y = 96 + row * 800
+        dt(d, (50, y), label, 15, PINE, "semibold")
+        for col, (cap, im) in enumerate((("修复前（v1.3 钩尾 r=21.5，有小凸点）", old),
+                                         ("修复后（v1.4 两端全圆头）", new))):
+            x = 50 + col * 740
+            img.paste(im.crop(box).resize((720, 720), Image.LANCZOS), (x, y + 26))
+            dt(d, (x, y + 752), cap, 12, MUTED)
+    # C. 小尺寸端部检查（真实像素放大观察）
+    y = 1700
+    dt(d, (50, y), "C. 小尺寸端部检查（深色任务栏；16/20/24/32/48 真实像素再放大，端部均为圆头）", 14, PINE, "semibold")
+    x = 50
+    for s_ in (16, 20, 24, 32, 48):
+        ic = render(s_, "dark")
+        k = 10 if s_ <= 24 else 6 if s_ == 32 else 4
+        z = ic.resize((s_ * k, s_ * k), Image.NEAREST)
+        img.paste(z, (x, y + 28), z)
+        dt(d, (x, y + 24 + s_ * k + 4), f"{s_}px ×{k}", 10, MUTED)
+        x += s_ * k + 70
+    dt(d, (50, 1996), "全圆头判定：端帽为 180° 圆弧（SVG 用 A 命令；Pillow 用圆弧点列），中点外凸 = 笔画半宽；与 01-v1 的圆润端一致。", 12, PINE)
+    img.save(os.path.join(PREVIEW, "preview-round-caps-before-after.png"))
+
 def write_previews():
     """F4：docs 内只写不含 DSH 位图的预览；DSH 对照图只写 artifacts/（gitignored）。"""
     stale = os.path.join(PREVIEW, "preview-dsh-compare.png")
@@ -651,6 +737,7 @@ def write_previews():
     dsh_compare_preview().save(DSH_OUT)
     smoothness_compare_preview()
     corners_compare_preview()
+    round_caps_compare_preview()
     for theme, name in (("dark", "preview-sizes-dark.png"), ("light", "preview-sizes-light.png")):
         bg = PINE if theme == "dark" else PAPER
         fg = CREAM if theme == "dark" else PINE

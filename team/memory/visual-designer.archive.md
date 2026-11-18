@@ -86,3 +86,23 @@ authority: machine
 
 
 
+
+<!-- archived team-memory-card section -->
+## visual-designer · D6：01-v1 矢量精修 + 16px 光学版 + ico/png 全尺寸
+<!-- task-id: task-15 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-15「D6：01-v1 矢量精修 + 16px 光学版 + ico/png 全尺寸」：docs/design/brand/final/01-refrain-c/README.md, docs/design/brand/final/01-refrain-c/icon-master.svg, docs/design/brand/final/01-refrain-c/icon-master-1024.png, docs/design/brand/final/01-refrain-c/preview.png, docs/design/brand/final/01-refrain-c/exports/01-refrain-c-app.ico, docs/design/brand/final/01-refrain-c/exports/01-refrain-c-tray.ico, docs/design/brand/final/01-refrain-c/exports/01-refrain-c-dark-16.png, docs/design/brand/final/01-refrain-c/exports/01-refrain-c-dark-1024.png, docs/design/brand/final/01-refrain-c/exports/01-refrain-c-light-1024.png, docs/design/brand/final/01-refrain-c/exports/01-refrain-c-mark-dark-512.png, docs/design/brand/final/01-refrain-c/exports/01-refrain-c-mono-white-32.png, docs/design/brand/final/01-refrain-c/preview/preview-sizes-dark.png, docs/design/brand/final/01-refrain-c/preview/preview-dsh-compare.png, docs/design/brand/final/01-refrain-c/master/icon-16-optical.svg, docs/design/brand/final/01-refrain-c/tools/render_assets.py
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 team_task_update 失败：Error: stale team task "task-15" revision 2; current revision is 1
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
