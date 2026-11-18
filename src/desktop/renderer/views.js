@@ -79,7 +79,6 @@ export function renderEventRows(events) {
 function commandStatusTone(status) {
   return status === 'completed' ? 'ok' : status === 'failed' ? 'bad' : status === 'running' ? 'warn' : 'info';
 }
-
 export function renderCommandRows(commands) {
   return commands
     .map((command) => {
@@ -90,6 +89,9 @@ export function renderCommandRows(commands) {
       const dispatchButton = result
         ? ''
         : `<button class="btn btn-small btn-dispatch" type="button" data-dispatch-command="${escapeHtml(command.id)}" data-testid="dispatch-${escapeHtml(command.id)}">派发到 Lead</button>`;
+      const retryButton = result?.status === 'failed'
+        ? `<button class="btn btn-small btn-retry" type="button" data-retry-command="${escapeHtml(command.id)}" data-testid="retry-${escapeHtml(command.id)}">重试</button>`
+        : '';
       const running = result?.status === 'running'
         ? '<span class="command-result-line muted">运行中…（单 Lead session；完成后自动刷新）</span>'
         : '';
@@ -98,7 +100,7 @@ export function renderCommandRows(commands) {
            <p class="command-result-text">${escapeHtml(result.result ?? '')}</p>`
         : '';
       const failed = result?.status === 'failed'
-        ? `<span class="command-result-line command-result-error">失败 · ${escapeHtml(result.error?.category ?? 'unknown')} · ${escapeHtml(result.error?.message ?? '')}</span>`
+        ? `<span class="command-result-line command-result-error">尝试 ${escapeHtml(String(result.attempt ?? 1))} 失败 · ${escapeHtml(result.error?.category ?? 'unknown')} · ${escapeHtml(result.error?.message ?? '')}</span>`
         : '';
       const resultBlock = result
         ? `<div class="command-result" data-result-status="${escapeHtml(result.status)}">${running}${completed}${failed}</div>`
@@ -109,13 +111,12 @@ export function renderCommandRows(commands) {
         <span class="command-actor">${escapeHtml(command.actor ?? 'user')}</span>
         ${badgeHtml}
         <time class="command-time">${formatTime(command.ts)}</time>
-        ${dispatchButton}
+        ${dispatchButton}${retryButton}
         ${resultBlock}
       </li>`;
     })
     .join('');
 }
-
 export function renderWorkspaceScreen(snapshot) {
   if (!snapshot || !snapshot.workspace) {
     return emptyState('暂无工作区数据', 'daemon 未返回 workspace 快照，请确认 dev server 已启动。');

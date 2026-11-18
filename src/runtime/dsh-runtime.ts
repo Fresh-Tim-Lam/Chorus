@@ -1,16 +1,19 @@
 /**
- * DSH Lead runtime 适配器（S3-3a + S3-3a-fix）：单个 Lead session 的只读单轮执行。
+ * DSH Lead runtime 适配器（S3-3a + fix2）：单个 Lead session 的只读单轮执行。
  *
  * 用 `@deepseek-ai/dsh-sdk-client` 的 `DeepSeekHarness` 起 profile=sdk 的 dsh runtime 子进程，
  * provider=deepseek-official / model=deepseek-v4-flash / maxTokens=1024，dshHome 固定在工作区的
  * `.chorus/runtime/dsh-home`。只做「单轮 → 结果 → close」；不建 6 角色 session（S3-3b）。
- * 安全（P0 修复）：强制 `DSH_PERMISSION_MODE=read-only`（dsh-base sandbox-policy 读取该变量，
- * read-only 阻断 shell/文件写入工具），**覆盖**宿主继承的 danger-full-access/workspace-write，绝不透传；
+ * 安全/兼容：env 策略见 `runtime-env.ts`——强制 read-only、清洗宿主危险 DSH_PERMISSION_MODE，
+ * **Electron 宿主追加 ELECTRON_RUN_AS_NODE=1**（SDK 用 process.execPath=electron.exe spawn，需以 Node 模式执行）；
  * key 只从进程环境或仓库根 `.env` 读取，仅用于子进程环境，绝不打印/写日志，错误信息统一 redact；
  * SDK 动态 import（测试可注入 fake harness，不触碰真实模型）。
  */
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { DSH_READ_ONLY_MODE, detectElectronHost, sanitizeLeadRuntimeEnv } from './runtime-env.js';
+
+export { DSH_ELECTRON_RUN_AS_NODE_ENV, DSH_PERMISSION_MODE_ENV, DSH_READ_ONLY_MODE, sanitizeLeadRuntimeEnv, type SanitizedLeadEnv } from './runtime-env.js';
 
 export const DSH_LEAD_DEFAULTS = {
   profile: 'sdk',
@@ -22,22 +25,6 @@ export const DSH_LEAD_DEFAULTS = {
   initializeTimeoutMs: 30_000,
   closeTimeoutMs: 20_000,
 };
-/** dsh-base sandbox-policy 读取的权限模式变量；read-only 会阻断 shell/文件写入工具。 */
-export const DSH_PERMISSION_MODE_ENV = 'DSH_PERMISSION_MODE';
-export const DSH_READ_ONLY_MODE = 'read-only';
-export type SanitizedLeadEnv = { env: NodeJS.ProcessEnv; permissionMode: typeof DSH_READ_ONLY_MODE; hostPermissionMode: string | null; overridden: boolean };
-
-/** 子进程环境：无论宿主带什么 DSH_PERMISSION_MODE，一律显式 read-only；保留其余 env（PATH 等）。 */
-export function sanitizeLeadRuntimeEnv(hostEnv: NodeJS.ProcessEnv): SanitizedLeadEnv {
-  const raw = hostEnv[DSH_PERMISSION_MODE_ENV];
-  const hostPermissionMode = typeof raw === 'string' && raw.trim() !== '' ? raw.trim() : null;
-  return {
-    env: { ...hostEnv, [DSH_PERMISSION_MODE_ENV]: DSH_READ_ONLY_MODE },
-    permissionMode: DSH_READ_ONLY_MODE,
-    hostPermissionMode,
-    overridden: hostPermissionMode !== null && hostPermissionMode !== DSH_READ_ONLY_MODE,
-  };
-}
 
 export type RuntimeErrorCategory = 'timeout' | 'auth' | 'protocol' | 'runtime-exit' | 'dependency' | 'runtime-closed' | 'unknown';
 
@@ -107,6 +94,8 @@ export interface DshRuntimeOptions {
   timeoutMs?: number;
   /** 测试/嵌入用：替换真实 SDK harness（默认动态 import @deepseek-ai/dsh-sdk-client）。 */
   harnessFactory?: HarnessFactory;
+  /** 假装 Electron 宿主（测试用）；省略时用 process.versions.electron 检测。 */
+  electronHost?: boolean;
 }
 
 export interface ApiKeyResolution {
@@ -174,9 +163,10 @@ export class DshRuntime implements LeadRuntime {
   private readonly now: () => number;
   private readonly timeoutMs: number;
   private readonly harnessFactory: HarnessFactory;
+  private readonly electronHost: boolean;
   private harness: HarnessLike | null = null;
   private secrets: string[] = [];
-  private permissionInfo = { permissionMode: DSH_READ_ONLY_MODE as string, hostPermissionMode: null as string | null, overridden: false };
+  private permissionInfo = { permissionMode: DSH_READ_ONLY_MODE as string, hostPermissionMode: null as string | null, overridden: false, electronHost: false, electronRunAsNode: false };
   private closed = false;
   private startedAt: number | null = null;
 
@@ -189,9 +179,11 @@ export class DshRuntime implements LeadRuntime {
     this.now = options.now ?? Date.now;
     this.timeoutMs = options.timeoutMs ?? DSH_LEAD_DEFAULTS.timeoutMs;
     this.harnessFactory = options.harnessFactory ?? defaultHarnessFactory;
+    this.electronHost = options.electronHost ?? detectElectronHost();
+    this.permissionInfo = { ...this.permissionInfo, electronHost: this.electronHost, electronRunAsNode: this.electronHost };
   }
   /** 启动信息（不含 key），用于报告/审计；permissionMode 恒为 read-only。 */
-  getInfo(): { dshHome: string; profile: string; provider: string; model: string; maxTokens: number; closed: boolean; startedAt: number | null; permissionMode: string; hostPermissionMode: string | null; permissionOverridden: boolean } {
+  getInfo(): { dshHome: string; profile: string; provider: string; model: string; maxTokens: number; closed: boolean; startedAt: number | null; permissionMode: string; hostPermissionMode: string | null; permissionOverridden: boolean; electronHost: boolean; electronRunAsNode: boolean } {
     return {
       dshHome: this.dshHome,
       profile: DSH_LEAD_DEFAULTS.profile,
@@ -203,6 +195,8 @@ export class DshRuntime implements LeadRuntime {
       permissionMode: this.permissionInfo.permissionMode,
       hostPermissionMode: this.permissionInfo.hostPermissionMode,
       permissionOverridden: this.permissionInfo.overridden,
+      electronHost: this.permissionInfo.electronHost,
+      electronRunAsNode: this.permissionInfo.electronRunAsNode,
     };
   }
 
@@ -270,11 +264,13 @@ export class DshRuntime implements LeadRuntime {
     }
     this.secrets = [resolved.key];
     mkdirSync(this.dshHome, { recursive: true });
-    const sanitized = sanitizeLeadRuntimeEnv(this.env);
+    const sanitized = sanitizeLeadRuntimeEnv(this.env, { electronHost: this.electronHost });
     this.permissionInfo = {
       permissionMode: sanitized.permissionMode,
       hostPermissionMode: sanitized.hostPermissionMode,
       overridden: sanitized.overridden,
+      electronHost: sanitized.electronHost,
+      electronRunAsNode: sanitized.electronRunAsNode,
     };
     const launch: DshHarnessLaunchOptions = {
       profile: DSH_LEAD_DEFAULTS.profile,

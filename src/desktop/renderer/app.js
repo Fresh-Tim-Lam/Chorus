@@ -223,6 +223,11 @@ root.addEventListener('click', (event) => {
     void dispatchCommand(dispatchButton.dataset.dispatchCommand ?? '');
     return;
   }
+  const retryButton = target.closest('[data-retry-command]');
+  if (retryButton) {
+    void dispatchCommand(retryButton.dataset.retryCommand ?? '');
+    return;
+  }
   const filter = target.closest('[data-task-filter]');
   if (filter) {
     taskFilter = filter.dataset.taskFilter ?? 'all';

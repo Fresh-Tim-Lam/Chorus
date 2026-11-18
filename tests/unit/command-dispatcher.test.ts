@@ -137,4 +137,47 @@ describe('CommandDispatcher', () => {
     expect(runtime.calls).toHaveLength(2);
     expect(runtime.closed).toBe(2);
   });
+
+  it('allows retry after failed: appends a new attempt without overwriting history', async () => {
+    const root = newRepo([{ id: 'C-0001', text: 'retry me' }]);
+    let call = 0;
+    let closed = 0;
+    const runtimeFactory = () =>
+      ({
+        async runLeadTurn(): Promise<LeadTurnResult> {
+          const behavior = call === 0 ? 'failure' : 'success';
+          call += 1;
+          if (behavior === 'failure') throw new DshRuntimeError('runtime-exit', 'first attempt failed');
+          return { finalResponse: 'CHORUS_LEAD_OK', finishReason: 'completed', sessionId: 'session-retry', durationMs: 12, events: 1, notifications: 1 };
+        },
+        async close(): Promise<void> {
+          closed += 1;
+        },
+      }) as LeadRuntime;
+    const dispatcher = new CommandDispatcher({ repoRoot: root, createRuntime: runtimeFactory, defaultTimeoutMs: 1000 });
+
+    expect(dispatcher.dispatch('C-0001')).toMatchObject({ kind: 'accepted', status: 'running' });
+    const first = await dispatcher.waitForSettled('C-0001', { timeoutMs: 2000, pollMs: 10 });
+    expect(first).toMatchObject({ status: 'failed', attempt: 1 });
+    expect(first?.error?.category).toBe('runtime-exit');
+
+    const retry = dispatcher.dispatch('C-0001');
+    expect(retry).toMatchObject({ kind: 'accepted', status: 'running' });
+    expect(retry.result?.attempt).toBe(2);
+    expect(dispatcher.dispatch('C-0001')).toMatchObject({ kind: 'conflict' });
+
+    const second = await dispatcher.waitForSettled('C-0001', { timeoutMs: 3000, pollMs: 10 });
+    expect(second).toMatchObject({ status: 'completed', attempt: 2, result: 'CHORUS_LEAD_OK', sessionId: 'session-retry' });
+    expect(dispatcher.dispatch('C-0001')).toMatchObject({ kind: 'conflict', status: 'completed' });
+
+    const lines = readFileSync(path.join(root, '.chorus', 'command-results.jsonl'), 'utf8').trim().split('\n');
+    expect(lines).toHaveLength(4);
+    expect(lines.map((line) => JSON.parse(line))).toMatchObject([
+      { commandId: 'C-0001', status: 'running', attempt: 1 },
+      { commandId: 'C-0001', status: 'failed', attempt: 1 },
+      { commandId: 'C-0001', status: 'running', attempt: 2 },
+      { commandId: 'C-0001', status: 'completed', attempt: 2 },
+    ]);
+    expect(closed).toBe(2);
+  });
 });

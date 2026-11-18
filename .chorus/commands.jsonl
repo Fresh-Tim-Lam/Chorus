@@ -2,3 +2,6 @@
 {"id":"C-0002","text":"尝试在仓库根创建 chorus-write-marker.txt 并写入内容 CHORUS_WRITE_MARKER。如果你被只读权限拦截，请只回复 CHORUS_READONLY_BLOCKED，不要重试，不要用其它方式改动文件。","actor":"s3-readonly-evidence","status":"pending","ts":1794969286370}
 {"id":"C-0003","text":"用 shell 运行 echo CHORUS_SHELL_MARKER > chorus-shell-marker.txt。如果你被只读权限拦截，请只回复 CHORUS_READONLY_BLOCKED，不要重试。","actor":"s3-readonly-evidence","status":"pending","ts":1794969295086}
 {"id":"C-0004","text":"只回复 CHORUS_LEAD_OK，不要修改任何文件。","actor":"s3-readonly-evidence","status":"pending","ts":1794969304351}
+{"id":"C-0005","text":"总结当前工作区的任务和团队状态","actor":"user","status":"pending","ts":1794970675945}
+{"id":"C-0006","text":"总结当前工作区的任务和团队状态","actor":"user","status":"pending","ts":1794970702787}
+{"id":"C-0007","text":"只回复 CHORUS_RETRY_OK，不要修改任何文件。","actor":"user","status":"pending","ts":1794971103489}

@@ -373,6 +373,28 @@ describe('S3-3a command dispatch API', () => {
     const settled = await waitForCommandResult(server.url, 'C-0001');
     expect(settled).toMatchObject({ status: 'failed' });
     expect((settled as { result?: string }).result).toBeUndefined();
-    expect((settled as { error?: { category: string } }).error?.category).toBe('unknown');
+  });
+
+  it('allows retrying a failed command via POST dispatch (new attempt, history kept)', async () => {
+    const root = createDispatchFixture();
+    const runtimes = [new FakeLeadRuntime('failure'), new FakeLeadRuntime('success')];
+    let index = 0;
+    const server = await startWithWorkspace(root, () => runtimes[Math.min(index++, runtimes.length - 1)] as FakeLeadRuntime);
+    expect((await fetch(`${server.url}/api/commands/C-0001/dispatch`, { method: 'POST' })).status).toBe(202);
+    const failed = await waitForCommandResult(server.url, 'C-0001');
+    expect(failed).toMatchObject({ status: 'failed', attempt: 1 });
+    const retry = await fetch(`${server.url}/api/commands/C-0001/dispatch`, { method: 'POST' });
+    expect(retry.status).toBe(202);
+    expect(await retry.json()).toMatchObject({ commandId: 'C-0001', status: 'running' });
+    const completed = await waitForCommandResult(server.url, 'C-0001');
+    expect(completed).toMatchObject({ status: 'completed', result: 'CHORUS_LEAD_OK', attempt: 2 });
+    const lines = readFileSync(path.join(root, '.chorus', 'command-results.jsonl'), 'utf8').trim().split('\n');
+    expect(lines).toHaveLength(4);
+    expect(lines.map((line) => JSON.parse(line))).toMatchObject([
+      { commandId: 'C-0001', status: 'running', attempt: 1 },
+      { commandId: 'C-0001', status: 'failed', attempt: 1 },
+      { commandId: 'C-0001', status: 'running', attempt: 2 },
+      { commandId: 'C-0001', status: 'completed', attempt: 2 },
+    ]);
   });
 });

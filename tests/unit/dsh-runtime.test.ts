@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
+  DSH_ELECTRON_RUN_AS_NODE_ENV,
   DSH_LEAD_DEFAULTS,
   DSH_PERMISSION_MODE_ENV,
   DSH_READ_ONLY_MODE,
@@ -57,6 +58,24 @@ describe('runtime helpers', () => {
     const alreadyReadOnly = sanitizeLeadRuntimeEnv({ [DSH_PERMISSION_MODE_ENV]: 'read-only' });
     expect(alreadyReadOnly.env[DSH_PERMISSION_MODE_ENV]).toBe('read-only');
     expect(alreadyReadOnly.overridden).toBe(false);
+  });
+
+  it('adds ELECTRON_RUN_AS_NODE only for Electron hosts while keeping read-only', () => {
+    const nodeHost = sanitizeLeadRuntimeEnv({ PATH: 'x' }, { electronHost: false });
+    expect(nodeHost.electronHost).toBe(false);
+    expect(nodeHost.env[DSH_ELECTRON_RUN_AS_NODE_ENV]).toBeUndefined();
+    expect(nodeHost.env[DSH_PERMISSION_MODE_ENV]).toBe('read-only');
+
+    const electronHost = sanitizeLeadRuntimeEnv(
+      { PATH: 'x', [DSH_PERMISSION_MODE_ENV]: 'danger-full-access' },
+      { electronHost: true },
+    );
+    expect(electronHost.electronHost).toBe(true);
+    expect(electronHost.electronRunAsNode).toBe(true);
+    expect(electronHost.env[DSH_ELECTRON_RUN_AS_NODE_ENV]).toBe('1');
+    expect(electronHost.env[DSH_PERMISSION_MODE_ENV]).toBe('read-only');
+    expect(electronHost.env.PATH).toBe('x');
+    expect(electronHost.overridden).toBe(true);
   });
 
   it('redacts long secrets from text', () => {
@@ -132,6 +151,29 @@ describe('DshRuntime with injected fake harness', () => {
     expect((captures[0]?.env as Record<string, string>)?.PATH).toBe('x');
     expect(runtime.getInfo()).toMatchObject({ permissionMode: 'read-only', hostPermissionMode: 'danger-full-access', permissionOverridden: true });
     await runtime.close();
+  });
+
+  it('injects ELECTRON_RUN_AS_NODE in the harness launch for Electron hosts only', async () => {
+    const root = newRepo('DEEPSEEK_API_KEY=sk-dotenv-placeholder-123\n');
+    const run = async ({ electronHost }: { electronHost: boolean }) => {
+      const captures: Array<Record<string, unknown>> = [];
+      const harness: HarnessLike = {
+        run: async () => ({ finalResponse: 'CHORUS_LEAD_OK', finishReason: 'completed', sessionId: 'session-fake' }),
+        close: async () => undefined,
+      };
+      const runtime = new DshRuntime({ repoRoot: root, env: { PATH: 'x' }, electronHost, harnessFactory: captureFactory(harness, captures) as never });
+      await runtime.runLeadTurn('hello');
+      await runtime.close();
+      return { captured: captures[0]?.env as Record<string, string>, info: runtime.getInfo() };
+    };
+    const electron = await run({ electronHost: true });
+    expect(electron.captured[DSH_ELECTRON_RUN_AS_NODE_ENV]).toBe('1');
+    expect(electron.captured[DSH_PERMISSION_MODE_ENV]).toBe('read-only');
+    expect(electron.info).toMatchObject({ electronHost: true, electronRunAsNode: true, permissionMode: 'read-only' });
+
+    const node = await run({ electronHost: false });
+    expect(node.captured[DSH_ELECTRON_RUN_AS_NODE_ENV]).toBeUndefined();
+    expect(node.info).toMatchObject({ electronHost: false, electronRunAsNode: false });
   });
 
   it('enforces turn timeout and reaps the runtime', async () => {

@@ -31,8 +31,9 @@ S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提�
 ### S3-3a 派发语义与只读边界
 
 - `POST /api/commands/:id/dispatch` 只做「抢占 + 调度」：立即 202，真实执行在后台；结果由 `GET /api/commands` 的 `result` 字段反映（pending→running→completed/failed）。
-- 幂等：同一 commandId 已有结果时再次派发返回 409 `{error:"already-dispatched", status}`；同一时刻只允许一条命令在跑，第二条返回 409 `{reason:"runtime-busy"}`。
-- 失败不伪造：runtime 抛错/`finishReason=error` 时写 `failed`（无 `result` 字段），`error` 含 redact 后的类别/消息。
+- 幂等/重试：同一 commandId 最新结果 running/completed 时再次派发返回 409 `{error:"already-dispatched", status}`；**最新结果 failed 时允许重试**（202，追加 attempt+1 的新 running→completed/failed，历史行保留、不覆盖）；同一时刻只允许一条命令在跑，第二条返回 409 `{reason:"runtime-busy"}`。
+- 失败不伪造：runtime 抛错/`finishReason=error` 时写 `failed`（无 `result` 字段），`error` 含 redact 后的类别/消息；`GET /api/commands` 的 `result` 含 `attempt`，UI 对 failed 行展示「重试」按钮（重试走同一 dispatch 接口）。
+- **Electron 宿主**：`src/runtime/` 会对 Electron 主进程的 runtime 子进程注入 `ELECTRON_RUN_AS_NODE=1`（SDK 用 electron.exe 作 Node 运行 dsh bin），daemon 侧无需感知；普通 Node 宿主不注入。
 - **只读强制**：派发下层 `src/runtime/dsh-runtime.ts` 固定子进程 `DSH_PERMISSION_MODE=read-only`，并清洗宿主继承的 danger-full-access/workspace-write；用户命令不能执行 shell 或写工作区文件（dsh sandbox 拦截）。被拦截时模型文本（如 `CHORUS_READONLY_BLOCKED`）落在 `result`，状态可能仍是 `completed`——调用方不能把 completed 一律当成功（S3-3b 增加 denied 语义）。
 - 审批流未启用：S3-3a 只允许纯文本无副作用命令；工具/审批设计属 S3-3b。
 

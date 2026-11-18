@@ -21,6 +21,8 @@ export interface CommandResultError {
 export interface CommandResultRecord {
   commandId: string;
   status: CommandResultStatus;
+  /** 第几次执行（failed 后可重试，追加新记录，attempt 递增；历史行保留）。 */
+  attempt?: number;
   startedAt: string;
   completedAt?: string;
   durationMs?: number;
@@ -101,15 +103,23 @@ export class CommandResultStore {
   }
 
   /**
-   * 抢占一条命令的执行权：锁内重读结果，若已存在（任何状态）返回 not-started，
-   * 否则追加 running 记录并返回 started。跨进程并发只有一个调用能拿到 started。
+   * 抢占一条命令的执行权：锁内重读最新结果。
+   * - 无结果：追加 running（attempt=1）；
+   * - 最新结果 failed 且 allowRetry=true：追加新的 running（attempt+1，历史行保留，可重试）；
+   * - 其他（running/completed 或未开重试）：返回 not-started。
+   * 跨进程并发只有一个调用能拿到 started。
    */
-  start(commandId: string): { started: true; result: CommandResultRecord } | { started: false; existing: CommandResultRecord } {
+  start(
+    commandId: string,
+    options: { allowRetry?: boolean } = {},
+  ): { started: true; result: CommandResultRecord } | { started: false; existing: CommandResultRecord } {
     return withBoardLock({ path: this.lockFile, timeoutMs: this.lockTimeoutMs }, () => {
       const current = this.read().results.get(commandId);
-      if (current) return { started: false as const, existing: current };
+      const retrying = current !== undefined && options.allowRetry === true && current.status === 'failed';
+      if (current && !retrying) return { started: false as const, existing: current };
       const result: CommandResultRecord = {
         commandId,
+        attempt: current === undefined ? 1 : (current.attempt ?? 1) + 1,
         status: 'running',
         startedAt: new Date(this.now()).toISOString(),
       };

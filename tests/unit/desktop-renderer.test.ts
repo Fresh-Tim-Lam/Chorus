@@ -90,6 +90,9 @@ describe('screen content and three states', () => {
     expect(viewsJs).toContain('不建 6 角色');
     expect(viewsJs).toContain('派发到 Lead');
     expect(viewsJs).toContain('data-dispatch-command=');
+    expect(viewsJs).toContain('重试');
+    expect(viewsJs).toContain('data-retry-command=');
+    expect(appJs).toContain('data-retry-command');
     expect(viewsJs).toContain('command-result');
     expect(viewsJs).toContain('data-testid="command-note"');
     expect(viewsJs).toContain('data-testid="command-input"');

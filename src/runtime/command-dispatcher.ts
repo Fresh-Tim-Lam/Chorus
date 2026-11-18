@@ -100,8 +100,11 @@ export class CommandDispatcher {
       return { kind: 'conflict', commandId, reason: 'runtime-busy', status: 'running' };
     }
     const existing = this.results.get(commandId);
-    if (existing) return { kind: 'conflict', commandId, reason: 'already-dispatched', status: existing.status };
-    const started = this.results.start(commandId);
+    if (existing && existing.status !== 'failed') {
+      return { kind: 'conflict', commandId, reason: 'already-dispatched', status: existing.status };
+    }
+    // 最新结果 failed 时允许重试：追加新 running（attempt+1），历史结果行保留。
+    const started = this.results.start(commandId, { allowRetry: true });
     if (!started.started) {
       return { kind: 'conflict', commandId, reason: 'already-dispatched', status: started.existing.status };
     }
