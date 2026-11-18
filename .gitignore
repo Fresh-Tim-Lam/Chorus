@@ -57,3 +57,6 @@ Desktop.ini
 .chorus/command-results.jsonl
 .chorus/command-results.lock
 .chorus/commands.lock
+
+# --- S3-3b-1 chorusd runtime state ---
+.chorus/daemon/

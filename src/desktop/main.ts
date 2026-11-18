@@ -1,22 +1,22 @@
 /**
- * Chorus Electron dev shell 主进程（S1-1）。
+ * Chorus Electron dev shell 主进程（S1-1 + S3-3b-1）。
  *
  * 职责：品牌窗口（Chorus / ai.chorus.desktop / 深色 1280×800 / 品牌图标）+
- * 本地 dev server 生命周期 + 启动自检（窗口标题、app 身份、preload、图标、5 个导航占位、
- * 无 DSH 字样）+ 截图证据（`artifacts/s1-shell/chorus-window.png`）。
- *
+ * **作为独立 `chorusd` 的客户端**（探测/拉起 daemon、加载其 URL；关闭窗口不杀 daemon）+
+ * 启动自检（窗口标题、app 身份、preload、图标、5 个导航占位、无 DSH 字样）+
+ * 截图证据（`artifacts/s1-shell/chorus-window.png`）。
  * 运行：
- *   pnpm desktop:dev              # 打开 dev 窗口（不自动开 DevTools，默认行为）
+ *   pnpm desktop:dev              # build + ensure daemon + 打开 dev 窗口
  *   pnpm desktop:dev --devtools   # 打开窗口并弹出 DevTools
- *   pnpm desktop:dev --smoke      # 启动 → 截图 → 打印自检 JSON → 退出（证据/CI 用）
+ *   pnpm desktop:dev --smoke      # 启动 → 截图 → 打印自检 JSON → 退出（不自动停 daemon，用 pnpm daemon:stop）
  *
- * 只做壳，不做业务；业务（daemon / 5 屏）在 S2 接入。
+ * 只做壳，不做业务；daemon 生命周期见 `src/daemon/README.md`。
  */
 import { app, BrowserWindow } from 'electron';
 import { copyFileSync, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startDevServer, type DevServerHandle } from './dev-server.js';
+import { ensureDaemon, type EnsuredDaemon } from '../daemon/daemon-control.js';
 
 const APP_NAME = 'Chorus';
 const APP_ID = 'ai.chorus.desktop';
@@ -91,7 +91,7 @@ const PROBE_SCRIPT = `(() => {
   };
 })()`;
 
-let devServer: DevServerHandle | undefined;
+let daemon: EnsuredDaemon | undefined;
 
 function fail(message: string): never {
   console.error(`[chorus-desktop] FAILED: ${message}`);
@@ -103,7 +103,7 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function createWindow(server: DevServerHandle, iconPath: string, preloadPath: string): BrowserWindow {
+function createWindow(url: string, iconPath: string, preloadPath: string): BrowserWindow {
   const window = new BrowserWindow({
     width: WINDOW_WIDTH,
     height: WINDOW_HEIGHT,
@@ -128,7 +128,7 @@ function createWindow(server: DevServerHandle, iconPath: string, preloadPath: st
     console.error(`[chorus-desktop] preload error (${preloadPathValue}):`, error);
   });
   if (showDevTools) window.webContents.openDevTools({ mode: 'detach' });
-  console.log(`[chorus-desktop] loading ${server.url}`);
+  console.log(`[chorus-desktop] loading ${url}`);
   return window;
 }
 
@@ -149,7 +149,7 @@ function readAppUserModelId(): { value: string; source: 'getter' | 'set-value' }
   return { value: APP_ID, source: 'set-value' };
 }
 
-async function captureAndVerify(window: BrowserWindow, server: DevServerHandle, appRoot: string): Promise<void> {
+async function captureAndVerify(window: BrowserWindow, daemonInfo: EnsuredDaemon['info'], reused: boolean, appRoot: string): Promise<void> {
   await delay(RENDER_SETTLE_MS);
   const probe = (await window.webContents.executeJavaScript(PROBE_SCRIPT, true)) as LandingProbe;
 
@@ -173,7 +173,7 @@ async function captureAndVerify(window: BrowserWindow, server: DevServerHandle, 
     navCount: Array.isArray(probe.navLabels) && probe.navLabels.length === 5,
     navLabels: expectedNav.every((label) => probe.navLabels.includes(label)),
     workspaceLabel: probe.bodyText.includes('MVP 常驻工作区 chorus'),
-    footerPort: probe.footer.includes(`localhost:${server.port}`),
+    footerPort: probe.footer.includes(`localhost:${daemonInfo.port}`),
     preloadBridge: probe.bridge?.appName === APP_NAME,
     noDshBranding: !/dsh|deepseek/i.test(probe.bodyText),
     screenshotWritten: screenshotBytes > 0,
@@ -184,8 +184,10 @@ async function captureAndVerify(window: BrowserWindow, server: DevServerHandle, 
     appName,
     appUserModelId: appUserModelId.value,
     appUserModelIdSource: appUserModelId.source,
-    serverUrl: server.url,
-    port: server.port,
+    serverUrl: daemonInfo.url,
+    port: daemonInfo.port,
+    daemonPid: daemonInfo.pid,
+    daemonReused: reused,
     workspaceId: WORKSPACE_ID,
     workspaceRoot: appRoot,
     userDataDir: USER_DATA_DIR,
@@ -216,42 +218,39 @@ async function run(): Promise<void> {
   const preloadPath = preparePreload();
   if (!existsSync(iconPath)) fail(`brand icon missing: ${iconPath}`);
 
-  const server = await startDevServer({
-    rendererDir,
-    assetsDir,
-    state: {
-      appName: APP_NAME,
-      appId: APP_ID,
-      version: app.getVersion(),
-      workspaceId: WORKSPACE_ID,
-      workspaceRoot: appRoot,
-      platform: process.platform,
-    },
-  });
-  devServer = server;
-  console.log(`[chorus-desktop] dev server listening on ${server.url}`);
-
-  const window = createWindow(server, iconPath, preloadPath);
-  app.on('window-all-closed', () => {
-    void devServer?.close();
-    app.quit();
-  });
-
   const startupTimer = setTimeout(() => {
     console.error(`[chorus-desktop] FAILED: startup timeout after ${STARTUP_TIMEOUT_MS}ms`);
     app.exit(1);
   }, STARTUP_TIMEOUT_MS);
   try {
-    await window.loadURL(server.url);
-    await captureAndVerify(window, server, appRoot);
+    // 壳只做客户端：复用/拉起独立 chorusd；窗口关闭不杀 daemon（用 pnpm daemon:stop 停）。
+    daemon = await ensureDaemon({
+      workspaceRoot: appRoot,
+      rendererDir,
+      assetsDir,
+      version: app.getVersion(),
+      appName: APP_NAME,
+      appId: APP_ID,
+      workspaceId: WORKSPACE_ID,
+      electronHost: Boolean(process.versions.electron),
+      log: (message) => console.log(`[chorus-desktop] ${message}`),
+    });
+    console.log(
+      `[chorus-desktop] chorusd pid=${daemon.info.pid} url=${daemon.info.url} reused=${daemon.reused} spawned=${daemon.spawned}`,
+    );
+    const window = createWindow(daemon.info.url, iconPath, preloadPath);
+    app.on('window-all-closed', () => {
+      // S3-3b-1：关闭壳不停止 daemon；daemon 由 `pnpm daemon:stop` 管理。
+      console.log('[chorus-desktop] shell closed, chorusd keeps running');
+      app.quit();
+    });
+    await window.loadURL(daemon.info.url);
+    await captureAndVerify(window, daemon.info, daemon.reused, appRoot);
   } finally {
     clearTimeout(startupTimer);
   }
 
-  if (smokeMode) {
-    await server.close();
-    app.exit(0);
-  }
+  if (smokeMode) app.exit(0);
 }
 
 run().catch((error: unknown) => {

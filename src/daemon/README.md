@@ -1,16 +1,34 @@
-# src/daemon/ — Chorus daemon 数据层与 HTTP API（S2-1 + S3-3a）
+# src/daemon/ — Chorus daemon 数据层、HTTP API 与独立 chorusd 进程（S2-1 + S3-3a + S3-3b-1）
 
-> **用途**：给 Chorus MVP 五屏提供只读数据视图与「用户命令」写入口；聚合工作区元数据、任务板、事件流与命令日志，并以 `/api/*` 暴露给桌面壳（S2-2 的五屏 UI 消费）；S3-3a 起支持单条命令派发到单个只读 Lead DSH session。
+> **用途**：给 Chorus MVP 五屏提供只读数据视图与「用户命令」写入口；聚合工作区元数据、任务板、事件流与命令日志，并以 `/api/*` 暴露给桌面壳（S2-2 的五屏 UI 消费）；S3-3a 起支持单条命令派发到单个只读 Lead DSH session；**S3-3b-1 起 HTTP server 由独立 `chorusd` 进程承载，Electron 壳只是客户端**（壳关闭/重启不中断 daemon，见 `docs/design/0012-self-iteration-and-daemon-lifetime.md`）。
 > **目标读者**：daemon owner、S2/S3-3 UI 实现者、验收者。
-> **状态**：S2-1 数据层 + API 已实现；S3-3a 增加命令派发（202 异步）与结果合并（`command-results.jsonl`）。调度、6 角色 session、审批流仍不在本模块（S3-3b）。
+> **状态**：S2-1 数据层 + API 已实现；S3-3a 增加命令派发（202 异步）与结果合并（`command-results.jsonl`）；S3-3b-1 增加独立 daemon 进程/pid/health/优雅停止/启动恢复。graceful drain、持久 session、6 角色调度仍不在本模块（S3-3b-2/3）。
 
 ## 职责
 
 - [`workspace-store.ts`](workspace-store.ts)：只读聚合 `.chorus/workspace.json`（工作区 + 开发团队 roster + taskTeams）、`.chorus/tasks/board.jsonl`（last-write-wins 回放）、`.chorus/metrics/events.jsonl`（时间线）、命令日志；提供 `getSnapshot()` / `listTasks()` / `getTask(id)` / `getTeam()` / `listEvents(limit)` / `listCommands()`；
 - [`command-store.ts`](command-store.ts)：append-only `.chorus/commands.jsonl`，`appendCommand(text, actor)` 校验文本（非空/≤4000 字符）、生成 `C-0001` 递增 id、`status: "pending"`、真实时间；跨进程追加用 `.chorus/commands.lock` 串行化；
 - [`api.ts`](api.ts)：`/api/*` 路由与 JSON 语义（200/201/202/400/404/405/409/500），含请求体解析与 loopback 校验；S3-3a 增加 `POST /api/commands/:id/dispatch`（委托 `src/runtime/command-dispatcher`）与 `GET /api/commands` 结果合并；由 `src/desktop/dev-server.ts` 挂载；
+- [`main.ts`](main.ts)：**`chorusd` CLI 入口**（`--foreground` 前台常驻、`--ensure` 复用或拉起、`--stop` 优雅停止、`--status` 打印健康）；启动 `src/desktop/dev-server.ts` 的 `startDevServer`（复用现有静态资源/API 行为），写 pid/json、打印 URL、SIGTERM/SIGINT 退出、启动恢复 running command；
+- [`daemon-control.ts`](daemon-control.ts)：daemon 生命周期控制纯逻辑——pid/json 读写、`/health` 探测、detached spawn（Electron 宿主自动加 `ELECTRON_RUN_AS_NODE=1`）、已有健康 daemon 复用、SIGTERM→SIGKILL 优雅停止；
+- [`daemon-recovery.ts`](daemon-recovery.ts)：启动恢复（latest `running` → 追加 `failed(interrupted)`，历史保留、可重试）与 `artifacts/s3-daemon/daemon-events.jsonl` 生命周期证据；
 - [`jsonl.ts`](jsonl.ts)：容错 JSON/JSONL 读取（缺失/坏行不抛错，计数返回）；
 - [`types.ts`](types.ts)：数据与传输类型。
+
+## S3-3b-1 独立 chorusd 进程
+
+```text
+Electron 壳 (客户端) --HTTP--> chorusd (独立 node 进程; pid/health 落盘 .chorus/daemon/)
+      │                              │
+  关闭/重开壳不影响 daemon      启动恢复: running → failed(interrupted)，可重试
+```
+
+- **启动**：`pnpm daemon:dev`（build + 前台 `node dist/daemon/main.js`）；`pnpm desktop:dev`（build + `--ensure` + electron 壳）；壳启动时也会 `ensureDaemon()`（探测 `/health` → 复用；无则 detached spawn，Electron 宿主用 `ELECTRON_RUN_AS_NODE=1`）。
+- **停止**：`pnpm daemon:stop`（读 `.chorus/daemon/chorusd.pid`，SIGTERM 优雅停止，超时升级 SIGKILL）；`pnpm daemon:status` 看 pid/health。
+- **落盘**：`.chorus/daemon/chorusd.pid`、`.chorus/daemon/chorusd.json`（pid/port/url/workspace/version/startedAt）、`.chorus/daemon/daemon-events.jsonl`（启动/停止/复用/恢复事件）；整个目录 gitignored。
+- **壳边界**：`src/desktop/main.ts` 不再 `startDevServer`；`window-all-closed` 只 `app.quit()`，不杀 daemon（daemon 生命周期由 `daemon:stop` 管理）。
+- **启动恢复**：daemon 启动时若 `command-results.jsonl` 最新状态仍为 `running`，追加 `failed`（`error.category="interrupted"`、`name="DaemonRestartError"`），不覆盖历史；因 dispatcher 允许 latest=failed 重试，UI「重试」即可恢复。
+- **端口**：默认 5178，占用时沿用 `startDevServer` 的自动递增；pid/json 记录实际端口/URL。
 
 ## HTTP API（本模块提供，dev server 挂载）
 
@@ -40,14 +58,16 @@ S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提�
 ## 边界
 
 - 只读任务板/事件流；写入口是命令追加 + 命令派发（不碰任务状态机；派发委托 `src/runtime/`，不在此实现模型调用）；
+- **进程边界（S3-3b-1）**：daemon 是独立 node 进程，Electron 壳只做客户端；壳关闭不杀 daemon，daemon 停止必须显式 `daemon:stop`；
+- 不实现 graceful drain/双实例切换/持久 session（S3-3b-2/3）；`--stop` 只做 SIGTERM 优雅关闭，在跑命令若未完成由下次启动恢复为 interrupted；
 - 不实现 6 角色调度、审批 UI/answerer、工具审批（S3-3b）；
 - 不做鉴权（仅 loopback 绑定 + 显式 loopback 校验）；不对外监听；
 - 不实现 UI（S2-2/S3-3 在 renderer 消费这些 API）。
 
 ## 依赖
 
-- 上游：`src/tasks/board-lock.ts`（跨进程锁，命令 id 防并发重复）、`src/tasks/task-store.ts`（任务模型类型，只读回放不写）、`src/runtime/`（命令派发与只读 Lead runtime）、`.chorus/` 数据文件约定；
-- 下游：`src/desktop/dev-server.ts`（挂载 `/api/*`）；S2-2 五屏 UI；S3 迁移后的任务团队。
+- 上游：`src/tasks/board-lock.ts`（跨进程锁，命令 id 防并发重复）、`src/tasks/task-store.ts`（任务模型类型，只读回放不写）、`src/runtime/`（命令派发与只读 Lead runtime、结果存储）、`src/desktop/dev-server.ts`（S3-3b-1 复用 `startDevServer` 挂载静态资源与 `/api/*`）、`.chorus/` 数据文件约定；
+- 下游：`src/desktop/main.ts`（壳作为 daemon 客户端）；S2-2 五屏 UI；S3 迁移后的任务团队。
 
 ## 设计取舍
 
@@ -60,6 +80,7 @@ S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提�
 ## 约束
 
 - 数据文件 schema：`workspace.json` 为 `chorus/workspace/v1`，命令日志一行一条 `{id,text,actor,status,ts}`，命令结果一行一条 `{commandId,status,startedAt,...}`（append-only，last-write-wins 读取）；
+- daemon 落盘 schema：`.chorus/daemon/chorusd.json` 为 `chorus/daemon/v1`（`{pid,port,host,url,workspaceRoot,rendererDir,assetsDir,version,appName,appId,workspaceId,platform,startedAt}`），`chorusd.pid` 为纯文本 pid；`/health` 仍返回 `chorus-desktop-ok`，不新增/变更 API 语义；
 - 新文件源码 ≤300 行；不修改 renderer/main/preload 之外的壳文件（S2-2/S3-3 范围）；
 - 只读边界由 runtime 强制（见 `src/runtime/README.md`）；daemon 不提供绕过只读的派发参数；
-- 已知限制：无分页（任务/命令全量返回，MVP 数据量可接受）；无鉴权仅限 loopback；`/api/state` 与 daemon 快照中的 workspace 字段来源不同（前者是壳状态、后者是数据文件）。
+- 已知限制：无分页（任务/命令全量返回，MVP 数据量可接受）；无鉴权仅限 loopback；`/api/state` 与 daemon 快照中的 workspace 字段来源不同（前者是壳状态、后者是数据文件）；daemon 自身重启会中断在跑命令（已恢复为 interrupted，S3-3b-2 做 drain）。

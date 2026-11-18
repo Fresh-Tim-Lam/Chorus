@@ -1,24 +1,6 @@
 # 记忆卡：dev-implementer
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 6 older section(s) · truncated: true -->
-
-## dev-implementer · S3-1：DSH 过渡团队冻结/迁移清单 + chorus-dev taskTeam
-<!-- task-id: task-32 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-32「S3-1：DSH 过渡团队冻结/迁移清单 + chorus-dev taskTeam」：docs/migration/README.md, docs/migration/dsh-transition-2026-11-18/README.md, docs/migration/dsh-transition-2026-11-18/manifest.json, docs/migration/dsh-transition-2026-11-18/roster.json, docs/migration/dsh-transition-2026-11-18/memory-summary.json, docs/migration/dsh-transition-2026-11-18/task-board.json, docs/migration/dsh-transition-2026-11-18/dispatch-summary.json, docs/migration/dsh-transition-2026-11-18/parity-report.md, docs/migration/dsh-transition-2026-11-18/session-rebuild-plan.md, .chorus/workspace.json, scripts/export-dsh-transition.mjs, tests/unit/dsh-transition-export.test.ts
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-（本段会话没有记录到失败的调用）
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 7 older section(s) · truncated: true -->
 
 ## dev-implementer · S3-2 spike：DSH SDK 单 session 起 runtime + 单轮对话
 <!-- task-id: task-33 -->
@@ -34,6 +16,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 
@@ -54,6 +37,7 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
+
 ## dev-implementer · S3-3a-fix：Lead runtime 强制 read-only + 危险 env 清洗
 <!-- task-id: task-36 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -72,6 +56,7 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## dev-implementer · S3-3a-fix2：Electron 内 runtime 启动失败（exit 2147483651）+ failed 重试
 <!-- task-id: task-38 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -81,6 +66,21 @@ authority: machine
 authority: machine
 - 工具 grep 失败：Error: grep search failed (exit 2): rg: D:\AAA_Project\Chorus\node_modules\.pnpm\@deepseek-ai+dsh-sdk-client@0.2.2-rc.4\node_modules\@deepseek-ai\dsh-sdk-client\lib: IO error for operation on D:\AAA_Project\Chorus\node_modules\.pnpm\@deepseek-ai+dsh-sdk-client@0.2.2-rc.4\node_modules\@deepseek-ai\dsh-sdk-client\lib:…
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\styles.css": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · S3-3b-1：独立 chorusd 进程，壳重启不中断 daemon
+<!-- task-id: task-39 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-39「S3-3b-1：独立 chorusd 进程，壳重启不中断 daemon」：src/daemon/main.ts, src/daemon/daemon-control.ts, src/daemon/daemon-recovery.ts, src/daemon/README.md, src/desktop/main.ts, package.json, .gitignore, tests/unit/daemon-control.test.ts, artifacts/s3-daemon/README.md, artifacts/s3-daemon/daemon-lifetime-report.json, artifacts/s3-daemon/daemon-lifetime.log, artifacts/s3-daemon/daemon-events.jsonl, artifacts/s3-daemon/run-daemon-lifetime.mjs, artifacts/s3-daemon/shell-1.png, artifacts/s3-daemon/shell-reused.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 team_task_update 失败：Error: only an in-progress task can complete
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）

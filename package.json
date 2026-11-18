@@ -15,12 +15,15 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "desktop:dev": "pnpm build && electron .",
+    "desktop:dev": "pnpm build && node dist/daemon/main.js --ensure && electron .",
     "bench:n1": "node dist/cli/main.js bench --profile orchestration --runs 3 --out benchmarks/n1/results/latest",
     "version:sync": "node scripts/sync-version.mjs",
     "version:check": "node scripts/check-version.mjs",
     "check:layout": "node scripts/check-layout.mjs",
-    "check": "node scripts/check-version.mjs && node scripts/check-layout.mjs"
+    "check": "node scripts/check-version.mjs && node scripts/check-layout.mjs",
+    "daemon:dev": "pnpm build && node dist/daemon/main.js",
+    "daemon:stop": "node dist/daemon/main.js --stop",
+    "daemon:status": "node dist/daemon/main.js --status"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
