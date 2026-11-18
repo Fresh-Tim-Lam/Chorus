@@ -1,0 +1,150 @@
+# Chorus 指令派发主流程（flowchart@1 / ISO 5807）
+# 目的：把“Command 提交 → 派发 → Lead 只读 session → 结果回显”的步骤与失败分支写成契约。
+covenant: "0.1"
+id: chorus/command-flow
+profile: flowchart@1
+
+meta:
+  title: Chorus 指令派发主流程
+  purpose: |
+    S3-3a 的单 Lead 只读派发流程；S3-3b 扩展 6 角色/审批后必须同步更新本图。
+  non_goals:
+    - 6 角色并发调度细节
+    - 模型内部推理步骤
+  owners: [human:user, ai:lead]
+  status: review
+  rev: 1
+  updated: 2026-11-18T11:00:00+08:00
+  ai:
+    summary: |
+      Command 先 append pending；用户点派发后 API 返回 202；
+      runtime 单轮只读执行；结果 append command-results；UI 轮询展示。
+      失败走 failed，不伪造 completed。
+
+elements:
+  - id: e.start
+    kind: start
+    name: 用户在 Command 屏提交
+    summary: 输入文本 + actor
+  - id: e.create
+    kind: process
+    name: 创建 pending 命令
+    summary: append .chorus/commands.jsonl，C-#### 递增
+  - id: e.dispatch
+    kind: process
+    name: POST dispatch
+    summary: 返回 202/running，异步执行
+  - id: e.runtime-ready
+    kind: decision
+    name: runtime 可用？
+    summary: 检查 key/依赖/并发
+    props: { question: runtime 是否可用 }
+  - id: e.run
+    kind: process
+    name: 单 Lead 只读 session
+    summary: DSH SDK 单轮，强制 read-only
+  - id: e.model-ok
+    kind: decision
+    name: 模型调用成功？
+    summary: finishReason 与错误
+    props: { question: 模型调用是否成功 }
+  - id: e.completed
+    kind: io
+    name: 写入 completed 结果
+    summary: append command-results.jsonl
+  - id: e.failed
+    kind: io
+    name: 写入 failed 结果
+    summary: error 分类，不伪造 result
+  - id: e.poll
+    kind: process
+    name: UI 轮询/刷新
+    summary: 展示状态、结果、sessionId
+  - id: e.end
+    kind: end
+    name: 本轮结束
+    summary: 用户可继续提交
+
+relations:
+  - id: r.start-create
+    kind: flow
+    from: e.start
+    to: e.create
+    summary: 提交
+  - id: r.create-dispatch
+    kind: flow
+    from: e.create
+    to: e.dispatch
+    summary: 用户点击派发
+  - id: r.dispatch-ready
+    kind: flow
+    from: e.dispatch
+    to: e.runtime-ready
+    summary: 202 后异步
+  - id: r.ready-run
+    kind: flow
+    from: e.runtime-ready
+    to: e.run
+    summary: 可用
+    props: { label: "是" }
+  - id: r.ready-failed
+    kind: flow
+    from: e.runtime-ready
+    to: e.failed
+    summary: 不可用
+    props: { label: "否" }
+  - id: r.run-model
+    kind: flow
+    from: e.run
+    to: e.model-ok
+    summary: 单轮完成
+  - id: r.model-completed
+    kind: flow
+    from: e.model-ok
+    to: e.completed
+    summary: 成功
+    props: { label: "是" }
+  - id: r.model-failed
+    kind: flow
+    from: e.model-ok
+    to: e.failed
+    summary: 失败
+    props: { label: "否" }
+  - id: r.completed-poll
+    kind: flow
+    from: e.completed
+    to: e.poll
+    summary: 结果可读
+  - id: r.failed-poll
+    kind: flow
+    from: e.failed
+    to: e.poll
+    summary: 错误可读
+  - id: r.poll-end
+    kind: flow
+    from: e.poll
+    to: e.end
+    summary: 完成
+
+views:
+  - id: v.main
+    title: 指令派发主流程
+    include:
+      elements: [e.*]
+      relations: [r.*]
+    layout:
+      direction: DOWN
+
+annotations:
+  - id: a.01JAY000000000000000001
+    target: { kind: element, id: e.completed }
+    type: risk
+    severity: medium
+    title: completed 不等于业务成功
+    body: |
+      read-only 拦截写操作时 result 文本为 CHORUS_READONLY_BLOCKED，
+      但 status 仍可能是 completed；S3-3b 需增加 denied/blocked 状态。
+    status: open
+    author: human:user
+    created: 2026-11-18T11:00:00+08:00
+    ai_hint: 报告里不要把 completed 一律写成成功。

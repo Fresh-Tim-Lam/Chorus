@@ -72,6 +72,19 @@
 - 常驻工作区 `chorus` + 团队迁移步骤 + 5 屏 MVP + 品牌验收；
 - 待用户确认路线、名称、图标方向后进入 S1。
 
+## 2026-11-18 Covenant 工具接入
+
+**用户原话**：
+
+> 当前工作区创建一个tool文件夹，里面装covenant（一个文件夹） 然后你们使用一下这个covenant，后面我通过covenant看看
+
+**处理**：
+
+- `tool/covenant/` 放入上游 `covenant-kit-0.4.0` 自包含副本；
+- `arch/chorus.cvn.yaml`、`arch/development-flow.cvn.yaml` 两篇契约 `check` 0 error；
+- `tool/covenant/viewer/chorus.html` 看板生成；
+- 详见 `tool/README.md` 与 `tool/covenant/UPSTREAM.md`。
+
 ## 2026-11-18 图标全圆头反馈
 
 **用户原话**：

@@ -1,0 +1,110 @@
+# Chorus MVP 容器图（C4-L2）
+# 目的：把 Chorus 的桌面壳、daemon、DSH runtime、工作区状态与外部模型画成可校验契约。
+covenant: "0.1"
+id: chorus/containers
+profile: c4-container@1
+
+meta:
+  title: Chorus MVP 容器图
+  purpose: |
+    描述 Chorus MVP 的运行容器、数据归属与外部依赖，作为 S1–S3 实现的架构基线；
+    后续 6 角色 session / 审批流扩展必须先更新本图再改代码。
+  non_goals:
+    - 部署拓扑明细（S4 打包再补）
+    - DSH runtime 内部插件结构
+  owners: [human:user, ai:lead]
+  status: review
+  rev: 1
+  updated: 2026-11-18T11:00:00+08:00
+  ai:
+    summary: |
+      Chorus 由桌面壳、daemon、DSH runtime 三层组成；daemon 读写 .chorus 工作区状态，
+      通过 DSH SDK 启动 Lead session；模型调用只发生在 runtime 子进程。
+      当前 S3-3a 为只读单 Lead session，6 角色与审批流尚未实现。
+
+elements:
+  - id: e.user
+    kind: person
+    name: 用户
+    summary: 在 Chorus 窗口下达指令、点检任务/团队/时间线
+  - id: e.desktop
+    kind: container
+    name: Chorus Desktop
+    tech: Electron 44 + HTML/CSS/ESM
+    summary: 桌面窗口、五屏 UI、本地 dev server 与品牌壳
+  - id: e.daemon
+    kind: container
+    name: Chorus Daemon
+    tech: Node.js HTTP + JSONL
+    summary: 工作区数据聚合、Command API、派发入口
+  - id: e.runtime
+    kind: container
+    name: Lead DSH Runtime
+    tech: DSH SDK / dsh --profile sdk
+    summary: 启动单 Lead session，按只读策略执行一轮指令
+  - id: e.workspace
+    kind: datastore
+    name: 工作区状态
+    tech: JSON / JSONL
+    summary: .chorus 下的 workspace、任务板、事件流、命令与结果
+    props: { storage_kind: file }
+  - id: e.model
+    kind: external-system
+    name: DeepSeek 模型
+    summary: 通过 deepseek-official provider 提供模型推理
+
+relations:
+  - id: r.user-desktop
+    kind: calls
+    from: e.user
+    to: e.desktop
+    summary: 打开窗口、点击五屏、提交指令
+  - id: r.desktop-daemon
+    kind: calls
+    from: e.desktop
+    to: e.daemon
+    summary: 同源 /api/* 请求
+  - id: r.daemon-workspace-read
+    kind: reads
+    from: e.daemon
+    to: e.workspace
+    summary: 每次请求重读快照
+  - id: r.daemon-workspace-write
+    kind: writes
+    from: e.daemon
+    to: e.workspace
+    summary: 追加命令/结果日志
+  - id: r.daemon-runtime
+    kind: calls
+    from: e.daemon
+    to: e.runtime
+    summary: 派发 pending command
+  - id: r.runtime-model
+    kind: calls
+    from: e.runtime
+    to: e.model
+    summary: 单轮模型调用
+
+views:
+  - id: v.main
+    title: Chorus MVP 容器
+    include:
+      elements: [e.*]
+      relations: [r.*]
+    layout:
+      direction: RIGHT
+
+annotations:
+  - id: a.01JAY000000000000000000
+    target: { kind: element, id: e.runtime }
+    type: risk
+    severity: high
+    title: 只读单 Lead session 不是最终安全模型
+    body: |
+      S3-3a 强制 DSH_PERMISSION_MODE=read-only，写文件/shell 被拦截；
+      但读取/网络边界尚未表征，且拦截时 status 仍为 completed。
+      S3-3b 必须补审批流或更细沙箱，并明确 denied 状态。
+    status: open
+    author: human:user
+    created: 2026-11-18T11:00:00+08:00
+    ai_hint: 先保持只读；不要因为“模型回复完成”就认为任务执行成功。

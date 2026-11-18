@@ -46,6 +46,7 @@ const rootWhitelist = new Set([
   'team',
   'tests',
   'todo',
+  'tool',
   'AGENT.md',
   'AGENTS.md',
   'README.md',
@@ -116,6 +117,7 @@ const requiredDirs = [
   'logs',
   'benchmarks',
   'research',
+  'tool',
 ];
 for (const d of requiredDirs) {
   if (!isDir(d)) {
