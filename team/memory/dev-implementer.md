@@ -17,6 +17,7 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## dev-implementer · B0-1 修复：并发 lost-update（F1）+ 错误语义 F2/F3/F4
 <!-- task-id: task-7 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -26,6 +27,21 @@ authority: machine
 authority: machine
 - 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\tasks\task-store.ts": file has not been read — read the file, then retry
 - 工具 edit 失败：Error: old_string and new_string must differ
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · S1-1：Chorus 品牌化 Electron dev 壳 + 本地端口 + 截图
+<!-- task-id: task-23 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-23「S1-1：Chorus 品牌化 Electron dev 壳 + 本地端口 + 截图」：src/desktop/main.ts, src/desktop/dev-server.ts, src/desktop/preload.ts, src/desktop/renderer/index.html, src/desktop/renderer/styles.css, src/desktop/renderer/app.js, src/desktop/assets/chorus-app.ico, src/desktop/assets/chorus-mark-dark-256.png, src/desktop/README.md, src/README.md, package.json, pnpm-lock.yaml, tests/unit/desktop-dev-server.test.ts, artifacts/s1-shell/chorus-window.png, artifacts/s1-shell/README.md, artifacts/s1-shell/electron-smoke.log, artifacts/s1-shell/electron-window.log, artifacts/s1-shell/electron-smoke-devtools.log, artifacts/s1-shell/port-increment.log, artifacts/s1-shell/gate.log
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）

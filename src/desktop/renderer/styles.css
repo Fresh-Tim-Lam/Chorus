@@ -1,0 +1,203 @@
+/* Chorus desktop shell 品牌样式（S1-1）
+ * 色板来自品牌 brief §4.1：深松墨 #10201D / 暖米白 #F6EDE1 / 朱砂 #E4572E / 琥珀 #F2A93B。
+ * 只做 dev shell 的 landing 骨架；S2 换正式 web UI 后本文件退化为占位。
+ */
+:root {
+  --ink: #10201d;
+  --ink-deep: #0a1714;
+  --ink-raised: rgba(246, 237, 225, 0.045);
+  --paper: #f6ede1;
+  --paper-muted: rgba(246, 237, 225, 0.62);
+  --paper-faint: rgba(246, 237, 225, 0.38);
+  --cinnabar: #e4572e;
+  --amber: #f2a93b;
+  --line: rgba(246, 237, 225, 0.1);
+  --sidebar-width: 264px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(1200px 640px at 82% -10%, rgba(228, 87, 46, 0.16), transparent 62%),
+    radial-gradient(900px 520px at -8% 108%, rgba(242, 169, 59, 0.1), transparent 58%),
+    var(--ink);
+  color: var(--paper);
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+.app-shell { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); flex: 1; min-height: 0; }
+
+/* ---------- 侧栏 ---------- */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  min-height: 0;
+  padding: 22px 18px 18px;
+  background: linear-gradient(180deg, rgba(10, 23, 20, 0.92), rgba(16, 32, 29, 0.72));
+  border-right: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-icon { width: 44px; height: 44px; border-radius: 11px; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.4)); }
+.brand-text { display: flex; flex-direction: column; gap: 1px; }
+.brand-name { font-size: 19px; font-weight: 650; letter-spacing: 0.02em; }
+.brand-tag { color: var(--paper-faint); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.nav { display: flex; flex-direction: column; gap: 4px; }
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 10px 12px 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--paper-muted);
+  font: inherit;
+  letter-spacing: 0.01em;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.nav-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  border-radius: 0 3px 3px 0;
+  background: var(--cinnabar);
+  transform: translateY(-50%);
+  transition: height 120ms ease;
+}
+.nav-item:hover { background: var(--ink-raised); color: var(--paper); }
+.nav-item.is-active {
+  background: linear-gradient(90deg, rgba(228, 87, 46, 0.16), rgba(228, 87, 46, 0.03));
+  border-color: rgba(228, 87, 46, 0.28);
+  color: var(--paper);
+}
+.nav-item.is-active::before { height: 18px; }
+.sidebar-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  color: var(--paper-faint);
+  font-size: 12px;
+}
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 3px rgba(242, 169, 59, 0.14);
+}
+
+/* ---------- 主区 ---------- */
+.main { display: flex; flex-direction: column; gap: 18px; min-height: 0; padding: 24px 30px 20px; overflow: hidden; }
+.topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.eyebrow { margin: 0 0 2px; color: var(--amber); font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
+.app-title { margin: 0; font-size: 30px; font-weight: 650; letter-spacing: 0.01em; line-height: 1.1; }
+.pill {
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid rgba(242, 169, 59, 0.34);
+  border-radius: 999px;
+  background: rgba(242, 169, 59, 0.08);
+  color: var(--amber);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  flex: none;
+  padding: 22px 26px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(246, 237, 225, 0.055), rgba(246, 237, 225, 0.015));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+.hero-mark-wrap {
+  display: grid;
+  flex: none;
+  width: 168px;
+  height: 168px;
+  place-items: center;
+  border: 1px solid rgba(228, 87, 46, 0.22);
+  border-radius: 24px;
+  background:
+    radial-gradient(120px 120px at 30% 20%, rgba(228, 87, 46, 0.18), transparent 70%),
+    var(--ink-deep);
+}
+.hero-mark { width: 132px; height: 132px; }
+.hero-copy { min-width: 0; }
+.hero-title { margin: 0 0 6px; font-size: 22px; font-weight: 600; letter-spacing: 0.01em; }
+.hero-sub { max-width: 620px; margin: 0 0 14px; color: var(--paper-muted); font-size: 13.5px; }
+.workspace-card {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 14px;
+  max-width: 100%;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(10, 23, 20, 0.55);
+}
+.workspace-line { color: var(--paper); font-size: 13px; font-weight: 600; }
+.workspace-path {
+  overflow: hidden;
+  max-width: 560px;
+  color: var(--paper-faint);
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; flex: none; }
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px 16px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--ink-raised);
+}
+.card-k { color: var(--paper-faint); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+.card-v { overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.card-p { margin: 0; overflow: hidden; color: var(--paper-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.placeholder-note { margin: auto 0 0; padding-top: 14px; border-top: 1px dashed var(--line); color: var(--paper-faint); font-size: 12px; }
+
+/* ---------- 底部署名 ---------- */
+.footer {
+  flex: none;
+  padding: 9px 30px;
+  border-top: 1px solid var(--line);
+  background: rgba(10, 23, 20, 0.72);
+  color: var(--paper-faint);
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+}
+.footer::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 2px;
+  background: var(--cinnabar);
+  vertical-align: middle;
+}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chorus</title>
+    <link rel="icon" type="image/x-icon" href="/assets/chorus-app.ico" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <img
+            class="brand-icon"
+            data-testid="brand-icon"
+            src="/assets/chorus-mark-dark-256.png"
+            alt="Chorus 图标"
+            width="44"
+            height="44"
+          />
+          <div class="brand-text">
+            <span class="brand-name">Chorus</span>
+            <span class="brand-tag">MVP · dev shell</span>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="主导航">
+          <button class="nav-item is-active" type="button" data-nav title="S2 接入占位">Workspace</button>
+          <button class="nav-item" type="button" data-nav title="S2 接入占位">Team</button>
+          <button class="nav-item" type="button" data-nav title="S2 接入占位">Tasks</button>
+          <button class="nav-item" type="button" data-nav title="S2 接入占位">Command</button>
+          <button class="nav-item" type="button" data-nav title="S2 接入占位">Timeline</button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="sidebar-foot-text">local shell connected</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="topbar-title">
+            <p class="eyebrow">S1 · 桌面壳接入</p>
+            <h1 class="app-title">Chorus</h1>
+          </div>
+          <span class="pill" data-testid="shell-status">dev shell · ready</span>
+        </header>
+
+        <section class="hero">
+          <div class="hero-mark-wrap">
+            <img
+              class="hero-mark"
+              src="/assets/chorus-mark-dark-256.png"
+              alt=""
+              width="132"
+              height="132"
+            />
+          </div>
+          <div class="hero-copy">
+            <h2 class="hero-title">多 Agent 协作 harness</h2>
+            <p class="hero-sub">
+              L0 可靠性底座 + L1 涌现层。S1 先验证「web 打端口 + 桌面窗口 + 名称/图标替换」路线，
+              业务界面在 S2 接入。
+            </p>
+            <div class="workspace-card">
+              <span class="workspace-line">MVP 常驻工作区 chorus</span>
+              <code class="workspace-path" data-bind="workspace-path">…</code>
+            </div>
+          </div>
+        </section>
+
+        <section class="grid" aria-label="壳状态卡片">
+          <article class="card">
+            <span class="card-k">壳状态</span>
+            <strong class="card-v" data-bind="shell-state">dev server ready</strong>
+            <p class="card-p">端口 <span data-bind="port">__CHORUS_PORT__</span> · 只绑定 loopback</p>
+          </article>
+          <article class="card">
+            <span class="card-k">应用身份</span>
+            <strong class="card-v">Chorus · ai.chorus.desktop</strong>
+            <p class="card-p">窗口标题 / 任务栏 / 关于页均使用 Chorus 品牌</p>
+          </article>
+          <article class="card">
+            <span class="card-k">运行时</span>
+            <strong class="card-v">Electron <span data-bind="electron-version">…</span></strong>
+            <p class="card-p" data-bind="platform">…</p>
+          </article>
+        </section>
+
+        <p class="placeholder-note">
+          5 个导航为 S2 占位；本切片只交付可区分的 Chorus 桌面窗口与本地端口。
+        </p>
+      </main>
+    </div>
+
+    <footer class="footer" data-testid="shell-footer">Electron dev shell · localhost:__CHORUS_PORT__</footer>
+
+    <script>
+      window.__CHORUS_STATE__ = __CHORUS_STATE_JSON__;
+    </script>
+    <script src="/app.js"></script>
+  </body>
+</html>

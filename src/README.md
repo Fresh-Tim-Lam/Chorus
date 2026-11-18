@@ -20,6 +20,7 @@
 | [`review/`](review/README.md) | quorum、盲评 payload、verdict 汇总、审计抽样 | 骨架 |
 | [`policy/`](policy/README.md) | 策略表加载 / 校验 / 变更记录（M5） | 骨架 |
 | [`cli/`](cli/README.md) | 命令行入口（`chorus`） | 骨架 |
+| [`desktop/`](desktop/README.md) | Electron dev 壳：主进程、本地 HTTP dev server、品牌 landing 骨架（S1） | 骨架（S1-1） |
 
 ## 文件
 

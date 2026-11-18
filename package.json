@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "多 Agent 协作 harness：L0 可靠性底座 + L1 群体智能涌现层（Chorus meta-spec）",
+  "main": "dist/desktop/main.js",
   "bin": {
     "chorus": "./dist/cli/main.js"
   },
@@ -14,6 +15,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
+    "desktop:dev": "pnpm build && electron .",
     "bench:n1": "node dist/cli/main.js bench --profile orchestration --runs 3 --out benchmarks/n1/results/latest",
     "version:sync": "node scripts/sync-version.mjs",
     "version:check": "node scripts/check-version.mjs",
@@ -22,6 +24,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
+    "electron": "^44.7.0",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"
   }
