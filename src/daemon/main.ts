@@ -31,6 +31,7 @@ import {
 import { appendDaemonEvent, markInterruptedCommands } from './daemon-recovery.js';
 import { beginDraining, onDrainRequested } from './drain-state.js';
 import { drainRunningCommands } from './drain.js';
+import { delegateStopToSupervisor } from './supervisor-control.js';
 
 interface CliConfig {
   workspaceRoot: string;
@@ -121,6 +122,19 @@ async function runEnsure(config: CliConfig): Promise<number> {
 }
 
 async function runStop(config: CliConfig): Promise<number> {
+  // supervisor 运行时由它停止（先 drain daemon、不复活）；supervisor 内部调 stop 时跳过以免递归。
+  if (process.env.CHORUS_SUPERVISOR_INTERNAL !== '1') {
+    const delegated = await delegateStopToSupervisor({
+      workspaceRoot: config.workspaceRoot,
+      timeoutMs: Math.max(60_000, config.drainTimeoutMs + 30_000),
+    });
+    if (delegated.delegated) {
+      appendDaemonEvent(config.workspaceRoot, { event: 'stop', ...delegated, viaSupervisor: true });
+      console.log(JSON.stringify({ schema: 'chorus/daemon-stop/v1', ...delegated, viaSupervisor: true }, null, 2));
+      log(delegated.stopped ? `supervisor ${delegated.supervisorPid} stopped daemon (via supervisor)` : `supervisor ${delegated.supervisorPid} did not stop in time`);
+      return delegated.stopped ? 0 : 1;
+    }
+  }
   const result = await stopDaemon({ workspaceRoot: config.workspaceRoot });
   appendDaemonEvent(config.workspaceRoot, { event: 'stop', ...result });
   console.log(JSON.stringify({ schema: 'chorus/daemon-stop/v1', ...result }, null, 2));

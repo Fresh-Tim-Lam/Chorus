@@ -23,7 +23,10 @@
     "check": "node scripts/check-version.mjs && node scripts/check-layout.mjs",
     "daemon:dev": "pnpm build && node dist/daemon/main.js",
     "daemon:stop": "node dist/daemon/main.js --stop",
-    "daemon:status": "node dist/daemon/main.js --status"
+    "daemon:status": "node dist/daemon/main.js --status",
+    "daemon:supervise": "pnpm build && node scripts/chorusd-supervisor.mjs --ensure",
+    "supervisor:stop": "node scripts/chorusd-supervisor.mjs --stop",
+    "supervisor:status": "node scripts/chorusd-supervisor.mjs --status"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

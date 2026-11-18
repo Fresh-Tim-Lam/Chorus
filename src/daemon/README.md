@@ -15,6 +15,7 @@
 - [`drain-state.ts`](drain-state.ts)：draining 进程内状态 + 跨进程 drain 请求（Windows 外部 SIGTERM 不触发 JS handler，`daemon:stop` 走 `POST /api/daemon/drain`）；
 - [`daemon-control.ts`](daemon-control.ts)：daemon 生命周期控制纯逻辑——pid/json 读写、`/health` 探测、detached spawn（Electron 宿主自动加 `ELECTRON_RUN_AS_NODE=1`）、已有健康 daemon 复用、优雅停止（先 HTTP drain，等待 > drain timeout，超时才 SIGKILL）；
 - [`daemon-recovery.ts`](daemon-recovery.ts)：启动恢复（latest `running` → 追加 `failed(interrupted)`，历史保留、可重试）与 `artifacts/s3-daemon/daemon-events.jsonl` 生命周期证据；
+- [`supervisor-control.ts`](supervisor-control.ts)：**S3-3b-3a supervisor 控制逻辑**——`.chorus/daemon/supervisor.json`（pid/daemonPid/restarts/lastExit）、单实例锁 `supervisor.lock`、指数退避 `computeBackoffDelay()`、计划停止文件 `planned-stop`、`delegateStopToSupervisor()`（daemon:stop 在 supervisor 运行时委托它停止）；supervisor 脚本见 [`../../scripts/chorusd-supervisor.mjs`](../../scripts/chorusd-supervisor.mjs)；
 - [`jsonl.ts`](jsonl.ts)：容错 JSON/JSONL 读取（缺失/坏行不抛错，计数返回）；
 - [`types.ts`](types.ts)：数据与传输类型。
 
@@ -27,7 +28,7 @@ Electron 壳 (客户端) --HTTP--> chorusd (独立 node 进程; pid/health 落�
 ```
 
 - **启动**：`pnpm daemon:dev`（build + 前台 `node dist/daemon/main.js`）；`pnpm desktop:dev`（build + `--ensure` + electron 壳）；壳启动时也会 `ensureDaemon()`（探测 `/health` → 复用；无则 detached spawn，Electron 宿主用 `ELECTRON_RUN_AS_NODE=1`）。
-- **停止**：`pnpm daemon:stop`（读 `.chorus/daemon/chorusd.pid` → `POST /api/daemon/drain` 请求 drain；等待时间 > `drainTimeoutMs` + 余量，绝不 SIGKILL 正在 drain 的进程）；`pnpm daemon:status` 看 pid/health。
+- **停止**：`pnpm daemon:stop`（读 `.chorus/daemon/chorusd.pid` → `POST /api/daemon/drain` 请求 drain；等待时间 > `drainTimeoutMs` + 余量，绝不 SIGKILL 正在 drain 的进程）；supervisor 运行时 `daemon:stop` 自动委托 supervisor（见 S3-3b-3a），不会复活；`pnpm daemon:status` 看 pid/health。
 - **落盘**：`.chorus/daemon/chorusd.pid`、`.chorus/daemon/chorusd.json`（pid/port/url/workspace/version/startedAt）、`.chorus/daemon/daemon-events.jsonl`（启动/停止/复用/恢复事件）；整个目录 gitignored。
 - **壳边界**：`src/desktop/main.ts` 不再 `startDevServer`；`window-all-closed` 只 `app.quit()`，不杀 daemon（daemon 生命周期由 `daemon:stop` 管理）。
 - **启动恢复**：daemon 启动时若 `command-results.jsonl` 最新状态仍为 `running`，追加 `failed`（`error.category="interrupted"`、`name="DaemonRestartError"`），不覆盖历史；因 dispatcher 允许 latest=failed 重试，UI「重试」即可恢复。
@@ -56,6 +57,20 @@ SIGTERM/SIGINT/HTTP drain ──► draining: POST /api/commands、POST .../disp
 - **prompt wrapper**：`你是 Chorus Lead（只读单轮）… [只读工作区简报 | 派发时快照] … [用户命令] … [执行要求]`——总结/状态类问题优先直接引用简报回答、不调工具、不改文件。
 - **输出预算**：`DSH_LEAD_DEFAULTS.maxTokens` 1024 → **4096**（S3-3c），避免总结类命令 completed 但 `finishReason=max-tokens` 空 result；`requestTimeoutMs` 不变。
 - **证据**：`artifacts/s3c/workspace-brief-report.json` + `command.png`（真实 Electron 窗口派发，brief 1965B / prompt 2735B / result 850 字 / finish=completed；旧 C-0005/C-0006 记录不变）。
+
+## S3-3b-3a supervisor 自动拉起 + 计划停止
+
+```text
+scripts/chorusd-supervisor.mjs ──spawn──► dist/daemon/main.js --foreground（daemon 自己写 pid/health/drain）
+        │ 非计划退出：500ms→1s→2s→4s→8s→10s 指数退避重启
+        │ 计划停止：.chorus/daemon/planned-stop → daemon --stop（drain）→ supervisor 退出、不复活
+        └ 单实例锁 supervisor.lock + supervisor.json；日志 supervisor.log / supervisor-daemon.log
+```
+
+- **scripts**：`daemon:supervise`（`--ensure`：已有 supervisor 复用；否则 detached 启动并等 daemon health）、`supervisor:stop`、`supervisor:status`；`daemon:stop` 在 supervisor 运行时写 `planned-stop` 并等 supervisor 优雅停止（`viaSupervisor:true`），supervisor 内部调 `daemon --stop` 时用 `CHORUS_SUPERVISOR_INTERNAL=1` 避免递归。
+- **状态**：`.chorus/daemon/supervisor.json`（pid/daemonPid/restarts/startedAt/lastExit/state）、`supervisor.lock`、`planned-stop`、`supervisor.log`（JSONL 事件）、`supervisor-daemon.log`（daemon stdout/stderr）；目录已 gitignore。
+- **恢复语义**：kill -9 daemon 后 supervisor 在 ≤10s 内重启新 daemon（实测首启 656ms、二次退避 1211ms）；计划停止不做自动复活。supervisor 自身崩溃后再次 `daemon:supervise` 会接管：若旧 daemon 仍健康则先优雅停掉再重启，避免双 daemon。
+- **证据**：`artifacts/s3-supervisor/supervisor-report.json`（checks.allPassed=true）；未做 supervisor 自身高可用/双实例切换（后续 S3-3b-3b）。
 
 ## HTTP API（本模块提供，dev server 挂载）
 
@@ -111,5 +126,6 @@ S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提�
 - 数据文件 schema：`workspace.json` 为 `chorus/workspace/v1`，命令日志一行一条 `{id,text,actor,status,ts}`，命令结果一行一条 `{commandId,status,startedAt,...}`（append-only，last-write-wins 读取）；
 - daemon 落盘 schema：`.chorus/daemon/chorusd.json` 为 `chorus/daemon/v1`（`{pid,port,host,url,workspaceRoot,rendererDir,assetsDir,version,appName,appId,workspaceId,platform,startedAt}`），`chorusd.pid` 为纯文本 pid；`/health` 仍返回 `chorus-desktop-ok`，不新增/变更 API 语义；
 - 新文件源码 ≤300 行；不修改 renderer/main/preload 之外的壳文件（S2-2/S3-3 范围）；
+- supervisor 状态 schema：`supervisor.json` 为 `chorus/daemon-supervisor/v1`；`supervisor.lock`/`planned-stop` 为短生命周期控制文件；supervisor 只能通过 `scripts/chorusd-supervisor.mjs` 启动（`daemon:supervise`），避免双开；
 - 只读边界由 runtime 强制（见 `src/runtime/README.md`）；daemon 不提供绕过只读的派发参数；
-- 已知限制：无分页（任务/命令全量返回，MVP 数据量可接受）；无鉴权仅限 loopback；`/api/state` 与 daemon 快照中的 workspace 字段来源不同（前者是壳状态、后者是数据文件）；daemon 自身重启会中断在跑命令（已恢复为 interrupted，S3-3b-2 做 drain）。
+- 已知限制：无分页（任务/命令全量返回，MVP 数据量可接受）；无鉴权仅限 loopback；`/api/state` 与 daemon 快照中的 workspace 字段来源不同（前者是壳状态、后者是数据文件）；daemon 自身重启会中断在跑命令（已恢复为 interrupted，S3-3b-2 做 drain）；supervisor 自身未做 HA/双实例切换（S3-3b-3b），崩溃后靠人工 `daemon:supervise` 接管。

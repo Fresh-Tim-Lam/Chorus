@@ -38,6 +38,7 @@
 | I-017 | 多声音淹没少数：相似依据的多声音盖过正确少数；按独立证据根计数、先独立后讨论、保留少数派报告、红队、多数票不定义真 | `decision-candidate` | 2026-11-17 用户会话；[`0009`](../design/0009-collective-judgment-and-memory-hygiene.md) §1（提议，已随 `e01c3bd` 提交） | [§2.10](2026-11-17-session-ideas.md#210-2026-11-17-追加集体判断与记忆卫生多声音淹没少数--白熊效应) |
 | I-018 | 白熊效应与垃圾记忆：垃圾彻底删除而非打标记；可注入记忆 vs 审计账本分离；禁止否定式指令进 prompt；`.chorus/trash/` + TTL + 删除审计；memory-janitor 角色 | `decision-candidate` | 2026-11-17 用户会话；[`0009`](../design/0009-collective-judgment-and-memory-hygiene.md) §2/§3（提议，已随 `e01c3bd` 提交） | [§2.10](2026-11-17-session-ideas.md#210-2026-11-17-追加集体判断与记忆卫生多声音淹没少数--白熊效应) |
 | I-019 | B0-1 持久任务板 + `chorus task` CLI 通过：首轮独立评审 request-changes（F1 并发 lost-update）→ 修复（`board.lock` + 锁内重读）→ 复审 approve；门禁 4 files / 19 tests | `decided` | 2026-11-17；commit `e01c3bd`；[`B0-1-review.md`](../../.chorus/reviews/B0-1-review.md)、[`B0-1-review-r2.md`](../../.chorus/reviews/B0-1-review-r2.md)；task-3 / task-7 / task-8 | [§2.11](2026-11-17-session-ideas.md#211-b0-1-完成与独立评审2026-11-17-晚) |
+| I-020 | 单 agent skill 沉淀 + 日志撰写机制：`team/skills/`（candidate→draft→review→active→deprecated，2 成功 + 1 失败复盘 + 非作者评审晋升）+ `team/worklog/`（逐任务/日/周，append-only、脱敏）；服务 Lead 派单/交接与经验积累；MVP P0–P3 | `decision-candidate` | 2026-11-18 用户原话；[`0013`](../design/0013-agent-skill-and-worklog.md)（提议）；[`plan.md`](../../todo/plan.md) D20–D27；task-42 | [笔记](2026-11-18-agent-skill-and-worklog.md) |
 
 ### 2.1 冲突与裁决状态（详见笔记 §4）
 
@@ -57,6 +58,7 @@
 | 笔记 | 覆盖内容 | 状态 |
 |---|---|---|
 | [`2026-11-17-session-ideas.md`](2026-11-17-session-ideas.md) | 2026-11-17 会话结构化笔记：B0 自举、DSH 过渡团队、Leader 能力矩阵、搬家检查表、Covenant C0–C4、术语极简、当前团队事实、N1/EXP-001 结果、集体判断与记忆卫生（§2.10）、B0-1 完成与独立评审（§2.11）、8 项冲突、8 项候选决策、升级建议清单 | 现行（`e01c3bd` 已提交；2026-11-17 晚追加 §2.10/§2.11） |
+| [`2026-11-18-agent-skill-and-worklog.md`](2026-11-18-agent-skill-and-worklog.md) | 单 agent skill 沉淀 + 日志撰写机制：提案摘要、设计缺口、待裁决 Q1–Q7、候选去向；对应 0013 / plan D20–D27 | 现行（2026-11-18） |
 | [`README.md`](README.md) | 本目录职责、边界、依赖、设计取舍、约束与维护规则 | 现行 |
 
 ## 4. 维护规则
@@ -75,3 +77,4 @@
 | 2026-11-17 | 同步 Lead 裁决（task-2）：I-012 当前事实改为"用户 + Lead + docs-curator"、I-015 改 `decided`；新增 §2.1 冲突与裁决状态（C-01/C-02 resolved、C-03 partial）；未改正式文档。 |
 | 2026-11-17 | 追加 I-017（多声音淹没少数）、I-018（白熊效应/垃圾彻底删除/trash janitor），状态 `decision-candidate`，来源 = 2026-11-17 会话 + 0009 提议（HEAD `665013e` 之后新增）；关联笔记 §2.10；未改正式文档。 |
 | 2026-11-17 | 同步 B0-1 完成与团队事实（task-9）：I-012 更新为 5 人开发团队、I-005 改 `decided`（dev-implementer/dev-reviewer 已 spawn）；新增 I-019（B0-1 独立评审通过，`e01c3bd`，4 files / 19 tests）；C-03 改 resolved；I-017/I-018 来源更正为已提交；未改正式文档。 |
+| 2026-11-18 | 追加 I-020（单 agent skill 沉淀 + 日志撰写机制，对应 0013 提案与 plan D20–D27），登记笔记 `2026-11-18-agent-skill-and-worklog.md`；未改正式决策/计划（计划项由 task-42 写入 plan）（todo-curator）。 |

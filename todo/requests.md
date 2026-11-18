@@ -144,3 +144,15 @@
 - 承认事实：开发团队当前 = 用户 + Lead（1 人 + 1 agent），无常驻成员；`research/` 只是计划中的研究任务团队，未 spawn；
 - 术语极简为「两团队、一产品、三记录」：开发团队 / 任务团队 / Chorus / 运行 / 开发成果 / 运行记录 / 研究成果；
 - 写入 `docs/conventions/lexicon.md`，并在 `AGENTS.md` 头部、`research/README.md`、`README.md`、`team/README.md` 标注当前团队事实。
+
+## 2026-11-18 单 agent skill 沉淀与日志撰写机制
+
+**用户原话**：
+
+> 后续还要开发 单agent skill沉淀、日志撰写机制，一方面可以辅助团队组织 、一方面可以总结、积累经验，
+
+**处理**：
+
+- 规划提案 [`docs/design/0013-agent-skill-and-worklog.md`](../docs/design/0013-agent-skill-and-worklog.md)：skill 定义/生命周期（候选→draft→review→active→deprecated）/晋升门槛/TTL/作用域；逐任务/日/周日志字段、存储、保留、脱敏、与 memory card/trajectory/events 分工；组织落点（派单/交接/评审/复盘）与经验落点；MVP P0–P3 与验收；明确不做；
+- `todo/plan.md` 续接 D20–D27（优先级/依赖/验收）；工作笔记 [`docs/working/2026-11-18-agent-skill-and-worklog.md`](../docs/working/2026-11-18-agent-skill-and-worklog.md)；
+- 当前为**提议**，待用户/Lead 裁决 0013 §10 的 Q1–Q7 后启动 D20；未改代码/AGENTS/品牌。

@@ -191,3 +191,27 @@ authority: machine
 
 
 
+
+<!-- archived team-memory-card section -->
+## dev-implementer · S3-3a-fix：Lead runtime 强制 read-only + 危险 env 清洗
+<!-- task-id: task-36 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-36「S3-3a-fix：Lead runtime 强制 read-only + 危险 env 清洗」：src/runtime/dsh-runtime.ts, src/runtime/README.md, src/daemon/README.md, src/desktop/renderer/views.js, tests/unit/dsh-runtime.test.ts, tests/unit/desktop-renderer.test.ts, artifacts/s3-lead/readonly-report.json, artifacts/s3-lead/readonly.log, artifacts/s3-lead/run-readonly-check.mjs, artifacts/s3-lead/command.png, artifacts/s3-lead/capture-report.json, artifacts/s3-lead/capture-command.mjs, artifacts/s3-lead/README.md, artifacts/s3-lead/dispatch-report.json
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 grep 失败：Error: grep search failed (exit 2): rg: D:\AAA_Project\Chorus\node_modules\@deepseek-ai\dsh-base: IO error for operation on D:\AAA_Project\Chorus\node_modules\@deepseek-ai\dsh-base: 系统找不到指定的文件。 (os error 2)
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\dsh-runtime.test.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\views.js": file has not been read — read the file, then retry
+- 工具 team_task_update 失败：Error: only an in-progress task can complete
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+

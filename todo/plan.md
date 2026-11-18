@@ -76,13 +76,31 @@
 | D13 | S3-3a：单 Lead session + Command 真实派发 | **已完成（Electron runtime 修复 + failed 重试；10/74 tests）** | Command 可派发并显示结果 |
 | D14 | S3-3b：持久 daemon 拆分 + 6 角色 session + 审批/工具策略 | 未开始 | 壳重启不中断团队；6/6 session、工具审批、上下文延续 |
 | D17 | S3-3b-2：graceful drain + Lead session resume | **已完成（12/91 tests；drain 等完 67.2s、session 重启后回答 42）** | 计划内重启不丢任务/上下文 |
-| D18 | S3-3b-3：6 角色 worker pool + supervisor/双实例 + 团队迁移演练 | 未开始 | 团队搬入 Chorus 且可自举 |
+| D18 | S3-3b-3a：supervisor 自动拉起 + 计划停止 | **已完成（14/105 tests；kill -9 后 656/1211ms 恢复，stop 不复活）** | daemon 崩溃自动恢复 |
+| D28 | S3-3b-3b：6 角色 worker pool + 双实例/升级回滚 + 团队迁移演练 | 未开始 | 团队搬入 Chorus 且可自举 |
 | D19 | S3-3c：工作区简报注入 + Lead maxTokens 4096 | **已完成（13/97 tests；C-0024 总结 850 字、finish=completed）** | 总结类命令有真实内容 |
 | D15 | Covenant 工具接入：`tool/covenant` + Chorus 架构/流程契约 + 看板 | **已完成（kit 0.4.0、2 docs check 0 error、board 已生成）** | 用户可通过 Covenant 看板查看 |
 | S1-1 | Electron dev shell + Vite web 骨架 + Chorus 名称/图标 | 未开始 | 窗口标题/任务栏/关于页为 Chorus |
 | S2-1 | Chorus daemon + 常驻工作区 `chorus` + 团队/任务/指令/事件 5 屏 | 未开始 | 用户能在 Chorus 窗口创建/查看任务 |
 | S3-1 | 团队迁移：导入任务/记忆卡，重建 DSH sessions | 未开始 | 用户在新窗口下第一条指令，旧 DSH 任务板停用 |
 | S4-1 | 打包态（后续） | 未开始 | 安装包/图标/签名 |
+
+## 后续工作项：skill 沉淀与日志机制（D20–D27）
+
+> 来源：用户 2026-11-18 原话（`requests.md`）+ 提案 [`docs/design/0013-agent-skill-and-worklog.md`](../docs/design/0013-agent-skill-and-worklog.md)（task-42）。**本组项在 0013 获用户/Lead 裁决前不启动实现。**
+
+| ID | 工作项 | 优先级 | 依赖 | 验收 |
+|---|---|---|---|---|
+| D20 | P0：`team/skills/` + `team/worklog/` 目录与 README 五段语料、skill/worklog 模板、Lead 手写试点 | P1 | 0013 确认；Lead 在 AGENTS/team 登记写域 | 模板/索引存在；1 篇真实逐任务日志；1 条 candidate skill |
+| D21 | P1：任务板 complete 时自动生成 worklog 骨架，执行者补写 lessons/failures/next | P1 | D20；B0-1 complete 钩子（已完成） | 连续 3 个任务有骨架且作者补写；无 events/trajectory 原文粘贴 |
+| D22 | P1：skill candidate 提取（作者自报 / Lead 提取）+ `team/skills/INDEX.md` 维护 | P1 | D20 | INDEX 可查；candidate 字段完整、有证据 |
+| D23 | P2：日/周摘要生成 + 重复失败（≥2 次）汇总转任务 | P2 | D21 | 1 份周摘要；≥1 个重复失败被识别并转任务 |
+| D24 | P3：skill 晋升评审检查单 + active/deprecated 流程 | P2 | D22、D23 | 1 个 skill 走完 candidate→active；1 个 deprecated |
+| D25 | P3：Lead 派单推荐（任务卡 `skill_refs` / `prior_worklogs` / `expected_failure_modes`）+ 交接注入 | P2 | D24 | 派单带 skill 引用并被验证有效；交接按顺序注入 |
+| D26 | 观测：skill 复用次数、首次成功率、重复失败率、worklog 覆盖率（手工→自动） | P3 | D23、D25；需 `metrics_version` +1 | 指标可复算两次一致；只观测不排名 |
+| D27 | 可选：晋升到 DSH 用户级全局 skill 库的人工门 | P3 | D24 + 用户确认 | validator/portability 通过；人工审批记录 |
+
+**硬约束**：worklog/skill 不作验收事实；不做个人绩效排名；不复制 memory card/events/trajectory 原文；不引入新服务（检索需另立 ADR）。
 
 ## P1 准备
 
@@ -97,3 +115,4 @@
 2. LICENSE 与 git 远端：未定，暂不创建 LICENSE、不配置远端。
 3. 团队常驻成员的起始编制（先最小 3 人还是直接按生态位全建）。
 4. must-have 能力清单（spike §2）是否需要增删：尤其是「自定义工作台 UI」「替换 agent loop」是否属于自用必需。
+5. skill 沉淀与日志机制的存储位置/写域/保留期/是否晋升 DSH 全局库：见 `docs/design/0013-agent-skill-and-worklog.md` §10（Q1–Q7），待用户/Lead 裁决后启动 D20。
