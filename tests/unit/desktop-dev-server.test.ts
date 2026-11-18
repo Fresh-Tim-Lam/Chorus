@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createServer } from 'node:http';
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -13,6 +14,7 @@ import {
   type DesktopState,
   type DevServerHandle,
 } from '../../src/desktop/dev-server';
+import { SNAPSHOT_SCHEMA } from '../../src/daemon/types';
 
 const testDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(testDir, '..', '..');
@@ -29,6 +31,7 @@ const baseState: Omit<DesktopState, 'port'> = {
 };
 
 const handles: DevServerHandle[] = [];
+const fixtureRoots: string[] = [];
 
 async function start(port = 0): Promise<DevServerHandle> {
   const handle = await startDevServer({ rendererDir, assetsDir, state: baseState, port });
@@ -36,8 +39,41 @@ async function start(port = 0): Promise<DevServerHandle> {
   return handle;
 }
 
+/** daemon API 测试用的临时工作区（`.chorus/` fixture 与仓库隔离）。 */
+function createFixtureWorkspace(): string {
+  const root = mkdtempSync(path.join(tmpdir(), 'chorus-api-'));
+  fixtureRoots.push(root);
+  const chorusDir = path.join(root, '.chorus');
+  mkdirSync(path.join(chorusDir, 'tasks'), { recursive: true });
+  mkdirSync(path.join(chorusDir, 'metrics'), { recursive: true });
+  const members = [
+    { id: 'lead', name: 'Lead', role: 'Lead', domain: 'coordination', status: 'active' },
+    { id: 'dev-implementer', name: 'dev-implementer', role: 'Implementer', domain: 'core', status: 'active' },
+  ];
+  writeFileSync(
+    path.join(chorusDir, 'workspace.json'),
+    JSON.stringify({ schema: 'chorus/workspace/v1', id: 'chorus', name: 'Chorus', root: '.', status: 'active', developmentTeam: members, taskTeams: [], notes: ['fixture'] }, null, 2),
+  );
+  writeFileSync(
+    path.join(chorusDir, 'tasks', 'board.jsonl'),
+    `${JSON.stringify({ schema: 'chorus/task-record/v1', seq: 1, ts: 100, type: 'created', task: { id: 'T-0001', title: 'fixture task', writeScopes: ['src'], evidence: [], status: 'ready', revision: 0, attempts: 0, createdAt: 100, readyAt: 100 } })}\n${JSON.stringify({ schema: 'chorus/task-record/v1', seq: 2, ts: 110, type: 'claimed', task: { id: 'T-0001', title: 'fixture task', writeScopes: ['src'], evidence: [], status: 'in_progress', revision: 1, attempts: 1, createdAt: 100, ownerId: 'dev-implementer', claimedAt: 110 } })}\n`,
+  );
+  writeFileSync(
+    path.join(chorusDir, 'metrics', 'events.jsonl'),
+    `${JSON.stringify({ ts: 100, kind: 'task.created', task: 'T-0001' })}\n${JSON.stringify({ ts: 110, kind: 'task.claimed', task: 'T-0001' })}\n`,
+  );
+  return root;
+}
+
+async function startWithWorkspace(workspaceRoot: string): Promise<DevServerHandle> {
+  const handle = await startDevServer({ rendererDir, assetsDir, state: baseState, port: 0, workspaceRoot });
+  handles.push(handle);
+  return handle;
+}
+
 afterEach(async () => {
   while (handles.length > 0) await handles.pop()?.close();
+  for (const root of fixtureRoots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
 describe('desktop dev server', () => {
@@ -125,5 +161,110 @@ describe('desktop dev server', () => {
     } finally {
       await new Promise<void>((resolve) => blocker.close(() => resolve()));
     }
+  });
+});
+
+describe('daemon API on the dev server', () => {
+  it('serves workspace/tasks/team/timeline/commands read APIs (200)', async () => {
+    const server = await startWithWorkspace(createFixtureWorkspace());
+
+    const workspace = (await (await fetch(`${server.url}/api/workspace`)).json()) as Record<string, unknown>;
+    expect(workspace.schema).toBe(SNAPSHOT_SCHEMA);
+    expect(workspace.workspace).toMatchObject({ id: 'chorus', name: 'Chorus', status: 'active' });
+    expect(workspace.team).toMatchObject({ taskTeams: [] });
+    expect(workspace.counts).toMatchObject({ tasks: 1, events: 2, commands: 0, commandsPending: 0 });
+    expect((workspace.team as { developmentTeam: unknown[] }).developmentTeam).toHaveLength(2);
+
+    const tasks = (await (await fetch(`${server.url}/api/tasks`)).json()) as Array<Record<string, unknown>>;
+    expect(tasks).toHaveLength(1);
+    expect(tasks[0]).toMatchObject({ id: 'T-0001', status: 'in_progress', ownerId: 'dev-implementer' });
+
+    const task = (await (await fetch(`${server.url}/api/tasks/T-0001`)).json()) as Record<string, unknown>;
+    expect(task).toMatchObject({ id: 'T-0001', ownerId: 'dev-implementer' });
+
+    const team = (await (await fetch(`${server.url}/api/team`)).json()) as { developmentTeam: Array<{ id: string }> };
+    expect(team.developmentTeam.map((member) => member.id)).toEqual(['lead', 'dev-implementer']);
+
+    const timeline = (await (await fetch(`${server.url}/api/timeline?limit=1`)).json()) as Array<Record<string, unknown>>;
+    expect(timeline).toHaveLength(1);
+    expect(timeline[0]).toMatchObject({ ts: 110, kind: 'task.claimed' });
+
+    const commands = await (await fetch(`${server.url}/api/commands`)).json();
+    expect(commands).toEqual([]);
+  });
+
+  it('returns JSON 404 for unknown tasks/paths and 405 for wrong methods', async () => {
+    const server = await startWithWorkspace(createFixtureWorkspace());
+
+    const missingTask = await fetch(`${server.url}/api/tasks/T-9999`);
+    expect(missingTask.status).toBe(404);
+    expect(await missingTask.json()).toMatchObject({ error: 'task-not-found' });
+
+    const unknown = await fetch(`${server.url}/api/unknown`);
+    expect(unknown.status).toBe(404);
+    expect(await unknown.json()).toMatchObject({ error: 'not-found' });
+
+    const wrongMethod = await fetch(`${server.url}/api/tasks`, { method: 'PUT' });
+    expect(wrongMethod.status).toBe(405);
+    expect(await wrongMethod.json()).toMatchObject({ error: 'method-not-allowed' });
+  });
+
+  it('rejects invalid timeline limits and command bodies (400)', async () => {
+    const server = await startWithWorkspace(createFixtureWorkspace());
+
+    const badLimit = await fetch(`${server.url}/api/timeline?limit=abc`);
+    expect(badLimit.status).toBe(400);
+    expect(await badLimit.json()).toMatchObject({ error: 'invalid-limit' });
+
+    const invalidJson = await fetch(`${server.url}/api/commands`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{not-json',
+    });
+    expect(invalidJson.status).toBe(400);
+    expect(await invalidJson.json()).toMatchObject({ error: 'invalid-body' });
+
+    const missingText = await fetch(`${server.url}/api/commands`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    expect(missingText.status).toBe(400);
+    expect(await missingText.json()).toMatchObject({ error: 'invalid-command' });
+
+    const blankText = await fetch(`${server.url}/api/commands`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text: '   ' }),
+    });
+    expect(blankText.status).toBe(400);
+  });
+
+  it('persists POSTed commands with increasing ids (201)', async () => {
+    const root = createFixtureWorkspace();
+    const server = await startWithWorkspace(root);
+    const post = (body: unknown): Promise<Response> => fetch(`${server.url}/api/commands`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+    const first = await post({ text: '  ship S2-1  ' });
+    expect(first.status).toBe(201);
+    expect(await first.json()).toMatchObject({ id: 'C-0001', text: 'ship S2-1', actor: 'user', status: 'pending' });
+
+    const second = await post({ text: 'next command', actor: 'tester' });
+    expect(second.status).toBe(201);
+    expect(await second.json()).toMatchObject({ id: 'C-0002', actor: 'tester', status: 'pending' });
+
+    const listed = (await (await fetch(`${server.url}/api/commands`)).json()) as Array<{ id: string }>;
+    expect(listed.map((command) => command.id)).toEqual(['C-0001', 'C-0002']);
+
+    const persisted = readFileSync(path.join(root, '.chorus', 'commands.jsonl'), 'utf8').trim().split('\n');
+    expect(persisted).toHaveLength(2);
+    expect(JSON.parse(persisted[0] ?? '{}')).toMatchObject({ id: 'C-0001', status: 'pending' });
+
+    const workspace = (await (await fetch(`${server.url}/api/workspace`)).json()) as { counts: Record<string, number> };
+    expect(workspace.counts).toMatchObject({ commands: 2, commandsPending: 2 });
   });
 });

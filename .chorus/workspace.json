@@ -1,0 +1,57 @@
+{
+  "schema": "chorus/workspace/v1",
+  "id": "chorus",
+  "name": "Chorus",
+  "root": ".",
+  "status": "active",
+  "developmentTeam": [
+    {
+      "id": "lead",
+      "name": "Lead",
+      "role": "Lead",
+      "domain": "coordination",
+      "status": "active"
+    },
+    {
+      "id": "dev-implementer",
+      "name": "dev-implementer",
+      "role": "Implementer",
+      "domain": "core",
+      "status": "active"
+    },
+    {
+      "id": "dev-reviewer",
+      "name": "dev-reviewer",
+      "role": "Reviewer",
+      "domain": "review",
+      "status": "active"
+    },
+    {
+      "id": "docs-curator",
+      "name": "docs-curator",
+      "role": "Docs Curator",
+      "domain": "docs",
+      "status": "active"
+    },
+    {
+      "id": "design-lead",
+      "name": "design-lead",
+      "role": "Art Director",
+      "domain": "brand",
+      "status": "active"
+    },
+    {
+      "id": "visual-designer",
+      "name": "visual-designer",
+      "role": "Visual Designer",
+      "domain": "visual",
+      "status": "active"
+    }
+  ],
+  "taskTeams": [],
+  "notes": [
+    "S2 种子：当前 developmentTeam 是 DSH 过渡开发团队；taskTeams 为空，S2 只做只读展示。",
+    "S3 迁移：建立任务团队后导入任务/记忆卡/历史事件并替换本 roster；届时旧 DSH 任务板不再作为真相源。",
+    "本文件是 tracked seed（.chorus/workspace.json），不是运行时临时文件；成员变更需同步 AGENTS.md 团队事实与任务板成员表。"
+  ]
+}

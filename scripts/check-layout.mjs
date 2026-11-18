@@ -126,7 +126,7 @@ for (const d of requiredDirs) {
 }
 
 // 4. src 模块 README
-const srcModules = ['benchmarks', 'config', 'desktop', 'runtime', 'team', 'tasks', 'mechanisms', 'metrics', 'traces', 'review', 'policy', 'report', 'cli'];
+const srcModules = ['benchmarks', 'config', 'daemon', 'desktop', 'runtime', 'team', 'tasks', 'mechanisms', 'metrics', 'traces', 'review', 'policy', 'report', 'cli'];
 for (const m of srcModules) {
   if (!existsSync(join(`src/${m}/README.md`))) findings.push(`src/${m}/ 缺少 README.md`);
 }

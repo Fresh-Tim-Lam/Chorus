@@ -1,21 +1,22 @@
 /**
- * Chorus desktop dev server（S1-1）：loopback HTTP，服务品牌 landing 静态页与资产。
+ * Chorus desktop dev server（S1-1 静态壳 + S2-1 daemon API）：loopback HTTP。
  *
  * 路由：
  * - `GET /health`             → 200 `chorus-desktop-ok`（壳与验收探针用）
  * - `GET /api/state`          → 只读壳状态 JSON（app 身份 / 工作区 / 端口 / 平台）
+ * - `/api/*`（其余）          → 交给 `src/daemon/api.ts`：workspace/tasks/team/timeline/commands
  * - `GET /` `GET /index.html` → 渲染 `renderer/index.html`，注入 `__CHORUS_STATE_JSON__`
  *                               与 `__CHORUS_PORT__` 后返回
  * - `GET /assets/*`           → `src/desktop/assets/` 下的品牌资产（只读）
  * - 其余（`/styles.css` `/app.js` 等）→ `renderer/` 下的静态文件
  *
  * 端口从 5178 起，被占用时自动递增（最多 20 次）；只绑定回环地址，不对外监听。
- * 这里只有壳级静态资源，不提供业务 API——业务接口在 S2 由 Chorus daemon 提供。
  */
 import { readFileSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
+import { createDaemonApi, type DaemonApi } from '../daemon/api.js';
 
 export const DEFAULT_DEV_PORT = 5178;
 export const MAX_PORT_ATTEMPTS = 20;
@@ -44,6 +45,8 @@ export interface DevServerOptions {
   port?: number;
   /** 绑定地址，默认 127.0.0.1。 */
   host?: string;
+  /** 工作区根目录（`.chorus/` 所在）；省略时由 rendererDir 上溯三级推断（仓库根）。 */
+  workspaceRoot?: string;
 }
 
 export interface DevServerHandle {
@@ -115,19 +118,25 @@ function createRequestHandler(
   options: DevServerOptions,
   indexHtml: Buffer,
   portRef: { current: number },
+  daemonApi: DaemonApi,
 ): (request: IncomingMessage, response: ServerResponse) => void {
   const stateFor = (): DesktopState => ({ ...options.state, port: portRef.current });
   return (request, response) => {
-    const method = request.method ?? 'GET';
-    if (method !== 'GET' && method !== 'HEAD') {
-      send(response, 405, 'method not allowed', 'text/plain; charset=utf-8');
-      return;
-    }
     let pathname: string;
     try {
       pathname = new URL(request.url ?? '/', 'http://localhost').pathname;
     } catch {
       send(response, 400, 'bad request', 'text/plain; charset=utf-8');
+      return;
+    }
+    // S2-1：/api/* 交给 daemon API；/api/state 是壳状态，仍由这里处理（S1 兼容）。
+    if ((pathname === '/api' || pathname.startsWith('/api/')) && pathname !== '/api/state') {
+      void daemonApi.handle(request, response);
+      return;
+    }
+    const method = request.method ?? 'GET';
+    if (method !== 'GET' && method !== 'HEAD') {
+      send(response, 405, 'method not allowed', 'text/plain; charset=utf-8');
       return;
     }
     const reply = (status: number, body: string | Buffer, type: string): void => {
@@ -193,11 +202,13 @@ export async function startDevServer(options: DevServerOptions): Promise<DevServ
   const requestedPort = options.port ?? DEFAULT_DEV_PORT;
   const indexHtml = readIfFile(path.join(options.rendererDir, 'index.html'));
   if (!indexHtml) throw new Error(`desktop dev server: missing renderer/index.html under ${options.rendererDir}`);
+  const workspaceRoot = options.workspaceRoot ?? path.resolve(options.rendererDir, '..', '..', '..');
+  const daemonApi = createDaemonApi({ rootDir: workspaceRoot });
   const portRef = { current: requestedPort };
 
   for (let attempt = 0; attempt < MAX_PORT_ATTEMPTS; attempt += 1) {
     const port = requestedPort + attempt;
-    const handler = createRequestHandler(options, indexHtml, portRef);
+    const handler = createRequestHandler(options, indexHtml, portRef, daemonApi);
     const server = createServer((request, response) => {
       try {
         handler(request, response);

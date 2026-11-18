@@ -1,42 +1,197 @@
 /**
- * Chorus desktop landing 渲染逻辑（S1-1）。
+ * Chorus 五屏 MVP 渲染入口（S2-2）。
  *
- * 只做壳层展示：读取 server 注入的 `window.__CHORUS_STATE__`、preload 暴露的
- * `window.chorus.desktop`，填充工作区路径 / 端口 / Electron 版本，并给 5 个
- * 导航占位加本地选中态。不发起业务请求（S2 接 daemon 后再扩展）。
+ * hash 路由 `#/workspace` `#/team` `#/tasks` `#/command` `#/timeline`（刷新/深链保持），
+ * 每屏从 daemon API 拉数据并渲染；Command 屏 POST 后刷新命令列表。
+ * 三态：loading / error / empty；API 失败只影响当前屏，不白屏、不伪造执行。
+ * 纯 ES module，无框架/无新依赖；S1 smoke 依赖的 renderer ready 标记仍在本文件设置。
  */
-(() => {
-  const state = window.__CHORUS_STATE__ ?? {};
-  const desktop = window.chorus?.desktop ?? null;
+import { api } from './api.js';
+import {
+  emptyState,
+  errorState,
+  loadingState,
+  renderCommandRows,
+  renderCommandScreen,
+  renderTaskDetail,
+  renderTasksScreen,
+  renderTeamScreen,
+  renderTimelineScreen,
+  renderWorkspaceScreen,
+} from './views.js';
 
-  const setText = (selector, value) => {
-    if (value === undefined || value === null) return;
-    const element = document.querySelector(selector);
-    if (element) element.textContent = String(value);
-  };
+const appState = window.__CHORUS_STATE__ ?? {};
+const desktop = window.chorus?.desktop ?? null;
+const root = document.querySelector('#screen-root');
+const titleNode = document.querySelector('#screen-title');
+const connectionPill = document.querySelector('#connection-pill');
+const navItems = Array.from(document.querySelectorAll('[data-nav]'));
 
-  setText('[data-bind="workspace-path"]', state.workspaceRoot);
-  setText('[data-bind="port"]', state.port);
-  setText('[data-bind="electron-version"]', desktop?.runtime?.electron ?? 'unknown');
-  setText(
-    '[data-bind="platform"]',
-    `${desktop?.platform ?? state.platform ?? 'unknown'} · preload bridge ${desktop ? 'ok' : 'missing'}`,
-  );
+let taskFilter = 'all';
+let currentScreen = null;
+let currentData = null;
+let bootRendered = false;
 
-  const navItems = Array.from(document.querySelectorAll('[data-nav]'));
+const screens = [
+  { id: 'workspace', title: 'Workspace', load: () => api.getWorkspace(), render: (data) => renderWorkspaceScreen(data) },
+  { id: 'team', title: 'Team', load: () => api.getTeam(), render: (data) => renderTeamScreen(data) },
+  { id: 'tasks', title: 'Tasks', load: () => api.getTasks(), render: (data) => renderTasksScreen(data, taskFilter) },
+  { id: 'command', title: 'Command', load: () => api.getCommands(), render: (data) => renderCommandScreen(data) },
+  { id: 'timeline', title: 'Timeline', load: () => api.getTimeline(50), render: (data) => renderTimelineScreen(data) },
+];
+
+function routeFromHash() {
+  const raw = window.location.hash.replace(/^#/, '').replace(/^\/+/, '');
+  const id = raw.split('/')[0] || 'workspace';
+  return screens.find((screen) => screen.id === id) ?? screens[0];
+}
+
+function setActiveNav(id) {
   navItems.forEach((item) => {
-    item.addEventListener('click', () => {
-      navItems.forEach((other) => other.classList.toggle('is-active', other === item));
-      setText('[data-testid="shell-status"]', `${item.textContent.trim()} · S2 接入占位`);
-    });
+    const active = item.dataset.nav === id;
+    item.classList.toggle('is-active', active);
+    if (active) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
   });
+}
 
-  window.__CHORUS_RENDERER_READY__ = true;
-  document.documentElement.dataset.shellReady = 'true';
-  console.log('[chorus-desktop] renderer ready', {
-    appName: state.appName,
-    port: state.port,
-    wireframe: state.workspaceId,
-    preloadBridge: Boolean(desktop),
+function setConnection(kind, text) {
+  if (!connectionPill) return;
+  connectionPill.textContent = text;
+  connectionPill.classList.toggle('pill-ok', kind === 'online');
+  connectionPill.classList.toggle('pill-bad', kind === 'offline');
+}
+
+function applyStaticState() {
+  const statusNode = document.querySelector('[data-testid="shell-status"]');
+  if (statusNode) statusNode.textContent = `localhost:${appState.port ?? '—'}`;
+  const identityNode = document.querySelector('[data-testid="shell-identity"]');
+  if (identityNode) {
+    identityNode.textContent = `${desktop?.appName ?? 'Chorus'} · electron ${desktop?.runtime?.electron ?? 'unknown'}`;
+  }
+}
+
+async function renderScreen(screen = routeFromHash()) {
+  currentScreen = screen;
+  titleNode.textContent = screen.title;
+  root.dataset.activeScreen = screen.id;
+  setActiveNav(screen.id);
+  root.innerHTML = loadingState(`正在加载 ${screen.title}…`);
+  try {
+    const data = await screen.load();
+    currentData = data;
+    root.innerHTML = screen.render(data);
+    setConnection('online', `connected · localhost:${appState.port ?? '—'}`);
+  } catch (error) {
+    currentData = null;
+    root.innerHTML = errorState(error instanceof Error ? error.message : String(error));
+    setConnection('offline', 'daemon offline');
+  }
+  if (!bootRendered) {
+    bootRendered = true;
+    window.__CHORUS_RENDERER_READY__ = true;
+    document.documentElement.dataset.shellReady = 'true';
+    console.log('[chorus-desktop] renderer ready', {
+      screen: screen.id,
+      port: appState.port,
+      preloadBridge: Boolean(desktop),
+    });
+  }
+}
+
+async function showTaskDetail(taskId) {
+  const detail = document.querySelector('#task-detail');
+  if (!detail) return;
+  detail.innerHTML = loadingState(`正在加载 ${taskId}…`);
+  try {
+    detail.innerHTML = renderTaskDetail(await api.getTask(taskId));
+  } catch (error) {
+    detail.innerHTML = errorState(error instanceof Error ? error.message : String(error));
+  }
+}
+
+async function refreshCommandList() {
+  const container = document.querySelector('[data-command-list]');
+  if (!container) return;
+  try {
+    const commands = await api.getCommands();
+    container.innerHTML =
+      commands.length > 0
+        ? `<ul class="command-list">${renderCommandRows(commands)}</ul>`
+        : emptyState('暂无命令', '提交后以 C-#### 递增写入命令日志。');
+  } catch {
+    /* 列表刷新失败不覆盖已有提交成功提示；下次进入 Command 屏会重新加载。 */
+  }
+}
+
+async function submitCommand(form) {
+  const textarea = form.querySelector('[data-testid="command-input"]');
+  const actorInput = form.querySelector('[data-testid="command-actor"]');
+  const submit = form.querySelector('[data-testid="command-submit"]');
+  const message = form.querySelector('[data-command-message]');
+  const text = textarea?.value?.trim() ?? '';
+  if (text === '') {
+    message.textContent = '命令文本不能为空';
+    message.dataset.tone = 'error';
+    return;
+  }
+  message.textContent = '提交中…';
+  message.dataset.tone = 'pending';
+  submit.disabled = true;
+  try {
+    const command = await api.postCommand(text, actorInput?.value?.trim() || 'user');
+    textarea.value = '';
+    message.dataset.tone = 'ok';
+    message.textContent = `已记录 ${command.id} · status=${command.status}`;
+    await refreshCommandList();
+  } catch (error) {
+    message.dataset.tone = 'error';
+    message.textContent = `提交失败：${error instanceof Error ? error.message : String(error)}`;
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+navItems.forEach((item) => {
+  item.addEventListener('click', () => {
+    window.location.hash = item.dataset.route ?? '#/workspace';
   });
-})();
+});
+
+window.addEventListener('hashchange', () => {
+  taskFilter = 'all';
+  void renderScreen(routeFromHash());
+});
+
+root.addEventListener('click', (event) => {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const goto = target.closest('[data-goto]');
+  if (goto) {
+    window.location.hash = goto.dataset.goto ?? '#/workspace';
+    return;
+  }
+  const retry = target.closest('[data-retry]');
+  if (retry) {
+    void renderScreen(currentScreen ?? routeFromHash());
+    return;
+  }
+  const filter = target.closest('[data-task-filter]');
+  if (filter) {
+    taskFilter = filter.dataset.taskFilter ?? 'all';
+    if (currentData !== null && currentScreen) root.innerHTML = currentScreen.render(currentData);
+    return;
+  }
+  const taskRow = target.closest('[data-task-id]');
+  if (taskRow) void showTaskDetail(taskRow.dataset.taskId ?? '');
+});
+
+root.addEventListener('submit', (event) => {
+  const form = event.target instanceof Element ? event.target.closest('[data-command-form]') : null;
+  if (!form) return;
+  event.preventDefault();
+  void submitCommand(form);
+});
+
+applyStaticState();
+void renderScreen(routeFromHash());
