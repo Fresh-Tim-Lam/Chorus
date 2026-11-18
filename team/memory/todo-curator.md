@@ -17,6 +17,7 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## todo-curator · 规划：软件工程知识团队（案例分析/方法研讨/基准实验基础设施）
 <!-- task-id: task-44 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -26,6 +27,23 @@ authority: machine
 authority: machine
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\design\README.md": file has not been read — read the file, then retry
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\todo\requests.md": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## todo-curator · 规划：Chorus 团队架构可视化（Covenant 魔改）+ AOCI 给 Chorus 配实例
+<!-- task-id: task-45 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-45「规划：Chorus 团队架构可视化（Covenant 魔改）+ AOCI 给 Chorus 配实例」：docs/design/0016-architecture-visualization-in-chorus.md, docs/design/0017-aoci-chorus-bootstrap.md, docs/design/README.md, todo/plan.md, todo/requests.md, docs/working/2026-11-19-architecture-viz-and-aoci.md, docs/working/README.md, docs/working/ideas.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 grep 失败：Error: grep search failed (exit 2): rg: C:\Users\Lam Tim\.dsh\profiles\node_modules\@anthropic-ai\sdk: 系统找不到指定的路径。 (os error 3)
+- 工具 grep 失败：Error: grep search failed (exit 2): rg: D:\DeepSeek Harness\resources\app.asar\dsh\docs: IO error for operation on D:\DeepSeek Harness\resources\app.asar\dsh\docs: 系统找不到指定的路径。 (os error 3)
+- 工具 team_task_update 失败：Error: stale team task "task-45" revision 2; current revision is 1
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）

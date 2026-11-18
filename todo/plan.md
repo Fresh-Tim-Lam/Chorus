@@ -126,6 +126,28 @@
 
 **硬约束**：SE 团队产出只作提案（基准/实验/指标由各自 owner 定稿）；不复制原始事件/命令输出；不做个人绩效排名；不替代评审/验收；不新增顶层目录。
 
+## 后续工作项：团队架构可视化（D39–D42）
+
+> 来源：用户 2026-11-19 原话（`requests.md`）+ 提案 [`docs/design/0016-architecture-visualization-in-chorus.md`](../docs/design/0016-architecture-visualization-in-chorus.md)（task-45）。**在 0016 裁决前不改 `tool/covenant/`、不建生成器。**
+
+| ID | 工作项 | 优先级 | 依赖 | 验收 |
+|---|---|---|---|---|
+| D39 | P0：数据管道 + `scripts/gen-team-cvn.mjs` + `arch/generated/team.cvn.yaml`（组织/角色/写域/任务归属）+ `covenant check` 0 error | P1 | 0016 确认；写域登记（scripts/arch/renderer） | 图可打开；覆盖全部成员与 role/domain；生成幂等；无敏感信息 |
+| D40 | P1：只读渲染 + Team 屏“架构图”tab（daemon 静态路由 + iframe + 陈旧提示） | P1 | D39 | Chorus 窗口内可看图；数据与 workspace/board 一致；只读 |
+| D41 | P1/P2：Covenant 魔改边界落地：L0 语义损失清单 → 如需 L1 `team-org@1` patch/overlay + upstream sync + MIT/UPSTREAM 记录 + arch/README 规则修订 | P2 | D39、D40；用户/Lead 批 L1 | L1 可重复构建；升级可重放；golden 回归通过；规则变更已登记 |
+| D42 | P2：bundle 三图（产品/流程/团队）+ 事件刷新 + `--check` 漂移 + 只读回链 | P2 | D40、D41；S3 运行时事件 | 三图并列；刷新/陈旧提示；评审可引用快照 |
+
+## 后续工作项：AOCI 独立实例（D43–D44）
+
+> 来源：用户 2026-11-19 原话（已授权）+ 提案 [`docs/design/0017-aoci-chorus-bootstrap.md`](../docs/design/0017-aoci-chorus-bootstrap.md)（task-45）。**本次只规划，不执行 init/不写索引。**
+
+| ID | 工作项 | 优先级 | 依赖 | 验收 |
+|---|---|---|---|---|
+| D43 | AOCI 独立 Chorus 实例：探针 → `init` → scope/排除 → `scan` baseline → `.aoci` git 边界 → owner/回滚预案（人工执行） | P1 | 用户授权（已有）；Lead 指派 Indexer；0017 Q1–Q4 | `aoci.txt`/`.aoci` 生成且 baseline 绑定 commit；`.env`/artifacts/PDF 被排除；AGENTS.md 改动已 review |
+| D44 | `aoci-chorus` MCP 注册 + 首次索引（overview/maintain/update 批次 + verify aligned）+ 文档分工/索引链接 | P1 | D43；现有 aoci/aoci-covenant 不动 | overview 返回 Chorus root；verify aligned；现有两实例零改动；文档已链接 |
+
+> 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
+
 ## P1 准备
 
 - 任务类固定为 `doc` / `code-small` / `code-large` / `review` / `research`（见 `.chorus/metrics.yaml`），不得临时新造；
@@ -141,3 +163,5 @@
 4. must-have 能力清单（spike §2）是否需要增删：尤其是「自定义工作台 UI」「替换 agent loop」是否属于自用必需。
 5. skill 沉淀与日志机制的存储位置/写域/保留期/是否晋升 DSH 全局库：见 `docs/design/0013-agent-skill-and-worklog.md` §10（Q1–Q7），待用户/Lead 裁决后启动 D20。
 6. 软件工程知识团队的定位/起步人数/存储与**案例数据边界**/与论文团队及基准实验接口：见 `docs/design/0014-software-engineering-knowledge-team.md` §11（Q1–Q7），待用户/Lead 裁决后启动 D29。
+7. 团队架构可视化的入口（Team tab/新屏）、Covenant 魔改层级（L0 映射/L1 扩展/L2 fork）、生成物是否入库：见 `docs/design/0016-architecture-visualization-in-chorus.md` §10（Q1–Q7），待裁决后启动 D39；涉及修订 `arch/README.md` 的“不 fork”规则。
+8. AOCI 独立实例命名/scope 排除/owner/首索引粒度：见 `docs/design/0017-aoci-chorus-bootstrap.md` §9（Q1–Q7），待裁决后由 Lead 指派 Indexer 执行 D43。

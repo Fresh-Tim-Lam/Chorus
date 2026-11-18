@@ -182,3 +182,16 @@
 - 文件粒度/片区维护：新增 [`team/module-owners.md`](../team/module-owners.md) 与 [`scripts/check-granularity.mjs`](../scripts/check-granularity.mjs)，`pnpm check` 现在检查 `src` ≤300 行、`tests` ≤400 行、`src/*` 有 README；片区 owner 各自维护，Lead 审计；
 - 规划文档 [`docs/design/0015-module-ownership-and-index.md`](../docs/design/0015-module-ownership-and-index.md)；
 - `xerj`：记录为“帮助找解决方案的工具”，当前不使用，不建依赖/不接入；后续需要时另立评估。
+
+## 2026-11-19 团队架构可视化 + AOCI 给 Chorus 配
+
+**用户原话**：
+
+> 写入todo:   chorus里面的团队需要架构可视化 可以基于covenant魔改；   AOCI可以给chorus配
+
+**处理**：
+
+- 可视化提案 [`docs/design/0016-architecture-visualization-in-chorus.md`](../docs/design/0016-architecture-visualization-in-chorus.md)：对象 = 团队/角色/写域/任务归属/协作（不只是产品 C4）；Covenant L0 适配层（不改 vendored kit）→L1 扩展层（`tool/covenant-chorus/` 最小 patch + 上游同步）→L2 fork（最后手段）边界与 MIT/UPSTREAM 要求；数据管道 `.chorus/workspace.json` + board + dispatch-log → `arch/generated/team.cvn.yaml` → `check`/`build` → Team 屏 iframe（只读）；P0–P2、风险；
+- AOCI 提案 [`docs/design/0017-aoci-chorus-bootstrap.md`](../docs/design/0017-aoci-chorus-bootstrap.md)：独立 Chorus 实例 `aoci-chorus`（`--repo D:\AAA_Project\Chorus`），不覆盖 Memoria/Covenant；scope 排除（`.env`/artifacts/node_modules/PDF 等）、baseline/首索引、Indexer 独占写、探针→init→scan→verify 步骤、回滚与风险；**本次只规划，不执行 init/不写索引**；
+- `todo/plan.md` 续接 D39–D44（可视化 4 项 + AOCI 2 项），开放问题第 7/8 条；工作笔记 [`docs/working/2026-11-19-architecture-viz-and-aoci.md`](../docs/working/2026-11-19-architecture-viz-and-aoci.md)；
+- 当前均为**提议**，待用户/Lead 裁决 0016 §10 / 0017 §9；未改代码/AGENTS/品牌/`tool/covenant/`；未配置真实 AOCI；未 commit。

@@ -40,6 +40,8 @@
 | I-019 | B0-1 持久任务板 + `chorus task` CLI 通过：首轮独立评审 request-changes（F1 并发 lost-update）→ 修复（`board.lock` + 锁内重读）→ 复审 approve；门禁 4 files / 19 tests | `decided` | 2026-11-17；commit `e01c3bd`；[`B0-1-review.md`](../../.chorus/reviews/B0-1-review.md)、[`B0-1-review-r2.md`](../../.chorus/reviews/B0-1-review-r2.md)；task-3 / task-7 / task-8 | [§2.11](2026-11-17-session-ideas.md#211-b0-1-完成与独立评审2026-11-17-晚) |
 | I-020 | 单 agent skill 沉淀 + 日志撰写机制：`team/skills/`（candidate→draft→review→active→deprecated，2 成功 + 1 失败复盘 + 非作者评审晋升）+ `team/worklog/`（逐任务/日/周，append-only、脱敏）；服务 Lead 派单/交接与经验积累；MVP P0–P3 | `decision-candidate` | 2026-11-18 用户原话；[`0013`](../design/0013-agent-skill-and-worklog.md)（提议）；[`plan.md`](../../todo/plan.md) D20–D27；task-42 | [笔记](2026-11-18-agent-skill-and-worklog.md) |
 | I-021 | 软件工程知识团队：分析真实事例（trajectory/dispatch/events/reviews/benchmarks）→ 案例报告/编码手册/失败分类/方法卡 → 服务基准任务、实验预注册与指标口径；与论文团队分工（文献 vs 事例）；2–3 人起步 | `decision-candidate` | 2026-11-19 用户原话；[`0014`](../design/0014-software-engineering-knowledge-team.md)（提议）；[`plan.md`](../../todo/plan.md) D29–D35；task-44 | [笔记](2026-11-19-software-engineering-knowledge-team.md) |
+| I-022 | Chorus 团队架构可视化：组织/角色/写域/任务归属/协作投影；Covenant L0 映射（不改 vendored kit）→ L1 最小 patch → L2 fork 的魔改边界；workspace+board+dispatch → `arch/generated/team.cvn.yaml` → 只读内嵌 | `decision-candidate` | 2026-11-19 用户原话；[`0016`](../design/0016-architecture-visualization-in-chorus.md)（提议）；[`plan.md`](../../todo/plan.md) D39–D42；task-45 | [笔记](2026-11-19-architecture-viz-and-aoci.md) |
+| I-023 | AOCI 给 Chorus 配独立实例：新增 `aoci-chorus`（`--repo D:\AAA_Project\Chorus`），scope 排除/baseline/首索引/Indexer 独占写；不覆盖 Memoria/Covenant、本次只规划不写索引 | `decision-candidate` | 2026-11-19 用户授权；[`0017`](../design/0017-aoci-chorus-bootstrap.md)（提议）；[`plan.md`](../../todo/plan.md) D43–D44；task-45 | [笔记](2026-11-19-architecture-viz-and-aoci.md) |
 
 ### 2.1 冲突与裁决状态（详见笔记 §4）
 
@@ -61,6 +63,7 @@
 | [`2026-11-17-session-ideas.md`](2026-11-17-session-ideas.md) | 2026-11-17 会话结构化笔记：B0 自举、DSH 过渡团队、Leader 能力矩阵、搬家检查表、Covenant C0–C4、术语极简、当前团队事实、N1/EXP-001 结果、集体判断与记忆卫生（§2.10）、B0-1 完成与独立评审（§2.11）、8 项冲突、8 项候选决策、升级建议清单 | 现行（`e01c3bd` 已提交；2026-11-17 晚追加 §2.10/§2.11） |
 | [`2026-11-18-agent-skill-and-worklog.md`](2026-11-18-agent-skill-and-worklog.md) | 单 agent skill 沉淀 + 日志撰写机制：提案摘要、设计缺口、待裁决 Q1–Q7、候选去向；对应 0013 / plan D20–D27 | 现行（2026-11-18） |
 | [`2026-11-19-software-engineering-knowledge-team.md`](2026-11-19-software-engineering-knowledge-team.md) | 软件工程知识团队：提案摘要、设计缺口、待裁决 Q1–Q7、候选去向；对应 0014 / plan D29–D35 | 现行（2026-11-19） |
+| [`2026-11-19-architecture-viz-and-aoci.md`](2026-11-19-architecture-viz-and-aoci.md) | 团队架构可视化（Covenant 魔改/数据管道）+ AOCI 独立实例：提案摘要、设计缺口、待裁决、候选去向；对应 0016/0017 / plan D39–D44 | 现行（2026-11-19） |
 | [`README.md`](README.md) | 本目录职责、边界、依赖、设计取舍、约束与维护规则 | 现行 |
 
 ## 4. 维护规则
@@ -81,3 +84,4 @@
 | 2026-11-17 | 同步 B0-1 完成与团队事实（task-9）：I-012 更新为 5 人开发团队、I-005 改 `decided`（dev-implementer/dev-reviewer 已 spawn）；新增 I-019（B0-1 独立评审通过，`e01c3bd`，4 files / 19 tests）；C-03 改 resolved；I-017/I-018 来源更正为已提交；未改正式文档。 |
 | 2026-11-18 | 追加 I-020（单 agent skill 沉淀 + 日志撰写机制，对应 0013 提案与 plan D20–D27），登记笔记 `2026-11-18-agent-skill-and-worklog.md`；未改正式决策/计划（计划项由 task-42 写入 plan）（todo-curator）。 |
 | 2026-11-19 | 追加 I-021（软件工程知识团队，对应 0014 提案与 plan D29–D35），登记笔记 `2026-11-19-software-engineering-knowledge-team.md`；未改正式决策/基准/实验数据（todo-curator）。 |
+| 2026-11-19 | 追加 I-022（团队架构可视化，0016 / D39–D42）与 I-023（AOCI 独立实例，0017 / D43–D44），登记笔记 `2026-11-19-architecture-viz-and-aoci.md`；未改 `tool/covenant/`、未执行 AOCI init/索引（todo-curator）。 |

@@ -21,7 +21,7 @@ Covenant 是 **L0 图示契约工具**，不是 UI、不是运行时、不是任
 - 不用 Covenant 做任务板、指标看板、机制状态机（这些是 Chorus 自己的运行时数据）；
 - 不把 Covenant 当 worker 运行时依赖；worker（DSH session）不加载它；
 - 不把看板当 IDE 或产品 UI；
-- 不 fork / 修改 Covenant 源码：工具作为 `tool/covenant/` 原样副本使用；上游当前 package 声明 MIT，最终以 `tool/covenant/LICENSE` 与上游法务判断为准。
+- **不直接改 vendored `tool/covenant/`**：它保持上游原样副本；Chorus 团队架构可视化先走 L0 适配层（生成 `.cvn.yaml` + 内置剖面），不污染上游。用户已授权“可基于 Covenant 魔改”：确需注册 team/role/write-scope 词表时，另立 L1 决策并在独立目录 `tool/covenant-chorus/` 做最小 patch（记录 MIT/UPSTREAM/同步策略），不把业务语义写进上游内核；L2 真 fork 仅最后手段。详见 [`../docs/design/0016-architecture-visualization-in-chorus.md`](../docs/design/0016-architecture-visualization-in-chorus.md) 与 D-046。
 
 ## 2. 当前契约文件
 
