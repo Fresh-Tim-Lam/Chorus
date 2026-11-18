@@ -22,6 +22,7 @@
 | [`0012-self-iteration-and-daemon-lifetime.md`](0012-self-iteration-and-daemon-lifetime.md) | 自举迭代时壳/daemon/Agent 生命周期：UI 可死、团队不死，drain/resume/双实例 | 提议（S3-3b 实现） |
 | [`0013-agent-skill-and-worklog.md`](0013-agent-skill-and-worklog.md) | 单 agent skill 沉淀（生命周期/晋升/TTL）与逐任务/日/周日志机制；服务派单与经验积累 | 提议（待确认，P0–P3） |
 | [`0014-software-engineering-knowledge-team.md`](0014-software-engineering-knowledge-team.md) | 软件工程知识团队：真实事例分析、方法研讨、案例库/编码手册，服务基准/实验/指标基础设施 | 提议（待确认，P0–P3） |
+| [`0015-module-ownership-and-index.md`](0015-module-ownership-and-index.md) | 模块 owner、文件粒度守卫与索引边界；AOCI 未绑定 Chorus 的事实与接入前置条件 | 生效（2026-11-19） |
 | [`brand/README.md`](brand/README.md) | 品牌与视觉设计小组：职责、边界、产出与验收 | 生效（设计小组） |
 
 ## ADR 规则

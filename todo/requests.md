@@ -168,3 +168,17 @@
 - 规划提案 [`docs/design/0014-software-engineering-knowledge-team.md`](../docs/design/0014-software-engineering-knowledge-team.md)：与论文调研团队分工、使命/边界（不做产品实现/个人排名/替代评审）、最小角色（case curator / SE methodologist / benchmark-experiment liaison / reviewer / seminar convener，2–3 人起步）、事例来源与数据边界（trajectory/dispatch/events/command-results/reviews/benchmarks，脱敏+证据链）、分析方法（案例协议/编码/过程挖掘/失败分类/对照消融/预注册）、基础设施接口（benchmarks/experiment-log/metrics/research）、内部研讨机制、P0–P3、风险；
 - `todo/plan.md` 续接 D29–D35（优先级/依赖/验收）；工作笔记 [`docs/working/2026-11-19-software-engineering-knowledge-team.md`](../docs/working/2026-11-19-software-engineering-knowledge-team.md)；
 - 当前为**提议**，待用户/Lead 裁决 0014 §11 的 Q1–Q7 后启动 D29；未改代码/AGENTS/实验数据/品牌。
+
+## 2026-11-19 课程资料档案 / AOCI / 文件粒度与片区 owner
+
+**用户原话**：
+
+> ”D:\AAA_Courses\软件工程概论“参考资料入档案，给专门的人员使用； 我不知道你们现在还没有使用AOCI维护，而且我也不知道你们代码开发是否遵循了单文件只承载最小粒度内容，让文件夹承载次一级语义，避免行列索引维护的高昂，变成单文件索引，这事情得派专门团队/人做，或者说，负责自己片区的人就得负责维护，  我也不知道你们知不知道使用到xerj，不过xerj是帮助找解决方案的，现在用不着现在
+
+**处理**：
+
+- 课程资料归档到 [`research/archive/se-intro/`](../research/archive/se-intro/README.md)：教材 16 章 markdown + 作业 + 教材 PDF（PDF 本地保存、gitignored）；清单含来源/大小/sha256/排除项；`.memoria`、旧 pipeline、debug 日志不入档；
+- AOCI 现状：**未绑定 Chorus**；AOCI MCP 的 runtime root 是 `D:\AAA_Jupyter\Memoria`，不能冒充 Chorus 索引；当前架构契约用 Covenant、模块语义用文件夹 README（详见 0015）；
+- 文件粒度/片区维护：新增 [`team/module-owners.md`](../team/module-owners.md) 与 [`scripts/check-granularity.mjs`](../scripts/check-granularity.mjs)，`pnpm check` 现在检查 `src` ≤300 行、`tests` ≤400 行、`src/*` 有 README；片区 owner 各自维护，Lead 审计；
+- 规划文档 [`docs/design/0015-module-ownership-and-index.md`](../docs/design/0015-module-ownership-and-index.md)；
+- `xerj`：记录为“帮助找解决方案的工具”，当前不使用，不建依赖/不接入；后续需要时另立评估。

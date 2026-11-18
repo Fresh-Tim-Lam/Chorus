@@ -1,0 +1,117 @@
+{
+  "schema": "chorus/course-archive/v1",
+  "sourceRoot": "D:\\\\AAA_Courses\\\\软件工程概论",
+  "archivedAt": "2026-11-18T16:18:52.401Z",
+  "usage": "Internal reference archive for the planned SE knowledge team and research/benchmark/experiment work; do not redistribute.",
+  "copyright": "Course materials remain the property of their authors/publisher; archived for internal study only.",
+  "files": [
+    {
+      "path": "教材/00_前言与目录.md",
+      "bytes": 45239,
+      "sha256": "71e5f7951b6729349a6a7dcc87f1ce562ec672fa4b3176f176c1e5970c4fc28f"
+    },
+    {
+      "path": "教材/01_第1章_软件与软件工程的概念.md",
+      "bytes": 76861,
+      "sha256": "952573d8a59e0582757dbc7ad56b4fcd9cedfb625b7d550b60e2490b4e1992c2"
+    },
+    {
+      "path": "教材/02_第2章_软件生存期模型.md",
+      "bytes": 38628,
+      "sha256": "9f092033023bee613f24b3c354250cdeb2fc3930c402a16e6b30cbe282b55015"
+    },
+    {
+      "path": "教材/03_第3章_软件需求获取与结构化分析方法.md",
+      "bytes": 100560,
+      "sha256": "7d5808d3629a8e5f4785899dbdbaf216e9480b2ebd65215353e0128563c6e772"
+    },
+    {
+      "path": "教材/04_第4章_结构化设计方法.md",
+      "bytes": 177153,
+      "sha256": "7dc508d779514e8e898ae3ca3d76ef52a285cc1a566766c6e75deb5ef598df5a"
+    },
+    {
+      "path": "教材/05_第5章_面向对象方法与UML.md",
+      "bytes": 90754,
+      "sha256": "3f1ee3e2256c82733641b49bd1a5c96236b5d7dabc4d1be5df11687ccca59c3e"
+    },
+    {
+      "path": "教材/06_第6章_面向对象分析.md",
+      "bytes": 52725,
+      "sha256": "baf2536fdd7516e459cad2114c802e772fc06820296d2af08991a8a9983c2d5c"
+    },
+    {
+      "path": "教材/07_第7章_软件体系结构与设计模式.md",
+      "bytes": 95274,
+      "sha256": "1a72d68dceaa3796fb0791a80b2b78ec32513e03ff681abd950a5fa81801b311"
+    },
+    {
+      "path": "教材/08_第8章_面向对象设计.md",
+      "bytes": 75761,
+      "sha256": "9201a88313c903a16c50f53b5c0e4f2ae02c418d605af7ec24c4ae19bcfaf699"
+    },
+    {
+      "path": "教材/09_第9章_软件实现.md",
+      "bytes": 55698,
+      "sha256": "bf24f4d4de4e2614858b85669266b5af7aaae351a43059d6c3239bcd13d02f9e"
+    },
+    {
+      "path": "教材/10_第10章_软件测试方法.md",
+      "bytes": 127860,
+      "sha256": "e76f9837510c0d25af5fbd3eed46538d6dac58f5479b7ac615652d2a3352c40f"
+    },
+    {
+      "path": "教材/11_第11章_软件维护.md",
+      "bytes": 45387,
+      "sha256": "15d2e9e08610a7860349930fd25240682d71c6ea95d398b74e136c02f6152172"
+    },
+    {
+      "path": "教材/12_第12章_软件过程与软件过程改进.md",
+      "bytes": 73668,
+      "sha256": "6b56e7079318c013769254cb420bf0d367550ac9ba5f349b418c7c9b2cdcafbb"
+    },
+    {
+      "path": "教材/13_第13章_软件项目管理.md",
+      "bytes": 149726,
+      "sha256": "ffbd3783c2fcb79fc2ccf0c512aecc45a25d8d58f080958666ceaa38c0ef53c5"
+    },
+    {
+      "path": "教材/14_第14章_软件工程标准及软件文档.md",
+      "bytes": 52461,
+      "sha256": "d9655ad0b2ba6e0ec51838f3f83ecad9582572ab902f534eb1c996c39969775c"
+    },
+    {
+      "path": "教材/15_第15章_软件人员的职业道德和社会责任.md",
+      "bytes": 20409,
+      "sha256": "f7e0b851d1a2a58b0ac50ccb25a3aa63c83a179ab057ce2e55b996b316eeb165"
+    },
+    {
+      "path": "软件工程概论.pdf",
+      "bytes": 89708277,
+      "sha256": "a39986ba0cc2ff5e6d42f707c697b38c7f812d4bf8057dcdb33dcd8044652031"
+    },
+    {
+      "path": "assignments/weekly-homework.md",
+      "bytes": 40033,
+      "sha256": "58788c433cc793a00837941d35f6f93309540bb884e3031eec12e21d9341aedf"
+    }
+  ],
+  "excluded": [
+    {
+      "path": ".memoria/**",
+      "reason": "private/local memory data, 1186 files/93.7MB; not course reference"
+    },
+    {
+      "path": "教材_pipeline_old/**",
+      "reason": "old pipeline artifacts/slides, 434 files/19.3MB; superseded and redundant"
+    },
+    {
+      "path": "mapping-debug.log",
+      "reason": "debug log, not reference material"
+    },
+    {
+      "path": "undo-debug.log",
+      "reason": "debug log, not reference material"
+    }
+  ]
+}

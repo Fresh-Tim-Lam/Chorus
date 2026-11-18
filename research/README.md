@@ -20,6 +20,7 @@
 | [`roster.md`](roster.md) | 研究团队角色、写域、spawn 规格 | 已定义 |
 | [`agenda.md`](agenda.md) | 研究问题、假设、90 天计划、交付物 | 已定义 |
 | [`sources/`](sources/README.md) | 论文/项目来源地图与阅读清单 | 初始地图 |
+| [`archive/`](archive/README.md) | 外部参考资料档案（课程教材/作业/PDF；只读，供 SE 知识团队使用） | 首档：软件工程概论 |
 | [`notes/`](notes/README.md) | 单篇/单人深读笔记 | 首篇：Feng-Feng Wei |
 | `reproductions/` | 论文复现记录（待建） | — |
 | `benchmarks/` | 科研基准（待建；产品基准在 `benchmarks/n1/`） | — |

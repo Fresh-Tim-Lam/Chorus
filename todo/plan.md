@@ -116,6 +116,14 @@
 | D34 | P2：双周案例/方法研讨 + 月度“案例→方法→任务”gate | P2 | D29 | 研讨 memo；每月 1 页简报；产出任务进计划 |
 | D35 | P3：案例自动采集/回放 + 与 Chorus 事件导出/报告集成 | P3 | D31、D33、S3 运行时事件 | 自动骨架人工复核通过；重放两次一致 |
 
+## 后续工作项：课程档案 / 模块 owner / AOCI（D36–D38）
+
+| ID | 工作项 | 优先级 | 依赖 | 验收 |
+|---|---|---|---|---|
+| D36 | 模块 owner 表 + 文件粒度守卫：`team/module-owners.md`、`scripts/check-granularity.mjs` 纳入 `pnpm check` | P1 | 无 | `pnpm check` 绿；每个 `src/*` 有 owner/README；超 300 行会被拒绝 |
+| D37 | AOCI 接入 Chorus：另配 Chorus 仓库根/scope、主索引与维护批次 | P2 | 独立 AOCI 实例/配置；owner 登记 | AOCI root 指向 Chorus；全量索引可用；不冒充 Memoria 索引 |
+| D38 | 课程档案维护：`research/archive/se-intro/` 的清单/哈希/PDF 本地副本；新增档按同一格式 | P2 | 无 | 清单可复核；版权/排除项明确；SE 团队可直接引用 |
+
 **硬约束**：SE 团队产出只作提案（基准/实验/指标由各自 owner 定稿）；不复制原始事件/命令输出；不做个人绩效排名；不替代评审/验收；不新增顶层目录。
 
 ## P1 准备

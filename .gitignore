@@ -60,3 +60,7 @@ Desktop.ini
 
 # --- S3-3b-1 chorusd runtime state ---
 .chorus/daemon/
+
+# --- 外部课程资料档案：正文入库，PDF/大二进制只留本地 ---
+research/archive/se-intro/*.pdf
+research/archive/**/*.pdf
