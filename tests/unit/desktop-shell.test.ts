@@ -11,6 +11,8 @@ const indexHtml = read('index.html');
 const appJs = read('app.js');
 const shellJs = read('shell/shell.js');
 const shellCss = read('shell/shell.css');
+const tabsViewJs = read('shell/tabs-view.js');
+const tabModelJs = read('shell/tab-model.js');
 const agentCatalogJs = read('shell/agent-catalog.js');
 const agentListJs = read('shell/agent-list.js');
 const startupCheckTs = readFileSync(path.join(repoRoot, 'src', 'desktop', 'app', 'startup-check.ts'), 'utf8');
@@ -30,9 +32,9 @@ describe('UI-25 minimal shell', () => {
     expect(indexHtml).toContain('window.__CHORUS_STATE__ = __CHORUS_STATE_JSON__;');
     expect(indexHtml).toContain('<script type="module" src="/app.js"></script>');
     expect(appJs).toContain("import './shell/shell.js'");
-    expect(shellJs).toContain('从左侧选择 Agent 或文件');
-    expect(shellJs).toContain('data-testid="empty-state"');
-    expect(shellJs).toContain('data-testid="architecture-page"');
+    expect(tabsViewJs).toContain('从左侧选择 Agent 或文件');
+    expect(tabsViewJs).toContain('data-testid="empty-state"');
+    expect(tabsViewJs).toContain('data-testid="architecture-page"');
     expect(indexHtml).toContain('data-testid="split-toggle"');
     expect(shellCss).toContain('.activity-bar');
     expect(shellCss).toContain('.workspace-sidebar');
@@ -50,7 +52,9 @@ describe('UI-25 minimal shell', () => {
     expect(shellJs).toContain('window.__CHORUS_RENDERER_READY__ = true');
     expect(shellJs).toContain('document.documentElement.dataset.shellReady');
     expect(shellJs).toContain('data-sidebar-tab');
-    expect(shellJs).toContain('data-tab-close');
+    expect(tabsViewJs).toContain('data-tab-close');
+    expect(tabModelJs).toContain('MAX_TABS_PER_PANE = 10');
+    expect(tabModelJs).toContain('ARCHITECTURE_ID');
     expect(shellJs).toContain('history.replaceState');
   });
 

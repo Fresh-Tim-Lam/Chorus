@@ -296,7 +296,30 @@ body {
   background: var(--color-bg-canvas);
 }
 
-.main-tabbar {
+.main-panes {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.main-pane {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.main-pane--right {
+  border-left: 1px solid var(--color-border);
+}
+
+.main-pane[hidden] {
+  display: none;
+}
+
+.pane-tabbar {
   display: flex;
   flex: 0 0 34px;
   align-items: stretch;
@@ -305,7 +328,8 @@ body {
 }
 
 .main-sidebar-toggle,
-.split-placeholder {
+.split-placeholder,
+.pane-close {
   display: grid;
   flex: 0 0 34px;
   place-items: center;
@@ -318,15 +342,25 @@ body {
   cursor: pointer;
 }
 
-.main-sidebar-toggle:hover {
+.main-sidebar-toggle:hover,
+.split-placeholder:hover,
+.pane-close:hover {
   color: var(--color-text-primary);
   background: var(--color-bg-panel);
 }
 
 .split-placeholder {
   border-left: 1px solid var(--color-border);
+}
+
+.split-placeholder:disabled {
   color: var(--color-text-disabled);
-  cursor: default;
+  cursor: not-allowed;
+}
+
+.pane-close {
+  border-left: 1px solid var(--color-border);
+  font-size: 16px;
 }
 
 .main-tabs {
@@ -335,16 +369,17 @@ body {
   min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
+  scrollbar-width: thin;
 }
 
 .main-tab {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   max-width: 260px;
   height: 34px;
-  padding: 0 10px;
+  padding: 0 8px 0 10px;
   border: 0;
   border-right: 1px solid var(--color-border);
   color: var(--color-text-secondary);
@@ -352,6 +387,12 @@ body {
   font: inherit;
   font-size: var(--fs-sm);
   cursor: pointer;
+}
+
+.main-tab-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .main-tab.is-active {
@@ -394,6 +435,26 @@ body {
   height: 100%;
   min-height: 0;
   background: var(--color-bg-canvas);
+}
+
+.tab-placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+}
+
+.tab-placeholder-title {
+  max-width: min(560px, 80%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-placeholder--file .tab-placeholder-title {
+  font-family: var(--font-mono);
+  color: var(--color-text-primary);
 }
 
 /* 旧 hash/未知页只给瞬态提示，不占布局。 */

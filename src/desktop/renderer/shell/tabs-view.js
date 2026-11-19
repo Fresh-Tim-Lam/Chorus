@@ -1,0 +1,162 @@
+/** UI-27 动态页签 + 双 pane 视图：状态来自 tab-model，DOM 只做渲染/事件。 */
+import { escapeHtml } from '../render-utils.js';
+import { activeTab, activateTab, closeRightPane, closeTab, createTabsState, lastWorkspaceTab, openTab, splitRight } from './tab-model.js';
+
+const EMPTY_TEXT = '从左侧选择 Agent 或文件';
+const PANE_IDS = ['left', 'right'];
+
+export function mountTabManager(options) {
+  const {
+    paneElements,
+    tabListElements,
+    contentElements,
+    splitButton,
+    closePaneButton,
+    isNarrow = () => false,
+    onModeChange = () => undefined,
+    onToast = () => undefined,
+  } = options;
+  const state = createTabsState();
+  let lastMode = null;
+  let focusRequest = null;
+
+  const tabMarkup = (tab, active, paneId) => `<button class="main-tab${active ? ' is-active' : ''}" type="button" role="tab" aria-selected="${active}" tabindex="${active ? '0' : '-1'}" data-tab-id="${escapeHtml(tab.id)}" data-tab-pane="${paneId}">
+    <span class="main-tab-title">${escapeHtml(tab.title)}</span>
+    <span class="main-tab-close" data-tab-close="${escapeHtml(tab.id)}" role="button" aria-label="关闭 ${escapeHtml(tab.title)}">×</span>
+  </button>`;
+
+  const contentMarkup = (tab) => {
+    if (!tab) return `<div class="empty-state" data-testid="empty-state">${EMPTY_TEXT}</div>`;
+    if (tab.kind === 'architecture') return '<div class="architecture-page" data-testid="architecture-page" aria-label="Agent Architecture"></div>';
+    if (tab.kind === 'conversation') return `<div class="tab-placeholder" data-testid="conversation-placeholder"><span class="tab-placeholder-title">${escapeHtml(tab.title)}</span></div>`;
+    if (tab.kind === 'agent') return `<div class="tab-placeholder" data-testid="agent-placeholder"><span class="tab-placeholder-title">${escapeHtml(tab.title)}</span></div>`;
+    return `<div class="tab-placeholder tab-placeholder--file" data-testid="file-placeholder"><span class="tab-placeholder-title">${escapeHtml(tab.path ?? tab.title)}</span></div>`;
+  };
+
+  const render = () => {
+    for (const paneId of PANE_IDS) {
+      const pane = state.panes[paneId];
+      const paneEl = paneElements[paneId];
+      const tabList = tabListElements[paneId];
+      const content = contentElements[paneId];
+      if (!paneEl || !tabList || !content) continue;
+      paneEl.hidden = paneId === 'right' && !state.split;
+      paneEl.classList.toggle('is-active', state.activePane === paneId);
+      tabList.innerHTML = pane.tabs.map((tab) => tabMarkup(tab, tab.id === pane.activeId, paneId)).join('');
+      content.innerHTML = contentMarkup(activeTab({ ...state, activePane: paneId }) ?? null);
+      if (paneId === 'left') content.dataset.activeScreen = activeTab({ ...state, activePane: paneId })?.kind ?? 'workspace';
+    }
+    if (closePaneButton) closePaneButton.hidden = !state.split;
+    if (splitButton) {
+      splitButton.disabled = state.split || isNarrow();
+      splitButton.title = state.split ? '已分屏' : isNarrow() ? '窗口太窄，无法分屏' : '右侧分屏';
+    }
+    const mode = activeTab(state)?.kind === 'architecture' ? 'architecture' : 'workspace';
+    if (mode !== lastMode) {
+      lastMode = mode;
+      onModeChange(mode);
+    }
+    if (focusRequest) {
+      const target = document.querySelector(`[data-tab-id="${CSS.escape(focusRequest.id)}"][data-tab-pane="${focusRequest.pane}"]`);
+      focusRequest = null;
+      target?.focus({ preventScroll: true });
+    }
+  };
+
+  const open = (item) => {
+    const result = openTab(state, item);
+    if (result.status === 'limit') onToast('每个 pane 最多 10 个页签，请先关闭页签');
+    else if (result.status === 'invalid') onToast('无法打开该页签');
+    render();
+    return result;
+  };
+
+  const activate = (paneId, id) => {
+    if (!activateTab(state, paneId, id)) return;
+    focusRequest = { pane: paneId, id };
+    render();
+  };
+
+  const close = (paneId, id) => {
+    const result = closeTab(state, paneId, id);
+    render();
+    return result;
+  };
+
+  const split = () => {
+    if (isNarrow()) {
+      onToast('窗口太窄，无法分屏');
+      return { status: 'narrow' };
+    }
+    const result = splitRight(state);
+    render();
+    return result;
+  };
+
+  const closeRight = () => {
+    closeRightPane(state);
+    render();
+  };
+
+  const restoreWorkspace = () => {
+    const target = lastWorkspaceTab(state);
+    if (target) activate(target.pane.id, target.tab.id);
+    else {
+      state.activePane = 'left';
+      state.panes.left.activeId = null;
+      render();
+    }
+  };
+
+  const openArchitecture = () => open({ kind: 'architecture' });
+
+  const resize = () => {
+    if (isNarrow() && state.split) closeRightPane(state);
+    render();
+  };
+
+  for (const paneId of PANE_IDS) {
+    const host = tabListElements[paneId];
+    if (!host) continue;
+    host.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      const closeButton = target.closest('[data-tab-close]');
+      if (closeButton) {
+        event.preventDefault();
+        event.stopPropagation();
+        close(paneId, closeButton.getAttribute('data-tab-close') ?? '');
+        return;
+      }
+      const tab = target.closest('[data-tab-id]');
+      if (tab) activate(paneId, tab.getAttribute('data-tab-id') ?? '');
+    });
+    host.addEventListener('auxclick', (event) => {
+      if (event.button !== 1) return;
+      const target = event.target instanceof Element ? event.target.closest('[data-tab-id]') : null;
+      if (target) close(paneId, target.getAttribute('data-tab-id') ?? '');
+    });
+    host.addEventListener('keydown', (event) => {
+      const current = event.target instanceof Element ? event.target.closest('[data-tab-id]') : null;
+      if (!current) return;
+      const tabs = Array.from(host.querySelectorAll('[data-tab-id]'));
+      const index = tabs.indexOf(current);
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        activate(paneId, current.getAttribute('data-tab-id') ?? '');
+        return;
+      }
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      const target = tabs[next];
+      if (target) {
+        focusRequest = { pane: paneId, id: target.getAttribute('data-tab-id') ?? '' };
+        render();
+      }
+    });
+  }
+
+  render();
+  return { open, openArchitecture, restoreWorkspace, split, closeRight, close, activate, resize, state: () => state, activeTab: () => activeTab(state) };
+}

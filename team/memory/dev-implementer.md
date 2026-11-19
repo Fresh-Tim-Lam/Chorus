@@ -20,6 +20,7 @@ authority: machine
 
 
 
+
 ## dev-implementer · B6：清债/expiry 生效 + G7 去重 + whitespace
 <!-- task-id: task-102 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -34,6 +35,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 
@@ -53,6 +55,7 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
+
 ## dev-implementer · UI-25：最小壳骨架（activity bar / sidebar / 无默认页）
 <!-- task-id: task-107 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -70,6 +73,7 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## dev-implementer · UI-26：Workspace Agent / Files 左栏列表
 <!-- task-id: task-108 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -78,6 +82,23 @@ authority: machine
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\README.md": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · UI-27：动态页签 + 左右分屏
+<!-- task-id: task-109 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-109「UI-27：动态页签 + 左右分屏」：src/desktop/renderer/index.html, src/desktop/renderer/shell/shell.js, src/desktop/renderer/shell/tabs-view.js, src/desktop/renderer/shell/tab-model.js, src/desktop/renderer/shell/shell.css, src/desktop/renderer/shell/README.md, src/desktop/renderer/README.md, src/desktop/README.md, src/README.md, tests/unit/desktop-tabs.test.ts, tests/unit/desktop-shell.test.ts, tests/unit/desktop-renderer.test.ts, artifacts/s1-shell/chorus-window.png, artifacts/s1-shell/ui27-split.png, artifacts/s1-shell/ui27-architecture.png, artifacts/s1-shell/ui27-electron-smoke.log
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\shell.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\desktop-renderer.test.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\desktop-shell.test.ts": file has not been read — read the file, then retry
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）
