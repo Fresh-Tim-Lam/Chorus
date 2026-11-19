@@ -13,6 +13,8 @@ const shellJs = read('shell/shell.js');
 const shellCss = read('shell/shell.css');
 const tabsViewJs = read('shell/tabs-view.js');
 const tabModelJs = read('shell/tab-model.js');
+const architecturePageJs = read('shell/architecture/architecture-page.js');
+const architectureCatalogJs = read('shell/architecture/architecture-catalog.js');
 const agentCatalogJs = read('shell/agent-catalog.js');
 const agentListJs = read('shell/agent-list.js');
 const startupCheckTs = readFileSync(path.join(repoRoot, 'src', 'desktop', 'app', 'startup-check.ts'), 'utf8');
@@ -34,7 +36,7 @@ describe('UI-25 minimal shell', () => {
     expect(appJs).toContain("import './shell/shell.js'");
     expect(tabsViewJs).toContain('从左侧选择 Agent 或文件');
     expect(tabsViewJs).toContain('data-testid="empty-state"');
-    expect(tabsViewJs).toContain('data-testid="architecture-page"');
+    expect(architecturePageJs).toContain('data-testid="architecture-page"');
     expect(indexHtml).toContain('data-testid="split-toggle"');
     expect(shellCss).toContain('.activity-bar');
     expect(shellCss).toContain('.workspace-sidebar');
@@ -53,6 +55,8 @@ describe('UI-25 minimal shell', () => {
     expect(shellJs).toContain('document.documentElement.dataset.shellReady');
     expect(shellJs).toContain('data-sidebar-tab');
     expect(tabsViewJs).toContain('data-tab-close');
+    expect(tabsViewJs).toContain('onArchitectureDetail');
+    expect(shellJs).toContain('onArchitectureDetail: () => setCollapsed(true)');
     expect(tabModelJs).toContain('MAX_TABS_PER_PANE = 10');
     expect(tabModelJs).toContain('ARCHITECTURE_ID');
     expect(shellJs).toContain('history.replaceState');

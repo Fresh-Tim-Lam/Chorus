@@ -1,6 +1,6 @@
-# src/desktop/renderer/shell/ — UI-25/27 最小壳、左栏与动态页签
+# src/desktop/renderer/shell/ — UI-25/28 最小壳、左栏、动态页签与架构占位
 
-> **状态**：UI-25 壳 + UI-26 Agent/Files 左栏 + UI-27 动态 tabs/双 pane（task-107/108/109）；旧 7 nav/固定页面不挂载，旧模块保留待 UI-29 清理。
+> **状态**：UI-25 壳 + UI-26 Agent/Files 左栏 + UI-27 动态 tabs/双 pane + UI-28 架构占位（task-107/108/109/110）；旧 7 nav/固定页面不挂载，旧模块保留待 UI-29 清理。
 
 ## 职责
 
@@ -10,11 +10,12 @@
 - `agent-list.js`：Agent 左栏列表（组折叠、选中、键盘、loading/empty/error/retry、点击 conversation 钩子）；
 - `tab-model.js`：UI-27 纯页签/pane 状态（singleton、每 pane≤10、同 ID 聚焦/跨 pane 可同 ID、关闭邻居、last workspace tab）；
 - `tabs-view.js`：UI-27 tab 条/内容 DOM、关闭/中键/键盘/分屏按钮/空态；
+- [`architecture/README.md`](architecture/README.md)：UI-28 Agent family 架构占位（declared 8 节点/10 边、固定分层、Fit/100%、节点详情钩子）；
 - Files 页复用 [`../ui/files-tree.js`](../ui/files-tree.js) 的现有树/API，不复制到主区。
 
 ## 边界
 
-- 不实现架构图/真实对话与文件内容（UI-28/后续）；conversation/file/agent 页只显示 tab 标题占位；
+- 不实现真实架构数据管道/实时状态（UI-28 P0 用 declared 静态占位；P1 再接）；conversation/file/agent 页只显示 tab 标题占位；
 - UI-27 只做 tabs/双 pane，不做持久化、自由停靠、同步滚动/编辑；P0 刷新清空；
 - Agent catalog 是声明式 P0，不消费 `/api/team`（开发团队 roster 语义不同）、不显示假绿点/实时状态；
 - 不接管 F12/devtools、主题 token、批注注入（由 main/index 保留）；不新增旧 7 nav。

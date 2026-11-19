@@ -150,6 +150,8 @@ const tabs = mountTabManager({
   isNarrow: isSplitNarrow,
   onModeChange,
   onToast: showToast,
+  onArchitectureDetail: () => setCollapsed(true),
+  workspace,
 });
 tabsReady = true;
 mountAgentList(agentHost, { workspace, onOpen: openItem });
@@ -185,7 +187,10 @@ for (const button of sidebarTabs) {
   });
 }
 
-sidebarToggle?.addEventListener('click', () => setCollapsed(!state.collapsed));
+sidebarToggle?.addEventListener('click', () => {
+  setCollapsed(!state.collapsed);
+  tabs.fitArchitecture();
+});
 splitButton?.addEventListener('click', () => tabs.split());
 closePaneButton?.addEventListener('click', () => tabs.closeRight());
 

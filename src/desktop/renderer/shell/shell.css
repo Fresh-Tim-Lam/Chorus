@@ -457,6 +457,232 @@ body {
   color: var(--color-text-primary);
 }
 
+.architecture-host {
+  height: 100%;
+  min-height: 0;
+}
+
+.architecture-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--color-bg-canvas);
+}
+
+.architecture-header {
+  display: flex;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.architecture-heading {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.architecture-title {
+  color: var(--color-text-primary);
+  font-size: var(--fs-h2);
+  font-weight: 600;
+}
+
+.architecture-source {
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-size: var(--fs-2xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.architecture-controls {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 2px;
+}
+
+.architecture-control {
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-2xs);
+  cursor: pointer;
+}
+
+.architecture-control:hover,
+.architecture-control.is-active {
+  border-color: var(--color-border);
+  color: var(--color-text-primary);
+  background: var(--color-bg-panel);
+}
+
+.architecture-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.architecture-scaler {
+  position: relative;
+  overflow: hidden;
+}
+
+.architecture-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 960px;
+  height: 470px;
+  transform-origin: top left;
+}
+
+.architecture-layers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.arch-layer-label {
+  position: absolute;
+  left: 6px;
+  color: var(--color-text-disabled);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.arch-layer-label[data-layer="external"] { top: 22px; }
+.arch-layer-label[data-layer="family"] { top: 86px; }
+.arch-layer-label[data-layer="shared"] { top: 164px; }
+.arch-layer-label[data-layer="workspace"] { top: 280px; }
+.arch-layer-label[data-layer="runtime"] { top: 406px; }
+
+.architecture-edges {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  color: var(--color-text-tertiary);
+  pointer-events: none;
+}
+
+.arch-edge {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.arch-edge--command,
+.arch-edge--delegate {
+  color: var(--color-highlight);
+}
+
+.arch-edge--review,
+.arch-edge--decision {
+  color: var(--color-text-secondary);
+  stroke-dasharray: 5 4;
+}
+
+.arch-edge--scope,
+.arch-edge--data {
+  color: var(--color-action);
+  stroke-dasharray: 2 4;
+}
+
+.arch-node {
+  position: absolute;
+  display: flex;
+  width: 164px;
+  height: 46px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  background: var(--color-bg-raised);
+  font: inherit;
+  text-align: left;
+}
+
+button.arch-node {
+  cursor: pointer;
+}
+
+button.arch-node:hover {
+  border-color: var(--color-highlight);
+}
+
+.arch-node.is-current {
+  border-color: var(--color-highlight);
+  box-shadow: inset 2px 0 0 var(--color-highlight);
+}
+
+.arch-node.is-placeholder {
+  border-style: dashed;
+  color: var(--color-text-secondary);
+  background: transparent;
+}
+
+.arch-node--family {
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-deep);
+}
+
+.arch-node-name {
+  overflow: hidden;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arch-node-role {
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arch-node-badge {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  color: var(--color-text-disabled);
+  font-size: 8px;
+}
+
+.architecture-legend {
+  display: flex;
+  flex: 0 0 28px;
+  align-items: center;
+  gap: 14px;
+  overflow: hidden;
+  padding: 0 12px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-disabled);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.arch-key--command { color: var(--color-highlight); }
+.arch-key--review { color: var(--color-text-secondary); }
+.arch-key--data { color: var(--color-action); }
+
 /* 旧 hash/未知页只给瞬态提示，不占布局。 */
 .shell-toast {
   position: fixed;

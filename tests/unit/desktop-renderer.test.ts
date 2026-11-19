@@ -12,6 +12,7 @@ const indexHtml = read('index.html');
 const appJs = read('app.js');
 const shellJs = read('shell/shell.js');
 const tabsViewJs = read('shell/tabs-view.js');
+const architecturePageJs = read('shell/architecture/architecture-page.js');
 const shellCss = read('shell/shell.css');
 const apiJs = read('api.js');
 const viewsJs = read('views.js');
@@ -99,7 +100,7 @@ describe('screen content and three states', () => {
     expect(viewsJs).toContain("testid: 'task-list'");
     expect(viewsJs).toContain("testid: 'task-detail'");
     expect(tabsViewJs).toContain('data-testid="empty-state"');
-    expect(tabsViewJs).toContain('data-testid="architecture-page"');
+    expect(architecturePageJs).toContain('data-testid="architecture-page"');
   });
 
   it('integrates the icon manifest and UI-25 shell styles', () => {
