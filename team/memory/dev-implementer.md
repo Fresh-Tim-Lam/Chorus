@@ -1,25 +1,6 @@
 # 记忆卡：dev-implementer
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 10 older section(s) · truncated: true -->
-
-## dev-implementer · S3-3a-fix2：Electron 内 runtime 启动失败（exit 2147483651）+ failed 重试
-<!-- task-id: task-38 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-38「S3-3a-fix2：Electron 内 runtime 启动失败（exit 2147483651）+ failed 重试」：src/runtime/runtime-env.ts, src/runtime/dsh-runtime.ts, src/runtime/command-results.ts, src/runtime/command-dispatcher.ts, src/runtime/README.md, src/daemon/README.md, src/desktop/renderer/views.js, src/desktop/renderer/app.js, src/desktop/renderer/styles.css, tests/unit/dsh-runtime.test.ts, tests/unit/command-dispatcher.test.ts, tests/unit/desktop-dev-server.test.ts, tests/unit/desktop-renderer.test.ts, artifacts/s3-lead/electron-retry-report.json, artifacts/s3-lead/electron-retry.log, artifacts/s3-lead/run-electron-retry.mjs, artifacts/s3-lead/command.png, artifacts/s3-lead/README.md
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-- 工具 grep 失败：Error: grep search failed (exit 2): rg: D:\AAA_Project\Chorus\node_modules\.pnpm\@deepseek-ai+dsh-sdk-client@0.2.2-rc.4\node_modules\@deepseek-ai\dsh-sdk-client\lib: IO error for operation on D:\AAA_Project\Chorus\node_modules\.pnpm\@deepseek-ai+dsh-sdk-client@0.2.2-rc.4\node_modules\@deepseek-ai\dsh-sdk-client\lib:…
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\styles.css": file has not been read — read the file, then retry
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 11 older section(s) · truncated: true -->
 
 ## dev-implementer · S3-3b-1：独立 chorusd 进程，壳重启不中断 daemon
 <!-- task-id: task-39 -->
@@ -35,6 +16,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 
@@ -55,6 +37,7 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
+
 ## dev-implementer · S3-3c：工作区简报注入 + Lead 输出预算修复（总结类命令）
 <!-- task-id: task-41 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -71,11 +54,27 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## dev-implementer · S3-3b-3a：chorusd supervisor 自动拉起 + 计划停止
 <!-- task-id: task-43 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
 authority: machine
 - 完成任务 task-43「S3-3b-3a：chorusd supervisor 自动拉起 + 计划停止」：src/daemon/supervisor-control.ts, src/daemon/main.ts, src/daemon/README.md, scripts/chorusd-supervisor.mjs, scripts/README.md, package.json, tests/unit/supervisor-control.test.ts, artifacts/s3-supervisor/supervisor-report.json, artifacts/s3-supervisor/supervisor-drill.log, artifacts/s3-supervisor/supervisor-log.jsonl, artifacts/s3-supervisor/run-supervisor-drill.mjs, artifacts/s3-supervisor/README.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · 实现：Chorus 运行时单 worker 垂直切片（快 leader → worker → 结果）
+<!-- task-id: task-55 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-55「实现：Chorus 运行时单 worker 垂直切片（快 leader → worker → 结果）」：src/runtime/fast-leader.ts, src/runtime/worker-prompt.ts, src/runtime/slice-events.ts, src/runtime/runtime-slice.ts, src/runtime/lead-session.ts, src/runtime/dsh-runtime.ts, src/runtime/command-dispatcher.ts, src/runtime/command-results.ts, src/runtime/README.md, src/daemon/runtime-messages.ts, src/daemon/api.ts, src/daemon/README.md, tests/unit/runtime-slice.test.ts, tests/unit/runtime-messages-api.test.ts, tests/unit/dsh-runtime.test.ts
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
 （本段会话没有记录到失败的调用）

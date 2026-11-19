@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { DSH_READ_ONLY_MODE, detectElectronHost, sanitizeLeadRuntimeEnv } from './runtime-env.js';
 import { DshRuntimeError, classifyRuntimeError, redactSecrets } from './runtime-errors.js';
-import { readLeadSession, runLeadTurnOnHarness, writeLeadSession, type HarnessSessionLike } from './lead-session.js';
+import { leadSessionFile, readLeadSessionAt, runLeadTurnOnHarness, writeLeadSessionAt, type HarnessSessionLike } from './lead-session.js';
 
 export { DSH_ELECTRON_RUN_AS_NODE_ENV, DSH_PERMISSION_MODE_ENV, DSH_READ_ONLY_MODE, sanitizeLeadRuntimeEnv, type SanitizedLeadEnv } from './runtime-env.js';
 export { DshRuntimeError, classifyRuntimeError, redactSecrets } from './runtime-errors.js';
@@ -91,6 +91,8 @@ export interface DshRuntimeOptions {
   harnessFactory?: HarnessFactory;
   /** 假装 Electron 宿主（测试用）；省略时用 process.versions.electron 检测。 */
   electronHost?: boolean;
+  /** S3-3c 单 worker 切片：session 文件路径（worker 用 `.chorus/runtime/worker-session.json`；省略=lead-session）。 */
+  sessionFile?: string;
 }
 
 export interface ApiKeyResolution {
@@ -132,6 +134,7 @@ async function defaultHarnessFactory(launch: DshHarnessLaunchOptions): Promise<H
 export class DshRuntime implements LeadRuntime {
   readonly repoRoot: string;
   readonly dshHome: string;
+  readonly sessionFile: string;
 
   private readonly env: NodeJS.ProcessEnv;
   private readonly now: () => number;
@@ -150,6 +153,7 @@ export class DshRuntime implements LeadRuntime {
       ? path.resolve(this.repoRoot, options.dshHome)
       : path.join(this.repoRoot, ...DSH_LEAD_DEFAULTS.dshHomeRelative);
     this.env = options.env ?? process.env;
+    this.sessionFile = options.sessionFile ? path.resolve(this.repoRoot, options.sessionFile) : leadSessionFile(this.repoRoot);
     this.now = options.now ?? Date.now;
     this.timeoutMs = options.timeoutMs ?? DSH_LEAD_DEFAULTS.timeoutMs;
     this.harnessFactory = options.harnessFactory ?? defaultHarnessFactory;
@@ -157,9 +161,10 @@ export class DshRuntime implements LeadRuntime {
     this.permissionInfo = { ...this.permissionInfo, electronHost: this.electronHost, electronRunAsNode: this.electronHost };
   }
   /** 启动信息（不含 key），用于报告/审计；permissionMode 恒为 read-only。 */
-  getInfo(): { dshHome: string; profile: string; provider: string; model: string; maxTokens: number; closed: boolean; startedAt: number | null; permissionMode: string; hostPermissionMode: string | null; permissionOverridden: boolean; electronHost: boolean; electronRunAsNode: boolean } {
+  getInfo(): { dshHome: string; sessionFile: string; profile: string; provider: string; model: string; maxTokens: number; closed: boolean; startedAt: number | null; permissionMode: string; hostPermissionMode: string | null; permissionOverridden: boolean; electronHost: boolean; electronRunAsNode: boolean } {
     return {
       dshHome: this.dshHome,
+      sessionFile: this.sessionFile,
       profile: DSH_LEAD_DEFAULTS.profile,
       provider: DSH_LEAD_DEFAULTS.provider,
       model: DSH_LEAD_DEFAULTS.model,
@@ -181,7 +186,7 @@ export class DshRuntime implements LeadRuntime {
     const harness = await this.ensureHarness(timeoutMs);
     const started = Date.now();
     try {
-      const saved = readLeadSession(this.repoRoot);
+      const saved = readLeadSessionAt(this.sessionFile);
       const turn = await runLeadTurnOnHarness({
         harness,
         prompt,
@@ -189,7 +194,7 @@ export class DshRuntime implements LeadRuntime {
         timeoutMs,
         redact: (text) => redactSecrets(text, this.secrets),
       });
-      if (turn.sessionId) writeLeadSession(this.repoRoot, { sessionId: turn.sessionId, dshHome: this.dshHome, now: this.now });
+      if (turn.sessionId) writeLeadSessionAt(this.sessionFile, { sessionId: turn.sessionId, dshHome: this.dshHome, now: this.now });
       return { ...turn, durationMs: Date.now() - started };
     } catch (error) {
       if (error instanceof DshRuntimeError) {

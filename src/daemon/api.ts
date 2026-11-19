@@ -14,6 +14,8 @@ import { CommandDispatcher } from '../runtime/command-dispatcher.js';
 import { DshRuntime, type LeadRuntime } from '../runtime/dsh-runtime.js';
 import { getDrainState, isDraining, requestDrain } from './drain-state.js';
 import { buildLeadDispatchPrompt } from './workspace-brief.js';
+import { handleRuntimeMessage } from './runtime-messages.js';
+import type { SliceRuntimeFactories } from '../runtime/runtime-slice.js';
 
 export interface DaemonApiOptions {
   /** 工作区根目录（仓库根）。 */
@@ -22,6 +24,8 @@ export interface DaemonApiOptions {
   lockTimeoutMs?: number;
   /** Lead runtime 工厂（S3-3a）；默认真实 DshRuntime，测试可注入 fake。 */
   leadRuntimeFactory?: () => LeadRuntime;
+  /** S3-3c：`POST /api/runtime/messages` 的切片 runtime 工厂（测试注入 fake；省略=真实 DshRuntime）。 */
+  sliceRuntimeFactory?: () => SliceRuntimeFactories;
 }
 
 export interface DaemonApi {
@@ -137,6 +141,23 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
         }
         requestDrain('daemon-stop');
         sendJson(response, 202, { status: 'draining', ...getDrainState() });
+        return;
+      }
+      if (pathname === '/api/runtime/messages') {
+        if (method !== 'POST') {
+          sendError(response, 405, 'method-not-allowed');
+          return;
+        }
+        if (rejectIfDraining()) return;
+        let body: unknown;
+        try {
+          body = await readJsonBody(request);
+        } catch (error) {
+          sendError(response, 400, 'invalid-body', error instanceof Error ? error.message : 'invalid-body');
+          return;
+        }
+        const handled = handleRuntimeMessage({ repoRoot: options.rootDir, store, dispatcher: getDispatcher(), sliceRuntimeFactory: options.sliceRuntimeFactory, now: options.now }, body);
+        sendJson(response, handled.status, handled.body);
         return;
       }
       if (pathname === '/api/tasks') {

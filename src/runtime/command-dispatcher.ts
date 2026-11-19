@@ -11,9 +11,14 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { CommandRecord } from '../daemon/types.js';
 import { CommandResultStore, type CommandResultError, type CommandResultRecord, type CommandResultStatus } from './command-results.js';
-import { DshRuntimeError, classifyRuntimeError, type LeadRuntime } from './dsh-runtime.js';
+import { DshRuntimeError, classifyRuntimeError, type LeadRuntime, type LeadTurnResult } from './dsh-runtime.js';
 
 export type DispatchConflictReason = 'already-dispatched' | 'runtime-busy';
+
+/** S3-3c：切片 executeTurn 的返回（在 LeadTurnResult 上带 route，供结果审计/UI 区分）。 */
+export interface ExecuteTurnResult extends LeadTurnResult {
+  route?: 'answer' | 'delegate';
+}
 
 export interface DispatchOutcome {
   kind: 'accepted' | 'not-found' | 'conflict';
@@ -25,6 +30,8 @@ export interface DispatchOutcome {
 
 export interface DispatchOptions {
   timeoutMs?: number;
+  /** S3-3c：显式执行器覆盖（新 /api/runtime/messages 用切片；手工 dispatch 不传=旧单 Lead 路径）。 */
+  executeTurn?: (command: CommandRecord) => Promise<ExecuteTurnResult>;
 }
 
 export interface CommandDispatcherOptions {
@@ -140,9 +147,14 @@ export class CommandDispatcher {
     const startedAt = Date.now();
     let runtime: LeadRuntime | null = null;
     try {
-      runtime = this.createRuntime();
-      const prompt = this.promptBuilder ? this.promptBuilder(command.text) : command.text;
-      const turn = await runtime.runLeadTurn(prompt, { timeoutMs: options.timeoutMs ?? this.defaultTimeoutMs });
+      let turn: ExecuteTurnResult;
+      if (options.executeTurn) {
+        turn = await options.executeTurn(command);
+      } else {
+        runtime = this.createRuntime();
+        const prompt = this.promptBuilder ? this.promptBuilder(command.text) : command.text;
+        turn = await runtime.runLeadTurn(prompt, { timeoutMs: options.timeoutMs ?? this.defaultTimeoutMs });
+      }
       const durationMs = Date.now() - startedAt;
       if (turn.finishReason === 'error') {
         this.results.fail(command.id, {
@@ -157,6 +169,7 @@ export class CommandDispatcher {
           durationMs,
           resumed: turn.resumed ?? false,
           resumeReason: turn.resumeReason ?? null,
+          route: turn.route,
         });
       }
     } catch (error) {

@@ -1,6 +1,6 @@
-# src/runtime/ — 宿主接入层（S3-3a：单 Lead 只读 DSH session）
+# src/runtime/ — 宿主接入层（S3-3a 单 Lead 只读 session + S3-3c 单 worker 切片）
 
-> **用途**：把 Chorus 的「命令 → 真实执行」接到 DSH runtime：构造单个 Lead session、跑单轮、回收子进程，并把结果落盘给 daemon/UI 消费。**S3-3a 强制只读沙箱（P0 修复）**：用户命令不能执行 shell 或写工作区文件；多角色 session（6 人）在 S3-3b 扩展。
+> **用途**：把 Chorus 的「命令 → 真实执行」接到 DSH runtime：构造单个 Lead session、跑单轮、回收子进程，并把结果落盘给 daemon/UI 消费。**S3-3a 强制只读沙箱（P0 修复）**：用户命令不能执行 shell 或写工作区文件；**S3-3c 单 worker 垂直切片**：一条消息先由快 leader（现有 Lead session）路由，answer 直接回答或 delegate 给一个独立 worker session（不覆盖 lead-session），不再需要 Lead 手工中继；多 worker/6 角色仍未做（S3-3b-3b）。
 > **目标读者**：runtime owner、daemon/UI 实现者、S3-3b 实现者、审计者。
 > **关联文档**：[`../../docs/design/0004-cluster-native-orchestrator.md`](../../docs/design/0004-cluster-native-orchestrator.md)、[`../../docs/design/0005-sdk-worker-spike.md`](../../docs/design/0005-sdk-worker-spike.md)、[`../../docs/migration/dsh-transition-2026-11-18/session-rebuild-plan.md`](../../docs/migration/dsh-transition-2026-11-18/session-rebuild-plan.md)、[`../daemon/README.md`](../daemon/README.md)（API 契约）。
 
@@ -12,11 +12,17 @@
 - [`runtime-env.ts`](runtime-env.ts)：子进程 env 纯函数策略（只读强制 + 宿主危险模式清洗 + Electron run-as-node 追加；测试可直接单测，不依赖真实 SDK）；
 - [`command-dispatcher.ts`](command-dispatcher.ts)：从 `.chorus/commands.jsonl` 只读取 pending 命令 → 单个 Lead runtime 执行 → 写 append-only `.chorus/command-results.jsonl`（running/completed/failed，completed 记录带 `resumed/resumeReason`）；支持可选 `promptBuilder`（S3-3c：daemon 注入 ≤4KB 只读工作区简报 + 只读单轮指令；未注入时原样透传，测试 fake 不受影响）；幂等（running/completed 不重复执行）、**failed 可重试**（追加 attempt+1 的新记录，历史行保留）、单 Lead session（同时只允许一条在跑）、失败不伪造 result；
 - [`command-results.ts`](command-results.ts)：结果日志的锁内追加与容错读取（last-write-wins），供 dispatcher 与 daemon 共用。
+- [`fast-leader.ts`](fast-leader.ts)：**S3-3c 快 leader 路由**——`buildFastLeaderPrompt(commandText, briefText)` 要求只输出严格 JSON `{route:"answer"|"delegate", task, reply}`；`parseFastLeaderDecision()` 容忍 code fence/前后噪声，无法可靠解析或 answer 为空时 **fallback=delegate（task=用户原文）并标记 fallback**，不把解析失败当成功 answer；
+- [`worker-prompt.ts`](worker-prompt.ts)：worker prompt（角色说明 + 单任务 + 只读/不越权 + 简洁结果；worker 不直接对用户）；
+- [`slice-events.ts`](slice-events.ts)：append-only `.chorus/runtime/slice-events.jsonl`（锁内追加，`chorus/runtime-slice-events/v1`），事件 `slice.started`/`fast-leader.completed`/`worker.started`/`worker.completed`/`slice.completed`/`slice.failed`；只记录 commandId/phase/route/durationMs/sessionId/脱敏 error，不写 key/完整 prompt；写入失败抛错（不得伪造成功）；
+- [`runtime-slice.ts`](runtime-slice.ts)：**S3-3c 单 worker 垂直切片**——`runSlice(command, options)`：快 leader（现有 LeadRuntime/Lead session）→ answer 直接 completed；delegate 用独立 `DshRuntime` + `.chorus/runtime/worker-session.json` 跑单 worker → 人话结果（fast reply + 执行结果）；两个 runtime 都 close；失败/空结果/事件写入失败都 fail 不伪造 completed；`createSliceTurnExecutor()` 供 daemon 注入 dispatcher。
 
 ## 边界
 
 - 不建 6 角色 session、不做任务团队编排（S3-3b）；不迁移 DSH active sessions；
-- 不实现 UI/HTTP：daemon 负责 API（`POST /api/commands/:id/dispatch`、`GET /api/commands` 合并状态），renderer 负责按钮/轮询；
+- **S3-3c 只做单 worker**：不做多 worker/队列/重试策略/自动慢 leader/UI 改动；新自动路径仅 `POST /api/runtime/messages`，`POST /api/commands` + 手工 `/dispatch` 保持旧单 Lead 行为（executeTurn 不传）；
+- worker 用独立 session 文件，不能覆盖 `lead-session.json`；两个 runtime 都必须 close；
+- 不实现 UI/HTTP：daemon 负责 API（`POST /api/commands/:id/dispatch`、`GET /api/commands` 合并状态、`POST /api/runtime/messages` 自动切片），renderer 负责按钮/轮询；
 - 不改 `.chorus/commands.jsonl`（只读），不修改任务板/工作区；
 - **只读边界（S3-3a P0）**：子进程固定 `DSH_PERMISSION_MODE=read-only`（dsh-base sandbox-policy 读取），shell/写文件类工具会被 dsh sandbox 拦截；拦截时模型回复文本（如 `CHORUS_READONLY_BLOCKED`）落为 result，命令状态仍可能是 `completed`——UI/调用方必须按文本判断“被拦截”，不能把 completed 当成功（S3-3b 增加 denied 语义）；
 - **无审批流**：S3-3a 未启用 `approvalRequests`/审批 UI，因此只允许纯文本无副作用命令；S3-3b 若需要工具能力，必须先实现审批 answerer/更细沙箱，不能依赖 prompt 约束。
@@ -25,7 +31,7 @@
 ## 依赖
 
 - 上游（npm 根依赖，exact 同版本）：`@deepseek-ai/dsh@0.2.2-rc.4`、`@deepseek-ai/dsh-sdk-client@0.2.2-rc.4`；
-- 上游（文件）：`.chorus/commands.jsonl`（命令）、`.env` 或 `DEEPSEEK_API_KEY`（凭据，只读）、`.chorus/runtime/dsh-home`（隔离 dsh home，gitignored）、`.chorus/runtime/lead-session.json`（持久 Lead sessionId，gitignored）；
+- 上游（文件）：`.chorus/commands.jsonl`（命令）、`.env` 或 `DEEPSEEK_API_KEY`（凭据，只读）、`.chorus/runtime/dsh-home`（隔离 dsh home，gitignored）、`.chorus/runtime/lead-session.json`（快 leader sessionId，gitignored）、`.chorus/runtime/worker-session.json` + `slice-events.jsonl`（S3-3c，gitignored）；
 - 下游：`src/daemon/api.ts`（派发 API 与状态合并）、`src/daemon/`（drain/停止时读取结果）、`src/desktop/renderer/`（Command 屏）、S3-3b-3 多角色 session 扩展。
 
 ## 设计取舍
@@ -36,11 +42,12 @@
 - **每次派发独立 runtime**：保证 dsh 子进程必退出（证据要求）；**S3-3b-2 起跨命令/daemon 重启用持久 Lead session 恢复上下文**（`.chorus/runtime/lead-session.json` + `resumeSession`），resume 失败 fallback 新 session 且 `resumed=false/reason` 如实落盘，不假装记住；
 - **append-only 结果日志 + 锁内抢占**：running 先落盘，并发/重复派发以 409 拒绝，崩溃后留下 running 记录可审计（daemon 启动恢复标 interrupted；不伪成功）；
 - **单 Lead session 串行**：dispatcher 用 `runtime-busy` 拒绝并发执行，避免同一时刻起多个 Lead session。
+- **S3-3c 单 worker 切片**：快 leader 只做一次 JSON 路由（复用现有 Lead session，不新造角色）；delegate 时 worker 用独立 session 文件、只执行一个任务；人话结果由 fast reply + worker 结果组成；事件写 append-only 文件供审计，失败不伪装成功。旧手工路径不传 `executeTurn`，行为不变。
 
 ## 约束
 
 - 文件 ≤300 行；不打印 key；`close()` 必须执行，dsh 进程不得残留；
 - 根依赖 dsh 与 SDK 必须 exact 同版本（SDK 默认解析同版本 dsh）；升级需重跑 spike 验证；
 - npm 11 阻断的生命周期脚本（subprocess-local/node-pty/koffi 等）暂未启用：纯文本单轮可用，S3-3b 用 shell/tool 前必须评估/批准；
-- 已知限制：单轮无上下文、无审批、无并发、无重试；dshHome 状态可清理；失败只落 error 类别/消息（已 redact）；
+- 已知限制：单轮无上下文、无审批、无并发、无重试；dshHome 状态可清理；失败只落 error 类别/消息（已 redact）；S3-3c 只有单 worker，无队列/多 worker/重试/慢 leader，worker 失败需人工/后续重试（failed 可重试）；
 - 真实证据：`artifacts/s3-lead/readonly-report.json`（危险宿主 env 被覆盖、写文件命令被拦截且 marker 不存在、只读下普通回复仍 completed）。

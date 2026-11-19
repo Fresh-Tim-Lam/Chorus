@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { readLeadSession, writeLeadSession } from '../../src/runtime/lead-session';
@@ -293,5 +293,21 @@ describe('DshRuntime with injected fake harness', () => {
     await runtime.close();
     expect(result).toMatchObject({ finalResponse: 'NEW2', resumed: false, resumeReason: 'harness-no-resume-support' });
     expect(readLeadSession(root)).toMatchObject({ sessionId: 'session-new2' });
+  });
+
+  it('supports a custom worker sessionFile without touching lead-session.json', async () => {
+    const root = newRepo('DEEPSEEK_API_KEY=sk-dotenv-placeholder-123\n');
+    const customFile = path.join(root, '.chorus', 'runtime', 'worker-session.json');
+    const harness: HarnessLike = {
+      run: async () => ({ finalResponse: 'WORKER_OK', finishReason: 'completed', sessionId: 'session-worker' }),
+      close: async () => undefined,
+    };
+    const runtime = new DshRuntime({ repoRoot: root, env: {}, sessionFile: customFile, harnessFactory: (async () => harness) as never });
+    expect(runtime.getInfo().sessionFile).toBe(customFile);
+    const result = await runtime.runLeadTurn('worker task');
+    await runtime.close();
+    expect(result).toMatchObject({ finalResponse: 'WORKER_OK', sessionId: 'session-worker' });
+    expect(existsSync(path.join(root, '.chorus', 'runtime', 'lead-session.json'))).toBe(false);
+    expect(JSON.parse(readFileSync(customFile, 'utf8'))).toMatchObject({ schema: 'chorus/lead-session/v1', sessionId: 'session-worker' });
   });
 });

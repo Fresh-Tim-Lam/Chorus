@@ -159,9 +159,16 @@ describe('committed migration bundle (real repo)', () => {
     expect(taskTeam.status).toBe('migrating');
     expect(taskTeam.members).toEqual(manifest.sourceTeam.ids);
     expect(taskTeam.source).toBe('dsh-transition-2026-11-18');
-    expect(workspace.developmentTeam).toHaveLength(6);
+    // 迁移后开发团队新增了 todo-curator / slow-leader；迁移包仍只描述原 6 人。
+    const currentTeam = new Map(
+      (workspace.developmentTeam as Array<{ id: string; source?: string }>).map((member) => [member.id, member]),
+    );
+    for (const id of manifest.sourceTeam.ids) {
+      expect(currentTeam.get(id)?.source).toBe('dsh-transition-2026-11-18');
+    }
+    expect(workspace.developmentTeam.length).toBeGreaterThanOrEqual(manifest.sourceTeam.ids.length);
     for (const member of workspace.developmentTeam) {
-      expect(member.source).toBe('dsh-transition-2026-11-18');
+      expect(['dsh-transition-2026-11-18', 'team-expansion-2026-11-19']).toContain(member.source);
     }
   });
 });

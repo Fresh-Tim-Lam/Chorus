@@ -56,10 +56,10 @@ export function leadSessionFile(repoRoot: string): string {
   return path.join(path.resolve(repoRoot), '.chorus', 'runtime', 'lead-session.json');
 }
 
-/** 容错读取已保存 session；坏文件/空 id 视为无 session（不抛错）。 */
-export function readLeadSession(repoRoot: string): LeadSessionRecord | null {
+/** S3-3c：按显式文件路径读写 session（worker 用独立 worker-session.json，不覆盖 lead-session.json）。 */
+export function readLeadSessionAt(file: string): LeadSessionRecord | null {
   try {
-    const value: unknown = JSON.parse(readFileSync(leadSessionFile(repoRoot), 'utf8'));
+    const value: unknown = JSON.parse(readFileSync(path.resolve(file), 'utf8'));
     if (typeof value !== 'object' || value === null) return null;
     const record = value as Partial<LeadSessionRecord>;
     if (record.schema !== LEAD_SESSION_SCHEMA || typeof record.sessionId !== 'string' || record.sessionId.trim() === '') return null;
@@ -74,23 +74,33 @@ export function readLeadSession(repoRoot: string): LeadSessionRecord | null {
   }
 }
 
-/** 原子写入 lead-session.json（tmp + rename）；失败不阻塞命令完成。 */
-export function writeLeadSession(repoRoot: string, record: { sessionId: string; dshHome: string; now?: () => number }): void {
-  const file = leadSessionFile(repoRoot);
+/** 容错读取已保存 session；坏文件/空 id 视为无 session（不抛错）。 */
+export function readLeadSession(repoRoot: string): LeadSessionRecord | null {
+  return readLeadSessionAt(leadSessionFile(repoRoot));
+}
+
+/** 原子写入指定 session 文件（tmp + rename）；失败不阻塞命令完成。 */
+export function writeLeadSessionAt(file: string, record: { sessionId: string; dshHome: string; now?: () => number }): void {
+  const target = path.resolve(file);
   try {
-    mkdirSync(path.dirname(file), { recursive: true });
+    mkdirSync(path.dirname(target), { recursive: true });
     const payload: LeadSessionRecord = {
       schema: LEAD_SESSION_SCHEMA,
       sessionId: record.sessionId,
       updatedAt: new Date(record.now ? record.now() : Date.now()).toISOString(),
       dshHome: record.dshHome,
     };
-    const temporary = `${file}.${process.pid}.tmp`;
+    const temporary = `${target}.${process.pid}.tmp`;
     writeFileSync(temporary, `${JSON.stringify(payload, null, 2)}\n`);
-    renameSync(temporary, file);
+    renameSync(temporary, target);
   } catch {
     /* session 持久化失败不伪造成功；下一轮会按无 session fallback，需在证据里如实呈现 */
   }
+}
+
+/** 原子写入 lead-session.json（tmp + rename）；失败不阻塞命令完成。 */
+export function writeLeadSession(repoRoot: string, record: { sessionId: string; dshHome: string; now?: () => number }): void {
+  writeLeadSessionAt(leadSessionFile(repoRoot), record);
 }
 
 export function hasLeadSession(repoRoot: string): boolean {
