@@ -1,24 +1,6 @@
 # 记忆卡：dev-implementer
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 28 older section(s) · truncated: true -->
-
-## dev-implementer · 实现：Chorus dev 点选批注板（自动保存，不手动导出）
-<!-- task-id: task-78 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-78「实现：Chorus dev 点选批注板（自动保存，不手动导出）」：src/daemon/dev-annotation-store.ts, src/daemon/dev-annotation-routes.ts, src/daemon/api.ts, src/daemon/main.ts, src/desktop/renderer/dev-annotator.js, src/desktop/renderer/ui/dev-annotator-model.js, src/desktop/renderer/ui/dev-annotator-style.js, src/desktop/renderer/ui/dev-annotator-template.js, src/desktop/renderer/ui/dev-annotator-drag.js, src/desktop/renderer/index.html, src/desktop/renderer/README.md, src/desktop/renderer/ui/README.md, src/daemon/README.md, tests/unit/dev-annotation.test.ts, tests/unit/dev-annotator-model.test.ts, tests/unit/desktop-renderer.test.ts
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-- 工具 edit 失败：Error: old_string was not found in "D:\AAA_Project\Chorus\src\desktop\dev-server.ts"
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\README.md": file has not been read — read the file, then retry
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 29 older section(s) · truncated: true -->
 
 ## dev-implementer · 实现：Sessions 混合会话屏（Command→Sessions，UI-17..20）
 <!-- task-id: task-79 -->
@@ -35,6 +17,8 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
 
 
 ## dev-implementer · 前置：app/workspace root 分离 + 应用级 userData + 单实例锁
@@ -56,6 +40,8 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
+
 ## dev-implementer · B0：src 结构守卫 + 债务基线（先守卫后重构）
 <!-- task-id: task-95 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -67,6 +53,37 @@ authority: machine
 - 工具 write 失败：Error: cannot write "D:\AAA_Project\Chorus\scripts\layout-debt.json": file changed since it was read — re-read the file, then retry
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\package.json": file has not been read — read the file, then retry
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\scripts\README.md": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+## dev-implementer · B1：目标子文件夹 + README 五段脚手架（不移动）
+<!-- task-id: task-96 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-96「B1：目标子文件夹 + README 五段脚手架（不移动）」：src/contracts/README.md, src/contracts/decision/README.md, src/runtime/session/README.md, src/runtime/lead/README.md, src/runtime/worker/README.md, src/runtime/dispatch/README.md, src/runtime/queue/README.md, src/runtime/slice/README.md, src/runtime/decision/README.md, src/daemon/http/README.md, src/daemon/lifecycle/README.md, src/daemon/supervisor/README.md, src/daemon/workspace/README.md, src/daemon/commands/README.md, src/daemon/decisions/README.md, src/daemon/annotations/README.md, src/desktop/app/README.md, src/desktop/shell/README.md, src/desktop/daemon/README.md, src/README.md, src/runtime/README.md, src/daemon/README.md, src/desktop/README.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · B1：目标子文件夹 + README 五段脚手架（不移动）
+<!-- task-id: task-96 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-96「B1：目标子文件夹 + README 五段脚手架（不移动）」：src/contracts/README.md, src/contracts/decision/README.md, src/runtime/session/README.md, src/runtime/dispatch/README.md, src/runtime/queue/README.md, src/runtime/slice/README.md, src/runtime/decision/README.md, src/daemon/http/README.md, src/daemon/lifecycle/README.md, src/daemon/supervisor/README.md, src/daemon/workspace/README.md, src/daemon/commands/README.md, src/daemon/decisions/README.md, src/daemon/annotations/README.md, src/desktop/app/README.md, src/desktop/shell/README.md, src/desktop/daemon/README.md, src/README.md, src/runtime/README.md, src/daemon/README.md, src/desktop/README.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 team_task_update 失败：Error: task mutation requires its owner or Team Lead
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）

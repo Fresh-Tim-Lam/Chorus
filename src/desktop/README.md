@@ -104,3 +104,11 @@ pnpm desktop:dev --no-sandbox                # 常驻窗口，窗口标题为 Ch
 
 图标为 01 回环 C / Refrain C **v1.4（两端真半圆端帽，r5 approve；由 v1.3 方案 A 全圆头升级）**，
 用户选定；`.ico` 用于窗口/任务栏，mark-dark PNG 用于 landing 页。更换资产时同步更新本表 sha256。
+
+## 目标子文件夹（B1 脚手架，task-96）
+
+当前只有 README，无源码迁入；B5 按审计目标树纯移动；`main.ts`/`preload.ts` 入口不动。
+
+- [`app/`](app/README.md)：应用生命周期（userData/迁移/单实例/启动自检）。
+- [`shell/`](shell/README.md)：壳内工具（DevTools；preload 入口保持根）。
+- [`daemon/`](daemon/README.md)：壳侧 daemon 客户端（启动/看护/关壳探测）。

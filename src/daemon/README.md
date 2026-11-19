@@ -180,3 +180,15 @@ S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提�
 - supervisor 状态 schema：`supervisor.json` 为 `chorus/daemon-supervisor/v1`；`supervisor.lock`/`planned-stop` 为短生命周期控制文件；supervisor 只能通过 `scripts/chorusd-supervisor.mjs` 启动（`daemon:supervise`），避免双开；
 - 只读边界由 runtime 强制（见 `src/runtime/README.md`）；daemon 不提供绕过只读的派发参数；
 - 已知限制：无分页（任务/命令全量返回，MVP 数据量可接受）；无鉴权仅限 loopback；`/api/state` 与 daemon 快照中的 workspace 字段来源不同（前者是壳状态、后者是数据文件）；daemon 自身重启会中断在跑命令（已恢复为 interrupted，S3-3b-2 做 drain）；supervisor 自身未做 HA/双实例切换（S3-3b-3b），崩溃后靠人工 `daemon:supervise` 接管。
+
+## 目标子文件夹（B1 脚手架，task-96）
+
+当前只有 README，无源码迁入；B4 按审计目标树纯移动，入口 `src/daemon/main.ts` 不动。
+
+- [`http/`](http/README.md)：HTTP 路由、请求/响应与 dev server（B4 从 desktop/dev-server 迁入）。
+- [`lifecycle/`](lifecycle/README.md)：进程控制/启动/恢复/drain/配置/路径。
+- [`supervisor/`](supervisor/README.md)：supervisor 控制逻辑；脚本仍在 `scripts/`。
+- [`workspace/`](workspace/README.md)：工作区聚合/简报/身份/JSONL。
+- [`commands/`](commands/README.md)：runtime 入队入口（command-store 按 B3 归 runtime）。
+- [`decisions/`](decisions/README.md)：decision store；协议/校验去 contracts。
+- [`annotations/`](annotations/README.md)：dev 批注存储；路由去 http。

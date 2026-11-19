@@ -13,6 +13,7 @@
 | [`config/`](config/README.md) | 运行时配置：资源预算 / 实验档位加载与校验 | 骨架（loader 已实现） |
 | [`runtime/`](runtime/README.md) | 宿主接入层：DSH 会话 / 进程 / 工具桥 | 骨架 |
 | [`document/`](document/README.md) | 文档编译/预览能力：格式无关 AST、Markdown 适配器、安全 HTML、源码范围映射 | 首版（Markdown 子集） |
+| [`contracts/`](contracts/README.md) | 跨模块 DTO/协议/纯校验（B1 脚手架；B2 迁入） | 脚手架 |
 | [`team/`](team/README.md) | 团队编制、生态位、派发不变量与路由 | 骨架 |
 | [`tasks/`](tasks/README.md) | 任务板、就绪、CAS 认领、写域、证据 | 部分实现（task-board） |
 | [`mechanisms/`](mechanisms/README.md) | M1–M6 状态机、开关、失效条件、健康检查 | 骨架 |

@@ -56,3 +56,13 @@
 - npm 11 阻断的生命周期脚本（subprocess-local/node-pty/koffi 等）暂未启用：纯文本单轮可用，S3-3b 用 shell/tool 前必须评估/批准；
 - 已知限制：单轮无上下文、无审批、无并发、无重试；dshHome 状态可清理；失败只落 error 类别/消息（已 redact）；S3-3c 只有单 worker + FIFO 队列；慢 leader 为可选单次审查（默认不触发、失败不阻断、无审批语义/无角色扩展）；failed 不自动重试（人工重发新命令）；
 - 真实证据：`artifacts/s3-lead/readonly-report.json`（危险宿主 env 被覆盖、写文件命令被拦截且 marker 不存在、只读下普通回复仍 completed）。
+
+## 目标子文件夹（B1 脚手架，task-96）
+
+当前只有 README，无源码迁入；B3 按审计目标树纯移动。
+
+- [`session/`](session/README.md)：DSH 会话/lead session/环境/错误适配。
+- [`dispatch/`](dispatch/README.md)：命令派发、结果与 command-store。
+- [`queue/`](queue/README.md)：runtime 队列/背压/队列事件。
+- [`slice/`](slice/README.md)：单 worker 切片编排与提示词。
+- [`decision/`](decision/README.md)：agent 侧 decision client。
