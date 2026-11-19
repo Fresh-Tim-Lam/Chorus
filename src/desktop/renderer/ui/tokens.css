@@ -1,0 +1,91 @@
+/*
+ * Chorus design tokens（S3-3f / FND-01，唯一来源）。
+ * 品牌色只允许出现在此文件；旧 :root 变量在本文件末尾做别名（迁移期）。
+ * 规范见 docs/design/brand/frontend-system.md §3。
+ */
+:root {
+  /* 品牌语义色 */
+  --color-bg-canvas: #10201d;
+  --color-bg-deep: #0a1714;
+  --color-bg-raised: #1b2e2a;
+  --color-bg-panel: rgba(246, 237, 225, 0.045);
+  --color-border: rgba(246, 237, 225, 0.1);
+  --color-border-strong: rgba(246, 237, 225, 0.22);
+  --color-text-primary: #f6ede1;
+  --color-text-secondary: #8fa39d;
+  --color-text-tertiary: rgba(246, 237, 225, 0.62);
+  --color-text-disabled: rgba(246, 237, 225, 0.38);
+  --color-action: #e4572e;
+  --color-highlight: #f2a93b;
+  --color-success: #46c2b0;
+  --color-danger: #e06c75;
+  --color-on-action: #10201d;
+  --color-focus-ring: #f2a93b;
+
+  /* 字体 */
+  --font-ui: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", Consolas, monospace;
+  --fs-display: 28px;
+  --fs-h1: 22px;
+  --fs-h2: 15px;
+  --fs-body: 14px;
+  --fs-sm: 13px;
+  --fs-xs: 12px;
+  --fs-2xs: 11px;
+
+  /* 间距/圆角/阴影/动效/焦点/层级 */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 10px;
+  --space-6: 12px;
+  --space-7: 14px;
+  --space-8: 16px;
+  --space-9: 18px;
+  --space-10: 22px;
+  --space-11: 28px;
+  --space-12: 32px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --dur-fast: 120ms;
+  --dur-base: 160ms;
+  --dur-slow: 220ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --z-sticky: 10;
+  --z-popover: 100;
+  --z-backdrop: 200;
+  --z-dialog: 210;
+  --z-toast: 300;
+
+  /* 控件 */
+  --btn-radius: var(--radius-md);
+  --btn-height-sm: 24px;
+  --btn-height-md: 32px;
+  --btn-height-lg: 40px;
+  --input-height: 32px;
+  --panel-radius: var(--radius-xl);
+  --card-radius: var(--radius-lg);
+  --list-row-height: 44px;
+  --sidebar-width: 264px;
+
+  /* 旧变量别名（迁移期；Phase E 删除） */
+  --ink: var(--color-bg-canvas);
+  --ink-deep: var(--color-bg-deep);
+  --ink-raised: var(--color-bg-panel);
+  --paper: var(--color-text-primary);
+  --paper-muted: var(--color-text-tertiary);
+  --paper-faint: var(--color-text-disabled);
+  --cinnabar: var(--color-action);
+  --amber: var(--color-highlight);
+  --ok: var(--color-success);
+  --bad: var(--color-danger);
+  --line: var(--color-border);
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,8 +19,18 @@ const decisionsUiJs = read('decisions-ui.js');
 const documentPreviewJs = read('document-preview.js');
 const renderUtilsJs = read('render-utils.js');
 const stylesCss = read('styles.css');
+const tokensCss = read('ui/tokens.css');
+const baseCss = read('ui/base.css');
+const controlsCss = read('ui/controls.css');
+const panelsCss = read('ui/panels.css');
+const uiHtmlJs = read('ui/html.js');
+const uiPrimitivesJs = read('ui/primitives.js');
+const uiFeedbackJs = read('ui/feedback.js');
+const uiPanelsJs = read('ui/panels.js');
+const uiStatusJs = read('ui/status.js');
 
-const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'document-preview.js', 'render-utils.js', 'README.md'];
+const UI_FILES = ['ui/tokens.css', 'ui/base.css', 'ui/controls.css', 'ui/panels.css', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js', 'ui/README.md'];
+const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'document-preview.js', 'render-utils.js', ...UI_FILES, 'README.md'];
 
 describe('S1 smoke invariants in the shell skeleton', () => {
   it('keeps brand icon, shell footer, workspace label and port placeholder', () => {
@@ -80,11 +90,11 @@ describe('screen content and three states', () => {
     expect(viewsJs).toContain('export function loadingState');
     expect(viewsJs).toContain('export function errorState');
     expect(viewsJs).toContain('export function emptyState');
-    expect(viewsJs).toContain('data-testid="loading-state"');
-    expect(viewsJs).toContain('data-testid="error-state"');
-    expect(viewsJs).toContain('data-testid="empty-state"');
-    expect(viewsJs).toContain('data-testid="task-list"');
-    expect(viewsJs).toContain('data-testid="task-detail"');
+    expect(uiFeedbackJs).toContain("testid: 'loading-state'");
+    expect(uiFeedbackJs).toContain("testid: 'error-state'");
+    expect(uiFeedbackJs).toContain("testid: 'empty-state'");
+    expect(viewsJs).toContain("testid: 'task-list'");
+    expect(viewsJs).toContain("testid: 'task-detail'");
     expect(appJs).toContain('loadingState(');
     expect(appJs).toContain('errorState(');
   });
@@ -160,12 +170,28 @@ describe('screen content and three states', () => {
   });
 
   it('supports task status filters and team S3 empty state', () => {
-    expect(viewsJs).toContain('data-task-filter=');
+    expect(viewsJs).toContain('data-task-filter');
     for (const filter of ['all', 'ready', 'in_progress', 'completed']) {
       expect(viewsJs).toContain(filter);
     }
     expect(viewsJs).toContain('S3 迁移后出现');
     expect(viewsJs).toContain('taskTeams');
+  });
+
+  it('migrates Workspace/Team/Tasks/Timeline to the ui factories', () => {
+    expect(viewsJs).toContain("from './ui/primitives.js'");
+    expect(viewsJs).toContain("from './ui/feedback.js'");
+    expect(viewsJs).toContain("from './ui/panels.js'");
+    expect(viewsJs).toContain("from './ui/status.js'");
+    expect(viewsJs).not.toContain('<button class="btn');
+    expect(uiPrimitivesJs).toContain('export function button');
+    expect(uiPrimitivesJs).toContain('export function badge');
+    expect(uiPanelsJs).toContain('export function panel');
+    expect(uiPanelsJs).toContain('export function listRow');
+    expect(uiStatusJs).toContain('statusTone');
+    expect(indexHtml).toContain('/ui/tokens.css');
+    expect(indexHtml).toContain('/ui/base.css');
+    expect(indexHtml.indexOf('/ui/tokens.css')).toBeLessThan(indexHtml.indexOf('/styles.css'));
   });
 });
 
@@ -177,17 +203,23 @@ describe('branding and file hygiene', () => {
     }
   });
 
-  it('keeps the design palette in styles.css', () => {
+  it('keeps the design palette in ui/tokens.css only', () => {
     for (const color of ['#10201d', '#f6ede1', '#e4572e', '#f2a93b']) {
-      expect(stylesCss.toLowerCase()).toContain(color);
+      expect(tokensCss.toLowerCase()).toContain(color);
+      expect(stylesCss.toLowerCase()).not.toContain(color);
     }
+    expect(tokensCss).toContain('--color-on-action: #10201d');
+    expect(tokensCss).toContain('--color-focus-ring: #f2a93b');
+    expect(controlsCss).toContain('color: var(--color-on-action)');
+    expect(baseCss).toContain(':focus-visible');
+    expect(baseCss).toContain('prefers-reduced-motion');
   });
 
   it('uses only relative ES module imports and no external URLs', () => {
     const imports = [...appJs.matchAll(/from\s+'([^']+)'/g)].map((match) => match[1]);
     expect(imports.length).toBeGreaterThan(0);
     for (const specifier of imports) expect(specifier.startsWith('./'), specifier).toBe(true);
-    for (const file of ['app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'document-preview.js', 'render-utils.js']) {
+    for (const file of ['app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'document-preview.js', 'render-utils.js', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js']) {
       const content = read(file);
       expect(content, file).not.toMatch(/https?:\/\//);
       expect(content, file).not.toMatch(/require\(/);
@@ -195,14 +227,20 @@ describe('branding and file hygiene', () => {
         expect(specifier.startsWith('./'), `${file}:${specifier}`).toBe(true);
       }
     }
-    expect(renderUtilsJs).toContain('export function escapeHtml');
+    expect(renderUtilsJs).toContain('escapeHtml');
+    expect(uiHtmlJs).toContain('export function escapeHtml');
+    expect(uiPrimitivesJs).toContain('export function button');
+    expect(uiFeedbackJs).toContain('export function loadingState');
+    expect(uiPanelsJs).toContain('export function panel');
   });
 
   it('keeps renderer source files within the line limit and exists as files', () => {
-    const files = readdirSync(rendererDir);
-    for (const file of ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'document-preview.js', 'render-utils.js']) {
-      expect(files, file).toContain(file);
-      expect(read(file).split(/\r?\n/).length, file).toBeLessThanOrEqual(300);
+    for (const file of ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'document-preview.js', 'render-utils.js', ...UI_FILES]) {
+      const content = read(file);
+      expect(content.length, file).toBeGreaterThan(0);
+      expect(content.split(/\r?\n/).length, file).toBeLessThanOrEqual(300);
     }
+    expect(controlsCss.length).toBeGreaterThan(0);
+    expect(panelsCss.length).toBeGreaterThan(0);
   });
 });

@@ -1,26 +1,10 @@
 /**
- * renderer 视图公共工具（S3-3c 抽出）：转义/时间/状态徽章。
- * 无 DOM/无 fetch；被 views.js 与 command-view.js 共用，避免循环 import。
+ * renderer 视图公共工具（S3-3c 抽出；S3-3f 迁移到 ui）：
+ * 转义统一由 ui/html.js 提供，状态徽章由 ui/status.js 的 DTF-01 映射提供。
+ * 保留旧导出名以兼容 Command/Decisions 未迁移视图。
  */
-export function escapeHtml(value) {
-  return String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
-const STATUS_TONE = {
-  completed: 'ok',
-  active: 'ok',
-  in_progress: 'warn',
-  pending: 'warn',
-  queued: 'info',
-  ready: 'info',
-  blocked: 'bad',
-  failed: 'bad',
-};
+export { escapeHtml } from './ui/html.js';
+import { statusBadge } from './ui/status.js';
 
 export function formatTime(ts) {
   if (typeof ts !== 'number' || !Number.isFinite(ts)) return '—';
@@ -30,7 +14,7 @@ export function formatTime(ts) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+/** 旧签名 `badge(status)`：迁移期保留，内部走 DTF-01。 */
 export function badge(status) {
-  const tone = STATUS_TONE[status] ?? 'neutral';
-  return `<span class="badge badge-${tone}">${escapeHtml(status ?? 'unknown')}</span>`;
+  return statusBadge(status);
 }

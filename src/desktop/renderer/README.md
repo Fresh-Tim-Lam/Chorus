@@ -1,22 +1,23 @@
-# src/desktop/renderer/ — Chorus 五屏 MVP UI（S2-2 + S3-3c 最小运行时 UI）
+# src/desktop/renderer/ — Chorus 五屏 MVP UI（S2-2 + S3-3c/d/e + UI-1..4）
 
-> **用途**：Chorus 桌面壳里的五屏 UI（Workspace / Team / Tasks / Command / Timeline），消费 daemon API，纯 HTML/CSS/ES module（无框架、无构建步骤）；S3-3c Command 屏接入「发送到运行时」队列。
+> **用途**：Chorus 桌面壳里的五屏 UI（Workspace / Team / Tasks / Command / Timeline），消费 daemon API，纯 HTML/CSS/ES module（无框架、无构建步骤）；UI-1..4 引入 token/base + 控件工厂并迁移四屏。
 > **目标读者**：UI 实现者、验收者、S3 迁移者。
-> **状态**：MVP（S2-2）+ S3-3c 队列/慢 leader 最小 UI + S3-3d Decision Inbox 最小面板（2026-11-19）。Command 可发到单 worker 队列/仅记录，并展示待决决策卡；视觉体系化布局交给设计团队。
+> **状态**：MVP（S2-2）+ S3-3c 队列/慢 leader + S3-3d Decision Inbox + S3-3e 文档预览 + **UI-1..4 token/工厂与四屏迁移**（2026-11-19，五屏契约保持；Decisions 独立屏/6 nav/布局拖拽留给后续 task-65）。
 
 ## 职责
 
 - [`index.html`](index.html)：壳骨架——品牌侧栏（`[data-testid=brand-icon]`、`MVP 常驻工作区 chorus`、5 个 `[data-nav]`）+ topbar + 屏幕容器 + `[data-testid=shell-footer]`；
 - [`app.js`](app.js)：hash 路由（`#/workspace` `#/team` `#/tasks` `#/command` `#/timeline`）、每屏数据加载、三态切换、Command 屏进入时刷新队列、Workspace 屏挂载文档预览；设置 S1 smoke 依赖的 `window.__CHORUS_RENDERER_READY__`；
 - [`api.js`](api.js)：同源 `/api/*` fetch 封装（超时/错误归一化）；含 `postRuntimeMessage` / `getRuntimeQueue` / `getDecisions` / `resolveDecision`；
-- [`views.js`](views.js)：纯渲染函数（输入 API 数据 → HTML 字符串），所有动态内容经 `escapeHtml` 转义；
+- [`views.js`](views.js)：Workspace/Team/Tasks/Timeline 四屏纯渲染函数；已迁移到 `ui/` 工厂（button/panel/stat/list/state），所有动态内容经 `escapeHtml`；Command 仍由 `command-view.js` 保持原结构；
+- [`ui/`](ui/README.md)：**UI-1/2 设计 token + 控件工厂**——`tokens.css`/`base.css`、`html.js`/`primitives.js`/`feedback.js`/`panels.js`/`status.js`、`controls.css`/`panels.css`；旧 class 别名保留，迁移期零视觉破坏；
 - [`command-view.js`](command-view.js)：Command 屏视图——运行时队列 banner、命令行（channel/route/status、慢 leader 最小 badge：已审查/有异议/失败/未触发）、「发送到运行时」/「仅记录」按钮、Decision Inbox 占位；
 - [`runtime-ui.js`](runtime-ui.js)：Command 屏交互——发送到运行时/仅记录、轮询结果、刷新队列、runtime 失败人工重试；
 - [`decisions-view.js`](decisions-view.js)：**S3-3d Decisions Inbox 最小视图**——pending 数量、决策卡（选项/推荐/风险/证据/历史）、用户 action 按钮；纯渲染、可被设计团队替换；
 - [`decisions-ui.js`](decisions-ui.js)：Decisions Inbox 交互——刷新面板、用户 approve/reject/choose/request_changes（actor=user），点击后局部刷新、不重复通知；
 - [`document-preview.js`](document-preview.js)：**S3-3e 文档预览最小面板**——Workspace 屏内挂载；选择本地 `.md`/粘贴文本 → `/document/index.js` 浏览器编译 → 安全 HTML；显示每块源码行范围（`data-src-start/end`）并可点击定位；按 task-60 token 使用现有变量，不接管全局布局；
-- [`render-utils.js`](render-utils.js)：escapeHtml/formatTime/状态 badge 公共工具（避免视图模块循环 import）；
-- [`styles.css`](styles.css)：品牌色板（#10201d / #f6ede1 / #e4572e / #f2a93b）与五屏/队列/Decision/文档预览最小样式。
+- [`render-utils.js`](render-utils.js)：escapeHtml/formatTime/状态 badge 兼容导出；escape 与 DTF-01 状态映射统一来自 `ui/html.js`/`ui/status.js`；
+- [`styles.css`](styles.css)：迁移期屏幕/遗留组件样式；语义 token 在 [`ui/tokens.css`](ui/tokens.css)，brand hex 只允许出现在 tokens；
 
 ## 边界
 

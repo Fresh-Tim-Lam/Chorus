@@ -142,9 +142,9 @@ describe('desktop dev server', () => {
     expect(html).not.toMatch(/dsh|deepseek/i);
   });
 
-  it('serves the renderer stylesheet with the brand palette and the brand assets', async () => {
+  it('serves the renderer tokens with the brand palette and the brand assets', async () => {
     const server = await start();
-    const css = await fetch(`${server.url}/styles.css`);
+    const css = await fetch(`${server.url}/ui/tokens.css`);
     expect(css.headers.get('content-type')).toContain('text/css');
     const cssText = await css.text();
     for (const color of ['#10201d', '#f6ede1', '#e4572e', '#f2a93b']) {
@@ -163,7 +163,7 @@ describe('desktop dev server', () => {
   });
 
   it('keeps the renderer branding free of DSH references', () => {
-    const files = readdirSync(rendererDir).filter((file) => /\.(html|css|js)$/.test(file));
+    const files = readdirSync(rendererDir, { recursive: true }).filter((file) => /\.(html|css|js)$/.test(String(file)));
     expect(files.length).toBeGreaterThanOrEqual(3);
     for (const file of files) {
       const content = readFileSync(path.join(rendererDir, file), 'utf8');

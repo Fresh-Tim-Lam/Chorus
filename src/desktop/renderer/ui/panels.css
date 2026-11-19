@@ -1,0 +1,122 @@
+/*
+ * L2 组合件样式（S3-3f / UI-2）：Panel/Card/StatTile/KVList/ListRow/Toolbar/State/Banner。
+ * 旧 panel/count-card 等仍保留别名；本文件使用 token 而非品牌硬编码。
+ */
+.c-panel {
+  padding: var(--space-8) var(--space-9);
+  border: 1px solid var(--color-border);
+  border-radius: var(--panel-radius);
+  background: var(--color-bg-panel);
+}
+
+.c-panel__title {
+  margin: 0 0 var(--space-6);
+  color: var(--color-text-primary);
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.c-card {
+  padding: var(--space-7) var(--space-8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--card-radius);
+  background: var(--color-bg-panel);
+}
+
+.c-stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-7) var(--space-8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  background: var(--color-bg-panel);
+}
+
+.c-stat-tile__label {
+  color: var(--color-text-tertiary);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.c-stat-tile__value {
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.c-stat-tile__hint {
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-size: var(--fs-2xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.c-kv { display: grid; gap: var(--space-3); margin: 0; }
+.c-kv__row { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: var(--space-5); font-size: var(--fs-sm); }
+.c-kv dt { color: var(--color-text-tertiary); }
+.c-kv dd { margin: 0; overflow-wrap: anywhere; color: var(--color-text-primary); }
+
+.c-list-row {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.c-list-row.is-selected {
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-panel);
+}
+
+.c-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.c-toolbar__meta { margin-left: auto; font-size: var(--fs-xs); }
+
+.c-section-header__eyebrow {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-tertiary);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.c-section-header__title { margin: 0; font-size: var(--fs-h1); line-height: 1.25; }
+.c-section-header__meta { margin: var(--space-1) 0 0; font-size: var(--fs-xs); }
+
+.c-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-10);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-xl);
+  color: var(--color-text-tertiary);
+}
+
+.c-state--loading { flex-direction: row; align-items: center; }
+.c-state--error { border-color: rgba(224, 108, 117, 0.4); }
+.c-state strong { color: var(--color-text-primary); font-size: var(--fs-sm); }
+.c-state p { margin: 0; font-size: var(--fs-xs); }
+
+.c-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  padding: var(--space-5) var(--space-7);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-panel);
+  color: var(--color-text-tertiary);
+  font-size: var(--fs-xs);
+}
+
+.c-banner strong { color: var(--color-text-primary); }
+.c-banner--warn { border-color: rgba(224, 108, 117, 0.3); background: rgba(224, 108, 117, 0.08); }
+.c-banner--ok { border-color: rgba(70, 194, 176, 0.3); background: rgba(70, 194, 176, 0.08); }
+.c-banner--bad { border-color: rgba(224, 108, 117, 0.4); background: rgba(224, 108, 117, 0.1); }

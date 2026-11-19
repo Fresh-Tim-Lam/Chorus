@@ -1,0 +1,87 @@
+/*
+ * Chorus base layer（FND-02）：焦点、滚动条、选择、字体、动效降级。
+ * 只放全局基线；颜色只引用 ui/tokens.css 的语义 token，不硬编码品牌色。
+ */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(246, 237, 225, 0.22) transparent;
+}
+
+::selection {
+  background: rgba(242, 169, 59, 0.35);
+  color: var(--color-text-primary);
+}
+
+:where(button, input, textarea, select, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: inherit;
+}
+
+:where(button, input, textarea, select):disabled {
+  cursor: not-allowed;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  min-height: 36px;
+  border: 3px solid transparent;
+  border-radius: var(--radius-pill);
+  background: rgba(246, 237, 225, 0.18);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(242, 169, 59, 0.55);
+  background-clip: padding-box;
+}
+
+.c-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(246, 237, 225, 0.18);
+  border-top-color: var(--color-highlight);
+  border-radius: 50%;
+  animation: c-spin 700ms linear infinite;
+}
+
+.c-spinner--md {
+  width: 20px;
+  height: 20px;
+}
+
+.c-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes c-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

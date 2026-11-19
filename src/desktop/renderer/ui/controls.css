@@ -1,0 +1,148 @@
+/*
+ * L1 控件样式（S3-3f / UI-2）。迁移期同时挂 c-* 与旧 class；本文件在 styles.css 后加载，
+ * 只覆盖 token/状态/可达性，不重写屏幕布局。
+ */
+.c-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--btn-height-md);
+  padding: var(--space-2) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--btn-radius);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), background var(--dur-fast) var(--ease-standard);
+}
+
+.c-button:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text-primary);
+}
+
+.c-button:disabled,
+.c-button.is-busy {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.c-button--sm {
+  min-height: var(--btn-height-sm);
+  padding: var(--space-1) var(--space-5);
+  font-size: var(--fs-xs);
+}
+
+.c-button--lg {
+  min-height: var(--btn-height-lg);
+  padding: var(--space-3) var(--space-8);
+  font-size: var(--fs-body);
+}
+
+.c-button--primary {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-weight: 600;
+}
+
+.c-button--primary:hover {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  filter: brightness(1.05);
+}
+
+.c-button--danger {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.c-button--ghost,
+.c-button--quiet {
+  border-color: transparent;
+  background: transparent;
+}
+
+.c-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 1.5px dashed currentColor;
+  border-radius: var(--radius-xs);
+  opacity: 0.75;
+}
+
+.c-icon--20 { width: 20px; height: 20px; }
+.c-icon--24 { width: 24px; height: 24px; }
+
+.c-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-2xs);
+  white-space: nowrap;
+}
+
+.c-badge--info { border-color: var(--color-border-strong); color: var(--color-text-primary); }
+.c-badge--warn { border-color: rgba(242, 169, 59, 0.36); color: var(--color-highlight); }
+.c-badge--ok { border-color: rgba(70, 194, 176, 0.36); color: var(--color-success); }
+.c-badge--bad { border-color: rgba(224, 108, 117, 0.4); color: var(--color-danger); }
+.c-badge--xs { padding: 0 var(--space-3); font-size: var(--fs-2xs); }
+
+.c-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--color-text-tertiary);
+  font-size: var(--fs-xs);
+}
+
+.c-input,
+.c-textarea,
+.c-select {
+  min-height: var(--input-height);
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-deep);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+
+.c-textarea { min-height: 72px; resize: vertical; }
+.c-input:disabled,
+.c-textarea:disabled,
+.c-select:disabled { opacity: 0.55; cursor: not-allowed; }
+.c-input[aria-invalid="true"],
+.c-textarea[aria-invalid="true"] { border-color: var(--color-danger); }
+
+.c-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.c-chip:hover { border-color: var(--color-border-strong); }
+.c-chip.is-selected,
+.c-chip[aria-pressed="true"] {
+  border-color: rgba(242, 169, 59, 0.45);
+  background: rgba(242, 169, 59, 0.1);
+  color: var(--color-highlight);
+}
+
+.c-chip__count { color: var(--color-text-tertiary); }

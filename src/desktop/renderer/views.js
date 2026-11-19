@@ -1,54 +1,44 @@
 /**
- * Chorus 五屏视图渲染（S2-2）：纯函数 —— 输入 daemon API 数据，输出 HTML 字符串。
+ * Chorus 五屏视图渲染（S2-2；S3-3f 迁移四屏到 ui 工厂）：纯函数 —— API 数据 → HTML 字符串。
  *
- * 不做 fetch、不碰 DOM、不持有状态；所有来自 API/用户的数据都经 escapeHtml 转义。
- * 三态：loading / error / empty 由本文件提供，app.js 负责切换。
+ * 不做 fetch、不碰 DOM、不持状态；动态数据全部经 escapeHtml；控件来自 ui/ 工厂
+ * （buttons/panels/cards/rows/state），Command 屏保持 command-view.js 原结构。
+ * 三态：loading / error / empty 由 ui/feedback 提供，app.js 负责切换。
  */
-
-import { badge, escapeHtml, formatTime } from './render-utils.js';
+import { escapeHtml, formatTime } from './render-utils.js';
+import { button, chip } from './ui/primitives.js';
+import { banner, emptyState as emptyBlock, errorState as errorBlock, loadingState as loadingBlock } from './ui/feedback.js';
+import { card, kvList, listRow, panel, statTile, toolbar } from './ui/panels.js';
+import { statusBadge } from './ui/status.js';
 import { renderCommandRows } from './command-view.js';
 
 export { badge, escapeHtml, formatTime } from './render-utils.js';
 export { renderCommandRows, renderCommandScreen, renderRuntimeQueueBanner } from './command-view.js';
 
 export function loadingState(label) {
-  return `<div class="state state-loading" data-testid="loading-state"><span class="spinner" aria-hidden="true"></span><span>${escapeHtml(label)}</span></div>`;
+  return loadingBlock(label);
 }
 
 export function errorState(message) {
-  return `<div class="state state-error" data-testid="error-state"><strong>加载失败</strong><p>${escapeHtml(message)}</p><button class="btn" type="button" data-retry>重试</button></div>`;
+  return errorBlock(message);
 }
 
 export function emptyState(title, hint) {
-  return `<div class="state state-empty" data-testid="empty-state"><strong>${escapeHtml(title)}</strong><p>${escapeHtml(hint)}</p></div>`;
+  return emptyBlock(title, hint);
 }
 
-function panel(title, body, extraClass = '') {
-  return `<section class="panel ${extraClass}"><h2 class="panel-title">${escapeHtml(title)}</h2>${body}</section>`;
-}
-
-function countCard(label, value, hint) {
-  return `<article class="count-card"><span class="count-label">${escapeHtml(label)}</span><strong class="count-value">${escapeHtml(value)}</strong><span class="count-hint">${escapeHtml(hint)}</span></article>`;
-}
-
-function kv(rows) {
-  const items = rows
-    .filter(([, value]) => value !== undefined && value !== null && value !== '')
-    .map(([key, value]) => `<div class="kv-row"><dt>${escapeHtml(key)}</dt><dd>${escapeHtml(value)}</dd></div>`)
-    .join('');
-  return `<dl class="kv">${items}</dl>`;
+function eventRow(event) {
+  const task = escapeHtml(event.task ?? event.taskId ?? '—');
+  const agent = event.agent ? ` · ${escapeHtml(event.agent)}` : '';
+  return listRow({
+    tag: 'li',
+    extraClass: 'event-row',
+    content: `<span class="event-kind">${statusBadge(event.kind ?? 'event', { size: 'xs' })}</span><span class="event-text">${task}${agent}</span><time class="event-time">${formatTime(event.ts)}</time>`,
+  });
 }
 
 export function renderEventRows(events) {
-  return events
-    .map(
-      (event) => `<li class="event-row">
-        <span class="event-kind">${badge(event.kind ?? 'event')}</span>
-        <span class="event-text">${escapeHtml(event.task ?? event.taskId ?? '—')}${event.agent ? ` · ${escapeHtml(event.agent)}` : ''}</span>
-        <time class="event-time">${formatTime(event.ts)}</time>
-      </li>`,
-    )
-    .join('');
+  return (Array.isArray(events) ? events : []).map(eventRow).join('');
 }
 
 export function renderWorkspaceScreen(snapshot) {
@@ -57,32 +47,26 @@ export function renderWorkspaceScreen(snapshot) {
   }
   const { workspace, team, counts, recentEvents, recentCommands, warnings } = snapshot;
   const byStatus = counts?.byStatus ?? {};
-  const statusText = Object.entries(byStatus)
-    .map(([status, amount]) => `${status} ${amount}`)
-    .join(' · ');
+  const statusText = Object.entries(byStatus).map(([status, amount]) => `${status} ${amount}`).join(' · ');
   const warningsText = [];
   if (warnings?.invalidWorkspaceJson) warningsText.push('workspace.json 非法，已回退默认值');
   if (warnings?.corruptJsonLines > 0) warningsText.push(`${warnings.corruptJsonLines} 行 JSONL 损坏已跳过`);
   if (warnings?.missingFiles?.length) warningsText.push(`缺失：${warnings.missingFiles.join('、')}`);
-
   const events = recentEvents ?? [];
   const commands = recentCommands ?? [];
+
   return `<div class="screen" data-screen="workspace">
-    ${
-      warningsText.length > 0
-        ? `<div class="banner banner-warn" data-testid="workspace-warnings"><strong>读取告警</strong><span>${escapeHtml(warningsText.join('；'))}</span></div>`
-        : ''
-    }
-    <div class="count-grid">
-      ${countCard('任务', counts?.tasks ?? 0, statusText || '任务板')}
-      ${countCard('事件', counts?.events ?? 0, 'metrics events')}
-      ${countCard('命令', counts?.commands ?? 0, `${counts?.commandsPending ?? 0} 条 pending`)}
-      ${countCard('团队', team?.developmentTeam?.length ?? 0, 'developmentTeam')}
+    ${warningsText.length > 0 ? banner({ tone: 'warn', title: '读取告警', message: warningsText.join('；'), testid: 'workspace-warnings' }) : ''}
+    <div class="c-stat-grid count-grid">
+      ${statTile({ label: '任务', value: counts?.tasks ?? 0, hint: statusText || '任务板' })}
+      ${statTile({ label: '事件', value: counts?.events ?? 0, hint: 'metrics events' })}
+      ${statTile({ label: '命令', value: counts?.commands ?? 0, hint: `${counts?.commandsPending ?? 0} 条 pending` })}
+      ${statTile({ label: '团队', value: team?.developmentTeam?.length ?? 0, hint: 'developmentTeam' })}
     </div>
     <div class="split">
-      ${panel(
-        '工作区',
-        `${kv([
+      ${panel({
+        title: '工作区',
+        body: `${kvList([
           ['id', workspace.id],
           ['name', workspace.name],
           ['root', workspace.root],
@@ -90,28 +74,29 @@ export function renderWorkspaceScreen(snapshot) {
           ['schema', workspace.schema],
         ])}
         <div class="quick-links">
-          <button class="btn" type="button" data-goto="#/tasks">查看任务</button>
-          <button class="btn" type="button" data-goto="#/team">查看团队</button>
-          <button class="btn" type="button" data-goto="#/command">提交命令</button>
+          ${button({ label: '查看任务', variant: 'secondary', attrs: { 'data-goto': '#/tasks' } })}
+          ${button({ label: '查看团队', variant: 'secondary', attrs: { 'data-goto': '#/team' } })}
+          ${button({ label: '提交命令', variant: 'secondary', attrs: { 'data-goto': '#/command' } })}
         </div>`,
-      )}
-      ${panel(
-        `最近事件（${events.length}）`,
-        events.length > 0 ? `<ul class="event-list">${renderEventRows(events)}</ul>` : emptyState('暂无事件', '任务板操作会写入 .chorus/metrics/events.jsonl。'),
-      )}
+      })}
+      ${panel({
+        title: `最近事件（${events.length}）`,
+        body: events.length > 0 ? `<ul class="event-list">${renderEventRows(events)}</ul>` : emptyState('暂无事件', '任务板操作会写入 .chorus/metrics/events.jsonl。'),
+      })}
     </div>
-    ${panel(
-      `最近命令（${commands.length}）`,
-      commands.length > 0 ? `<ul class="command-list">${renderCommandRows(commands)}</ul>` : emptyState('暂无命令', 'Command 屏可提交第一条命令（只记录，待 S3 执行）。'),
-    )}
+    ${panel({
+      title: `最近命令（${commands.length}）`,
+      body: commands.length > 0 ? `<ul class="command-list">${renderCommandRows(commands)}</ul>` : emptyState('暂无命令', 'Command 屏可提交第一条命令（只记录，待 S3 执行）。'),
+    })}
   </div>`;
 }
 
 function memberCard(member) {
-  return `<article class="member-card">
-    <div class="member-head"><strong>${escapeHtml(member.name ?? member.id)}</strong>${badge(member.status ?? 'active')}</div>
-    <div class="member-meta"><span>${escapeHtml(member.role ?? '—')}</span><span class="muted">domain · ${escapeHtml(member.domain ?? '—')}</span></div>
-  </article>`;
+  return card({
+    extraClass: 'member-card',
+    body: `<div class="member-head"><strong>${escapeHtml(member.name ?? member.id)}</strong>${statusBadge(member.status ?? 'active')}</div>
+    <div class="member-meta"><span>${escapeHtml(member.role ?? '—')}</span><span class="muted">domain · ${escapeHtml(member.domain ?? '—')}</span></div>`,
+  });
 }
 
 export function renderTeamScreen(team) {
@@ -120,55 +105,47 @@ export function renderTeamScreen(team) {
   return `<div class="screen" data-screen="team">
     <p class="screen-lead">当前开发团队（developmentTeam）；任务团队（taskTeams）在 S3 迁移后出现。</p>
     <div class="member-grid">${members.length > 0 ? members.map(memberCard).join('') : emptyState('暂无团队成员', '.chorus/workspace.json 的 developmentTeam 为空。')}</div>
-    ${panel(
-      `任务团队（${taskTeams.length}）`,
-      taskTeams.length > 0
+    ${panel({
+      title: `任务团队（${taskTeams.length}）`,
+      body: taskTeams.length > 0
         ? `<ul class="task-team-list">${taskTeams
-            .map((taskTeam) => `<li><strong>${escapeHtml(taskTeam.name ?? taskTeam.id)}</strong>${badge(taskTeam.status ?? 'active')}</li>`)
-            .join('')}</ul>`
+          .map((taskTeam) => listRow({ tag: 'li', content: `<strong>${escapeHtml(taskTeam.name ?? taskTeam.id)}</strong>${statusBadge(taskTeam.status ?? 'active')}` }))
+          .join('')}</ul>`
         : emptyState('暂无任务团队', 'S3 迁移后出现：任务团队与任务/记忆卡将由 S3 导入，当前 developmentTeam 仅用于 S2 展示。'),
-    )}
+    })}
   </div>`;
 }
 
 function taskRow(task) {
-  return `<button class="task-row" type="button" data-task-id="${escapeHtml(task.id)}">
-    <code class="task-id">${escapeHtml(task.id)}</code>
-    <span class="task-title">${escapeHtml(task.title ?? '（无标题）')}</span>
-    ${badge(task.status ?? 'unknown')}
-    <span class="task-owner">${escapeHtml(task.ownerId ?? '—')}</span>
-    <span class="task-rev">r${escapeHtml(task.revision ?? 0)}</span>
-  </button>`;
+  return listRow({
+    extraClass: 'task-row',
+    attrs: { 'data-task-id': task.id },
+    content: `<code class="task-id">${escapeHtml(task.id)}</code><span class="task-title">${escapeHtml(task.title ?? '（无标题）')}</span>${statusBadge(task.status ?? 'unknown')}<span class="task-owner">${escapeHtml(task.ownerId ?? '—')}</span><span class="task-rev">r${escapeHtml(task.revision ?? 0)}</span>`,
+  });
 }
 
 export function renderTasksScreen(tasks, filter = 'all') {
   const list = Array.isArray(tasks) ? tasks : [];
-  const filters = [
-    ['all', '全部'],
-    ['ready', 'ready'],
-    ['in_progress', 'in_progress'],
-    ['completed', 'completed'],
-  ];
+  const filters = [['all', '全部'], ['ready', 'ready'], ['in_progress', 'in_progress'], ['completed', 'completed']];
   const filtered = filter === 'all' ? list : list.filter((task) => task.status === filter);
   const filterBar = filters
-    .map(
-      ([value, label]) =>
-        `<button class="chip ${value === filter ? 'is-active' : ''}" type="button" data-task-filter="${value}">${escapeHtml(label)}</button>`,
-    )
+    .map(([value, label]) => chip({ label, active: value === filter, attrs: { 'data-task-filter': value } }))
     .join('');
   return `<div class="screen" data-screen="tasks">
-    <div class="toolbar">${filterBar}<span class="muted">共 ${list.length} 个任务 · 当前 ${filtered.length} 个</span></div>
+    ${toolbar({ content: filterBar, meta: `共 ${list.length} 个任务 · 当前 ${filtered.length} 个` })}
     <div class="split split-tasks">
-      <section class="panel panel-list" data-testid="task-list">
-        ${
-          filtered.length > 0
-            ? `<div class="task-list">${filtered.map(taskRow).join('')}</div>`
-            : emptyState('暂无任务', '任务板为空；B0-1 任务会写入 .chorus/tasks/board.jsonl。')
-        }
-      </section>
-      <aside class="panel panel-detail" id="task-detail" data-testid="task-detail">
-        ${emptyState('选择任务', '点击左侧任务查看 acceptance / writeScopes / evidence / owner / 时间；本屏只读，不改任务状态。')}
-      </aside>
+      ${panel({
+        extraClass: 'panel-list',
+        testid: 'task-list',
+        body: filtered.length > 0 ? `<div class="task-list">${filtered.map(taskRow).join('')}</div>` : emptyState('暂无任务', '任务板为空；B0-1 任务会写入 .chorus/tasks/board.jsonl。'),
+      })}
+      ${panel({
+        tag: 'aside',
+        id: 'task-detail',
+        extraClass: 'panel-detail',
+        testid: 'task-detail',
+        body: emptyState('选择任务', '点击左侧任务查看 acceptance / writeScopes / evidence / owner / 时间；本屏只读，不改任务状态。'),
+      })}
     </div>
   </div>`;
 }
@@ -177,9 +154,9 @@ export function renderTaskDetail(task) {
   if (!task || !task.id) return emptyState('任务不存在', 'daemon 未返回该任务。');
   const scopes = (task.writeScopes ?? []).map((scope) => `<code class="chip">${escapeHtml(scope)}</code>`).join('');
   const evidence = (task.evidence ?? []).map((item) => `<li><code>${escapeHtml(item)}</code></li>`).join('');
-  return `<h2 class="panel-title">${escapeHtml(task.id)} · ${escapeHtml(task.title ?? '（无标题）')}</h2>
-    <div class="detail-status">${badge(task.status ?? 'unknown')}${task.ownerId ? `<span class="muted">owner · ${escapeHtml(task.ownerId)}</span>` : ''}</div>
-    ${kv([
+  return `<h2 class="c-panel__title panel-title">${escapeHtml(task.id)} · ${escapeHtml(task.title ?? '（无标题）')}</h2>
+    <div class="detail-status">${statusBadge(task.status ?? 'unknown')}${task.ownerId ? `<span class="muted">owner · ${escapeHtml(task.ownerId)}</span>` : ''}</div>
+    ${kvList([
       ['revision', task.revision],
       ['attempts', task.attempts],
       ['createdAt', formatTime(task.createdAt)],
@@ -199,9 +176,9 @@ export function renderTimelineScreen(events) {
   const list = Array.isArray(events) ? events : [];
   return `<div class="screen" data-screen="timeline">
     <p class="screen-lead">metrics 事件流（倒序，最多 50 条）；只读视图，事件来自 .chorus/metrics/events.jsonl。</p>
-    ${panel(
-      `事件（${list.length}）`,
-      list.length > 0 ? `<ol class="event-list timeline">${renderEventRows(list)}</ol>` : emptyState('暂无时间线事件', '任务板操作与命令提交会写入事件流。'),
-    )}
+    ${panel({
+      title: `事件（${list.length}）`,
+      body: list.length > 0 ? `<ol class="event-list timeline">${renderEventRows(list)}</ol>` : emptyState('暂无时间线事件', '任务板操作与命令提交会写入事件流。'),
+    })}
   </div>`;
 }

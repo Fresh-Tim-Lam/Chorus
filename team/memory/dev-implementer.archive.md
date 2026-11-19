@@ -364,3 +364,25 @@ authority: machine
 
 
 
+
+<!-- archived team-memory-card section -->
+## dev-implementer · 修复：桌面启动 daemon 未拉起/先死 + 运行期 watchdog + 日志
+<!-- task-id: task-57 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-57「修复：桌面启动 daemon 未拉起/先死 + 运行期 watchdog + 日志」：src/daemon/daemon-spawn.ts, src/daemon/daemon-startup.ts, src/daemon/daemon-control.ts, src/daemon/README.md, src/desktop/daemon-session.ts, src/desktop/main.ts, src/desktop/README.md, tests/unit/daemon-startup.test.ts, tests/unit/daemon-session.test.ts, tests/unit/daemon-control.test.ts, .chorus/daemon/chorusd.log, artifacts/s3-daemon/daemon-events.jsonl
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\daemon\daemon-control.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\main.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: old_string and new_string must differ
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+

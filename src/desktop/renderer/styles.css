@@ -1,21 +1,7 @@
 /* Chorus 五屏 MVP 样式（S2-2）
- * 色板来自品牌 brief §4.1：深松墨 #10201d / 暖米白 #f6ede1 / 朱砂 #e4572e / 琥珀 #f2a93b。
+ * 语义 token 见 ui/tokens.css；本文件只保留屏幕/遗留组件规则（迁移期）。
  * 结构：侧栏 + 主区（topbar + 可滚动屏幕容器）+ 底部署名。
  */
-:root {
-  --ink: #10201d;
-  --ink-deep: #0a1714;
-  --ink-raised: rgba(246, 237, 225, 0.045);
-  --paper: #f6ede1;
-  --paper-muted: rgba(246, 237, 225, 0.62);
-  --paper-faint: rgba(246, 237, 225, 0.38);
-  --cinnabar: #e4572e;
-  --amber: #f2a93b;
-  --ok: #6fbf8f;
-  --bad: #e06c75;
-  --line: rgba(246, 237, 225, 0.1);
-  --sidebar-width: 264px;
-}
 * { box-sizing: border-box; }
 * { scrollbar-width: thin; scrollbar-color: rgba(246, 237, 225, 0.22) transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -124,8 +110,8 @@ code, .command-id, .task-id, .kv dd, .workspace-path {
 .btn { padding: 7px 13px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--paper-muted); font: inherit; font-size: 12.5px; cursor: pointer; }
 .btn:hover { border-color: rgba(228, 87, 46, 0.4); color: var(--paper); }
 .btn:disabled { opacity: 0.55; cursor: wait; }
-.btn-primary { border-color: rgba(228, 87, 46, 0.55); background: var(--cinnabar); color: #fff6f0; }
-.btn-primary:hover { color: #fff; filter: brightness(1.05); }
+.btn-primary { border-color: rgba(228, 87, 46, 0.55); background: var(--cinnabar); color: var(--color-on-action); }
+.btn-primary:hover { color: var(--color-on-action); filter: brightness(1.05); }
 .chip { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--paper-muted); font: inherit; font-size: 12px; cursor: pointer; }
 .chip.is-active { border-color: rgba(242, 169, 59, 0.45); background: rgba(242, 169, 59, 0.1); color: var(--amber); }
 .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -177,7 +163,7 @@ code, .command-id, .task-id, .kv dd, .workspace-path {
 .command-form { display: flex; flex-direction: column; gap: 10px; }
 .field { display: flex; flex-direction: column; gap: 6px; color: var(--paper-faint); font-size: 12px; }
 .field textarea, .field input { padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: rgba(10, 23, 20, 0.55); color: var(--paper); font: inherit; font-size: 13px; resize: vertical; }
-.field textarea:focus, .field input:focus { outline: none; border-color: rgba(242, 169, 59, 0.55); }
+.field textarea:focus, .field input:focus { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; border-color: rgba(242, 169, 59, 0.55); }
 .field-inline { max-width: 180px; }
 .form-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
 .form-message { color: var(--paper-faint); font-size: 12.5px; }
@@ -210,16 +196,16 @@ code, .command-id, .task-id, .kv dd, .workspace-path {
 
 /* S3-3c：运行时队列 + channel/route 徽章 */
 .runtime-queue-banner[data-depth="0"] { opacity: 0.85; }
-.badge-channel-runtime { background: rgba(228, 87, 46, 0.18); color: #f2a93b; }
-.badge-channel-legacy { background: rgba(246, 237, 225, 0.12); color: #f6ede1; }
-.badge-route { background: rgba(242, 169, 59, 0.16); color: #f2a93b; }
-.command-row[data-command-channel="runtime"] .command-text { border-left: 2px solid #e4572e; padding-left: 6px; }
+.badge-channel-runtime { background: rgba(228, 87, 46, 0.18); color: var(--amber); }
+.badge-channel-legacy { background: rgba(246, 237, 225, 0.12); color: var(--paper); }
+.badge-route { background: rgba(242, 169, 59, 0.16); color: var(--amber); }
+.command-row[data-command-channel="runtime"] .command-text { border-left: 2px solid var(--cinnabar); padding-left: 6px; }
 .command-row [data-channel] { font-size: 11px; letter-spacing: 0.02em; }
 
 /* S3-3c 慢 leader 按需审查：最小 badge */
-.badge-slow-reviewed { background: rgba(242, 169, 59, 0.14); color: #f2a93b; }
-.badge-slow-dissent { background: rgba(228, 87, 46, 0.2); color: #e4572e; }
-.badge-slow-failed { background: rgba(228, 87, 46, 0.12); color: #e4572e; border: 1px dashed rgba(228, 87, 46, 0.5); }
+.badge-slow-reviewed { background: rgba(242, 169, 59, 0.14); color: var(--amber); }
+.badge-slow-dissent { background: rgba(228, 87, 46, 0.2); color: var(--cinnabar); }
+.badge-slow-failed { background: rgba(228, 87, 46, 0.12); color: var(--cinnabar); border: 1px dashed rgba(228, 87, 46, 0.5); }
 .badge-slow-skipped { opacity: 0.65; }
 
 /* S3-3d Decision Inbox 最小样式 */
@@ -243,7 +229,7 @@ code, .command-id, .task-id, .kv dd, .workspace-path {
 .document-preview-meta { margin: 8px 0; font-size: 12px; }
 .document-preview-ranges { margin: 8px 0 0; padding: 0; list-style: none; max-height: 260px; overflow: auto; display: grid; gap: 4px; }
 .document-range { width: 100%; display: flex; gap: 8px; align-items: baseline; text-align: left; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--ink-raised); color: var(--paper); cursor: pointer; font-size: 12px; }
-.document-range:hover, .document-range:focus-visible { border-color: rgba(242, 169, 59, 0.55); outline: none; }
+.document-range:hover, .document-range:focus-visible { border-color: rgba(242, 169, 59, 0.55); outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
 .document-preview-output { border: 1px solid var(--line); border-radius: 9px; padding: 12px; overflow: auto; max-height: 620px; }
 .document-preview-content .doc-block { border-left: 2px solid transparent; padding-left: 8px; margin: 8px 0; }
 .document-preview-content .doc-block.is-source-active { border-left-color: var(--amber); background: rgba(242, 169, 59, 0.06); }
