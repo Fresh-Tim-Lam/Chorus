@@ -3,7 +3,7 @@
 > **用途**：给 visual-designer 的**可执行美术交付清单**——前端设计体系（控件/布局/Decisions）需要哪些视觉资产、命名/目录/格式/尺寸、状态覆盖与验收方式；同时划清「美术交付」与「前端实现」的边界，保证不冲突、不返工。
 > **目标读者**：visual-designer（执行）、design-lead（评审）、dev-implementer（集成）、Lead（排期）。
 > **关联文档**：[`frontend-system.md`](frontend-system.md)（体系/交互规范）、[`frontend-inventory.md`](frontend-inventory.md)（控件/布局清单）、[`brief.md`](brief.md)（品牌叙事/色板/禁止项）、[`final/01-refrain-c/README.md`](final/01-refrain-c/README.md)（图标 v1.4）、[`../../../src/desktop/renderer/README.md`](../../../src/desktop/renderer/README.md)（现状）。
-> **状态**：P0 交付清单 v0.2（2026-11-19，**task-63 修正：对齐 task-59 已落地决策 API/状态**）；依赖 task-60 规范评审；**只交付到 `artifacts/brand/ui/**`，不改 `src/`、不写 CSS/HTML/JS、不引入依赖、不 commit。**
+> **状态**：P0 交付清单 v0.2（2026-11-19，**task-63 修正：对齐 task-59 已落地决策 API/状态**）；**task-68 追加 P0-E Files Explorer/Viewer 图标需求（v0.4 增量，见 §3.6）**；依赖 task-60 规范评审；**只交付到 `artifacts/brand/ui/**`，不改 `src/`、不写 CSS/HTML/JS、不引入依赖、不 commit。**
 
 ## 0. 一句话
 
@@ -119,6 +119,26 @@ artifacts/brand/ui/
 
 至少包含：资产清单与状态、尺寸/颜色/描边、图标 manifest 链接、前端集成步骤（复制路径 + 内联说明）、P0/P1 标记、验收记录（design-lead 签字/日期）、未做项。
 
+### 3.6 P0-E Files Explorer/Viewer 图标（task-68 追加，v0.4 增量）
+
+Files 模式（详见 [`frontend-files.md`](frontend-files.md) §3/§6）需要以下**新图标**；风格与现有 36 图标同族（24 网格、1.5 描边、圆头端点/连接、`currentColor`、透明背景、无文字/渐变/滤镜），交付到 `artifacts/brand/ui/icons/` 并更新 `manifest/icons.json`（含 16/20 光学版，规则同 §2）；**不覆盖已有图标**，新增文件按命名规则。
+
+| 名称 | 用途 | 必需尺寸 |
+|---|---|---|
+| `folder` | 目录折叠 | 16、20、24 |
+| `folder-open` | 目录展开 | 16、20、24 |
+| `file` | 通用文件/未知类型 | 16、20、24 |
+| `file-markdown` | `.md`/`.markdown` | 16、20、24 |
+| `file-code` | 代码/配置（ts/js/json/yaml/css/html/py/sh 等） | 16、20、24 |
+| `file-binary` | 二进制 | 16、20、24 |
+| `chevron-right` | 目录折叠箭头 | 16、20 |
+| `chevron-down` | 目录展开箭头 | 16、20 |
+
+- 语义：folder/file 是**类型图标**，不是操作按钮；chevron 是展开/折叠视觉指示（不单独作为 tab stop，见 `frontend-files.md` §3.3）。
+- P1 可选：`file-image`/`search`/`warning`（文件过大/受保护可先用 `status-error`/文字）；不要求 P0。
+- 交付要求：`icons-sheet.png` 增补预览、README 计数/清单更新、manifest 名称与文件一致；design-lead 按 §4 验收（新增组不改变既有 36 图标哈希/风格）。
+- 这一组是 **task-68 设计需求**，不是已交付资产；visual-designer 收到独立任务后再做，未交付前 dev 用 `file`/占位回退。
+
 ## 4. 验收标准（design-lead 评审）
 
 1. **一致性**：与 01-refrain-c 图标同族（线宽/圆角/留白/语义），16/20/24 三档清晰；不新增风格。
@@ -131,10 +151,11 @@ artifacts/brand/ui/
 
 ## 5. 交付流程与排期
 
-1. visual-designer 先读 `frontend-system.md`（v0.2，含 task-59 对齐的 §7）+ `frontend-inventory.md`（v0.2）+ 本清单（v0.2）——**以本修正版为准，之前基于旧 Decisions API 的清单作废**；按 P0-A（图标）→ P0-B（插画）→ P0-C（决策卡参考）→ P0-D（布局/动效建议）顺序交付；
+1. visual-designer 先读 `frontend-system.md`（v0.3，含 task-59 对齐的 §7 与 task-68 Files）+ `frontend-inventory.md`（v0.3）+ 本清单（v0.2 + P0-E）——**以本修正版为准，之前基于旧 Decisions API 的清单作废**；按 P0-A（图标）→ P0-B（插画）→ P0-C（决策卡参考）→ P0-D（布局/动效建议）→ **P0-E（Files 图标，§3.6）** 顺序交付；
 2. 每批交付到 `artifacts/brand/ui/` + README 更新；design-lead 评审（可用截图/预览页）；
 3. 评审通过后 dev 复制到 `src/desktop/assets/ui/` 并接入 `ui/icons.js`；
-4. P1 再补：命令面板图标、Toast 图标、更多空态、微动效参考。
+4. P1 再补：命令面板图标、Toast 图标、更多空态、微动效参考；
+5. **P0-E 与 task-68 解耦**：Files 图标是独立增量，不阻塞已 approve 的 v0.3 资产或 UI-10 骨架（先用 `file`/占位回退）；收到 visual 任务后再交付并更新 manifest/README。
 
 ## 6. 明确不做
 

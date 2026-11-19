@@ -3,7 +3,7 @@
 > **用途**：把 [`frontend-system.md`](frontend-system.md) 的体系落成**可执行清单**：每个控件/布局的 ID、层级、优先级、变体/状态、工厂 API、DOM/class/testid 契约、无障碍与验收；dev-implementer 可据此拆前端任务，visual-designer 可据此做视觉交付，design-lead 据此评审。
 > **目标读者**：dev-implementer、design-lead、visual-designer、dev-reviewer、Lead。
 > **关联文档**：[`frontend-system.md`](frontend-system.md)（体系/布局/Decisions 规范）、[`frontend-visual-handoff.md`](frontend-visual-handoff.md)（美术交付）、[`../../../src/desktop/renderer/README.md`](../../../src/desktop/renderer/README.md)（现状与兼容约束）、[`../../../src/daemon/README.md`](../../../src/daemon/README.md)（API）。
-> **状态**：P0 草案 v0.2（2026-11-19，task-63 对齐 task-59 决策 API）；随 `frontend-system.md` 评审；新增控件/变体必须先更新本清单再实现（design-lead 评审）。
+> **状态**：P0 草案 v0.3（2026-11-19，task-63 对齐 task-59 决策 API；task-68 追加 Files Explorer/Viewer）；随 `frontend-system.md` 评审；新增控件/变体必须先更新本清单再实现（design-lead 评审）。
 
 ## 0. 使用方式
 
@@ -20,6 +20,7 @@
 | FND-02 | `ui/base.css` | P0 | reset、`html/body` 尺寸、字体栈、`::selection`、滚动条、`:focus-visible`、`prefers-reduced-motion`、`.is-compact` 等全局 modifier | 旧视觉不变；键盘焦点可见；减少动效生效 |
 | FND-03 | `ui/icons.js` + `icons` manifest | P0 | 内联 SVG 图标工厂（`icon(name, size)`），数据来自 visual-designer 的 manifest（路径/`viewBox`/尺寸） | `currentColor`、16/20/24、无外部请求、缺图标回退为占位方块并 console.warn |
 | FND-04 | `ui/layout.css` | P0 | AppShell/Sidebar/Main/Topbar/StatusBar/Split/Resizer 布局与状态 | §6.7 验收；960×640 无横滚 |
+| FND-05 | `ui/files.css` | P0 | Files 模式/Explorer/FileTree/FileViewer/Breadcrumb/SourceRangeList 样式；`--files-explorer-width`；树行/选中/焦点/缩进；Viewer 等宽/状态 | `frontend-files.md` §3/§4/§6；不硬编码品牌 hex；无新依赖；960×640 可用 |
 
 ## 2. 基础控件（L1）
 
@@ -73,6 +74,12 @@
 | CMP-26 | EmptyIllustration | P0 | 空/错误插画容器（图由 visual 交付） | 96/160 两档；装饰性 `aria-hidden` + 文本说明 | 有文本；无文字图片；暗色适配 |
 | CMP-27 | Toast | P1 | info/ok/warn/bad；可关闭 | 不堆叠 >3；aria-live；自动消失 4s | 可键盘关闭；不遮挡操作 |
 | CMP-28 | CommandPalette | P1 | `Ctrl/Cmd+K`；搜索+动作 | 焦点陷阱；Esc；最近项 | 键盘全路径；无结果态 |
+| CMP-29 | FileTree | P0 | `role=tree`；根/节点；懒加载；展开/折叠/选中/hover/focus；空/加载/错误/截断 | 见 `frontend-files.md` §3；服务端排序不改序；testid `file-tree` | 键盘全路径（↑↓←→/Home/End/Enter/Space）；aria-expanded/aria-selected；1280/960 |
+| CMP-30 | FileTreeRow | P0 | 目录/文件行：chevron+folder/file 图标+名称；缩进 14px/层；行高 28；选中琥珀条；长名中间省略 | 图标映射见 DTF-08；图标为装饰（文字可读）；点击整行；`data-path` | 目录/文件/选中/折叠/加载/错误行；hover/focus 可见 |
+| CMP-31 | FileViewer | P0 | 头部（面包屑/meta/只读）+ toolbar（刷新/复制/源码范围）+ body（Markdown/文本/状态） | 只读；不执行 HTML；`aria-live`；不显示绝对路径；无编辑/保存/上传 | Markdown/文本/代码/binary/413/403/404/empty/error；源码范围 |
+| CMP-32 | Breadcrumb | P0 | workspace / path 段；中间省略；title 完整路径 | 静态文本（P0）；复制路径按钮；不做路径输入 | 长路径不撑破；无主机绝对路径 |
+| CMP-33 | SourceRangeList | P0 | Markdown 块列表：类型 + 行范围；点击高亮/滚动 | 数据来自 `compileDocument` 的 `sourceMap.blocks`；保留 `data-src-start/end` 语义 | toggle 可开合；空文档提示；键盘可达 |
+| CMP-34 | FilesModeSwitch | P0 | Workspace 内 Overview / Files 两个 chip/按钮 | hash 切换（`#/workspace` / `#/workspace/files`）；`aria-current`/`aria-pressed` | 6 nav 不变；Back 可用；键盘可达 |
 
 ## 4. 数据驱动工厂（L3）
 
@@ -85,6 +92,7 @@
 | DTF-05 | `memberCard(member)` | P0 | 团队成员 | name/role/domain/status badge |
 | DTF-06 | `decisionCard/decisionDetail/evidenceList/historyList` | P0 | **现有 `DecisionRecord`（`chorus/decision/v1`）** | 字段映射见 system §7.2：status pending/resolved/expired/cancelled；结果取 `resolution.action`；取消取 `cancellation`；不可逆取 `risk.reversible===false`；时间 epoch ms 用 `formatTime`；无 `history`/`decisionRef` 字段（历史列表=已终态记录集合） |
 | DTF-07 | `workspaceCounts(snapshot)` | P0 | workspace 快照 + decisions list | 4 现有卡 + 「待决 N（阻塞 M）」卡；`pending` 取 `GET /api/decisions` 响应；`blocking` 前端过滤；P0 可并行请求 |
+| DTF-08 | `fileKind(entry)` / `fileIcon(name, encoding?)` / `formatBytes(n)` | P0 | 文件条目/文件名/API encoding | `dir→folder/folder-open`；`.md/.markdown→Markdown`（file-markdown）；代码/配置扩展→file-code；其他 utf8→file；binary→file-binary；大小 B/KiB/MiB（1 位）；未知回退 file |
 
 ## 5. 布局与屏幕
 
@@ -102,6 +110,8 @@
 | SCR-04 | Team | P0 | 成员网格 + taskTeams | 空态文案保留 |
 | SCR-05 | Command | P0 | 发送/记录/队列/列表/重试 | 现有 S3-3c 测试断言全保留 |
 | SCR-06 | Timeline | P0 | 事件流 | 只读 |
+| LAY-07 | FilesWorkspaceLayout | P0 | Workspace Files 模式：模式条 + Explorer（200–420，默认 240，可折叠）+ resizer + Viewer（min 360）；`--files-explorer-width` | `frontend-files.md` §2；`chorus.layout.v1` 追加 `filesExplorerWidth/Collapsed`；窄窗自动折叠；1280/960 |
+| SCR-07 | Workspace · Files | P0 | `#/workspace/files`：Explorer+Viewer；只读；替代 document-preview file picker | 6 nav 不变；深链；无 file input；测试迁移（UI-12） |
 
 ## 6. 交互态矩阵（P0 必测）
 
@@ -115,6 +125,9 @@
 | Chip | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | — |
 | ListRow | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | — |
 | DecisionCard | ✓ | ✓ | ✓ | 可选 | — | — | — | — |
+| FileTreeRow | ✓ | ✓ | ✓ | — | — | ✓(loading) | ✓ | — |
+| FileViewer | ✓ | — | 内容区可聚焦 | — | — | ✓ | — | — |
+| Files Resizer | ✓ | ✓ | ✓ | ✓ | — | — | — | — |
 | Resizer | ✓ | ✓ | ✓ | ✓ | — | — | — | — |
 
 所有控件必须：键盘可达（Tab 顺序合理、Enter/Space 触发）、焦点可见（2px 琥珀环）、对比度符合 system §3.1、无颜色-only 语义。
@@ -123,7 +136,7 @@
 
 **保留现有（不得改名）**：`brand-icon`、`shell-footer`、`screen-root`、`screen-title`、`connection-pill`、`shell-identity`、`shell-status`、`workspace-label`、`loading-state`、`error-state`、`empty-state`、`task-list`、`task-detail`、`command-note`、`command-input`、`command-actor`、`command-submit`、`runtime-submit`、`runtime-queue`、`command-list`、`dispatch-<id>`、`retry-<id>`、`workspace-warnings`；**Decisions（task-59 已落地，UI-6 迁移时保留接口名/选择器或同轮更新测试）**：`decisions-panel`、`decisions-empty`、`decisions-error`、`data-decisions-panel`、`data-decisions-retry`、`data-decision-id`、`data-decision-status`、`data-decision-action`、`data-option-id`、`data-decision-note`、`data-decision-message`、`data-decision-resolution`、`decision-card`、`decision-risk`、`decision-evidence`、`decision-history`、`api.getDecisions`、`api.resolveDecision`、`decisions-view.js`/`decisions-ui.js` 导出名（`renderDecisionsPanel`/`refreshDecisionsPanel`/`handleDecisionAction`）。
 
-**新增（建议）**：`decisions-nav`、`decisions-badge`、`decision-list`、`decision-card-<id>`、`decision-detail`、`decision-actions`、`decision-approve`、`decision-reject`、`decision-choose`、`decision-request-changes`、`decision-confirm-dialog`、`decision-confirm-irreversible`、`decision-history-list`、`layout-resizer-sidebar`、`layout-resizer-split`、`layout-reset`、`sidebar-toggle`、`nav-decisions`。
+**新增（建议）**：`decisions-nav`、`decisions-badge`、`decision-list`、`decision-card-<id>`、`decision-detail`、`decision-actions`、`decision-approve`、`decision-reject`、`decision-choose`、`decision-request-changes`、`decision-confirm-dialog`、`decision-confirm-irreversible`、`decision-history-list`、`layout-resizer-sidebar`、`layout-resizer-split`、`layout-reset`、`sidebar-toggle`、`nav-decisions`；**Files（task-68）**：`workspace-files`、`files-mode-switch`、`files-mode-overview`、`files-explorer`、`file-tree`、`file-tree-root`、`file-tree-empty`、`file-tree-loading`、`file-tree-error`、`file-tree-truncated`、`file-tree-item`（`data-path`）、`files-resizer`、`files-explorer-toggle`、`file-viewer`、`file-breadcrumb`、`file-meta`、`file-readonly`、`file-body`、`file-loading`、`file-error`、`file-binary`、`file-too-large`、`file-empty`、`file-refresh`、`file-copy-path`、`file-source-ranges`；保留 `data-doc-ranges`/`data-src-start`/`data-src-end` 语义。
 
 ## 8. 迁移映射（旧 class → 新组件）
 
@@ -144,8 +157,9 @@
 | `.pill*` | `PRI-08`/`CMP-09` | 按语义拆分 |
 | `.footer` | `CMP-22` `c-statusbar` | — |
 | `.decision-card` / `.decision-*`（task-59 最小 Inbox） | `CMP-16`/`CMP-17`/`CMP-19` + DTF-06 | UI-6 迁移；保留 `data-decision-*` 行为钩子与测试断言到迁移完成 |
+| `.document-preview*`（file picker/粘贴/编译） | `CMP-29`–`CMP-33` + `LAY-07` + `SCR-07` | UI-12 迁移：删除 `input[type=file]`/`data-doc-file`/粘贴；保留 `compileDocument`/`sourceMap.blocks`/`data-doc-ranges`/`data-src-start/end` 语义 |
 
-## 9. P0 实施顺序与验收（对应 system §8.1 UI-1..UI-9）
+## 9. P0 实施顺序与验收（对应 system §8.1 UI-1..UI-12）
 
 | 步骤 | 任务 | 内容/验收 |
 |---|---|---|
@@ -158,7 +172,10 @@
 | 6 | **UI-7** | LAY-01/03 + CMP-24/25 + FND-04 → system §6.7 |
 | 7 | **UI-8** | 6 nav + badge（CMP-20/23、PRI-08）+ smoke/测试（含 decisions 断言迁移）/README |
 | 8 | **UI-9** | 清理、别名移除、`check-ui`（P1） |
+| 9 | **UI-10** | CMP-29/30 + LAY-07 + FND-05/DTF-08：Files 壳/懒加载树/键盘/空加载错误/截断 → `frontend-files.md` §8；依赖 task-69 API |
+| 10 | **UI-11** | CMP-31/32/33 + DTF-08：Viewer（Markdown 编译+范围、文本/代码、binary/413/403/404/error） |
+| 11 | **UI-12** | SCR-07 + CMP-34：`#/workspace/files`、模式条、移除 document-preview picker、layout 扩展、测试/smoke 迁移 |
 
-> **交接顺序**：UI-1 → UI-2 → UI-3/UI-4 → UI-6 → UI-7/UI-8 → UI-9；UI-1..4、UI-6..9 由 dev 串行承接（Lead 已排期，等 task-62 Markdown 完成后启动）；UI-5 已完成。visual（task-61）与 UI-1/2 并行。
+> **交接顺序**：UI-1 → UI-2 → UI-3/UI-4 → UI-6 → UI-7/UI-8 → UI-9；Files 线：task-69 API → UI-10 → UI-11 → UI-12（可并行于 Decisions 线，依赖 UI-7）；UI-1..4、UI-6..9 由 dev 串行承接（Lead 已排期，等 task-62 Markdown 完成后启动）；UI-5 已完成。visual（task-61）与 UI-1/2 并行；Files 图标 P0-E 见 handoff §3.6。
 
 **Definition of Done（每个 UI 任务）**：代码 ≤300 行/文件；无新依赖；`pnpm typecheck`/`pnpm test` 绿；受影响屏幕截图（1280×800、960×640）；design-lead 目视；无 DSH/外部 URL；testid 不回归。

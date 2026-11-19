@@ -77,6 +77,7 @@
 | [`design/brand/frontend-visual-handoff.md`](design/brand/frontend-visual-handoff.md) | visual-designer 视觉交付清单（task-61）：图标/插画/决策卡状态/命名目录 |
 | [`design/brand/frontend-visual-review.md`](design/brand/frontend-visual-review.md) | 视觉资产 v0.2 独立评审（task-66）：verdict、必改 M1–M5、v0.3 要求 |
 | [`design/brand/frontend-visual-review-v03.md`](design/brand/frontend-visual-review-v03.md) | 视觉资产 v0.3 复审（task-67）：approve、M1–M5 复验、三类资产集成边界 |
+| [`design/brand/frontend-files.md`](design/brand/frontend-files.md) | Files 模式：IDE 式文件树 Explorer + 只读查看器（task-68）：位置/交互/API/布局/UI-10..12 |
 | [`experiments/experiment-log.md`](experiments/experiment-log.md) | 机制实验日志（EXP-001 N1 baseline 预注册） |
 | [`experiments/n1-experiment-protocol.md`](experiments/n1-experiment-protocol.md) | N1 实验协议：环境、资源档位、基准集、复现性与判定 |
 | [`refs/dsh-capability-notes.md`](refs/dsh-capability-notes.md) | DSH 插件能力静态核对（C1–C10） |

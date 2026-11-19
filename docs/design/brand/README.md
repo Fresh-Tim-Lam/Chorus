@@ -13,9 +13,10 @@
 | [`concepts/concepts.md`](concepts/concepts.md) | 每个方向的几何、色值、16px 处理、风险与生图提示词 | 概念阶段 |
 | [`concepts/boards/overview-board.png`](concepts/boards/overview-board.png) | 4 个方向总览板（自绘矢量，不是 AI 成品） | 概念阶段 |
 | [`final/01-refrain-c/`](final/01-refrain-c/) | 用户选定的 **01-v1** 矢量精修（v1.4 两端真半圆）、16px 光学版、`.ico`/`.png` 全尺寸 | **资产层完成（design-lead r5 approve）；用户 L6 待 S1 实机** |
-| [`frontend-system.md`](frontend-system.md) | **前端设计体系 v0.2**：token/控件工厂/布局系统/Decisions 交互/迁移策略/P0 范围（**已对齐 task-59 决策 API**，不重复设计存储/API） | P0 草案 v0.2（2026-11-19，task-63 修正；待 dev 开工前 Lead 评审） |
-| [`frontend-inventory.md`](frontend-inventory.md) | **控件/布局清单 v0.2**：ID、层级、优先级、变体/状态、工厂 API、DOM/testid、验收、迁移映射；UI-5 已由 task-59 覆盖 | P0 草案 v0.2（随体系评审） |
-| [`frontend-visual-handoff.md`](frontend-visual-handoff.md) | **视觉交付清单 v0.2**（task-61）：图标/空态插画/决策卡状态/布局 chrome、命名目录与验收（**动作/状态已对齐 task-59**） | P0 清单 v0.2（task-61 输入） |
+| [`frontend-system.md`](frontend-system.md) | **前端设计体系 v0.3**：token/控件工厂/布局系统/Decisions 交互/Files 模式/迁移策略/P0 范围（**已对齐 task-59 决策 API 与实际 layout 实现**，不重复设计存储/API） | P0 草案 v0.3（2026-11-19，task-68 Files 追加；待 dev 开工前 Lead 评审） |
+| [`frontend-inventory.md`](frontend-inventory.md) | **控件/布局清单 v0.3**：ID、层级、优先级、变体/状态、工厂 API、DOM/testid、验收、迁移映射；含 Files Explorer/Viewer 控件 | P0 草案 v0.3（task-68 追加 Files） |
+| [`frontend-files.md`](frontend-files.md) | **Files（task-68）**：IDE 式只读文件树 + Viewer；位置/布局扩展/树交互/viewer/API 契约/图标/UI-10..12/待决策 | P0 设计草案 v0.1（2026-11-19，待 Lead/dev 评审） |
+| [`frontend-visual-handoff.md`](frontend-visual-handoff.md) | **视觉交付清单 v0.2（task-61）**：图标/空态插画/决策卡状态/布局 chrome、命名目录与验收；**task-68 追加 P0-E Files 图标（§3.6）** | P0 清单 v0.2 + P0-E 增量（2026-11-19） |
 | [`frontend-visual-review.md`](frontend-visual-review.md) | **视觉资产评审 v0.2（task-66）**：对 92 个交付文件独立核验，verdict=request-changes；必改 M1–M5、可选 O1–O7、v0.3 要求与证据 | 评审记录 2026-11-19（v0.3 已复审通过，见下条） |
 | [`frontend-visual-review-v03.md`](frontend-visual-review-v03.md) | **视觉资产复审 v0.3（task-67）**：M1–M5 + O1/O2 复核、v0.2 保留核验、机器校验；verdict=approve；三类集成边界；C1 非阻塞文字订正 | 复审记录 2026-11-19（approve；待 visual 收口 C1/C2） |
 
