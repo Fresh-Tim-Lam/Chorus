@@ -280,3 +280,25 @@ authority: machine
 
 
 
+
+<!-- archived team-memory-card section -->
+## dev-implementer · S3-3c：工作区简报注入 + Lead 输出预算修复（总结类命令）
+<!-- task-id: task-41 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-41「S3-3c：工作区简报注入 + Lead 输出预算修复（总结类命令）」：src/daemon/workspace-brief.ts, src/daemon/api.ts, src/runtime/command-dispatcher.ts, src/runtime/dsh-runtime.ts, src/daemon/README.md, src/runtime/README.md, tests/unit/workspace-brief.test.ts, tests/unit/command-dispatcher.test.ts, tests/unit/dsh-runtime.test.ts, tests/unit/desktop-dev-server.test.ts, artifacts/s3c/workspace-brief-report.json, artifacts/s3c/run.log, artifacts/s3c/command.png, artifacts/s3c/run-workspace-brief-evidence.mjs, artifacts/s3c/README.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\runtime\dsh-runtime.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\runtime\README.md": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+

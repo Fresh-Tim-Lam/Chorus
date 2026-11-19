@@ -93,7 +93,7 @@ scripts/chorusd-supervisor.mjs ──spawn──► dist/daemon/main.js --foregr
 | `GET /api/tasks/:id` | 单个任务；不存在 `{error:"task-not-found"}` | 200 / 404 |
 | `GET /api/team` | `{ developmentTeam, taskTeams }` | 200 |
 | `GET /api/timeline?limit=50` | 事件倒序（limit 1..500，非法 400） | 200 / 400 |
-| `GET /api/commands` | 命令数组（按 id 升序），每条带 `channel: "legacy"|"runtime"`（缺省归一为 legacy）并合并 `result`（`null` 或 `{status: running/completed/failed, route?, result?, error?, sessionId?, durationMs?, startedAt, completedAt?}`，来源 `.chorus/command-results.jsonl`） | 200 |
+| `GET /api/commands` | 命令数组（按 id 升序），每条带 `channel: "legacy"|"runtime"`（缺省归一为 legacy）并合并 `result`（`null` 或 `{status: running/completed/failed, route?, slowReview?, slowLeaderStatus?: skipped/completed/failed, slowLeaderDissent?, result?, error?, sessionId?, durationMs?, startedAt, completedAt?}`，来源 `.chorus/command-results.jsonl`） | 200 |
 | `POST /api/commands` | body `{text, actor?}`；返回 pending legacy command（draining 时 503） | 201 / 400 / 503 |
 | `POST /api/runtime/messages` | **S3-3c 单 worker 队列入口**：校验 `{text}` → 追加 `channel="runtime"` command → 入队；返回 202 `{commandId,status:"queued"|"running",queued,depth}`（busy 不 409）；结果从 `GET /api/commands` 查；draining 503 | **202** / 400 / 503 |
 | `GET /api/runtime/queue` | 队列状态 `{channel:"runtime",depth,running,queued,total}`（只读；不自动执行 legacy） | 200 |
@@ -108,7 +108,7 @@ S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提�
 - `POST /api/commands/:id/dispatch` 只做「抢占 + 调度」：立即 202，真实执行在后台；结果由 `GET /api/commands` 的 `result` 字段反映（pending→running→completed/failed）。
 - 幂等/重试：同一 commandId 最新结果 running/completed 时再次派发返回 409 `{error:"already-dispatched", status}`；**最新结果 failed 时允许重试**（202，追加 attempt+1 的新 running→completed/failed，历史行保留、不覆盖）；同一时刻只允许一条命令在跑，第二条返回 409 `{reason:"runtime-busy"}`。
 - **S3-3c 派发 prompt**：每次派发由 `workspace-brief.ts` 构造 ≤4KB 只读工作区简报并包一层「只读单轮/优先直接回答/总结类不调工具/不要改文件」wrapper；简报是派发时快照，不是实时数据。
-- **S3-3c 单 worker 切片**：`POST /api/runtime/messages` 是新的自动路径——快 leader（现有 Lead session）输出 JSON 路由，answer 直接 completed，delegate 交给独立 worker session（`.chorus/runtime/worker-session.json`）执行；事件写 `.chorus/runtime/slice-events.jsonl`。旧 `POST /api/commands` + `POST /api/commands/:id/dispatch` 不传 executeTurn，仍是旧单 Lead 行为（可回退路径）。
+- **S3-3c 单 worker 切片**：`POST /api/runtime/messages` 是新的自动路径——快 leader（现有 Lead session）输出 JSON 路由，answer 直接 completed，delegate 交给独立 worker session（`.chorus/runtime/worker-session.json`）执行；快 leader 判定高影响/歧义/冲突/不可逆/安全/架构/多角色时可在 worker 前请求一次慢 leader 非审批审查（独立 `.chorus/runtime/slow-leader-session.json`），意见注入 worker prompt，失败默认继续 worker 但结果/事件明确标注失败；事件写 `.chorus/runtime/slice-events.jsonl`。旧 `POST /api/commands` + `POST /api/commands/:id/dispatch` 不传 executeTurn，仍是旧单 Lead 行为（可回退路径）。
 - **S3-3c 队列**：`RuntimeQueue` 只管理 `channel="runtime"` 命令；单 worker 串行，busy 时入队（新入口 202 queued，不再 409）；`onSettled` 后自动 pump 下一条；failed 不自动重试；API 创建时 `recover()` 把无结果的 runtime 命令放回队列（running/interrupted/completed/failed 不重跑），legacy 不自动执行。队列状态以 commands+results 为准，不建易失文件。
 - **S3-3c Command 屏**：主按钮「发送到运行时」→ `/api/runtime/messages`；「仅记录」+ 旧「派发到 Lead」保留为 legacy 路径；行内显示 channel/route/状态，banner 显示队列 running/depth/total。
 - 失败不伪造：runtime 抛错/`finishReason=error` 时写 `failed`（无 `result` 字段），`error` 含 redact 后的类别/消息；`GET /api/commands` 的 `result` 含 `attempt`，UI 对 failed 行展示「重试」按钮（重试走同一 dispatch 接口）。

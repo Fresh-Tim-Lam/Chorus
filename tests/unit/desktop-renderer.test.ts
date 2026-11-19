@@ -105,8 +105,14 @@ describe('screen content and three states', () => {
     expect(commandViewJs).toContain('data-testid="command-submit"');
     expect(commandViewJs).toContain('data-testid="runtime-submit"');
     expect(commandViewJs).toContain('data-testid="runtime-queue"');
+    expect(commandViewJs).toContain('data-slow-review');
+    expect(commandViewJs).toContain('慢 leader');
+    expect(commandViewJs).toContain('已审查');
+    expect(commandViewJs).toContain('有异议');
+    expect(commandViewJs).toContain('未触发');
     expect(commandViewJs).toContain('data-command-channel');
     expect(commandViewJs).toContain('route');
+    expect(commandViewJs).toContain('data-truncated');
     expect(runtimeUiJs).toContain('api.postCommand');
     expect(runtimeUiJs).toContain('api.dispatchCommand');
     expect(runtimeUiJs).toContain('pollDispatchResult');

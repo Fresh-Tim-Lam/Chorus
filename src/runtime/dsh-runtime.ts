@@ -93,6 +93,8 @@ export interface DshRuntimeOptions {
   electronHost?: boolean;
   /** S3-3c 单 worker 切片：session 文件路径（worker 用 `.chorus/runtime/worker-session.json`；省略=lead-session）。 */
   sessionFile?: string;
+  /** 单轮最大输出 token；默认 4096（worker 可单独提高，避免长任务被截断）。 */
+  maxTokens?: number;
 }
 
 export interface ApiKeyResolution {
@@ -139,6 +141,7 @@ export class DshRuntime implements LeadRuntime {
   private readonly env: NodeJS.ProcessEnv;
   private readonly now: () => number;
   private readonly timeoutMs: number;
+  private readonly maxTokens: number;
   private readonly harnessFactory: HarnessFactory;
   private readonly electronHost: boolean;
   private harness: HarnessLike | null = null;
@@ -156,6 +159,7 @@ export class DshRuntime implements LeadRuntime {
     this.sessionFile = options.sessionFile ? path.resolve(this.repoRoot, options.sessionFile) : leadSessionFile(this.repoRoot);
     this.now = options.now ?? Date.now;
     this.timeoutMs = options.timeoutMs ?? DSH_LEAD_DEFAULTS.timeoutMs;
+    this.maxTokens = options.maxTokens ?? DSH_LEAD_DEFAULTS.maxTokens;
     this.harnessFactory = options.harnessFactory ?? defaultHarnessFactory;
     this.electronHost = options.electronHost ?? detectElectronHost();
     this.permissionInfo = { ...this.permissionInfo, electronHost: this.electronHost, electronRunAsNode: this.electronHost };
@@ -168,7 +172,7 @@ export class DshRuntime implements LeadRuntime {
       profile: DSH_LEAD_DEFAULTS.profile,
       provider: DSH_LEAD_DEFAULTS.provider,
       model: DSH_LEAD_DEFAULTS.model,
-      maxTokens: DSH_LEAD_DEFAULTS.maxTokens,
+      maxTokens: this.maxTokens,
       closed: this.closed,
       startedAt: this.startedAt,
       permissionMode: this.permissionInfo.permissionMode,
@@ -250,7 +254,7 @@ export class DshRuntime implements LeadRuntime {
       dshHome: this.dshHome,
       provider: DSH_LEAD_DEFAULTS.provider,
       model: DSH_LEAD_DEFAULTS.model,
-      maxTokens: DSH_LEAD_DEFAULTS.maxTokens,
+      maxTokens: this.maxTokens,
       initializeTimeoutMs: DSH_LEAD_DEFAULTS.initializeTimeoutMs,
       requestTimeoutMs: Math.max(timeoutMs, DSH_LEAD_DEFAULTS.timeoutMs),
       env: { ...sanitized.env, DEEPSEEK_API_KEY: resolved.key },

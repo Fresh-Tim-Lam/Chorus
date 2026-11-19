@@ -1,25 +1,6 @@
 # 记忆卡：dev-implementer
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 13 older section(s) · truncated: true -->
-
-## dev-implementer · S3-3c：工作区简报注入 + Lead 输出预算修复（总结类命令）
-<!-- task-id: task-41 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-41「S3-3c：工作区简报注入 + Lead 输出预算修复（总结类命令）」：src/daemon/workspace-brief.ts, src/daemon/api.ts, src/runtime/command-dispatcher.ts, src/runtime/dsh-runtime.ts, src/daemon/README.md, src/runtime/README.md, tests/unit/workspace-brief.test.ts, tests/unit/command-dispatcher.test.ts, tests/unit/dsh-runtime.test.ts, tests/unit/desktop-dev-server.test.ts, artifacts/s3c/workspace-brief-report.json, artifacts/s3c/run.log, artifacts/s3c/command.png, artifacts/s3c/run-workspace-brief-evidence.mjs, artifacts/s3c/README.md
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\runtime\dsh-runtime.ts": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\runtime\README.md": file has not been read — read the file, then retry
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 14 older section(s) · truncated: true -->
 
 ## dev-implementer · S3-3b-3a：chorusd supervisor 自动拉起 + 计划停止
 <!-- task-id: task-43 -->
@@ -35,6 +16,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 
@@ -54,6 +36,7 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
+
 ## dev-implementer · 实现：运行时队列 + Command 屏最小 UI（发送到运行时）
 <!-- task-id: task-56 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -71,6 +54,7 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## dev-implementer · 修复：桌面启动 daemon 未拉起/先死 + 运行期 watchdog + 日志
 <!-- task-id: task-57 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -81,6 +65,25 @@ authority: machine
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\daemon\daemon-control.ts": file has not been read — read the file, then retry
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\main.ts": file has not been read — read the file, then retry
 - 工具 edit 失败：Error: old_string and new_string must differ
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · 实现：慢 leader 按需触发（快 leader 决定，一轮非审批审查）
+<!-- task-id: task-58 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-58「实现：慢 leader 按需触发（快 leader 决定，一轮非审批审查）」：src/runtime/slow-leader.ts, src/runtime/runtime-slice.ts, src/runtime/fast-leader.ts, src/runtime/worker-prompt.ts, src/runtime/slice-events.ts, src/runtime/command-results.ts, src/runtime/command-dispatcher.ts, src/runtime/README.md, src/daemon/README.md, src/desktop/renderer/command-view.js, src/desktop/renderer/styles.css, src/desktop/renderer/README.md, tests/unit/slow-leader.test.ts, tests/unit/slow-leader-slice.test.ts, tests/unit/runtime-slice.test.ts, tests/unit/desktop-renderer.test.ts
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: old_string matched 2 times in "D:\AAA_Project\Chorus\src\runtime\slice-events.ts"; provide a more specific old_string or set replace_all to true
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\command-view.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\desktop-renderer.test.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\runtime\README.md": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\daemon\README.md": file has not been read — read the file, then retry
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）

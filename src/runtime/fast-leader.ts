@@ -17,6 +17,10 @@ export interface FastLeaderDecision {
   reply: string;
   /** 是否因无法解析而 fallback 到 delegate。 */
   fallback: boolean;
+  /** 是否请求一次慢 leader 非审批审查（默认 false；answer 恒 false）。 */
+  slowReview: boolean;
+  /** 请求慢 leader 重点审查的问题（slowReview=true 时尽量非空）。 */
+  slowQuestion: string;
 }
 
 export interface FastLeaderParseOptions {
@@ -41,13 +45,20 @@ ${command}
 1) 无需执行、可直接回答：
 {"route":"answer","task":"","reply":"给人看的完整回答"}
 2) 需要交给 worker 执行：
-{"route":"delegate","task":"给 worker 的明确任务（可执行、自包含）","reply":"给用户的一句人话说明（表示已转交/正在处理）"}
+{"route":"delegate","task":"给 worker 的明确任务（可执行、自包含）","reply":"给用户的一句人话说明（表示已转交/正在处理）","slowReview":false,"slowQuestion":""}
 
 规则：
 - 只读：不得修改文件、不得执行写操作；
 - reply 必须是中文人话，不要输出内部编号/JSON/过程细节；
 - delegate 的 task 要具体，worker 不需要看原始对话也能执行；
-- 信息不足时在 reply 中如实说明，不要编造。`;
+- 信息不足时在 reply 中如实说明，不要编造。
+
+[慢 leader 按需审查规则 | 只在 delegate 时考虑]
+- 只有以下情况才把 "slowReview" 设为 true，并在 "slowQuestion" 写一句具体审查问题：
+  高影响/大范围改动、信息明显不足、方案存在冲突、不可逆操作、安全/权限风险、架构决策、涉及多角色协作；
+- 普通回答、简单执行、低风险小任务必须 slowReview=false（slowQuestion 留空）；
+- 慢 leader 只做一次非审批审查（反题/风险/替代/需补证据/建议），不是审批门；worker 仍由你调用，slowReview 不改变路由；
+- 不确定是否高影响时倾向 false，不要请求审批。`;
 }
 
 function stripNoise(text: string): string {
@@ -97,9 +108,11 @@ function asDecision(value: unknown): FastLeaderDecision | null {
   const reply = typeof record.reply === 'string' ? record.reply.trim() : '';
   if (route === 'answer') {
     if (reply === '') return null; // answer 无内容 = 不可靠，走 fallback
-    return { route, task: '', reply, fallback: false };
+    return { route, task: '', reply, fallback: false, slowReview: false, slowQuestion: '' };
   }
-  return { route, task, reply, fallback: false };
+  const slowReview = record.slowReview === true;
+  const slowQuestion = slowReview && typeof record.slowQuestion === 'string' ? record.slowQuestion.trim().slice(0, 1000) : '';
+  return { route, task, reply, fallback: false, slowReview, slowQuestion };
 }
 
 /**
@@ -125,6 +138,8 @@ export function parseFastLeaderDecision(text: string, options: FastLeaderParseOp
         task: commandText,
         reply: decision.reply || '收到，我先交给 worker 处理。',
         fallback: true,
+        slowReview: decision.slowReview,
+        slowQuestion: decision.slowQuestion,
       };
     }
     if (decision.route === 'delegate' && decision.reply === '') {
@@ -137,5 +152,7 @@ export function parseFastLeaderDecision(text: string, options: FastLeaderParseOp
     task: commandText,
     reply: '这条消息我无法可靠解析路由，先交给 worker 处理，结果会如实回报。',
     fallback: true,
+    slowReview: false,
+    slowQuestion: '',
   };
 }

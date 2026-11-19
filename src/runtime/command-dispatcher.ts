@@ -15,9 +15,13 @@ import { DshRuntimeError, classifyRuntimeError, type LeadRuntime, type LeadTurnR
 
 export type DispatchConflictReason = 'already-dispatched' | 'runtime-busy';
 
-/** S3-3c：切片 executeTurn 的返回（在 LeadTurnResult 上带 route，供结果审计/UI 区分）。 */
+/** S3-3c：切片 executeTurn 的返回（在 LeadTurnResult 上带 route/慢 leader 元数据，供结果审计/UI 区分）。 */
 export interface ExecuteTurnResult extends LeadTurnResult {
   route?: 'answer' | 'delegate';
+  slowReview?: boolean;
+  slowLeaderStatus?: 'skipped' | 'completed' | 'failed';
+  slowLeaderDissent?: boolean;
+  truncated?: boolean;
 }
 
 export interface DispatchOutcome {
@@ -175,6 +179,10 @@ export class CommandDispatcher {
           resumed: turn.resumed ?? false,
           resumeReason: turn.resumeReason ?? null,
           route: turn.route,
+          slowReview: turn.slowReview,
+          slowLeaderStatus: turn.slowLeaderStatus,
+          slowLeaderDissent: turn.slowLeaderDissent,
+          truncated: turn.truncated,
         });
       }
     } catch (error) {

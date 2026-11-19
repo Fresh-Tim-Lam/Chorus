@@ -215,3 +215,9 @@ code, .command-id, .task-id, .kv dd, .workspace-path {
 .badge-route { background: rgba(242, 169, 59, 0.16); color: #f2a93b; }
 .command-row[data-command-channel="runtime"] .command-text { border-left: 2px solid #e4572e; padding-left: 6px; }
 .command-row [data-channel] { font-size: 11px; letter-spacing: 0.02em; }
+
+/* S3-3c 慢 leader 按需审查：最小 badge */
+.badge-slow-reviewed { background: rgba(242, 169, 59, 0.14); color: #f2a93b; }
+.badge-slow-dissent { background: rgba(228, 87, 46, 0.2); color: #e4572e; }
+.badge-slow-failed { background: rgba(228, 87, 46, 0.12); color: #e4572e; border: 1px dashed rgba(228, 87, 46, 0.5); }
+.badge-slow-skipped { opacity: 0.65; }

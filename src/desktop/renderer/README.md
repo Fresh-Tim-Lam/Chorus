@@ -10,7 +10,7 @@
 - [`app.js`](app.js)：hash 路由（`#/workspace` `#/team` `#/tasks` `#/command` `#/timeline`）、每屏数据加载、三态切换、Command 屏进入时刷新队列；设置 S1 smoke 依赖的 `window.__CHORUS_RENDERER_READY__`；
 - [`api.js`](api.js)：同源 `/api/*` fetch 封装（超时/错误归一化）；含 `postRuntimeMessage` / `getRuntimeQueue`；
 - [`views.js`](views.js)：纯渲染函数（输入 API 数据 → HTML 字符串），所有动态内容经 `escapeHtml` 转义；
-- [`command-view.js`](command-view.js)：Command 屏视图——运行时队列 banner、命令行（channel/route/status）、「发送到运行时」/「仅记录」按钮；
+- [`command-view.js`](command-view.js)：Command 屏视图——运行时队列 banner、命令行（channel/route/status、慢 leader 最小 badge：已审查/有异议/失败/未触发）、「发送到运行时」/「仅记录」按钮；
 - [`runtime-ui.js`](runtime-ui.js)：Command 屏交互——发送到运行时/仅记录、轮询结果、刷新队列、runtime 失败人工重试；
 - [`render-utils.js`](render-utils.js)：escapeHtml/formatTime/状态 badge 公共工具（避免视图模块循环 import）；
 - [`styles.css`](styles.css)：品牌色板（#10201d / #f6ede1 / #e4572e / #f2a93b）与五屏/队列样式。

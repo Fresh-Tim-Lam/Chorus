@@ -12,10 +12,14 @@ import { withBoardLock } from '../tasks/board-lock.js';
 
 export const SLICE_EVENTS_SCHEMA = 'chorus/runtime-slice-events/v1';
 
-export type SlicePhase = 'slice' | 'fast-leader' | 'worker';
+export type SlicePhase = 'slice' | 'fast-leader' | 'slow-leader' | 'worker';
 export type SliceEventName =
   | 'slice.started'
   | 'fast-leader.completed'
+  | 'slow-leader.started'
+  | 'slow-leader.completed'
+  | 'slow-leader.failed'
+  | 'slow-leader.skipped'
   | 'worker.started'
   | 'worker.completed'
   | 'slice.completed'
@@ -35,6 +39,10 @@ export interface SliceEvent {
   phase: SlicePhase;
   route?: 'answer' | 'delegate';
   fallback?: boolean;
+  /** 慢 leader 是否判定有实质异议（仅 slow-leader.completed）。 */
+  dissent?: boolean;
+  /** 跳过/原因等短标记（不写完整 prompt）。 */
+  reason?: string;
   durationMs?: number;
   sessionId?: string;
   error?: SliceEventError;
@@ -46,6 +54,8 @@ export interface AppendSliceEventInput {
   phase: SlicePhase;
   route?: 'answer' | 'delegate';
   fallback?: boolean;
+  dissent?: boolean;
+  reason?: string;
   durationMs?: number;
   sessionId?: string;
   error?: SliceEventError;
@@ -93,6 +103,8 @@ export function appendSliceEvent(repoRoot: string, input: AppendSliceEventInput,
     phase: input.phase,
     ...(input.route === undefined ? {} : { route: input.route }),
     ...(input.fallback === undefined ? {} : { fallback: input.fallback }),
+    ...(input.dissent === undefined ? {} : { dissent: input.dissent }),
+    ...(input.reason === undefined ? {} : { reason: input.reason }),
     ...(input.durationMs === undefined ? {} : { durationMs: input.durationMs }),
     ...(input.sessionId === undefined || input.sessionId === '' ? {} : { sessionId: input.sessionId }),
     ...(input.error === undefined ? {} : { error: input.error }),

@@ -135,11 +135,27 @@ describe('runSlice', () => {
     expect(fast.calls[0]).toContain('工作区：Chorus');
     expect(worker.calls[0]).toContain('计算 6*7');
     expect(worker.calls[0]).toContain('不直接对用户说话');
+    expect(result.slowReview).toBe(false);
+    expect(result.slowLeaderStatus).toBe('skipped');
     expect(fast.closed).toBe(1);
     expect(worker.closed).toBe(1);
     const events = readSliceEvents(root).map((event) => event.event);
-    expect(events).toEqual(['slice.started', 'fast-leader.completed', 'worker.started', 'worker.completed', 'slice.completed']);
+    expect(events).toEqual(['slice.started', 'fast-leader.completed', 'slow-leader.skipped', 'worker.started', 'worker.completed', 'slice.completed']);
     expect(workerSessionFile(root)).toBe(path.join(root, '.chorus', 'runtime', 'worker-session.json'));
+  });
+
+  it('marks max-tokens worker output as truncated instead of presenting a complete answer', async () => {
+    const root = newRoot();
+    const fast = fastDelegate('写一份很长的迁移方案');
+    const worker = new ScriptedRuntime([turn('方案写到一半', { finishReason: 'max-tokens' })]);
+    const result = await runSlice(command('写迁移方案'), {
+      repoRoot: root,
+      fastRuntimeFactory: () => fast,
+      workerRuntimeFactory: () => worker,
+    });
+    expect(result.truncated).toBe(true);
+    expect(result.finishReason).toBe('max-tokens');
+    expect(result.finalResponse).toContain('结果末尾可能被截断');
   });
 
   it('invalid JSON falls back to delegate using the original command text', async () => {

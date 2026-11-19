@@ -34,6 +34,12 @@ export interface CommandResultRecord {
   resumeReason?: string | null;
   /** S3-3c 切片：fast leader 路由（answer=直接回答，delegate=worker 执行）。 */
   route?: 'answer' | 'delegate';
+  /** S3-3c 慢 leader：是否实际请求审查（失败也算 true；普通任务 false/skipped）。 */
+  slowReview?: boolean;
+  slowLeaderStatus?: 'skipped' | 'completed' | 'failed';
+  slowLeaderDissent?: boolean;
+  /** worker 因 max-tokens 截断（结果不完整，状态仍 completed 但 UI 必须提示）。 */
+  truncated?: boolean;
   error?: CommandResultError;
 }
 
@@ -136,7 +142,19 @@ export class CommandResultStore {
   /** running → completed；若已不是 running（例如已被并发写 failed）则保留原记录，不伪造成功。 */
   complete(
     commandId: string,
-    patch: { result: string; finishReason: string | null; sessionId: string; durationMs: number; resumed?: boolean; resumeReason?: string | null; route?: 'answer' | 'delegate' },
+    patch: {
+      result: string;
+      finishReason: string | null;
+      sessionId: string;
+      durationMs: number;
+      resumed?: boolean;
+      resumeReason?: string | null;
+      route?: 'answer' | 'delegate';
+      slowReview?: boolean;
+      slowLeaderStatus?: 'skipped' | 'completed' | 'failed';
+      slowLeaderDissent?: boolean;
+      truncated?: boolean;
+    },
   ): CommandResultRecord {
     return this.transition(commandId, (running) => ({
       ...running,
@@ -149,6 +167,10 @@ export class CommandResultStore {
       ...(patch.resumed === undefined ? {} : { resumed: patch.resumed }),
       ...(patch.resumeReason === undefined ? {} : { resumeReason: patch.resumeReason }),
       ...(patch.route === undefined ? {} : { route: patch.route }),
+      ...(patch.slowReview === undefined ? {} : { slowReview: patch.slowReview }),
+      ...(patch.slowLeaderStatus === undefined ? {} : { slowLeaderStatus: patch.slowLeaderStatus }),
+      ...(patch.slowLeaderDissent === undefined ? {} : { slowLeaderDissent: patch.slowLeaderDissent }),
+      ...(patch.truncated === undefined ? {} : { truncated: patch.truncated }),
     }));
   }
 

@@ -32,6 +32,16 @@ export function renderCommandRows(commands) {
       const badgeHtml = `<span class="badge badge-${tone}">${escapeHtml(status)}</span>`;
       const channelBadge = `<span class="badge badge-channel badge-channel-${channel}" data-channel="${channel}">${channel}</span>`;
       const routeBadge = result?.route ? `<span class="badge badge-route" data-route="${escapeHtml(result.route)}">route:${escapeHtml(result.route)}</span>` : '';
+      const slowBadge = result?.route === 'delegate' && result?.slowLeaderStatus === 'completed'
+        ? `<span class="badge badge-slow-${result.slowLeaderDissent === true ? 'dissent' : 'reviewed'}" data-slow-review="${result.slowLeaderDissent === true ? 'dissent' : 'reviewed'}">慢 leader ${result.slowLeaderDissent === true ? '有异议' : '已审查'}</span>`
+        : result?.route === 'delegate' && result?.slowLeaderStatus === 'failed'
+          ? '<span class="badge badge-slow-failed" data-slow-review="failed">慢 leader 失败</span>'
+          : result?.route === 'delegate' && result?.slowLeaderStatus === 'skipped'
+            ? '<span class="badge badge-slow-skipped" data-slow-review="skipped">慢 leader 未触发</span>'
+            : '';
+      const truncatedBadge = result?.truncated === true
+        ? '<span class="badge badge-bad" data-truncated="true">结果截断</span>'
+        : '';
       const dispatchButton = !result && channel === 'legacy'
         ? `<button class="btn btn-small btn-dispatch" type="button" data-dispatch-command="${escapeHtml(command.id)}" data-testid="dispatch-${escapeHtml(command.id)}">派发到 Lead</button>`
         : '';
@@ -58,7 +68,7 @@ export function renderCommandRows(commands) {
         <code class="command-id">${escapeHtml(command.id)}</code>
         <span class="command-text">${escapeHtml(command.text)}</span>
         <span class="command-actor">${escapeHtml(command.actor ?? 'user')}</span>
-        ${channelBadge}${badgeHtml}${routeBadge}
+        ${channelBadge}${badgeHtml}${routeBadge}${slowBadge}${truncatedBadge}
         <time class="command-time">${formatTime(command.ts)}</time>
         ${dispatchButton}${retryButton}
         ${resultBlock}

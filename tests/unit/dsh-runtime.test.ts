@@ -302,8 +302,9 @@ describe('DshRuntime with injected fake harness', () => {
       run: async () => ({ finalResponse: 'WORKER_OK', finishReason: 'completed', sessionId: 'session-worker' }),
       close: async () => undefined,
     };
-    const runtime = new DshRuntime({ repoRoot: root, env: {}, sessionFile: customFile, harnessFactory: (async () => harness) as never });
+    const runtime = new DshRuntime({ repoRoot: root, env: {}, sessionFile: customFile, maxTokens: 8192, harnessFactory: (async () => harness) as never });
     expect(runtime.getInfo().sessionFile).toBe(customFile);
+    expect(runtime.getInfo().maxTokens).toBe(8192);
     const result = await runtime.runLeadTurn('worker task');
     await runtime.close();
     expect(result).toMatchObject({ finalResponse: 'WORKER_OK', sessionId: 'session-worker' });
