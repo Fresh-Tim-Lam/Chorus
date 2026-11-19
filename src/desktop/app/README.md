@@ -1,23 +1,31 @@
 # src/desktop/app/
 
-> **状态**：B1 脚手架（task-96）；当前只有 README。B5 迁入 app-bootstrap/app-data/single-instance/startup-check。
+> **状态**：B5 已迁入（task-100）；启动入口 main.ts 保持根目录。
 
 ## 职责
 
-Electron 应用生命周期：单实例、应用级 userData 迁移、启动自检/截图。
+Electron 应用生命周期：应用级 userData/迁移、单实例锁、启动自检、关壳 daemon 健康探测。
 
 ## 边界
 
-不实现窗口/渲染/daemon 客户端；不移动 main/preload 入口；不依赖 renderer。
+不实现窗口/渲染/daemon 客户端会话；不移动 main/preload 入口；不依赖 renderer。
 
 ## 依赖
 
-Electron、daemon/desktop 客户端（启动 ensure）与 Node 内建；不依赖 workspace 业务。
+Electron、daemon/lifecycle、Node 内建；不依赖 workspace 业务。
 
 ## 设计取舍
 
-应用生命周期从 main 拆出，main 仅组合入口；B5 保持 dist 入口不变。
+应用生命周期从 main 拆出，main 只做组合入口；B5 纯移动。
 
 ## 约束
 
-不写 secret/绝对路径日志；迁移可回退；B5 纯移动 + import 更新。
+不写 secret/绝对路径日志；迁移可回退；B5 纯移动。
+
+## 文件
+
+- `app-bootstrap.ts`：启动前 userData 迁移 + 单实例锁
+- `app-data.ts`：应用数据目录解析/迁移纯 helper
+- `single-instance.ts`：单实例锁纯 helper
+- `startup-check.ts`：启动自检/截图
+- `daemon-close.ts`：关壳 daemon 健康探测

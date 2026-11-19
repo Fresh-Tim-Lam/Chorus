@@ -1,23 +1,6 @@
 # 记忆卡：dev-implementer
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 33 older section(s) · truncated: true -->
-
-## dev-implementer · B1：目标子文件夹 + README 五段脚手架（不移动）
-<!-- task-id: task-96 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-96「B1：目标子文件夹 + README 五段脚手架（不移动）」：src/contracts/README.md, src/contracts/decision/README.md, src/runtime/session/README.md, src/runtime/dispatch/README.md, src/runtime/queue/README.md, src/runtime/slice/README.md, src/runtime/decision/README.md, src/daemon/http/README.md, src/daemon/lifecycle/README.md, src/daemon/supervisor/README.md, src/daemon/workspace/README.md, src/daemon/commands/README.md, src/daemon/decisions/README.md, src/daemon/annotations/README.md, src/desktop/app/README.md, src/desktop/shell/README.md, src/desktop/daemon/README.md, src/README.md, src/runtime/README.md, src/daemon/README.md, src/desktop/README.md
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-- 工具 team_task_update 失败：Error: task mutation requires its owner or Team Lead
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 34 older section(s) · truncated: true -->
 
 ## dev-implementer · B2：contracts 抽离（DTO/协议/纯校验）
 <!-- task-id: task-97 -->
@@ -38,6 +21,7 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
+
 ## dev-implementer · B3：runtime 拆分为 session/dispatch/queue/slice/decision
 <!-- task-id: task-98 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -53,11 +37,27 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## dev-implementer · B4：daemon 拆分为 http/lifecycle/decisions/annotations/workspace
 <!-- task-id: task-99 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
 authority: machine
 - 完成任务 task-99「B4：daemon 拆分为 http/lifecycle/decisions/annotations/workspace」：src/daemon/main.ts, src/daemon/http/api.ts, src/daemon/http/api-http.ts, src/daemon/http/read-routes.ts, src/daemon/http/read-routes-impl.ts, src/daemon/http/runtime-routes.ts, src/daemon/http/decision-routes.ts, src/daemon/http/dev-routes.ts, src/daemon/http/server.ts, src/daemon/lifecycle/daemon-control.ts, src/daemon/lifecycle/daemon-spawn.ts, src/daemon/lifecycle/daemon-startup.ts, src/daemon/lifecycle/daemon-recovery.ts, src/daemon/lifecycle/drain.ts, src/daemon/lifecycle/drain-state.ts, src/daemon/lifecycle/app-paths.ts, src/daemon/lifecycle/daemon-config.ts, src/daemon/supervisor/supervisor-control.ts, src/daemon/workspace/workspace-store.ts, src/daemon/workspace/workspace-brief.ts, src/daemon/workspace/workspace-identity.ts, src/daemon/commands/runtime-messages.ts, src/daemon/decisions/decision-store.ts, src/daemon/annotations/dev-annotation-store.ts, src/daemon/README.md, src/daemon/http/README.md, src/daemon/lifecycle/README.md, src/daemon/supervisor/README.md, src/daemon/workspace/README.md, src/daemon/commands/README.md, src/daemon/decisions/README.md, src/daemon/annotations/README.md, src/desktop/README.md, src/README.md, scripts/chorusd-supervisor.mjs, scripts/granularity-baseline.json, scripts/layout-debt.json
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · B5：desktop 拆分为 app/shell/daemon
+<!-- task-id: task-100 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-100「B5：desktop 拆分为 app/shell/daemon」：src/desktop/app/app-bootstrap.ts, src/desktop/app/app-data.ts, src/desktop/app/daemon-close.ts, src/desktop/app/single-instance.ts, src/desktop/app/startup-check.ts, src/desktop/daemon/daemon-session.ts, src/desktop/shell/devtools.ts, src/desktop/main.ts, src/desktop/preload.ts, src/desktop/README.md, src/desktop/app/README.md, src/desktop/shell/README.md, src/desktop/daemon/README.md, src/desktop/assets/README.md, src/README.md, tests/unit/app-lifecycle.test.ts, tests/unit/daemon-session.test.ts, tests/unit/desktop-devtools.test.ts, tests/unit/desktop-renderer.test.ts, tests/unit/sessions-static.test.ts, scripts/granularity-baseline.json, scripts/layout-debt.json, artifacts/s1-shell/chorus-window.png, artifacts/s1-shell/b5-electron-smoke.log
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
 （本段会话没有记录到失败的调用）

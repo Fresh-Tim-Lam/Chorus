@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { attachDevTools, type DevToolsInput, type DevToolsInputEvent, type DevToolsWindowLike } from '../../src/desktop/devtools';
+import { attachDevTools, type DevToolsInput, type DevToolsInputEvent, type DevToolsWindowLike } from '../../src/desktop/shell/devtools';
 
 function fakeWindow() {
   const listeners: Array<(event: DevToolsInputEvent, input: DevToolsInput) => void> = [];

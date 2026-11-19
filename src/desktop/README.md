@@ -7,15 +7,16 @@
 ## 职责
 
 - [`main.ts`](main.ts)：Electron 主进程编排——app 身份、窗口、启动 daemon、启动自检、截图；启动失败显示明确错误且不打开假可用窗口（行数冻结，生命周期/自检已拆出）；
-- [`app-bootstrap.ts`](app-bootstrap.ts)：**task-83 启动前生命周期**——应用级 userData（`CHORUS_APP_DATA` 优先）、旧仓库 `.chorus/desktop/profile` 一次性可回退迁移、`requestSingleInstanceLock`（第二实例聚焦已有窗口后退出）；不写 secret；
-- [`startup-check.ts`](startup-check.ts)：**启动自检**——窗口标题/身份/preload/图标/6 nav/品牌/screenshot；summary 的 `workspaceRoot` 用实际数据根；
-- [`daemon-close.ts`](daemon-close.ts)：关壳时 daemon 健康探测，只探测/记录 alive|dead，不主动停 daemon；
-- [`app-data.ts`](app-data.ts)：应用数据目录解析与旧 profile 迁移纯 helper；
-- [`single-instance.ts`](single-instance.ts)：单实例锁纯 helper（`CHORUS_DISABLE_SINGLE_INSTANCE=1` 仅测试/脚本旁路）；
-- [`daemon-session.ts`](daemon-session.ts)：**S3-3b-3c daemon 客户端会话**——启动 `ensureDaemonWithRetry`（3 次/短退避，每次日志+事件，失败含脱敏 chorusd.log 尾部）；窗口 watchdog 每 2.5s `detectDaemon`，死亡/不健康时页面注入离线 banner 并 ensure 重启/重连（失败指数退避）；关壳时 detect 后如实写 alive/dead；daemon 数据/事件使用实际 workspaceRoot；
+- [`app-bootstrap.ts`](app/app-bootstrap.ts)：**task-83 启动前生命周期**——应用级 userData（`CHORUS_APP_DATA` 优先）、旧仓库 `.chorus/desktop/profile` 一次性可回退迁移、`requestSingleInstanceLock`（第二实例聚焦已有窗口后退出）；不写 secret；
+- [`startup-check.ts`](app/startup-check.ts)：**启动自检**——窗口标题/身份/preload/图标/6 nav/品牌/screenshot；summary 的 `workspaceRoot` 用实际数据根；
+- [`daemon-close.ts`](app/daemon-close.ts)：关壳时 daemon 健康探测，只探测/记录 alive|dead，不主动停 daemon；
+- [`app-data.ts`](app/app-data.ts)：应用数据目录解析与旧 profile 迁移纯 helper；
+- [`single-instance.ts`](app/single-instance.ts)：单实例锁纯 helper（`CHORUS_DISABLE_SINGLE_INSTANCE=1` 仅测试/脚本旁路）；
+- [`daemon-session.ts`](daemon/daemon-session.ts)：**S3-3b-3c daemon 客户端会话**——启动 `ensureDaemonWithRetry`（3 次/短退避，每次日志+事件，失败含脱敏 chorusd.log 尾部）；窗口 watchdog 每 2.5s `detectDaemon`，死亡/不健康时页面注入离线 banner 并 ensure 重启/重连（失败指数退避）；关壳时 detect 后如实写 alive/dead；daemon 数据/事件使用实际 workspaceRoot；
 - [`preload.ts`](preload.ts)：最小 contextBridge，向渲染层暴露只读 `window.chorus.desktop`（版本/平台），不暴露 Node API；
 - [`renderer/`](renderer/)：品牌 landing 骨架（`index.html` / `styles.css` / `app.js`），6 个导航（Workspace / Decisions / Team / Tasks / Sessions / Timeline）+ P0 图标/布局/Decisions/Sessions 屏；
-- [`assets/`](assets/)：品牌资产副本（来源见 §资产来源，设计源只读不改）。
+- [`shell/devtools.ts`](shell/devtools.ts)：DevTools 快捷键/启动开关（动态 import 自 main）；
+- [`assets/`](assets/)：品牌资产副本（含 `assets/README.md`，来源见 §资产来源，设计源只读不改）。
 
 ## 边界
 
@@ -27,7 +28,7 @@
 
 ## 依赖
 
-- 上游：`electron`（根 package.json devDependency）、`node:http`/`fs`/`path`、`src/daemon/daemon-control.ts` + `daemon-startup.ts` + `daemon/app-paths.ts` + `daemon/workspace-identity.ts`；
+- 上游：`electron`（根 package.json devDependency）、`node:http`/`fs`/`path`、`src/daemon/lifecycle/daemon-control.ts` + `daemon-startup.ts` + `app-paths.ts` + `src/daemon/workspace/workspace-identity.ts`；
 - 下游：daemon HTTP 层已归 [`../daemon/http/`](../daemon/http/README.md)（B4）；多工作区切换（task-85）只在此壳上扩展；模块登记在 [`../README.md`](../README.md)。
 
 ## 设计取舍
@@ -104,9 +105,9 @@ pnpm desktop:dev --no-sandbox                # 常驻窗口，窗口标题为 Ch
 图标为 01 回环 C / Refrain C **v1.4（两端真半圆端帽，r5 approve；由 v1.3 方案 A 全圆头升级）**，
 用户选定；`.ico` 用于窗口/任务栏，mark-dark PNG 用于 landing 页。更换资产时同步更新本表 sha256。
 
-## 目标子文件夹（B1 脚手架，task-96）
+## 子文件夹（B5 已迁入，task-100）
 
-当前只有 README，无源码迁入；B5 按审计目标树纯移动；`main.ts`/`preload.ts` 入口不动。
+B5 已按审计目标树纯移动；`main.ts`/`preload.ts` 入口与 package main/dist 不变。
 
 - [`app/`](app/README.md)：应用生命周期（userData/迁移/单实例/启动自检）。
 - [`shell/`](shell/README.md)：壳内工具（DevTools；preload 入口保持根）。

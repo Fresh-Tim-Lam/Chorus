@@ -16,7 +16,7 @@ const sessionsUiJs = read('sessions-ui.js');
 const sessionsCss = read('ui/sessions.css');
 const uiLayoutJs = read('ui/layout.js');
 const uiLayoutUiJs = read('ui/layout-ui.js');
-const startupCheckTs = readFileSync(path.join(repoRoot, 'src', 'desktop', 'startup-check.ts'), 'utf8');
+const startupCheckTs = readFileSync(path.join(repoRoot, 'src', 'desktop', 'app', 'startup-check.ts'), 'utf8');
 
 describe('Sessions UI-17..20 static contracts', () => {
   it('migrates nav/route to Sessions while keeping six nav and command compatibility', () => {

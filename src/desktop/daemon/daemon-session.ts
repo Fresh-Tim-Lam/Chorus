@@ -9,20 +9,20 @@
  * - `logShellCloseDaemonState`：关闭壳时 detect 后如实写 alive/dead，不固定 “keeps running”。
  * 生命周期不变：关闭壳不主动停 daemon。
  */
-import { appendDaemonEvent } from '../daemon/lifecycle/daemon-recovery.js';
+import { appendDaemonEvent } from '../../daemon/lifecycle/daemon-recovery.js';
 import {
   detectDaemon,
   type DaemonInfo,
   type DetectedDaemon,
   type EnsureDaemonOptions,
-} from '../daemon/lifecycle/daemon-control.js';
+} from '../../daemon/lifecycle/daemon-control.js';
 import {
   DaemonStartupError,
   describeDaemonHealth,
   ensureDaemonWithRetry,
   type EnsureDaemonWithRetryOptions,
   type EnsuredDaemonWithAttempts,
-} from '../daemon/lifecycle/daemon-startup.js';
+} from '../../daemon/lifecycle/daemon-startup.js';
 
 export interface DesktopAppOptions {
   /** app root = 代码/资源/构建产物根；不是 workspace 数据根。 */
@@ -256,5 +256,5 @@ export function createDaemonWatchdog(options: WatchdogOptions): DaemonWatchdog {
 }
 
 /** 兼容导出：给 main 启动错误拼明确信息用。 */
-export { logShellCloseDaemonState } from './daemon-close.js';
+export { logShellCloseDaemonState } from '../app/daemon-close.js';
 export { DaemonStartupError };

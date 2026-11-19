@@ -1,6 +1,6 @@
 # src/desktop/daemon/
 
-> **状态**：B1 脚手架（task-96）；当前只有 README。B5 迁入 daemon-session/daemon-close。
+> **状态**：B5 已迁入（task-100）。
 
 ## 职责
 
@@ -8,11 +8,11 @@ Shell 侧 daemon 客户端会话：启动/看护/重连/关壳探测（目标语
 
 ## 边界
 
-不实现 daemon 服务端/HTTP（B4 归 daemon/http）；不放 app 生命周期。
+不实现 daemon 服务端/HTTP（归 daemon/http）；不放 app 生命周期。
 
 ## 依赖
 
-daemon control/startup API；Electron 窗口接口注入；不反向被 daemon import。
+daemon/lifecycle 控制 API；Electron 窗口接口注入；不反向被 daemon import。
 
 ## 设计取舍
 
@@ -21,3 +21,7 @@ daemon control/startup API；Electron 窗口接口注入；不反向被 daemon i
 ## 约束
 
 关壳不杀 daemon；失败可见不静默；B5 纯移动。
+
+## 文件
+
+- `daemon-session.ts`：DesktopAppOptions/startDesktopDaemon/createDaemonWatchdog

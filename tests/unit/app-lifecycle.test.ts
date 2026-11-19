@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { appRootFromModuleDir, resolveAppPaths } from '../../src/daemon/lifecycle/app-paths';
 import { readWorkspaceIdentity } from '../../src/daemon/workspace/workspace-identity';
-import { ensureAppDataDir, migrateLegacyProfile, resolveAppDataDir } from '../../src/desktop/app-data';
-import { bootstrapDesktopAppLifecycle, type DesktopLifecycleAppLike } from '../../src/desktop/app-bootstrap';
-import { acquireSingleInstanceLock, type SingleInstanceAppLike } from '../../src/desktop/single-instance';
+import { ensureAppDataDir, migrateLegacyProfile, resolveAppDataDir } from '../../src/desktop/app/app-data';
+import { bootstrapDesktopAppLifecycle, type DesktopLifecycleAppLike } from '../../src/desktop/app/app-bootstrap';
+import { acquireSingleInstanceLock, type SingleInstanceAppLike } from '../../src/desktop/app/single-instance';
 
 const roots: string[] = [];
 function newRoot(prefix = 'chorus-app-'): string {

@@ -17,9 +17,9 @@ import { copyFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { EnsuredDaemon } from '../daemon/lifecycle/daemon-control.js';
-import { createDaemonWatchdog, createDesktopAppOptions, logShellCloseDaemonState, startDesktopDaemon, type DaemonWatchdog, type DesktopAppOptions } from './daemon-session.js';
-import { bootstrapDesktopAppLifecycle } from './app-bootstrap.js';
-import { captureAndVerifyStartup } from './startup-check.js';
+import { createDaemonWatchdog, createDesktopAppOptions, logShellCloseDaemonState, startDesktopDaemon, type DaemonWatchdog, type DesktopAppOptions } from './daemon/daemon-session.js';
+import { bootstrapDesktopAppLifecycle } from './app/app-bootstrap.js';
+import { captureAndVerifyStartup } from './app/startup-check.js';
 
 const APP_NAME = 'Chorus';
 const APP_ID = 'ai.chorus.desktop';
@@ -103,7 +103,7 @@ function createWindow(url: string, iconPath: string, preloadPath: string): Brows
   window.webContents.on('preload-error', (_event, preloadPathValue, error) => {
     console.error(`[chorus-desktop] preload error (${preloadPathValue}):`, error);
   });
-  void import('./devtools.js').then(({ attachDevTools }) => attachDevTools(window, showDevTools));
+  void import('./shell/devtools.js').then(({ attachDevTools }) => attachDevTools(window, showDevTools));
   console.log(`[chorus-desktop] loading ${url}`);
   return window;
 }

@@ -7,7 +7,7 @@ import {
   createDesktopAppOptions,
   logShellCloseDaemonState,
   type ShellWindowLike,
-} from '../../src/desktop/daemon-session';
+} from '../../src/desktop/daemon/daemon-session';
 import type { DetectedDaemon } from '../../src/daemon/lifecycle/daemon-control';
 import type { EnsuredDaemonWithAttempts, EnsureDaemonWithRetryOptions } from '../../src/daemon/lifecycle/daemon-startup';
 
