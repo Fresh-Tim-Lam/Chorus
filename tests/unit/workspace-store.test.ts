@@ -9,7 +9,7 @@ import {
   MAX_COMMAND_TEXT_LENGTH,
 } from '../../src/daemon/command-store';
 import { MAX_EVENT_LIMIT, SNAPSHOT_EVENT_LIMIT, WorkspaceStore } from '../../src/daemon/workspace-store';
-import { SNAPSHOT_SCHEMA } from '../../src/daemon/types';
+import { SNAPSHOT_SCHEMA } from '../../src/contracts/daemon-api';
 
 const createdRoots: string[] = [];
 

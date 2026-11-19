@@ -4,8 +4,8 @@
  * 数据来自工作区 `.chorus/` 下四个来源：`workspace.json`（工作区 + 开发团队 roster）、
  * `tasks/board.jsonl`（任务板回放）、`metrics/events.jsonl`（时间线）、
  * `commands.jsonl`（用户命令）。这里只描述只读视图与 API 传输形状，不包含 HTTP 细节。
+ * B2：contracts 不依赖 daemon/runtime/tasks 实现，TaskView 仅以同形 DTO 表达。
  */
-import type { StoredTask } from '../tasks/task-store.js';
 
 /** 工作区元数据文件 schema（tracked seed：.chorus/workspace.json）。 */
 export const WORKSPACE_SCHEMA = 'chorus/workspace/v1';
@@ -43,8 +43,8 @@ export interface WorkspaceMeta {
   notes: string[];
 }
 
-/** 任务板回放的只读任务形状（与 B0-1 持久任务板一致）。 */
-export type TaskView = StoredTask;
+/** 任务板回放的只读任务形状（B2：与 tasks/task-store StoredTask 同形，contracts 不依赖任务实现）。 */
+export interface TaskView { id: string; title: string; acceptance?: string; writeScopes: string[]; evidence: string[]; status: 'ready' | 'in_progress' | 'completed'; revision: number; attempts: number; createdAt: number; readyAt?: number; ownerId?: string; claimedAt?: number; completedAt?: number; }
 
 /** 时间线事件（.chorus/metrics/events.jsonl 一行，ts 为 epoch ms）。 */
 export interface TimelineEvent {

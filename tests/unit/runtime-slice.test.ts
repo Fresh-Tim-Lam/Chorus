@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import type { CommandRecord } from '../../src/daemon/types';
+import type { CommandRecord } from '../../src/contracts/daemon-api';
 import type { LeadRuntime, LeadTurnResult } from '../../src/runtime/dsh-runtime';
 import { runSlice, workerSessionFile } from '../../src/runtime/runtime-slice';
 import { readSliceEvents } from '../../src/runtime/slice-events';

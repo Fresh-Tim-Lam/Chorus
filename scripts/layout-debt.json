@@ -6,7 +6,7 @@
     { "rule": "G1", "key": "src/desktop/assets", "owner": "dev-implementer", "expiresBatch": "B5", "reason": "桌面资产目录缺 README；B5 desktop 拆分时补 assets README/规则" },
     { "rule": "G2", "key": "src/README.md", "owner": "lead", "expiresBatch": "B1", "reason": "src 根 README 仍是旧结构，缺五段；B1 脚手架/索引更新时补" },
     { "rule": "G3", "key": "src/benchmarks", "owner": "dev-implementer", "expiresBatch": "P1", "reason": "模块根直接源码 3 > 2；P1 拆分 benchmarks", "directFiles": 3 },
-    { "rule": "G3", "key": "src/daemon", "owner": "dev-implementer", "expiresBatch": "B4", "reason": "模块根直接源码 28 > 2；B4 daemon 拆分", "directFiles": 28 },
+    { "rule": "G3", "key": "src/daemon", "owner": "dev-implementer", "expiresBatch": "B4", "reason": "模块根直接源码 25 > 2；B2 已移出 3 个契约文件，B4 daemon 拆分", "directFiles": 25 },
     { "rule": "G3", "key": "src/desktop", "owner": "dev-implementer", "expiresBatch": "B5", "reason": "模块根直接源码 10 > 2；B5 desktop 拆分", "directFiles": 10 },
     { "rule": "G3", "key": "src/desktop/renderer", "owner": "dev-implementer", "expiresBatch": "B5", "reason": "直接源码 14 > 硬上限 10；B5 desktop/renderer 拆分", "directFiles": 14 },
     { "rule": "G3", "key": "src/desktop/renderer/ui", "owner": "dev-implementer", "expiresBatch": "B5", "reason": "直接源码 16 > 硬上限 10；B5 desktop/renderer/ui 拆分", "directFiles": 16 },

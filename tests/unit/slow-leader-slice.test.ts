@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { CommandDispatcher } from '../../src/runtime/command-dispatcher';
 import { CommandStore } from '../../src/daemon/command-store';
-import type { CommandRecord } from '../../src/daemon/types';
+import type { CommandRecord } from '../../src/contracts/daemon-api';
 import type { LeadRuntime, LeadTurnResult } from '../../src/runtime/dsh-runtime';
 import { runSlice } from '../../src/runtime/runtime-slice';
 import { readSliceEvents } from '../../src/runtime/slice-events';

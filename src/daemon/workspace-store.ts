@@ -22,7 +22,7 @@ import {
   type WorkspaceMeta,
   type WorkspaceSnapshot,
   type WorkspaceWarnings,
-} from './types.js';
+} from '../contracts/daemon-api.js';
 
 export const DEFAULT_WORKSPACE_ID = 'chorus';
 export const DEFAULT_WORKSPACE_NAME = 'Chorus';

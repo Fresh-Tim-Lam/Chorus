@@ -1,6 +1,6 @@
 # src/contracts/
 
-> **状态**：B1 脚手架（task-96）；当前只含 README，未迁入源码。B2 开始迁入跨模块契约。
+> **状态**：B2 已迁入跨模块 DTO/协议/纯校验（task-97）；B3+ 继续消费，不再放业务实现。
 
 ## 职责
 
@@ -8,11 +8,11 @@
 
 ## 边界
 
-不读文件/环境/网络，不持久化，不依赖 daemon/runtime/desktop；不放 store、路由、调度或 CLI 逻辑。
+不读文件/环境/网络，不持久化，不依赖 daemon/runtime/tasks 等实现；不放 store、路由、调度或 CLI 逻辑。
 
 ## 依赖
 
-上游：仅 Node 内建类型；下游：daemon、runtime、desktop 等模块可单向依赖 contracts。
+上游：不依赖任何 Chorus 模块（只允许标准库纯类型/函数）；下游：daemon、runtime、desktop 等模块可单向依赖 contracts。
 
 ## 设计取舍
 
@@ -20,7 +20,12 @@
 
 ## 约束
 
-直接源码 ≤6 个（L12 G3）；单文件 ≤300 行；B2 只迁 DTO/协议/校验，不塞业务；不存 secret。
+直接源码 ≤6 个（L12 G3）；单文件 ≤300 行；只放 DTO/协议/校验，不塞业务；不存 secret；旧路径不默认 shim。
+
+## 文件
+
+- [`daemon-api.ts`](daemon-api.ts)：daemon 只读视图/API 传输 DTO 与 schema 常量（← `daemon/types.ts`）。
+- [`decision/README.md`](decision/README.md)：decision 协议与纯校验。
 
 ## 子文件夹
 

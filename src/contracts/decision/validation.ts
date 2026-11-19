@@ -1,4 +1,4 @@
-﻿/**
+/**
  * DecisionRequest 协议与输入校验（S3-3d）。
  *
  * 结构化决策内容由 agent 写入；这里只接受结构化字段，不做“自由文本就当决策”。
@@ -8,7 +8,7 @@ import {
   DECISION_ACTIONS,
   DECISION_KINDS,
   DECISION_RISK_LEVELS,
-} from './decision-protocol.js';
+} from './protocol.js';
 import type {
   DecisionAction,
   DecisionCancelInput,
@@ -21,7 +21,7 @@ import type {
   DecisionRequestedBy,
   DecisionResolveInput,
   DecisionRisk,
-} from './decision-protocol.js';
+} from './protocol.js';
 
 export {
   DECISION_ACTIONS,
@@ -29,7 +29,7 @@ export {
   DECISION_RISK_LEVELS,
   DECISION_SCHEMA,
   DECISION_STATUSES,
-} from './decision-protocol.js';
+} from './protocol.js';
 export type {
   DecisionAction,
   DecisionCancellation,
@@ -46,7 +46,7 @@ export type {
   DecisionResolution,
   DecisionRisk,
   DecisionStatus,
-} from './decision-protocol.js';
+} from './protocol.js';
 
 export type DecisionValidation<T> = { ok: true; value: T } | { ok: false; detail: string };
 

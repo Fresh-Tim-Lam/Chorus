@@ -6,7 +6,7 @@ import {
   describeDecisionWait,
   type DecisionWaitResponse,
 } from '../../src/runtime/decision-client';
-import type { DecisionRecord } from '../../src/daemon/decision-validation';
+import type { DecisionRecord } from '../../src/contracts/decision/validation';
 
 function record(overrides: Partial<DecisionRecord> = {}): DecisionRecord {
   return {

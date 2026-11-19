@@ -16,7 +16,7 @@ import {
   type DecisionRecord,
   type DecisionResolveInput,
   type DecisionStatus,
-} from './decision-validation.js';
+} from '../contracts/decision/validation.js';
 
 export const DECISIONS_RELATIVE = ['.chorus', 'decisions.jsonl'] as const;
 const LOCK_RELATIVE = ['.chorus', 'decisions.lock'] as const;

@@ -3,13 +3,13 @@ import { appendFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { DecisionStore } from '../../src/daemon/decision-store';
-import type { DecisionInput } from '../../src/daemon/decision-validation';
+import type { DecisionInput } from '../../src/contracts/decision/validation';
 import {
   containsSensitiveData,
   validateDecisionCancel,
   validateDecisionInput,
   validateDecisionResolve,
-} from '../../src/daemon/decision-validation';
+} from '../../src/contracts/decision/validation';
 
 const roots: string[] = [];
 

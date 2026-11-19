@@ -1,6 +1,6 @@
 # src/contracts/decision/
 
-> **状态**：B1 脚手架（task-96）；当前只有 README。B2 迁入 decision protocol/validation。
+> **状态**：B2 已迁入 decision protocol/validation（task-97），无 store/路由/长轮询。
 
 ## 职责
 
@@ -12,12 +12,17 @@ DecisionRequest/DecisionResolution 等协议形状与纯校验；供 daemon 决�
 
 ## 依赖
 
-依赖 contracts 根（共享类型）与 Node 内建；consumers 为 daemon/decisions 与 runtime/decision。
+仅依赖 contracts 根与标准库；consumers 为 daemon/decisions 与 runtime/decision。
 
 ## 设计取舍
 
-把协议与校验从 daemon 移到 contracts，允许 runtime 校验但不再 import daemon。
+把协议与校验从 daemon 移到 contracts，允许 runtime 校验但不再 import daemon；store/route 留在 daemon。
 
 ## 约束
 
-单文件 ≤300 行；校验必须纯函数、可单测；敏感信息校验不输出原文；B2 迁移时保持导出名兼容。
+单文件 ≤300 行；校验必须纯函数、可单测；敏感信息校验不输出原文；保持旧导出名。
+
+## 文件
+
+- [`protocol.ts`](protocol.ts)：DecisionRequest/Record/Resolution 类型与常量（← `daemon/decision-protocol.ts`）。
+- [`validation.ts`](validation.ts)：输入纯校验与 re-export（← `daemon/decision-validation.ts`）。

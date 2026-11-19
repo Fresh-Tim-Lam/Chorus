@@ -13,7 +13,7 @@ import {
   validateDecisionInput,
   validateDecisionResolve,
   type DecisionStatus,
-} from './decision-validation.js';
+} from '../contracts/decision/validation.js';
 import { DecisionStore } from './decision-store.js';
 
 export interface DecisionRouteResult {

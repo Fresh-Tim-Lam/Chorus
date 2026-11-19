@@ -36,7 +36,7 @@
 ## 依赖
 
 - 上游（npm 根依赖，exact 同版本）：`@deepseek-ai/dsh@0.2.2-rc.4`、`@deepseek-ai/dsh-sdk-client@0.2.2-rc.4`；
-- 上游（文件）：`.chorus/commands.jsonl`（命令，含可选 channel）、`.env` 或 `DEEPSEEK_API_KEY`（凭据，只读）、`.chorus/runtime/dsh-home`（隔离 dsh home，gitignored）、`.chorus/runtime/lead-session.json`（快 leader sessionId，gitignored）、`.chorus/runtime/worker-session.json` + `slow-leader-session.json` + `slice-events.jsonl`（S3-3c，gitignored）；
+- 上游（文件）：`src/contracts/daemon-api.ts`（命令/任务 DTO）、`src/contracts/decision/`（decision 协议/纯校验）；`.chorus/commands.jsonl`（命令，含可选 channel）、`.env` 或 `DEEPSEEK_API_KEY`（凭据，只读）、`.chorus/runtime/dsh-home`（隔离 dsh home，gitignored）、`.chorus/runtime/lead-session.json`（快 leader sessionId，gitignored）、`.chorus/runtime/worker-session.json` + `slow-leader-session.json` + `slice-events.jsonl`（S3-3c，gitignored）；
 - 下游：`src/daemon/api.ts`（派发 API 与状态合并）、`src/daemon/`（drain/停止时读取结果）、`src/desktop/renderer/`（Command 屏）、S3-3b-3 多角色 session 扩展。
 
 ## 设计取舍

@@ -18,9 +18,7 @@
 - [`read-routes.ts`](read-routes.ts)：workspace/tasks/task detail/team/timeline 只读路由（S3-3d 从 api.ts 抽出，保持原 200/400/404/405 语义）；
 - [`dev-annotation-store.ts`](dev-annotation-store.ts)：**dev 点选批注存储（task-78）**——append-only `.chorus/dev-annotations.jsonl`（schema `chorus/dev-annotation/v1`），按 id last-write-wins、revision 递增；坏行容错、`.chorus/dev-annotations.lock` 串行写；不硬删除，`open|resolved`；
 - [`dev-annotation-routes.ts`](dev-annotation-routes.ts)：**dev 批注 HTTP 路由**——`GET/POST /api/dev/annotations`、`PATCH /api/dev/annotations/:id`；400/404/405/409；loopback 由 api.ts 统一校验；注释内容不执行/不注入 DOM；
-- [`decision-protocol.ts`](decision-protocol.ts)：**S3-3d DecisionRequest 协议类型/常量**——`idempotencyKey/title/summary/kind/blocking` 必填，选项/推荐/风险/证据/expiresAt/defaultAction 可选；状态/action/risk enums；
-- [`decision-validation.ts`](decision-validation.ts)：**S3-3d 结构化校验**——长度/选项 id 唯一/kind 与 options 匹配/敏感信息拒绝/expiresAt 未来/`defaultAction` 必须有明确预先授权；resolve/cancel 输入校验；
-- [`decision-store.ts`](decision-store.ts)：**S3-3d 持久决策存储**——append-only `.chorus/decisions.jsonl` + `.chorus/decisions.lock`，按 id last-write-wins；idempotencyKey 幂等、pending→resolved/cancelled revision+1、expired 按 expiresAt 计算；重启恢复 pending；不自动执行 defaultAction；
+- [`decision-store.ts`](decision-store.ts)：**S3-3d 持久决策存储**——append-only `.chorus/decisions.jsonl` + `.chorus/decisions.lock`，按 id last-write-wins；idempotencyKey 幂等、pending→resolved/cancelled revision+1、expired 按 expiresAt 计算；重启恢复 pending；不自动执行 defaultAction；协议/校验来自 [`../contracts/decision/`](../contracts/decision/README.md)；
 - [`decision-routes.ts`](decision-routes.ts)：**S3-3d 决策 HTTP 路由**——创建/列表/详情/resolve/cancel/wait 长轮询；resolve 仅 actor=user（agent 403）；写操作 draining 503；
 - [`api.ts`](api.ts)：`/api/*` 路由与 JSON 语义（200/201/202/400/404/405/409/500），含请求体解析与 loopback 校验；S3-3a 增加 `POST /api/commands/:id/dispatch`（委托 `src/runtime/command-dispatcher`）与 `GET /api/commands` 结果合并；S3-3b-2 增加内部 `POST /api/daemon/drain`（跨进程优雅停止）并在 draining 期间对写路由返回 503；由 `src/desktop/dev-server.ts` 挂载；
 - [`main.ts`](main.ts)：**`chorusd` CLI 入口**（`--foreground` 前台常驻、`--ensure` 复用或拉起、`--stop` 优雅停止、`--status` 打印健康、`--drain-timeout` 秒；`--workspace-root` 数据根、`--app-root` 代码/资源根）；启动 `src/desktop/dev-server.ts` 的 `startDevServer`（显式 workspaceRoot；renderer/资产来自 app root），写 pid/json、打印 URL、SIGTERM/SIGINT/HTTP drain 进入 graceful drain、启动恢复 running command；`/api/state` 额外带 workspace 显示名/种类；
@@ -32,7 +30,7 @@
 - [`daemon-recovery.ts`](daemon-recovery.ts)：启动恢复（latest `running` → 追加 `failed(interrupted)`，历史保留、可重试）与 `artifacts/s3-daemon/daemon-events.jsonl` 生命周期证据；
 - [`supervisor-control.ts`](supervisor-control.ts)：**S3-3b-3a supervisor 控制逻辑**——`.chorus/daemon/supervisor.json`（pid/daemonPid/restarts/lastExit/appRoot）、单实例锁 `supervisor.lock`、指数退避 `computeBackoffDelay()`、计划停止文件 `planned-stop`、`delegateStopToSupervisor()`（daemon:stop 在 supervisor 运行时委托它停止）；supervisor 脚本见 [`../../scripts/chorusd-supervisor.mjs`](../../scripts/chorusd-supervisor.mjs)，task-83 起 daemon script/子进程 cwd 用 app root；
 - [`jsonl.ts`](jsonl.ts)：容错 JSON/JSONL 读取（缺失/坏行不抛错，计数返回）；
-- [`types.ts`](types.ts)：数据与传输类型。
+- 所有 daemon 内数据/传输 DTO 已迁 [`../contracts/daemon-api.ts`](../contracts/daemon-api.ts)，本模块只保留实现与 store/route。
 
 ## S3-3b-1 独立 chorusd 进程
 
@@ -161,7 +159,7 @@ S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提�
 
 ## 依赖
 
-- 上游：`src/tasks/board-lock.ts`（跨进程锁，命令 id 防并发重复）、`src/tasks/task-store.ts`（任务模型类型，只读回放不写）、`src/runtime/`（命令派发与只读 Lead runtime、结果存储）、`src/desktop/dev-server.ts`（S3-3b-1 复用 `startDevServer` 挂载静态资源与 `/api/*`）、`.chorus/` 数据文件约定；
+- 上游：`src/tasks/board-lock.ts`（跨进程锁，命令 id 防并发重复）、`src/tasks/task-store.ts`（任务模型类型，只读回放不写）、`src/contracts/daemon-api.ts`（DTO/API 形状）与 `src/contracts/decision/`（协议/纯校验）、`src/runtime/`（命令派发与只读 Lead runtime、结果存储）、`src/desktop/dev-server.ts`（S3-3b-1 复用 `startDevServer` 挂载静态资源与 `/api/*`）、`.chorus/` 数据文件约定；
 - 下游：`src/desktop/main.ts`（壳作为 daemon 客户端）；S2-2 五屏 UI；S3 迁移后的任务团队。
 
 ## 设计取舍
