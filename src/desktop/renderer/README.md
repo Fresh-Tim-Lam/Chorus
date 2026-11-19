@@ -1,8 +1,8 @@
-# src/desktop/renderer/ — Chorus 最小壳（UI-25/32）+ 旧屏历史模块
+# src/desktop/renderer/ — Chorus 最小壳（UI-25/33）+ 旧屏历史模块
 
-> **用途**：Chorus 桌面壳前端。**UI-25/32 当前只挂载最小壳**：48px activity bar（Workspace / Agent Architecture，显式状态）、Workspace 左栏 Agent/Files 页签（UI-26 列表/树）、Architecture 左栏工作区列表（P0 仅 Chorus）、可手动折叠双模式侧栏、动态页签 + 左右双 pane（split 走右键菜单）、Agent 架构声明式占位（节点 popover 仅详情）、File/Agent detail 只读内容；旧六屏代码保留为历史（不挂载、不删除 API/数据），旧 hash 只做重定向/一次性提示。
+> **用途**：Chorus 桌面壳前端。**UI-25/33 当前只挂载最小壳**：48px activity bar（Workspace / Agent Architecture，显式状态）、Workspace 左栏 Agent/Files 页签（UI-26 列表/树）、Architecture 左栏工作区列表（P0 仅 Chorus）、可手动折叠双模式侧栏、动态页签 + 左右双 pane（split 仅右键菜单、移动 active tab）、Agent 架构声明式占位（节点 popover 仅详情）、File/Agent detail 只读内容；旧六屏代码保留为历史（不挂载、不删除 API/数据），旧 hash 只做重定向/一次性提示。
 > **目标读者**：UI 实现者、验收者、后续维护者。
-> **状态**：UI-25 壳 + UI-26 Workspace 左栏 + UI-27 动态 tabs/双 pane + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + **UI-30 ShellState 单源状态** + UI-31 三视图/workspace 绑定 + **UI-32 Activity/双模式左栏**（task-107..118，2026-11-19）；旧 7 nav/fixed pages 已退场；F12/主题 token/批注注入保留。
+> **状态**：UI-25 壳 + UI-26 Workspace 左栏 + UI-27 动态 tabs/双 pane + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + **UI-30 ShellState 单源状态** + UI-31 三视图/workspace 绑定 + **UI-32 Activity/双模式左栏** + **UI-33 pane/tab/分屏状态机**（task-107..119，2026-11-19）；旧 7 nav/fixed pages 已退场；F12/主题 token/批注注入保留。
 
 ## 职责
 
@@ -50,5 +50,6 @@
 ## 约束
 
 - 新文件源码 ≤300 行；壳选择器：`[data-activity]` 2 个、`[data-sidebar-tab]` 2 个、`[data-testid="empty-state"]`、`[data-testid="screen-root"]`；不再有 `[data-nav]`/`[data-testid="shell-footer"]`；
+- 分屏：最多 2 pane、每 pane≤10、tab 全局唯一；右键移动 active tab/关闭分屏合并（≤10）；<900px 禁新分屏且缩窄尝试合并；无可见 split 按钮；
 - 页面无外部 harness 名称/图标/字样；F12/devtools、主题 token、批注注入不回归；
 - 已知限制：UI-28 架构图是静态 declared 占位（8 节点/10 边，非真实注册表/消息流；无 Fit/缩放）；File 为只读（binary/too-large 状态）；Agent detail 为 declared catalog，无 live；P0 无 conversation view、无多工作区切换（Architecture 列表仅 Chorus 占位）；无持久化/自由停靠/同步滚动；旧屏代码保留但不挂载，P1 再处理；真实视觉与截图验收交 Lead/用户。

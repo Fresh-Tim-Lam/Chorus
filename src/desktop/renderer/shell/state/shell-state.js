@@ -144,8 +144,8 @@ export function reduceShellState(state, action = {}) {
       const index = pane?.tabs.findIndex((tab) => tab.id === action.tabId) ?? -1;
       if (!pane || index < 0) return result(state, 'missing');
       const tabs = pane.tabs.slice(0, index + 1);
-      const activeTabId = tabs.some((tab) => tab.id === pane.activeTabId) ? pane.activeTabId : action.tabId;
-      const next = { ...state, panes: { ...state.panes, [action.paneId]: { ...pane, tabs, activeTabId } } };
+      const activeTabId = action.tabId;
+      const next = { ...state, activePane: action.paneId, panes: { ...state.panes, [action.paneId]: { ...pane, tabs, activeTabId } } };
       if (action.paneId === 'right' && tabs.length === 0) { next.split = false; next.activePane = 'left'; }
       const normalized = normalizeShellState(next);
       const active = normalized.panes[normalized.activePane]?.tabs.find((tab) => tab.id === normalized.panes[normalized.activePane].activeTabId);

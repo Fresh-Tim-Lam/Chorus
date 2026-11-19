@@ -1,6 +1,6 @@
 # src/desktop/renderer/shell/state/ — UI-30 ShellState 单源状态
 
-> **状态**：UI-30 纯状态层（task-116）；UI-31..33 的视图/侧栏/分屏继续在此扩展。
+> **状态**：UI-30 纯状态层（task-116）；UI-31..33 的视图/侧栏/分屏继续在此扩展；UI-33 收紧 pane/tab/分屏转换。
 
 ## 职责
 
@@ -26,7 +26,8 @@
 
 - **单一可变 store + 纯 reducer**：视图每次从 `getState()` 取快照，dispatch 后重新渲染；避免 views 各自维护 tabs/active；
 - **全局唯一身份**：agent/file 用 canonical id，architecture 用 `architecture:<workspaceId>` 身份；重复打开只聚焦，不跨 pane 复制；
-- **pane 固定 2 个**：split=false 时右 pane 必须空且 activePane=left；关闭右最后一个自动合回左；
+- **pane 固定 2 个**：split=false 时右 pane 必须空且 activePane=left；关闭右最后一个自动合回左；关闭 active 优先右邻居、否则左邻居；关闭分屏把右 tabs append 回左，总数>10 拒绝且不丢 tabs；
+- **split 移动/容量**：仅 !split 且 active tab 存在时可 split；移动 active tab 到右、左 pane active 取邻居；窄窗 splitMove 返回 narrow；
 - **agentContext 是粘性上下文**：只有激活 `agent:*` tab 才更新；file/architecture 激活不清空；无 agent tab 时为 null；
 - **fileTree 由 selector/reducer 派生**：`agentContext?.workspaceId ?? currentWorkspaceId`，file tree 本身不能写 workspace；
 - 旧 `tab-model.js` 保留为 UI-27 纯函数兼容层，运行时 tabs-view 已改走本 store。

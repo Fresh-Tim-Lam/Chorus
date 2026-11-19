@@ -1,6 +1,6 @@
 /** UI-27/31 动态页签 + 双 pane 视图：状态来自 ShellState store，DOM 只渲染/发 action。 */
 import { escapeHtml } from '../render-utils.js';
-import { actions, activeTab, activeTabInPane, canSplit, currentWorkspace, lastWorkspaceTab } from './state/index.js';
+import { actions, activeTab, activeTabInPane, canSplit, canSplitClose, currentWorkspace, lastWorkspaceTab } from './state/index.js';
 import { mountArchitecturePage } from './architecture/architecture-page.js';
 import { mountTabContent } from './content/content-view.js';
 import { mountTabContextMenu } from './tab-context-menu.js';
@@ -31,9 +31,11 @@ export function mountTabManager(options) {
   const openTabInActivePane = (item) => open(item);
   const contextMenu = mountTabContextMenu((action, context) => {
     if (action === 'split') {
+      const state = getState();
+      const current = activeTab(state);
       if (isNarrow()) { onToast('窗口太窄，无法分屏'); return; }
-      if (!canSplit(getState())) return;
-      const result = store.dispatch(actions.splitMove(context.paneId, context.tabId));
+      if (!current || !canSplit(state)) return;
+      const result = store.dispatch(actions.splitMove(state.activePane, current.id));
       if (result.status === 'moved') { render(); refitArchitecture(); }
     } else if (action === 'close-split') {
       const result = store.dispatch(actions.splitClose());
@@ -216,9 +218,9 @@ export function mountTabManager(options) {
       if (!target) return;
       event.preventDefault();
       const state = getState();
-      const context = { paneId, tabId: target.getAttribute('data-tab-id') ?? '' };
-      store.dispatch(actions.contextMenuOpen({ ...context, x: event.clientX, y: event.clientY, canSplit: canSplit(state, { narrow: isNarrow() }) }));
-      contextMenu.open({ ...context, x: event.clientX, y: event.clientY, split: state.split, canSplit: canSplit(state, { narrow: isNarrow() }), anchor: target });
+      const context = { paneId, tabId: target.getAttribute('data-tab-id') ?? '', narrow: isNarrow(), canSplit: canSplit(state, { narrow: isNarrow() }), canCloseSplit: canSplitClose(state) };
+      store.dispatch(actions.contextMenuOpen({ ...context, x: event.clientX, y: event.clientY }));
+      contextMenu.open({ ...context, x: event.clientX, y: event.clientY, split: state.split, anchor: target });
     });
     host.addEventListener('keydown', (event) => {
       const current = event.target instanceof Element ? event.target.closest('[data-tab-id]') : null;

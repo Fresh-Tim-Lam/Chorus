@@ -64,7 +64,7 @@ export function paneTabCount(state, paneId) {
 }
 
 export function canSplit(state, { narrow = false } = {}) {
-  return !narrow && !state.split;
+  return !narrow && !state.split && Boolean(activeTab(state));
 }
 
 export function canSplitClose(state) {
