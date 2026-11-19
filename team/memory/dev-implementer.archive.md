@@ -237,3 +237,24 @@ authority: machine
 
 
 
+
+<!-- archived team-memory-card section -->
+## dev-implementer · S3-3b-1：独立 chorusd 进程，壳重启不中断 daemon
+<!-- task-id: task-39 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-39「S3-3b-1：独立 chorusd 进程，壳重启不中断 daemon」：src/daemon/main.ts, src/daemon/daemon-control.ts, src/daemon/daemon-recovery.ts, src/daemon/README.md, src/desktop/main.ts, package.json, .gitignore, tests/unit/daemon-control.test.ts, artifacts/s3-daemon/README.md, artifacts/s3-daemon/daemon-lifetime-report.json, artifacts/s3-daemon/daemon-lifetime.log, artifacts/s3-daemon/daemon-events.jsonl, artifacts/s3-daemon/run-daemon-lifetime.mjs, artifacts/s3-daemon/shell-1.png, artifacts/s3-daemon/shell-reused.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 team_task_update 失败：Error: only an in-progress task can complete
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+

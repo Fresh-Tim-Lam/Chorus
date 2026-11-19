@@ -8,10 +8,8 @@
  */
 import { api } from './api.js';
 import {
-  emptyState,
   errorState,
   loadingState,
-  renderCommandRows,
   renderCommandScreen,
   renderTaskDetail,
   renderTasksScreen,
@@ -19,6 +17,7 @@ import {
   renderTimelineScreen,
   renderWorkspaceScreen,
 } from './views.js';
+import { dispatchCommand, refreshRuntimeQueue, retryCommand, submitLegacyCommand, submitRuntimeMessage } from './runtime-ui.js';
 
 const appState = window.__CHORUS_STATE__ ?? {};
 const desktop = window.chorus?.desktop ?? null;
@@ -81,6 +80,7 @@ async function renderScreen(screen = routeFromHash()) {
     const data = await screen.load();
     currentData = data;
     root.innerHTML = screen.render(data);
+    if (screen.id === 'command') void refreshRuntimeQueue();
     setConnection('online', `connected · localhost:${appState.port ?? '—'}`);
   } catch (error) {
     currentData = null;
@@ -107,90 +107,6 @@ async function showTaskDetail(taskId) {
     detail.innerHTML = renderTaskDetail(await api.getTask(taskId));
   } catch (error) {
     detail.innerHTML = errorState(error instanceof Error ? error.message : String(error));
-  }
-}
-
-async function refreshCommandList() {
-  const container = document.querySelector('[data-command-list]');
-  if (!container) return;
-  try {
-    const commands = await api.getCommands();
-    container.innerHTML =
-      commands.length > 0
-        ? `<ul class="command-list">${renderCommandRows(commands)}</ul>`
-        : emptyState('暂无命令', '提交后以 C-#### 递增写入命令日志；点击「派发到 Lead」才会真实执行。');
-    return commands;
-  } catch {
-    /* 列表刷新失败不覆盖已有提交成功提示；下次进入 Command 屏会重新加载。 */
-    return null;
-  }
-}
-
-function commandMessage(text, tone) {
-  const message = document.querySelector('[data-command-message]');
-  if (!message) return;
-  message.textContent = text;
-  message.dataset.tone = tone;
-}
-
-/** S3-3a：派发单条命令给 Lead runtime；轮询结果直到 completed/failed。 */
-async function dispatchCommand(commandId) {
-  commandMessage(`派发 ${commandId} 中…`, 'pending');
-  try {
-    const dispatch = await api.dispatchCommand(commandId);
-    commandMessage(`已派发 ${commandId} · ${dispatch.status}（单 Lead session 运行中）`, 'pending');
-  } catch (error) {
-    commandMessage(`派发失败：${error instanceof Error ? error.message : String(error)}`, 'error');
-    await refreshCommandList();
-    return;
-  }
-  await pollDispatchResult(commandId);
-}
-
-async function pollDispatchResult(commandId) {
-  for (let attempt = 0; attempt < 120; attempt += 1) {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    const commands = await refreshCommandList();
-    if (!commands) continue;
-    const record = commands.find((command) => command.id === commandId)?.result;
-    if (!record) continue;
-    if (record.status === 'completed') {
-      commandMessage(`完成 ${commandId} · ${record.durationMs ?? 0}ms · session ${record.sessionId ?? '—'}`, 'ok');
-      return;
-    }
-    if (record.status === 'failed') {
-      commandMessage(`失败 ${commandId} · ${record.error?.category ?? 'unknown'} · ${record.error?.message ?? ''}`, 'error');
-      return;
-    }
-  }
-  commandMessage(`${commandId} 仍在运行（可稍后刷新 Command 屏查看结果）`, 'pending');
-}
-
-async function submitCommand(form) {
-  const textarea = form.querySelector('[data-testid="command-input"]');
-  const actorInput = form.querySelector('[data-testid="command-actor"]');
-  const submit = form.querySelector('[data-testid="command-submit"]');
-  const message = form.querySelector('[data-command-message]');
-  const text = textarea?.value?.trim() ?? '';
-  if (text === '') {
-    message.textContent = '命令文本不能为空';
-    message.dataset.tone = 'error';
-    return;
-  }
-  message.textContent = '提交中…';
-  message.dataset.tone = 'pending';
-  submit.disabled = true;
-  try {
-    const command = await api.postCommand(text, actorInput?.value?.trim() || 'user');
-    textarea.value = '';
-    message.dataset.tone = 'ok';
-    message.textContent = `已记录 ${command.id} · status=${command.status}`;
-    await refreshCommandList();
-  } catch (error) {
-    message.dataset.tone = 'error';
-    message.textContent = `提交失败：${error instanceof Error ? error.message : String(error)}`;
-  } finally {
-    submit.disabled = false;
   }
 }
 
@@ -225,7 +141,7 @@ root.addEventListener('click', (event) => {
   }
   const retryButton = target.closest('[data-retry-command]');
   if (retryButton) {
-    void dispatchCommand(retryButton.dataset.retryCommand ?? '');
+    void retryCommand(retryButton.dataset.retryCommand ?? '');
     return;
   }
   const filter = target.closest('[data-task-filter]');
@@ -242,7 +158,9 @@ root.addEventListener('submit', (event) => {
   const form = event.target instanceof Element ? event.target.closest('[data-command-form]') : null;
   if (!form) return;
   event.preventDefault();
-  void submitCommand(form);
+  const submitter = event.submitter;
+  const toRuntime = submitter instanceof Element && submitter.closest('[data-testid="runtime-submit"]') !== null;
+  void (toRuntime ? submitRuntimeMessage(form) : submitLegacyCommand(form));
 });
 
 applyStaticState();

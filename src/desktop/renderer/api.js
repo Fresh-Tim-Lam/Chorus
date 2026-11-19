@@ -54,4 +54,11 @@ export const api = {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ text, actor }),
     }),
+  postRuntimeMessage: (text, actor) =>
+    request('/api/runtime/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text, actor }),
+    }),
+  getRuntimeQueue: () => request('/api/runtime/queue'),
 };

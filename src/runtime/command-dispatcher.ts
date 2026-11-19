@@ -43,6 +43,8 @@ export interface CommandDispatcherOptions {
   defaultTimeoutMs?: number;
   /** S3-3c：把用户命令包成带只读工作区简报的 Lead prompt（默认原样透传；测试/非 daemon 场景可省略）。 */
   promptBuilder?: (commandText: string) => string;
+  /** S3-3c 队列：命令进入 completed/failed 后回调（异常不影响结果；队列用它 pump 下一条）。 */
+  onSettled?: (commandId: string, record: CommandResultRecord) => void;
 }
 
 function isCommandRecord(value: unknown): value is CommandRecord {
@@ -87,6 +89,7 @@ export class CommandDispatcher {
   private readonly now: () => number;
   private readonly defaultTimeoutMs: number;
   private readonly promptBuilder: ((commandText: string) => string) | undefined;
+  private readonly onSettled: ((commandId: string, record: CommandResultRecord) => void) | undefined;
   private activeCommandId: string | null = null;
 
   constructor(options: CommandDispatcherOptions) {
@@ -97,6 +100,7 @@ export class CommandDispatcher {
     this.now = options.now ?? Date.now;
     this.defaultTimeoutMs = options.defaultTimeoutMs ?? 120_000;
     this.promptBuilder = options.promptBuilder;
+    this.onSettled = options.onSettled;
   }
 
   getActiveCommandId(): string | null {
@@ -146,6 +150,7 @@ export class CommandDispatcher {
   private async execute(command: CommandRecord, options: DispatchOptions): Promise<void> {
     const startedAt = Date.now();
     let runtime: LeadRuntime | null = null;
+    let settledRecord: CommandResultRecord | null = null;
     try {
       let turn: ExecuteTurnResult;
       if (options.executeTurn) {
@@ -157,12 +162,12 @@ export class CommandDispatcher {
       }
       const durationMs = Date.now() - startedAt;
       if (turn.finishReason === 'error') {
-        this.results.fail(command.id, {
+        settledRecord = this.results.fail(command.id, {
           error: { category: 'protocol', name: 'RuntimeTurnError', message: `finishReason=error: ${turn.finalResponse.slice(0, 1500)}` },
           durationMs,
         });
       } else {
-        this.results.complete(command.id, {
+        settledRecord = this.results.complete(command.id, {
           result: turn.finalResponse,
           finishReason: turn.finishReason,
           sessionId: turn.sessionId,
@@ -174,13 +179,22 @@ export class CommandDispatcher {
       }
     } catch (error) {
       try {
-        this.results.fail(command.id, { error: toResultError(error), durationMs: Date.now() - startedAt });
+        settledRecord = this.results.fail(command.id, { error: toResultError(error), durationMs: Date.now() - startedAt });
       } catch {
         /* 结果落盘失败也不伪造成功；保持 running 记录，后续可人工排查 */
       }
     } finally {
       if (runtime) await runtime.close().catch(() => undefined);
       this.activeCommandId = null;
+      if (settledRecord) this.notifySettled(command.id, settledRecord);
+    }
+  }
+
+  private notifySettled(commandId: string, record: CommandResultRecord): void {
+    try {
+      this.onSettled?.(commandId, record);
+    } catch {
+      /* 回调异常不影响已落盘结果 */
     }
   }
 }

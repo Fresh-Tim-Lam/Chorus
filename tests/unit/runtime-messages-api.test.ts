@@ -151,10 +151,12 @@ describe('POST /api/runtime/messages', () => {
     const baseUrl = await startApi({
       rootDir: root,
       leadRuntimeFactory: () => oldLead,
-      sliceRuntimeFactory: () => {
-        sliceCalls += 1;
-        return { fastRuntimeFactory: () => new ScriptedRuntime([]) };
-      },
+      sliceRuntimeFactory: () => ({
+        fastRuntimeFactory: () => {
+          sliceCalls += 1;
+          return new ScriptedRuntime([]);
+        },
+      }),
     });
     const created = await postJson(`${baseUrl}/api/commands`, { text: '旧路径命令' });
     expect(created.status).toBe(201);
@@ -166,6 +168,8 @@ describe('POST /api/runtime/messages', () => {
     expect(result?.route).toBeUndefined();
     expect(oldLead.calls[0]).toContain('旧路径命令');
     expect(sliceCalls).toBe(0);
+    const legacyCommands = (await getJson(`${baseUrl}/api/commands`)).body as Array<Record<string, unknown>>;
+    expect(legacyCommands[0]).toMatchObject({ channel: 'legacy' });
   });
 
   it('runs three messages end-to-end and persists commands/results across a daemon-like API restart', async () => {

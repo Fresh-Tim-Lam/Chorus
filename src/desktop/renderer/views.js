@@ -5,36 +5,11 @@
  * 三态：loading / error / empty 由本文件提供，app.js 负责切换。
  */
 
-export function escapeHtml(value) {
-  return String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
+import { badge, escapeHtml, formatTime } from './render-utils.js';
+import { renderCommandRows } from './command-view.js';
 
-const STATUS_TONE = {
-  completed: 'ok',
-  active: 'ok',
-  in_progress: 'warn',
-  pending: 'warn',
-  ready: 'info',
-  blocked: 'bad',
-};
-
-export function formatTime(ts) {
-  if (typeof ts !== 'number' || !Number.isFinite(ts)) return '—';
-  const date = new Date(ts);
-  if (Number.isNaN(date.getTime())) return '—';
-  const pad = (value) => String(value).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-export function badge(status) {
-  const tone = STATUS_TONE[status] ?? 'neutral';
-  return `<span class="badge badge-${tone}">${escapeHtml(status ?? 'unknown')}</span>`;
-}
+export { badge, escapeHtml, formatTime } from './render-utils.js';
+export { renderCommandRows, renderCommandScreen, renderRuntimeQueueBanner } from './command-view.js';
 
 export function loadingState(label) {
   return `<div class="state state-loading" data-testid="loading-state"><span class="spinner" aria-hidden="true"></span><span>${escapeHtml(label)}</span></div>`;
@@ -76,47 +51,6 @@ export function renderEventRows(events) {
     .join('');
 }
 
-function commandStatusTone(status) {
-  return status === 'completed' ? 'ok' : status === 'failed' ? 'bad' : status === 'running' ? 'warn' : 'info';
-}
-export function renderCommandRows(commands) {
-  return commands
-    .map((command) => {
-      const result = command.result ?? null;
-      const status = result?.status ?? command.status ?? 'pending';
-      const tone = commandStatusTone(status);
-      const badgeHtml = `<span class="badge badge-${tone}">${escapeHtml(status)}</span>`;
-      const dispatchButton = result
-        ? ''
-        : `<button class="btn btn-small btn-dispatch" type="button" data-dispatch-command="${escapeHtml(command.id)}" data-testid="dispatch-${escapeHtml(command.id)}">派发到 Lead</button>`;
-      const retryButton = result?.status === 'failed'
-        ? `<button class="btn btn-small btn-retry" type="button" data-retry-command="${escapeHtml(command.id)}" data-testid="retry-${escapeHtml(command.id)}">重试</button>`
-        : '';
-      const running = result?.status === 'running'
-        ? '<span class="command-result-line muted">运行中…（单 Lead session；完成后自动刷新）</span>'
-        : '';
-      const completed = result?.status === 'completed'
-        ? `<span class="command-result-line muted">${escapeHtml(String(result.durationMs ?? 0))}ms · session ${escapeHtml(result.sessionId ?? '—')} · finish=${escapeHtml(result.finishReason ?? '—')} · ${escapeHtml(result.resumed === true ? 'resumed' : 'new-session')}</span>
-           <p class="command-result-text">${escapeHtml(result.result ?? '')}</p>`
-        : '';
-      const failed = result?.status === 'failed'
-        ? `<span class="command-result-line command-result-error">尝试 ${escapeHtml(String(result.attempt ?? 1))} 失败 · ${escapeHtml(result.error?.category ?? 'unknown')} · ${escapeHtml(result.error?.message ?? '')}</span>`
-        : '';
-      const resultBlock = result
-        ? `<div class="command-result" data-result-status="${escapeHtml(result.status)}">${running}${completed}${failed}</div>`
-        : '';
-      return `<li class="command-row" data-command-id="${escapeHtml(command.id)}">
-        <code class="command-id">${escapeHtml(command.id)}</code>
-        <span class="command-text">${escapeHtml(command.text)}</span>
-        <span class="command-actor">${escapeHtml(command.actor ?? 'user')}</span>
-        ${badgeHtml}
-        <time class="command-time">${formatTime(command.ts)}</time>
-        ${dispatchButton}${retryButton}
-        ${resultBlock}
-      </li>`;
-    })
-    .join('');
-}
 export function renderWorkspaceScreen(snapshot) {
   if (!snapshot || !snapshot.workspace) {
     return emptyState('暂无工作区数据', 'daemon 未返回 workspace 快照，请确认 dev server 已启动。');
@@ -259,31 +193,6 @@ export function renderTaskDetail(task) {
     <h3 class="detail-sub">evidence</h3>
     ${evidence ? `<ul class="evidence-list">${evidence}</ul>` : '<p class="muted">暂无 evidence</p>'}
     ${(task.blockedBy ?? []).length > 0 ? `<h3 class="detail-sub">blockedBy</h3><p>${escapeHtml((task.blockedBy ?? []).join('、'))}</p>` : ''}`;
-}
-
-export function renderCommandScreen(commands) {
-  const list = Array.isArray(commands) ? commands : [];
-  return `<div class="screen" data-screen="command">
-    <div class="banner banner-info" data-testid="command-note">
-      <strong>S3-3a：单 Lead 只读 session 真实派发。</strong>
-      <span>提交只记录命令（不会自动执行）；点「派发到 Lead」才会启动本机只读 runtime 执行。当前只建 1 个 Lead session，不建 6 角色；写操作会被拦截，结果写入 .chorus/command-results.jsonl，失败不伪造成功。</span>
-    </div>
-    ${panel(
-      '提交命令',
-      `<form class="command-form" data-command-form>
-        <label class="field"><span>命令文本</span><textarea data-testid="command-input" name="text" rows="3" maxlength="4000" placeholder="例如：只回复 CHORUS_LEAD_OK，不要修改任何文件" required></textarea></label>
-        <div class="form-row">
-          <label class="field field-inline"><span>actor</span><input data-testid="command-actor" name="actor" value="user" /></label>
-          <button class="btn btn-primary" type="submit" data-testid="command-submit">提交命令</button>
-          <span class="form-message" data-command-message aria-live="polite"></span>
-        </div>
-      </form>`,
-    )}
-    ${panel(
-      `命令记录（${list.length}）`,
-      `<div data-command-list data-testid="command-list">${list.length > 0 ? `<ul class="command-list">${renderCommandRows(list)}</ul>` : emptyState('暂无命令', '提交后以 C-#### 递增写入命令日志；点击「派发到 Lead」才会真实执行。')}</div>`,
-    )}
-  </div>`;
 }
 
 export function renderTimelineScreen(events) {

@@ -60,6 +60,8 @@ export interface CommandRecord {
   actor: string;
   status: 'pending';
   ts: number;
+  /** S3-3c 队列：runtime=自动切片队列；缺省/legacy=旧手工路径（不自动执行）。 */
+  channel?: 'legacy' | 'runtime';
 }
 
 export interface WorkspaceCounts {

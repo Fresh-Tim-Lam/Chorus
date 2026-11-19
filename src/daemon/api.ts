@@ -14,8 +14,11 @@ import { CommandDispatcher } from '../runtime/command-dispatcher.js';
 import { DshRuntime, type LeadRuntime } from '../runtime/dsh-runtime.js';
 import { getDrainState, isDraining, requestDrain } from './drain-state.js';
 import { buildLeadDispatchPrompt } from './workspace-brief.js';
-import { handleRuntimeMessage } from './runtime-messages.js';
+import { createRuntimeQueue } from './runtime-messages.js';
+import { handleRuntimeRoutes } from './runtime-routes.js';
+import { readJsonBody, sendError, sendJson } from './api-http.js';
 import type { SliceRuntimeFactories } from '../runtime/runtime-slice.js';
+import type { RuntimeQueue } from '../runtime/runtime-queue.js';
 
 export interface DaemonApiOptions {
   /** 工作区根目录（仓库根）。 */
@@ -34,54 +37,9 @@ export interface DaemonApi {
   handle(request: IncomingMessage, response: ServerResponse): Promise<void>;
 }
 
-const MAX_BODY_BYTES = 64 * 1024;
-const JSON_CONTENT_TYPE = 'application/json; charset=utf-8';
-
-function sendJson(response: ServerResponse, status: number, value: unknown): void {
-  response.writeHead(status, { 'content-type': JSON_CONTENT_TYPE, 'cache-control': 'no-store' });
-  response.end(JSON.stringify(value));
-}
-
-function sendError(response: ServerResponse, status: number, error: string, detail?: string): void {
-  sendJson(response, status, detail === undefined ? { error } : { error, detail });
-}
-
 function isLoopback(remoteAddress: string | undefined): boolean {
   if (!remoteAddress) return false;
   return remoteAddress === '127.0.0.1' || remoteAddress === '::1' || remoteAddress === '::ffff:127.0.0.1';
-}
-
-function readJsonBody(request: IncomingMessage): Promise<unknown> {
-  return new Promise((resolve, reject) => {
-    const chunks: Buffer[] = [];
-    let size = 0;
-    let oversized = false;
-    request.on('data', (chunk: Buffer) => {
-      size += chunk.length;
-      if (size > MAX_BODY_BYTES) {
-        oversized = true;
-        return;
-      }
-      chunks.push(chunk);
-    });
-    request.on('end', () => {
-      if (oversized) {
-        reject(new Error('body-too-large'));
-        return;
-      }
-      const text = Buffer.concat(chunks).toString('utf8').trim();
-      if (text === '') {
-        reject(new Error('empty-body'));
-        return;
-      }
-      try {
-        resolve(JSON.parse(text));
-      } catch {
-        reject(new Error('invalid-json'));
-      }
-    });
-    request.on('error', () => reject(new Error('invalid-body')));
-  });
 }
 
 /** 创建 daemon API；每个请求都从磁盘重读数据（见 WorkspaceStore），因此命令提交后立即可见。 */
@@ -89,6 +47,7 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
   const store = new WorkspaceStore({ rootDir: options.rootDir, now: options.now, lockTimeoutMs: options.lockTimeoutMs });
   const resultStore = new CommandResultStore({ rootDir: options.rootDir, now: options.now, lockTimeoutMs: options.lockTimeoutMs });
   let dispatcher: CommandDispatcher | null = null;
+  let runtimeQueue: RuntimeQueue | null = null;
   const getDispatcher = (): CommandDispatcher => {
     dispatcher ??= new CommandDispatcher({
       repoRoot: options.rootDir,
@@ -97,8 +56,21 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
       lockTimeoutMs: options.lockTimeoutMs,
       // S3-3c：派发时注入 ≤4KB 只读工作区简报 + 只读单轮指令（每次派发重建快照）。
       promptBuilder: (commandText) => buildLeadDispatchPrompt({ rootDir: options.rootDir, now: options.now, commandText }).prompt,
+      onSettled: (commandId) => runtimeQueue?.handleSettled(commandId),
     });
     return dispatcher;
+  };
+  const getRuntimeQueue = (): RuntimeQueue => {
+    if (!runtimeQueue) {
+      runtimeQueue = createRuntimeQueue({
+        repoRoot: options.rootDir,
+        dispatcher: getDispatcher(),
+        sliceRuntimeFactory: options.sliceRuntimeFactory,
+        now: options.now,
+      });
+      runtimeQueue.recover(); // 启动即恢复 pending runtime 命令（legacy 不自动跑）
+    }
+    return runtimeQueue;
   };
 
   const handle = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
@@ -143,21 +115,17 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
         sendJson(response, 202, { status: 'draining', ...getDrainState() });
         return;
       }
-      if (pathname === '/api/runtime/messages') {
-        if (method !== 'POST') {
-          sendError(response, 405, 'method-not-allowed');
-          return;
-        }
-        if (rejectIfDraining()) return;
-        let body: unknown;
-        try {
-          body = await readJsonBody(request);
-        } catch (error) {
-          sendError(response, 400, 'invalid-body', error instanceof Error ? error.message : 'invalid-body');
-          return;
-        }
-        const handled = handleRuntimeMessage({ repoRoot: options.rootDir, store, dispatcher: getDispatcher(), sliceRuntimeFactory: options.sliceRuntimeFactory, now: options.now }, body);
-        sendJson(response, handled.status, handled.body);
+      const runtimeRoute = await handleRuntimeRoutes({
+        pathname,
+        method,
+        request,
+        store,
+        queue: getRuntimeQueue(),
+        draining: isDraining(),
+        drainReason: getDrainState().reason,
+      });
+      if (runtimeRoute) {
+        sendJson(response, runtimeRoute.status, runtimeRoute.body);
         return;
       }
       if (pathname === '/api/tasks') {
@@ -245,6 +213,7 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
           const results = resultStore.read().results;
           const commands = store.listCommands().map((command) => ({
             ...command,
+            channel: command.channel ?? 'legacy',
             result: results.get(command.id) ?? null,
           }));
           sendJson(response, 200, commands);
@@ -289,5 +258,6 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
     }
   };
 
+  getRuntimeQueue(); // daemon 启动即恢复 pending runtime 命令（legacy 不自动执行；无命令时为空操作）
   return { store, handle };
 }

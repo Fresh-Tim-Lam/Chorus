@@ -16,11 +16,12 @@
 - [`worker-prompt.ts`](worker-prompt.ts)：worker prompt（角色说明 + 单任务 + 只读/不越权 + 简洁结果；worker 不直接对用户）；
 - [`slice-events.ts`](slice-events.ts)：append-only `.chorus/runtime/slice-events.jsonl`（锁内追加，`chorus/runtime-slice-events/v1`），事件 `slice.started`/`fast-leader.completed`/`worker.started`/`worker.completed`/`slice.completed`/`slice.failed`；只记录 commandId/phase/route/durationMs/sessionId/脱敏 error，不写 key/完整 prompt；写入失败抛错（不得伪造成功）；
 - [`runtime-slice.ts`](runtime-slice.ts)：**S3-3c 单 worker 垂直切片**——`runSlice(command, options)`：快 leader（现有 LeadRuntime/Lead session）→ answer 直接 completed；delegate 用独立 `DshRuntime` + `.chorus/runtime/worker-session.json` 跑单 worker → 人话结果（fast reply + 执行结果）；两个 runtime 都 close；失败/空结果/事件写入失败都 fail 不伪造 completed；`createSliceTurnExecutor()` 供 daemon 注入 dispatcher。
+- [`runtime-queue.ts`](runtime-queue.ts)：**S3-3c runtime 队列**——只管理 `channel="runtime"` 命令，按 C-id 顺序队列、单 worker 串行；busy 时入队而非拒绝；dispatcher `onSettled` 后自动 pump；failed 不自动重试；`recover()` 只恢复无结果的 runtime 命令（legacy/interrupted/completed/failed 不重跑）；状态从 commands+results 派生，不建易失队列文件。
 
 ## 边界
 
 - 不建 6 角色 session、不做任务团队编排（S3-3b）；不迁移 DSH active sessions；
-- **S3-3c 只做单 worker**：不做多 worker/队列/重试策略/自动慢 leader/UI 改动；新自动路径仅 `POST /api/runtime/messages`，`POST /api/commands` + 手工 `/dispatch` 保持旧单 Lead 行为（executeTurn 不传）；
+- **S3-3c 只做单 worker**：不做多 worker/任务级重试策略/自动慢 leader/UI 框架；新自动路径仅 `POST /api/runtime/messages`（channel=runtime 队列），`POST /api/commands` + 手工 `/dispatch` 保持旧单 Lead 行为（executeTurn 不传）；队列只认 `channel="runtime"`，legacy 不自动执行；
 - worker 用独立 session 文件，不能覆盖 `lead-session.json`；两个 runtime 都必须 close；
 - 不实现 UI/HTTP：daemon 负责 API（`POST /api/commands/:id/dispatch`、`GET /api/commands` 合并状态、`POST /api/runtime/messages` 自动切片），renderer 负责按钮/轮询；
 - 不改 `.chorus/commands.jsonl`（只读），不修改任务板/工作区；
@@ -31,7 +32,7 @@
 ## 依赖
 
 - 上游（npm 根依赖，exact 同版本）：`@deepseek-ai/dsh@0.2.2-rc.4`、`@deepseek-ai/dsh-sdk-client@0.2.2-rc.4`；
-- 上游（文件）：`.chorus/commands.jsonl`（命令）、`.env` 或 `DEEPSEEK_API_KEY`（凭据，只读）、`.chorus/runtime/dsh-home`（隔离 dsh home，gitignored）、`.chorus/runtime/lead-session.json`（快 leader sessionId，gitignored）、`.chorus/runtime/worker-session.json` + `slice-events.jsonl`（S3-3c，gitignored）；
+- 上游（文件）：`.chorus/commands.jsonl`（命令，含可选 channel）、`.env` 或 `DEEPSEEK_API_KEY`（凭据，只读）、`.chorus/runtime/dsh-home`（隔离 dsh home，gitignored）、`.chorus/runtime/lead-session.json`（快 leader sessionId，gitignored）、`.chorus/runtime/worker-session.json` + `slice-events.jsonl`（S3-3c，gitignored）；
 - 下游：`src/daemon/api.ts`（派发 API 与状态合并）、`src/daemon/`（drain/停止时读取结果）、`src/desktop/renderer/`（Command 屏）、S3-3b-3 多角色 session 扩展。
 
 ## 设计取舍
@@ -49,5 +50,5 @@
 - 文件 ≤300 行；不打印 key；`close()` 必须执行，dsh 进程不得残留；
 - 根依赖 dsh 与 SDK 必须 exact 同版本（SDK 默认解析同版本 dsh）；升级需重跑 spike 验证；
 - npm 11 阻断的生命周期脚本（subprocess-local/node-pty/koffi 等）暂未启用：纯文本单轮可用，S3-3b 用 shell/tool 前必须评估/批准；
-- 已知限制：单轮无上下文、无审批、无并发、无重试；dshHome 状态可清理；失败只落 error 类别/消息（已 redact）；S3-3c 只有单 worker，无队列/多 worker/重试/慢 leader，worker 失败需人工/后续重试（failed 可重试）；
+- 已知限制：单轮无上下文、无审批、无并发、无重试；dshHome 状态可清理；失败只落 error 类别/消息（已 redact）；S3-3c 只有单 worker + FIFO 队列，无多 worker/并发/重试策略/慢 leader；failed 不自动重试（人工重发新命令）；
 - 真实证据：`artifacts/s3-lead/readonly-report.json`（危险宿主 env 被覆盖、写文件命令被拦截且 marker 不存在、只读下普通回复仍 completed）。

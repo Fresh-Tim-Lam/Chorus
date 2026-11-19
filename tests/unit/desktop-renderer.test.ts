@@ -12,9 +12,12 @@ const indexHtml = read('index.html');
 const appJs = read('app.js');
 const apiJs = read('api.js');
 const viewsJs = read('views.js');
+const commandViewJs = read('command-view.js');
+const runtimeUiJs = read('runtime-ui.js');
+const renderUtilsJs = read('render-utils.js');
 const stylesCss = read('styles.css');
 
-const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'README.md'];
+const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'render-utils.js', 'README.md'];
 
 describe('S1 smoke invariants in the shell skeleton', () => {
   it('keeps brand icon, shell footer, workspace label and port placeholder', () => {
@@ -51,7 +54,7 @@ describe('five-screen hash routing and API usage', () => {
   });
 
   it('consumes the daemon APIs from src/daemon/README.md', () => {
-    for (const endpoint of ['/api/workspace', '/api/tasks', '/api/team', '/api/timeline', '/api/commands']) {
+    for (const endpoint of ['/api/workspace', '/api/tasks', '/api/team', '/api/timeline', '/api/commands', '/api/runtime/messages', '/api/runtime/queue']) {
       expect(apiJs, endpoint).toContain(endpoint);
     }
     expect(apiJs).toContain('/api/tasks/${encodeURIComponent(id)}');
@@ -63,12 +66,13 @@ describe('five-screen hash routing and API usage', () => {
 describe('screen content and three states', () => {
   it('renders every screen with data and empty/loading/error states', () => {
     for (const screenId of ['workspace', 'team', 'tasks', 'command', 'timeline']) {
-      expect(viewsJs).toContain(`data-screen="${screenId}"`);
+      const source = screenId === 'command' ? commandViewJs : viewsJs;
+      expect(source).toContain(`data-screen="${screenId}"`);
     }
     expect(viewsJs).toContain('export function renderWorkspaceScreen');
     expect(viewsJs).toContain('export function renderTeamScreen');
     expect(viewsJs).toContain('export function renderTasksScreen');
-    expect(viewsJs).toContain('export function renderCommandScreen');
+    expect(commandViewJs).toContain('export function renderCommandScreen');
     expect(viewsJs).toContain('export function renderTimelineScreen');
     expect(viewsJs).toContain('export function loadingState');
     expect(viewsJs).toContain('export function errorState');
@@ -82,28 +86,38 @@ describe('screen content and three states', () => {
     expect(appJs).toContain('errorState(');
   });
 
-  it('shows the S3-3a single-Lead read-only dispatch UI and command form on the Command screen', () => {
-    expect(viewsJs).toContain('S3-3a：单 Lead 只读 session 真实派发');
-    expect(viewsJs).toContain('只读 runtime');
-    expect(viewsJs).toContain('写操作会被拦截');
-    expect(viewsJs).toContain('不会自动执行');
-    expect(viewsJs).toContain('不建 6 角色');
-    expect(viewsJs).toContain('派发到 Lead');
-    expect(viewsJs).toContain('data-dispatch-command=');
-    expect(viewsJs).toContain('重试');
-    expect(viewsJs).toContain('data-retry-command=');
-    expect(viewsJs).toContain('resumed');
+  it('shows the S3-3c runtime send UI, queue state and legacy fallback on the Command screen', () => {
+    expect(commandViewJs).toContain('S3-3c：发送到运行时');
+    expect(commandViewJs).toContain('只读 runtime');
+    expect(commandViewJs).toContain('写操作会被拦截');
+    expect(commandViewJs).toContain('不会自动执行');
+    expect(commandViewJs).toContain('不建 6 角色');
+    expect(commandViewJs).toContain('派发到 Lead');
+    expect(commandViewJs).toContain('data-dispatch-command=');
+    expect(commandViewJs).toContain('重试');
+    expect(commandViewJs).toContain('data-retry-command=');
+    expect(commandViewJs).toContain('resumed');
     expect(appJs).toContain('data-retry-command');
-    expect(viewsJs).toContain('command-result');
-    expect(viewsJs).toContain('data-testid="command-note"');
-    expect(viewsJs).toContain('data-testid="command-input"');
-    expect(viewsJs).toContain('data-testid="command-actor"');
-    expect(viewsJs).toContain('data-testid="command-submit"');
-    expect(appJs).toContain('api.postCommand');
-    expect(appJs).toContain('api.dispatchCommand');
-    expect(appJs).toContain('pollDispatchResult');
+    expect(commandViewJs).toContain('command-result');
+    expect(commandViewJs).toContain('data-testid="command-note"');
+    expect(commandViewJs).toContain('data-testid="command-input"');
+    expect(commandViewJs).toContain('data-testid="command-actor"');
+    expect(commandViewJs).toContain('data-testid="command-submit"');
+    expect(commandViewJs).toContain('data-testid="runtime-submit"');
+    expect(commandViewJs).toContain('data-testid="runtime-queue"');
+    expect(commandViewJs).toContain('data-command-channel');
+    expect(commandViewJs).toContain('route');
+    expect(runtimeUiJs).toContain('api.postCommand');
+    expect(runtimeUiJs).toContain('api.dispatchCommand');
+    expect(runtimeUiJs).toContain('pollDispatchResult');
+    expect(runtimeUiJs).toContain('api.postRuntimeMessage');
+    expect(runtimeUiJs).toContain('api.getRuntimeQueue');
+    expect(runtimeUiJs).toContain('refreshRuntimeQueue');
+    expect(appJs).toContain('submitRuntimeMessage');
     expect(apiJs).toContain('/dispatch');
-    expect(viewsJs).toContain('C-####');
+    expect(commandViewJs).toContain('C-####');
+    expect(commandViewJs).toContain('单 worker');
+    expect(commandViewJs).toContain('失败不自动重试');
   });
 
   it('supports task status filters and team S3 empty state', () => {
@@ -134,15 +148,20 @@ describe('branding and file hygiene', () => {
     const imports = [...appJs.matchAll(/from\s+'([^']+)'/g)].map((match) => match[1]);
     expect(imports.length).toBeGreaterThan(0);
     for (const specifier of imports) expect(specifier.startsWith('./'), specifier).toBe(true);
-    for (const file of ['app.js', 'api.js', 'views.js']) {
-      expect(read(file), file).not.toMatch(/https?:\/\//);
-      expect(read(file), file).not.toMatch(/require\(/);
+    for (const file of ['app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'render-utils.js']) {
+      const content = read(file);
+      expect(content, file).not.toMatch(/https?:\/\//);
+      expect(content, file).not.toMatch(/require\(/);
+      for (const specifier of [...content.matchAll(/from\s+'([^']+)'/g)].map((match) => match[1])) {
+        expect(specifier.startsWith('./'), `${file}:${specifier}`).toBe(true);
+      }
     }
+    expect(renderUtilsJs).toContain('export function escapeHtml');
   });
 
   it('keeps renderer source files within the line limit and exists as files', () => {
     const files = readdirSync(rendererDir);
-    for (const file of ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js']) {
+    for (const file of ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'render-utils.js']) {
       expect(files, file).toContain(file);
       expect(read(file).split(/\r?\n/).length, file).toBeLessThanOrEqual(300);
     }

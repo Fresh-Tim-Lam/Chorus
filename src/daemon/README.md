@@ -7,9 +7,11 @@
 ## 职责
 
 - [`workspace-store.ts`](workspace-store.ts)：只读聚合 `.chorus/workspace.json`（工作区 + 开发团队 roster + taskTeams）、`.chorus/tasks/board.jsonl`（last-write-wins 回放）、`.chorus/metrics/events.jsonl`（时间线）、命令日志；提供 `getSnapshot()` / `listTasks()` / `getTask(id)` / `getTeam()` / `listEvents(limit)` / `listCommands()`；
-- [`command-store.ts`](command-store.ts)：append-only `.chorus/commands.jsonl`，`appendCommand(text, actor)` 校验文本（非空/≤4000 字符）、生成 `C-0001` 递增 id、`status: "pending"`、真实时间；跨进程追加用 `.chorus/commands.lock` 串行化；
+- [`command-store.ts`](command-store.ts)：append-only `.chorus/commands.jsonl`，`appendCommand(text, actor, options?)` 校验文本（非空/≤4000 字符）、生成 `C-0001` 递增 id、`status: "pending"`、真实时间；S3-3c 增加 `channel?: "legacy"|"runtime"`（缺省=legacy；runtime 才自动排队）；跨进程追加用 `.chorus/commands.lock` 串行化；
 - [`workspace-brief.ts`](workspace-brief.ts)：**S3-3c 只读工作区简报 + Lead prompt wrapper**——派发时把 workspace 元数据/counts/任务简表/团队/taskTeams/最近事件命令压成 ≤4KB 快照（明确标注「派发时快照、不是实时、禁止改文件」），并包一层只读单轮/优先直接回答/总结类不调工具的指令；超长逐级裁剪、按字节硬截断，不读 `.env`/不含 key；
-- [`runtime-messages.ts`](runtime-messages.ts)：**S3-3c 单 worker 自动入口**——`POST /api/runtime/messages` 校验 `{text}` → 追加 command → 立即 dispatch `runtime-slice`（快 leader→worker）→ 202 `{commandId,status:"running"}`；结果仍从 `GET /api/commands` 查；仅新入口使用切片，手工 `POST /api/commands` + `/dispatch` 保持旧单 Lead 路径；
+- [`runtime-messages.ts`](runtime-messages.ts)：**S3-3c runtime 入队**——`POST /api/runtime/messages` 校验 `{text}` → 追加 `channel="runtime"` command → `RuntimeQueue.enqueue` → 202 `{commandId,status:"queued"|"running",queued,depth}`（busy 排队，不 409）；同时导出 `createRuntimeQueue`（启动 recovery）；legacy 手工路径不变；
+- [`api-http.ts`](api-http.ts)：`api.ts` 抽出的 JSON 响应/错误体/受限请求体读取（S3-3c 为 api.ts 减行、避免棘轮膨胀）；
+- [`runtime-routes.ts`](runtime-routes.ts)：`POST /api/runtime/messages` 与 `GET /api/runtime/queue` 的路由处理（S3-3c 从 api.ts 抽出；draining 503、body 400）；
 - [`api.ts`](api.ts)：`/api/*` 路由与 JSON 语义（200/201/202/400/404/405/409/500），含请求体解析与 loopback 校验；S3-3a 增加 `POST /api/commands/:id/dispatch`（委托 `src/runtime/command-dispatcher`）与 `GET /api/commands` 结果合并；S3-3b-2 增加内部 `POST /api/daemon/drain`（跨进程优雅停止）并在 draining 期间对写路由返回 503；由 `src/desktop/dev-server.ts` 挂载；
 - [`main.ts`](main.ts)：**`chorusd` CLI 入口**（`--foreground` 前台常驻、`--ensure` 复用或拉起、`--stop` 优雅停止、`--status` 打印健康、`--drain-timeout` 秒）；启动 `src/desktop/dev-server.ts` 的 `startDevServer`（复用现有静态资源/API 行为），写 pid/json、打印 URL、SIGTERM/SIGINT/HTTP drain 进入 graceful drain、启动恢复 running command；
 - [`drain.ts`](drain.ts)：**S3-3b-2 graceful drain 纯逻辑**——轮询 `.chorus/command-results.jsonl` 等待 running command 完成；超时用 `markInterruptedCommands` 标 interrupted；返回 `{drained,timedOut,waitedMs,running,interrupted}`；
@@ -82,10 +84,11 @@ scripts/chorusd-supervisor.mjs ──spawn──► dist/daemon/main.js --foregr
 | `GET /api/tasks/:id` | 单个任务；不存在 `{error:"task-not-found"}` | 200 / 404 |
 | `GET /api/team` | `{ developmentTeam, taskTeams }` | 200 |
 | `GET /api/timeline?limit=50` | 事件倒序（limit 1..500，非法 400） | 200 / 400 |
-| `GET /api/commands` | 命令数组（按 id 升序），每条合并 `result`（`null` 或 `{status: running/completed/failed, result?, error?, sessionId?, durationMs?, startedAt, completedAt?}`，来源 `.chorus/command-results.jsonl`） | 200 |
-| `POST /api/commands` | body `{text, actor?}`；返回 pending command（draining 时 503） | 201 / 400 / 503 |
-| `POST /api/runtime/messages` | **S3-3c 单 worker 自动入口**：校验 `{text}` → 追加 command → 自动 dispatch 切片（快 leader→worker）；返回 202 `{commandId,status:"running"}`；结果从 `GET /api/commands` 查；draining 503 | **202** / 400 / 409 / 503 |
-| `POST /api/commands/:id/dispatch` | 触发单条命令异步派发（不阻塞 HTTP），命令不存在 404、已有 running/completed/failed 或 runtime 忙 409；成功返回 `{commandId,status:"running",startedAt}`；draining 时 503 | **202** / 404 / 409 / 503 |
+| `GET /api/commands` | 命令数组（按 id 升序），每条带 `channel: "legacy"|"runtime"`（缺省归一为 legacy）并合并 `result`（`null` 或 `{status: running/completed/failed, route?, result?, error?, sessionId?, durationMs?, startedAt, completedAt?}`，来源 `.chorus/command-results.jsonl`） | 200 |
+| `POST /api/commands` | body `{text, actor?}`；返回 pending legacy command（draining 时 503） | 201 / 400 / 503 |
+| `POST /api/runtime/messages` | **S3-3c 单 worker 队列入口**：校验 `{text}` → 追加 `channel="runtime"` command → 入队；返回 202 `{commandId,status:"queued"|"running",queued,depth}`（busy 不 409）；结果从 `GET /api/commands` 查；draining 503 | **202** / 400 / 503 |
+| `GET /api/runtime/queue` | 队列状态 `{channel:"runtime",depth,running,queued,total}`（只读；不自动执行 legacy） | 200 |
+| `POST /api/commands/:id/dispatch` | 旧路径：触发单条命令异步派发（不阻塞 HTTP），命令不存在 404、已有 running/completed/failed 或 runtime 忙 409；成功返回 `{commandId,status:"running",startedAt}`；draining 时 503 | **202** / 404 / 409 / 503 |
 | `POST /api/daemon/drain` | 内部跨进程优雅停止请求（`daemon:stop` 用）：进入 draining 并返回 202；幂等 | **202** / 405 |
 
 S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提供、行为不变。
@@ -97,6 +100,8 @@ S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提�
 - 幂等/重试：同一 commandId 最新结果 running/completed 时再次派发返回 409 `{error:"already-dispatched", status}`；**最新结果 failed 时允许重试**（202，追加 attempt+1 的新 running→completed/failed，历史行保留、不覆盖）；同一时刻只允许一条命令在跑，第二条返回 409 `{reason:"runtime-busy"}`。
 - **S3-3c 派发 prompt**：每次派发由 `workspace-brief.ts` 构造 ≤4KB 只读工作区简报并包一层「只读单轮/优先直接回答/总结类不调工具/不要改文件」wrapper；简报是派发时快照，不是实时数据。
 - **S3-3c 单 worker 切片**：`POST /api/runtime/messages` 是新的自动路径——快 leader（现有 Lead session）输出 JSON 路由，answer 直接 completed，delegate 交给独立 worker session（`.chorus/runtime/worker-session.json`）执行；事件写 `.chorus/runtime/slice-events.jsonl`。旧 `POST /api/commands` + `POST /api/commands/:id/dispatch` 不传 executeTurn，仍是旧单 Lead 行为（可回退路径）。
+- **S3-3c 队列**：`RuntimeQueue` 只管理 `channel="runtime"` 命令；单 worker 串行，busy 时入队（新入口 202 queued，不再 409）；`onSettled` 后自动 pump 下一条；failed 不自动重试；API 创建时 `recover()` 把无结果的 runtime 命令放回队列（running/interrupted/completed/failed 不重跑），legacy 不自动执行。队列状态以 commands+results 为准，不建易失文件。
+- **S3-3c Command 屏**：主按钮「发送到运行时」→ `/api/runtime/messages`；「仅记录」+ 旧「派发到 Lead」保留为 legacy 路径；行内显示 channel/route/状态，banner 显示队列 running/depth/total。
 - 失败不伪造：runtime 抛错/`finishReason=error` 时写 `failed`（无 `result` 字段），`error` 含 redact 后的类别/消息；`GET /api/commands` 的 `result` 含 `attempt`，UI 对 failed 行展示「重试」按钮（重试走同一 dispatch 接口）。
 - **Electron 宿主**：`src/runtime/` 会对 Electron 主进程的 runtime 子进程注入 `ELECTRON_RUN_AS_NODE=1`（SDK 用 electron.exe 作 Node 运行 dsh bin），daemon 侧无需感知；普通 Node 宿主不注入。
 - **只读强制**：派发下层 `src/runtime/dsh-runtime.ts` 固定子进程 `DSH_PERMISSION_MODE=read-only`，并清洗宿主继承的 danger-full-access/workspace-write；用户命令不能执行 shell 或写工作区文件（dsh sandbox 拦截）。被拦截时模型文本（如 `CHORUS_READONLY_BLOCKED`）落在 `result`，状态可能仍是 `completed`——调用方不能把 completed 一律当成功（S3-3b 增加 denied 语义）。
@@ -126,7 +131,7 @@ S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提�
 
 ## 约束
 
-- 数据文件 schema：`workspace.json` 为 `chorus/workspace/v1`，命令日志一行一条 `{id,text,actor,status,ts}`，命令结果一行一条 `{commandId,status,startedAt,...}`（append-only，last-write-wins 读取）；
+- 数据文件 schema：`workspace.json` 为 `chorus/workspace/v1`，命令日志一行一条 `{id,text,actor,status,ts,channel?}`（channel 缺省=legacy；runtime 才自动排队），命令结果一行一条 `{commandId,status,startedAt,...}`（append-only，last-write-wins 读取）；
 - daemon 落盘 schema：`.chorus/daemon/chorusd.json` 为 `chorus/daemon/v1`（`{pid,port,host,url,workspaceRoot,rendererDir,assetsDir,version,appName,appId,workspaceId,platform,startedAt}`），`chorusd.pid` 为纯文本 pid；`/health` 仍返回 `chorus-desktop-ok`，不新增/变更 API 语义；
 - 新文件源码 ≤300 行；不修改 renderer/main/preload 之外的壳文件（S2-2/S3-3 范围）；
 - supervisor 状态 schema：`supervisor.json` 为 `chorus/daemon-supervisor/v1`；`supervisor.lock`/`planned-stop` 为短生命周期控制文件；supervisor 只能通过 `scripts/chorusd-supervisor.mjs` 启动（`daemon:supervise`），避免双开；

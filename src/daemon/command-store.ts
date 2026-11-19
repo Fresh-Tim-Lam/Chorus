@@ -15,6 +15,18 @@ export const COMMAND_ID_PATTERN = /^C-(\d+)$/;
 export const MAX_COMMAND_TEXT_LENGTH = 4000;
 export const DEFAULT_COMMAND_ACTOR = 'user';
 
+export type CommandChannel = 'legacy' | 'runtime';
+
+export interface CommandWriteOptions {
+  /** S3-3c：runtime 命令进入自动队列；省略/legacy 保持旧手工路径。 */
+  channel?: CommandChannel;
+}
+
+/** runtime channel 才进自动队列；无 channel 视为 legacy。 */
+export function isRuntimeCommand(command: Pick<CommandRecord, 'channel'>): boolean {
+  return command.channel === 'runtime';
+}
+
 /** 命令校验失败（API 映射为 400，而不是 500）。 */
 export class CommandValidationError extends Error {
   constructor(message: string) {
@@ -39,12 +51,14 @@ export interface CommandReadResult {
 function isValidCommand(value: unknown): value is CommandRecord {
   if (typeof value !== 'object' || value === null) return false;
   const record = value as Record<string, unknown>;
+  const channelOk = record.channel === undefined || record.channel === 'legacy' || record.channel === 'runtime';
   return typeof record.id === 'string'
     && COMMAND_ID_PATTERN.test(record.id)
     && typeof record.text === 'string'
     && typeof record.actor === 'string'
     && typeof record.ts === 'number'
-    && record.status === 'pending';
+    && record.status === 'pending'
+    && channelOk;
 }
 
 function commandNumber(id: string): number {
@@ -90,13 +104,14 @@ export class CommandStore {
    * 追加一条 pending 命令；校验失败抛 CommandValidationError（API 映射 400）。
    * 锁内先重读命令日志再分配 id，避免并发追加产生重复 C-xxxx。
    */
-  appendCommand(text: string, actor: string = DEFAULT_COMMAND_ACTOR): CommandRecord {
+  appendCommand(text: string, actor: string = DEFAULT_COMMAND_ACTOR, options: CommandWriteOptions = {}): CommandRecord {
     const normalizedText = typeof text === 'string' ? text.trim() : '';
     if (normalizedText.length === 0) throw new CommandValidationError('command text must be non-empty');
     if (normalizedText.length > MAX_COMMAND_TEXT_LENGTH) {
       throw new CommandValidationError(`command text too long (max ${MAX_COMMAND_TEXT_LENGTH} chars)`);
     }
     const normalizedActor = typeof actor === 'string' && actor.trim().length > 0 ? actor.trim() : DEFAULT_COMMAND_ACTOR;
+    const channel = options.channel === 'runtime' ? 'runtime' : undefined;
     return withBoardLock({ path: this.lockFile, timeoutMs: this.lockTimeoutMs }, () => {
       const existing = this.read().commands;
       const command: CommandRecord = {
@@ -105,6 +120,7 @@ export class CommandStore {
         actor: normalizedActor,
         status: 'pending',
         ts: this.now(),
+        ...(channel === undefined ? {} : { channel }),
       };
       mkdirSync(path.dirname(this.commandsFile), { recursive: true });
       appendFileSync(this.commandsFile, `${JSON.stringify(command)}\n`);
