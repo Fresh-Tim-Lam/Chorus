@@ -18,6 +18,7 @@
 | `chronicle/` | 用户原话时间戳档案（append-only；todo-curator 维护） | [`chronicle/README.md`](chronicle/README.md) |
 | `architecture/` | 项目运行态 overview（慢 leader 维护；事实/提案分离） | [`architecture/README.md`](architecture/README.md) |
 | `slow-leader/` | 慢 leader 记忆工作区（低频触发/第二意见） | [`slow-leader/README.md`](slow-leader/README.md) |
+| `requirements/` | 需求分类、路由规则、评测与演练（slow-leader 起草、Lead 批） | [`requirements/README.md`](requirements/README.md) |
 | `prompts/` | 可复用提示词模板 | [`prompts/README.md`](prompts/README.md) |
 | `refs/` | 开发参考资料摘录 | [`refs/README.md`](refs/README.md) |
 | `migration/` | DSH 过渡团队/工作区迁移冻结包与 parity 记录 | [`migration/README.md`](migration/README.md) |

@@ -2,13 +2,13 @@
 
 > **用途**：slow-leader（低频、深思考的架构/需求分析副手）**自己的**记忆工作区：记录读过什么、当前立场、待验证项、给 Lead 的第二意见草稿。它不是团队公告板，也不是用户原话档案。
 > **目标读者**：slow-leader（写者）、Lead（读者）。其他成员默认只读，除非 Lead 指派。
-> **关联**：[`../design/0018-fast-slow-leadership-and-requirement-triage.md`](../design/0018-fast-slow-leadership-and-requirement-triage.md)（本角色的设计与边界）、[`../architecture/overview.md`](../architecture/overview.md)（我维护的 overview）、[`../chronicle/README.md`](../chronicle/README.md)（用户原话唯一档案，只读）、[`../../AGENTS.md`](../../AGENTS.md) §6（记忆机制）、[`../../team/memory/README.md`](../../team/memory/README.md)（团队记忆卡）。
+> **关联**：[`../design/0018-fast-slow-leadership-and-requirement-triage.md`](../design/0018-fast-slow-leadership-and-requirement-triage.md)（本角色的设计与边界）、[`../architecture/overview.md`](../architecture/overview.md)（我维护的 overview）、[`../requirements/README.md`](../requirements/README.md)（需求路由规则/场景/评测，本角色维护）、[`../chronicle/README.md`](../chronicle/README.md)（用户原话唯一档案，只读）、[`../../AGENTS.md`](../../AGENTS.md) §6（记忆机制）、[`../../team/memory/README.md`](../../team/memory/README.md)（团队记忆卡）。
 
 ## 职责
 
 1. **维护 overview**：`docs/architecture/overview.md`（事实/提案分离、最后核验时间、漂移登记）。
 2. **架构与需求分析**：对关键设计做独立分析，给 Lead 第二意见（不做决策、不派单）。
-3. **场景分类与需求评测方法**：起草 `docs/requirements/`（待 Lead 批准）的场景表/决策表/rubric；用真实消息证据维护规则。
+3. **场景分类与需求评测方法**：维护 `docs/requirements/`（v0 已建立，待 Lead 批准：场景表/分流规则/评测方法/决策链接/演练）；用真实消息证据维护规则。
 4. **漂移审计**：定期对照源文件（代码/任务板/chronicle）核验 overview 与设计文档，登记漂移。
 5. **本工作区记忆**：记录读过的材料、我的立场与理由、待验证假设、被推翻的判断（供下次唤醒快速重建上下文）。
 
@@ -95,9 +95,12 @@ docs/slow-leader/
   briefings/           # 给 Lead 的第二意见草稿（按需）
 ```
 
+> 需求路由规则目录 `docs/requirements/`（scenarios/triage-rules/evaluation/decisions/演练）**不属于本工作区**，但由本角色起草与维护、Lead 批准；规则变更同样进变更记录。
+
 ### 更新与同步
 
 - overview：里程碑/阶段切换/事实变化/月度例行；每次更新 `last_verified_at` + 变更记录；
+- `docs/requirements/`：每次真实消息演练/规则修订后更新；评测每周期一次（见 `evaluation.md`）；规则进 `active` 需 Lead 批准；
 - 本 README：角色边界/工作规则变化时更新，并通知 Lead；
 - 发现 `docs/README.md` 未登记本目录或 `docs/architecture/`：登记为漂移，交 Lead（不在我的写域）。
 
@@ -106,3 +109,4 @@ docs/slow-leader/
 | 日期 | 变更 |
 |---|---|
 | 2026-11-19 | 首版：职责/边界/依赖/设计取舍/约束、触发白名单、工作流程、第二意见四段式、记忆卫生（slow-leader，task-46）。 |
+| 2026-11-19 | 增加 `docs/requirements/` 归属与更新节奏；职责 #3 更新为“v0 已建立待批准”（slow-leader，task-48）。 |
