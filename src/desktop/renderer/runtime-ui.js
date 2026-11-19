@@ -106,7 +106,8 @@ async function submitText(text, actor, mode) {
       commandMessage(`已发送到运行时 ${result.commandId} · ${result.status === 'running' ? '运行中' : '排队中'} · 队列深度 ${result.depth}`, 'ok');
       await refreshCommandList();
       await refreshRuntimeQueue();
-      await pollDispatchResult(result.commandId);
+      // 队列已接收就立即恢复按钮；后台轮询只负责更新结果，不阻塞继续发送下一条。
+      void pollDispatchResult(result.commandId).catch(() => undefined);
     } else {
       const command = await api.postCommand(text, actor);
       commandMessage(`已记录 ${command.id} · 仅记录，不自动执行（需手动派发）`, 'ok');

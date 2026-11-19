@@ -162,6 +162,7 @@
 | D54 | 下游挑战通道：专职执行者可直连快 leader 提交有证据的不同意见（不经 slow-leader 中转）；快 leader 记录采纳/修改/拒绝理由；重大分歧可见；安全/不可逆风险可升级；≤1 页、一轮、禁止无新证据翻案 | P1 | D52；0021 更新；slow-leader 不当关卡 | 至少 2 个真实下游异议被记录/回应；未被静默吞掉；无噪声化 |
 | D55 | 运行时队列 + Command 屏最小 UI：runtime channel 串行队列、busy 202 queued、完成后自动 pump、重启恢复 pending、legacy 隔离；Command 屏“发送到运行时”/队列状态/route 展示 | P1 | D53；task-56 | 真实队列恢复两条命令并跑完；130 tests 全绿；UI 静态/接口冒烟通过 |
 | D56 | 桌面启动可靠性：daemon spawn 日志、startup 3 次重试、运行期 watchdog 自动拉起/重连、关壳如实记录 alive/dead | P1 | task-57 | 真实 kill daemon 后 316ms 恢复；日志有原因；139 tests 全绿 |
+| D57 | 运行时 UI/启动修正：队列接收后发送按钮立即恢复（不 await 完整轮询，可连续排队）；快捷启动只走单 daemon ensure，避免 supervisor+Electron 双实例/5179 错端口 | P1 | D55/D56；用户实测反馈 | 按钮可在运行中继续发送；5178 单 daemon；139 tests 全绿 |
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 

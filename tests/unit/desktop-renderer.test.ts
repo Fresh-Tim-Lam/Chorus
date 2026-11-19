@@ -113,6 +113,8 @@ describe('screen content and three states', () => {
     expect(runtimeUiJs).toContain('api.postRuntimeMessage');
     expect(runtimeUiJs).toContain('api.getRuntimeQueue');
     expect(runtimeUiJs).toContain('refreshRuntimeQueue');
+    // 队列接收后不能 await 结果轮询：否则“发送到运行时”按钮会一直禁用，无法继续排队。
+    expect(runtimeUiJs).toContain('void pollDispatchResult(result.commandId)');
     expect(appJs).toContain('submitRuntimeMessage');
     expect(apiJs).toContain('/dispatch');
     expect(commandViewJs).toContain('C-####');
