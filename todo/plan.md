@@ -154,6 +154,7 @@
 | D46 | 需求分析流程：`docs/requirements/` 场景表/决策表/评测 rubric（slow-leader 起草、Lead 批准） | P1 | D45；Lead 批目录 | **v0 已建（规则 candidate，待双人标注/Lead 批）** |
 | D47 | 抄录自动化：用户消息→chronicle 的确定性管道 + 日检对账 + dispatch-log turn 关联；不新增抄录 agent | P2 | D45；Chorus/脚本层 | 每条用户消息有 chronicle 条目或缺口告警；重复投递幂等 |
 | D48 | 人-agent沟通规范：快 leader 用户面输出检查单 H1–H10；去内部代号、事实/提议/不确定分开、计划≠完成；P0 人工+5 示例自检，P1 模板化/抽查 | P1 | D45、0019/human-communication 批准 | 用户可见输出通过检查单；不出现未解释的内部编号；风险/不确定不丢失 |
+| D49 | 上下文遗忘回答协议：承认不确定→按 chronicle/overview/决策/任务证据检索→四段式回答→找不到问一个收窄问题；不编造、不甩编号 | P1 | D45、chronicle、overview | 3 个验收场景通过；查不到时明确说查过什么；不把计划当完成 |
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 

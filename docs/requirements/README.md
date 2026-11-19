@@ -63,6 +63,7 @@
 | [`decisions.md`](decisions.md) | 需求相关裁决 → `todo/decisions.md` 链接 | v0 草案 |
 | [`drill-2026-11-19.md`](drill-2026-11-19.md) | 3 条真实用户消息路由演练（分类/通道/结果/误判/缺口） | 已完成（样本） |
 | [`human-communication.md`](human-communication.md) | 面向用户的 H1–H10 人话输出检查单 + 30 秒自检 + 3 组短示例 + 例外 | v0 草案 |
+| [`context-recovery.md`](context-recovery.md) | 上下文遗忘时：先承认、查 chronicle/overview/决策/任务证据、四段式回答、找不到就问；不编造 | v0（2026-11-19） |
 
 ## 变更记录
 
