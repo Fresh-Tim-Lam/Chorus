@@ -2,7 +2,7 @@
 
 > **用途**：slow-leader（低频、深思考的架构/需求分析副手）**自己的**记忆工作区：记录读过什么、当前立场、待验证项、给 Lead 的第二意见草稿。它不是团队公告板，也不是用户原话档案。
 > **目标读者**：slow-leader（写者）、Lead（读者）。其他成员默认只读，除非 Lead 指派。
-> **关联**：[`../design/0018-fast-slow-leadership-and-requirement-triage.md`](../design/0018-fast-slow-leadership-and-requirement-triage.md)（本角色的设计与边界）、[`../design/0019-human-facing-communication-skill.md`](../design/0019-human-facing-communication-skill.md)（人面翻译归快 leader）、[`../design/0020-layered-memory-and-slow-leader-guidance.md`](../design/0020-layered-memory-and-slow-leader-guidance.md)（多层记忆兜底；本角色只给指引）、[`../fast-leader/README.md`](../fast-leader/README.md)（快 leader 指针记忆，本角色月度审计）、[`../architecture/overview.md`](../architecture/overview.md)（我维护的 overview）、[`../requirements/README.md`](../requirements/README.md)（需求路由规则/场景/评测，本角色维护）、[`../chronicle/README.md`](../chronicle/README.md)（用户原话唯一档案，只读）、[`../../AGENTS.md`](../../AGENTS.md) §6（记忆机制）、[`../../team/memory/README.md`](../../team/memory/README.md)（团队记忆卡）。
+> **关联**：[`../design/0018-fast-slow-leadership-and-requirement-triage.md`](../design/0018-fast-slow-leadership-and-requirement-triage.md)（本角色的设计与边界）、[`../design/0019-human-facing-communication-skill.md`](../design/0019-human-facing-communication-skill.md)（人面翻译归快 leader）、[`../design/0020-layered-memory-and-slow-leader-guidance.md`](../design/0020-layered-memory-and-slow-leader-guidance.md)（多层记忆兜底；本角色只给指引）、[`../design/0021-dialectical-review-and-feedback.md`](../design/0021-dialectical-review-and-feedback.md)（辩证兜底；本角色可被请求做反题）、[`../requirements/dialectical-feedback.md`](../requirements/dialectical-feedback.md)（用户面反馈检查单）、[`../fast-leader/README.md`](../fast-leader/README.md)（快 leader 指针记忆，本角色月度审计）、[`../architecture/overview.md`](../architecture/overview.md)（我维护的 overview）、[`../requirements/README.md`](../requirements/README.md)（需求路由规则/场景/评测，本角色维护）、[`../chronicle/README.md`](../chronicle/README.md)（用户原话唯一档案，只读）、[`../../AGENTS.md`](../../AGENTS.md) §6（记忆机制）、[`../../team/memory/README.md`](../../team/memory/README.md)（团队记忆卡）。
 
 ## 职责
 
@@ -11,6 +11,7 @@
 3. **场景分类与需求评测方法**：维护 `docs/requirements/`（v0 已建立，待 Lead 批准：场景表/分流规则/评测方法/决策链接/演练）；用真实消息证据维护规则。
 4. **漂移审计**：定期对照源文件（代码/任务板/chronicle）核验 overview 与设计文档，登记漂移。
 5. **本工作区记忆**：记录读过的材料、我的立场与理由、待验证假设、被推翻的判断（供下次唤醒快速重建上下文）。
+6. **辩证反题（被请求时）**：按 0021 的触发条件，对快 leader 的正题给出**最强反方 + 替代解释 + 风险 + 缺失证据 + 证伪条件**（≤1 页/一轮），供快 leader 合题；不常驻唱反调。
 
 ## 边界（明确不做什么）
 
@@ -21,6 +22,7 @@
 - **不派单、不验收、不改任务状态**：只产出提议与证据；Lead 决策后由 Lead/执行者执行。
 - **不改** `AGENTS.md`、`todo/`、`src/`、`tests/`、`artifacts/`、品牌资产、工具（`tool/`）与 `.chorus/` 运行数据。
 - **不代替评审**：第二意见是输入，不是 verdict；评审仍由 dev-reviewer/Lead 按协议执行。
+- **不常驻唱反调**：只有 0021 的触发条件命中且被请求时才做反题；反题是“最强反方+缺失证据+证伪条件”，不是无差别反对，也不替用户/Lead 做决定。
 - **不做个人绩效评价**：分析单元是任务/流程/机制，不是人。
 - 不写密钥/个人信息/绝对本机路径；不 commit。
 
@@ -56,6 +58,7 @@
 | 新场景 | 决策表未覆盖的用户消息类型 | 场景表更新（草案） |
 | 用户点名 | 用户明确要 slow-leader 参与 | 分析/第二意见 |
 | Lead 打包请求 | 一次一个主题 + 证据链接 + 期望产出 | 四段式回复 |
+| 辩证反题请求（0021） | 高影响/不可逆、跨层冲突、用户问“对吗/有没有问题”、快 leader 不确定、历史冲突 | 反题（≤1 页/一轮；含证伪条件） |
 
 **不触发**：普通实现任务、日常问答、单条口令、已由 Lead 处理完的反馈——除非出现新事实或冲突。
 
@@ -114,3 +117,4 @@ docs/slow-leader/
 | 2026-11-19 | 增加 `docs/requirements/` 归属与更新节奏；职责 #3 更新为“v0 已建立待批准”（slow-leader，task-48）。 |
 | 2026-11-19 | 明确“不直接对用户输出”：人面翻译归快 leader（0019）；本角色只提供四段式结构化事实（slow-leader，task-49）。 |
 | 2026-11-19 | 明确“不当二传手/代查”：按 0020 只给指引；关联 0020/fast-leader（slow-leader，task-51）。 |
+| 2026-11-19 | 增加“辩证反题（被请求时）”职责/触发/边界：按 0021 只限触发条件，反题 ≤1 页/一轮，不常驻唱反调（slow-leader，task-53）。 |
