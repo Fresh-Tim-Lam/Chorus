@@ -1,10 +1,10 @@
-# src/desktop/renderer/shell/ — UI-25/31 最小壳、左栏、动态页签与内容
+# src/desktop/renderer/shell/ — UI-25/32 最小壳、左栏、动态页签与内容
 
-> **状态**：UI-25 壳 + UI-26 Agent/Files 左栏 + UI-27 动态 tabs/双 pane + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + UI-30 ShellState 单源状态 + UI-31 三视图/workspace 绑定（task-107..117）；旧 7 nav/固定页面不挂载，旧代码保留但不加载（P1 再处理）。
+> **状态**：UI-25 壳 + UI-26 Agent/Files 左栏 + UI-27 动态 tabs/双 pane + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + UI-30 ShellState 单源状态 + UI-31 三视图/workspace 绑定 + **UI-32 Activity/双模式左栏**（task-107..118）；旧 7 nav/固定页面不挂载，旧代码保留但不加载（P1 再处理）。
 
 ## 职责
 
-- `shell.js`：activity bar 两入口、Workspace / Architecture 侧栏、hash 重定向、ShellState store 注入与单实例；Architecture 侧栏为 P0 工作区列表（仅当前 Chorus 占位），点条目才开/聚焦 `architecture:<ws>`；
+- `shell.js`：activity bar 两入口（显式状态，不随 tab 自动变）、Workspace / Architecture 双模式侧栏、手动折叠、hash 重定向、ShellState store 注入与单实例；Architecture 侧栏为 P0 工作区列表（仅当前 Chorus 占位），点条目才开/聚焦 `architecture:<ws>`；workspace 列表支持 active/aria/键盘移动；
 - `shell.css`：最小壳/左栏/工作区列表/双 pane/tabs 布局（48px activity bar、240–320 侧栏、34px tab 条、横向滚动）+ 右键菜单/节点 popover；
 - `agent-catalog.js`：P0 declared Agent family 静态 catalog（shared/workspace 两组，不接 `/api/team`、不伪造 live 状态）；
 - `agent-list.js`：Agent 左栏列表（组折叠、选中/键盘、loading/empty/error/retry；selection 从 ShellState getter/action 读写；点击开 `agent:<id>` 详情）；
@@ -33,13 +33,15 @@
 - 用 48px activity bar + 单层 Workspace 侧栏替代旧 7 nav；主区无默认 tab，避免“打开即有 dashboard”；
 - 页签/active/selection/agentContext 统一放 ShellState；tabs-view 只 dispatch/渲染；旧 `tab-model` 仅兼容旧单测；
 - 三种 tab 身份：`agent:<id>` / `architecture:<ws>` / `file:<ws>:<path>`；同 item 全局唯一，architecture 按 workspace singleton，file 绑定打开时 workspace；
-- Architecture activity 只切侧栏、不自动开图；点工作区条目才开/聚焦；侧栏不强制收起；
+- activity 只由 activity bar 显式改变，tab 激活不改 activity/sidebar；Architecture 只切侧栏、不自动开图、不自动收；点工作区条目才开/聚焦；侧栏可手动折叠，architecture 模式可展开；
+- activity bar 支持 ↑/↓/Home/End 移动 + Enter/Space 切换；workspace 列表支持键盘移动/active aria；切模式时若焦点在侧栏内，移到对应 active 控件；
+- 主区无 tab 空态：Workspace 显示“从左侧选择 Agent 或文件”，Architecture 显示“选择工作区查看 Agent 团队架构”；
 - Files 直接用现有 `mountFileTree`；fileTree.workspaceId 只由 `agentContext?.workspaceId ?? currentWorkspaceId` 派生；切 Agent 详情刷新树但不关闭 file tabs；
 - 旧路由只做 hash 映射/瞬态 toast，不保留旧 DOM；文件拆到 `shell/` 子目录，避免 renderer 根直接源码增长。
 
 ## 约束
 
-- 新文件源码 ≤300 行；无默认装饰/底部 status/footer；空态只一行“从左侧选择”；
+- 新文件源码 ≤300 行；无默认装饰/底部 status/footer；空态只一行；
 - 每 pane≤10 tabs，超限 toast 不淘汰；关闭 active 选邻居，关闭最后显示空态；<900px 禁分屏；P0 不持久化；
 - Agent 点击事件 detail 为 `{kind:'agent', id:'agent:<id>', agentId, title, scope, workspaceId}`；文件为 `{kind:'file', workspaceId, path, title}`；architecture 为 `{kind:'architecture', workspaceId, title}`；
 - 不打印 secret；F12/主题/批注不回归；旧页面已退场（旧代码保留但不挂载，P1 再处理）。

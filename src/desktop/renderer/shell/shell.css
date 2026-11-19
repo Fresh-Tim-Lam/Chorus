@@ -147,6 +147,17 @@ body {
   color: var(--color-text-primary);
 }
 
+.workspace-row.is-active {
+  border: 1px solid var(--color-highlight);
+  background: var(--color-bg-panel);
+}
+
+.workspace-empty {
+  padding: 8px;
+  color: var(--color-text-tertiary);
+  font-size: var(--fs-xs);
+}
+
 .workspace-row .workspace-badge {
   color: var(--color-highlight);
   font-size: 9px;

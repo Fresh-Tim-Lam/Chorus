@@ -1,8 +1,8 @@
-# src/desktop/renderer/ — Chorus 最小壳（UI-25/31）+ 旧屏历史模块
+# src/desktop/renderer/ — Chorus 最小壳（UI-25/32）+ 旧屏历史模块
 
-> **用途**：Chorus 桌面壳前端。**UI-25/31 当前只挂载最小壳**：48px activity bar（Workspace / Agent Architecture）、Workspace 左栏 Agent/Files 页签（UI-26 列表/树）、Architecture 左栏工作区列表（P0 仅 Chorus）、动态页签 + 左右双 pane（split 走右键菜单）、Agent 架构声明式占位（节点 popover 仅详情）、File/Agent detail 只读内容；旧六屏代码保留为历史（不挂载、不删除 API/数据），旧 hash 只做重定向/一次性提示。
+> **用途**：Chorus 桌面壳前端。**UI-25/32 当前只挂载最小壳**：48px activity bar（Workspace / Agent Architecture，显式状态）、Workspace 左栏 Agent/Files 页签（UI-26 列表/树）、Architecture 左栏工作区列表（P0 仅 Chorus）、可手动折叠双模式侧栏、动态页签 + 左右双 pane（split 走右键菜单）、Agent 架构声明式占位（节点 popover 仅详情）、File/Agent detail 只读内容；旧六屏代码保留为历史（不挂载、不删除 API/数据），旧 hash 只做重定向/一次性提示。
 > **目标读者**：UI 实现者、验收者、后续维护者。
-> **状态**：UI-25 壳 + UI-26 Workspace 左栏 + UI-27 动态 tabs/双 pane + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + **UI-30 ShellState 单源状态** + UI-31 三视图/workspace 绑定（task-107..117，2026-11-19）；旧 7 nav/fixed pages 已退场；F12/主题 token/批注注入保留。
+> **状态**：UI-25 壳 + UI-26 Workspace 左栏 + UI-27 动态 tabs/双 pane + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + **UI-30 ShellState 单源状态** + UI-31 三视图/workspace 绑定 + **UI-32 Activity/双模式左栏**（task-107..118，2026-11-19）；旧 7 nav/fixed pages 已退场；F12/主题 token/批注注入保留。
 
 ## 职责
 
@@ -38,12 +38,12 @@
 ## 依赖
 
 - 上游：`src/daemon/http/server.ts`（提供 `/api/*` 与静态资源、注入 `window.__CHORUS_STATE__`）；`src/desktop/preload.ts`（`window.chorus.desktop` 只读信息）；task-69 `GET /api/workspace/tree|file`；`src/document` 浏览器 ESM `/document/index.js`；
-- 下游：UI-26 Workspace 左栏 Agent/Files 列表、UI-27 动态 tabs/split、UI-28 架构声明式占位、UI-29 旧页面退场、UI-30 tab 内容、UI-31 三视图/workspace 绑定；F12/主题/批注注入保持。
+- 下游：UI-26 Workspace 左栏 Agent/Files 列表、UI-27 动态 tabs/split、UI-28 架构声明式占位、UI-29 旧页面退场、UI-30 tab 内容、UI-31 三视图/workspace 绑定、UI-32 Activity/双模式左栏；F12/主题/批注注入保持。
 
 ## 设计取舍
 
 - 最小壳 hash：`#/workspace` 与 `#/architecture` 两个模式；旧 `#/decisions|team|tasks|timeline|sessions|command|files` 只映射到 Workspace/侧栏并给瞬态提示，不挂载旧 UI；
-- 主区无默认 tab：Workspace 空态只一行；Architecture 侧栏 P0 仅工作区列表，点 Chorus 才开/聚焦 `architecture:chorus`（source=declared，无 Fit/缩放）；split 走右键 tab 菜单（无可见 split 按钮）；节点点击只弹 popover，仅【详情】入口开 agent tab，当前 pane，不自动 split；
+- 主区无默认 tab：Workspace 空态一行“从左侧选择 Agent 或文件”，Architecture 空态一行“选择工作区查看 Agent 团队架构”；Architecture 侧栏 P0 仅工作区列表，点 Chorus 才开/聚焦 `architecture:chorus`（source=declared，无 Fit/缩放）；activity 显式、不随 tab 自动变；split 走右键 tab 菜单（无可见 split 按钮）；节点点击只弹 popover，仅【详情】入口开 agent tab，当前 pane，不自动 split；
 - 原生 ES module，无构建链；壳文件放 `shell/` 子目录，避免 renderer 根直接源码增长；
 - 旧屏模块作为历史代码保留但不 import；主题 token `ui/tokens.css`/`ui/base.css` 继续加载，F12 由 main 保持。
 

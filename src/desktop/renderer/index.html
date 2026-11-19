@@ -28,6 +28,7 @@
           data-testid="activity-workspace"
           aria-label="Workspace"
           title="Workspace"
+          aria-controls="workspace-sidebar-tabs"
           aria-current="page"
         ><span class="activity-icon" data-activity-icon="workspace" aria-hidden="true"></span></button>
         <button
@@ -37,23 +38,24 @@
           data-testid="activity-architecture"
           aria-label="Agent Architecture"
           title="Agent Architecture"
+          aria-controls="workspace-list-host"
         ><span class="activity-icon" data-activity-icon="architecture" aria-hidden="true"></span></button>
       </nav>
 
-      <aside class="workspace-sidebar" data-testid="workspace-sidebar">
+      <aside class="workspace-sidebar" data-testid="workspace-sidebar" aria-label="工作区侧栏">
         <div class="sidebar-architecture" data-sidebar-architecture hidden>
-          <div class="sidebar-heading">Workspaces</div>
-          <div class="workspace-list" data-workspace-list-host data-testid="workspace-list"></div>
+          <div class="sidebar-heading" role="heading" aria-level="2">Workspaces</div>
+          <div class="workspace-list" data-workspace-list-host data-testid="workspace-list" aria-label="工作区"></div>
         </div>
-        <div class="sidebar-tabs" role="tablist" aria-label="工作区侧栏">
-          <button class="sidebar-tab is-active" type="button" role="tab" data-sidebar-tab="agent" data-testid="sidebar-tab-agent" aria-selected="true">Agent</button>
-          <button class="sidebar-tab" type="button" role="tab" data-sidebar-tab="files" data-testid="sidebar-tab-files" aria-selected="false">Files</button>
+        <div class="sidebar-tabs" id="workspace-sidebar-tabs" role="tablist" aria-label="工作区侧栏">
+          <button class="sidebar-tab is-active" type="button" role="tab" id="sidebar-tab-agent" data-sidebar-tab="agent" data-testid="sidebar-tab-agent" aria-selected="true" aria-controls="sidebar-panel-agent">Agent</button>
+          <button class="sidebar-tab" type="button" role="tab" id="sidebar-tab-files" data-sidebar-tab="files" data-testid="sidebar-tab-files" aria-selected="false" aria-controls="sidebar-panel-files">Files</button>
         </div>
         <div class="sidebar-panels">
-          <section class="sidebar-panel" data-sidebar-panel="agent" role="tabpanel">
+          <section class="sidebar-panel" id="sidebar-panel-agent" data-sidebar-panel="agent" role="tabpanel" aria-labelledby="sidebar-tab-agent">
             <div class="agent-list-host" data-testid="agent-list-host"></div>
           </section>
-          <section class="sidebar-panel" data-sidebar-panel="files" role="tabpanel" hidden>
+          <section class="sidebar-panel" id="sidebar-panel-files" data-sidebar-panel="files" role="tabpanel" aria-labelledby="sidebar-tab-files" hidden>
             <div class="file-tree sidebar-file-tree" data-file-tree data-testid="sidebar-file-tree"></div>
           </section>
         </div>

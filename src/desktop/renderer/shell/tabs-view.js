@@ -6,6 +6,7 @@ import { mountTabContent } from './content/content-view.js';
 import { mountTabContextMenu } from './tab-context-menu.js';
 
 const EMPTY_TEXT = '从左侧选择 Agent 或文件';
+const EMPTY_ARCHITECTURE_TEXT = '选择工作区查看 Agent 团队架构';
 const PANE_IDS = ['left', 'right'];
 
 export function mountTabManager(options) {
@@ -70,7 +71,7 @@ export function mountTabManager(options) {
   </button>`;
 
   const contentMarkup = (tab) => {
-    if (!tab || tab.kind !== 'architecture') return `<div class="empty-state" data-testid="empty-state">${EMPTY_TEXT}</div>`;
+    if (!tab || tab.kind !== 'architecture') return `<div class="empty-state" data-testid="empty-state">${getState().activity === 'architecture' ? EMPTY_ARCHITECTURE_TEXT : EMPTY_TEXT}</div>`;
     return '<div class="architecture-host" data-architecture-host></div>';
   };
 
@@ -241,5 +242,5 @@ export function mountTabManager(options) {
   }
 
   render();
-  return { open, openArchitecture, restoreWorkspace, split, closeRight, close, activate, resize, fitArchitecture, state: getState, activeTab: () => activeTab(getState()) };
+  return { render, open, openArchitecture, restoreWorkspace, split, closeRight, close, activate, resize, fitArchitecture, state: getState, activeTab: () => activeTab(getState()) };
 }

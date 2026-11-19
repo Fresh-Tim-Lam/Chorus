@@ -7,7 +7,7 @@ import { escapeHtml } from '../render-utils.js';
 import { mountFileTree } from '../ui/files-tree.js';
 import { mountAgentList } from './agent-list.js';
 import { mountTabManager } from './tabs-view.js';
-import { actions, createShellStore } from './state/index.js';
+import { actions, activeTab, createShellStore } from './state/index.js';
 
 const ARCHITECTURE_ICON = '<svg class="c-icon c-icon--20" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3.2v3.1M4.8 16.8v-3.1M15.2 16.8v-3.1M10 6.3 4.8 13.7M10 6.3l5.2 7.4" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="2.7" r="1.6" stroke="currentColor" stroke-width="1.3"/><circle cx="4.8" cy="17.3" r="1.6" stroke="currentColor" stroke-width="1.3"/><circle cx="15.2" cy="17.3" r="1.6" stroke="currentColor" stroke-width="1.3"/></svg>';
 const shell = document.querySelector('.shell');
@@ -16,6 +16,7 @@ const sidebarTabs = Array.from(document.querySelectorAll('[data-sidebar-tab]'));
 const sidebarTabsBar = document.querySelector('.sidebar-tabs');
 const sidebarPanels = Array.from(document.querySelectorAll('[data-sidebar-panel]'));
 const architecturePanel = document.querySelector('[data-sidebar-architecture]');
+const workspaceSidebar = document.querySelector('.workspace-sidebar');
 const workspaceListHost = document.querySelector('[data-workspace-list-host]');
 const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
 const sidebarToggleIcon = document.querySelector('[data-sidebar-toggle-icon]');
@@ -38,13 +39,8 @@ let fileTreeWorkspaceId = null;
 let fileTreeAgentContextId = null;
 const initialHash = window.location.hash;
 
-function isNarrow() {
-  return typeof window.matchMedia === 'function' && window.matchMedia(NARROW).matches;
-}
-
-function isSplitNarrow() {
-  return typeof window.matchMedia === 'function' && window.matchMedia(`(max-width: ${SPLIT_MIN}px)`).matches;
-}
+function isNarrow() { return typeof window.matchMedia === 'function' && window.matchMedia(NARROW).matches; }
+function isSplitNarrow() { return typeof window.matchMedia === 'function' && window.matchMedia(`(max-width: ${SPLIT_MIN}px)`).matches; }
 
 function renderActivity() {
   const activity = getState().activity;
@@ -57,13 +53,21 @@ function renderActivity() {
   if (shell) shell.dataset.mode = activity;
 }
 
-function workspaceFor(workspaceId = getState().currentWorkspaceId) {
-  return getState().workspaceList.find((workspace) => workspace.id === workspaceId) ?? { id: workspaceId, name: workspaceId, current: true };
-}
+function workspaceFor(workspaceId = getState().currentWorkspaceId) { return getState().workspaceList.find((workspace) => workspace.id === workspaceId) ?? { id: workspaceId, name: workspaceId, current: true }; }
 
 function renderWorkspaceList() {
   if (!workspaceListHost) return;
-  workspaceListHost.innerHTML = getState().workspaceList.map((workspace) => `<button class="workspace-row${workspace.current ? ' is-current' : ''}" type="button" data-workspace-id="${escapeHtml(workspace.id)}" data-testid="workspace-row-${escapeHtml(workspace.id)}" aria-current="${workspace.current ? 'true' : 'false'}"><span>${escapeHtml(workspace.name)}</span><span class="workspace-badge">${workspace.current ? 'current' : ''}</span></button>`).join('');
+  const focused = workspaceListHost.contains(document.activeElement) ? document.activeElement.closest('[data-workspace-id]')?.getAttribute('data-workspace-id') : null;
+  const state = getState();
+  const activeTabItem = activeTab(state);
+  const activeId = activeTabItem?.kind === 'architecture' ? activeTabItem.workspaceId : null;
+  workspaceListHost.innerHTML = state.workspaceList.map((workspace) => {
+    const current = workspace.current ? ' is-current' : '';
+    const active = workspace.id === activeId ? ' is-active' : '';
+    const aria = workspace.id === activeId ? ' aria-current="page"' : workspace.current ? ' aria-current="true"' : '';
+    return `<button class="workspace-row${current}${active}" type="button" data-workspace-id="${escapeHtml(workspace.id)}" data-testid="workspace-row-${escapeHtml(workspace.id)}"${aria}><span>${escapeHtml(workspace.name)}</span><span class="workspace-badge">${workspace.current ? 'current' : ''}</span></button>`;
+  }).join('') || '<div class="workspace-empty" data-testid="workspace-list-empty">暂无工作区</div>';
+  if (focused) workspaceListHost.querySelector(`[data-workspace-id="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 }
 
 function renderSidebar() {
@@ -80,6 +84,7 @@ function renderSidebar() {
   }
   for (const panel of sidebarPanels) panel.hidden = architecture || panel.dataset.sidebarPanel !== sidebar.tab;
   if (architecture) renderWorkspaceList();
+  workspaceSidebar?.setAttribute('aria-label', architecture ? 'Agent Architecture 工作区' : '工作区侧栏');
   if (!shell || !sidebarToggle) return;
   shell.dataset.sidebar = sidebar.collapsed ? 'collapsed' : 'expanded';
   sidebarToggle.setAttribute('aria-expanded', String(!sidebar.collapsed));
@@ -88,10 +93,20 @@ function renderSidebar() {
   if (sidebarToggleIcon) sidebarToggleIcon.textContent = sidebar.collapsed ? '›' : '‹';
 }
 
+function focusActiveSidebar() {
+  const state = getState();
+  if (state.sidebar.collapsed || !workspaceSidebar) return;
+  if (state.activity === 'architecture') {
+    workspaceListHost?.querySelector('.workspace-row.is-active, .workspace-row[aria-current="true"], .workspace-row')?.focus();
+    return;
+  }
+  sidebarTabs.find((button) => button.dataset.sidebarTab === state.sidebar.tab)?.focus();
+}
+
 function setActivity(mode) {
+  const focusInSidebar = Boolean(document.activeElement && workspaceSidebar?.contains(document.activeElement));
   store.dispatch(actions.activitySelect(mode));
-  renderActivity();
-  renderSidebar();
+  if (focusInSidebar) focusActiveSidebar();
 }
 
 function setSidebarTab(tab) {
@@ -121,10 +136,6 @@ function showToast(message) {
 function setHash(mode) {
   const target = mode === 'architecture' ? '#/architecture' : '#/workspace';
   if (window.location.hash !== target) window.history.replaceState(null, '', target);
-}
-
-function onModeChange() {
-  // UI-31: activity is explicit (activity bar), not driven by active tab.
 }
 
 function openItem(item) {
@@ -198,7 +209,6 @@ const tabs = mountTabManager({
   contentElements,
   store,
   isNarrow: isSplitNarrow,
-  onModeChange,
   onToast: showToast,
 });
 agentList = mountAgentList(agentHost, {
@@ -207,11 +217,11 @@ agentList = mountAgentList(agentHost, {
   onSelect: (agent) => store.dispatch(actions.selectAgent(agent.id)),
   selectedId: () => getState().selection.agentId,
 });
+let lastRenderedActivity = getState().activity;
 store.subscribe(() => {
-  renderActivity();
-  renderSidebar();
-  agentList?.refresh?.();
-  refreshFileTreeContext();
+  const activity = getState().activity;
+  if (activity !== lastRenderedActivity) { lastRenderedActivity = activity; tabs.render(); }
+  renderActivity(); renderSidebar(); agentList?.refresh?.(); refreshFileTreeContext();
 });
 exposeShellApi();
 
@@ -240,6 +250,16 @@ for (const button of sidebarTabs) {
     if (target) setSidebarTab(target.dataset.sidebarTab);
   });
 }
+
+workspaceListHost?.addEventListener('keydown', (event) => {
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+  const rows = Array.from(workspaceListHost.querySelectorAll('[data-workspace-id]'));
+  if (rows.length === 0) return;
+  const index = rows.indexOf(document.activeElement);
+  event.preventDefault();
+  const next = event.key === 'Home' ? 0 : event.key === 'End' ? rows.length - 1 : (Math.max(index, 0) + (event.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length;
+  rows[next]?.focus();
+});
 
 workspaceListHost?.addEventListener('click', (event) => {
   const target = event.target instanceof Element ? event.target.closest('[data-workspace-id]') : null;
