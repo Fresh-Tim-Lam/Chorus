@@ -92,7 +92,14 @@ export function mountFileTree(container, { rootName = 'workspace', onFileSelect 
 
   const select = (row) => {
     if (row.type === 'dir') {
-      if (row.path === '') return;
+      if (row.path === '') {
+        if (expanded.has('')) expanded.delete('');
+        else expanded.add('');
+        focused = '';
+        render();
+        tree.querySelector('[data-path=""]')?.focus();
+        return;
+      }
       selected.path = row.path;
       if (expanded.has(row.path)) expanded.delete(row.path);
       else {
