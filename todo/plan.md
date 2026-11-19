@@ -188,6 +188,8 @@
 | D80 | 多工作区架构方案完成：应用级 userData `workspaces.json`、P0 停旧→ensure 新（单活跃）、活跃任务阻止切换、控制面走 Electron IPC、不扩 `/api/workspaces`；前置需 app root/workspace root 分离、应用数据目录、单实例锁、`/api/state` additive；plain 工作区 P0 拒绝，P1 显式初始化 | P1 | 用户要求多工作区；task-81；D-093 | 待前置改造；注册表/切换/UI 随后 |
 | D81 | 批注 triage 协议完成（task-82）：批注只作为设计输入；Lead 只建 triage/路由/验收/按表 PATCH，不再手读/改 UI；design-lead 分类/严重度/verdict/target；visual 只资产；dev 只按 UI 任务实现；slow-leader 架构；`resolved/deleted` 只 append PATCH，deleted 保留 tombstone；当前 3 条 open 已归口 task-80/84/85 | P0 | 用户批评 Lead 不应代做前端设计判断；task-82；D-095 | 协议 + 分类表已产出；后续按表执行 |
 | D82 | 批注根节点回归：文件树根点击 toggle 已由 Lead 临时修，设计 triage 要求 dev 补回归测试并入 dev 实现/design 验收；Lead 不再继续改 UI | P0 | 设计 triage 表；D-095 | 待 dev 补测试；根 bug 已修 |
+| D83 | Memoria Markdown AST 内核移植启动：专用 `markdown-porter`（group memoria-port）负责 AST/lexer/parser/source-gen/mapper/preview；先出文件夹布局与支持矩阵，再在小文件粒度实现；复用/重构现有 `src/document/**`，不建第二套内核；不复制 6k 行大文件；不碰 daemon/UI | P1 | 用户要求移植 AST 内核并强调双向同步；用户重申文件夹承载高层语义、parser/子模块可做文件夹 | 任务已派发；实现中；先评审布局 |
+
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 
