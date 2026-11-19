@@ -2,20 +2,29 @@
  * P0 布局纯函数（S3-3g / UI-7）：localStorage `chorus.layout.v1` 的读取/归一化/保存/恢复/重置。
  * 只处理数据，不碰 DOM；DOM 绑定在 layout-ui.js。不引入完整 IDE/停靠。
  */
+import { normalizeActiveTab, normalizeEditorMode, normalizeTabs } from './files-navigation.js';
+
 export const LAYOUT_STORAGE_KEY = 'chorus.layout.v1';
 export const SIDEBAR_MIN = 200;
 export const SIDEBAR_MAX = 420;
 export const SPLIT_MIN = 0.3;
 export const SPLIT_MAX = 0.7;
 export const FILES_EXPLORER_MIN = 200;
-export const FILES_EXPLORER_MAX = 420;
+export const FILES_EXPLORER_MAX = 320;
 export const FILES_EXPLORER_VIEWER_MIN = 360;
+export const PREVIEW_MIN = 300;
+export const PREVIEW_MAX = 480;
 export const DEFAULT_LAYOUT = Object.freeze({
   sidebarWidth: 264,
   sidebarCollapsed: false,
   splitRatio: 0.5,
-  filesExplorerWidth: 240,
+  filesExplorerWidth: 260,
   filesExplorerCollapsed: false,
+  filesTabs: [],
+  filesActiveTab: null,
+  filesEditorMode: 'preview',
+  filesPreviewWidth: 360,
+  filesPreviewCollapsed: true,
 });
 
 export function clampSidebarWidth(value, viewportWidth = Number.POSITIVE_INFINITY) {
@@ -36,14 +45,25 @@ export function clampSplitRatio(value) {
   return Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, Math.round(numeric * 100) / 100));
 }
 
+export function clampPreviewWidth(value) {
+  const numeric = typeof value === 'number' && Number.isFinite(value) ? value : DEFAULT_LAYOUT.filesPreviewWidth;
+  return Math.round(Math.min(PREVIEW_MAX, Math.max(PREVIEW_MIN, numeric)));
+}
+
 export function normalizeLayout(value) {
   const record = typeof value === 'object' && value !== null ? value : {};
+  const filesTabs = normalizeTabs(record.filesTabs);
   return {
     sidebarWidth: clampSidebarWidth(record.sidebarWidth),
     sidebarCollapsed: record.sidebarCollapsed === true,
     splitRatio: clampSplitRatio(record.splitRatio),
     filesExplorerWidth: clampFilesExplorerWidth(record.filesExplorerWidth),
     filesExplorerCollapsed: record.filesExplorerCollapsed === true,
+    filesTabs,
+    filesActiveTab: normalizeActiveTab(filesTabs, record.filesActiveTab),
+    filesEditorMode: normalizeEditorMode(record.filesEditorMode),
+    filesPreviewWidth: clampPreviewWidth(record.filesPreviewWidth),
+    filesPreviewCollapsed: record.filesPreviewCollapsed !== false,
   };
 }
 

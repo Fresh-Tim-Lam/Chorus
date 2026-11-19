@@ -178,7 +178,7 @@
 | D70 | 修复 Electron/daemon 重复实例：`detectDaemon` 以 health 为准，不再因 Electron 的 pid 存活检查误判而 spawn 第二 daemon；实测 5178 单实例复用，桌面窗口打开后不再出现 5179。新增回归测试（健康但 pid stale 仍复用） | P0 | D-075；用户报告重复 daemon/无法启动 | 35 files/226 tests 全绿；当前 5178 单实例；后续可再加 ensure 锁 |
 | D71 | Files Explorer 接入 P0-E 图标：manifest 44 主源/58 光学版经 design review approve；dev 重新生成 44 键 `ui/icons.js`（旧 36 逐行不变），替换 folder/file/chevron 占位；Files 类型映射/16px optical/chevron 非 tab stop；35 files/227 tests 全绿 | P1 | task-72/73/74；D-080 | 图标接入完成；真实视觉 L6 待用户 |
 | D72 | Dev 态 F12：Electron 主进程支持 F12 / Ctrl+Shift+I 切换 DevTools；`--devtools` 启动仍可 detached 打开；抽到 `src/desktop/devtools.ts` 避免 main 膨胀；36 files/230 tests 全绿 | P0 | 用户要求前后端设计对齐 | 可直接 F12 检查 DOM/CSS/布局；仅 dev shell 生效 |
-| D73 | Files 文件树 + 文本区域导航/布局重做：用户已拍板 **A-lite 只读**；设计完成，dev 实现 Explorer 200–320 + 多 tabs + breadcrumb + Alt 历史 + 全高只读区 + Markdown Preview/Source；编辑/分栏/搜索/多根 P1/P2 | P1 | 用户反馈；task-75/76；D-085/D-086 | A-lite 实现中；真实视觉 L6 待用户 |
+| D73 | Files 文件树 + 文本区域导航/布局重做：用户已拍板 **A-lite 只读**；设计完成，dev 实现完成——Explorer 200–320 + 多 tabs（≤10）+ breadcrumb + Alt 历史 + 全高只读区 + Markdown Preview/Source；37 files/236 tests 全绿 | P1 | 用户反馈；task-75/76；D-085/D-086 | A-lite 首版完成；真实视觉 L6 待用户；编辑/分栏/搜索/多根 P1/P2 |
 | D74 | 修复图标虚线框：`.c-icon` 全局 `border: 1.5px dashed` 是图标外框来源；移除真实 SVG 的边框，仅缺图占位保留 `.is-missing` 虚线；36 files/231 tests 全绿 | P0 | 用户反馈“很多图表有圆角矩形虚线框” | 真实图标只保留内部线稿；刷新生效 |
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。

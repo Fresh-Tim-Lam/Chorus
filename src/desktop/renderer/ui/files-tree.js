@@ -189,8 +189,41 @@ export function mountFileTree(container, { rootName = 'workspace', onFileSelect 
     void load('');
   });
 
+  const expandDirectory = async (path) => {
+    if (!children.has('')) await load('');
+    let current = '';
+    for (const segment of String(path ?? '').split('/').filter(Boolean)) {
+      current = current ? `${current}/${segment}` : segment;
+      if (!children.has(current) && !loading.has(current)) await load(current);
+      expanded.add(current);
+    }
+    expanded.add(path);
+    focused = path;
+    selected.path = path;
+    render();
+    const row = tree.querySelector(`[data-path="${CSS.escape(path)}"]`);
+    row?.scrollIntoView({ block: 'nearest' });
+    return Boolean(row);
+  };
+
+  const reveal = (path) => expandDirectory(String(path ?? ''));
+
+  const selectPath = async (path) => {
+    const wanted = String(path ?? '');
+    const parent = wanted.includes('/') ? wanted.slice(0, wanted.lastIndexOf('/')) : '';
+    if (parent) await expandDirectory(parent);
+    else if (!children.has('')) await load('');
+    selected.path = wanted;
+    focused = wanted;
+    render();
+    const row = tree.querySelector(`[data-path="${CSS.escape(wanted)}"]`);
+    row?.scrollIntoView({ block: 'nearest' });
+    if (row) row.focus({ preventScroll: true });
+    return Boolean(row);
+  };
+
   void load('');
-  return { refresh: () => load(''), destroy: () => { disposed = true; } };
+  return { refresh: () => load(''), reveal, selectPath, destroy: () => { disposed = true; } };
 }
 
 export { MAX_DEPTH };

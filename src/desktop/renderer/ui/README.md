@@ -3,8 +3,8 @@
 ## 职责
 
 - 提供前端 P0 的 token/base 层与纯函数控件工厂（HTML 字符串），供现有屏幕逐步迁移；
-- 设计规范来源：`docs/design/brand/frontend-system.md` §3–7、`frontend-inventory.md` UI-1..12、`frontend-files.md`；
-- 保留旧 class/testid 别名，迁移期零视觉破坏；P0-B/C 增加**独立 Decisions 屏**、图标 manifest、localStorage 布局、6 nav 与 **Files Explorer/Viewer**。
+- 设计规范来源：`docs/design/brand/frontend-system.md` §3–7、`frontend-inventory.md` UI-1..15、`frontend-files.md`、`frontend-files-layout-options.md`（A-lite）；
+- 保留旧 class/testid 别名，迁移期零视觉破坏；P0-B/C/D 增加**独立 Decisions 屏**、图标 manifest、localStorage 布局、6 nav、**Files A-lite Explorer/tabs/breadcrumb/history/Preview-Source**。
 
 ## 边界
 
@@ -16,7 +16,7 @@
 
 - `html.js` 是唯一转义/属性工具；L1 `primitives.js` 依赖 html、`icons.js`；L2 `feedback.js`/`panels.js` 依赖 L1；
 - `status.js` 是 DTF-01 状态映射唯一入口；`layout.js` 是纯布局状态/恢复，`layout-ui.js` 只做 DOM 绑定；
-- Files：`files-model.js` 纯函数，`files-tree.js`/`files-viewer.js` 只读 DOM+API；`files-screen.js` 编排模式条/Explorer/Viewer；`files.css` 为 Files 布局；
+- Files：`files-navigation.js`/`files-model.js` 纯函数，`files-tree.js`/`files-viewer.js` 只读 DOM+API；根层 `files-workbench.js` 编排 tabs/breadcrumb/history/editor；`files.css` 为 Files 布局；
 - CSS：`tokens.css` → `base.css`，`controls.css`/`panels.css`/`layout.css`/`decisions.css`/`files.css` 在旧 `styles.css` 后加载。
 
 ## 设计取舍
@@ -24,8 +24,8 @@
 - 工厂输出同时保留 `c-*` 与旧 class，确保 S1/S2/S3 选择器与现有样式兼容；
 - 主按钮使用 `--color-on-action` 深松墨文字（对比度 4.57:1）；
 - 图标使用 visual-designer `manifest/icons.json` 生成的 `icons.js`（44 项=旧 36 + P0-E 8；内联 SVG、currentColor、16px optical；缺图标回退占位）；插画用 `/assets/ui/*.svg`；Files 树已接 folder/folder-open/file-*/chevron；
-- 布局 key `chorus.layout.v1`（侧栏宽/折叠/分栏 + `filesExplorerWidth/filesExplorerCollapsed`），键盘可达、损坏值回退；折叠只做 opacity/translate，不做 width/height 动画；
-- Files 只读：Explorer 懒加载 `depth=1`，Viewer 不执行 HTML/外链；Markdown 256 KiB 编译上限、API 512 KiB；源码范围保留 `data-doc-ranges`/`data-src-start/end`；
+- 布局 key `chorus.layout.v1`（侧栏宽/折叠/分栏 + `filesExplorerWidth/filesExplorerCollapsed` + `filesTabs/filesActiveTab/filesEditorMode` + P1 preview 字段），键盘可达、损坏值回退；折叠只做 opacity/translate，不做 width/height 动画；
+- Files A-lite 只读：全高 workbench、tabs≤10 只存 path、可点击 breadcrumb、Alt←/→ 会话 history（不持久化）、Markdown Preview/Source；不执行 HTML/外链；Markdown 256 KiB、API 512 KiB；源码范围保留；
 - 所有动态文本 `escapeHtml`，属性经 `attrs()` 校验；body/content 只接受可信工厂 HTML 或 `src/document` 编译 HTML。
 
 ## 约束

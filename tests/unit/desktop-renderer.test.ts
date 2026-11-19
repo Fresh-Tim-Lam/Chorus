@@ -17,7 +17,9 @@ const runtimeUiJs = read('runtime-ui.js');
 const decisionsViewJs = read('decisions-view.js');
 const decisionsUiJs = read('decisions-ui.js');
 const filesScreenJs = read('files-screen.js');
+const filesWorkbenchJs = read('files-workbench.js');
 const filesModelJs = read('ui/files-model.js');
+const filesNavigationJs = read('ui/files-navigation.js');
 const filesTreeJs = read('ui/files-tree.js');
 const filesViewerJs = read('ui/files-viewer.js');
 const filesCss = read('ui/files.css');
@@ -39,8 +41,8 @@ const layoutCss = read('ui/layout.css');
 const decisionsCss = read('ui/decisions.css');
 const mainTs = readFileSync(path.join(repoRoot, 'src', 'desktop', 'main.ts'), 'utf8');
 
-const UI_FILES = ['ui/tokens.css', 'ui/base.css', 'ui/controls.css', 'ui/panels.css', 'ui/layout.css', 'ui/decisions.css', 'ui/files.css', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js', 'ui/icons.js', 'ui/layout.js', 'ui/layout-ui.js', 'ui/files-model.js', 'ui/files-tree.js', 'ui/files-viewer.js', 'ui/README.md'];
-const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'render-utils.js', ...UI_FILES, 'README.md'];
+const UI_FILES = ['ui/tokens.css', 'ui/base.css', 'ui/controls.css', 'ui/panels.css', 'ui/layout.css', 'ui/decisions.css', 'ui/files.css', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js', 'ui/icons.js', 'ui/layout.js', 'ui/layout-ui.js', 'ui/files-model.js', 'ui/files-navigation.js', 'ui/files-tree.js', 'ui/files-viewer.js', 'ui/README.md'];
+const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'files-workbench.js', 'render-utils.js', ...UI_FILES, 'README.md'];
 
 describe('S1 smoke invariants in the shell skeleton', () => {
   it('keeps brand icon, shell footer, workspace label and port placeholder', () => {
@@ -205,23 +207,39 @@ describe('screen content and three states', () => {
     expect(apiJs).toContain('/api/decisions');
   });
 
-  it('provides the Workspace Files mode, read-only tree and viewer', () => {
+  it('provides the Workspace Files A-lite workbench, read-only tree and viewer', () => {
     expect(appJs).toContain('mountFilesScreen');
     expect(appJs).toContain("screen.param === 'files'");
     expect(filesScreenJs).toContain('data-testid="workspace-files"');
     expect(filesScreenJs).toContain('data-testid="files-mode-switch"');
-    expect(filesScreenJs).toContain('data-testid="files-explorer"');
-    expect(filesScreenJs).toContain('data-testid="file-viewer"');
-    expect(filesScreenJs).toContain('data-resizer="files"');
+    expect(filesWorkbenchJs).toContain('data-testid="files-explorer"');
+    expect(filesWorkbenchJs).toContain('data-testid="file-viewer"');
+    expect(filesWorkbenchJs).toContain('data-resizer="files"');
+    expect(filesWorkbenchJs).toContain('data-testid="file-tabs"');
+    expect(filesWorkbenchJs).toContain('data-testid="file-breadcrumb"');
+    expect(filesWorkbenchJs).toContain('data-breadcrumb-path');
+    expect(filesWorkbenchJs).toContain('data-tab-path');
+    expect(filesWorkbenchJs).toContain('data-close-tab');
+    expect(filesWorkbenchJs).toContain('data-testid="file-history-back"');
+    expect(filesWorkbenchJs).toContain('data-testid="file-editor-mode"');
+    expect(filesWorkbenchJs).toContain('data-file-mode="preview"');
+    expect(filesWorkbenchJs).toContain('data-file-mode="source"');
+    expect(filesWorkbenchJs).toContain('event.altKey');
+    expect(filesWorkbenchJs).toContain("event.key === 'ArrowLeft'");
+    expect(filesNavigationJs).toContain('MAX_FILE_TABS = 10');
+    expect(filesNavigationJs).toContain('createHistory');
+    expect(filesNavigationJs).toContain('breadcrumbSegments');
+    expect(filesNavigationJs).toContain('normalizeEditorMode');
     expect(filesTreeJs).toContain('getWorkspaceTree');
     expect(filesTreeJs).toContain('fileIconName');
+    expect(filesTreeJs).toContain('selectPath');
     expect(filesTreeJs).toContain("'folder-open'");
     expect(filesTreeJs).toContain("'chevron-right'");
     expect(filesTreeJs).toContain("'chevron-down'");
     expect(filesTreeJs).toContain('role="treeitem"');
     expect(filesTreeJs).toContain('data-testid="file-tree-truncated"');
     expect(filesViewerJs).toContain("const DOCUMENT_MODULE_URL = '/document/index.js'");
-    expect(filesViewerJs).toContain('compileDocument(payload.content');
+    expect(filesViewerJs).toContain('compileDocument(data.content');
     expect(filesViewerJs).toContain('sourceMap.blocks');
     expect(filesViewerJs).toContain('data-doc-ranges');
     expect(filesViewerJs).toContain('data-src-start');
@@ -236,14 +254,21 @@ describe('screen content and three states', () => {
     expect(filesModelJs).toContain('file-code');
     expect(filesModelJs).toContain('file-binary');
     expect(filesModelJs).toContain('mapFileError');
-    expect(filesCss).toContain('c-files-split');
+    expect(filesCss).toContain('c-files-main');
+    expect(filesCss).not.toContain('height: min(72vh');
+    expect(filesCss).toContain('c-files-editor-body');
     expect(apiJs).toContain('getWorkspaceTree');
     expect(apiJs).toContain('getWorkspaceFile');
     expect(viewsJs).toContain('files-mode-switch');
     expect(indexHtml).toContain('/ui/files.css');
     expect(indexHtml).not.toMatch(/<input[^>]*type="file"/);
     expect(appJs).not.toContain('mountDocumentPreview');
+    expect(filesWorkbenchJs).not.toContain('contenteditable');
+    expect(filesWorkbenchJs).not.toContain('data-dirty');
+    expect(filesWorkbenchJs).not.toContain('data-save');
+    expect(filesWorkbenchJs).not.toContain('<textarea');
     expect(filesViewerJs).not.toContain('contenteditable');
+    expect(filesViewerJs).not.toContain('<textarea');
     expect(filesViewerJs).not.toContain('onclick');
   });
 
@@ -297,7 +322,7 @@ describe('branding and file hygiene', () => {
     const imports = [...appJs.matchAll(/from\s+'([^']+)'/g)].map((match) => match[1]);
     expect(imports.length).toBeGreaterThan(0);
     for (const specifier of imports) expect(specifier.startsWith('./'), specifier).toBe(true);
-    for (const file of ['app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'render-utils.js', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js', 'ui/files-model.js', 'ui/files-tree.js', 'ui/files-viewer.js']) {
+    for (const file of ['app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'files-workbench.js', 'render-utils.js', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js', 'ui/files-model.js', 'ui/files-navigation.js', 'ui/files-tree.js', 'ui/files-viewer.js']) {
       const content = read(file);
       expect(content, file).not.toMatch(/https?:\/\//);
       expect(content, file).not.toMatch(/require\(/);
@@ -313,7 +338,7 @@ describe('branding and file hygiene', () => {
   });
 
   it('keeps renderer source files within the line limit and exists as files', () => {
-    for (const file of ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'render-utils.js', ...UI_FILES]) {
+    for (const file of ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'files-workbench.js', 'render-utils.js', ...UI_FILES]) {
       const content = read(file);
       expect(content.length, file).toBeGreaterThan(0);
       expect(content.split(/\r?\n/).length, file).toBeLessThanOrEqual(300);

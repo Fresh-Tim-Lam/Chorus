@@ -1,15 +1,14 @@
 /**
- * Files Viewer（UI-11）：只读文件查看；Markdown 用 `/document/index.js` 安全编译 + 块源码范围，
- * 文本/代码等宽只读，二进制/413/403/404/空/错误明确提示；不执行 HTML、不打开外链。
+ * Files 文本区（UI-11/15）：只读内容渲染；Markdown Preview/Source，源码范围保留。
+ * 不负责 tabs/breadcrumb/history（files-workbench 负责）；不执行 HTML、不打开外链。
  */
 import { api } from '../api.js';
 import { escapeHtml } from '../render-utils.js';
-import { button } from './primitives.js';
+import { normalizeEditorMode } from './files-navigation.js';
 import {
   FILE_API_LIMIT,
   MARKDOWN_PREVIEW_LIMIT,
   fileTypeLabel,
-  formatBreadcrumb,
   formatFileSize,
   isMarkdownPath,
   mapFileError,
@@ -30,19 +29,22 @@ function stateHtml(kind, title, message, testid) {
   return `<div class="c-state c-state--${kind}" data-testid="${testid}"><strong>${escapeHtml(title)}</strong><p>${escapeHtml(message)}</p></div>`;
 }
 
-export function mountFileViewer(container, { onStatus = () => undefined } = {}) {
+export function mountFileViewer(container, { onStatus = () => undefined, onLoaded = () => undefined, onError = () => undefined, onModeChange = () => undefined } = {}) {
   if (!container) return null;
-  const breadcrumb = container.querySelector('[data-testid="file-breadcrumb"]');
-  const meta = container.querySelector('[data-testid="file-meta"]');
   const body = container.querySelector('[data-testid="file-body"]');
+  const meta = container.querySelector('[data-testid="file-meta"]');
   const status = container.querySelector('[data-files-status]');
   const refresh = container.querySelector('[data-testid="file-refresh"]');
   const copy = container.querySelector('[data-testid="file-copy-path"]');
   const sourceToggle = container.querySelector('[data-testid="file-source-ranges"]');
   const rangeList = container.querySelector('[data-doc-ranges]');
+  const modeGroup = container.querySelector('[data-testid="file-editor-mode"]');
+  const modeButtons = Array.from(container.querySelectorAll('[data-file-mode]'));
   const viewerRoot = container.querySelector('[data-testid="file-viewer"]') ?? container;
   let currentPath = '';
-  let currentRanges = [];
+  let payload = null;
+  let mode = 'preview';
+  let ranges = [];
   let requestId = 0;
 
   const setStatus = (text, tone = 'neutral') => {
@@ -52,23 +54,29 @@ export function mountFileViewer(container, { onStatus = () => undefined } = {}) 
     }
     onStatus(text, tone);
   };
-  const setBreadcrumb = (pathname) => {
-    if (!breadcrumb) return;
-    breadcrumb.innerHTML = formatBreadcrumb(pathname).map((part) => `<span>${escapeHtml(part)}</span>`).join('');
-  };
-  const setMeta = (payload, type) => {
+  const setMeta = (data, type) => {
     if (!meta) return;
     const parts = [];
-    if (payload) {
-      parts.push(formatFileSize(payload.size));
-      if (payload.encoding === 'binary') parts.push('二进制');
+    if (data) {
+      parts.push(formatFileSize(data.size));
+      if (data.encoding === 'binary') parts.push('二进制');
       else if (type) parts.push(type);
-      if (payload.language) parts.push(escapeHtml(payload.language));
+      if (data.language) parts.push(escapeHtml(data.language));
     }
     meta.innerHTML = parts.map((part) => `<span>${part}</span>`).join('');
   };
+  const setModeGroup = (visible, markdown) => {
+    const show = visible && markdown;
+    if (modeGroup) modeGroup.hidden = !show;
+    for (const button of modeButtons) {
+      button.hidden = !show;
+      const active = button.dataset.fileMode === mode;
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      button.classList.toggle('is-active', active);
+    }
+  };
   const resetRanges = () => {
-    currentRanges = [];
+    ranges = [];
     if (rangeList) rangeList.innerHTML = '';
     if (sourceToggle) {
       sourceToggle.hidden = true;
@@ -79,45 +87,33 @@ export function mountFileViewer(container, { onStatus = () => undefined } = {}) 
     if (refresh) refresh.disabled = busy || currentPath === '';
     if (copy) copy.disabled = busy || currentPath === '';
   };
-
-  const renderRanges = (entries) => {
-    currentRanges = entries;
-    if (!rangeList || !sourceToggle) return;
-    if (entries.length === 0) {
-      sourceToggle.hidden = true;
-      rangeList.innerHTML = '';
-      return;
-    }
-    sourceToggle.hidden = false;
-    rangeList.hidden = sourceToggle.getAttribute('aria-expanded') !== 'true';
-    rangeList.innerHTML = entries
-      .map((entry) => {
-        const snippet = entry.text.replace(/\s+/g, ' ').trim().slice(0, 48);
-        return `<li><button class="document-range" type="button" data-doc-block-id="${escapeHtml(entry.blockId)}" data-src-start="${entry.range.startLine}" data-src-end="${entry.range.endLine}">
-          <span class="command-id">${escapeHtml(entry.blockId)}</span>
-          <span>${escapeHtml(TYPE_LABELS[entry.type] ?? entry.type)} · 行 ${entry.range.startLine}–${entry.range.endLine}</span>
-          <span class="muted">${escapeHtml(snippet)}</span>
-        </button></li>`;
-      })
-      .join('');
-  };
-
   const renderText = (content, testid = 'file-body-content') => {
-    currentRanges = [];
     if (body) body.innerHTML = `<pre class="file-text"><code data-testid="${testid}">${escapeHtml(content)}</code></pre>`;
     resetRanges();
   };
-
-  const renderMarkdown = async (payload, generation) => {
-    if (!body) return;
-    if (payload.content.trim() === '') {
+  const renderRanges = (entries) => {
+    ranges = entries;
+    if (!rangeList || !sourceToggle) return;
+    sourceToggle.hidden = entries.length === 0;
+    rangeList.hidden = sourceToggle.getAttribute('aria-expanded') !== 'true';
+    rangeList.innerHTML = entries.length === 0 ? '' : entries.map((entry) => {
+      const snippet = entry.text.replace(/\s+/g, ' ').trim().slice(0, 48);
+      return `<li><button class="document-range" type="button" data-doc-block-id="${escapeHtml(entry.blockId)}" data-src-start="${entry.range.startLine}" data-src-end="${entry.range.endLine}">
+        <span class="command-id">${escapeHtml(entry.blockId)}</span>
+        <span>${escapeHtml(TYPE_LABELS[entry.type] ?? entry.type)} · 行 ${entry.range.startLine}–${entry.range.endLine}</span>
+        <span class="muted">${escapeHtml(snippet)}</span>
+      </button></li>`;
+    }).join('');
+  };
+  const renderMarkdownPreview = async (data, generation) => {
+    if (data.content.trim() === '') {
       body.innerHTML = stateHtml('empty', '空文件', '该文件没有内容。', 'file-empty');
       resetRanges();
       setStatus('空文件', 'ok');
       return;
     }
-    if (payload.size > MARKDOWN_PREVIEW_LIMIT) {
-      body.innerHTML = `<div class="c-banner banner banner-warn" id="file-markdown-fallback">Markdown 预览上限 256 KiB，已降级为纯文本。</div>${'<pre class="file-text"><code>' + escapeHtml(payload.content) + '</code></pre>'}`;
+    if (data.size > MARKDOWN_PREVIEW_LIMIT) {
+      body.innerHTML = `<div class="c-banner banner banner-warn" data-testid="file-markdown-fallback">Markdown 预览上限 256 KiB，已降级为纯文本。</div><pre class="file-text"><code>${escapeHtml(data.content)}</code></pre>`;
       resetRanges();
       setStatus('Markdown 超过 256 KiB，已降级纯文本', 'warn');
       return;
@@ -125,76 +121,106 @@ export function mountFileViewer(container, { onStatus = () => undefined } = {}) 
     try {
       const module = await loadDocumentModule();
       if (generation !== requestId) return;
-      const compiled = module.compileDocument(payload.content, { format: 'markdown' });
+      const compiled = module.compileDocument(data.content, { format: 'markdown' });
       if (generation !== requestId) return;
       body.innerHTML = `<div class="file-markdown" data-testid="file-markdown">${compiled.html || ''}</div>`;
       renderRanges(compiled.sourceMap.blocks);
-      setStatus(`Markdown 已渲染 · ${compiled.sourceMap.blocks.length} 块 · ${formatFileSize(payload.size)}`, 'ok');
+      setStatus(`Markdown 已渲染（Preview）· ${compiled.sourceMap.blocks.length} 块 · ${formatFileSize(data.size)}`, 'ok');
     } catch (error) {
       if (generation !== requestId) return;
-      const code = error && typeof error === 'object' && 'code' in error ? `[${String(error.code)}] ` : '';
-      body.innerHTML = stateHtml('error', 'Markdown 编译失败', `${code}${error instanceof Error ? error.message : String(error)}`, 'file-error');
+      body.innerHTML = stateHtml('error', 'Markdown 编译失败', error instanceof Error ? error.message : String(error), 'file-error');
       resetRanges();
       setStatus('Markdown 编译失败', 'error');
     }
   };
-
-  const renderPayload = async (payload, generation) => {
-    const pathname = payload.path || currentPath;
-    setBreadcrumb(pathname);
-    setMeta(payload, fileTypeLabel(pathname, payload.encoding));
-    if (sourceToggle) sourceToggle.hidden = true;
-    if (payload.encoding === 'binary') {
-      body.innerHTML = stateHtml('empty', '二进制文件，暂不支持预览', `${formatFileSize(payload.size)} · ${pathname}`, 'file-binary');
+  const renderPayload = async (data, generation) => {
+    const pathname = data.path || currentPath;
+    const markdown = isMarkdownPath(pathname);
+    setMeta(data, fileTypeLabel(pathname, data.encoding));
+    setModeGroup(markdown, markdown);
+    if (data.encoding === 'binary') {
+      body.innerHTML = stateHtml('empty', '二进制文件，暂不支持预览', `${formatFileSize(data.size)} · ${pathname}`, 'file-binary');
       resetRanges();
       setStatus('二进制文件，不显示内容', 'neutral');
       return;
     }
-    if (isMarkdownPath(pathname)) {
-      await renderMarkdown(payload, generation);
+    if (markdown) {
+      if (mode === 'source') {
+        renderText(data.content, 'file-source-content');
+        setStatus(`Markdown 源码（Source）· ${formatFileSize(data.size)}`, 'ok');
+      } else {
+        await renderMarkdownPreview(data, generation);
+      }
       return;
     }
-    if (typeof payload.content !== 'string' || payload.content.trim() === '') {
-      body.innerHTML = stateHtml('empty', '空文件', `${formatFileSize(payload.size)} · ${pathname}`, 'file-empty');
+    if (typeof data.content !== 'string' || data.content.trim() === '') {
+      body.innerHTML = stateHtml('empty', '空文件', `${formatFileSize(data.size)} · ${pathname}`, 'file-empty');
       resetRanges();
       setStatus('空文件', 'neutral');
       return;
     }
-    renderText(payload.content);
-    setStatus(`${fileTypeLabel(pathname, payload.encoding)} 已加载 · ${formatFileSize(payload.size)}`, 'ok');
+    renderText(data.content);
+    setStatus(`${fileTypeLabel(pathname, data.encoding)} 已加载 · ${formatFileSize(data.size)}`, 'ok');
   };
-
-  const open = async (pathname) => {
+  const open = async (pathname, options = {}) => {
     const wanted = String(pathname ?? '');
     if (wanted === '') return;
+    if (options.mode) mode = normalizeEditorMode(options.mode);
     currentPath = wanted;
+    payload = null;
     const generation = ++requestId;
-    setBreadcrumb(wanted);
     setMeta(null, '');
-    setBusy(true);
+    setModeGroup(isMarkdownPath(wanted), isMarkdownPath(wanted));
     resetRanges();
+    setBusy(true);
     if (body) body.innerHTML = '<div class="c-state c-state--loading" data-testid="file-loading"><span class="c-spinner c-spinner--sm" aria-hidden="true"></span><strong>正在加载文件…</strong></div>';
     setStatus(`正在加载 ${wanted}…`, 'pending');
     try {
-      const payload = await api.getWorkspaceFile(wanted);
+      const data = await api.getWorkspaceFile(wanted);
       if (generation !== requestId) return;
-      currentPath = payload.path || wanted;
-      await renderPayload(payload, generation);
+      payload = data;
+      currentPath = data.path || wanted;
+      await renderPayload(data, generation);
+      onLoaded({ path: currentPath, payload: data, markdown: isMarkdownPath(currentPath) });
     } catch (error) {
       if (generation !== requestId) return;
       const mapped = mapFileError(error);
-      const testids = { 'too-large': 'file-too-large', protected: 'file-error', 'not-found': 'file-error', error: 'file-error' };
-      if (body) body.innerHTML = stateHtml(mapped.kind === 'too-large' ? 'error' : 'error', mapped.title, mapped.message, testids[mapped.kind] ?? 'file-error');
+      if (body) body.innerHTML = stateHtml('error', mapped.title, mapped.message, mapped.kind === 'too-large' ? 'file-too-large' : 'file-error');
       resetRanges();
+      setModeGroup(false, false);
       setStatus(`${mapped.title}${mapped.kind === 'too-large' ? `（上限 ${FILE_API_LIMIT / 1024} KiB）` : ''}`, 'error');
+      onError({ path: wanted, mapped });
     } finally {
       if (generation === requestId) setBusy(false);
     }
+  };
+  const setMode = async (value, { notify = false } = {}) => {
+    mode = normalizeEditorMode(value);
+    setModeGroup(Boolean(payload && isMarkdownPath(currentPath)), isMarkdownPath(currentPath));
+    if (payload && isMarkdownPath(currentPath)) await renderPayload(payload, requestId);
+    if (notify) onModeChange(mode);
+  };
+  const clear = () => {
+    requestId += 1;
+    currentPath = '';
+    payload = null;
+    ranges = [];
+    setBusy(false);
+    setMeta(null, '');
+    setModeGroup(false, false);
+    resetRanges();
+    if (body) body.innerHTML = stateHtml('empty', '选择一个文件', '从左侧文件树选择文件，或点击已打开的 tab。', 'file-empty');
+    setStatus('', 'neutral');
   };
 
   viewerRoot.addEventListener('click', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
+    const modeButton = target.closest('[data-file-mode]');
+    if (modeButton) {
+      void setMode(modeButton.getAttribute('data-file-mode') ?? 'preview', { notify: true });
+      return;
+    }
     if (target.closest('[data-testid="file-refresh"]')) {
       if (currentPath) void open(currentPath);
       return;
@@ -202,14 +228,8 @@ export function mountFileViewer(container, { onStatus = () => undefined } = {}) 
     if (target.closest('[data-testid="file-copy-path"]')) {
       if (!currentPath) return;
       const write = navigator.clipboard?.writeText?.(currentPath);
-      if (write) {
-        void write.then(
-          () => setStatus('已复制相对路径', 'ok'),
-          () => setStatus('复制失败，请手动选择路径', 'error'),
-        );
-      } else {
-        setStatus('复制失败，请手动选择路径', 'error');
-      }
+      if (write) void write.then(() => setStatus('已复制相对路径', 'ok'), () => setStatus('复制失败，请手动选择路径', 'error'));
+      else setStatus('复制失败，请手动选择路径', 'error');
       return;
     }
     if (target.closest('[data-testid="file-source-ranges"]')) {
@@ -235,7 +255,14 @@ export function mountFileViewer(container, { onStatus = () => undefined } = {}) 
     }
   });
 
-  if (body) body.innerHTML = stateHtml('empty', '选择一个文件', '从左侧文件树选择文件，只读查看（不上传/不执行 HTML）。', 'file-empty');
-  setBusy(false);
-  return { open, getPath: () => currentPath, getRanges: () => [...currentRanges] };
+  clear();
+  return {
+    open,
+    clear,
+    setMode,
+    refresh: () => (currentPath ? open(currentPath) : undefined),
+    getMode: () => mode,
+    getPath: () => currentPath,
+    getRanges: () => [...ranges],
+  };
 }

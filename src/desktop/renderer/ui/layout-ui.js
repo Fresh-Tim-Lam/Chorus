@@ -10,6 +10,7 @@ import {
   clampFilesExplorerWidth,
   clampSidebarWidth,
   clampSplitRatio,
+  FILES_EXPLORER_MAX,
   layoutCssVars,
   readLayout,
   resetLayout,
@@ -29,6 +30,12 @@ let activeDrag = null;
 
 export function getLayout() {
   return state ? { ...state } : readLayout();
+}
+
+/** 合并写回布局字段（tabs/active/mode 等），并保持 layout-ui 内部状态同步。 */
+export function updateLayout(patch) {
+  persist({ ...getLayout(), ...patch });
+  return getLayout();
 }
 
 function apply(layout) {
@@ -137,7 +144,7 @@ function handleKey(event, resizer) {
     if (event.key === 'ArrowLeft') persist({ ...current, filesExplorerCollapsed: false, filesExplorerWidth: adjustFilesExplorerWidth(current.filesExplorerWidth, -(step ? FILES_STEP_SHIFT : FILES_STEP)) });
     else if (event.key === 'ArrowRight') persist({ ...current, filesExplorerCollapsed: false, filesExplorerWidth: adjustFilesExplorerWidth(current.filesExplorerWidth, step ? FILES_STEP_SHIFT : FILES_STEP) });
     else if (event.key === 'Home') persist({ ...current, filesExplorerCollapsed: false, filesExplorerWidth: 200 });
-    else if (event.key === 'End') persist({ ...current, filesExplorerCollapsed: false, filesExplorerWidth: 420 });
+    else if (event.key === 'End') persist({ ...current, filesExplorerCollapsed: false, filesExplorerWidth: FILES_EXPLORER_MAX });
     else return;
   } else if (kind === 'split') {
     if (event.key === 'ArrowLeft') persist({ ...current, splitRatio: adjustSplitRatio(current.splitRatio, -(step ? SPLIT_STEP_SHIFT : SPLIT_STEP)) });
@@ -186,7 +193,7 @@ export function initLayout() {
   document.addEventListener('dblclick', (event) => {
     const target = event.target;
     if (target instanceof Element && target.closest('[data-resizer="files"]')) {
-      persist({ ...getLayout(), filesExplorerCollapsed: false, filesExplorerWidth: 240 });
+      persist({ ...getLayout(), filesExplorerCollapsed: false, filesExplorerWidth: 260 });
     }
   });
   window.addEventListener('resize', () => {

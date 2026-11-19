@@ -475,3 +475,28 @@ authority: machine
 
 
 
+
+<!-- archived team-memory-card section -->
+## dev-implementer · 前端 P0-B：Decisions 屏/6 导航/可拖拽布局/收口
+<!-- task-id: task-65 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-65「前端 P0-B：Decisions 屏/6 导航/可拖拽布局/收口」：src/desktop/main.ts, src/desktop/renderer/index.html, src/desktop/renderer/app.js, src/desktop/renderer/decisions-view.js, src/desktop/renderer/decisions-ui.js, src/desktop/renderer/command-view.js, src/desktop/renderer/views.js, src/desktop/renderer/styles.css, src/desktop/renderer/ui/icons.js, src/desktop/renderer/ui/layout.js, src/desktop/renderer/ui/layout-ui.js, src/desktop/renderer/ui/layout.css, src/desktop/renderer/ui/decisions.css, src/desktop/renderer/ui/primitives.js, src/desktop/renderer/ui/panels.js, src/desktop/renderer/ui/status.js, src/desktop/assets/ui/empty-decisions.svg, src/desktop/assets/ui/empty-history.svg, src/desktop/assets/ui/error.svg, src/desktop/renderer/README.md, src/desktop/assets/ui/README.md, tests/unit/desktop-renderer.test.ts, tests/unit/ui-factories.test.ts, tests/unit/ui-layout.test.ts, tests/unit/decisions-screen.test.ts, tests/unit/command-view.test.ts
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\primitives.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\panels.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\feedback.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\views.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\ui-factories.test.ts": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+

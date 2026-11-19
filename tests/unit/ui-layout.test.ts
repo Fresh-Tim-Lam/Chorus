@@ -20,8 +20,8 @@ describe('layout state (chorus.layout.v1)', () => {
   it('normalizes invalid/corrupt values to safe defaults', () => {
     expect(parseLayout('')).toEqual(DEFAULT_LAYOUT);
     expect(parseLayout('{bad json')).toEqual(DEFAULT_LAYOUT);
-    expect(parseLayout(JSON.stringify({ sidebarWidth: 9999, splitRatio: 9, sidebarCollapsed: 'yes' }))).toEqual({ sidebarWidth: 420, splitRatio: 0.7, sidebarCollapsed: false, filesExplorerWidth: 240, filesExplorerCollapsed: false });
-    expect(normalizeLayout({ sidebarWidth: 10, splitRatio: -1 })).toEqual({ sidebarWidth: 200, splitRatio: 0.3, sidebarCollapsed: false, filesExplorerWidth: 240, filesExplorerCollapsed: false });
+    expect(parseLayout(JSON.stringify({ sidebarWidth: 9999, splitRatio: 9, sidebarCollapsed: 'yes' }))).toEqual({ ...DEFAULT_LAYOUT, sidebarWidth: 420, splitRatio: 0.7 });
+    expect(normalizeLayout({ sidebarWidth: 10, splitRatio: -1 })).toEqual({ ...DEFAULT_LAYOUT, sidebarWidth: 200, splitRatio: 0.3 });
   });
 
   it('reads/writes/resets localStorage with error tolerance', () => {
@@ -29,12 +29,22 @@ describe('layout state (chorus.layout.v1)', () => {
     const fake = { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) };
     expect(readLayout(fake)).toEqual(DEFAULT_LAYOUT);
     const written = writeLayout(fake, { sidebarWidth: 300, sidebarCollapsed: true, splitRatio: 0.62, filesExplorerWidth: 300, filesExplorerCollapsed: true });
-    expect(written).toEqual({ sidebarWidth: 300, sidebarCollapsed: true, splitRatio: 0.62, filesExplorerWidth: 300, filesExplorerCollapsed: true });
+    expect(written).toEqual({ ...DEFAULT_LAYOUT, sidebarWidth: 300, sidebarCollapsed: true, splitRatio: 0.62, filesExplorerWidth: 300, filesExplorerCollapsed: true });
     expect(readLayout(fake)).toEqual(written);
     expect(resetLayout(fake)).toEqual(DEFAULT_LAYOUT);
     expect(readLayout({ getItem: () => { throw new Error('blocked'); } })).toEqual(DEFAULT_LAYOUT);
     expect(writeLayout({ setItem: () => { throw new Error('quota'); } }, {})).toEqual(DEFAULT_LAYOUT);
     expect(fake.getItem(LAYOUT_STORAGE_KEY)).toBeTruthy();
+  });
+
+  it('normalizes additive Files tabs/mode fields and defaults P1 preview fields', () => {
+    const normalized = normalizeLayout({ filesTabs: ['src/a.ts', 'src/a.ts', '../bad', '/abs', 'docs/readme.md'], filesActiveTab: 'docs/readme.md', filesEditorMode: 'source', filesPreviewWidth: 999, filesPreviewCollapsed: false });
+    expect(normalized.filesTabs).toEqual(['src/a.ts', 'docs/readme.md']);
+    expect(normalized.filesActiveTab).toBe('docs/readme.md');
+    expect(normalized.filesEditorMode).toBe('source');
+    expect(normalized.filesPreviewWidth).toBe(480);
+    expect(normalized.filesPreviewCollapsed).toBe(false);
+    expect(normalizeLayout({ filesTabs: ['a'], filesActiveTab: 'missing', filesEditorMode: 'split' })).toMatchObject({ filesTabs: ['a'], filesActiveTab: 'a', filesEditorMode: 'preview' });
   });
 
   it('converts layout to CSS vars and keyboard-adjusts within bounds', () => {
@@ -49,9 +59,9 @@ describe('layout state (chorus.layout.v1)', () => {
     expect(clampSidebarWidth(300, 960)).toBe(300);
     expect(clampSplitRatio(Number.NaN)).toBe(0.5);
     expect(clampFilesExplorerWidth(240)).toBe(240);
-    expect(clampFilesExplorerWidth(999)).toBe(420);
+    expect(clampFilesExplorerWidth(999)).toBe(320);
     expect(clampFilesExplorerWidth(240, 600)).toBe(232);
     expect(adjustFilesExplorerWidth(240, 8)).toBe(248);
-    expect(adjustFilesExplorerWidth(416, 24)).toBe(420);
+    expect(adjustFilesExplorerWidth(416, 24)).toBe(320);
   });
 });
