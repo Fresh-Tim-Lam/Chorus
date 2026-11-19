@@ -14,7 +14,7 @@ function mount() {
   if (window.__CHORUS_ANNOTATOR__ || window.__CHORUS_STATE__?.dev !== true) return;
   const host = document.createElement('div');
   host.id = '__chorus_annotator_host__';
-  Object.assign(host.style, { all: 'initial', position: 'fixed', top: '0', left: '0', width: '0', height: '0', zIndex: '2147483000', pointerEvents: 'none' });
+  Object.assign(host.style, { all: 'initial', position: 'fixed', top: '0', left: '0', width: '100%', height: '100%', zIndex: '2147483000', pointerEvents: 'none' });
   const root = host.attachShadow({ mode: 'open' });
   root.innerHTML = `<style>${ANNOTATOR_STYLE}</style>${ANNOTATOR_TEMPLATE}`;
   (document.body || document.documentElement).appendChild(host);
@@ -145,7 +145,7 @@ function mount() {
   };
   const doFlush = async () => {
     if (state.flushing || state.outbox.length === 0 || window.navigator.onLine === false) return;
-    state.flushing = true;
+    state.flushing = true; let flushError = null;
     try {
       for (const operation of [...state.outbox]) {
         try {
@@ -161,15 +161,15 @@ function mount() {
           state.outbox = removeOutbox(state.outbox, operation.key);
           persist();
           renderList();
-        } catch {
-          setStatus(formatSyncState(state.outbox.length), 'warn');
-          state.degraded = true;
-          break;
+        } catch (error) {
+          flushError = error instanceof Error ? error.message : String(error);
+          state.degraded = true; break;
         }
       }
     } finally {
       state.flushing = false;
-      syncStatus();
+      if (flushError) setStatus(`保存失败：${flushError}`, 'error');
+      else syncStatus();
     }
   };
   const loadServer = async () => {
@@ -189,7 +189,7 @@ function mount() {
     }
   };
   const save = () => {
-    if (!state.pending) return;
+    if (!state.pending) { setStatus('没有待保存的批注，请重新点选', 'error'); return; }
     const selector = $('[data-field="selector"]').value.trim() || state.pending.selector;
     const text = $('[data-field="text"]').value.trim();
     const note = $('[data-field="note"]').value.trim();
