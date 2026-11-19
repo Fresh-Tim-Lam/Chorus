@@ -4,7 +4,7 @@
 > **目标读者**：用户、设计小组、Lead、桌面壳实现者。
 > **关联**：[`../../design/0010-mvp-shell-and-resident-workspace.md`](../0010-mvp-shell-and-resident-workspace.md) §6（品牌硬性验收）、[`../../design/0011-icon-concepts.md`](../0011-icon-concepts.md)（**已撤回的 Lead 临时草图**，仅作反例/边界说明）、[`../../conventions/lexicon.md`](../../conventions/lexicon.md)。
 
-## 当前产出（2026-11-17）
+## 当前产出（2026-11-19）
 
 | 文件 | 内容 | 状态 |
 |---|---|---|
@@ -13,11 +13,15 @@
 | [`concepts/concepts.md`](concepts/concepts.md) | 每个方向的几何、色值、16px 处理、风险与生图提示词 | 概念阶段 |
 | [`concepts/boards/overview-board.png`](concepts/boards/overview-board.png) | 4 个方向总览板（自绘矢量，不是 AI 成品） | 概念阶段 |
 | [`final/01-refrain-c/`](final/01-refrain-c/) | 用户选定的 **01-v1** 矢量精修（v1.4 两端真半圆）、16px 光学版、`.ico`/`.png` 全尺寸 | **资产层完成（design-lead r5 approve）；用户 L6 待 S1 实机** |
+| [`frontend-system.md`](frontend-system.md) | **前端设计体系 v0.2**：token/控件工厂/布局系统/Decisions 交互/迁移策略/P0 范围（**已对齐 task-59 决策 API**，不重复设计存储/API） | P0 草案 v0.2（2026-11-19，task-63 修正；待 dev 开工前 Lead 评审） |
+| [`frontend-inventory.md`](frontend-inventory.md) | **控件/布局清单 v0.2**：ID、层级、优先级、变体/状态、工厂 API、DOM/testid、验收、迁移映射；UI-5 已由 task-59 覆盖 | P0 草案 v0.2（随体系评审） |
+| [`frontend-visual-handoff.md`](frontend-visual-handoff.md) | **视觉交付清单 v0.2**（task-61）：图标/空态插画/决策卡状态/布局 chrome、命名目录与验收（**动作/状态已对齐 task-59**） | P0 清单 v0.2（task-61 输入） |
 
 ## 职责
 
 - 品牌核心叙事：把 Chorus 的内核（多声部、合鸣、组织、循环、可靠基座 + 涌现）转成视觉语言；
 - 图标系统：概念 → 用户选择 → 矢量重绘 → `.ico`/`.png` 多尺寸导出；
+- **前端设计体系（2026-11-19 起）**：桌面 UI 的设计 token、控件工厂、布局系统、Decisions 交互规范与组件清单；前后端实现由 dev-implementer 承接，视觉资产由 visual-designer 承接；
 - 桌面壳品牌：应用名、窗口标题、任务栏/Alt-Tab、关于页、启动画面；
 - 视觉规范：色板、字体、间距、动效（可选）与禁止项；
 - 与 DSH 的差异化审计：确保用户能一眼区分 Chorus 与 DSH。
@@ -25,6 +29,7 @@
 ## 边界
 
 - **不做产品代码/Electron 实现**；最终资产交给桌面壳实现者接入；
+- 前端设计体系（frontend-system/inventory/visual-handoff）**只出规范与清单**：`src/desktop/renderer/**` 与 daemon API 由 dev-implementer 实现，视觉资产由 visual-designer 交付到 `artifacts/brand/ui/**`，design-lead 不直接改 `src/`；
 - **不自己拍板最终图标**：设计小组出 3–5 个可比较方案 + 推荐，用户选择；
 - **不使用 Lead 的临时草图作为正式设计**；如参考，必须重新绘制并记录；
 - 最终图标必须**矢量重绘**，不能直接把 AI 位图缩到 16px；

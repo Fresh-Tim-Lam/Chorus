@@ -167,6 +167,7 @@
 | D59 | 慢 leader 按需触发：快 leader 决定一次非审批审查；独立 session；高风险/歧义/冲突才触发；失败继续 worker 但明确标注；结果/事件/UI badge 可追溯；worker max-tokens 截断显式提示 | P1 | D52/D54；task-58 | 真实高风险请求触发 slowReview=true 且 dissent 可见；普通请求不触发；153 tests 全绿 |
 | D60 | MVP 文档编译/预览：按**能力**建 `src/document/`（Markdown 适配器 `formats/markdown/`，不建 `src/markdown`/`src/c`/`src/python`）；移植 Memoria 编译器子集（用户自有项目，D-068；保留来源/许可）；先做源码范围可映射的 block/inline AST → 安全 HTML 预览，再为后续 IDE 源码↔预览同步留接口；设计/布局由前端设计组收口；task-62 | P1 | D-068；用户新需求；task-60 设计规范 | 同一 Markdown 渲染稳定、可定位到源码行、前端可显示；不把 Memoria 图谱/FSRS/全应用带入 MVP |
 | D61 | 决策/拍板协议 + Decision Inbox：结构化 DecisionRequest；持久 append-only；幂等、resolve 仅 user、agent 只能 create/wait/cancel；wait 超时明确“未批准”；Command 屏最小收件箱 | P1 | task-59；D-063 | 真实 API 全链路；174 tests 全绿；重启不丢；前端视觉待设计组 |
+| D62 | 前端设计体系 P0：token/控件工厂/6 导航/Decisions 屏/可拖拽布局；不引入框架；复用现有决策 API；设计规范 + 视觉资产 + 实现拆 UI-1..9 | P1 | D-070；task-60/61/63/64/65 | 规范可执行；视觉资产交付；P0-A/B 实现；用户 L6 验收 |
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 
