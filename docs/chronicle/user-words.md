@@ -1,0 +1,100 @@
+# 用户原话时间戳档案（user-words）
+
+> **用途**：逐字记录用户原话与时间；append-only。规则见 [`README.md`](README.md)。
+> **目标读者**：用户、Lead、todo-curator、需要回溯需求来源的成员。
+> **状态**：现行（2026-11-19 建立；3 条回填 + 1 条逐字 turn 40）。
+> **关联**：[`README.md`](README.md)、[`../../todo/requests.md`](../../todo/requests.md)（需求处理视角）、[`../working/ideas.md`](../working/ideas.md)。
+
+**阅读规则**
+
+- 原话以 ` ```text ` 代码块为字节级原文（Markdown 渲染可能折叠连续空格，以代码块为准）；带 `verbatim_sha256` 的条目可用该哈希核对原文是否被改动；
+- `summary:` 只是导航，不是原话；`timestamp: unknown` 表示精确时刻不可考，`date_known` 仅为日期；
+- 新条目追加在末尾；更正不覆盖原文，另起 `## 更正` 条目并用 `supersedes:` 指向旧条目；
+- 密钥/凭据只允许 `[REDACTED:<type>]` 标记，并写 `redaction: true`。
+
+---
+
+## U-20261118-01 · timestamp: unknown · 2026-11-18 · 单 agent skill 沉淀与日志撰写机制
+
+- timestamp: unknown
+- date_known: 2026-11-18
+- timestamp_source: 原始发送时刻未记录；日期来自 `todo/requests.md` 2026-11-18「单 agent skill 沉淀与日志撰写机制」节
+- timezone: Asia/Shanghai
+- source: user → Lead（task-42）→ `todo/requests.md`
+- turn: unknown
+- status: backfilled-time-unknown
+> 原文（逐字，含空格/标点）：
+```text
+后续还要开发 单agent skill沉淀、日志撰写机制，一方面可以辅助团队组织 、一方面可以总结、积累经验，
+```
+- summary: 用户要求后续开发单 agent skill 沉淀与日志撰写机制，服务团队组织与经验积累。
+- tags: [skills, worklog, requirements]
+- evidence: [`todo/requests.md` 2026-11-18 节](../../todo/requests.md)；`docs/design/0013-agent-skill-and-worklog.md`
+
+---
+
+## U-20261119-01 · timestamp: unknown · 2026-11-19 · 软件工程知识团队
+
+- timestamp: unknown
+- date_known: 2026-11-19
+- timestamp_source: 原始发送时刻未记录；日期来自 `todo/requests.md` 2026-11-19「软件工程知识团队」节
+- timezone: Asia/Shanghai
+- source: user → Lead（task-44）→ `todo/requests.md`
+- turn: unknown
+- status: backfilled-time-unknown
+> 原文（逐字，含空格/标点）：
+```text
+进todo: 除了调研论文的研发团队， 还得有懂开发协作流程的软件工程知识的团队，专门对事例进行分析，然后内部研讨系统的分析方法，服务于我们的基准、实验等基础设施
+```
+- summary: 用户要求在论文研究团队之外，另建软件工程知识团队分析事例、研讨方法，服务基准/实验基础设施。
+- tags: [requirements, se-knowledge-team, benchmarks]
+- evidence: [`todo/requests.md` 2026-11-19 节](../../todo/requests.md)；`docs/design/0014-software-engineering-knowledge-team.md`
+
+---
+
+## U-20261119-02 · timestamp: unknown · 2026-11-19 · 团队架构可视化 + AOCI 给 Chorus 配
+
+- timestamp: unknown
+- date_known: 2026-11-19
+- timestamp_source: 原始发送时刻未记录；日期来自 `todo/requests.md` 2026-11-19「团队架构可视化 + AOCI 给 Chorus 配」节
+- timezone: Asia/Shanghai
+- source: user → Lead（task-45）→ `todo/requests.md`
+- turn: unknown
+- status: backfilled-time-unknown
+> 原文（逐字，含空格/标点）：
+```text
+写入todo:   chorus里面的团队需要架构可视化 可以基于covenant魔改；   AOCI可以给chorus配
+```
+- summary: 用户要求把 Chorus 内部团队架构可视化（可基于 Covenant 魔改）写进 todo，并授权给 Chorus 配置 AOCI。
+- tags: [visualization, covenant, aoci, requirements]
+- evidence: [`todo/requests.md` 2026-11-19 节](../../todo/requests.md)；`docs/design/0016-architecture-visualization-in-chorus.md`、`docs/design/0017-aoci-chorus-bootstrap.md`
+
+---
+
+## U-20261119-03 · 2026-11-19T09:11:03+08:00 · 快慢 leader 分工与需求分析通道（判决）
+
+- timestamp: 2026-11-19T09:11:03+08:00
+- timezone: Asia/Shanghai
+- source: turn 40 / user via lead
+- turn: 40
+- status: verbatim
+- verbatim_sha256: 82936192b809fef3759d2b1be9ba09d630f056c0781877ecdd28cf149d3ee6b4
+- verbatim_provenance: Lead 2026-11-19 投递；与 DSH 会话记录核对（记录中多空格以 `·`(U+00B7) 显示，还原为半角空格后与投递逐字一致）；sha256 基于还原文本
+> 原文（逐字，含空格/标点；字节级以 text 块为准）：
+```text
+判决：以下内容你来（综合多方因素）决定由todoagent承担还是新招一个副手： 我需要一个通道/agent专门把用户的话抄录到一个文档，留痕（打时间戳，注意时间戳是一个重要的档案记录手段），记住用户的思想，然后保持一个了解项目overview的状态，这个工作我不知道如何用自然语言抽象；   chorus设计： 这个是dsh无法解决的痛点，所有内容只能lead编排和触发，扼杀了很多智能，leader负荷爆炸，  首先用户的话有准确程度的区分，有复杂程度的区分，  定义一些agent，消息通道（可以绕过agent避免浪费或者消息失真） 首先是面向首屏的agent， 这是和用户沟通的主要通道，上下文变换很快，我称之为快leader， 这有不利的点， 所以我们需要慢leader，  不被频繁地触发（意味着上下文更新）， 同时保持对项目大体设计的认识，这个人可以有专门的文档文件夹作为工作区自行维护记忆，     我们还需要需求分析  需求评测，  这个分类讨论情况有点繁杂，  数学上这个的设计可能取决于 现实场景的种类的集合， 而我们还要给这个”模块" 做抽象和设计， 使得能够高效处理各种情况， 比如有的需求模糊需要 反馈确认分析，  有的需求很长需要整理，  有的命令式口令只需要超轻量LLM判别或者直接打通到下游触发工作等等，  所以本项目必须系统化，规范化，体系化一个文档文件夹对各种业务场景进行分析， 才能帮助继续工作抽象
+```
+- summary: 用户把「抄录/留痕通道 + 项目 overview 维持 + 快 leader（高频对话）/慢 leader（低频、维护项目设计记忆）+ 需求分析与评测模块化 + 业务场景文档体系」的职责划分，判决给 todoagent 或新副手（由 todo-curator 综合决定）；核心痛点是所有内容只能由 Lead 编排触发，扼杀智能、Lead 负荷爆炸；需求需按准确度/复杂度分类，并定义消息通道与场景化处理（模糊需反馈确认、长需求需整理、口令式直达下游）。
+- tags: [leadership, requirements, channels, chronicle]
+- evidence: Lead 投递原话 2026-11-19（task-47）；时间戳 `2026-11-19T09:11:03+08:00`、source=`turn 40 / user via lead` 由 Lead 提供；逐字校验用 metadata `verbatim_sha256`
+
+---
+
+## 索引（按入库顺序）
+
+| ID | 时间 | 标签 | 状态 |
+|---|---|---|---|
+| U-20261118-01 | unknown（2026-11-18） | skills, worklog | 回填 |
+| U-20261119-01 | unknown（2026-11-19） | se-knowledge-team | 回填 |
+| U-20261119-02 | unknown（2026-11-19） | visualization, aoci | 回填 |
+| U-20261119-03 | 2026-11-19T09:11:03+08:00 | leadership, requirements | **逐字（turn 40，sha256 已记）** |

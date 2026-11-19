@@ -146,6 +146,14 @@
 | D43 | AOCI 独立 Chorus 实例：探针 → `init` → scope/排除 → `scan` baseline → `.aoci` git 边界 → owner/回滚预案（人工执行） | P1 | 用户授权（已有）；Lead 指派 Indexer；0017 Q1–Q4 | `aoci.txt`/`.aoci` 生成且 baseline 绑定 commit；`.env`/artifacts/PDF 被排除；AGENTS.md 改动已 review |
 | D44 | `aoci-chorus` MCP 注册 + 首次索引（overview/maintain/update 批次 + verify aligned）+ 文档分工/索引链接 | P1 | D43；现有 aoci/aoci-covenant 不动 | overview 返回 Chorus root；verify aligned；现有两实例零改动；文档已链接 |
 
+## 后续工作项：快/慢 leader 与消息通道（D45–D47）
+
+| ID | 工作项 | 优先级 | 依赖 | 验收 |
+|---|---|---|---|---|
+| D45 | P0 手动路由：Lead 按 0018 §4.4 分类；todo-curator 逐条 chronicle；slow-leader 维护 overview；3 条真实消息路由演练 + 记录 | P1 | 0018 确认；chronicle 已建 | ≥3 条消息有分类/通道/执行者记录；overview 有 `last_verified_at` |
+| D46 | 需求分析流程：`docs/requirements/` 场景表/决策表/评测 rubric（slow-leader 起草、Lead 批准） | P1 | D45；Lead 批目录 | 每条规则有真实消息证据；未分类走 C4；月度误判复盘 |
+| D47 | 抄录自动化：用户消息→chronicle 的确定性管道 + 日检对账 + dispatch-log turn 关联；不新增抄录 agent | P2 | D45；Chorus/脚本层 | 每条用户消息有 chronicle 条目或缺口告警；重复投递幂等 |
+
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 
 ## P1 准备

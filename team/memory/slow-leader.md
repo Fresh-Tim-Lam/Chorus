@@ -1,0 +1,19 @@
+# 记忆卡：slow-leader
+
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 0 older section(s) · truncated: false -->
+
+## slow-leader · 设计：快/慢 leader、抄录通道与需求分析/场景分类
+<!-- task-id: task-46 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-46「设计：快/慢 leader、抄录通道与需求分析/场景分类」：docs/design/0018-fast-slow-leadership-and-requirement-triage.md, docs/design/README.md, docs/architecture/overview.md, docs/architecture/README.md, docs/slow-leader/README.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 read 失败：Error: cannot read "D:\AAA_Project\Chorus\docs\chronicle\user-words.md": not found
+- 工具 team_task_get 失败：Error: team task "task-48" not found
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）

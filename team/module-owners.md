@@ -20,6 +20,8 @@
 | `src/desktop/renderer/` | dev-implementer（结构）+ design-lead（视觉规范） | 渲染结构/交互由实现 owner；品牌/颜色/组件规范由设计 owner | 视觉改动需 design-lead 检查 |
 | `arch/`、`todo/`、`team/`、`docs/design/`（非 brand） | **Lead** | 契约、计划、决策、团队记忆 | 需求条目由 todo-curator 起草，Lead 定稿 |
 | `docs/working/`、`docs/guides/`、`docs/reference/` | **docs-curator** | 工作笔记、指南、参考文档 | 不写 `todo/` 决策 |
+| `docs/chronicle/` | **todo-curator** | 用户原话时间戳档案（append-only、原文/摘要分离） | 不写需求分析/决策；不复制原文到别处 |
+| `docs/architecture/`、`docs/slow-leader/` | **slow-leader** | 运行态 overview、慢 leader 记忆工作区 | 只写事实/提案，不派单、不改 `todo/` |
 | `docs/design/brand/` | **design-lead** | 品牌叙事、视觉规范 | 与 visual-designer 协作 |
 | `artifacts/brand/` | **visual-designer** | 图标/视觉资产 | 产物，不是产品代码 |
 | `research/`、`research/archive/` | **research-lead（计划中；暂由 Lead 兼）** | 论文来源、笔记、课程档案 | 研究团队尚未 spawn；档案只读 |

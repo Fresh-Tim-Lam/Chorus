@@ -52,6 +52,22 @@
       "domain": "visual",
       "status": "active",
       "source": "dsh-transition-2026-11-18"
+    },
+    {
+      "id": "todo-curator",
+      "name": "todo-curator",
+      "role": "Requirements Curator",
+      "domain": "requirements",
+      "status": "active",
+      "source": "team-expansion-2026-11-19"
+    },
+    {
+      "id": "slow-leader",
+      "name": "slow-leader",
+      "role": "Slow Leader",
+      "domain": "architecture",
+      "status": "active",
+      "source": "team-expansion-2026-11-19"
     }
   ],
   "taskTeams": [

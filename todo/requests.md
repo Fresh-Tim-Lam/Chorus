@@ -195,3 +195,16 @@
 - AOCI 提案 [`docs/design/0017-aoci-chorus-bootstrap.md`](../docs/design/0017-aoci-chorus-bootstrap.md)：独立 Chorus 实例 `aoci-chorus`（`--repo D:\AAA_Project\Chorus`），不覆盖 Memoria/Covenant；scope 排除（`.env`/artifacts/node_modules/PDF 等）、baseline/首索引、Indexer 独占写、探针→init→scan→verify 步骤、回滚与风险；**本次只规划，不执行 init/不写索引**；
 - `todo/plan.md` 续接 D39–D44（可视化 4 项 + AOCI 2 项），开放问题第 7/8 条；工作笔记 [`docs/working/2026-11-19-architecture-viz-and-aoci.md`](../docs/working/2026-11-19-architecture-viz-and-aoci.md)；
 - 当前均为**提议**，待用户/Lead 裁决 0016 §10 / 0017 §9；未改代码/AGENTS/品牌/`tool/covenant/`；未配置真实 AOCI；未 commit。
+
+## 2026-11-19 快/慢 leader、抄录通道与需求分析（判决）
+
+**用户原话**：
+
+> 判决：以下内容你来（综合多方因素）决定由todoagent承担还是新招一个副手： 我需要一个通道/agent专门把用户的话抄录到一个文档，留痕（打时间戳，注意时间戳是一个重要的档案记录手段），记住用户的思想，然后保持一个了解项目overview的状态，这个工作我不知道如何用自然语言抽象；   chorus设计： 这个是dsh无法解决的痛点，所有内容只能lead编排和触发，扼杀了很多智能，leader负荷爆炸，  首先用户的话有准确程度的区分，有复杂程度的区分，  定义一些agent，消息通道（可以绕过agent避免浪费或者消息失真） 首先是面向首屏的agent， 这是和用户沟通的主要通道，上下文变换很快，我称之为快leader， 这有不利的点， 所以我们需要慢leader，  不被频繁地触发（意味着上下文更新）， 同时保持对项目大体设计的认识，这个人可以有专门的文档文件夹作为工作区自行维护记忆，     我们还需要需求分析  需求评测，  这个分类讨论情况有点繁杂，  数学上这个的设计可能取决于 现实场景的种类的集合， 而我们还要给这个”模块" 做抽象和设计， 使得能够高效处理各种情况， 比如有的需求模糊需要 反馈确认分析，  有的需求很长需要整理，  有的命令式口令只需要超轻量LLM判别或者直接打通到下游触发工作等等，  所以本项目必须系统化，规范化，体系化一个文档文件夹对各种业务场景进行分析， 才能帮助继续工作抽象
+
+**处理**：
+
+- Lead 判决：不二选一；高频机械抄录继续由 **todo-curator** 承担（`docs/chronicle/`，turn 40 已逐字归档）；新增 **slow-leader** 副手只做低频 overview/架构/需求分析；Lead 继续兼任快 leader；需求分析/评测先做流程，不新增专职需求 agent；长期抄录应由确定性脚本承担（D-048）；
+- 设计 [`docs/design/0018-fast-slow-leadership-and-requirement-triage.md`](../docs/design/0018-fast-slow-leadership-and-requirement-triage.md)、overview [`docs/architecture/overview.md`](../docs/architecture/overview.md)、慢 leader 工作区 [`docs/slow-leader/README.md`](../docs/slow-leader/README.md)、用户原话档案 [`docs/chronicle/README.md`](../docs/chronicle/README.md)；
+- `todo/plan.md` 续接 D45–D47（P0 手动路由、需求分析流程、抄录自动化）；
+- 团队事实同步为 8 人（新增 todo-curator、slow-leader），D-049；未改代码/品牌；chronicle/0018 等文档待 commit。

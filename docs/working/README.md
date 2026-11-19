@@ -45,6 +45,7 @@
 | [`2026-11-18-agent-skill-and-worklog.md`](2026-11-18-agent-skill-and-worklog.md) | 单 agent skill 沉淀 + 日志撰写机制：提案摘要、设计缺口、待裁决 Q1–Q7、候选去向（对应 0013 / plan D20–D27） | 现行（2026-11-18，task-42） |
 | [`2026-11-19-software-engineering-knowledge-team.md`](2026-11-19-software-engineering-knowledge-team.md) | 软件工程知识团队：提案摘要、设计缺口、待裁决 Q1–Q7、候选去向（对应 0014 / plan D29–D35） | 现行（2026-11-19，task-44） |
 | [`2026-11-19-architecture-viz-and-aoci.md`](2026-11-19-architecture-viz-and-aoci.md) | 团队架构可视化（Covenant 魔改边界/数据管道）+ AOCI 给 Chorus 配独立实例：提案摘要、缺口、待裁决（对应 0016/0017 / plan D39–D44） | 现行（2026-11-19，task-45） |
+| [`2026-11-19-chronicle.md`](2026-11-19-chronicle.md) | 用户原话时间戳档案（chronicle）：格式/时间戳策略/幂等/脱敏、回填 3 条、turn 40 待补与自动投递缺口（入口 `docs/chronicle/`） | 现行（2026-11-19，task-47） |
 
 ## 变更记录
 
@@ -58,3 +59,4 @@
 | 2026-11-18 | 登记 `2026-11-18-agent-skill-and-worklog.md`：单 agent skill 沉淀 + 日志撰写机制提案（0013 / plan D20–D27）（todo-curator，任务 task-42）。 |
 | 2026-11-19 | 登记 `2026-11-19-software-engineering-knowledge-team.md`：软件工程知识团队提案（0014 / plan D29–D35）（todo-curator，任务 task-44）。 |
 | 2026-11-19 | 登记 `2026-11-19-architecture-viz-and-aoci.md`：团队架构可视化 + AOCI 独立实例提案（0016/0017 / plan D39–D44）（todo-curator，任务 task-45）。 |
+| 2026-11-19 | 登记 `2026-11-19-chronicle.md`：用户原话时间戳档案机制（`docs/chronicle/`；3 条回填 + turn 40 待补）（todo-curator，任务 task-47）。 |

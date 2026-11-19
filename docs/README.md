@@ -15,6 +15,9 @@
 | `experiments/` | 机制实验预注册与结论 | [`experiments/README.md`](experiments/README.md) |
 | `sessions/` | 会话交接摘要 | [`sessions/README.md`](sessions/README.md) |
 | `working/` | 工作笔记与临时想法规范化（docs-curator 维护） | [`working/README.md`](working/README.md) |
+| `chronicle/` | 用户原话时间戳档案（append-only；todo-curator 维护） | [`chronicle/README.md`](chronicle/README.md) |
+| `architecture/` | 项目运行态 overview（慢 leader 维护；事实/提案分离） | [`architecture/README.md`](architecture/README.md) |
+| `slow-leader/` | 慢 leader 记忆工作区（低频触发/第二意见） | [`slow-leader/README.md`](slow-leader/README.md) |
 | `prompts/` | 可复用提示词模板 | [`prompts/README.md`](prompts/README.md) |
 | `refs/` | 开发参考资料摘录 | [`refs/README.md`](refs/README.md) |
 | `migration/` | DSH 过渡团队/工作区迁移冻结包与 parity 记录 | [`migration/README.md`](migration/README.md) |
@@ -58,6 +61,9 @@
 | [`design/0015-module-ownership-and-index.md`](design/0015-module-ownership-and-index.md) | 模块 owner、文件粒度与索引边界；AOCI 现状（未绑定 Chorus）与维护责任 |
 | [`design/0016-architecture-visualization-in-chorus.md`](design/0016-architecture-visualization-in-chorus.md) | Chorus 内团队架构可视化：Covenant 适配层/魔改边界、数据管道、Team 屏入口（提议） |
 | [`design/0017-aoci-chorus-bootstrap.md`](design/0017-aoci-chorus-bootstrap.md) | 为 Chorus 配独立 AOCI 实例：注册/scope/baseline/首索引/维护 owner（提议） |
+| [`design/0018-fast-slow-leadership-and-requirement-triage.md`](design/0018-fast-slow-leadership-and-requirement-triage.md) | 快/慢 leader、抄录通道、需求分类与场景分流（提议） |
+| [`chronicle/README.md`](chronicle/README.md) | 用户原话时间戳档案：原文/摘要分离、append-only、幂等 |
+| [`architecture/overview.md`](architecture/overview.md) | 项目 overview：运行态事实、角色、状态与漂移（慢 leader 维护） |
 | [`design/brand/README.md`](design/brand/README.md) | 品牌与视觉设计小组：职责、边界、产出与验收 |
 | [`experiments/experiment-log.md`](experiments/experiment-log.md) | 机制实验日志（EXP-001 N1 baseline 预注册） |
 | [`experiments/n1-experiment-protocol.md`](experiments/n1-experiment-protocol.md) | N1 实验协议：环境、资源档位、基准集、复现性与判定 |
