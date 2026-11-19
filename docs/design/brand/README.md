@@ -19,6 +19,7 @@
 | [`frontend-files-layout-options.md`](frontend-files-layout-options.md) | **Files 布局重做选项（task-75）**：A VS Code 式 / B 文档工作台 / C 最小改动；树/文本导航、layout v1、UI-13..、5 个待拍板问题 | 方案草案 2026-11-19（**待用户拍板**） |
 | [`frontend-sessions.md`](frontend-sessions.md) | **Sessions（task-77）**：Command→Sessions（6 nav）、混合会话流/五状态/context/composer/Advanced、UI-17..、待拍板 | P0 设计草案 2026-11-19（待 Lead/dev） |
 | [`frontend-shell-vscode.md`](frontend-shell-vscode.md) | **VS Code Shell（task-80）**：7 nav/Files 顶级/Workspace Overview/多工作区切换/daemon 重启/UI-21..、待拍板 | P0 设计草案 2026-11-19（待用户拍板） |
+| [`frontend-annotation-triage.md`](frontend-annotation-triage.md) | **批注 Triage（task-82）**：来源/角色/字段/verdict/状态回写；当前 3 open + 1 deleted 归口；Lead 只路由不判 UI | 流程规范 2026-11-19（生效） |
 | [`frontend-visual-handoff.md`](frontend-visual-handoff.md) | **视觉交付清单 v0.2（task-61）**：图标/空态插画/决策卡状态/布局 chrome、命名目录与验收；**task-68 追加 P0-E Files 图标（§3.6）** | P0 清单 v0.2 + P0-E 增量（2026-11-19） |
 | [`frontend-visual-review.md`](frontend-visual-review.md) | **视觉资产评审 v0.2（task-66）**：对 92 个交付文件独立核验，verdict=request-changes；必改 M1–M5、可选 O1–O7、v0.3 要求与证据 | 评审记录 2026-11-19（v0.3 已复审通过，见下条） |
 | [`frontend-visual-review-v03.md`](frontend-visual-review-v03.md) | **视觉资产复审 v0.3（task-67）**：M1–M5 + O1/O2 复核、v0.2 保留核验、机器校验；verdict=approve；三类集成边界；C1 非阻塞文字订正 | 复审记录 2026-11-19（approve；待 visual 收口 C1/C2） |

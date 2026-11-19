@@ -186,6 +186,8 @@
 | D78 | 批注板反馈修正：面板背景改为 0.97 不透明+blur；列表/编辑区增加删除批注（soft delete tombstone，GET 过滤），保留 Resolve/编辑；定向测试 6/6 | P0 | 用户反馈背景太透明/没有删除；D-091 | 刷新生效；可删除并保留审计 |
 | D79 | VS Code 风格 Shell 设计完成：7 nav（Files 与 Workspace 同级）、无 activity bar（P1）、Files 全高 Explorer+editor、Workspace Overview、topbar workspace switcher、daemon 重启切换、活跃任务阻止切换；UI-21..23 待实现 | P1 | 用户要求 Files 同级/VS Code 风格/多工作区；task-80；D-094 | 设计完成；实现排在前置改造后 |
 | D80 | 多工作区架构方案完成：应用级 userData `workspaces.json`、P0 停旧→ensure 新（单活跃）、活跃任务阻止切换、控制面走 Electron IPC、不扩 `/api/workspaces`；前置需 app root/workspace root 分离、应用数据目录、单实例锁、`/api/state` additive；plain 工作区 P0 拒绝，P1 显式初始化 | P1 | 用户要求多工作区；task-81；D-093 | 待前置改造；注册表/切换/UI 随后 |
+| D81 | 批注 triage 协议完成（task-82）：批注只作为设计输入；Lead 只建 triage/路由/验收/按表 PATCH，不再手读/改 UI；design-lead 分类/严重度/verdict/target；visual 只资产；dev 只按 UI 任务实现；slow-leader 架构；`resolved/deleted` 只 append PATCH，deleted 保留 tombstone；当前 3 条 open 已归口 task-80/84/85 | P0 | 用户批评 Lead 不应代做前端设计判断；task-82；D-095 | 协议 + 分类表已产出；后续按表执行 |
+| D82 | 批注根节点回归：文件树根点击 toggle 已由 Lead 临时修，设计 triage 要求 dev 补回归测试并入 dev 实现/design 验收；Lead 不再继续改 UI | P0 | 设计 triage 表；D-095 | 待 dev 补测试；根 bug 已修 |
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 

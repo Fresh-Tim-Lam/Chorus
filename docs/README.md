@@ -83,6 +83,7 @@
 | [`design/brand/frontend-files-layout-options.md`](design/brand/frontend-files-layout-options.md) | Files 布局重做方案（task-75）：A-lite/B/C、tabs/history/breadcrumb、UI-13..16、待拍板 |
 | [`design/brand/frontend-sessions.md`](design/brand/frontend-sessions.md) | Sessions 混合会话屏（task-77）：Command→Sessions、run 列表/事件卡/上下文栏/composer、UI-17..19 |
 | [`design/brand/frontend-shell-vscode.md`](design/brand/frontend-shell-vscode.md) | VS Code 风格 Shell（task-80）：7 nav、Files 顶级、workspace switcher、UI-21..23 |
+| [`design/brand/frontend-annotation-triage.md`](design/brand/frontend-annotation-triage.md) | 设计批注 triage 协议（task-82）：Lead 只路由、design-lead 分类/verdict、状态回写 |
 | [`experiments/experiment-log.md`](experiments/experiment-log.md) | 机制实验日志（EXP-001 N1 baseline 预注册） |
 | [`experiments/n1-experiment-protocol.md`](experiments/n1-experiment-protocol.md) | N1 实验协议：环境、资源档位、基准集、复现性与判定 |
 | [`refs/dsh-capability-notes.md`](refs/dsh-capability-notes.md) | DSH 插件能力静态核对（C1–C10） |
