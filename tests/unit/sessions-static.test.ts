@@ -89,7 +89,7 @@ describe('Sessions UI-17..20 static contracts', () => {
   });
 
   it('wires full-height layout, additive layout fields, resizers and responsive CSS', () => {
-    expect(indexHtml).toContain('/ui/sessions.css');
+    expect(indexHtml).not.toContain('/ui/sessions.css');
     expect(sessionsCss).toContain('c-sessions-body');
     expect(sessionsCss).toContain('c-session-main');
     expect(sessionsCss).toContain('c-session-composer');

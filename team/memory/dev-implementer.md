@@ -1,43 +1,6 @@
 # 记忆卡：dev-implementer
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 39 older section(s) · truncated: true -->
-
-## dev-implementer · B6.1：selftest 读取生产 debt 并覆盖 expired
-<!-- task-id: task-104 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-104「B6.1：selftest 读取生产 debt 并覆盖 expired」：scripts/src-layout-selftest.mjs, scripts/check-src-layout.mjs, scripts/layout-debt.json, scripts/README.md
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\scripts\README.md": file has not been read — read the file, then retry
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-
-
-## dev-implementer · UI-25：最小壳骨架（activity bar / sidebar / 无默认页）
-<!-- task-id: task-107 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-107「UI-25：最小壳骨架（activity bar / sidebar / 无默认页）」：src/desktop/renderer/index.html, src/desktop/renderer/app.js, src/desktop/renderer/shell/shell.js, src/desktop/renderer/shell/shell.css, src/desktop/renderer/shell/README.md, src/desktop/renderer/README.md, src/desktop/app/startup-check.ts, src/daemon/lifecycle/daemon-spawn.ts, tests/unit/desktop-shell.test.ts, tests/unit/desktop-renderer.test.ts, tests/unit/app-root.test.ts, tests/unit/desktop-dev-server.test.ts, tests/unit/sessions-static.test.ts, src/desktop/README.md, src/README.md, artifacts/s1-shell/chorus-window.png, artifacts/s1-shell/ui25-architecture.png, artifacts/s1-shell/ui25-electron-smoke.log
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\app\startup-check.ts": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\shell.js": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\sessions-static.test.ts": file has not been read — read the file, then retry
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 41 older section(s) · truncated: true -->
 
 ## dev-implementer · UI-26：Workspace Agent / Files 左栏列表
 <!-- task-id: task-108 -->
@@ -53,6 +16,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 ## dev-implementer · UI-27：动态页签 + 左右分屏
@@ -72,6 +36,7 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## dev-implementer · UI-28：Agent 架构图占位页
 <!-- task-id: task-110 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -84,6 +49,22 @@ authority: machine
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\README.md": file has not been read — read the file, then retry
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\architecture\architecture-catalog.js": file has not been read — read the file, then retry
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\architecture\architecture-page.js": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · UI-29：旧页面退场与前端最终验收
+<!-- task-id: task-111 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-111「UI-29：旧页面退场与前端最终验收」：src/desktop/renderer/index.html, src/desktop/renderer/app.js, src/desktop/renderer/shell/shell.js, src/desktop/renderer/README.md, src/desktop/renderer/shell/README.md, src/desktop/README.md, src/README.md, tests/unit/desktop-shell.test.ts, tests/unit/desktop-tabs.test.ts, tests/unit/sessions-static.test.ts, artifacts/s1-shell/ui29-workspace.png, artifacts/s1-shell/ui29-architecture.png, artifacts/s1-shell/ui29-detail.png, artifacts/s1-shell/ui29-file-split.png, artifacts/s1-shell/ui29-narrow.png, artifacts/s1-shell/ui29-final.log, artifacts/s1-shell/ui29-hash.log, artifacts/s1-shell/ui29-electron-smoke.log
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\README.md": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\README.md": file has not been read — read the file, then retry
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）

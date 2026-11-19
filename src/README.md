@@ -22,7 +22,7 @@
 | [`review/`](review/README.md) | quorum、盲评 payload、verdict 汇总、审计抽样 | 骨架 |
 | [`policy/`](policy/README.md) | 策略表加载 / 校验 / 变更记录（M5） | 骨架 |
 | [`cli/`](cli/README.md) | 命令行入口（`chorus`） | 骨架 |
-| [`desktop/`](desktop/README.md) | Electron dev 壳：主进程、daemon 客户端；**UI-25 最小壳**（activity bar 2 入口 + Workspace 侧栏 + 无默认主区页；B5 已拆 app/shell/daemon；HTTP 归 daemon/http） | 部分实现（UI-25） |
+| [`desktop/`](desktop/README.md) | Electron dev 壳：主进程、daemon 客户端；**UI-29 最小壳**（activity bar 2 入口 + Workspace Agent/Files 左栏 + 动态 tabs/双 pane + Agent 架构 declared 占位 + 旧页面退场；B5 已拆 app/shell/daemon；HTTP 归 daemon/http） | 部分实现（UI-29） |
 | [`daemon/`](daemon/README.md) | Chorus 数据层与 `/api/*`：workspace/tasks/team/timeline/commands（B4 已拆 http/lifecycle/workspace/commands/decisions/annotations） | 部分实现（B4） |
 
 ## 文件

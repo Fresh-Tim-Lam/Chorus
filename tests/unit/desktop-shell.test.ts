@@ -95,4 +95,20 @@ describe('UI-25 minimal shell', () => {
     expect(agentListJs).toContain("event.key === 'ArrowDown'");
     expect(agentListJs).toContain("event.key === 'Enter'");
   });
+
+  it('redirects every legacy hash and falls back to workspace without mounting old screens', () => {
+    expect(shellJs).toContain("split(/[?#]/)[0]");
+    expect(shellJs).toContain("first === 'files' || (first === 'workspace' && second === 'files')");
+    expect(shellJs).toContain("first === 'sessions' || first === 'command'");
+    expect(shellJs).toContain("LEGACY_RETIRED = new Set(['decisions', 'tasks', 'team', 'timeline'])");
+    expect(shellJs).toContain("first === 'architecture'");
+    expect(shellJs).toContain("return { mode: 'workspace', sidebarTab: state.sidebarTab };");
+    expect(shellJs).toContain("showToast('旧页面已下线（P1 重新接入）')");
+    expect(appJs).not.toMatch(/views\.js|command-view\.js|files-screen\.js|sessions-view\.js/);
+    expect(indexHtml).not.toContain('data-screen=');
+    expect(indexHtml).not.toContain('data-nav=');
+    expect(indexHtml).not.toContain('data-testid="shell-footer"');
+    expect(indexHtml).not.toContain('/ui/decisions.css');
+    expect(indexHtml).not.toContain('/ui/sessions.css');
+  });
 });

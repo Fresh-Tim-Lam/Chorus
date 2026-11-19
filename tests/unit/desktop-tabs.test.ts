@@ -15,6 +15,15 @@ const file = (path = 'README.md') => ({ kind: 'file', id: `file:${path}`, path, 
 const architecture = { kind: 'architecture', id: 'architecture', title: 'Agent Architecture' };
 
 describe('UI-27 tab model', () => {
+  it('starts with no default tabs and no split', () => {
+    const state = createTabsState();
+    expect(state.panes.left.tabs).toEqual([]);
+    expect(state.panes.right.tabs).toEqual([]);
+    expect(state.panes.left.activeId).toBeNull();
+    expect(state.split).toBe(false);
+    expect(activeTab(state)).toBeNull();
+  });
+
   it('opens and refocuses one tab per item in the active pane', () => {
     const state = createTabsState();
     expect(openTab(state, conversation()).status).toBe('opened');

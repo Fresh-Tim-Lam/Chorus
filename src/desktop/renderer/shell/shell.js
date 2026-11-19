@@ -1,6 +1,6 @@
 /**
- * UI-25/27 最小壳入口：activity bar + Workspace 侧栏 + 动态 tabs/双 pane。
- * 纯 ESM DOM 编排；旧 7 nav/固定页面不挂载（旧模块保留到 UI-29 清理）。
+ * UI-25/29 最小壳入口：activity bar + Workspace 侧栏 + 动态 tabs/双 pane + 架构占位。
+ * 纯 ESM DOM 编排；旧 7 nav/固定页面不挂载（旧代码保留但不加载，P1 再处理）。
  */
 import { icon } from '../ui/primitives.js';
 import { mountFileTree } from '../ui/files-tree.js';
@@ -119,7 +119,7 @@ function ensureFileTree() {
 }
 
 function routeFromHash(hash = window.location.hash) {
-  const raw = hash.replace(/^#/, '').replace(/^\/+/, '');
+  const raw = hash.replace(/^#/, '').replace(/^\/+/, '').split(/[?#]/)[0];
   const [first = '', second = ''] = raw.split('/');
   if (first === 'architecture') return { mode: 'architecture' };
   if (first === 'files' || (first === 'workspace' && second === 'files')) return { mode: 'workspace', sidebarTab: 'files' };

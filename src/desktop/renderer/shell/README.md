@@ -1,6 +1,6 @@
-# src/desktop/renderer/shell/ — UI-25/28 最小壳、左栏、动态页签与架构占位
+# src/desktop/renderer/shell/ — UI-25/29 最小壳、左栏、动态页签与架构占位
 
-> **状态**：UI-25 壳 + UI-26 Agent/Files 左栏 + UI-27 动态 tabs/双 pane + UI-28 架构占位（task-107/108/109/110）；旧 7 nav/固定页面不挂载，旧模块保留待 UI-29 清理。
+> **状态**：UI-25 壳 + UI-26 Agent/Files 左栏 + UI-27 动态 tabs/双 pane + UI-28 架构占位 + UI-29 旧页面退场（task-107..111）；旧 7 nav/固定页面不挂载，旧代码保留但不加载（P1 再处理）。
 
 ## 职责
 
@@ -37,4 +37,4 @@
 - 新文件源码 ≤300 行；无默认装饰/底部 status/footer；空态只一行“从左侧选择”；
 - 每 pane≤10 tabs，超限 toast 不淘汰；关闭 active 选邻居，关闭最后显示空态；<900px 禁分屏；P0 不持久化；
 - Agent 点击事件 detail 为 `{kind:'conversation', id:'conversation:<id>', agentId, title, scope, workspaceId}`；文件为 `{kind:'file', id:'file:<path>', path, title}`；
-- 不打印 secret；F12/主题/批注不回归；旧页面在 UI-29 前不挂载。
+- 不打印 secret；F12/主题/批注不回归；旧页面已退场（旧代码保留但不挂载，P1 再处理）。
