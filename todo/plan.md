@@ -174,6 +174,7 @@
 | D66 | 前端 P0-B：Decisions 独立屏（第 2 导航 + badge）、6 导航、`chorus.layout.v1` 可拖拽/折叠/记忆布局、Command 迁移工厂、36 图标/3 插画接入、旧 Decisions 样式清理 | P1 | task-65；D-070/D-073 | 32 files/208 tests 全绿；无重复 decisions API/Inbox；真实 Electron L6 待用户；历史行点击/alias 清理留后续 |
 | D67 | IDE 式文件树 Explorer + 只读文件查看：设计规范完成（Workspace Files 模式、不新增第 7 nav、懒加载、左侧 Explorer + 右侧 Viewer）；daemon 只读 tree/file API 完成（33/219 tests）；UI-10..12 实现中（设计裁决见 D-079） | P1 | D-076/D-078/D-079；task-68/69/70 | 设计/API 已就绪；UI 文件树/查看器实现；真实视觉 L6 待用户 |
 | D68 | 只读文件 API 完成：`GET /api/workspace/tree`（depth 1..8、entries≤500、忽略目录、truncated）与 `/file`（UTF-8 原样、binary 标记、512KiB、敏感路径拒绝、realpath 防穿越/符号链接）；`read-routes.ts` 60→7 行薄 re-export，实现移入 `read-routes-impl.ts` 271 行满足 L12；`api.ts` 0 diff；33 files/219 tests 全绿 | P1 | task-69/71；D-076 | 只读安全 API；无写操作；UI 仍待设计规范 |
+| D69 | Files UI 完成：Workspace 内 `#/workspace/files` 模式；Explorer 懒加载/展开折叠/键盘/ARIA/截断，宽度可拖拽/折叠/记忆；Viewer Markdown 编译+源码范围、文本/代码只读、binary/413/403/404/empty/error、刷新/复制路径/范围 toggle；删除原生 picker/document-preview；不新增第 7 nav；35 files/225 tests 全绿 | P1 | task-70；D-078/D-079 | 功能 UI 完成；P0-E 图标仍占位；真实 Electron L6 待用户 |
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 

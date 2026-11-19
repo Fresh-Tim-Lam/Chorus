@@ -4,8 +4,10 @@
  * 不使用 width/height 动画；折叠使用 opacity/translate（CSS 负责）。
  */
 import {
+  adjustFilesExplorerWidth,
   adjustSidebarWidth,
   adjustSplitRatio,
+  clampFilesExplorerWidth,
   clampSidebarWidth,
   clampSplitRatio,
   layoutCssVars,
@@ -18,6 +20,8 @@ const SIDEBAR_STEP = 8;
 const SIDEBAR_STEP_SHIFT = 24;
 const SPLIT_STEP = 0.02;
 const SPLIT_STEP_SHIFT = 0.05;
+const FILES_STEP = 8;
+const FILES_STEP_SHIFT = 24;
 
 let state = null;
 let initialized = false;
@@ -33,14 +37,20 @@ function apply(layout) {
   const vars = layoutCssVars(layout);
   for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
   document.body.classList.toggle('is-sidebar-collapsed', layout.sidebarCollapsed);
+  document.body.classList.toggle('is-files-explorer-collapsed', layout.filesExplorerCollapsed);
   document.body.dataset.layout = layout.sidebarCollapsed ? 'collapsed' : 'expanded';
   for (const toggle of document.querySelectorAll('[data-sidebar-toggle]')) {
     toggle.setAttribute('aria-expanded', layout.sidebarCollapsed ? 'false' : 'true');
     toggle.setAttribute('aria-label', layout.sidebarCollapsed ? '展开侧栏' : '折叠侧栏');
   }
+  for (const toggle of document.querySelectorAll('[data-files-explorer-toggle]')) {
+    toggle.setAttribute('aria-expanded', layout.filesExplorerCollapsed ? 'false' : 'true');
+    toggle.setAttribute('aria-label', layout.filesExplorerCollapsed ? '展开文件 Explorer' : '折叠文件 Explorer');
+  }
   for (const resizer of document.querySelectorAll('[data-resizer]')) {
     const kind = resizer.getAttribute('data-resizer');
     if (kind === 'split') resizer.setAttribute('aria-valuenow', String(Math.round(layout.splitRatio * 100)));
+    else if (kind === 'files') resizer.setAttribute('aria-valuenow', String(layout.filesExplorerCollapsed ? 0 : layout.filesExplorerWidth));
     else resizer.setAttribute('aria-valuenow', String(layout.sidebarCollapsed ? 0 : layout.sidebarWidth));
   }
 }
@@ -60,6 +70,15 @@ function toggleSidebar() {
   persist({ ...current, sidebarCollapsed: !current.sidebarCollapsed });
 }
 
+export function toggleFilesExplorer() {
+  const current = getLayout();
+  persist({ ...current, filesExplorerCollapsed: !current.filesExplorerCollapsed });
+}
+
+export function setFilesExplorerCollapsed(collapsed) {
+  persist({ ...getLayout(), filesExplorerCollapsed: collapsed });
+}
+
 function reset() {
   persist(resetLayout(window.localStorage));
 }
@@ -69,8 +88,10 @@ function beginPointer(event, resizer) {
   const kind = resizer.getAttribute('data-resizer');
   const shell = document.querySelector('.app-shell');
   const split = resizer.closest('.c-split');
+  const filesSplit = resizer.closest('.c-files-split');
   if (kind === 'split' && !split) return;
-  activeDrag = { kind, resizer, shell, split };
+  if (kind === 'files' && !filesSplit) return;
+  activeDrag = { kind, resizer, shell, split, filesSplit };
   event.preventDefault();
   resizer.setPointerCapture?.(event.pointerId);
   document.body.classList.add('is-resizing');
@@ -82,6 +103,17 @@ function movePointer(event) {
     const rect = activeDrag.shell.getBoundingClientRect();
     const width = clampSidebarWidth(event.clientX - rect.left);
     persist({ ...getLayout(), sidebarCollapsed: false, sidebarWidth: width });
+    return;
+  }
+  if (activeDrag.kind === 'files' && activeDrag.filesSplit) {
+    const rect = activeDrag.filesSplit.getBoundingClientRect();
+    const rawWidth = event.clientX - rect.left;
+    if (rawWidth < 200) {
+      persist({ ...getLayout(), filesExplorerCollapsed: true });
+      return;
+    }
+    const width = clampFilesExplorerWidth(rawWidth, rect.width);
+    persist({ ...getLayout(), filesExplorerCollapsed: false, filesExplorerWidth: width });
     return;
   }
   if (activeDrag.kind === 'split' && activeDrag.split) {
@@ -101,7 +133,13 @@ function handleKey(event, resizer) {
   const kind = resizer.getAttribute('data-resizer');
   const current = getLayout();
   const step = event.shiftKey;
-  if (kind === 'split') {
+  if (kind === 'files') {
+    if (event.key === 'ArrowLeft') persist({ ...current, filesExplorerCollapsed: false, filesExplorerWidth: adjustFilesExplorerWidth(current.filesExplorerWidth, -(step ? FILES_STEP_SHIFT : FILES_STEP)) });
+    else if (event.key === 'ArrowRight') persist({ ...current, filesExplorerCollapsed: false, filesExplorerWidth: adjustFilesExplorerWidth(current.filesExplorerWidth, step ? FILES_STEP_SHIFT : FILES_STEP) });
+    else if (event.key === 'Home') persist({ ...current, filesExplorerCollapsed: false, filesExplorerWidth: 200 });
+    else if (event.key === 'End') persist({ ...current, filesExplorerCollapsed: false, filesExplorerWidth: 420 });
+    else return;
+  } else if (kind === 'split') {
     if (event.key === 'ArrowLeft') persist({ ...current, splitRatio: adjustSplitRatio(current.splitRatio, -(step ? SPLIT_STEP_SHIFT : SPLIT_STEP)) });
     else if (event.key === 'ArrowRight') persist({ ...current, splitRatio: adjustSplitRatio(current.splitRatio, step ? SPLIT_STEP_SHIFT : SPLIT_STEP) });
     else if (event.key === 'Home' || event.key === 'End') persist({ ...current, splitRatio: 0.5 });
@@ -139,7 +177,17 @@ export function initLayout() {
       toggleSidebar();
       return;
     }
+    if (target.closest('[data-files-explorer-toggle]')) {
+      toggleFilesExplorer();
+      return;
+    }
     if (target.closest('[data-layout-reset]')) reset();
+  });
+  document.addEventListener('dblclick', (event) => {
+    const target = event.target;
+    if (target instanceof Element && target.closest('[data-resizer="files"]')) {
+      persist({ ...getLayout(), filesExplorerCollapsed: false, filesExplorerWidth: 240 });
+    }
   });
   window.addEventListener('resize', () => {
     const current = getLayout();

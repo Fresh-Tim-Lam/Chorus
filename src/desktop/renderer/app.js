@@ -19,7 +19,7 @@ import {
 import { renderDecisionsScreen } from './decisions-view.js';
 import { dispatchCommand, refreshRuntimeQueue, retryCommand, submitLegacyCommand, submitRuntimeMessage } from './runtime-ui.js';
 import { handleDecisionAction, refreshDecisionsBadge, syncDecisionsBadge } from './decisions-ui.js';
-import { mountDocumentPreview } from './document-preview.js';
+import { mountFilesScreen } from './files-screen.js';
 import { icon } from './ui/primitives.js';
 import { initLayout, syncLayoutDom } from './ui/layout-ui.js';
 
@@ -98,9 +98,12 @@ async function renderScreen(screen = routeFromHash()) {
   try {
     const data = await screen.load();
     currentData = data;
-    root.innerHTML = screen.render(data, screen.param);
+    if (screen.id === 'workspace' && screen.param === 'files') {
+      mountFilesScreen(root, data);
+    } else {
+      root.innerHTML = screen.render(data, screen.param);
+    }
     syncLayoutDom();
-    if (screen.id === 'workspace') mountDocumentPreview(root);
     if (screen.id === 'decisions') syncDecisionsBadge(data);
     if (screen.id === 'command') void refreshRuntimeQueue();
     setConnection('online', `connected · localhost:${appState.port ?? '—'}`);

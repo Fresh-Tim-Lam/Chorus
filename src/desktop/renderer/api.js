@@ -26,7 +26,10 @@ async function request(path, options = {}) {
     }
     if (!response.ok) {
       const detail = payload && typeof payload.error === 'string' ? payload.error : `HTTP ${response.status}`;
-      throw new Error(detail);
+      const error = new Error(detail);
+      error.status = response.status;
+      error.code = payload && typeof payload.error === 'string' ? payload.error : undefined;
+      throw error;
     }
     return payload;
   } catch (error) {
@@ -41,6 +44,9 @@ async function request(path, options = {}) {
 
 export const api = {
   getWorkspace: () => request('/api/workspace'),
+  getWorkspaceTree: (path = '', depth = 1) =>
+    request(`/api/workspace/tree?path=${encodeURIComponent(path)}&depth=${encodeURIComponent(String(depth))}`),
+  getWorkspaceFile: (path) => request(`/api/workspace/file?path=${encodeURIComponent(path)}`),
   getTasks: () => request('/api/tasks'),
   getTask: (id) => request(`/api/tasks/${encodeURIComponent(id)}`),
   getTeam: () => request('/api/team'),

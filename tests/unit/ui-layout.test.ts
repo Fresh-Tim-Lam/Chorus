@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_LAYOUT,
   LAYOUT_STORAGE_KEY,
+  adjustFilesExplorerWidth,
   adjustSidebarWidth,
   adjustSplitRatio,
+  clampFilesExplorerWidth,
   clampSidebarWidth,
   clampSplitRatio,
   layoutCssVars,
@@ -18,16 +20,16 @@ describe('layout state (chorus.layout.v1)', () => {
   it('normalizes invalid/corrupt values to safe defaults', () => {
     expect(parseLayout('')).toEqual(DEFAULT_LAYOUT);
     expect(parseLayout('{bad json')).toEqual(DEFAULT_LAYOUT);
-    expect(parseLayout(JSON.stringify({ sidebarWidth: 9999, splitRatio: 9, sidebarCollapsed: 'yes' }))).toEqual({ sidebarWidth: 420, splitRatio: 0.7, sidebarCollapsed: false });
-    expect(normalizeLayout({ sidebarWidth: 10, splitRatio: -1 })).toEqual({ sidebarWidth: 200, splitRatio: 0.3, sidebarCollapsed: false });
+    expect(parseLayout(JSON.stringify({ sidebarWidth: 9999, splitRatio: 9, sidebarCollapsed: 'yes' }))).toEqual({ sidebarWidth: 420, splitRatio: 0.7, sidebarCollapsed: false, filesExplorerWidth: 240, filesExplorerCollapsed: false });
+    expect(normalizeLayout({ sidebarWidth: 10, splitRatio: -1 })).toEqual({ sidebarWidth: 200, splitRatio: 0.3, sidebarCollapsed: false, filesExplorerWidth: 240, filesExplorerCollapsed: false });
   });
 
   it('reads/writes/resets localStorage with error tolerance', () => {
     const storage = new Map();
     const fake = { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) };
     expect(readLayout(fake)).toEqual(DEFAULT_LAYOUT);
-    const written = writeLayout(fake, { sidebarWidth: 300, sidebarCollapsed: true, splitRatio: 0.62 });
-    expect(written).toEqual({ sidebarWidth: 300, sidebarCollapsed: true, splitRatio: 0.62 });
+    const written = writeLayout(fake, { sidebarWidth: 300, sidebarCollapsed: true, splitRatio: 0.62, filesExplorerWidth: 300, filesExplorerCollapsed: true });
+    expect(written).toEqual({ sidebarWidth: 300, sidebarCollapsed: true, splitRatio: 0.62, filesExplorerWidth: 300, filesExplorerCollapsed: true });
     expect(readLayout(fake)).toEqual(written);
     expect(resetLayout(fake)).toEqual(DEFAULT_LAYOUT);
     expect(readLayout({ getItem: () => { throw new Error('blocked'); } })).toEqual(DEFAULT_LAYOUT);
@@ -36,8 +38,8 @@ describe('layout state (chorus.layout.v1)', () => {
   });
 
   it('converts layout to CSS vars and keyboard-adjusts within bounds', () => {
-    expect(layoutCssVars({ sidebarWidth: 280, sidebarCollapsed: false, splitRatio: 0.6 })).toEqual({ '--sidebar-width': '280px', '--split-a': '60%' });
-    expect(layoutCssVars({ sidebarWidth: 280, sidebarCollapsed: true, splitRatio: 0.6 })).toEqual({ '--sidebar-width': '0px', '--split-a': '60%' });
+    expect(layoutCssVars({ sidebarWidth: 280, sidebarCollapsed: false, splitRatio: 0.6, filesExplorerWidth: 260, filesExplorerCollapsed: false })).toEqual({ '--sidebar-width': '280px', '--split-a': '60%', '--files-explorer-width': '260px' });
+    expect(layoutCssVars({ sidebarWidth: 280, sidebarCollapsed: true, splitRatio: 0.6, filesExplorerWidth: 260, filesExplorerCollapsed: true })).toEqual({ '--sidebar-width': '0px', '--split-a': '60%', '--files-explorer-width': '0px' });
     expect(adjustSidebarWidth(264, 8)).toBe(272);
     expect(adjustSidebarWidth(414, 24)).toBe(420);
     expect(adjustSidebarWidth(204, -24)).toBe(200);
@@ -46,5 +48,10 @@ describe('layout state (chorus.layout.v1)', () => {
     expect(adjustSplitRatio(0.32, -0.05)).toBe(0.3);
     expect(clampSidebarWidth(300, 960)).toBe(300);
     expect(clampSplitRatio(Number.NaN)).toBe(0.5);
+    expect(clampFilesExplorerWidth(240)).toBe(240);
+    expect(clampFilesExplorerWidth(999)).toBe(420);
+    expect(clampFilesExplorerWidth(240, 600)).toBe(232);
+    expect(adjustFilesExplorerWidth(240, 8)).toBe(248);
+    expect(adjustFilesExplorerWidth(416, 24)).toBe(420);
   });
 });

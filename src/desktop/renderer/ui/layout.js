@@ -7,12 +7,28 @@ export const SIDEBAR_MIN = 200;
 export const SIDEBAR_MAX = 420;
 export const SPLIT_MIN = 0.3;
 export const SPLIT_MAX = 0.7;
-export const DEFAULT_LAYOUT = Object.freeze({ sidebarWidth: 264, sidebarCollapsed: false, splitRatio: 0.5 });
+export const FILES_EXPLORER_MIN = 200;
+export const FILES_EXPLORER_MAX = 420;
+export const FILES_EXPLORER_VIEWER_MIN = 360;
+export const DEFAULT_LAYOUT = Object.freeze({
+  sidebarWidth: 264,
+  sidebarCollapsed: false,
+  splitRatio: 0.5,
+  filesExplorerWidth: 240,
+  filesExplorerCollapsed: false,
+});
 
 export function clampSidebarWidth(value, viewportWidth = Number.POSITIVE_INFINITY) {
   const numeric = typeof value === 'number' && Number.isFinite(value) ? value : DEFAULT_LAYOUT.sidebarWidth;
   const viewportMax = Number.isFinite(viewportWidth) ? Math.max(SIDEBAR_MIN, viewportWidth - 560) : SIDEBAR_MAX;
   return Math.round(Math.min(Math.min(SIDEBAR_MAX, viewportMax), Math.max(SIDEBAR_MIN, numeric)));
+}
+
+export function clampFilesExplorerWidth(value, splitWidth = Number.POSITIVE_INFINITY) {
+  const numeric = typeof value === 'number' && Number.isFinite(value) ? value : DEFAULT_LAYOUT.filesExplorerWidth;
+  const available = Number.isFinite(splitWidth) ? splitWidth - FILES_EXPLORER_VIEWER_MIN - 8 : FILES_EXPLORER_MAX;
+  const max = Math.max(FILES_EXPLORER_MIN, Math.min(FILES_EXPLORER_MAX, available));
+  return Math.round(Math.min(max, Math.max(FILES_EXPLORER_MIN, numeric)));
 }
 
 export function clampSplitRatio(value) {
@@ -26,6 +42,8 @@ export function normalizeLayout(value) {
     sidebarWidth: clampSidebarWidth(record.sidebarWidth),
     sidebarCollapsed: record.sidebarCollapsed === true,
     splitRatio: clampSplitRatio(record.splitRatio),
+    filesExplorerWidth: clampFilesExplorerWidth(record.filesExplorerWidth),
+    filesExplorerCollapsed: record.filesExplorerCollapsed === true,
   };
 }
 
@@ -67,6 +85,7 @@ export function layoutCssVars(layout) {
   return {
     '--sidebar-width': normalized.sidebarCollapsed ? '0px' : `${normalized.sidebarWidth}px`,
     '--split-a': `${Math.round(normalized.splitRatio * 100)}%`,
+    '--files-explorer-width': normalized.filesExplorerCollapsed ? '0px' : `${normalized.filesExplorerWidth}px`,
   };
 }
 
@@ -76,6 +95,10 @@ export function adjustSidebarWidth(current, delta) {
 
 export function adjustSplitRatio(current, delta) {
   return clampSplitRatio(current + delta);
+}
+
+export function adjustFilesExplorerWidth(current, delta) {
+  return clampFilesExplorerWidth((normalizeLayout({ filesExplorerWidth: current }).filesExplorerWidth) + delta);
 }
 
 export function describeLayout(layout) {

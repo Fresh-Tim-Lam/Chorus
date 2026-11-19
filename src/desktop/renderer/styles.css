@@ -206,25 +206,3 @@ code, .command-id, .task-id, .kv dd, .workspace-path {
 .badge-slow-dissent { background: rgba(228, 87, 46, 0.2); color: var(--cinnabar); }
 .badge-slow-failed { background: rgba(228, 87, 46, 0.12); color: var(--cinnabar); border: 1px dashed rgba(228, 87, 46, 0.5); }
 .badge-slow-skipped { opacity: 0.65; }
-
-/* S3-3e 文档预览：沿用品牌 token，不接管全局布局 */
-.document-preview { margin-top: 16px; }
-.document-preview-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
-.document-preview-grid { display: grid; grid-template-columns: minmax(280px, 0.9fr) minmax(320px, 1.1fr); gap: 16px; }
-.document-preview-source, .document-preview-output { min-width: 0; }
-.document-preview-source textarea { width: 100%; min-height: 220px; resize: vertical; font-family: "Cascadia Code", Consolas, monospace; }
-.document-preview-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-.document-preview-meta { margin: 8px 0; font-size: 12px; }
-.document-preview-ranges { margin: 8px 0 0; padding: 0; list-style: none; max-height: 260px; overflow: auto; display: grid; gap: 4px; }
-.document-range { width: 100%; display: flex; gap: 8px; align-items: baseline; text-align: left; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--ink-raised); color: var(--paper); cursor: pointer; font-size: 12px; }
-.document-range:hover, .document-range:focus-visible { border-color: rgba(242, 169, 59, 0.55); outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
-.document-preview-output { border: 1px solid var(--line); border-radius: 9px; padding: 12px; overflow: auto; max-height: 620px; }
-.document-preview-content .doc-block { border-left: 2px solid transparent; padding-left: 8px; margin: 8px 0; }
-.document-preview-content .doc-block.is-source-active { border-left-color: var(--amber); background: rgba(242, 169, 59, 0.06); }
-.document-preview-content h1, .document-preview-content h2, .document-preview-content h3 { margin: 0.6em 0 0.3em; }
-.document-preview-content pre { overflow: auto; padding: 10px; border-radius: 6px; background: var(--ink-deep); }
-.document-preview-content code { font-family: "Cascadia Code", Consolas, monospace; }
-.document-preview-content blockquote { margin: 8px 0; padding-left: 10px; border-left: 2px solid var(--line); color: var(--paper-muted); }
-.document-preview-content a { color: var(--amber); }
-.document-preview-content .doc-block[data-src-start] { position: relative; }
-.document-preview-content .doc-block[data-src-start]::before { content: attr(data-src-start) "–" attr(data-src-end); position: absolute; right: 0; top: 0; color: var(--paper-faint); font-size: 10px; }

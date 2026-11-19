@@ -16,7 +16,11 @@ const commandViewJs = read('command-view.js');
 const runtimeUiJs = read('runtime-ui.js');
 const decisionsViewJs = read('decisions-view.js');
 const decisionsUiJs = read('decisions-ui.js');
-const documentPreviewJs = read('document-preview.js');
+const filesScreenJs = read('files-screen.js');
+const filesModelJs = read('ui/files-model.js');
+const filesTreeJs = read('ui/files-tree.js');
+const filesViewerJs = read('ui/files-viewer.js');
+const filesCss = read('ui/files.css');
 const renderUtilsJs = read('render-utils.js');
 const stylesCss = read('styles.css');
 const tokensCss = read('ui/tokens.css');
@@ -35,8 +39,8 @@ const layoutCss = read('ui/layout.css');
 const decisionsCss = read('ui/decisions.css');
 const mainTs = readFileSync(path.join(repoRoot, 'src', 'desktop', 'main.ts'), 'utf8');
 
-const UI_FILES = ['ui/tokens.css', 'ui/base.css', 'ui/controls.css', 'ui/panels.css', 'ui/layout.css', 'ui/decisions.css', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js', 'ui/icons.js', 'ui/layout.js', 'ui/layout-ui.js', 'ui/README.md'];
-const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'document-preview.js', 'render-utils.js', ...UI_FILES, 'README.md'];
+const UI_FILES = ['ui/tokens.css', 'ui/base.css', 'ui/controls.css', 'ui/panels.css', 'ui/layout.css', 'ui/decisions.css', 'ui/files.css', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js', 'ui/icons.js', 'ui/layout.js', 'ui/layout-ui.js', 'ui/files-model.js', 'ui/files-tree.js', 'ui/files-viewer.js', 'ui/README.md'];
+const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'render-utils.js', ...UI_FILES, 'README.md'];
 
 describe('S1 smoke invariants in the shell skeleton', () => {
   it('keeps brand icon, shell footer, workspace label and port placeholder', () => {
@@ -76,7 +80,7 @@ describe('six-screen hash routing and API usage', () => {
   });
 
   it('consumes the daemon APIs from src/daemon/README.md', () => {
-    for (const endpoint of ['/api/workspace', '/api/tasks', '/api/team', '/api/timeline', '/api/commands', '/api/runtime/messages', '/api/runtime/queue', '/api/decisions']) {
+    for (const endpoint of ['/api/workspace', '/api/workspace/tree', '/api/workspace/file', '/api/tasks', '/api/team', '/api/timeline', '/api/commands', '/api/runtime/messages', '/api/runtime/queue', '/api/decisions']) {
       expect(apiJs, endpoint).toContain(endpoint);
     }
     expect(apiJs).toContain('/api/tasks/${encodeURIComponent(id)}');
@@ -198,15 +202,39 @@ describe('screen content and three states', () => {
     expect(apiJs).toContain('/api/decisions');
   });
 
-  it('shows the minimal document preview panel and source ranges', () => {
-    expect(appJs).toContain('mountDocumentPreview');
-    expect(documentPreviewJs).toContain("const DOCUMENT_MODULE_URL = '/document/index.js'");
-    expect(documentPreviewJs).toContain('data-document-preview');
-    expect(documentPreviewJs).toContain('data-doc-ranges');
-    expect(documentPreviewJs).toContain('data-src-start');
-    expect(documentPreviewJs).toContain('compileDocument(source');
-    expect(documentPreviewJs).toContain('sourceMap.blocks');
-    expect(documentPreviewJs).toContain('escapeHtml');
+  it('provides the Workspace Files mode, read-only tree and viewer', () => {
+    expect(appJs).toContain('mountFilesScreen');
+    expect(appJs).toContain("screen.param === 'files'");
+    expect(filesScreenJs).toContain('data-testid="workspace-files"');
+    expect(filesScreenJs).toContain('data-testid="files-mode-switch"');
+    expect(filesScreenJs).toContain('data-testid="files-explorer"');
+    expect(filesScreenJs).toContain('data-testid="file-viewer"');
+    expect(filesScreenJs).toContain('data-resizer="files"');
+    expect(filesTreeJs).toContain('getWorkspaceTree');
+    expect(filesTreeJs).toContain('role="treeitem"');
+    expect(filesTreeJs).toContain('data-testid="file-tree-truncated"');
+    expect(filesViewerJs).toContain("const DOCUMENT_MODULE_URL = '/document/index.js'");
+    expect(filesViewerJs).toContain('compileDocument(payload.content');
+    expect(filesViewerJs).toContain('sourceMap.blocks');
+    expect(filesViewerJs).toContain('data-doc-ranges');
+    expect(filesViewerJs).toContain('data-src-start');
+    expect(filesViewerJs).toContain('data-src-end');
+    expect(filesViewerJs).toContain('escapeHtml');
+    expect(filesViewerJs).toContain('file-too-large');
+    expect(filesViewerJs).toContain('file-binary');
+    expect(filesViewerJs).toContain('file-loading');
+    expect(filesViewerJs).toContain('file-empty');
+    expect(filesModelJs).toContain('MARKDOWN_PREVIEW_LIMIT');
+    expect(filesModelJs).toContain('mapFileError');
+    expect(filesCss).toContain('c-files-split');
+    expect(apiJs).toContain('getWorkspaceTree');
+    expect(apiJs).toContain('getWorkspaceFile');
+    expect(viewsJs).toContain('files-mode-switch');
+    expect(indexHtml).toContain('/ui/files.css');
+    expect(indexHtml).not.toMatch(/<input[^>]*type="file"/);
+    expect(appJs).not.toContain('mountDocumentPreview');
+    expect(filesViewerJs).not.toContain('contenteditable');
+    expect(filesViewerJs).not.toContain('onclick');
   });
 
   it('supports task status filters and team S3 empty state', () => {
@@ -259,12 +287,12 @@ describe('branding and file hygiene', () => {
     const imports = [...appJs.matchAll(/from\s+'([^']+)'/g)].map((match) => match[1]);
     expect(imports.length).toBeGreaterThan(0);
     for (const specifier of imports) expect(specifier.startsWith('./'), specifier).toBe(true);
-    for (const file of ['app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'document-preview.js', 'render-utils.js', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js']) {
+    for (const file of ['app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'render-utils.js', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js', 'ui/files-model.js', 'ui/files-tree.js', 'ui/files-viewer.js']) {
       const content = read(file);
       expect(content, file).not.toMatch(/https?:\/\//);
       expect(content, file).not.toMatch(/require\(/);
       for (const specifier of [...content.matchAll(/from\s+'([^']+)'/g)].map((match) => match[1])) {
-        expect(specifier.startsWith('./'), `${file}:${specifier}`).toBe(true);
+        expect(specifier.startsWith('.'), `${file}:${specifier}`).toBe(true);
       }
     }
     expect(renderUtilsJs).toContain('escapeHtml');
@@ -275,7 +303,7 @@ describe('branding and file hygiene', () => {
   });
 
   it('keeps renderer source files within the line limit and exists as files', () => {
-    for (const file of ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'document-preview.js', 'render-utils.js', ...UI_FILES]) {
+    for (const file of ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'render-utils.js', ...UI_FILES]) {
       const content = read(file);
       expect(content.length, file).toBeGreaterThan(0);
       expect(content.split(/\r?\n/).length, file).toBeLessThanOrEqual(300);
