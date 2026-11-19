@@ -1,7 +1,7 @@
 /** UI-27 纯页签兼容层：运行时由 shell/state 的 ShellState store 接管；保留给旧单测/迁移。 */
 export const MAX_TABS_PER_PANE = 10;
 export const ARCHITECTURE_ID = 'architecture';
-const KIND_PREFIXES = ['conversation:', 'agent:', 'file:'];
+const KIND_PREFIXES = ['agent:', 'file:'];
 
 export function createTabsState() {
   return {
@@ -24,7 +24,6 @@ export function tabKind(id) {
 function tabFromItem(item = {}) {
   let id = typeof item.id === 'string' ? item.id : '';
   if (!id && item.kind === 'architecture') id = ARCHITECTURE_ID;
-  if (!id && item.kind === 'conversation' && item.agentId) id = `conversation:${item.agentId}`;
   if (!id && item.kind === 'agent' && item.agentId) id = `agent:${item.agentId}`;
   if (!id && item.kind === 'file' && item.path) id = `file:${item.path}`;
   if (!id) return null;
@@ -34,7 +33,7 @@ function tabFromItem(item = {}) {
     id,
     kind,
     title: item.title ?? (kind === 'architecture' ? 'Agent Architecture' : id.slice(id.indexOf(':') + 1)),
-    agentId: item.agentId ?? (kind === 'conversation' || kind === 'agent' ? id.slice(id.indexOf(':') + 1) : undefined),
+    agentId: item.agentId ?? (kind === 'agent' ? id.slice(id.indexOf(':') + 1) : undefined),
     path: item.path ?? (kind === 'file' ? id.slice(5) : undefined),
   };
 }

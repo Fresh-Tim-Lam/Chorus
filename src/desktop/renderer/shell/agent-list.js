@@ -74,7 +74,7 @@ export function mountAgentList(container, { workspace = {}, onOpen = () => undef
     render();
     const row = container.querySelector(`[data-agent-id="${CSS.escape(agent.id)}"]`);
     row?.focus({ preventScroll: true });
-    if (open) onOpen({ kind: 'conversation', id: `conversation:${agent.id}`, agentId: agent.id, title: agent.name, scope: agent.scope, workspaceId: agent.workspaceId });
+    if (open) onOpen({ kind: 'agent', id: `agent:${agent.id}`, agentId: agent.id, title: agent.name, scope: agent.scope, workspaceId: agent.workspaceId });
   };
 
   const rows = () => Array.from(container.querySelectorAll('[data-agent-id]'));

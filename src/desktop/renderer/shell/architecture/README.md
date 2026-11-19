@@ -1,11 +1,11 @@
 # src/desktop/renderer/shell/architecture/ — UI-28/31 Agent family 架构占位
 
-> **状态**：UI-28 P0 占位页 + UI-31 节点悬浮入口（task-110/113）；declared 静态 catalog，真实注册表/数据管道未接入，P1。
+> **状态**：UI-28 P0 占位页 + UI-31 节点详情入口（task-110/117）；declared 静态 catalog，真实注册表/数据管道未接入，P1。
 
 ## 职责
 
 - `architecture-catalog.js`：全族 8 节点 / 10 边的静态声明（Family → Shared → Workspace → Runtime P1）；
-- `architecture-page.js`：固定分层 SVG + 节点卡片、自动适配 pane、当前工作区高亮、节点悬浮入口（详情/会话回调）；
+- `architecture-page.js`：固定分层 SVG + 节点卡片、自动适配 pane、当前工作区高亮、节点悬浮【详情】入口；
 - 页头标 `source=declared · 示意，未接真实注册表`；无数据时显示“Agent family 目录未接入”。
 
 ## 边界
@@ -16,7 +16,7 @@
 
 ## 依赖
 
-- `../../render-utils.js` escape；`../tab-model.js` 的 `agent:<id>`/`conversation:<id>` tab 由 tabs-view 提供；
+- `../../render-utils.js` escape；`../state/` 的 `agent:<id>` / `architecture:<ws>` tab 由 tabs-view 提供；
 - 浏览器 DOM/SVG；无第三方图库。
 
 ## 设计取舍
@@ -30,5 +30,5 @@
 
 - 8 节点/10 边；边类型覆盖 command/delegate/review/result/decision/scope/data；
 - 不显示 live 绿色状态、消息或未提供字段；无数据不画假节点；
-- Architecture active 时侧栏 collapsed；节点 popover 点空白/Esc 关闭；
-- 新文件源码 ≤300 行；点击节点不建 tab，只有详情/会话入口调用回调。
+- Architecture active 时侧栏显示 workspace 列表（不强制收起）；节点 popover 点空白/Esc 关闭；
+- 新文件源码 ≤300 行；点击节点不建 tab，只有【详情】入口调用回调；不保留会话入口。

@@ -3,16 +3,20 @@
  * 所有 shell/selection/workspace 状态在 ShellState；DOM 只渲染和 dispatch。
  */
 import { icon } from '../ui/primitives.js';
+import { escapeHtml } from '../render-utils.js';
 import { mountFileTree } from '../ui/files-tree.js';
 import { mountAgentList } from './agent-list.js';
 import { mountTabManager } from './tabs-view.js';
-import { actions, activeTab, createShellStore } from './state/index.js';
+import { actions, createShellStore } from './state/index.js';
 
 const ARCHITECTURE_ICON = '<svg class="c-icon c-icon--20" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3.2v3.1M4.8 16.8v-3.1M15.2 16.8v-3.1M10 6.3 4.8 13.7M10 6.3l5.2 7.4" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="2.7" r="1.6" stroke="currentColor" stroke-width="1.3"/><circle cx="4.8" cy="17.3" r="1.6" stroke="currentColor" stroke-width="1.3"/><circle cx="15.2" cy="17.3" r="1.6" stroke="currentColor" stroke-width="1.3"/></svg>';
 const shell = document.querySelector('.shell');
 const activityButtons = Array.from(document.querySelectorAll('[data-activity]'));
 const sidebarTabs = Array.from(document.querySelectorAll('[data-sidebar-tab]'));
+const sidebarTabsBar = document.querySelector('.sidebar-tabs');
 const sidebarPanels = Array.from(document.querySelectorAll('[data-sidebar-panel]'));
+const architecturePanel = document.querySelector('[data-sidebar-architecture]');
+const workspaceListHost = document.querySelector('[data-workspace-list-host]');
 const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
 const sidebarToggleIcon = document.querySelector('[data-sidebar-toggle-icon]');
 const agentHost = document.querySelector('[data-testid="agent-list-host"]');
@@ -30,6 +34,8 @@ const LEGACY_RETIRED = new Set(['decisions', 'tasks', 'team', 'timeline']);
 let toastTimer = 0;
 let fileTree = null;
 let agentList = null;
+let fileTreeWorkspaceId = null;
+let fileTreeAgentContextId = null;
 const initialHash = window.location.hash;
 
 function isNarrow() {
@@ -51,15 +57,29 @@ function renderActivity() {
   if (shell) shell.dataset.mode = activity;
 }
 
+function workspaceFor(workspaceId = getState().currentWorkspaceId) {
+  return getState().workspaceList.find((workspace) => workspace.id === workspaceId) ?? { id: workspaceId, name: workspaceId, current: true };
+}
+
+function renderWorkspaceList() {
+  if (!workspaceListHost) return;
+  workspaceListHost.innerHTML = getState().workspaceList.map((workspace) => `<button class="workspace-row${workspace.current ? ' is-current' : ''}" type="button" data-workspace-id="${escapeHtml(workspace.id)}" data-testid="workspace-row-${escapeHtml(workspace.id)}" aria-current="${workspace.current ? 'true' : 'false'}"><span>${escapeHtml(workspace.name)}</span><span class="workspace-badge">${workspace.current ? 'current' : ''}</span></button>`).join('');
+}
+
 function renderSidebar() {
-  const sidebar = getState().sidebar;
+  const state = getState();
+  const sidebar = state.sidebar;
+  const architecture = state.activity === 'architecture';
+  if (sidebarTabsBar) sidebarTabsBar.hidden = architecture;
+  if (architecturePanel) architecturePanel.hidden = !architecture;
   for (const button of sidebarTabs) {
     const active = button.dataset.sidebarTab === sidebar.tab;
     button.classList.toggle('is-active', active);
     button.setAttribute('aria-selected', String(active));
     button.tabIndex = active ? 0 : -1;
   }
-  for (const panel of sidebarPanels) panel.hidden = panel.dataset.sidebarPanel !== sidebar.tab;
+  for (const panel of sidebarPanels) panel.hidden = architecture || panel.dataset.sidebarPanel !== sidebar.tab;
+  if (architecture) renderWorkspaceList();
   if (!shell || !sidebarToggle) return;
   shell.dataset.sidebar = sidebar.collapsed ? 'collapsed' : 'expanded';
   sidebarToggle.setAttribute('aria-expanded', String(!sidebar.collapsed));
@@ -71,12 +91,13 @@ function renderSidebar() {
 function setActivity(mode) {
   store.dispatch(actions.activitySelect(mode));
   renderActivity();
+  renderSidebar();
 }
 
 function setSidebarTab(tab) {
   store.dispatch(actions.sidebarTabSelect(tab));
   renderSidebar();
-  if (getState().sidebar.tab === 'files') ensureFileTree();
+  if (getState().activity === 'workspace' && getState().sidebar.tab === 'files') ensureFileTree();
 }
 
 function setCollapsed(collapsed) {
@@ -102,10 +123,8 @@ function setHash(mode) {
   if (window.location.hash !== target) window.history.replaceState(null, '', target);
 }
 
-function onModeChange(mode) {
-  setActivity(mode);
-  setCollapsed(mode === 'architecture' ? true : isNarrow());
-  setHash(mode);
+function onModeChange() {
+  // UI-31: activity is explicit (activity bar), not driven by active tab.
 }
 
 function openItem(item) {
@@ -117,7 +136,7 @@ function openItem(item) {
 function exposeShellApi() {
   window.__CHORUS_SHELL__ = {
     open: openItem,
-    mode: () => (activeTab(getState())?.kind === 'architecture' ? 'architecture' : 'workspace'),
+    mode: () => getState().activity,
     sidebarTab: () => getState().sidebar.tab,
     layout: getState,
     state: getState,
@@ -126,11 +145,28 @@ function exposeShellApi() {
 }
 
 function ensureFileTree() {
-  if (fileTree || !fileHost) return;
+  if (!fileHost) return;
+  const state = getState();
+  const workspace = workspaceFor(state.fileTree.workspaceId);
+  const agentContextId = state.agentContext?.agentId ?? null;
+  if (fileTree && fileTreeWorkspaceId === workspace.id && fileTreeAgentContextId === agentContextId) return;
+  fileTree?.destroy?.();
+  fileHost.innerHTML = '';
   fileTree = mountFileTree(fileHost, {
     rootName: workspace.name,
-    onFileSelect: (filePath) => openItem({ kind: 'file', id: `file:${filePath}`, path: filePath, title: filePath.split('/').pop() || filePath }),
+    onFileSelect: (filePath) => openItem({ kind: 'file', path: filePath, workspaceId: getState().fileTree.workspaceId, title: filePath.split('/').pop() || filePath }),
   });
+  fileTreeWorkspaceId = workspace.id;
+  fileTreeAgentContextId = agentContextId;
+}
+
+function refreshFileTreeContext() {
+  if (!fileTree) return;
+  const state = getState();
+  const workspace = workspaceFor(state.fileTree.workspaceId);
+  const agentContextId = state.agentContext?.agentId ?? null;
+  if (workspace.id === fileTreeWorkspaceId && agentContextId === fileTreeAgentContextId) return;
+  ensureFileTree();
 }
 
 function routeFromHash(hash = window.location.hash) {
@@ -145,8 +181,10 @@ function routeFromHash(hash = window.location.hash) {
 
 function applyRoute(route, { notifyLegacy = true } = {}) {
   if (route.sidebarTab) setSidebarTab(route.sidebarTab);
-  if (route.mode === 'architecture') tabs.openArchitecture();
-  else {
+  if (route.mode === 'architecture') {
+    setActivity('architecture');
+    tabs.openArchitecture();
+  } else {
     setCollapsed(isNarrow());
     setActivity('workspace');
     setHash('workspace');
@@ -164,7 +202,7 @@ const tabs = mountTabManager({
   onToast: showToast,
 });
 agentList = mountAgentList(agentHost, {
-  workspace,
+  workspace: workspaceFor(),
   onOpen: openItem,
   onSelect: (agent) => store.dispatch(actions.selectAgent(agent.id)),
   selectedId: () => getState().selection.agentId,
@@ -173,17 +211,13 @@ store.subscribe(() => {
   renderActivity();
   renderSidebar();
   agentList?.refresh?.();
+  refreshFileTreeContext();
 });
 exposeShellApi();
 
 for (const button of activityButtons) {
   button.addEventListener('click', () => {
-    if (button.dataset.activity === 'architecture') tabs.openArchitecture();
-    else {
-      setActivity('workspace');
-      tabs.restoreWorkspace();
-      setCollapsed(isNarrow());
-    }
+    setActivity(button.dataset.activity === 'architecture' ? 'architecture' : 'workspace');
   });
   button.addEventListener('keydown', (event) => {
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
@@ -207,6 +241,11 @@ for (const button of sidebarTabs) {
   });
 }
 
+workspaceListHost?.addEventListener('click', (event) => {
+  const target = event.target instanceof Element ? event.target.closest('[data-workspace-id]') : null;
+  if (target) openItem({ kind: 'architecture', workspaceId: target.getAttribute('data-workspace-id') ?? '', title: 'Agent Architecture' });
+});
+
 sidebarToggle?.addEventListener('click', () => {
   setCollapsed(!getState().sidebar.collapsed);
   tabs.fitArchitecture();
@@ -215,8 +254,7 @@ sidebarToggle?.addEventListener('click', () => {
 window.addEventListener('hashchange', () => applyRoute(routeFromHash(), { notifyLegacy: true }));
 window.addEventListener('resize', () => {
   tabs.resize();
-  if (activeTab(getState())?.kind === 'architecture') setCollapsed(true);
-  else if (isNarrow()) setCollapsed(true);
+  if (isNarrow()) setCollapsed(true);
 });
 
 const workspaceIcon = document.querySelector('[data-activity-icon="workspace"]');
@@ -232,7 +270,7 @@ window.__CHORUS_RENDERER_READY__ = true;
 document.documentElement.dataset.shellReady = 'true';
 console.log('[chorus-desktop] shell ready', {
   activity: activityButtons.map((button) => button.getAttribute('aria-label')),
-  mode: activeTab(getState())?.kind === 'architecture' ? 'architecture' : 'workspace',
+  mode: getState().activity,
   port: appState.port,
   preloadBridge: Boolean(window.chorus?.desktop),
 });

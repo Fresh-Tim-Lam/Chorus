@@ -12,7 +12,6 @@ const AGENT_LAYER_ORDER = ['external', 'family', 'shared', 'workspace', 'runtime
 export function mountArchitecturePage(container, {
   workspace = {},
   onOpenDetail = () => undefined,
-  onOpenConversation = () => undefined,
 } = {}) {
   if (!container) return { destroy: () => undefined };
   const catalog = loadFamilyCatalog(workspace);
@@ -43,7 +42,7 @@ export function mountArchitecturePage(container, {
   const layerLabels = AGENT_LAYER_ORDER.map((layer) => `<span class="arch-layer-label" data-layer="${layer}">${escapeHtml(layer)}</span>`).join('');
   container.innerHTML = `<div class="architecture-page" data-testid="architecture-page" data-source="${ARCHITECTURE_SOURCE}">
     <header class="architecture-header">
-      <div class="architecture-heading"><span class="architecture-title">Agent Architecture</span><span class="architecture-source" data-testid="architecture-source">source: ${ARCHITECTURE_SOURCE} · ${ARCHITECTURE_SOURCE_NOTE}</span></div>
+      <div class="architecture-heading"><span class="architecture-title">Agent Architecture · ${escapeHtml(workspace.name ?? workspace.id ?? 'workspace')}</span><span class="architecture-source" data-testid="architecture-source">source: ${ARCHITECTURE_SOURCE} · ${ARCHITECTURE_SOURCE_NOTE}</span></div>
     </header>
     <div class="architecture-viewport" data-testid="architecture-viewport">
       <div class="architecture-scaler" data-testid="architecture-scaler">
@@ -102,7 +101,7 @@ export function mountArchitecturePage(container, {
     popover.setAttribute('aria-label', `${node.name} 悬浮入口`);
     popover.innerHTML = `<div class="arch-popover-head"><strong>${escapeHtml(node.name)}</strong><span class="arch-popover-source">declared</span></div>
       <div class="arch-popover-meta"><span>layer</span><b>${escapeHtml(node.layer)}</b><span>scope</span><b>${escapeHtml(node.scope ?? '—')}</b><span>workspace</span><b>${escapeHtml(String(workspaceText))}</b></div>
-      <div class="arch-popover-actions"><button type="button" data-popover-action="detail" data-testid="arch-node-detail">详情</button><button type="button" data-popover-action="conversation" data-testid="arch-node-conversation">会话</button></div>`;
+      <div class="arch-popover-actions"><button type="button" data-popover-action="detail" data-testid="arch-node-detail">详情</button></div>`;
     page.append(popover);
     const left = Math.max(8, Math.min(nodeRect.left - pageRect.left, pageRect.width - POPOVER_WIDTH - 8));
     const top = Math.max(8, Math.min(nodeRect.bottom - pageRect.top + 6, pageRect.height - 176));
@@ -119,8 +118,7 @@ export function mountArchitecturePage(container, {
       const node = nodeById.get(popover.dataset.nodeId ?? '');
       const kind = action.getAttribute('data-popover-action');
       closePopover();
-      if (node && kind === 'detail') onOpenDetail({ kind: 'agent', id: `agent:${node.id}`, agentId: node.id, title: node.name });
-      if (node && kind === 'conversation') onOpenConversation({ kind: 'conversation', id: `conversation:${node.id}`, agentId: node.id, title: node.name, scope: node.scope, workspaceId: node.workspaceId ?? null });
+      if (node && kind === 'detail') onOpenDetail({ kind: 'agent', id: `agent:${node.id}`, agentId: node.id, title: node.name, workspaceId: node.workspaceId ?? null });
       return;
     }
     const nodeEl = target.closest('[data-agent-id]');

@@ -21,6 +21,7 @@ export function mountTabManager(options) {
   if (!store) throw new Error('mountTabManager requires ShellState store');
   const getState = () => store.getState();
   const workspace = () => currentWorkspace(getState());
+  const workspaceForTab = (tab) => getState().workspaceList.find((item) => item.id === (tab?.workspaceId ?? getState().currentWorkspaceId)) ?? workspace();
   let lastMode = null;
   let focusRequest = null;
   const architectureViews = new Map();
@@ -57,7 +58,7 @@ export function mountTabManager(options) {
     const key = `${paneId}:${tab.id}`;
     let view = contentViews.get(key);
     if (!view) {
-      view = mountTabContent(tab, { workspace: workspace() });
+      view = mountTabContent(tab, { workspace: workspaceForTab(tab) });
       if (view) contentViews.set(key, view);
     }
     return view;
@@ -92,9 +93,8 @@ export function mountTabManager(options) {
         const host = content.querySelector('[data-architecture-host]');
         if (host) {
           const view = mountArchitecturePage(host, {
-            workspace: workspace(),
+            workspace: workspaceForTab(active),
             onOpenDetail: openTabInActivePane,
-            onOpenConversation: openTabInActivePane,
           });
           architectureViews.set(paneId, view);
           window.requestAnimationFrame(() => view.fit?.());

@@ -3,7 +3,7 @@ import { MAX_TABS_PER_PANE, PANE_IDS, normalizeTab, tabIdentity } from './tab-id
 
 const emptyPane = (id) => ({ id, tabs: [], activeTabId: null });
 const selectionFor = (tab) => ({
-  agentId: tab?.kind === 'agent' ? tab.agentId : tab?.kind === 'conversation' ? tab.agentId : null,
+  agentId: tab?.kind === 'agent' ? tab.agentId : null,
   filePath: tab?.kind === 'file' ? tab.path : null,
   architectureWorkspaceId: tab?.kind === 'architecture' ? tab.workspaceId : null,
 });

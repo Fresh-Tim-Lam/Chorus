@@ -86,8 +86,8 @@ describe('UI-25 minimal shell', () => {
     expect(shellJs).toContain('mountFileTree');
     expect(shellJs).toContain('ensureFileTree');
     expect(shellJs).toContain('onFileSelect');
-    expect(shellJs).toContain('file:${filePath}');
-    expect(agentListJs).toContain('conversation:${agent.id}');
+    expect(shellJs).toContain('workspaceId: getState().fileTree.workspaceId');
+    expect(agentListJs).toContain('agent:${agent.id}');
     expect(shellJs).toContain('chorus:open-tab');
     expect(shellJs).toContain('window.__CHORUS_SHELL__');
     expect(indexHtml).toContain('data-testid="sidebar-file-tree"');

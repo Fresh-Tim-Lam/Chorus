@@ -8,19 +8,18 @@ export const fileTabId = (workspaceId, path) => `file:${workspaceId}:${path}`;
 
 export function kindOf(tab) {
   if (!tab) return 'unknown';
-  if (['agent', 'architecture', 'file', 'conversation'].includes(tab.kind)) return tab.kind;
+  if (['agent', 'architecture', 'file'].includes(tab.kind)) return tab.kind;
   const id = typeof tab.id === 'string' ? tab.id : '';
   if (id === 'architecture') return 'architecture';
   if (id.startsWith('architecture:')) return 'architecture';
-  if (id.startsWith('agent:') || id.startsWith('conversation:') || id.startsWith('file:')) return id.slice(0, id.indexOf(':'));
+  if (id.startsWith('agent:') || id.startsWith('file:')) return id.slice(0, id.indexOf(':'));
   return 'unknown';
 }
 
-function agentIdOf(tab, kind) {
+function agentIdOf(tab) {
   if (typeof tab.agentId === 'string' && tab.agentId) return tab.agentId;
   const id = typeof tab.id === 'string' ? tab.id : '';
-  const prefix = kind === 'conversation' ? 'conversation:' : 'agent:';
-  return id.startsWith(prefix) ? id.slice(prefix.length) : '';
+  return id.startsWith('agent:') ? id.slice(6) : '';
 }
 
 function pathOf(tab) {
@@ -43,14 +42,9 @@ export function normalizeTab(input, currentWorkspaceId) {
     return { id, kind, title: input.title ?? 'Agent Architecture', workspaceId };
   }
   if (kind === 'agent') {
-    const agentId = agentIdOf(input, kind);
+    const agentId = agentIdOf(input);
     if (!agentId) return null;
     return { ...input, id: agentTabId(agentId), kind, agentId, title: input.title ?? agentId, workspaceId: input.workspaceId ?? null };
-  }
-  if (kind === 'conversation') {
-    const agentId = agentIdOf(input, kind);
-    if (!agentId) return null;
-    return { ...input, id: `conversation:${agentId}`, kind, agentId, title: input.title ?? agentId, workspaceId: input.workspaceId ?? null };
   }
   if (kind === 'file') {
     const path = pathOf(input);

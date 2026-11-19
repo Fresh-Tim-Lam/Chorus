@@ -33,7 +33,7 @@ describe('UI-28 declared Agent family architecture', () => {
     expect(pageSource).toContain('data-testid="architecture-empty"');
   });
 
-  it('labels source as declared/non-live and exposes node popover entries without zoom controls', () => {
+  it('labels source as declared/non-live and exposes only the node detail entry', () => {
     expect(pageSource).toContain('source: ${ARCHITECTURE_SOURCE} · ${ARCHITECTURE_SOURCE_NOTE}');
     expect(ARCHITECTURE_SOURCE_NOTE).toContain('示意，未接真实注册表');
     expect(pageSource).toContain('ARCHITECTURE_SOURCE_NOTE');
@@ -43,9 +43,9 @@ describe('UI-28 declared Agent family architecture', () => {
     expect(pageSource).toContain('ResizeObserver');
     expect(pageSource).toContain('arch-node-popover');
     expect(pageSource).toContain('data-testid="arch-node-detail"');
-    expect(pageSource).toContain('data-testid="arch-node-conversation"');
+    expect(pageSource).not.toContain('arch-node-conversation');
+    expect(pageSource).not.toContain('onOpenConversation');
     expect(pageSource).toContain('onOpenDetail');
-    expect(pageSource).toContain('onOpenConversation');
     expect(pageSource).toContain('data-testid="architecture-legend"');
     expect(pageSource).not.toMatch(/online|running|heartbeat/i);
     expect(tabsSource).toContain("from './architecture/architecture-page.js'");

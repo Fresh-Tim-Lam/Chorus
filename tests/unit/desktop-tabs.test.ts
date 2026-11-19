@@ -12,7 +12,7 @@ import {
   splitRight,
 } from '../../src/desktop/renderer/shell/tab-model.js';
 
-const conversation = (agentId = 'lead') => ({ kind: 'conversation', id: `conversation:${agentId}`, title: `Lead ${agentId}` });
+const agent = (agentId = 'lead') => ({ kind: 'agent', id: `agent:${agentId}`, agentId, title: `Agent ${agentId}` });
 const file = (path = 'README.md') => ({ kind: 'file', id: `file:${path}`, path, title: path });
 const architecture = { kind: 'architecture', id: 'architecture', title: 'Agent Architecture' };
 
@@ -28,32 +28,32 @@ describe('UI-27 tab model', () => {
 
   it('opens and refocuses one tab per item in the active pane', () => {
     const state = createTabsState();
-    expect(openTab(state, conversation()).status).toBe('opened');
-    expect(openTab(state, conversation()).status).toBe('focused');
+    expect(openTab(state, agent()).status).toBe('opened');
+    expect(openTab(state, agent()).status).toBe('focused');
     expect(state.panes.left.tabs).toHaveLength(1);
-    expect(activeTab(state)?.id).toBe('conversation:lead');
+    expect(activeTab(state)?.id).toBe('agent:lead');
   });
 
   it('splits an empty right pane and opens new items there', () => {
     const state = createTabsState();
-    openTab(state, conversation());
+    openTab(state, agent());
     expect(splitRight(state).status).toBe('split');
     expect(state.split).toBe(true);
     expect(state.activePane).toBe('right');
     expect(state.panes.right.tabs).toHaveLength(0);
     openTab(state, file());
     expect(state.panes.right.tabs.map((tab) => tab.id)).toEqual(['file:README.md']);
-    expect(state.panes.left.tabs.map((tab) => tab.id)).toEqual(['conversation:lead']);
+    expect(state.panes.left.tabs.map((tab) => tab.id)).toEqual(['agent:lead']);
   });
 
   it('allows the same read-only item in both panes', () => {
     const state = createTabsState();
-    openTab(state, conversation());
+    openTab(state, agent());
     splitRight(state);
-    openTab(state, conversation());
+    openTab(state, agent());
     expect(state.panes.left.tabs).toHaveLength(1);
     expect(state.panes.right.tabs).toHaveLength(1);
-    expect(state.panes.right.activeId).toBe('conversation:lead');
+    expect(state.panes.right.activeId).toBe('agent:lead');
   });
 
   it('keeps architecture a global singleton across panes', () => {
@@ -69,14 +69,14 @@ describe('UI-27 tab model', () => {
 
   it('closes active tab to neighbor and last tab to empty state', () => {
     const state = createTabsState();
-    openTab(state, conversation('a'));
+    openTab(state, agent('a'));
     openTab(state, file('a.txt'));
     openTab(state, file('b.txt'));
     activateTab(state, 'left', 'file:a.txt');
     expect(closeTab(state, 'left', 'file:a.txt').status).toBe('closed');
     expect(state.panes.left.activeId).toBe('file:b.txt');
     closeTab(state, 'left', 'file:b.txt');
-    closeTab(state, 'left', 'conversation:a');
+    closeTab(state, 'left', 'agent:a');
     expect(state.panes.left.tabs).toHaveLength(0);
     expect(state.panes.left.activeId).toBeNull();
   });
@@ -102,7 +102,7 @@ describe('UI-27 tab model', () => {
 
   it('remembers the last workspace tab for activity restore', () => {
     const state = createTabsState();
-    openTab(state, conversation());
+    openTab(state, agent());
     openTab(state, file());
     openTab(state, architecture);
     expect(activeTab(state)?.id).toBe('architecture');
@@ -114,12 +114,12 @@ describe('UI-27 tab model', () => {
 
   it('closes other tabs and tabs to the right for the context menu', () => {
     const state = createTabsState();
-    openTab(state, conversation('a'));
+    openTab(state, agent('a'));
     openTab(state, file('a.txt'));
     openTab(state, file('b.txt'));
     openTab(state, file('c.txt'));
     expect(closeTabsToRight(state, 'left', 'file:a.txt').removed).toBe(2);
-    expect(state.panes.left.tabs.map((tab) => tab.id)).toEqual(['conversation:a', 'file:a.txt']);
+    expect(state.panes.left.tabs.map((tab) => tab.id)).toEqual(['agent:a', 'file:a.txt']);
     expect(closeOtherTabs(state, 'left', 'file:a.txt').removed).toBe(1);
     expect(state.panes.left.tabs.map((tab) => tab.id)).toEqual(['file:a.txt']);
     expect(state.panes.left.activeId).toBe('file:a.txt');
