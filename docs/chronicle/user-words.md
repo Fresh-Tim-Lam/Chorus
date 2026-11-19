@@ -112,6 +112,28 @@
 
 ---
 
+## U-20261119-05 · timestamp: unknown · 2026-11-19 · 多层记忆兜底与慢 leader 指引（设计输入）
+
+- timestamp: unknown
+- date_known: 2026-11-19
+- observed_event_time: 2026-11-19T10:00:08.897+08:00（会话记录事件时间，**非用户端发送时刻**，仅作证据）
+- timestamp_source: DSH 父会话记录 `session-ddd67ecf-87c1-4b36-8a5c-c28d404d248d` idx 7914（`user/message`，`time=1795053608897`）；Lead 投递时未采样精确发送时间，故主字段保持 `unknown`
+- timezone: Asia/Shanghai
+- source: turn 44 / user via lead（turn 号由父会话中下一条 assistant 记录的 `turn` 字段核实）
+- turn: 44
+- status: verbatim
+- verbatim_sha256: 3daef73d4e8b1d014f1638a62fc3549846c4d56a996af5808982dbb6ab813c9c
+- verbatim_provenance: 原文取自 DSH 父会话记录（该条无 U+00B7 空格显示编码），与 Lead 投递/task-52 描述逐字比对一致（135 字符）；sha256 基于该原文
+> 原文（逐字，含空格/标点；字节级以 text 块为准）：
+```text
+提示“架构设计是多层次的，快leader遗忘的细节，应该有各种设计兜底，比如快leader自己的记忆库(怎么设计，是否冗余？），或者和慢leader沟通，让慢leader协助（这样是否引入多一层消息传递，为了避免，慢leader给出指引，快leader深入团队进行工作）
+```
+- summary: 用户提出架构补充：架构设计是多层次的，快 leader 会遗忘细节，需要多层兜底——快 leader 自己的记忆库（如何设计、是否冗余），或与慢 leader 沟通求助（是否引入多余消息传递；为避免，让慢 leader 给指引、快 leader 深入团队工作）。这是 0020（多层记忆 + 慢 leader 指引）的设计输入。
+- tags: [memory, fast-leader, slow-leader, architecture, requirements]
+- evidence: `docs/design/0020-layered-memory-and-slow-leader-guidance.md`（slow-leader 产出中，task-51）；Lead 投递（task-52）；DSH 父会话记录（见 `timestamp_source`）
+
+---
+
 ## 索引（按入库顺序）
 
 | ID | 时间 | 标签 | 状态 |
@@ -121,3 +143,4 @@
 | U-20261119-02 | unknown（2026-11-19） | visualization, aoci | 回填 |
 | U-20261119-03 | 2026-11-19T09:11:03+08:00 | leadership, requirements | **逐字（turn 40，sha256 已记）** |
 | U-20261119-04 | unknown（date_known 2026-11-19；observed 09:47:26.831） | human-communication, skill | **逐字（turn 42，sha256 已记）** |
+| U-20261119-05 | unknown（date_known 2026-11-19；observed 10:00:08.897） | memory, fast/slow-leader, architecture | **逐字（turn 44，sha256 已记）** |

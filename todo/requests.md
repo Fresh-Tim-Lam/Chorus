@@ -44,7 +44,7 @@
 
 **用户原话**：
 
-> sk-16bff135b6fa4f1e8fbcea82e03e3498存入根目录，git ignore
+> [REDACTED_API_KEY]存入根目录，git ignore
 
 **处理**：写入根目录 `.env`（gitignored），提交前确认 `git check-ignore` 命中；仓库内只保留 `.env.example` 占位。
 
@@ -221,3 +221,16 @@
 - 完整规范 [`docs/design/0019-human-facing-communication-skill.md`](../docs/design/0019-human-facing-communication-skill.md)（slow-leader 产出，提议）；可执行检查单 [`docs/requirements/human-communication.md`](../docs/requirements/human-communication.md)；
 - 原话逐字归档：[`docs/chronicle/user-words.md`](../docs/chronicle/user-words.md) 条目 U-20261119-04（`timestamp: unknown`，`date_known=2026-11-19`；会话记录中的事件时间仅作证据，不伪造用户发送时刻）；
 - 未改 Chorus 运行时/代码/AGENTS/决策/品牌；当前按 0019 的 P0 人工规范执行，实现另立任务。
+
+## 2026-11-19 多层记忆兜底与慢 leader 指引（设计输入）
+
+**用户原话**：
+
+> 提示“架构设计是多层次的，快leader遗忘的细节，应该有各种设计兜底，比如快leader自己的记忆库(怎么设计，是否冗余？），或者和慢leader沟通，让慢leader协助（这样是否引入多一层消息传递，为了避免，慢leader给出指引，快leader深入团队进行工作）
+
+**处理**：
+
+- 这是**设计输入，不是立即改运行时**：架构设计多层次 → 快 leader 会遗忘细节 → 需要多层兜底（快 leader 记忆库 / 慢 leader 指引）；两个待答问题：①记忆库怎么设计、是否冗余；②向慢 leader 求助是否引入多余消息传递、如何避免（倾向：慢 leader 只给指引，快 leader 深入团队/档案/代码，不让慢 leader 变二传手）；
+- 设计 [`docs/design/0020-layered-memory-and-slow-leader-guidance.md`](../docs/design/0020-layered-memory-and-slow-leader-guidance.md)（slow-leader 产出中，task-51；若最终文件名有变，以 [`docs/design/README.md`](../docs/design/README.md) 为准）；配套 `docs/fast-leader/` 指针索引与 `docs/requirements/context-recovery.md` 补充；
+- 原话逐字归档：[`docs/chronicle/user-words.md`](../docs/chronicle/user-words.md) 条目 U-20261119-05（`timestamp: unknown`，`date_known=2026-11-19`；会话记录中的事件时间仅作证据，不伪造用户发送时刻）；
+- 未改代码/AGENTS/决策/品牌/工具；当前不改 Chorus 运行时，先按设计提案评审。
