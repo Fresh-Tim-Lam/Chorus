@@ -172,6 +172,7 @@
 | D64 | 前端 P0-A：token/base + 控件/组合件工厂 + Workspace/Team/Tasks/Timeline 迁移；Command/6 nav/Decisions/布局留给 P0-B | P1 | task-64；D-070 | 29 files/199 tests 全绿；品牌 hex 收敛到 tokens；旧 testid/行为保留；真实视觉 L6 待用户 |
 | D65 | 视觉评审 v0.2：request-changes（M1 主 CTA 朱砂、M2 danger token、M3 resolution.note、M4 opacity/translate、M5 校验证据）；v0.3 复审 approve；P0-A 图标/P0-B 插画可集成，P0-C 卡板作 UI-6 依据 | P1 | task-66/67；D-070 | 评审文件落库；visual v0.3 文字订正后收口；卡板不嵌入运行时 |
 | D66 | 前端 P0-B：Decisions 独立屏（第 2 导航 + badge）、6 导航、`chorus.layout.v1` 可拖拽/折叠/记忆布局、Command 迁移工厂、36 图标/3 插画接入、旧 Decisions 样式清理 | P1 | task-65；D-070/D-073 | 32 files/208 tests 全绿；无重复 decisions API/Inbox；真实 Electron L6 待用户；历史行点击/alias 清理留后续 |
+| D67 | IDE 式文件树 Explorer + 只读文件查看：设计组出布局/交互规范；daemon 只读 tree/file API（路径/密钥/二进制/大小安全）；Workspace 内文件树、Markdown 编译预览、文本/代码只读；P0 不做编辑/保存/搜索/监听 | P1 | D-076；task-68/69/70；用户新需求 | 文件树可展开、点击可读；无原生 picker；API 安全测试；真实视觉 L6 待用户 |
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 

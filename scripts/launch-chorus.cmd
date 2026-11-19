@@ -13,6 +13,12 @@ if errorlevel 1 goto :failed
 
 if /I "%~1"=="--no-electron" exit /b 0
 
+rem DSH / harness shells may inject ELECTRON_RUN_AS_NODE=1. If inherited,
+rem electron.exe runs dist/desktop/main.js as plain Node instead of opening a
+rem window. Clear it for the desktop child only; do not change the caller env.
+set "ELECTRON_RUN_AS_NODE="
+set "ELECTRON_NO_ATTACH_CONSOLE=1"
+
 echo [Chorus] opening desktop shell...
 start "" "%ROOT%\node_modules\.bin\electron.cmd" . --no-sandbox --disable-features=CalculateNativeWinOcclusion
 exit /b 0
