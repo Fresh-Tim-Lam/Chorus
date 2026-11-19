@@ -1,0 +1,114 @@
+/*
+ * P0 布局（S3-3g / UI-7）：AppShell 侧栏宽度/折叠、分栏 resizer。
+ * 不做 width/height 折叠动画；侧栏折叠只做 opacity/translate，避免布局抖动。
+ */
+.app-shell { position: relative; grid-template-columns: var(--sidebar-width, 264px) minmax(0, 1fr); }
+
+.sidebar { min-width: 0; transition: opacity var(--dur-base) var(--ease-standard), transform var(--dur-base) var(--ease-standard); }
+
+body.is-sidebar-collapsed .sidebar {
+  opacity: 0;
+  transform: translateX(-8px);
+  pointer-events: none;
+  overflow: hidden;
+  padding: 0;
+  border-right: 0;
+}
+
+.c-resizer {
+  position: absolute;
+  z-index: var(--z-sticky);
+  border: 0;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.c-resizer--sidebar {
+  top: 0;
+  bottom: 0;
+  left: var(--sidebar-width, 264px);
+  width: 8px;
+  transform: translateX(-50%);
+}
+
+.c-resizer--sidebar::after {
+  content: "";
+  position: absolute;
+  inset: 0 3px;
+  background: var(--color-border);
+  transition: background var(--dur-fast) var(--ease-standard);
+}
+
+.c-resizer--sidebar:hover::after,
+.c-resizer--sidebar:focus-visible::after { background: rgba(242, 169, 59, 0.55); }
+body.is-resizing .c-resizer--sidebar::after,
+body.is-resizing .c-resizer--split::after { background: rgba(228, 87, 46, 0.72); }
+
+.c-split {
+  display: grid;
+  grid-template-columns: minmax(0, var(--split-a, 50%)) 10px minmax(0, 1fr);
+  gap: 0;
+  align-items: start;
+}
+
+.c-resizer--split {
+  position: relative;
+  top: 0;
+  align-self: stretch;
+  min-height: 160px;
+  width: 10px;
+  transform: none;
+}
+
+.c-resizer--split::after {
+  content: "";
+  position: absolute;
+  inset: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  transition: background var(--dur-fast) var(--ease-standard);
+}
+
+.c-resizer--split:hover::after,
+.c-resizer--split:focus-visible::after { background: rgba(242, 169, 59, 0.55); }
+
+.c-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.c-icon-button:hover { border-color: var(--color-border-strong); color: var(--color-text-primary); }
+
+.nav-badge {
+  margin-left: auto;
+  min-width: 18px;
+  justify-content: center;
+  padding: 0 var(--space-2);
+  border-color: rgba(242, 169, 59, 0.5);
+  color: var(--color-highlight);
+}
+
+.nav-badge::before { content: attr(data-count); }
+.nav-badge[hidden] { display: none; }
+
+.nav-icon,
+.nav-icon svg,
+.c-icon-button svg {
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.c-illustration { display: block; width: 96px; height: 96px; object-fit: contain; }
+.c-illustration--lg { width: 160px; height: 160px; }

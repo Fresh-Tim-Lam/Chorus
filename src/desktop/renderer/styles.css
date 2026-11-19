@@ -1,4 +1,4 @@
-/* Chorus 五屏 MVP 样式（S2-2）
+/* Chorus 六屏 MVP 样式（S2-2）
  * 语义 token 见 ui/tokens.css；本文件只保留屏幕/遗留组件规则（迁移期）。
  * 结构：侧栏 + 主区（topbar + 可滚动屏幕容器）+ 底部署名。
  */
@@ -96,7 +96,6 @@ code, .command-id, .task-id, .kv dd, .workspace-path {
 .panel { padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--ink-raised); }
 .panel-title { margin: 0 0 12px; color: var(--paper); font-size: 14px; font-weight: 600; letter-spacing: 0.02em; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
-.split-tasks { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 .count-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .count-card { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--ink-raised); }
 .count-label { color: var(--paper-faint); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
@@ -207,17 +206,6 @@ code, .command-id, .task-id, .kv dd, .workspace-path {
 .badge-slow-dissent { background: rgba(228, 87, 46, 0.2); color: var(--cinnabar); }
 .badge-slow-failed { background: rgba(228, 87, 46, 0.12); color: var(--cinnabar); border: 1px dashed rgba(228, 87, 46, 0.5); }
 .badge-slow-skipped { opacity: 0.65; }
-
-/* S3-3d Decision Inbox 最小样式 */
-.decision-card { border: 1px solid rgba(246, 237, 225, 0.18); border-radius: 8px; padding: 12px 14px; margin: 10px 0; }
-.decision-card-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
-.decision-card-head h3 { margin: 0; font-size: 15px; }
-.decision-summary { margin: 8px 0; white-space: pre-wrap; }
-.decision-risk, .decision-recommendation, .decision-evidence, .decision-options { margin: 8px 0; font-size: 13px; }
-.decision-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
-.decision-resolution { margin-top: 8px; font-size: 13px; }
-.decision-history { margin-top: 14px; }
-.decision-history summary { cursor: pointer; }
 
 /* S3-3e 文档预览：沿用品牌 token，不接管全局布局 */
 .document-preview { margin-top: 16px; }

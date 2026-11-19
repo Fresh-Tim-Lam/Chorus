@@ -1,0 +1,71 @@
+/*
+ * Decisions 屏（UI-6 / S3-3g）：列表/详情/历史 + 不可逆确认 dialog。
+ * 主行动使用 --color-action（朱砂）；danger 仅状态/拒绝使用 --color-danger；不硬编码品牌色。
+ */
+.decisions-screen { display: flex; flex-direction: column; gap: var(--space-7); }
+.decision-message { margin: 0; min-height: 18px; color: var(--color-text-tertiary); font-size: var(--fs-xs); }
+.decision-message[data-tone="error"] { color: var(--color-danger); }
+.decision-message[data-tone="ok"] { color: var(--color-success); }
+
+.decisions-layout { align-items: start; }
+.decisions-list .c-panel__body { display: flex; flex-direction: column; gap: var(--space-3); }
+.decisions-list { padding: var(--space-6); }
+
+.decision-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-6) var(--space-7);
+  border: 1px solid var(--color-border);
+  border-radius: var(--card-radius);
+  background: transparent;
+  color: var(--color-text-primary);
+  text-align: left;
+}
+.decision-card:hover { border-color: var(--color-border-strong); background: var(--color-bg-panel); }
+.decision-card.is-selected { border-color: var(--color-highlight); background: rgba(242, 169, 59, 0.06); }
+.decision-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.decision-card__title { font-size: var(--fs-body); font-weight: 600; }
+.decision-card__summary { color: var(--color-text-tertiary); font-size: var(--fs-xs); white-space: pre-wrap; }
+.decision-card__meta { display: flex; flex-wrap: wrap; gap: var(--space-2); color: var(--color-text-tertiary); font-size: var(--fs-2xs); }
+.decision-risk-inline { color: var(--color-danger); }
+
+.decision-detail { padding: var(--space-8); }
+.decision-detail__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.decision-detail__head h2 { margin: var(--space-1) 0 0; font-size: var(--fs-h2); }
+.decision-summary { margin: var(--space-4) 0; white-space: pre-wrap; }
+.decision-risk,
+.decision-recommendation,
+.decision-options,
+.decision-evidence-wrap,
+.decision-resolution { margin: var(--space-6) 0; padding-top: var(--space-4); border-top: 1px solid var(--color-border); font-size: var(--fs-sm); }
+.decision-risk strong,
+.decision-recommendation strong { display: inline-flex; gap: var(--space-2); align-items: center; }
+.decision-risk p,
+.decision-recommendation p { margin: var(--space-2) 0; color: var(--color-text-tertiary); }
+.decision-option { margin: var(--space-2) 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.decision-option.is-recommended { border-color: rgba(242, 169, 59, 0.55); }
+.decision-option p { margin: var(--space-1) 0 0; color: var(--color-text-tertiary); font-size: var(--fs-xs); }
+.decision-evidence { margin: var(--space-2) 0; padding-left: var(--space-6); color: var(--color-text-tertiary); }
+.decision-evidence a { color: var(--color-highlight); }
+.decision-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin-top: var(--space-5); }
+.decision-choose-list { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; }
+.c-checkbox { display: inline-flex; gap: var(--space-2); align-items: center; font-size: var(--fs-sm); }
+.decision-actions .c-field { flex: 1 1 240px; }
+.decision-actions textarea { min-height: 48px; }
+.decision-resolution { border-top-color: var(--color-border-strong); }
+.decision-history-panel { margin-top: 0; }
+.decision-history-list { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.decision-history-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); font-size: var(--fs-sm); }
+.decision-history-list .muted { margin-left: auto; }
+
+.decisions-entry { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.decisions-entry__head { display: flex; gap: var(--space-3); align-items: center; }
+.decisions-entry .c-panel__title { margin: 0; }
+
+.c-dialog { padding: 0; border: 1px solid var(--color-border-strong); border-radius: var(--radius-xl); background: var(--color-bg-raised); color: var(--color-text-primary); }
+.c-dialog::backdrop { background: rgba(10, 23, 20, 0.72); }
+.c-dialog__body { padding: var(--space-8); max-width: 480px; }
+.c-dialog__body h2 { margin-top: 0; font-size: var(--fs-h2); }
+.c-dialog__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: flex-end; margin-top: var(--space-6); }

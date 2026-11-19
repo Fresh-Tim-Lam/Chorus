@@ -53,6 +53,15 @@ export function sectionHeader({ eyebrow = '', title = '', meta = '', level = 1 }
   </header>`;
 }
 
+/** 分栏：两侧 pane + resizer；比例由 layout-ui 写入 --split-a。 */
+export function splitPane({ start = '', end = '', extraClass = '', testid } = {}) {
+  return `<div class="${classNames('c-split', extraClass)}" data-split${testid ? ` data-testid="${escapeHtml(testid)}"` : ''}>
+    ${raw(start)}
+    <button class="c-resizer c-resizer--split" type="button" data-resizer="split" role="separator" aria-orientation="vertical" aria-label="调整分栏宽度" aria-valuemin="30" aria-valuemax="70" aria-valuenow="50"></button>
+    ${raw(end)}
+  </div>`;
+}
+
 function data(extra) {
   if (!extra) return '';
   return attrs(extra);

@@ -21,8 +21,19 @@ const STATUS_TONES = {
   unknown: 'neutral',
 };
 
+const DECISION_TONES = {
+  pending: 'warn',
+  resolved: 'ok',
+  expired: 'bad',
+  cancelled: 'neutral',
+};
+
 export function statusTone(status) {
   return STATUS_TONES[String(status ?? '')] ?? 'neutral';
+}
+
+export function decisionTone(status) {
+  return DECISION_TONES[String(status ?? '')] ?? 'neutral';
 }
 
 export function statusLabel(status) {
@@ -31,4 +42,9 @@ export function statusLabel(status) {
 
 export function statusBadge(status, { label, size = 'sm', testid, attrs } = {}) {
   return badge({ label: label ?? statusLabel(status), tone: statusTone(status), size, ...(testid ? { testid } : {}), ...(attrs ? { attrs } : {}) });
+}
+
+/** Decisions 的 DTF-01 专用映射：pending=warn（任务/命令的 pending=info 不混用）。 */
+export function decisionStatusBadge(status, { label, size = 'sm', testid, attrs } = {}) {
+  return badge({ label: label ?? statusLabel(status), tone: decisionTone(status), size, ...(testid ? { testid } : {}), ...(attrs ? { attrs } : {}) });
 }

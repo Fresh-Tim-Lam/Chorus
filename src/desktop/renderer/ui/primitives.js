@@ -3,6 +3,7 @@
  * 输出同时保留旧 class 别名（迁移期零视觉破坏），新屏幕只通过本工厂生成控件。
  */
 import { attrs, classNames, escapeAttr, escapeHtml, raw } from './html.js';
+import { getIcon } from './icons.js';
 
 const BUTTON_VARIANTS = new Set(['primary', 'secondary', 'ghost', 'danger', 'quiet']);
 const BUTTON_SIZES = new Set(['sm', 'md', 'lg']);
@@ -21,10 +22,15 @@ function dataAttrs({ action, testid, attrs: extra } = {}) {
   });
 }
 
-/** 内联图标占位：visual-designer manifest 接入后替换；缺图标保持可读占位。 */
+/** 内联图标：来自 visual-designer manifest；缺图标回退占位并 console.warn。 */
 export function icon(name, size = 16, title = '') {
   const sizeValue = size === 16 || size === 20 || size === 24 ? size : 16;
-  return `<span class="c-icon c-icon--${sizeValue}" data-icon="${escapeAttr(name ?? 'unknown')}" aria-hidden="true"${title ? ` title="${escapeAttr(title)}"` : ''}></span>`;
+  const variant = getIcon(name, sizeValue);
+  if (!variant) {
+    if (typeof console !== 'undefined') console.warn(`[chorus-ui] missing icon: ${name}`);
+    return `<span class="c-icon c-icon--${sizeValue}" data-icon="${escapeAttr(name ?? 'unknown')}" aria-hidden="true"${title ? ` title="${escapeAttr(title)}"` : ''}></span>`;
+  }
+  return `<svg class="c-icon c-icon--${sizeValue}" data-icon="${escapeAttr(name)}" width="${sizeValue}" height="${sizeValue}" viewBox="0 0 ${variant.viewBox} ${variant.viewBox}" fill="none" stroke="currentColor" aria-hidden="true" focusable="false"${title ? ` role="img" aria-label="${escapeAttr(title)}"` : ''}>${variant.elements.join('')}</svg>`;
 }
 
 export function button(props = {}) {
@@ -63,15 +69,15 @@ export function spinner(size = 'sm', label = '加载中') {
   return `<span class="${classNames('c-spinner', `c-spinner--${safeSize}`, 'spinner')}" role="progressbar" aria-label="${escapeAttr(label)}"></span>`;
 }
 
-export function textInput({ name = '', value = '', placeholder = '', label = '', disabled = false, invalid = false, testid, type = 'text' } = {}) {
+export function textInput({ name = '', value = '', placeholder = '', label = '', disabled = false, invalid = false, testid, type = 'text', required = false, attrs: extra } = {}) {
   const id = name ? `field-${name}` : undefined;
   const safeType = type === 'password' || type === 'search' || type === 'email' ? type : 'text';
-  return `<label class="c-field field"${id ? ` for="${escapeAttr(id)}"` : ''}><span>${escapeHtml(label)}</span><input id="${escapeAttr(id ?? '')}" name="${escapeAttr(name)}" type="${safeType}" class="c-input" value="${escapeAttr(value)}"${placeholder ? ` placeholder="${escapeAttr(placeholder)}"` : ''}${disabled ? ' disabled' : ''}${invalid ? ' aria-invalid="true"' : ''}${dataAttrs({ testid })} /></label>`;
+  return `<label class="c-field field"${id ? ` for="${escapeAttr(id)}"` : ''}><span>${escapeHtml(label)}</span><input id="${escapeAttr(id ?? '')}" name="${escapeAttr(name)}" type="${safeType}" class="c-input" value="${escapeAttr(value)}"${placeholder ? ` placeholder="${escapeAttr(placeholder)}"` : ''}${disabled ? ' disabled' : ''}${required ? ' required' : ''}${invalid ? ' aria-invalid="true"' : ''}${dataAttrs({ testid, attrs: extra })} /></label>`;
 }
 
-export function textArea({ name = '', value = '', rows = 4, placeholder = '', label = '', disabled = false, invalid = false, maxlength, testid } = {}) {
+export function textArea({ name = '', value = '', rows = 4, placeholder = '', label = '', disabled = false, invalid = false, maxlength, testid, required = false, attrs: extra } = {}) {
   const id = name ? `field-${name}` : undefined;
-  return `<label class="c-field field"${id ? ` for="${escapeAttr(id)}"` : ''}><span>${escapeHtml(label)}</span><textarea id="${escapeAttr(id ?? '')}" name="${escapeAttr(name)}" rows="${Math.max(2, Math.min(6, Number(rows) || 4))}" class="c-textarea"${maxlength ? ` maxlength="${Number(maxlength)}"` : ''}${placeholder ? ` placeholder="${escapeAttr(placeholder)}"` : ''}${disabled ? ' disabled' : ''}${invalid ? ' aria-invalid="true"' : ''}${dataAttrs({ testid })}>${escapeHtml(value)}</textarea></label>`;
+  return `<label class="c-field field"${id ? ` for="${escapeAttr(id)}"` : ''}><span>${escapeHtml(label)}</span><textarea id="${escapeAttr(id ?? '')}" name="${escapeAttr(name)}" rows="${Math.max(2, Math.min(6, Number(rows) || 4))}" class="c-textarea"${maxlength ? ` maxlength="${Number(maxlength)}"` : ''}${placeholder ? ` placeholder="${escapeAttr(placeholder)}"` : ''}${disabled ? ' disabled' : ''}${required ? ' required' : ''}${invalid ? ' aria-invalid="true"' : ''}${dataAttrs({ testid, attrs: extra })}>${escapeHtml(value)}</textarea></label>`;
 }
 
 export function select({ name = '', value = '', options = [], label = '', disabled = false, testid } = {}) {

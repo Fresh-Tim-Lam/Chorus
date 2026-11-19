@@ -28,8 +28,14 @@ const uiPrimitivesJs = read('ui/primitives.js');
 const uiFeedbackJs = read('ui/feedback.js');
 const uiPanelsJs = read('ui/panels.js');
 const uiStatusJs = read('ui/status.js');
+const uiIconsJs = read('ui/icons.js');
+const uiLayoutJs = read('ui/layout.js');
+const uiLayoutUiJs = read('ui/layout-ui.js');
+const layoutCss = read('ui/layout.css');
+const decisionsCss = read('ui/decisions.css');
+const mainTs = readFileSync(path.join(repoRoot, 'src', 'desktop', 'main.ts'), 'utf8');
 
-const UI_FILES = ['ui/tokens.css', 'ui/base.css', 'ui/controls.css', 'ui/panels.css', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js', 'ui/README.md'];
+const UI_FILES = ['ui/tokens.css', 'ui/base.css', 'ui/controls.css', 'ui/panels.css', 'ui/layout.css', 'ui/decisions.css', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js', 'ui/icons.js', 'ui/layout.js', 'ui/layout-ui.js', 'ui/README.md'];
 const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'document-preview.js', 'render-utils.js', ...UI_FILES, 'README.md'];
 
 describe('S1 smoke invariants in the shell skeleton', () => {
@@ -45,20 +51,23 @@ describe('S1 smoke invariants in the shell skeleton', () => {
     expect(indexHtml).toContain('<script type="module" src="/app.js"></script>');
   });
 
-  it('keeps exactly five [data-nav] buttons with the expected labels', () => {
+  it('keeps exactly six [data-nav] buttons with the expected labels', () => {
     const navs = [...indexHtml.matchAll(/data-nav="([a-z]+)"/g)].map((match) => match[1]);
-    expect(navs).toEqual(['workspace', 'team', 'tasks', 'command', 'timeline']);
-    for (const label of ['Workspace', 'Team', 'Tasks', 'Command', 'Timeline']) {
-      expect(indexHtml).toContain(`>${label}</button>`);
+    expect(navs).toEqual(['workspace', 'decisions', 'team', 'tasks', 'command', 'timeline']);
+    for (const label of ['Workspace', 'Decisions', 'Team', 'Tasks', 'Command', 'Timeline']) {
+      expect(indexHtml).toContain(`>${label}</span>`);
     }
+    expect(indexHtml).toContain('data-decisions-badge');
+    expect(mainTs).toContain('navCount: Array.isArray(probe.navLabels) && probe.navLabels.length === 6');
+    expect(mainTs).toContain("'Decisions'");
     expect(appJs).toContain('window.__CHORUS_RENDERER_READY__ = true');
     expect(appJs).toContain('document.documentElement.dataset.shellReady');
   });
 });
 
-describe('five-screen hash routing and API usage', () => {
-  it('defines all five hash routes', () => {
-    for (const route of ['#/workspace', '#/team', '#/tasks', '#/command', '#/timeline']) {
+describe('six-screen hash routing and API usage', () => {
+  it('defines all six hash routes', () => {
+    for (const route of ['#/workspace', '#/decisions', '#/team', '#/tasks', '#/command', '#/timeline']) {
       expect(indexHtml).toContain(`data-route="${route}"`);
     }
     expect(appJs).toContain('dataset.route');
@@ -78,8 +87,8 @@ describe('five-screen hash routing and API usage', () => {
 
 describe('screen content and three states', () => {
   it('renders every screen with data and empty/loading/error states', () => {
-    for (const screenId of ['workspace', 'team', 'tasks', 'command', 'timeline']) {
-      const source = screenId === 'command' ? commandViewJs : viewsJs;
+    for (const screenId of ['workspace', 'decisions', 'team', 'tasks', 'command', 'timeline']) {
+      const source = screenId === 'command' ? commandViewJs : screenId === 'decisions' ? decisionsViewJs : viewsJs;
       expect(source).toContain(`data-screen="${screenId}"`);
     }
     expect(viewsJs).toContain('export function renderWorkspaceScreen');
@@ -91,12 +100,33 @@ describe('screen content and three states', () => {
     expect(viewsJs).toContain('export function errorState');
     expect(viewsJs).toContain('export function emptyState');
     expect(uiFeedbackJs).toContain("testid: 'loading-state'");
-    expect(uiFeedbackJs).toContain("testid: 'error-state'");
+    expect(uiFeedbackJs).toContain("testid = 'error-state'");
     expect(uiFeedbackJs).toContain("testid: 'empty-state'");
     expect(viewsJs).toContain("testid: 'task-list'");
     expect(viewsJs).toContain("testid: 'task-detail'");
     expect(appJs).toContain('loadingState(');
     expect(appJs).toContain('errorState(');
+  });
+
+  it('integrates the icon manifest and P0 layout/decisions styles', () => {
+    expect(uiIconsJs).toContain('nav-decisions');
+    expect(uiIconsJs).toContain('action-approve');
+    expect(uiIconsJs).toContain('currentColor');
+    expect(uiLayoutJs).toContain('LAYOUT_STORAGE_KEY');
+    expect(uiLayoutJs).toContain('chorus.layout.v1');
+    expect(uiLayoutUiJs).toContain('data-resizer');
+    expect(uiLayoutUiJs).toContain('is-sidebar-collapsed');
+    expect(layoutCss).toContain('c-resizer');
+    expect(decisionsCss).toContain('decision-detail');
+    expect(indexHtml).toContain('/ui/layout.css');
+    expect(indexHtml).toContain('/ui/decisions.css');
+    expect(indexHtml).toContain('data-resizer="sidebar"');
+    expect(uiLayoutUiJs).toContain("event.key === 'ArrowLeft'");
+    expect(uiLayoutUiJs).toContain("event.key === 'Home'");
+    expect(uiLayoutUiJs).toContain("event.key === 'End'");
+    expect(uiLayoutUiJs).toContain('aria-valuenow');
+    expect(indexHtml).toContain('data-sidebar-toggle');
+    expect(indexHtml).toContain('data-layout-reset');
   });
 
   it('shows the S3-3c runtime send UI, queue state and legacy fallback on the Command screen', () => {
@@ -106,17 +136,17 @@ describe('screen content and three states', () => {
     expect(commandViewJs).toContain('不会自动执行');
     expect(commandViewJs).toContain('不建 6 角色');
     expect(commandViewJs).toContain('派发到 Lead');
-    expect(commandViewJs).toContain('data-dispatch-command=');
+    expect(commandViewJs).toContain('data-dispatch-command');
     expect(commandViewJs).toContain('重试');
-    expect(commandViewJs).toContain('data-retry-command=');
+    expect(commandViewJs).toContain('data-retry-command');
     expect(commandViewJs).toContain('resumed');
     expect(appJs).toContain('data-retry-command');
     expect(commandViewJs).toContain('command-result');
     expect(commandViewJs).toContain('data-testid="command-note"');
-    expect(commandViewJs).toContain('data-testid="command-input"');
-    expect(commandViewJs).toContain('data-testid="command-actor"');
-    expect(commandViewJs).toContain('data-testid="command-submit"');
-    expect(commandViewJs).toContain('data-testid="runtime-submit"');
+    expect(commandViewJs).toContain("testid: 'command-input'");
+    expect(commandViewJs).toContain("testid: 'command-actor'");
+    expect(commandViewJs).toContain("testid: 'command-submit'");
+    expect(commandViewJs).toContain("testid: 'runtime-submit'");
     expect(commandViewJs).toContain('data-testid="runtime-queue"');
     expect(commandViewJs).toContain('data-slow-review');
     expect(commandViewJs).toContain('慢 leader');
@@ -141,9 +171,15 @@ describe('screen content and three states', () => {
     expect(commandViewJs).toContain('失败不自动重试');
   });
 
-  it('shows the minimal Decision Inbox panel in the Command screen', () => {
+  it('moves Decision Inbox to an independent screen and keeps Command compact', () => {
     expect(commandViewJs).toContain('data-decisions-panel');
-    expect(decisionsViewJs).toContain('data-testid="decisions-panel"');
+    expect(commandViewJs).toContain('data-decisions-entry-count');
+    expect(commandViewJs).toContain('href="#/decisions"');
+    expect(decisionsViewJs).toContain('data-screen="decisions"');
+    expect(decisionsViewJs).toContain("testid: 'decisions-panel'");
+    expect(decisionsViewJs).toContain('data-testid="decisions-empty"');
+    expect(decisionsViewJs).toContain('data-testid="decision-detail"');
+    expect(decisionsViewJs).toContain('data-testid="decision-history"');
     expect(decisionsViewJs).toContain('data-decision-action');
     expect(decisionsViewJs).toContain('decision-risk');
     expect(decisionsViewJs).toContain('decision-evidence');
@@ -151,10 +187,14 @@ describe('screen content and three states', () => {
     expect(decisionsViewJs).toContain('批准');
     expect(decisionsViewJs).toContain('拒绝');
     expect(decisionsViewJs).toContain('要求修改');
+    expect(decisionsViewJs).toContain('resolution.note');
     expect(decisionsUiJs).toContain('api.resolveDecision');
     expect(decisionsUiJs).toContain("actor: 'user'");
-    expect(appJs).toContain('refreshDecisionsPanel');
+    expect(decisionsUiJs).toContain('confirmIrreversible');
+    expect(decisionsUiJs).toContain('syncDecisionsBadge');
+    expect(appJs).toContain('refreshDecisionsBadge');
     expect(appJs).toContain('handleDecisionAction');
+    expect(appJs).toContain("id: 'decisions'");
     expect(apiJs).toContain('/api/decisions');
   });
 

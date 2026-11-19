@@ -14,6 +14,8 @@
     <link rel="stylesheet" href="/styles.css" />
     <link rel="stylesheet" href="/ui/controls.css" />
     <link rel="stylesheet" href="/ui/panels.css" />
+    <link rel="stylesheet" href="/ui/layout.css" />
+    <link rel="stylesheet" href="/ui/decisions.css" />
   </head>
   <body>
     <div class="app-shell">
@@ -36,11 +38,12 @@
         <p class="workspace-line" data-testid="workspace-label">MVP 常驻工作区 chorus</p>
 
         <nav class="nav" aria-label="主导航">
-          <button class="nav-item is-active" type="button" data-nav="workspace" data-route="#/workspace" aria-current="page">Workspace</button>
-          <button class="nav-item" type="button" data-nav="team" data-route="#/team">Team</button>
-          <button class="nav-item" type="button" data-nav="tasks" data-route="#/tasks">Tasks</button>
-          <button class="nav-item" type="button" data-nav="command" data-route="#/command">Command</button>
-          <button class="nav-item" type="button" data-nav="timeline" data-route="#/timeline">Timeline</button>
+          <button class="nav-item is-active" type="button" data-nav="workspace" data-route="#/workspace" aria-current="page"><span class="nav-icon" data-nav-icon="nav-workspace" aria-hidden="true"></span><span>Workspace</span></button>
+          <button class="nav-item" type="button" data-nav="decisions" data-route="#/decisions" data-testid="nav-decisions"><span class="nav-icon" data-nav-icon="nav-decisions" aria-hidden="true"></span><span>Decisions</span><span class="c-badge nav-badge" data-decisions-badge data-count="0" hidden aria-label="待决决策数"></span></button>
+          <button class="nav-item" type="button" data-nav="team" data-route="#/team"><span class="nav-icon" data-nav-icon="nav-team" aria-hidden="true"></span><span>Team</span></button>
+          <button class="nav-item" type="button" data-nav="tasks" data-route="#/tasks"><span class="nav-icon" data-nav-icon="nav-tasks" aria-hidden="true"></span><span>Tasks</span></button>
+          <button class="nav-item" type="button" data-nav="command" data-route="#/command"><span class="nav-icon" data-nav-icon="nav-command" aria-hidden="true"></span><span>Command</span></button>
+          <button class="nav-item" type="button" data-nav="timeline" data-route="#/timeline"><span class="nav-icon" data-nav-icon="nav-timeline" aria-hidden="true"></span><span>Timeline</span></button>
         </nav>
 
         <div class="sidebar-foot">
@@ -48,14 +51,17 @@
           <span class="sidebar-foot-text" data-testid="shell-status">localhost:__CHORUS_PORT__</span>
         </div>
       </aside>
+      <button class="c-resizer c-resizer--sidebar" type="button" data-resizer="sidebar" data-testid="layout-resizer-sidebar" role="separator" aria-orientation="vertical" aria-label="调整侧栏宽度" aria-valuemin="200" aria-valuemax="420" aria-valuenow="264"></button>
 
       <main class="main">
         <header class="topbar">
           <div class="topbar-title">
-            <p class="eyebrow">S2 · 五屏 MVP</p>
+            <p class="eyebrow">S2 · 六屏 MVP</p>
             <h1 class="app-title" id="screen-title">Workspace</h1>
           </div>
           <div class="topbar-meta">
+            <button class="c-icon-button" type="button" data-sidebar-toggle data-testid="sidebar-toggle" aria-expanded="true" aria-label="折叠侧栏"><span data-nav-icon="layout-collapse" aria-hidden="true"></span></button>
+            <button class="c-icon-button" type="button" data-layout-reset data-testid="layout-reset" aria-label="重置布局"><span data-nav-icon="refresh" aria-hidden="true"></span></button>
             <span class="pill" id="connection-pill" data-testid="connection-pill">connecting…</span>
             <span class="pill pill-muted" data-testid="shell-identity">Chorus · ai.chorus.desktop</span>
           </div>

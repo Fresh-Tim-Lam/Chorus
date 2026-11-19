@@ -1,5 +1,5 @@
 /**
- * Chorus 五屏视图渲染（S2-2；S3-3f 迁移四屏到 ui 工厂）：纯函数 —— API 数据 → HTML 字符串。
+ * Chorus 六屏中的四屏视图渲染（S2-2；S3-3f 迁移四屏到 ui 工厂）：纯函数 —— API 数据 → HTML 字符串。
  *
  * 不做 fetch、不碰 DOM、不持状态；动态数据全部经 escapeHtml；控件来自 ui/ 工厂
  * （buttons/panels/cards/rows/state），Command 屏保持 command-view.js 原结构。
@@ -8,7 +8,7 @@
 import { escapeHtml, formatTime } from './render-utils.js';
 import { button, chip } from './ui/primitives.js';
 import { banner, emptyState as emptyBlock, errorState as errorBlock, loadingState as loadingBlock } from './ui/feedback.js';
-import { card, kvList, listRow, panel, statTile, toolbar } from './ui/panels.js';
+import { card, kvList, listRow, panel, splitPane, statTile, toolbar } from './ui/panels.js';
 import { statusBadge } from './ui/status.js';
 import { renderCommandRows } from './command-view.js';
 
@@ -133,20 +133,22 @@ export function renderTasksScreen(tasks, filter = 'all') {
     .join('');
   return `<div class="screen" data-screen="tasks">
     ${toolbar({ content: filterBar, meta: `共 ${list.length} 个任务 · 当前 ${filtered.length} 个` })}
-    <div class="split split-tasks">
-      ${panel({
+    ${splitPane({
+      extraClass: 'split-tasks',
+      testid: 'task-split',
+      start: panel({
         extraClass: 'panel-list',
         testid: 'task-list',
         body: filtered.length > 0 ? `<div class="task-list">${filtered.map(taskRow).join('')}</div>` : emptyState('暂无任务', '任务板为空；B0-1 任务会写入 .chorus/tasks/board.jsonl。'),
-      })}
-      ${panel({
+      }),
+      end: panel({
         tag: 'aside',
         id: 'task-detail',
         extraClass: 'panel-detail',
         testid: 'task-detail',
         body: emptyState('选择任务', '点击左侧任务查看 acceptance / writeScopes / evidence / owner / 时间；本屏只读，不改任务状态。'),
-      })}
-    </div>
+      }),
+    })}
   </div>`;
 }
 

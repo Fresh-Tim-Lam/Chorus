@@ -7,6 +7,12 @@ import { button, spinner } from './primitives.js';
 
 const TONES = new Set(['info', 'warn', 'ok', 'bad']);
 
+/** 静态插画（P0-B）；name 来自 visual-designer 交付的 assets/ui 白名单。 */
+export function illustration(name, size = 'md') {
+  const safeName = /^[a-z][a-z0-9-]*$/.test(name) ? name : 'empty-decisions';
+  return `<img class="${size === 'lg' ? 'c-illustration c-illustration--lg' : 'c-illustration'}" src="/assets/ui/${safeName}.svg" alt="" aria-hidden="true" />`;
+}
+
 export function stateBlock({ kind = 'empty', title = '', message = '', action = '', testid, role } = {}) {
   const safeKind = ['loading', 'empty', 'error', 'offline', 'permission'].includes(kind) ? kind : 'empty';
   const body = message ? `<p>${escapeHtml(message)}</p>` : '';
@@ -17,14 +23,14 @@ export function loadingState(label = '加载中…') {
   return stateBlock({ kind: 'loading', title: label, testid: 'loading-state', role: 'status' });
 }
 
-export function errorState(message) {
+export function errorState(message, { testid = 'error-state', retryAttr = 'data-retry' } = {}) {
   return stateBlock({
     kind: 'error',
     title: '加载失败',
     message,
-    testid: 'error-state',
+    testid,
     role: 'alert',
-    action: button({ label: '重试', variant: 'secondary', size: 'sm', attrs: { 'data-retry': true } }),
+    action: button({ label: '重试', variant: 'secondary', size: 'sm', attrs: { [retryAttr]: true } }),
   });
 }
 

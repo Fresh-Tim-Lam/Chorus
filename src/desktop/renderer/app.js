@@ -1,10 +1,9 @@
 /**
- * Chorus 五屏 MVP 渲染入口（S2-2）。
+ * Chorus 六屏 MVP 渲染入口（S2-2 + S3-3g）。
  *
- * hash 路由 `#/workspace` `#/team` `#/tasks` `#/command` `#/timeline`（刷新/深链保持），
- * 每屏从 daemon API 拉数据并渲染；Command 屏 POST 后刷新命令列表。
- * 三态：loading / error / empty；API 失败只影响当前屏，不白屏、不伪造执行。
- * 纯 ES module，无框架/无新依赖；S1 smoke 依赖的 renderer ready 标记仍在本文件设置。
+ * hash 路由 `#/workspace` `#/decisions` `#/team` `#/tasks` `#/command` `#/timeline`；
+ * 每屏从 daemon API 拉数据；Command POST 后刷新列表；Decisions 独立屏 + 待决 badge；
+ * 布局 localStorage 记忆（sidebar/split）由 ui/layout-ui 恢复。纯 ES module，无框架/依赖。
  */
 import { api } from './api.js';
 import {
@@ -17,9 +16,12 @@ import {
   renderTimelineScreen,
   renderWorkspaceScreen,
 } from './views.js';
+import { renderDecisionsScreen } from './decisions-view.js';
 import { dispatchCommand, refreshRuntimeQueue, retryCommand, submitLegacyCommand, submitRuntimeMessage } from './runtime-ui.js';
-import { handleDecisionAction, refreshDecisionsPanel } from './decisions-ui.js';
+import { handleDecisionAction, refreshDecisionsBadge, syncDecisionsBadge } from './decisions-ui.js';
 import { mountDocumentPreview } from './document-preview.js';
+import { icon } from './ui/primitives.js';
+import { initLayout, syncLayoutDom } from './ui/layout-ui.js';
 
 const appState = window.__CHORUS_STATE__ ?? {};
 const desktop = window.chorus?.desktop ?? null;
@@ -35,6 +37,7 @@ let bootRendered = false;
 
 const screens = [
   { id: 'workspace', title: 'Workspace', load: () => api.getWorkspace(), render: (data) => renderWorkspaceScreen(data) },
+  { id: 'decisions', title: 'Decisions', load: () => api.getDecisions(), render: (data, param) => renderDecisionsScreen(data, param) },
   { id: 'team', title: 'Team', load: () => api.getTeam(), render: (data) => renderTeamScreen(data) },
   { id: 'tasks', title: 'Tasks', load: () => api.getTasks(), render: (data) => renderTasksScreen(data, taskFilter) },
   { id: 'command', title: 'Command', load: () => api.getCommands(), render: (data) => renderCommandScreen(data) },
@@ -43,8 +46,15 @@ const screens = [
 
 function routeFromHash() {
   const raw = window.location.hash.replace(/^#/, '').replace(/^\/+/, '');
-  const id = raw.split('/')[0] || 'workspace';
-  return screens.find((screen) => screen.id === id) ?? screens[0];
+  const [id, param] = raw.split('/');
+  const screen = screens.find((item) => item.id === (id || 'workspace')) ?? screens[0];
+  let decoded;
+  try {
+    decoded = param ? decodeURIComponent(param) : undefined;
+  } catch {
+    decoded = param;
+  }
+  return { ...screen, param: decoded };
 }
 
 function setActiveNav(id) {
@@ -72,6 +82,13 @@ function applyStaticState() {
   }
 }
 
+function enhanceShellIcons() {
+  document.querySelectorAll('[data-nav-icon]').forEach((slot) => {
+    const name = slot.getAttribute('data-nav-icon');
+    if (name) slot.innerHTML = icon(name, 20);
+  });
+}
+
 async function renderScreen(screen = routeFromHash()) {
   currentScreen = screen;
   titleNode.textContent = screen.title;
@@ -81,16 +98,18 @@ async function renderScreen(screen = routeFromHash()) {
   try {
     const data = await screen.load();
     currentData = data;
-    root.innerHTML = screen.render(data);
+    root.innerHTML = screen.render(data, screen.param);
+    syncLayoutDom();
     if (screen.id === 'workspace') mountDocumentPreview(root);
-    if (screen.id === 'command') {
-      void refreshRuntimeQueue();
-      void refreshDecisionsPanel();
-    }
+    if (screen.id === 'decisions') syncDecisionsBadge(data);
+    if (screen.id === 'command') void refreshRuntimeQueue();
     setConnection('online', `connected · localhost:${appState.port ?? '—'}`);
   } catch (error) {
     currentData = null;
-    root.innerHTML = errorState(error instanceof Error ? error.message : String(error));
+    root.innerHTML = errorState(
+      error instanceof Error ? error.message : String(error),
+      screen.id === 'decisions' ? { testid: 'decisions-error', retryAttr: 'data-decisions-retry' } : undefined,
+    );
     setConnection('offline', 'daemon offline');
   }
   if (!bootRendered) {
@@ -145,9 +164,15 @@ root.addEventListener('click', (event) => {
     void handleDecisionAction(decisionButton);
     return;
   }
+  const decisionSelect = target.closest('[data-decision-select]');
+  if (decisionSelect) {
+    const id = decisionSelect.getAttribute('data-decision-id') ?? '';
+    window.location.hash = `#/decisions/${encodeURIComponent(id)}`;
+    return;
+  }
   const decisionsRetry = target.closest('[data-decisions-retry]');
   if (decisionsRetry) {
-    void refreshDecisionsPanel();
+    void renderScreen(currentScreen ?? routeFromHash());
     return;
   }
   const dispatchButton = target.closest('[data-dispatch-command]');
@@ -163,7 +188,10 @@ root.addEventListener('click', (event) => {
   const filter = target.closest('[data-task-filter]');
   if (filter) {
     taskFilter = filter.dataset.taskFilter ?? 'all';
-    if (currentData !== null && currentScreen) root.innerHTML = currentScreen.render(currentData);
+    if (currentData !== null && currentScreen) {
+      root.innerHTML = currentScreen.render(currentData);
+      syncLayoutDom();
+    }
     return;
   }
   const taskRow = target.closest('[data-task-id]');
@@ -180,4 +208,7 @@ root.addEventListener('submit', (event) => {
 });
 
 applyStaticState();
+enhanceShellIcons();
+initLayout();
+void refreshDecisionsBadge();
 void renderScreen(routeFromHash());

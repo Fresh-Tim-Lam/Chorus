@@ -6,7 +6,8 @@ import { attrs, classNames, escapeHtml } from '../../src/desktop/renderer/ui/htm
 import { badge, button, chip, icon, select, spinner, textArea, textInput } from '../../src/desktop/renderer/ui/primitives';
 import { banner, emptyState, errorState, loadingState } from '../../src/desktop/renderer/ui/feedback';
 import { card, kvList, listRow, panel, statTile, toolbar } from '../../src/desktop/renderer/ui/panels';
-import { statusBadge, statusTone } from '../../src/desktop/renderer/ui/status';
+import { decisionStatusBadge, statusBadge, statusTone } from '../../src/desktop/renderer/ui/status';
+import { iconNames } from '../../src/desktop/renderer/ui/icons';
 
 const testDir = path.dirname(fileURLToPath(import.meta.url));
 const rendererDir = path.resolve(testDir, '..', '..', 'src', 'desktop', 'renderer');
@@ -50,7 +51,12 @@ describe('ui primitives', () => {
     expect(chipHtml).toContain('aria-pressed="true"');
     expect(chipHtml).toContain('data-task-filter="all"');
     expect(chipHtml).toContain('c-chip__count');
-    expect(icon('check', 20)).toContain('c-icon--20');
+    expect(icon('nav-tasks', 20)).toContain('c-icon--20');
+    expect(icon('nav-decisions', 20)).toContain('<svg');
+    expect(icon('nav-decisions', 20)).toContain('currentColor');
+    expect(iconNames()).toContain('nav-decisions');
+    expect(iconNames()).toContain('action-approve');
+    expect(iconNames().length).toBeGreaterThanOrEqual(24);
     expect(spinner('md', '加载中')).toContain('role="progressbar"');
     expect(textInput({ name: 'text', label: '文本', value: '"x', invalid: true })).toContain('aria-invalid="true"');
     expect(textArea({ name: 'body', label: '正文', rows: 9 })).toContain('rows="6"');
@@ -96,6 +102,9 @@ describe('ui panels/feedback/status', () => {
     expect(statusBadge('in_progress')).toContain('badge-warn');
     expect(statusBadge('in_progress')).toContain('in_progress');
     expect(statusBadge('completed')).toContain('badge-ok');
+    expect(decisionStatusBadge('pending')).toContain('badge-warn');
+    expect(decisionStatusBadge('resolved')).toContain('badge-ok');
+    expect(decisionStatusBadge('expired')).toContain('badge-bad');
   });
 });
 

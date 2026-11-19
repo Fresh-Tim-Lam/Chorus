@@ -171,6 +171,7 @@
 | D63 | MVP 文档编译/预览：`src/document/` 能力目录（Markdown 适配器、AST/source map、安全 HTML）；只读 `/document/*.js` 静态路由；Workspace 内嵌预览 | P1 | task-62；D-068 | 28 files/190 tests 全绿；安全/XSS/源码映射/路由测试通过；图片/表格等明确未支持 |
 | D64 | 前端 P0-A：token/base + 控件/组合件工厂 + Workspace/Team/Tasks/Timeline 迁移；Command/6 nav/Decisions/布局留给 P0-B | P1 | task-64；D-070 | 29 files/199 tests 全绿；品牌 hex 收敛到 tokens；旧 testid/行为保留；真实视觉 L6 待用户 |
 | D65 | 视觉评审 v0.2：request-changes（M1 主 CTA 朱砂、M2 danger token、M3 resolution.note、M4 opacity/translate、M5 校验证据）；v0.3 复审 approve；P0-A 图标/P0-B 插画可集成，P0-C 卡板作 UI-6 依据 | P1 | task-66/67；D-070 | 评审文件落库；visual v0.3 文字订正后收口；卡板不嵌入运行时 |
+| D66 | 前端 P0-B：Decisions 独立屏（第 2 导航 + badge）、6 导航、`chorus.layout.v1` 可拖拽/折叠/记忆布局、Command 迁移工厂、36 图标/3 插画接入、旧 Decisions 样式清理 | P1 | task-65；D-070/D-073 | 32 files/208 tests 全绿；无重复 decisions API/Inbox；真实 Electron L6 待用户；历史行点击/alias 清理留后续 |
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 

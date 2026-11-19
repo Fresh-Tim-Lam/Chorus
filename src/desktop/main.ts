@@ -3,7 +3,7 @@
  *
  * 职责：品牌窗口（Chorus / ai.chorus.desktop / 深色 1280×800 / 品牌图标）+
  * **作为独立 `chorusd` 的客户端**（探测/拉起 daemon、加载其 URL；关闭窗口不杀 daemon）+
- * 启动自检（窗口标题、app 身份、preload、图标、5 个导航占位、无 DSH 字样）+
+ * 启动自检（窗口标题、app 身份、preload、图标、6 个导航占位、无 DSH 字样）+
  * 截图证据（`artifacts/s1-shell/chorus-window.png`）。
  * 运行：
  *   pnpm desktop:dev              # build + ensure daemon + 打开 dev 窗口
@@ -164,7 +164,7 @@ async function captureAndVerify(window: BrowserWindow, daemonInfo: EnsuredDaemon
   const windowTitle = window.getTitle();
   const appName = app.getName();
   const appUserModelId = readAppUserModelId();
-  const expectedNav = ['Workspace', 'Team', 'Tasks', 'Command', 'Timeline'];
+  const expectedNav = ['Workspace', 'Decisions', 'Team', 'Tasks', 'Command', 'Timeline'];
   const checks: Record<string, boolean> = {
     windowTitle: windowTitle === WINDOW_TITLE,
     appName: appName === APP_NAME,
@@ -172,7 +172,7 @@ async function captureAndVerify(window: BrowserWindow, daemonInfo: EnsuredDaemon
     pageTitle: probe.title === WINDOW_TITLE,
     rendererReady: probe.ready,
     iconLoaded: probe.iconLoaded,
-    navCount: Array.isArray(probe.navLabels) && probe.navLabels.length === 5,
+    navCount: Array.isArray(probe.navLabels) && probe.navLabels.length === 6,
     navLabels: expectedNav.every((label) => probe.navLabels.includes(label)),
     workspaceLabel: probe.bodyText.includes('MVP 常驻工作区 chorus'),
     footerPort: probe.footer.includes(`localhost:${daemonInfo.port}`),

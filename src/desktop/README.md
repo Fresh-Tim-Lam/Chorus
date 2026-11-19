@@ -10,7 +10,7 @@
 - [`daemon-session.ts`](daemon-session.ts)：**S3-3b-3c daemon 客户端会话**——启动 `ensureDaemonWithRetry`（3 次/短退避，每次日志+事件，失败含脱敏 chorusd.log 尾部）；窗口 watchdog 每 2.5s `detectDaemon`，死亡/不健康时页面注入离线 banner 并 ensure 重启/重连（失败指数退避）；关壳时 detect 后如实写 alive/dead；
 - [`dev-server.ts`](dev-server.ts)：loopback HTTP（5178 起占用自动递增），服务 renderer 静态页与品牌资产，提供 `/health`、`/api/state`；
 - [`preload.ts`](preload.ts)：最小 contextBridge，向渲染层暴露只读 `window.chorus.desktop`（版本/平台），不暴露 Node API；
-- [`renderer/`](renderer/)：品牌 landing 骨架（`index.html` / `styles.css` / `app.js`），5 个导航占位（Workspace / Team / Tasks / Command / Timeline）；
+- [`renderer/`](renderer/)：品牌 landing 骨架（`index.html` / `styles.css` / `app.js`），6 个导航（Workspace / Decisions / Team / Tasks / Command / Timeline）+ P0 图标/布局/Decisions 屏；
 - [`assets/`](assets/)：品牌资产副本（来源见 §资产来源，设计源只读不改）。
 
 ## 边界
@@ -92,6 +92,9 @@ pnpm desktop:dev --no-sandbox                # 常驻窗口，窗口标题为 Ch
 |---|---|---|
 | `assets/chorus-app.ico` | `docs/design/brand/final/01-refrain-c/exports/01-refrain-c-app.ico` | `5B2DC5E6D83E8E222807C7FEC8535EEED9A797BB36BEB56683EF3D74A9A338DA` |
 | `assets/chorus-mark-dark-256.png` | `docs/design/brand/final/01-refrain-c/exports/01-refrain-c-mark-dark-256.png` | `9B6E77FD2DC060D2FDC95963576974EE6C301B347E26642C17C4EFD9829C4B4B` |
+| `assets/ui/empty-decisions.svg` | `artifacts/brand/ui/illustrations/empty-decisions.svg`（visual task-61） | `b5a3bc19d6274c93c50e2328016b9f916d00901793b9c1405dc1290183c94cd3` |
+| `assets/ui/empty-history.svg` | `artifacts/brand/ui/illustrations/empty-history.svg`（visual task-61） | `91e215295906e348f29315561da8cac4f5b2fceec65d72ce42c69f5a11cbc2d5` |
+| `assets/ui/error.svg` | `artifacts/brand/ui/illustrations/error.svg`（visual task-61） | `87087c6944abd63e0a3b587d4577135c13b1016b1393d330e1527c4386286364` |
 
 图标为 01 回环 C / Refrain C **v1.4（两端真半圆端帽，r5 approve；由 v1.3 方案 A 全圆头升级）**，
 用户选定；`.ico` 用于窗口/任务栏，mark-dark PNG 用于 landing 页。更换资产时同步更新本表 sha256。
