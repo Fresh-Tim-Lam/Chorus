@@ -1,28 +1,6 @@
 # 记忆卡：design-lead
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 2 older section(s) · truncated: true -->
-
-## design-lead · D6 复审：01-v1 F1–F4 修复验证
-<!-- task-id: task-18 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-18「D6 复审：01-v1 F1–F4 修复验证」：docs/design/brand/reviews/D6-01-v1-review-r2.md
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-（本段会话没有记录到失败的调用）
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-
-
-
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 3 older section(s) · truncated: true -->
 
 ## design-lead · D6 复审 r3：01-v1 外环平滑度
 <!-- task-id: task-20 -->
@@ -38,6 +16,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 
@@ -65,6 +44,7 @@ authority: machine
 
 
 
+
 ## design-lead · D6 复审 r5：01-v1 两端全圆头
 <!-- task-id: task-26 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -79,6 +59,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 
@@ -102,6 +83,7 @@ authority: machine
 
 
 
+
 ## design-lead · 修正前端设计规范：对齐 task-59 决策 API + UI-1..9 交接
 <!-- task-id: task-63 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -117,6 +99,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 
@@ -136,6 +119,7 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
+
 ## design-lead · 复审：视觉资产 v0.3（M1–M5 修正 diff）
 <!-- task-id: task-67 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -151,6 +135,7 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## design-lead · 设计：IDE 式文件树 Explorer + 只读文件查看器
 <!-- task-id: task-68 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -159,6 +144,21 @@ authority: machine
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
 （本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## design-lead · 评审：P0-E Files 图标 8 个（task-72）
+<!-- task-id: task-73 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-73「评审：P0-E Files 图标 8 个（task-72）」：docs/design/brand/frontend-visual-review-files-icons.md, docs/design/brand/README.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\design\brand\README.md": file has not been read — read the file, then retry
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）
