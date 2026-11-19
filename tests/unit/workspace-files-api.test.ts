@@ -105,7 +105,7 @@ describe('GET /api/workspace/tree', () => {
     expect(paths).toContain('dirA');
     expect(paths).toContain('dirA/child.txt');
     expect(names).not.toContain('.env');
-    for (const ignored of ['.git', 'node_modules', 'dist', 'build', '.pnpm-store', 'logs', 'artifacts', '.chorus', 'secrets']) {
+    for (const ignored of ['.git', '.refs', 'node_modules', 'dist', 'build', '.pnpm-store', 'logs', 'artifacts', '.chorus', 'secrets']) {
       expect(names).not.toContain(ignored);
     }
     const firstFileIndex = body.entries.findIndex((entry) => entry.type === 'file');

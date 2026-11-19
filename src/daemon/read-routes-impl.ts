@@ -24,7 +24,7 @@ const MAX_TREE_DEPTH = 8;
 const MAX_TREE_ENTRIES = 500;
 const DEFAULT_TREE_DEPTH = 2;
 const MAX_FILE_BYTES = 512 * 1024;
-const IGNORED_DIRS = new Set(['.git', 'node_modules', 'dist', 'build', '.pnpm-store', '.chorus', 'logs', 'artifacts']);
+const IGNORED_DIRS = new Set(['.git', '.refs', 'node_modules', 'dist', 'build', '.pnpm-store', '.chorus', 'logs', 'artifacts']);
 const LANGUAGES: Record<string, string> = {
   md: 'markdown', markdown: 'markdown', ts: 'typescript', tsx: 'typescript', js: 'javascript', jsx: 'javascript',
   json: 'json', css: 'css', html: 'html', htm: 'html', yaml: 'yaml', yml: 'yaml', toml: 'toml', py: 'python',
