@@ -5,7 +5,7 @@
 import { app, type BrowserWindow } from 'electron';
 import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import type { EnsuredDaemon } from '../daemon/daemon-control.js';
+import type { EnsuredDaemon } from '../daemon/lifecycle/daemon-control.js';
 
 const RENDER_SETTLE_MS = 700;
 const SCREENSHOT_RELATIVE_PATH = path.join('artifacts', 's1-shell', 'chorus-window.png');

@@ -23,7 +23,7 @@
 | [`policy/`](policy/README.md) | 策略表加载 / 校验 / 变更记录（M5） | 骨架 |
 | [`cli/`](cli/README.md) | 命令行入口（`chorus`） | 骨架 |
 | [`desktop/`](desktop/README.md) | Electron dev 壳：主进程、本地 HTTP dev server、五屏 UI 桥（S1/S2） | 实现中（S2） |
-| [`daemon/`](daemon/README.md) | Chorus 数据层与 `/api/*`：workspace/tasks/team/timeline/commands（S2-1） | 骨架（S2-1） |
+| [`daemon/`](daemon/README.md) | Chorus 数据层与 `/api/*`：workspace/tasks/team/timeline/commands（B4 已拆 http/lifecycle/workspace/commands/decisions/annotations） | 部分实现（B4） |
 
 ## 文件
 

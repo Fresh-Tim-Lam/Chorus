@@ -3,10 +3,10 @@ import { createServer, type Server } from 'node:http';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { createDaemonApi } from '../../src/daemon/api';
+import { createDaemonApi } from '../../src/daemon/http/api';
 import { CommandStore } from '../../src/runtime/dispatch/command-store';
 import { CommandResultStore } from '../../src/runtime/dispatch/command-results';
-import { beginDraining, endDraining } from '../../src/daemon/drain-state';
+import { beginDraining, endDraining } from '../../src/daemon/lifecycle/drain-state';
 import type { LeadRuntime, LeadTurnResult } from '../../src/runtime/session/dsh-runtime';
 
 const roots: string[] = [];

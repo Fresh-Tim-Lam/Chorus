@@ -13,8 +13,8 @@ import {
   validateDecisionInput,
   validateDecisionResolve,
   type DecisionStatus,
-} from '../contracts/decision/validation.js';
-import { DecisionStore } from './decision-store.js';
+} from '../../contracts/decision/validation.js';
+import { DecisionStore } from '../decisions/decision-store.js';
 
 export interface DecisionRouteResult {
   status: number;

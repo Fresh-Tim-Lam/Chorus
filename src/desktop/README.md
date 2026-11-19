@@ -1,6 +1,6 @@
 # src/desktop/ — Chorus Electron dev 壳（S1）
 
-> **用途**：Chorus 自己的桌面壳（S1 dev 态）：品牌窗口 + daemon 客户端（启动 ensure/看护/重连）+ 本地 HTTP dev server；不做业务屏（S2 接入 daemon）。
+> **用途**：Chorus 自己的桌面壳（S1 dev 态）：品牌窗口 + daemon 客户端（启动 ensure/看护/重连）；HTTP 层已归 `../daemon/http/`（B4）；不做业务屏（S2 接入 daemon）。
 > **目标读者**：桌面壳 owner、前端/daemon 接入者、验收者。
 > **状态**：S3-3b-3c（2026-11-19）：启动 daemon 重试、运行期 watchdog、离线可见、chorusd.log 启动证据；**task-83 应用级 userData/单实例/app-workspace root 分离**；仍是 dev 壳，不是发布态。
 
@@ -13,7 +13,6 @@
 - [`app-data.ts`](app-data.ts)：应用数据目录解析与旧 profile 迁移纯 helper；
 - [`single-instance.ts`](single-instance.ts)：单实例锁纯 helper（`CHORUS_DISABLE_SINGLE_INSTANCE=1` 仅测试/脚本旁路）；
 - [`daemon-session.ts`](daemon-session.ts)：**S3-3b-3c daemon 客户端会话**——启动 `ensureDaemonWithRetry`（3 次/短退避，每次日志+事件，失败含脱敏 chorusd.log 尾部）；窗口 watchdog 每 2.5s `detectDaemon`，死亡/不健康时页面注入离线 banner 并 ensure 重启/重连（失败指数退避）；关壳时 detect 后如实写 alive/dead；daemon 数据/事件使用实际 workspaceRoot；
-- [`dev-server.ts`](dev-server.ts)：loopback HTTP（5178 起占用自动递增），显式 `workspaceRoot` 数据根 + app root 的 renderer/资产；提供 `/health`、`/api/state`（含 additive `workspaceName/workspaceKind`）；
 - [`preload.ts`](preload.ts)：最小 contextBridge，向渲染层暴露只读 `window.chorus.desktop`（版本/平台），不暴露 Node API；
 - [`renderer/`](renderer/)：品牌 landing 骨架（`index.html` / `styles.css` / `app.js`），6 个导航（Workspace / Decisions / Team / Tasks / Sessions / Timeline）+ P0 图标/布局/Decisions/Sessions 屏；
 - [`assets/`](assets/)：品牌资产副本（来源见 §资产来源，设计源只读不改）。
@@ -29,7 +28,7 @@
 ## 依赖
 
 - 上游：`electron`（根 package.json devDependency）、`node:http`/`fs`/`path`、`src/daemon/daemon-control.ts` + `daemon-startup.ts` + `daemon/app-paths.ts` + `daemon/workspace-identity.ts`；
-- 下游：S2 的 Chorus daemon HTTP/WS 层；多工作区切换（task-85）只在此壳上扩展；模块登记在 [`../README.md`](../README.md)。
+- 下游：daemon HTTP 层已归 [`../daemon/http/`](../daemon/http/README.md)（B4）；多工作区切换（task-85）只在此壳上扩展；模块登记在 [`../README.md`](../README.md)。
 
 ## 设计取舍
 

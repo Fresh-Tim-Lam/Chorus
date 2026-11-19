@@ -11,7 +11,7 @@ import {
   DevAnnotationValidationError,
   type DevAnnotationCreateInput,
   type DevAnnotationPatch,
-} from './dev-annotation-store.js';
+} from '../annotations/dev-annotation-store.js';
 
 export interface DevAnnotationRouteResult {
   status: number;

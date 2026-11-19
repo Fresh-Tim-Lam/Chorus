@@ -27,19 +27,11 @@
     },
     {
       "rule": "G3",
-      "key": "src/daemon",
-      "owner": "dev-implementer",
-      "expiresBatch": "B4",
-      "reason": "模块根直接源码 23 > 2；B2 移出 3 个契约文件、B3 移出 command-store/jsonl，B4 daemon 拆分",
-      "directFiles": 23
-    },
-    {
-      "rule": "G3",
       "key": "src/desktop",
       "owner": "dev-implementer",
       "expiresBatch": "B5",
-      "reason": "模块根直接源码 10 > 2；B5 desktop 拆分",
-      "directFiles": 10
+      "reason": "模块根直接源码 9 > 2（dev-server 已移 daemon/http）；B5 desktop 拆分",
+      "directFiles": 9
     },
     {
       "rule": "G3",
@@ -75,10 +67,10 @@
     },
     {
       "rule": "G6",
-      "key": "src/daemon/read-routes.ts",
+      "key": "src/daemon/http/read-routes.ts",
       "owner": "dev-implementer",
       "expiresBatch": "B4",
-      "reason": "存量 re-export 旧入口，未登记 shim；B4 daemon/http 迁移时消除"
+      "reason": "存量 re-export 旧入口，B4 移入 daemon/http 后仍按债务跟踪；B4 后入口兼容 facade"
     },
     {
       "rule": "G6",
@@ -117,20 +109,6 @@
     },
     {
       "rule": "G7",
-      "key": "pair:daemon<->desktop",
-      "owner": "dev-implementer",
-      "expiresBatch": "B4",
-      "reason": "已知 daemon↔desktop 双向环；B4 解环"
-    },
-    {
-      "rule": "G7",
-      "key": "edge:daemon->desktop",
-      "owner": "dev-implementer",
-      "expiresBatch": "B4",
-      "reason": "禁止 daemon→desktop；B4 dev-server 移入 daemon/http"
-    },
-    {
-      "rule": "G7",
       "key": "edge:report->benchmarks",
       "owner": "dev-implementer",
       "expiresBatch": "P1",
@@ -144,11 +122,20 @@
       "reason": "禁止 benchmarks→report；P1 report/benchmarks 解环"
     },
     {
-      "rule": "G7",
-      "key": "cycle:daemon,desktop",
+      "rule": "G3",
+      "key": "src/daemon/http",
       "owner": "dev-implementer",
-      "expiresBatch": "B4",
-      "reason": "B3 清 runtime→daemon 后剩余 daemon↔desktop 环；B4 解环"
+      "expiresBatch": "P1",
+      "reason": "B4 目标组 http 直接源码 8 > 软上限 6；P1 按路由职责再拆或保持目标结构",
+      "directFiles": 8
+    },
+    {
+      "rule": "G3",
+      "key": "src/daemon/lifecycle",
+      "owner": "dev-implementer",
+      "expiresBatch": "P1",
+      "reason": "B4 目标组 lifecycle 直接源码 8 > 软上限 6；P1 再拆",
+      "directFiles": 8
     }
   ]
 }

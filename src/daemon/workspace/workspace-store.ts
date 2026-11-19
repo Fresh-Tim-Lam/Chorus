@@ -7,8 +7,8 @@
  * 写入只经 CommandStore.appendCommand；本层不修改任务板/事件流。
  */
 import path from 'node:path';
-import { CommandStore } from '../runtime/dispatch/command-store.js';
-import { isRecord, readJsonlTolerant, readJsonObjectTolerant } from '../runtime/dispatch/jsonl.js';
+import { CommandStore } from '../../runtime/dispatch/command-store.js';
+import { isRecord, readJsonlTolerant, readJsonObjectTolerant } from '../../runtime/dispatch/jsonl.js';
 import {
   SNAPSHOT_SCHEMA,
   WORKSPACE_SCHEMA,
@@ -22,7 +22,7 @@ import {
   type WorkspaceMeta,
   type WorkspaceSnapshot,
   type WorkspaceWarnings,
-} from '../contracts/daemon-api.js';
+} from '../../contracts/daemon-api.js';
 
 export const DEFAULT_WORKSPACE_ID = 'chorus';
 export const DEFAULT_WORKSPACE_NAME = 'Chorus';

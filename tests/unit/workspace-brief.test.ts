@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { BRIEF_MAX_BYTES, buildLeadDispatchPrompt, buildWorkspaceBrief } from '../../src/daemon/workspace-brief';
+import { BRIEF_MAX_BYTES, buildLeadDispatchPrompt, buildWorkspaceBrief } from '../../src/daemon/workspace/workspace-brief';
 
 const roots: string[] = [];
 

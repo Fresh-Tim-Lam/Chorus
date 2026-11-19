@@ -19,7 +19,7 @@ import {
   supervisorPaths,
   writeSupervisorInfo,
   type SupervisorInfo,
-} from '../../src/daemon/supervisor-control';
+} from '../../src/daemon/supervisor/supervisor-control';
 
 const roots: string[] = [];
 

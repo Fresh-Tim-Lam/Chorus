@@ -6,28 +6,28 @@
 
 ## 职责
 
-- [`app-paths.ts`](app-paths.ts)：**task-83 app root/workspace root 路径纯逻辑**——app root 推导（`dist/daemon` 上溯两级）、renderer/assets/daemon launcher 默认路径；外部 workspace 不需要自己的 `dist/`；
-- [`daemon-config.ts`](daemon-config.ts)：**chorusd CLI 配置**——`--app-root`、`--workspace-root`、renderer/assets override、版本从 app root 读、显示身份从 workspace root 读；
-- [`workspace-identity.ts`](workspace-identity.ts)：**`/api/state` additive 身份**——读 `.chorus/workspace.json` 的 id/name（缺失时 basename），返回 `chorus|plain`，不暴露绝对路径；
-- [`workspace-store.ts`](workspace-store.ts)：只读聚合 `.chorus/workspace.json`（工作区 + 开发团队 roster + taskTeams）、`.chorus/tasks/board.jsonl`（last-write-wins 回放）、`.chorus/metrics/events.jsonl`（时间线）、命令日志；提供 `getSnapshot()` / `listTasks()` / `getTask(id)` / `getTeam()` / `listEvents(limit)` / `listCommands()`；
-- [`workspace-brief.ts`](workspace-brief.ts)：**S3-3c 只读工作区简报 + Lead prompt wrapper**——派发时把 workspace 元数据/counts/任务简表/团队/taskTeams/最近事件命令压成 ≤4KB 快照（明确标注「派发时快照、不是实时、禁止改文件」），并包一层只读单轮/优先直接回答/总结类不调工具的指令；超长逐级裁剪、按字节硬截断，不读 `.env`/不含 key；
-- [`runtime-messages.ts`](runtime-messages.ts)：**S3-3c runtime 入队**——`POST /api/runtime/messages` 校验 `{text}` → 追加 `channel="runtime"` command → `RuntimeQueue.enqueue` → 202 `{commandId,status:"queued"|"running",queued,depth}`（busy 排队，不 409）；同时导出 `createRuntimeQueue`（启动 recovery）；legacy 手工路径不变；
-- [`api-http.ts`](api-http.ts)：`api.ts` 抽出的 JSON 响应/错误体/受限请求体读取（S3-3c 为 api.ts 减行、避免棘轮膨胀）；
-- [`runtime-routes.ts`](runtime-routes.ts)：`POST /api/runtime/messages` 与 `GET /api/runtime/queue` 的路由处理（S3-3c 从 api.ts 抽出；draining 503、body 400）；
-- [`read-routes.ts`](read-routes.ts)：workspace/tasks/task detail/team/timeline 只读路由（S3-3d 从 api.ts 抽出，保持原 200/400/404/405 语义）；
-- [`dev-annotation-store.ts`](dev-annotation-store.ts)：**dev 点选批注存储（task-78）**——append-only `.chorus/dev-annotations.jsonl`（schema `chorus/dev-annotation/v1`），按 id last-write-wins、revision 递增；坏行容错、`.chorus/dev-annotations.lock` 串行写；不硬删除，`open|resolved`；
-- [`dev-annotation-routes.ts`](dev-annotation-routes.ts)：**dev 批注 HTTP 路由**——`GET/POST /api/dev/annotations`、`PATCH /api/dev/annotations/:id`；400/404/405/409；loopback 由 api.ts 统一校验；注释内容不执行/不注入 DOM；
-- [`decision-store.ts`](decision-store.ts)：**S3-3d 持久决策存储**——append-only `.chorus/decisions.jsonl` + `.chorus/decisions.lock`，按 id last-write-wins；idempotencyKey 幂等、pending→resolved/cancelled revision+1、expired 按 expiresAt 计算；重启恢复 pending；不自动执行 defaultAction；协议/校验来自 [`../contracts/decision/`](../contracts/decision/README.md)；
-- [`decision-routes.ts`](decision-routes.ts)：**S3-3d 决策 HTTP 路由**——创建/列表/详情/resolve/cancel/wait 长轮询；resolve 仅 actor=user（agent 403）；写操作 draining 503；
-- [`api.ts`](api.ts)：`/api/*` 路由与 JSON 语义（200/201/202/400/404/405/409/500），含请求体解析与 loopback 校验；S3-3a 增加 `POST /api/commands/:id/dispatch`（委托 `src/runtime/dispatch/command-dispatcher`）与 `GET /api/commands` 结果合并；S3-3b-2 增加内部 `POST /api/daemon/drain`（跨进程优雅停止）并在 draining 期间对写路由返回 503；由 `src/desktop/dev-server.ts` 挂载；
-- [`main.ts`](main.ts)：**`chorusd` CLI 入口**（`--foreground` 前台常驻、`--ensure` 复用或拉起、`--stop` 优雅停止、`--status` 打印健康、`--drain-timeout` 秒；`--workspace-root` 数据根、`--app-root` 代码/资源根）；启动 `src/desktop/dev-server.ts` 的 `startDevServer`（显式 workspaceRoot；renderer/资产来自 app root），写 pid/json、打印 URL、SIGTERM/SIGINT/HTTP drain 进入 graceful drain、启动恢复 running command；`/api/state` 额外带 workspace 显示名/种类；
-- [`drain.ts`](drain.ts)：**S3-3b-2 graceful drain 纯逻辑**——轮询 `.chorus/command-results.jsonl` 等待 running command 完成；超时用 `markInterruptedCommands` 标 interrupted；返回 `{drained,timedOut,waitedMs,running,interrupted}`；
-- [`drain-state.ts`](drain-state.ts)：draining 进程内状态 + 跨进程 drain 请求（Windows 外部 SIGTERM 不触发 JS handler，`daemon:stop` 走 `POST /api/daemon/drain`）；
-- [`daemon-control.ts`](daemon-control.ts)：daemon 生命周期控制纯逻辑——pid/json 读写、`/health` 探测、已有健康 daemon 复用、优雅停止（先 HTTP drain，等待 > drain timeout，超时才 SIGKILL）；detached spawn 实现见 [`daemon-spawn.ts`](daemon-spawn.ts)；
-- [`daemon-spawn.ts`](daemon-spawn.ts)：**S3-3b-3c detached 启动 + 启动日志**——stdout/stderr 追加到 `.chorus/daemon/chorusd.log`（父进程 spawn 后关闭 fd，保留 detached/unref；记录 launch 时间/args/pid/错误，不写 key），Electron 宿主注入 `ELECTRON_RUN_AS_NODE=1`；task-83 起 launcher 默认 app root `dist/daemon/main.js`、cwd=app root，不读 workspace 的 `dist/`；
-- [`daemon-startup.ts`](daemon-startup.ts)：**S3-3b-3c 启动重试/诊断**——`ensureDaemonWithRetry` 有限次短退避、attempts 历史、失败抛 `DaemonStartupError`（含脱敏 daemon 日志尾部）；`describeDaemonHealth`/`daemonLogTail` 供桌面 watchdog/错误 UI 使用；
-- [`daemon-recovery.ts`](daemon-recovery.ts)：启动恢复（latest `running` → 追加 `failed(interrupted)`，历史保留、可重试）与 `artifacts/s3-daemon/daemon-events.jsonl` 生命周期证据；
-- [`supervisor-control.ts`](supervisor-control.ts)：**S3-3b-3a supervisor 控制逻辑**——`.chorus/daemon/supervisor.json`（pid/daemonPid/restarts/lastExit/appRoot）、单实例锁 `supervisor.lock`、指数退避 `computeBackoffDelay()`、计划停止文件 `planned-stop`、`delegateStopToSupervisor()`（daemon:stop 在 supervisor 运行时委托它停止）；supervisor 脚本见 [`../../scripts/chorusd-supervisor.mjs`](../../scripts/chorusd-supervisor.mjs)，task-83 起 daemon script/子进程 cwd 用 app root；
+- [`app-paths.ts`](lifecycle/app-paths.ts)：**task-83 app root/workspace root 路径纯逻辑**——app root 推导（`dist/daemon` 上溯两级）、renderer/assets/daemon launcher 默认路径；外部 workspace 不需要自己的 `dist/`；
+- [`daemon-config.ts`](lifecycle/daemon-config.ts)：**chorusd CLI 配置**——`--app-root`、`--workspace-root`、renderer/assets override、版本从 app root 读、显示身份从 workspace root 读；
+- [`workspace-identity.ts`](workspace/workspace-identity.ts)：**`/api/state` additive 身份**——读 `.chorus/workspace.json` 的 id/name（缺失时 basename），返回 `chorus|plain`，不暴露绝对路径；
+- [`workspace-store.ts`](workspace/workspace-store.ts)：只读聚合 `.chorus/workspace.json`（工作区 + 开发团队 roster + taskTeams）、`.chorus/tasks/board.jsonl`（last-write-wins 回放）、`.chorus/metrics/events.jsonl`（时间线）、命令日志；提供 `getSnapshot()` / `listTasks()` / `getTask(id)` / `getTeam()` / `listEvents(limit)` / `listCommands()`；
+- [`workspace-brief.ts`](workspace/workspace-brief.ts)：**S3-3c 只读工作区简报 + Lead prompt wrapper**——派发时把 workspace 元数据/counts/任务简表/团队/taskTeams/最近事件命令压成 ≤4KB 快照（明确标注「派发时快照、不是实时、禁止改文件」），并包一层只读单轮/优先直接回答/总结类不调工具的指令；超长逐级裁剪、按字节硬截断，不读 `.env`/不含 key；
+- [`runtime-messages.ts`](commands/runtime-messages.ts)：**S3-3c runtime 入队**——`POST /api/runtime/messages` 校验 `{text}` → 追加 `channel="runtime"` command → `RuntimeQueue.enqueue` → 202 `{commandId,status:"queued"|"running",queued,depth}`（busy 排队，不 409）；同时导出 `createRuntimeQueue`（启动 recovery）；legacy 手工路径不变；
+- [`api-http.ts`](http/api-http.ts)：`api.ts` 抽出的 JSON 响应/错误体/受限请求体读取（S3-3c 为 api.ts 减行、避免棘轮膨胀）；
+- [`runtime-routes.ts`](http/runtime-routes.ts)：`POST /api/runtime/messages` 与 `GET /api/runtime/queue` 的路由处理（S3-3c 从 api.ts 抽出；draining 503、body 400）；
+- [`read-routes.ts`](http/read-routes.ts)：workspace/tasks/task detail/team/timeline 只读路由（S3-3d 从 api.ts 抽出，保持原 200/400/404/405 语义）；
+- [`dev-annotation-store.ts`](annotations/dev-annotation-store.ts)：**dev 点选批注存储（task-78）**——append-only `.chorus/dev-annotations.jsonl`（schema `chorus/dev-annotation/v1`），按 id last-write-wins、revision 递增；坏行容错、`.chorus/dev-annotations.lock` 串行写；不硬删除，`open|resolved`；
+- [`dev-annotation-routes.ts`](http/dev-routes.ts)：**dev 批注 HTTP 路由**——`GET/POST /api/dev/annotations`、`PATCH /api/dev/annotations/:id`；400/404/405/409；loopback 由 api.ts 统一校验；注释内容不执行/不注入 DOM；
+- [`decision-store.ts`](decisions/decision-store.ts)：**S3-3d 持久决策存储**——append-only `.chorus/decisions.jsonl` + `.chorus/decisions.lock`，按 id last-write-wins；idempotencyKey 幂等、pending→resolved/cancelled revision+1、expired 按 expiresAt 计算；重启恢复 pending；不自动执行 defaultAction；协议/校验来自 [`../contracts/decision/`](../contracts/decision/README.md)；
+- [`decision-routes.ts`](http/decision-routes.ts)：**S3-3d 决策 HTTP 路由**——创建/列表/详情/resolve/cancel/wait 长轮询；resolve 仅 actor=user（agent 403）；写操作 draining 503；
+- [`api.ts`](http/api.ts)：`/api/*` 路由与 JSON 语义（200/201/202/400/404/405/409/500），含请求体解析与 loopback 校验；S3-3a 增加 `POST /api/commands/:id/dispatch`（委托 `src/runtime/dispatch/command-dispatcher`）与 `GET /api/commands` 结果合并；S3-3b-2 增加内部 `POST /api/daemon/drain`（跨进程优雅停止）并在 draining 期间对写路由返回 503；由 `src/daemon/http/server.ts` 挂载；
+- [`main.ts`](main.ts)：**`chorusd` CLI 入口**（`--foreground` 前台常驻、`--ensure` 复用或拉起、`--stop` 优雅停止、`--status` 打印健康、`--drain-timeout` 秒；`--workspace-root` 数据根、`--app-root` 代码/资源根）；启动 `src/daemon/http/server.ts` 的 `startDevServer`（显式 workspaceRoot；renderer/资产来自 app root），写 pid/json、打印 URL、SIGTERM/SIGINT/HTTP drain 进入 graceful drain、启动恢复 running command；`/api/state` 额外带 workspace 显示名/种类；
+- [`drain.ts`](lifecycle/drain.ts)：**S3-3b-2 graceful drain 纯逻辑**——轮询 `.chorus/command-results.jsonl` 等待 running command 完成；超时用 `markInterruptedCommands` 标 interrupted；返回 `{drained,timedOut,waitedMs,running,interrupted}`；
+- [`drain-state.ts`](lifecycle/drain-state.ts)：draining 进程内状态 + 跨进程 drain 请求（Windows 外部 SIGTERM 不触发 JS handler，`daemon:stop` 走 `POST /api/daemon/drain`）；
+- [`daemon-control.ts`](lifecycle/daemon-control.ts)：daemon 生命周期控制纯逻辑——pid/json 读写、`/health` 探测、已有健康 daemon 复用、优雅停止（先 HTTP drain，等待 > drain timeout，超时才 SIGKILL）；detached spawn 实现见 [`daemon-spawn.ts`](lifecycle/daemon-spawn.ts)；
+- [`daemon-spawn.ts`](lifecycle/daemon-spawn.ts)：**S3-3b-3c detached 启动 + 启动日志**——stdout/stderr 追加到 `.chorus/daemon/chorusd.log`（父进程 spawn 后关闭 fd，保留 detached/unref；记录 launch 时间/args/pid/错误，不写 key），Electron 宿主注入 `ELECTRON_RUN_AS_NODE=1`；task-83 起 launcher 默认 app root `dist/daemon/main.js`、cwd=app root，不读 workspace 的 `dist/`；
+- [`daemon-startup.ts`](lifecycle/daemon-startup.ts)：**S3-3b-3c 启动重试/诊断**——`ensureDaemonWithRetry` 有限次短退避、attempts 历史、失败抛 `DaemonStartupError`（含脱敏 daemon 日志尾部）；`describeDaemonHealth`/`daemonLogTail` 供桌面 watchdog/错误 UI 使用；
+- [`daemon-recovery.ts`](lifecycle/daemon-recovery.ts)：启动恢复（latest `running` → 追加 `failed(interrupted)`，历史保留、可重试）与 `artifacts/s3-daemon/daemon-events.jsonl` 生命周期证据；
+- [`supervisor-control.ts`](supervisor/supervisor-control.ts)：**S3-3b-3a supervisor 控制逻辑**——`.chorus/daemon/supervisor.json`（pid/daemonPid/restarts/lastExit/appRoot）、单实例锁 `supervisor.lock`、指数退避 `computeBackoffDelay()`、计划停止文件 `planned-stop`、`delegateStopToSupervisor()`（daemon:stop 在 supervisor 运行时委托它停止）；supervisor 脚本见 [`../../scripts/chorusd-supervisor.mjs`](../../scripts/chorusd-supervisor.mjs)，task-83 起 daemon script/子进程 cwd 用 app root；
 - 所有 daemon 内数据/传输 DTO 已迁 [`../contracts/daemon-api.ts`](../contracts/daemon-api.ts)，本模块只保留实现与 store/route。
 
 ## S3-3b-1 独立 chorusd 进程
@@ -122,7 +122,7 @@ scripts/chorusd-supervisor.mjs ──spawn──► dist/daemon/main.js --foregr
 | `POST /api/dev/annotations` | 创建批注 body `{selector,tag?,testid?,dataPath?,dataNav?,text?,note?,rect?,viewport?,route?,url?}`；返回 revision=1、status=open 的 `chorus/dev-annotation/v1` | **201** / 400 |
 | `PATCH /api/dev/annotations/:id` | 更新 `{note?,selector?,text?,status?:open\|resolved,expectedRevision?}`；revision+1、last-write-wins；expectedRevision 不匹配 409；不做硬删除 | 200 / 400 / 404 / 409 |
 
-S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提供、行为不变。
+S1 的 `GET /health` / `GET /api/state` 仍由 `src/daemon/http/server.ts` 提供、行为不变。
 所有响应 `content-type: application/json; charset=utf-8`；错误体为 `{ error, detail? }`。
 
 ### S3-3d 决策/拍板协议
@@ -157,7 +157,7 @@ S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提�
 
 ## 依赖
 
-- 上游：`src/tasks/board-lock.ts`（跨进程锁，命令 id 防并发重复）、`src/tasks/task-store.ts`（任务模型类型，只读回放不写）、`src/contracts/daemon-api.ts`（DTO/API 形状）与 `src/contracts/decision/`（协议/纯校验）、`src/runtime/`（命令派发与只读 Lead runtime、结果存储）、`src/desktop/dev-server.ts`（S3-3b-1 复用 `startDevServer` 挂载静态资源与 `/api/*`）、`.chorus/` 数据文件约定；
+- 上游：`src/tasks/board-lock.ts`（跨进程锁，命令 id 防并发重复）、`src/tasks/task-store.ts`（任务模型类型，只读回放不写）、`src/contracts/daemon-api.ts`（DTO/API 形状）与 `src/contracts/decision/`（协议/纯校验）、`src/runtime/`（命令派发与只读 Lead runtime、结果存储）、`src/daemon/http/server.ts`（S3-3b-1 复用 `startDevServer` 挂载静态资源与 `/api/*`）、`.chorus/` 数据文件约定；
 - 下游：`src/desktop/main.ts`（壳作为 daemon 客户端）；S2-2 五屏 UI；S3 迁移后的任务团队。
 
 ## 设计取舍
@@ -177,11 +177,11 @@ S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提�
 - 只读边界由 runtime 强制（见 `src/runtime/README.md`）；daemon 不提供绕过只读的派发参数；
 - 已知限制：无分页（任务/命令全量返回，MVP 数据量可接受）；无鉴权仅限 loopback；`/api/state` 与 daemon 快照中的 workspace 字段来源不同（前者是壳状态、后者是数据文件）；daemon 自身重启会中断在跑命令（已恢复为 interrupted，S3-3b-2 做 drain）；supervisor 自身未做 HA/双实例切换（S3-3b-3b），崩溃后靠人工 `daemon:supervise` 接管。
 
-## 目标子文件夹（B1 脚手架，task-96）
+## 子文件夹（B4 已迁入，task-99）
 
-当前只有 README，无源码迁入；B4 按审计目标树纯移动，入口 `src/daemon/main.ts` 不动。
+B4 已按审计目标树纯移动；`src/daemon/main.ts` 与 `dist/daemon/main.js` 不动。
 
-- [`http/`](http/README.md)：HTTP 路由、请求/响应与 dev server（B4 从 desktop/dev-server 迁入）。
+- [`http/`](http/README.md)：HTTP 路由、请求/响应与 server（B4 从 desktop/dev-server 迁入）。
 - [`lifecycle/`](lifecycle/README.md)：进程控制/启动/恢复/drain/配置/路径。
 - [`supervisor/`](supervisor/README.md)：supervisor 控制逻辑；脚本仍在 `scripts/`。
 - [`workspace/`](workspace/README.md)：工作区聚合/简报/身份/JSONL。

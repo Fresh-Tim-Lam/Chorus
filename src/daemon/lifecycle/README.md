@@ -1,6 +1,6 @@
 # src/daemon/lifecycle/
 
-> **状态**：B1 脚手架（task-96）；当前只有 README。B4 迁入 control/spawn/startup/recovery/drain/config/paths。
+> **状态**：B4 已迁入（task-99）。
 
 ## 职责
 
@@ -12,12 +12,18 @@ daemon 进程生命周期、配置/路径、启动恢复与 graceful drain。
 
 ## 依赖
 
-Node 进程/文件系统、daemon 事件日志；不依赖 desktop。
+Node 进程/文件系统、daemon 事件日志；runtime 结果读取；不依赖 desktop。
 
 ## 设计取舍
 
-生命周期与数据面分离，入口 main 继续只做组合；B4 保持 dist 入口路径不变。
+生命周期与数据面分离，main 只做组合；dist 入口路径不变。
 
 ## 约束
 
-不得在 workspace 外写状态；drain 不丢 running 任务；supervisor 脚本路径不变；B4 纯移动。
+不写 workspace 外状态；drain 不丢 running 任务；B4 纯移动。
+
+## 文件
+
+- `daemon-control.ts` / `daemon-spawn.ts` / `daemon-startup.ts` / `daemon-recovery.ts`
+- `drain.ts` / `drain-state.ts`
+- `app-paths.ts` / `daemon-config.ts`

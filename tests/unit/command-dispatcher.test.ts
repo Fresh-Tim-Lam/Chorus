@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { CommandDispatcher } from '../../src/runtime/dispatch/command-dispatcher';
-import { buildLeadDispatchPrompt } from '../../src/daemon/workspace-brief';
+import { buildLeadDispatchPrompt } from '../../src/daemon/workspace/workspace-brief';
 import { DshRuntimeError, type LeadRuntime, type LeadTurnOptions, type LeadTurnResult } from '../../src/runtime/session/dsh-runtime';
 
 const roots: string[] = [];

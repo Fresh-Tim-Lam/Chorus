@@ -24,7 +24,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 const scriptPath = fileURLToPath(import.meta.url), scriptDir = path.dirname(scriptPath);
 const repoFromScript = path.resolve(scriptDir, '..');
-const control = await import(pathToFileURL(path.join(repoFromScript, 'dist', 'daemon', 'supervisor-control.js')).href);
+const control = await import(pathToFileURL(path.join(repoFromScript, 'dist', 'daemon', 'supervisor', 'supervisor-control.js')).href);
 
 function parseArgs(argv) {
   const flags = new Set();

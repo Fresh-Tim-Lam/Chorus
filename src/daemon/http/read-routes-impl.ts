@@ -6,7 +6,7 @@
 import { isUtf8 } from 'node:buffer';
 import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_EVENT_LIMIT, MAX_EVENT_LIMIT, type WorkspaceStore } from './workspace-store.js';
+import { DEFAULT_EVENT_LIMIT, MAX_EVENT_LIMIT, type WorkspaceStore } from '../workspace/workspace-store.js';
 
 export interface ReadRouteResult {
   status: number;

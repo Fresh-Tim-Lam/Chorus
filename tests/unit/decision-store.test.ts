@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { appendFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { DecisionStore } from '../../src/daemon/decision-store';
+import { DecisionStore } from '../../src/daemon/decisions/decision-store';
 import type { DecisionInput } from '../../src/contracts/decision/validation';
 import {
   containsSensitiveData,

@@ -1,7 +1,7 @@
 /** 关壳时 daemon 健康探测（task-83 从 daemon-session 抽出）：只探测、不清 daemon、不写假状态。 */
-import { appendDaemonEvent } from '../daemon/daemon-recovery.js';
-import { detectDaemon, type DetectedDaemon } from '../daemon/daemon-control.js';
-import { describeDaemonHealth } from '../daemon/daemon-startup.js';
+import { appendDaemonEvent } from '../daemon/lifecycle/daemon-recovery.js';
+import { detectDaemon, type DetectedDaemon } from '../daemon/lifecycle/daemon-control.js';
+import { describeDaemonHealth } from '../daemon/lifecycle/daemon-startup.js';
 
 export async function logShellCloseDaemonState(options: {
   workspaceRoot?: string;

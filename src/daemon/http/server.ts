@@ -17,8 +17,8 @@ import { readFileSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
-import { createDaemonApi, type DaemonApi } from '../daemon/api.js';
-import type { LeadRuntime } from '../runtime/session/dsh-runtime.js';
+import { createDaemonApi, type DaemonApi } from './api.js';
+import type { LeadRuntime } from '../../runtime/session/dsh-runtime.js';
 
 export const DEFAULT_DEV_PORT = 5178;
 export const MAX_PORT_ATTEMPTS = 20;

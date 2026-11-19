@@ -9,9 +9,9 @@ import {
   ensureDaemonWithRetry,
   probeDaemonHealth,
   type DaemonStartupAttempt,
-} from '../../src/daemon/daemon-startup';
-import { daemonLogFile } from '../../src/daemon/daemon-spawn';
-import type { EnsuredDaemon, EnsureDaemonOptions } from '../../src/daemon/daemon-control';
+} from '../../src/daemon/lifecycle/daemon-startup';
+import { daemonLogFile } from '../../src/daemon/lifecycle/daemon-spawn';
+import type { EnsuredDaemon, EnsureDaemonOptions } from '../../src/daemon/lifecycle/daemon-control';
 
 const roots: string[] = [];
 

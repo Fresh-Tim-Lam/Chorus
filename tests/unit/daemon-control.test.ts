@@ -19,8 +19,8 @@ import {
   stopDaemon,
   writeDaemonInfo,
   type DaemonInfo,
-} from '../../src/daemon/daemon-control';
-import { appendDaemonEvent, markInterruptedCommands, readDaemonEvents } from '../../src/daemon/daemon-recovery';
+} from '../../src/daemon/lifecycle/daemon-control';
+import { appendDaemonEvent, markInterruptedCommands, readDaemonEvents } from '../../src/daemon/lifecycle/daemon-recovery';
 
 const roots: string[] = [];
 const servers: Server[] = [];

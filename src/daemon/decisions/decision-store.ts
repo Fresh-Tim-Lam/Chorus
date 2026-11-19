@@ -8,7 +8,7 @@
  */
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { withBoardLock } from '../tasks/board-lock.js';
+import { withBoardLock } from '../../tasks/board-lock.js';
 import {
   DECISION_SCHEMA,
   type DecisionCancelInput,
@@ -16,7 +16,7 @@ import {
   type DecisionRecord,
   type DecisionResolveInput,
   type DecisionStatus,
-} from '../contracts/decision/validation.js';
+} from '../../contracts/decision/validation.js';
 
 export const DECISIONS_RELATIVE = ['.chorus', 'decisions.jsonl'] as const;
 const LOCK_RELATIVE = ['.chorus', 'decisions.lock'] as const;

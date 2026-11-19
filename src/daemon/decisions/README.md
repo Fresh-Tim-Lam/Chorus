@@ -1,6 +1,6 @@
 # src/daemon/decisions/
 
-> **状态**：B1 脚手架（task-96）；当前只有 README。B4 迁入 decision-store；协议/校验去 contracts。
+> **状态**：B4 已迁入（task-99）；协议/校验已在 B2 归 contracts/decision。
 
 ## 职责
 
@@ -8,16 +8,20 @@
 
 ## 边界
 
-不放协议校验（contracts/decision）、HTTP 路由（http）或 UI；不自动批准。
+不放协议校验、HTTP 路由或 UI；不自动批准。
 
 ## 依赖
 
-contracts/decision、daemon/workspace 的 JSONL/store 基础设施。
+contracts/decision、tasks board-lock、workspace 数据文件。
 
 ## 设计取舍
 
-store 与协议/传输分离，保证 decision 语义可测试且不绑定 HTTP。
+store 与协议/传输分离；HTTP 在 daemon/http。
 
 ## 约束
 
-只追加/不篡改历史；敏感信息不落日志；B4 纯移动。
+append-only/last-write-wins；敏感信息不落日志；B4 纯移动。
+
+## 文件
+
+- `decision-store.ts`（← 原 daemon/decision-store.ts）

@@ -3,9 +3,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { launchDaemonDetached } from '../../src/daemon/daemon-spawn';
-import { resolveConfig } from '../../src/daemon/daemon-config';
-import { startDevServer, type DevServerHandle } from '../../src/desktop/dev-server';
+import { launchDaemonDetached } from '../../src/daemon/lifecycle/daemon-spawn';
+import { resolveConfig } from '../../src/daemon/lifecycle/daemon-config';
+import { startDevServer, type DevServerHandle } from '../../src/daemon/http/server';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const rendererDir = path.join(repoRoot, 'src', 'desktop', 'renderer');

@@ -7,21 +7,21 @@
  * 仅 loopback 可访问；JSON 响应 UTF-8；非法输入 400、未知路径 404、方法不匹配 405。
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { CommandValidationError } from '../runtime/dispatch/command-store.js';
-import { WorkspaceStore } from './workspace-store.js';
-import { CommandResultStore } from '../runtime/dispatch/command-results.js';
-import { CommandDispatcher } from '../runtime/dispatch/command-dispatcher.js';
-import { DshRuntime, type LeadRuntime } from '../runtime/session/dsh-runtime.js';
-import { getDrainState, isDraining, requestDrain } from './drain-state.js';
-import { buildLeadDispatchPrompt } from './workspace-brief.js';
-import { createRuntimeQueue } from './runtime-messages.js';
+import { CommandValidationError } from '../../runtime/dispatch/command-store.js';
+import { WorkspaceStore } from '../workspace/workspace-store.js';
+import { CommandResultStore } from '../../runtime/dispatch/command-results.js';
+import { CommandDispatcher } from '../../runtime/dispatch/command-dispatcher.js';
+import { DshRuntime, type LeadRuntime } from '../../runtime/session/dsh-runtime.js';
+import { getDrainState, isDraining, requestDrain } from '../lifecycle/drain-state.js';
+import { buildLeadDispatchPrompt } from '../workspace/workspace-brief.js';
+import { createRuntimeQueue } from '../commands/runtime-messages.js';
 import { handleRuntimeRoutes } from './runtime-routes.js';
 import { handleReadRoutes } from './read-routes.js';
 import { handleDecisionRoutes } from './decision-routes.js';
-import { handleDevAnnotationRoutes } from './dev-annotation-routes.js';
+import { handleDevAnnotationRoutes } from './dev-routes.js';
 import { readJsonBody, sendError, sendJson } from './api-http.js';
-import type { SliceRuntimeFactories } from '../runtime/slice/runtime-slice.js';
-import type { RuntimeQueue } from '../runtime/dispatch/runtime-queue.js';
+import type { SliceRuntimeFactories } from '../../runtime/slice/runtime-slice.js';
+import type { RuntimeQueue } from '../../runtime/dispatch/runtime-queue.js';
 
 export interface DaemonApiOptions {
   /** 工作区根目录（仓库根）。 */

@@ -8,7 +8,7 @@
  */
 import { Buffer } from 'node:buffer';
 import { WorkspaceStore, type WorkspaceStoreOptions } from './workspace-store.js';
-import type { CommandRecord, TaskView, TeamMember, TaskTeam } from '../contracts/daemon-api.js';
+import type { CommandRecord, TaskView, TeamMember, TaskTeam } from '../../contracts/daemon-api.js';
 
 export const BRIEF_MAX_BYTES = 4096;
 const CLEAN_MAX = 160;

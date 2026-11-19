@@ -13,7 +13,7 @@ import {
   startDevServer,
   type DesktopState,
   type DevServerHandle,
-} from '../../src/desktop/dev-server';
+} from '../../src/daemon/http/server';
 import { SNAPSHOT_SCHEMA } from '../../src/contracts/daemon-api';
 import type { LeadRuntime, LeadTurnOptions, LeadTurnResult } from '../../src/runtime/session/dsh-runtime';
 

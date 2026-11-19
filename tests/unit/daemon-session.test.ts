@@ -8,8 +8,8 @@ import {
   logShellCloseDaemonState,
   type ShellWindowLike,
 } from '../../src/desktop/daemon-session';
-import type { DetectedDaemon } from '../../src/daemon/daemon-control';
-import type { EnsuredDaemonWithAttempts, EnsureDaemonWithRetryOptions } from '../../src/daemon/daemon-startup';
+import type { DetectedDaemon } from '../../src/daemon/lifecycle/daemon-control';
+import type { EnsuredDaemonWithAttempts, EnsureDaemonWithRetryOptions } from '../../src/daemon/lifecycle/daemon-startup';
 
 const roots: string[] = [];
 

@@ -3,10 +3,10 @@
  * `GET /api/runtime/queue`（队列状态）。从 `api.ts` 抽出，保持 api.ts 不增长。
  */
 import type { IncomingMessage } from 'node:http';
-import type { WorkspaceStore } from './workspace-store.js';
-import type { RuntimeQueue } from '../runtime/dispatch/runtime-queue.js';
+import type { WorkspaceStore } from '../workspace/workspace-store.js';
+import type { RuntimeQueue } from '../../runtime/dispatch/runtime-queue.js';
 import { readJsonBody } from './api-http.js';
-import { handleRuntimeMessage } from './runtime-messages.js';
+import { handleRuntimeMessage } from '../commands/runtime-messages.js';
 
 export interface RuntimeRouteResult {
   status: number;

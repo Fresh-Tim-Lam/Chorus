@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { resolveAppPaths } from './app-paths.js';
 import { DEFAULT_DAEMON_HOST, DEFAULT_DAEMON_PORT } from './daemon-control.js';
-import { readWorkspaceIdentity, type WorkspaceIdentity } from './workspace-identity.js';
+import { readWorkspaceIdentity, type WorkspaceIdentity } from '../workspace/workspace-identity.js';
 
 export interface CliConfig {
   appRoot: string;

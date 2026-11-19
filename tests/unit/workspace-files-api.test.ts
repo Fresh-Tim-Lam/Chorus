@@ -8,8 +8,8 @@ import {
 } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { handleReadRoutes, type ReadRouteResult } from '../../src/daemon/read-routes';
-import { WorkspaceStore } from '../../src/daemon/workspace-store';
+import { handleReadRoutes, type ReadRouteResult } from '../../src/daemon/http/read-routes';
+import { WorkspaceStore } from '../../src/daemon/workspace/workspace-store';
 
 interface TreeBody {
   path: string;

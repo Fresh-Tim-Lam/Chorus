@@ -9,7 +9,7 @@
  * 注意：drain 只等「已接受」的命令，不取消它们；daemon:stop 的等待时间必须大于
  * drain timeout（见 `daemon-control.stopDaemon`），不能在 drain 中 SIGKILL。
  */
-import { CommandResultStore } from '../runtime/dispatch/command-results.js';
+import { CommandResultStore } from '../../runtime/dispatch/command-results.js';
 import { markInterruptedCommands, type InterruptedCommand } from './daemon-recovery.js';
 
 export interface DrainOutcome {

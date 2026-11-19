@@ -3,8 +3,8 @@ import { createServer, type Server } from 'node:http';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { createDaemonApi } from '../../src/daemon/api';
-import { beginDraining, endDraining } from '../../src/daemon/drain-state';
+import { createDaemonApi } from '../../src/daemon/http/api';
+import { beginDraining, endDraining } from '../../src/daemon/lifecycle/drain-state';
 
 const roots: string[] = [];
 const servers: Server[] = [];

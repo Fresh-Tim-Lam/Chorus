@@ -16,7 +16,7 @@ import { app, BrowserWindow, dialog } from 'electron';
 import { copyFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { EnsuredDaemon } from '../daemon/daemon-control.js';
+import type { EnsuredDaemon } from '../daemon/lifecycle/daemon-control.js';
 import { createDaemonWatchdog, createDesktopAppOptions, logShellCloseDaemonState, startDesktopDaemon, type DaemonWatchdog, type DesktopAppOptions } from './daemon-session.js';
 import { bootstrapDesktopAppLifecycle } from './app-bootstrap.js';
 import { captureAndVerifyStartup } from './startup-check.js';

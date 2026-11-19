@@ -3,8 +3,8 @@ import { appendFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { createDaemonApi } from '../../src/daemon/api';
-import { DevAnnotationStore } from '../../src/daemon/dev-annotation-store';
+import { createDaemonApi } from '../../src/daemon/http/api';
+import { DevAnnotationStore } from '../../src/daemon/annotations/dev-annotation-store';
 
 const roots: string[] = [];
 const servers: Server[] = [];

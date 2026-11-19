@@ -15,7 +15,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startDevServer, type DevServerHandle } from '../desktop/dev-server.js';
+import { startDevServer, type DevServerHandle } from './http/server.js';
 import {
   DAEMON_SCHEMA,
   clearDaemonInfo,
@@ -25,12 +25,12 @@ import {
   stopDaemon,
   writeDaemonInfo,
   type DaemonInfo,
-} from './daemon-control.js';
-import { appendDaemonEvent, markInterruptedCommands } from './daemon-recovery.js';
-import { beginDraining, onDrainRequested } from './drain-state.js';
-import { drainRunningCommands } from './drain.js';
-import { delegateStopToSupervisor } from './supervisor-control.js';
-import { parseArgv, resolveConfig, type CliConfig } from './daemon-config.js';
+} from './lifecycle/daemon-control.js';
+import { appendDaemonEvent, markInterruptedCommands } from './lifecycle/daemon-recovery.js';
+import { beginDraining, onDrainRequested } from './lifecycle/drain-state.js';
+import { drainRunningCommands } from './lifecycle/drain.js';
+import { delegateStopToSupervisor } from './supervisor/supervisor-control.js';
+import { parseArgv, resolveConfig, type CliConfig } from './lifecycle/daemon-config.js';
 
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 

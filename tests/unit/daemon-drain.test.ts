@@ -4,9 +4,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { CommandResultStore } from '../../src/runtime/dispatch/command-results';
-import { drainRunningCommands, listRunningCommands } from '../../src/daemon/drain';
-import { beginDraining, endDraining, getDrainState, isDraining, onDrainRequested, requestDrain } from '../../src/daemon/drain-state';
-import { startDevServer } from '../../src/desktop/dev-server';
+import { drainRunningCommands, listRunningCommands } from '../../src/daemon/lifecycle/drain';
+import { beginDraining, endDraining, getDrainState, isDraining, onDrainRequested, requestDrain } from '../../src/daemon/lifecycle/drain-state';
+import { startDevServer } from '../../src/daemon/http/server';
 
 const roots: string[] = [];
 const cleanups: Array<() => Promise<void>> = [];
