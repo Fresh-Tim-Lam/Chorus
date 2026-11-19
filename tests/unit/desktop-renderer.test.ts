@@ -16,10 +16,11 @@ const commandViewJs = read('command-view.js');
 const runtimeUiJs = read('runtime-ui.js');
 const decisionsViewJs = read('decisions-view.js');
 const decisionsUiJs = read('decisions-ui.js');
+const documentPreviewJs = read('document-preview.js');
 const renderUtilsJs = read('render-utils.js');
 const stylesCss = read('styles.css');
 
-const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'render-utils.js', 'README.md'];
+const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'document-preview.js', 'render-utils.js', 'README.md'];
 
 describe('S1 smoke invariants in the shell skeleton', () => {
   it('keeps brand icon, shell footer, workspace label and port placeholder', () => {
@@ -147,6 +148,17 @@ describe('screen content and three states', () => {
     expect(apiJs).toContain('/api/decisions');
   });
 
+  it('shows the minimal document preview panel and source ranges', () => {
+    expect(appJs).toContain('mountDocumentPreview');
+    expect(documentPreviewJs).toContain("const DOCUMENT_MODULE_URL = '/document/index.js'");
+    expect(documentPreviewJs).toContain('data-document-preview');
+    expect(documentPreviewJs).toContain('data-doc-ranges');
+    expect(documentPreviewJs).toContain('data-src-start');
+    expect(documentPreviewJs).toContain('compileDocument(source');
+    expect(documentPreviewJs).toContain('sourceMap.blocks');
+    expect(documentPreviewJs).toContain('escapeHtml');
+  });
+
   it('supports task status filters and team S3 empty state', () => {
     expect(viewsJs).toContain('data-task-filter=');
     for (const filter of ['all', 'ready', 'in_progress', 'completed']) {
@@ -175,7 +187,7 @@ describe('branding and file hygiene', () => {
     const imports = [...appJs.matchAll(/from\s+'([^']+)'/g)].map((match) => match[1]);
     expect(imports.length).toBeGreaterThan(0);
     for (const specifier of imports) expect(specifier.startsWith('./'), specifier).toBe(true);
-    for (const file of ['app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'render-utils.js']) {
+    for (const file of ['app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'document-preview.js', 'render-utils.js']) {
       const content = read(file);
       expect(content, file).not.toMatch(/https?:\/\//);
       expect(content, file).not.toMatch(/require\(/);
@@ -188,7 +200,7 @@ describe('branding and file hygiene', () => {
 
   it('keeps renderer source files within the line limit and exists as files', () => {
     const files = readdirSync(rendererDir);
-    for (const file of ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'render-utils.js']) {
+    for (const file of ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'document-preview.js', 'render-utils.js']) {
       expect(files, file).toContain(file);
       expect(read(file).split(/\r?\n/).length, file).toBeLessThanOrEqual(300);
     }

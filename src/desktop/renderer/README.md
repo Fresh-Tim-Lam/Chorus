@@ -7,15 +7,16 @@
 ## 职责
 
 - [`index.html`](index.html)：壳骨架——品牌侧栏（`[data-testid=brand-icon]`、`MVP 常驻工作区 chorus`、5 个 `[data-nav]`）+ topbar + 屏幕容器 + `[data-testid=shell-footer]`；
-- [`app.js`](app.js)：hash 路由（`#/workspace` `#/team` `#/tasks` `#/command` `#/timeline`）、每屏数据加载、三态切换、Command 屏进入时刷新队列；设置 S1 smoke 依赖的 `window.__CHORUS_RENDERER_READY__`；
+- [`app.js`](app.js)：hash 路由（`#/workspace` `#/team` `#/tasks` `#/command` `#/timeline`）、每屏数据加载、三态切换、Command 屏进入时刷新队列、Workspace 屏挂载文档预览；设置 S1 smoke 依赖的 `window.__CHORUS_RENDERER_READY__`；
 - [`api.js`](api.js)：同源 `/api/*` fetch 封装（超时/错误归一化）；含 `postRuntimeMessage` / `getRuntimeQueue` / `getDecisions` / `resolveDecision`；
 - [`views.js`](views.js)：纯渲染函数（输入 API 数据 → HTML 字符串），所有动态内容经 `escapeHtml` 转义；
 - [`command-view.js`](command-view.js)：Command 屏视图——运行时队列 banner、命令行（channel/route/status、慢 leader 最小 badge：已审查/有异议/失败/未触发）、「发送到运行时」/「仅记录」按钮、Decision Inbox 占位；
 - [`runtime-ui.js`](runtime-ui.js)：Command 屏交互——发送到运行时/仅记录、轮询结果、刷新队列、runtime 失败人工重试；
 - [`decisions-view.js`](decisions-view.js)：**S3-3d Decisions Inbox 最小视图**——pending 数量、决策卡（选项/推荐/风险/证据/历史）、用户 action 按钮；纯渲染、可被设计团队替换；
 - [`decisions-ui.js`](decisions-ui.js)：Decisions Inbox 交互——刷新面板、用户 approve/reject/choose/request_changes（actor=user），点击后局部刷新、不重复通知；
+- [`document-preview.js`](document-preview.js)：**S3-3e 文档预览最小面板**——Workspace 屏内挂载；选择本地 `.md`/粘贴文本 → `/document/index.js` 浏览器编译 → 安全 HTML；显示每块源码行范围（`data-src-start/end`）并可点击定位；按 task-60 token 使用现有变量，不接管全局布局；
 - [`render-utils.js`](render-utils.js)：escapeHtml/formatTime/状态 badge 公共工具（避免视图模块循环 import）；
-- [`styles.css`](styles.css)：品牌色板（#10201d / #f6ede1 / #e4572e / #f2a93b）与五屏/队列/Decision 最小样式。
+- [`styles.css`](styles.css)：品牌色板（#10201d / #f6ede1 / #e4572e / #f2a93b）与五屏/队列/Decision/文档预览最小样式。
 
 ## 边界
 

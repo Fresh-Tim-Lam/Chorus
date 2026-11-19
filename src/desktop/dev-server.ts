@@ -8,6 +8,7 @@
  * - `GET /` `GET /index.html` → 渲染 `renderer/index.html`，注入 `__CHORUS_STATE_JSON__`
  *                               与 `__CHORUS_PORT__` 后返回
  * - `GET /assets/*`           → `src/desktop/assets/` 下的品牌资产（只读）
+ * - `GET /document/*.js`      → 构建产物 `dist/document/`（只读浏览器 ESM；task-62）
  * - 其余（`/styles.css` `/app.js` 等）→ `renderer/` 下的静态文件
  *
  * 端口从 5178 起，被占用时自动递增（最多 20 次）；只绑定回环地址，不对外监听。
@@ -48,6 +49,8 @@ export interface DevServerOptions {
   host?: string;
   /** 工作区根目录（`.chorus/` 所在）；省略时由 rendererDir 上溯三级推断（仓库根）。 */
   workspaceRoot?: string;
+  /** S3-3e：构建产物 `dist/document/`（只读浏览器 ESM）；省略时由 rendererDir 上溯推断。 */
+  documentDir?: string;
   /** S3-3a：Lead runtime 工厂（测试注入 fake；默认 daemon 内建真实 DshRuntime）。 */
   leadRuntimeFactory?: () => LeadRuntime;
 }
@@ -166,6 +169,19 @@ function createRequestHandler(
         return;
       }
       reply(200, body, contentType(file));
+      return;
+    }
+    // S3-3e：只服务构建后的 dist/document/*.js（浏览器 ESM），不服务 src/*.ts、不动态编译。
+    if (pathname.startsWith('/document/')) {
+      const relative = pathname.slice('/document/'.length);
+      const documentDir = options.documentDir ?? path.resolve(options.rendererDir, '..', '..', '..', 'dist', 'document');
+      const file = relative.endsWith('.js') ? resolveInsideRoot(documentDir, relative) : undefined;
+      const body = file ? readIfFile(file) : undefined;
+      if (!file || !body) {
+        reply(404, 'not found', 'text/plain; charset=utf-8');
+        return;
+      }
+      reply(200, body, 'text/javascript; charset=utf-8');
       return;
     }
     const file = resolveInsideRoot(options.rendererDir, pathname.slice(1));

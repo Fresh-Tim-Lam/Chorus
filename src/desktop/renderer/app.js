@@ -19,6 +19,7 @@ import {
 } from './views.js';
 import { dispatchCommand, refreshRuntimeQueue, retryCommand, submitLegacyCommand, submitRuntimeMessage } from './runtime-ui.js';
 import { handleDecisionAction, refreshDecisionsPanel } from './decisions-ui.js';
+import { mountDocumentPreview } from './document-preview.js';
 
 const appState = window.__CHORUS_STATE__ ?? {};
 const desktop = window.chorus?.desktop ?? null;
@@ -81,6 +82,7 @@ async function renderScreen(screen = routeFromHash()) {
     const data = await screen.load();
     currentData = data;
     root.innerHTML = screen.render(data);
+    if (screen.id === 'workspace') mountDocumentPreview(root);
     if (screen.id === 'command') {
       void refreshRuntimeQueue();
       void refreshDecisionsPanel();

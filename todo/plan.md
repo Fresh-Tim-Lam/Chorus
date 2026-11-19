@@ -168,6 +168,7 @@
 | D60 | MVP 文档编译/预览：按**能力**建 `src/document/`（Markdown 适配器 `formats/markdown/`，不建 `src/markdown`/`src/c`/`src/python`）；移植 Memoria 编译器子集（用户自有项目，D-068；保留来源/许可）；先做源码范围可映射的 block/inline AST → 安全 HTML 预览，再为后续 IDE 源码↔预览同步留接口；设计/布局由前端设计组收口；task-62 | P1 | D-068；用户新需求；task-60 设计规范 | 同一 Markdown 渲染稳定、可定位到源码行、前端可显示；不把 Memoria 图谱/FSRS/全应用带入 MVP |
 | D61 | 决策/拍板协议 + Decision Inbox：结构化 DecisionRequest；持久 append-only；幂等、resolve 仅 user、agent 只能 create/wait/cancel；wait 超时明确“未批准”；Command 屏最小收件箱 | P1 | task-59；D-063 | 真实 API 全链路；174 tests 全绿；重启不丢；前端视觉待设计组 |
 | D62 | 前端设计体系 P0：token/控件工厂/6 导航/Decisions 屏/可拖拽布局；不引入框架；复用现有决策 API；设计规范 + 视觉资产 + 实现拆 UI-1..9 | P1 | D-070；task-60/61/63/64/65 | 规范可执行；视觉资产交付；P0-A/B 实现；用户 L6 验收 |
+| D63 | MVP 文档编译/预览：`src/document/` 能力目录（Markdown 适配器、AST/source map、安全 HTML）；只读 `/document/*.js` 静态路由；Workspace 内嵌预览 | P1 | task-62；D-068 | 28 files/190 tests 全绿；安全/XSS/源码映射/路由测试通过；图片/表格等明确未支持 |
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 
