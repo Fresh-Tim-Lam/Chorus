@@ -56,6 +56,10 @@ export function renderWorkspaceScreen(snapshot) {
   const commands = recentCommands ?? [];
 
   return `<div class="screen" data-screen="workspace">
+    <div class="workspace-mode-bar" data-testid="files-mode-switch" role="group" aria-label="Workspace 模式">
+      ${chip({ label: 'Overview', active: true, attrs: { 'data-goto': '#/workspace', 'data-testid': 'files-mode-overview', 'aria-current': 'page' } })}
+      ${chip({ label: 'Files', active: false, attrs: { 'data-goto': '#/workspace/files', 'data-testid': 'files-mode-files' } })}
+    </div>
     ${warningsText.length > 0 ? banner({ tone: 'warn', title: '读取告警', message: warningsText.join('；'), testid: 'workspace-warnings' }) : ''}
     <div class="c-stat-grid count-grid">
       ${statTile({ label: '任务', value: counts?.tasks ?? 0, hint: statusText || '任务板' })}
