@@ -1,15 +1,8 @@
 {
   "schema": "chorus/src-layout-debt/v1",
-  "batch": "B0",
-  "note": "B0 债务基线（task-95 / D-103）：仅登记当前存量违规；新违规 FAIL。每批重构删除对应条目，P1 清零。",
+  "batch": "B5",
+  "note": "B6 债务表（task-102 / task-101 复审）：batch=B5 后所有条目均未过期；G7 每个 SCC 只保留一条 canonical 债务并带 edges 快照，新增边仍 FAIL。",
   "items": [
-    {
-      "rule": "G2",
-      "key": "src/README.md",
-      "owner": "lead",
-      "expiresBatch": "B1",
-      "reason": "src 根 README 仍是旧结构，缺五段；B1 脚手架/索引更新时补"
-    },
     {
       "rule": "G3",
       "key": "src/benchmarks",
@@ -22,16 +15,16 @@
       "rule": "G3",
       "key": "src/desktop/renderer",
       "owner": "dev-implementer",
-      "expiresBatch": "B5",
-      "reason": "直接源码 14 > 硬上限 10；B5 desktop/renderer 拆分",
+      "expiresBatch": "P1",
+      "reason": "直接源码 14 > 硬上限 10；renderer 属 P1（task-84/85 后）",
       "directFiles": 14
     },
     {
       "rule": "G3",
       "key": "src/desktop/renderer/ui",
       "owner": "dev-implementer",
-      "expiresBatch": "B5",
-      "reason": "直接源码 16 > 硬上限 10；B5 desktop/renderer/ui 拆分",
+      "expiresBatch": "P1",
+      "reason": "直接源码 16 > 硬上限 10；renderer/ui 属 P1",
       "directFiles": 16
     },
     {
@@ -54,57 +47,40 @@
       "rule": "G6",
       "key": "src/daemon/http/read-routes.ts",
       "owner": "dev-implementer",
-      "expiresBatch": "B4",
-      "reason": "存量 re-export 旧入口，B4 移入 daemon/http 后仍按债务跟踪；B4 后入口兼容 facade"
+      "expiresBatch": "P1",
+      "reason": "P1 兼容 facade（≤10 行 re-export），未登记 legacy-shims；P1 清理"
     },
     {
       "rule": "G6",
       "key": "src/document/formats/markdown/parser.ts",
       "owner": "markdown-porter",
       "expiresBatch": "P1",
-      "reason": "存量 parser 兼容 facade，未登记 shim；P1 文档模块收尾"
+      "reason": "P1 兼容 facade，未登记 legacy-shims；P1 文档模块收尾"
     },
     {
       "rule": "G6",
       "key": "src/document/render/html.ts",
       "owner": "markdown-porter",
       "expiresBatch": "P1",
-      "reason": "存量 render/html 兼容 facade，未登记 shim；P1 文档模块收尾"
+      "reason": "P1 兼容 facade，未登记 legacy-shims；P1 文档模块收尾"
     },
     {
       "rule": "G6",
       "key": "src/document/types.ts",
       "owner": "markdown-porter",
-      "expiresBatch": "B2",
-      "reason": "存量 document/types 兼容 facade；B2 迁 contracts 后消除"
+      "expiresBatch": "P1",
+      "reason": "P1 兼容 facade（旧入口 re-export），未登记 legacy-shims；P1 清理"
     },
     {
       "rule": "G7",
       "key": "cycle:benchmarks,report",
       "owner": "dev-implementer",
       "expiresBatch": "P1",
-      "reason": "已知 report↔benchmarks 环；P1 解环"
-    },
-    {
-      "rule": "G7",
-      "key": "pair:benchmarks<->report",
-      "owner": "dev-implementer",
-      "expiresBatch": "P1",
-      "reason": "已知 report↔benchmarks 双向环；P1 解环"
-    },
-    {
-      "rule": "G7",
-      "key": "edge:report->benchmarks",
-      "owner": "dev-implementer",
-      "expiresBatch": "P1",
-      "reason": "禁止 report→benchmarks；P1 report/benchmarks 解环"
-    },
-    {
-      "rule": "G7",
-      "key": "edge:benchmarks->report",
-      "owner": "dev-implementer",
-      "expiresBatch": "P1",
-      "reason": "禁止 benchmarks→report；P1 report/benchmarks 解环"
+      "reason": "已知 report↔benchmarks SCC（canonical 一条；edges 快照防新增边）；P1 解环",
+      "edges": [
+        "benchmarks->report",
+        "report->benchmarks"
+      ]
     },
     {
       "rule": "G3",

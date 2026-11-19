@@ -1,8 +1,12 @@
-/** G9 自检：临时 fixture 注入超文件数/缺 README/缺五段/环/shim/行数增长/索引缺失，证明守卫有判别力。 */
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+/** G9 自检：临时 fixture 注入超文件数/缺 README/缺五段/环/shim/行数增长/索引缺失，并读取生产债务验证 batch/expired。 */
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { analyzeLayout } from './src-layout-core.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const BATCH_ORDER = new Map([['B0', 0], ['B1', 1], ['B2', 2], ['B3', 3], ['B4', 4], ['B5', 5], ['P1', 6]]);
 
 const README = [
   '# fixture',
@@ -61,6 +65,27 @@ export function runSelftest() {
     });
     const rules = new Set(findings.filter((finding) => finding.level === 'error').map((finding) => finding.rule));
     const expected = ['G1', 'G2', 'G3', 'G4', 'G6', 'G7', 'G8'];
+    const newSccDetected = findings.some((finding) => finding.rule === 'G7' && finding.message.includes('未登记 SCC 债务'));
+    const productionDebt = JSON.parse(readFileSync(path.join(repoRoot, 'scripts', 'layout-debt.json'), 'utf8'));
+    const currentOrder = BATCH_ORDER.get(productionDebt.batch);
+    const expiredItems = productionDebt.items.filter((item) => BATCH_ORDER.get(item.expiresBatch) <= currentOrder);
+    const batchOk = productionDebt.batch === 'B5';
+    const noExpired = expiredItems.length === 0;
+    const expiredDebt = JSON.parse(JSON.stringify(productionDebt));
+    expiredDebt.items.push({
+      rule: 'G2',
+      key: 'src/README.md',
+      owner: 'selftest',
+      expiresBatch: productionDebt.batch,
+      reason: 'production-debt-copy expired injection',
+    });
+    const expiredRun = analyzeLayout({
+      repoRoot: root,
+      baseline: { files: { 'src/line/a.ts': 1 } },
+      debt: expiredDebt,
+      shims: { shims: [] },
+    });
+    const expiryDetected = expiredRun.findings.some((finding) => finding.rule === 'meta' && finding.message.includes('G2:src/README.md 已到期'));
     const baselineRun = analyzeLayout({
       repoRoot: root,
       baseline: { files: { 'src/line/a.ts': 1 } },
@@ -72,14 +97,28 @@ export function runSelftest() {
     });
     const g1Warn = baselineRun.findings.some((finding) => finding.rule === 'G1' && finding.key === 'src/no-readme' && finding.level === 'warn');
     const g3Growth = baselineRun.findings.some((finding) => finding.rule === 'G3' && finding.key === 'src/too-many' && finding.level === 'error' && finding.message.includes('增长'));
-    const expiredRun = analyzeLayout({
+    const dedupeRun = analyzeLayout({
       repoRoot: root,
       baseline: { files: { 'src/line/a.ts': 1 } },
-      debt: { batch: 'B1', items: [{ rule: 'G1', key: 'src/no-readme', owner: 'selftest', expiresBatch: 'B1' }] },
+      debt: { batch: 'B5', items: [{ rule: 'G7', key: 'cycle:cycle-a,cycle-b', owner: 'selftest', expiresBatch: 'P1', edges: ['cycle-a->cycle-b', 'cycle-b->cycle-a'] }] },
       shims: { shims: [] },
     });
-    const expiryDetected = expiredRun.findings.some((finding) => finding.rule === 'meta' && finding.message.includes('已到期'));
-    return { ok: expected.every((rule) => rules.has(rule)) && g1Warn && g3Growth && expiryDetected, expected, detected: [...rules].sort() };
+    const g7Findings = dedupeRun.findings.filter((finding) => finding.rule === 'G7');
+    const dedupeOk = g7Findings.length === 1 && g7Findings[0].level === 'warn' && g7Findings[0].key === 'cycle:cycle-a,cycle-b';
+    const newEdgeRun = analyzeLayout({
+      repoRoot: root,
+      baseline: { files: { 'src/line/a.ts': 1 } },
+      debt: { batch: 'B5', items: [{ rule: 'G7', key: 'cycle:cycle-a,cycle-b', owner: 'selftest', expiresBatch: 'P1', edges: ['cycle-a->cycle-b'] }] },
+      shims: { shims: [] },
+    });
+    const newEdgeDetected = newEdgeRun.findings.some((finding) => finding.rule === 'G7' && finding.level === 'error' && finding.message.includes('新边'));
+    return {
+      ok: expected.every((rule) => rules.has(rule)) && newSccDetected && batchOk && noExpired && expiryDetected && g1Warn && g3Growth && dedupeOk && newEdgeDetected,
+      expected,
+      detected: [...rules].sort(),
+      batch: productionDebt.batch,
+      expired: expiredItems.map((item) => `${item.rule}:${item.key}`),
+    };
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

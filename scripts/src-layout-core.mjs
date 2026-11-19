@@ -198,18 +198,41 @@ export function analyzeLayout(options) {
     }
   }
 
-  // G7 import 图/循环/禁止边
+  // G7 import 图/循环/禁止边：每个 SCC 只报一条 canonical 债务；SCC 边集变化可判新边。
   const graph = collectModuleGraph(srcRoot);
-  for (const cycle of findModuleCycles(graph)) {
-    report('G7', `cycle:${cycle.join(',')}`, 'error', `模块循环：${cycle.join(' ↔ ')}`);
-  }
-  for (const [from, targets] of graph.edges) {
-    for (const to of targets) {
-      if (from < to && graph.edges.get(to)?.has(from)) report('G7', `pair:${from}<->${to}`, 'error', `模块双向环：${from} ↔ ${to}`);
+  const cycles = findModuleCycles(graph);
+  const cycleModules = new Set(cycles.flat());
+  const sccEdges = (cycle) => {
+    const members = new Set(cycle);
+    const edges = [];
+    for (const from of cycle) for (const to of graph.edges.get(from) ?? []) if (members.has(to)) edges.push(`${from}->${to}`);
+    return edges.sort();
+  };
+  for (const cycle of cycles) {
+    const key = `cycle:${cycle.join(',')}`;
+    const currentEdges = sccEdges(cycle);
+    const entry = debt.map.get(`G7:${key}`);
+    if (!entry) {
+      findings.push({ rule: 'G7', key, level: 'error', message: `模块循环：${cycle.join(' ↔ ')}（未登记 SCC 债务）` });
+      continue;
+    }
+    usedDebt.add(`G7:${key}`);
+    const baselineEdges = Array.isArray(entry.edges) ? entry.edges.map(String).sort() : null;
+    if (baselineEdges === null) {
+      findings.push({ rule: 'G7', key, level: 'error', message: `模块循环 ${cycle.join(' ↔ ')} 的债务缺 edges 快照，无法证明没有新边` });
+      continue;
+    }
+    const newEdges = currentEdges.filter((edge) => !baselineEdges.includes(edge));
+    if (newEdges.length > 0) {
+      findings.push({ rule: 'G7', key, level: 'error', message: `已知环出现新边：${newEdges.join('、')}（SCC ${cycle.join(' ↔ ')}）` });
+    } else {
+      findings.push({ rule: 'G7', key, level: 'warn', message: `模块循环（canonical）：${cycle.join(' ↔ ')}` });
     }
   }
   for (const edge of PROHIBITED_EDGES) {
-    if (graph.edges.get(edge.from)?.has(edge.to)) report('G7', `edge:${edge.from}->${edge.to}`, 'error', `禁止依赖：${edge.from} → ${edge.to}`);
+    if (!graph.edges.get(edge.from)?.has(edge.to)) continue;
+    if (cycleModules.has(edge.from) && cycleModules.has(edge.to)) continue;
+    findings.push({ rule: 'G7', key: `edge:${edge.from}->${edge.to}`, level: 'error', message: `禁止依赖：${edge.from} → ${edge.to}` });
   }
 
   // G8 README 索引完整

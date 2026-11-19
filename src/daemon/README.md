@@ -56,7 +56,7 @@ Electron 壳 (客户端) --HTTP--> chorusd (独立 node 进程; pid/health 落�
 
 - **启动日志**：`launchDaemonDetached` 不再 `stdio:'ignore'`；daemon 的 stdout/stderr 追加到 `.chorus/daemon/chorusd.log`（目录 gitignored），文件含每次 spawn 的时间、launcher args、pid，以及 daemon 自身的启动 JSON/错误堆栈；不写 key。父进程 spawn 后立即关闭 log fd，detached/unref 语义不变。
 - **启动重试**：`ensureDaemonWithRetry`（`daemon-startup.ts`）默认 3 次、退避 600/1200ms；每次尝试经 `onAttempt` 记录事件；全部失败抛 `DaemonStartupError`（attempts + 脱敏 log 尾部 + `logFile`），桌面壳据此显示明确错误、不创建假可用窗口。
-- **桌面 watchdog**（`src/desktop/daemon-session.ts`）：窗口打开后每 2.5s detectDaemon；死亡/健康检查失败时把 connection pill 改为 `daemon 离线 · 正在重连…` 并插入 banner，调用 ensure 重启/重连（URL 变化 loadURL，否则 reload）；失败按指数退避，成功后移除 banner；事件写 `artifacts/s3-daemon/daemon-events.jsonl`。
+- **桌面 watchdog**（`src/desktop/daemon/daemon-session.ts`）：窗口打开后每 2.5s detectDaemon；死亡/健康检查失败时把 connection pill 改为 `daemon 离线 · 正在重连…` 并插入 banner，调用 ensure 重启/重连（URL 变化 loadURL，否则 reload）；失败按指数退避，成功后移除 banner；事件写 `artifacts/s3-daemon/daemon-events.jsonl`。
 - **关壳**：只 detect 后如实写 `shell closed; chorusd alive/dead pid=…`，不主动停 daemon。
 
 ## S3-3b-2 graceful drain + Lead session resume

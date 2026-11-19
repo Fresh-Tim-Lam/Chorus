@@ -21,10 +21,10 @@ try {
   if (process.argv.includes('--selftest')) {
     const result = runSelftest();
     if (!result.ok) {
-      console.error(`src-layout selftest FAILED: 未捕获规则 ${result.expected.filter((rule) => !result.detected.includes(rule)).join(', ')}`);
+      console.error(`src-layout selftest FAILED: 未捕获规则 ${result.expected.filter((rule) => !result.detected.includes(rule)).join(', ')}；production batch=${result.batch}；expired=${result.expired.length}`);
       process.exit(1);
     }
-    console.log(`src-layout selftest OK: detected ${result.detected.join(', ')}`);
+    console.log(`src-layout selftest OK: detected ${result.detected.join(', ')}；production batch=${result.batch}；expired=${result.expired.length}`);
     process.exit(0);
   }
 

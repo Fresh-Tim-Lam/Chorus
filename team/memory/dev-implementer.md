@@ -1,26 +1,6 @@
 # 记忆卡：dev-implementer
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 34 older section(s) · truncated: true -->
-
-## dev-implementer · B2：contracts 抽离（DTO/协议/纯校验）
-<!-- task-id: task-97 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-97「B2：contracts 抽离（DTO/协议/纯校验）」：src/contracts/daemon-api.ts, src/contracts/decision/protocol.ts, src/contracts/decision/validation.ts, src/contracts/README.md, src/contracts/decision/README.md, src/daemon/command-store.ts, src/daemon/decision-routes.ts, src/daemon/decision-store.ts, src/daemon/runtime-messages.ts, src/daemon/workspace-brief.ts, src/daemon/workspace-store.ts, src/daemon/README.md, src/runtime/command-dispatcher.ts, src/runtime/decision-client.ts, src/runtime/runtime-queue.ts, src/runtime/runtime-slice.ts, src/runtime/README.md, src/README.md, tests/unit/decision-client.test.ts, tests/unit/decision-store.test.ts, tests/unit/desktop-dev-server.test.ts, tests/unit/runtime-slice.test.ts, tests/unit/slow-leader-slice.test.ts, tests/unit/workspace-store.test.ts, scripts/granularity-baseline.json, scripts/layout-debt.json
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\contracts\decision\validation.ts": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\README.md": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\scripts\layout-debt.json": file has not been read — read the file, then retry
-- 工具 team_task_update 失败：Error: duplicate evidence path "src/contracts/decision/README.md"
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 35 older section(s) · truncated: true -->
 
 ## dev-implementer · B3：runtime 拆分为 session/dispatch/queue/slice/decision
 <!-- task-id: task-98 -->
@@ -38,6 +18,8 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
+
+
 ## dev-implementer · B4：daemon 拆分为 http/lifecycle/decisions/annotations/workspace
 <!-- task-id: task-99 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -53,6 +35,8 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
+
 ## dev-implementer · B5：desktop 拆分为 app/shell/daemon
 <!-- task-id: task-100 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -61,6 +45,37 @@ authority: machine
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
 （本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+## dev-implementer · B6：清债/expiry 生效 + G7 去重 + whitespace
+<!-- task-id: task-102 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-102「B6：清债/expiry 生效 + G7 去重 + whitespace」：scripts/layout-debt.json, scripts/src-layout-core.mjs, scripts/src-layout-selftest.mjs, scripts/README.md, src/README.md, src/desktop/daemon/daemon-session.ts, src/daemon/README.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\daemon\README.md": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · B6.1：selftest 读取生产 debt 并覆盖 expired
+<!-- task-id: task-104 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-104「B6.1：selftest 读取生产 debt 并覆盖 expired」：scripts/src-layout-selftest.mjs, scripts/check-src-layout.mjs, scripts/layout-debt.json, scripts/README.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\scripts\README.md": file has not been read — read the file, then retry
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）

@@ -16,17 +16,18 @@
 | [`src-layout-graph.mjs`](src-layout-graph.mjs) | src import 图 + Tarjan SCC | Node 内置模块 |
 | [`src-layout-selftest.mjs`](src-layout-selftest.mjs) | G9 临时 fixture 自检（缺 README/五段/超文件/行增长/环/shim/索引） | Node 内置模块 |
 | [`export-dsh-transition.mjs`](export-dsh-transition.mjs) | DSH 过渡团队迁移快照导出 | Node 内置模块 |
-| [`chorusd-supervisor.mjs`](chorusd-supervisor.mjs) | **S3-3b-3a** chorusd 极小 supervisor：自动拉起 daemon（指数退避 ≤10s）、计划停止不复活、单实例锁/状态/日志；`--ensure`/`--stop`/`--status` | 需先 `pnpm build`（import `dist/daemon/supervisor-control.js`）与 `dist/daemon/main.js` |
+| [`chorusd-supervisor.mjs`](chorusd-supervisor.mjs) | **S3-3b-3a** chorusd 极小 supervisor：自动拉起 daemon（指数退避 ≤10s）、计划停止不复活、单实例锁/状态/日志；`--ensure`/`--stop`/`--status` | 需先 `pnpm build`（import `dist/daemon/supervisor/supervisor-control.js`）与 `dist/daemon/main.js` |
 | [`launch-chorus.cmd`](launch-chorus.cmd) | 桌面快捷方式入口：构建 → 用 daemon `--ensure` 等健康（单实例，不额外起 supervisor）→ 启动 Electron 壳；`--no-electron` 只做构建与 daemon 检查 | Node/pnpm、`node_modules\.bin\electron.cmd`、`dist/daemon/main.js` |
 
-## src-layout 守卫（task-95 B0）
+## src-layout 守卫（task-95 B0；B6 收口）
 
-- `pnpm check` 已并入 `check-src-layout`；当前输出 23 条存量债务 WARN（G1/G2/G3/G6/G7），不阻塞 CI。
-- `layout-debt.json`：只登记 B0 存量违规，字段 `rule/key/owner/expiresBatch/reason`；`batch` 为当前批次（B0）。过期批次或新增违规 FAIL。
+- `pnpm check` 已并入 `check-src-layout`；当前输出 **12 条存量债务 WARN**（G3:7 G6:4 G7:1），不阻塞 CI。
+- `layout-debt.json`：字段 `rule/key/owner/expiresBatch/reason`；`batch` 为当前批次（**B5**）。到期条目会使生产 check **FAIL**，不是只 WARN；新增违规/债务增长同样 FAIL。
 - `granularity-baseline.json`：存量文件 path→lines，只许 ≤ 基线；移动文件时更新路径且行数不变；新文件受 300/400 行上限。
-- `legacy-shims.json`：空；只允许跨批例外（≤10 行 re-export、`@deprecated` + owner + expiry）。
+- `legacy-shims.json`：空；只允许跨批例外（≤10 行 re-export、`@deprecated` + owner + expiry）。当前 `daemon/http/read-routes.ts` 与 `document/types.ts` 是 P1 兼容 facade，暂以 P1 债务跟踪。
+- G7：每个 SCC 只报 **1 条 canonical 债务**（`cycle:<modules>`，带 `edges` 快照）；同环的 pair/edge 不重复计数；SCC 内新增边、新 SCC、禁止边仍 FAIL。
 - 每批重构后：删除对应 debt 条目 → 若移动文件则更新 baseline 路径（不改行数）→ `pnpm check` 无对应 WARN → `pnpm check:src-layout:selftest` 仍通过。
-- `pnpm check:src-layout:selftest` 注入 7 类假违规，并验证“存量债务 WARN、债务增长 FAIL”。
+- `pnpm check:src-layout:selftest` 读取生产 `layout-debt.json` 断言 `batch=B5` 且 `expired=0`；用生产债务副本注入 expired 断言 ERROR；同时覆盖 7 类假违规、G7 canonical 去重/新边分支。
 
 ## 纪律
 

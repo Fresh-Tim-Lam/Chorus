@@ -151,7 +151,7 @@ function offlineBannerScript(reason: string, detail: string): string {
     if (root && root.parentElement) root.parentElement.insertBefore(banner, root);
     else document.body.prepend(banner);
   }
-  banner.textContent = ${JSON.stringify(`daemon 离线：${reason}${detail === '' ? '' : `（${detail}）`}。正在尝试重连，页面会自动恢复。`)}; 
+  banner.textContent = ${JSON.stringify(`daemon 离线：${reason}${detail === '' ? '' : `（${detail}）`}。正在尝试重连，页面会自动恢复。`)};
 })()`;
 }
 
