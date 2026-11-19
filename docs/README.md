@@ -71,6 +71,7 @@
 | [`requirements/human-communication.md`](requirements/human-communication.md) | 人对人输出检查单 H1–H10、示例与例外 |
 | [`chronicle/README.md`](chronicle/README.md) | 用户原话时间戳档案：原文/摘要分离、append-only、幂等 |
 | [`architecture/overview.md`](architecture/overview.md) | 项目 overview：运行态事实、角色、状态与漂移（慢 leader 维护） |
+| [`architecture/multi-workspace.md`](architecture/multi-workspace.md) | 多工作区架构方案（task-81）：应用级注册表、daemon 停旧启新、切换语义、IPC/API 边界、P0/P1 |
 | [`design/brand/README.md`](design/brand/README.md) | 品牌与视觉设计小组：职责、边界、产出与验收 |
 | [`design/brand/frontend-system.md`](design/brand/frontend-system.md) | 前端设计体系（P0 草案）：token/控件工厂/布局系统/Decisions 交互/迁移策略 |
 | [`design/brand/frontend-inventory.md`](design/brand/frontend-inventory.md) | 前端控件/布局清单（可执行）：ID/状态/API/testid/验收/迁移映射 |
@@ -81,6 +82,7 @@
 | [`design/brand/frontend-files.md`](design/brand/frontend-files.md) | Files 模式：IDE 式文件树 Explorer + 只读查看器（task-68）：位置/交互/API/布局/UI-10..12 |
 | [`design/brand/frontend-files-layout-options.md`](design/brand/frontend-files-layout-options.md) | Files 布局重做方案（task-75）：A-lite/B/C、tabs/history/breadcrumb、UI-13..16、待拍板 |
 | [`design/brand/frontend-sessions.md`](design/brand/frontend-sessions.md) | Sessions 混合会话屏（task-77）：Command→Sessions、run 列表/事件卡/上下文栏/composer、UI-17..19 |
+| [`design/brand/frontend-shell-vscode.md`](design/brand/frontend-shell-vscode.md) | VS Code 风格 Shell（task-80）：7 nav、Files 顶级、workspace switcher、UI-21..23 |
 | [`experiments/experiment-log.md`](experiments/experiment-log.md) | 机制实验日志（EXP-001 N1 baseline 预注册） |
 | [`experiments/n1-experiment-protocol.md`](experiments/n1-experiment-protocol.md) | N1 实验协议：环境、资源档位、基准集、复现性与判定 |
 | [`refs/dsh-capability-notes.md`](refs/dsh-capability-notes.md) | DSH 插件能力静态核对（C1–C10） |

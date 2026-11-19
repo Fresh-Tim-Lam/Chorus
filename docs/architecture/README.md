@@ -42,3 +42,4 @@
 | 文件 | 内容 | 状态 |
 |---|---|---|
 | [`overview.md`](overview.md) | 项目运行态 overview（slow-leader 维护） | 生效（2026-11-19 首版） |
+| [`multi-workspace.md`](multi-workspace.md) | 多工作区架构方案：注册表/校验/损坏恢复、daemon 生命周期对比与 P0 停旧启新、切换语义、添加/移除/最近、IPC 与 API 边界、P0/P1 顺序、未验证项 | 提议（2026-11-19，待 Lead/用户拍板；与 task-80 对齐） |

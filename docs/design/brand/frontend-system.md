@@ -2,8 +2,8 @@
 
 > **用途**：定义 Chorus 桌面壳前端的**设计体系与交互规范**——设计 token、控件工厂（基础件/组合件/数据驱动件）、布局系统（VSCode 式可拖拽/可记忆）、Decisions（决策）屏交互、与现有 `styles.css` 的迁移策略，以及首版（P0）可落地范围；给 dev-implementer 拆任务、visual-designer 做视觉交付的共同依据。
 > **目标读者**：Lead、design-lead、visual-designer、dev-implementer、dev-reviewer；后续任何改桌面 UI 的成员。
-> **关联文档**：[`brief.md`](brief.md)（品牌叙事/色板/图标）、[`final/01-refrain-c/README.md`](final/01-refrain-c/README.md)（当前图标 v1.4）、[`frontend-inventory.md`](frontend-inventory.md)（组件/布局清单，可执行）、[`frontend-visual-handoff.md`](frontend-visual-handoff.md)（美术交付清单）、[`frontend-files.md`](frontend-files.md)（Files Explorer/Viewer 基线，task-68）、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)（Files 布局重做选项，task-75 待拍板）、[`frontend-sessions.md`](frontend-sessions.md)（Sessions 混合会话，task-77）、[`../../design/0010-mvp-shell-and-resident-workspace.md`](../../design/0010-mvp-shell-and-resident-workspace.md) §5–§6（工作区状态归属/品牌验收）、[`../../../src/desktop/renderer/README.md`](../../../src/desktop/renderer/README.md)（现状）、[`../../../src/daemon/README.md`](../../../src/daemon/README.md)（API 约定）、[`../../../AGENTS.md`](../../../AGENTS.md)（写域/评审/L12）。
-> **状态**：**P0 草案（v0.5，task-77 Sessions 混合会话；task-75 Files 布局待拍板；可评审）**，2026-11-19；待 Lead 下发 dev 任务与 visual 任务，用户 L6 仅看视觉/交互结果。**本文件不改 `src/`、不 commit。**
+> **关联文档**：[`brief.md`](brief.md)（品牌叙事/色板/图标）、[`final/01-refrain-c/README.md`](final/01-refrain-c/README.md)（当前图标 v1.4）、[`frontend-inventory.md`](frontend-inventory.md)（组件/布局清单，可执行）、[`frontend-visual-handoff.md`](frontend-visual-handoff.md)（美术交付清单）、[`frontend-files.md`](frontend-files.md)（Files Explorer/Viewer 基线，task-68）、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)（Files 布局重做选项，task-75 待拍板）、[`frontend-sessions.md`](frontend-sessions.md)（Sessions 混合会话，task-77）、[`frontend-shell-vscode.md`](frontend-shell-vscode.md)（7 nav/VS Code Shell/多工作区，task-80）、[`../../design/0010-mvp-shell-and-resident-workspace.md`](../../design/0010-mvp-shell-and-resident-workspace.md) §5–§6（工作区状态归属/品牌验收）、[`../../../src/desktop/renderer/README.md`](../../../src/desktop/renderer/README.md)（现状）、[`../../../src/daemon/README.md`](../../../src/daemon/README.md)（API 约定）、[`../../../AGENTS.md`](../../../AGENTS.md)（写域/评审/L12）。
+> **状态**：**P0 草案（v0.6，task-80 7 nav/VS Code Shell/多工作区；task-75 Files 布局待拍板；可评审）**，2026-11-19；待 Lead 下发 dev 任务与 visual 任务，用户 L6 仅看视觉/交互结果。**本文件不改 `src/`、不 commit。**
 
 ## 0. 一页结论（给 Lead / 用户）
 
@@ -39,15 +39,17 @@
 
 | # | 导航 id | 标题 | 信息层级/布局模式 | 主要对象 | 数据源（daemon API） | P0 关键动作 |
 |---|---|---|---|---|---|---|
-| 1 | `workspace` | Workspace | 计数卡网格 + 2 列面板 + 命令面板；**Files 模式（A-lite 工作台，推荐待用户拍板；当前为 Explorer+单 Viewer 基线）** | 工作区快照/事件/命令；文件树/文件（只读） | `GET /api/workspace`；`GET /api/workspace/tree`、`GET /api/workspace/file`（task-69） | 跳转 Tasks/Team/Command；打开 Files 模式 `#/workspace/files`；显示待决策数 |
-| 2 | `decisions` | Decisions | **列表/详情分栏** + 筛选 + 待处理 banner | 决策请求（DecisionRecord，`chorus/decision/v1`） | **task-59 已落地**：`POST/GET /api/decisions`、`GET /api/decisions/:id`、`POST /:id/resolve`（仅 user）、`POST /:id/cancel`、`GET /:id/wait?timeoutMs=` | approve/reject/choose/request_changes（resolve 仅 user；cancel 由 agent 发起、UI 只读展示）；见 §7 |
-| 3 | `tasks` | Tasks | 工具栏 + 列表/详情分栏 | 任务 | `GET /api/tasks`、`GET /api/tasks/:id` | 筛选、看详情（只读） |
-| 4 | `team` | Team | 成员卡网格 + 任务团队面板 | 开发团队/任务团队 | `GET /api/team` | 只读；P1 架构可视化入口 |
-| 5 | `sessions` | Sessions | 列表/主会话流/上下文三栏；Advanced 折叠旧 Command | 运行时 run/队列/结果/decision 引用 | `GET /api/commands`、`GET /api/runtime/queue`、`POST /api/runtime/messages`；`/api/decisions` 只读引用 | 发送消息/查看混合事件/重试/队列；`#/command` 兼容重定向；旧仅记录/派发在 Advanced |
-| 6 | `timeline` | Timeline | 单面板事件流 | 事件 | `GET /api/timeline?limit=50` | 只读 |
+| 1 | `workspace` | Workspace | **Overview 仪表盘**（计数卡 + 待决策/团队/任务/事件/队列/快捷入口）；不再包含文件树 | 工作区快照/事件/命令/待决策 | `GET /api/workspace`、`GET /api/timeline`、`GET /api/decisions` | 打开 Files/Sessions/Tasks；显示待决策数；切换后默认落此 |
+| 2 | `files` | Files | **顶级 Files 工作台**：Explorer + tabs + breadcrumb/history + editor（task-75 A-lite，待用户拍板）；与 Workspace 同级 | 文件树/文件（只读） | `GET /api/workspace/tree`、`GET /api/workspace/file` | 打开/切换文件；`#/files?path=` 深链；`#/workspace/files` 重定向 |
+| 3 | `decisions` | Decisions | **列表/详情分栏** + 筛选 + 待处理 banner | 决策请求（DecisionRecord，`chorus/decision/v1`） | **task-59 已落地**：`POST/GET /api/decisions`、`GET /api/decisions/:id`、`POST /:id/resolve`（仅 user）、`POST /:id/cancel`、`GET /:id/wait?timeoutMs=` | approve/reject/choose/request_changes（resolve 仅 user；cancel 由 agent 发起、UI 只读展示）；见 §7 |
+| 4 | `tasks` | Tasks | 工具栏 + 列表/详情分栏 | 任务 | `GET /api/tasks`、`GET /api/tasks/:id` | 筛选、看详情（只读） |
+| 5 | `sessions` | Sessions | 列表/主会话流/上下文三栏；Advanced 折叠旧 Command；**保持第 5 项** | 运行时 run/队列/结果/decision 引用 | `GET /api/commands`、`GET /api/runtime/queue`、`POST /api/runtime/messages`；`/api/decisions` 只读引用 | 发送消息/查看混合事件/重试/队列；`#/command` 兼容重定向；旧仅记录/派发在 Advanced |
+| 6 | `team` | Team | 成员卡网格 + 任务团队面板 | 开发团队/任务团队 | `GET /api/team` | 只读；P1 架构可视化入口 |
+| 7 | `timeline` | Timeline | 单面板事件流 | 事件 | `GET /api/timeline?limit=50` | 只读 |
 
-- 导航层：侧栏 = 品牌区（现有图标/名称）+ 工作区行 + 主导航（6 项，`Workspace` 与 `Decisions` 之间不留分组线；`Sessions`/`Timeline` 前可加 1px 分隔，P1）+ 侧栏底部状态（daemon 端口/在线点）。**task-77：Command → Sessions（`#/sessions`，`#/command` 重定向兼容；低层仅记录/派发收进 Advanced，不新增 nav）**，详见 [`frontend-sessions.md`](frontend-sessions.md)。
-- **Workspace 内 `Files` 模式**（`#/workspace/files`；`#/workspace` 仍是 Overview）：IDE 式文件树 + 只读查看器；**不新增第 7 个导航项**，6 nav 与 S1 smoke 不变；**布局重做选项（task-75，A-lite/B/C）尚待用户拍板**，见 [`frontend-files-layout-options.md`](frontend-files-layout-options.md)；当前 `frontend-files.md` 的 Explorer+单 Viewer 为基线。
+- 导航层：侧栏 = 品牌区（现有图标/名称）+ **workspace switcher（当前/最近/添加，P0）** + 主导航 **7 项**（Workspace、Files、Decisions、Tasks、Sessions、Team、Timeline；Sessions 保持第 5）+ 侧栏底部状态（daemon 端口/在线点）。**task-80：Files 从 Workspace 子模式升为顶级，与 Workspace 同级；6→7 nav**，详见 [`frontend-shell-vscode.md`](frontend-shell-vscode.md)；task-77 的 Command→Sessions 兼容保留。
+- **Workspace Overview** 不再含 Files 模式/文件树；Files 顶级负责 Explorer+editor；旧 `#/workspace/files` 重定向到 `#/files`（task-80 UI-21）。
+- Workspace switcher：topbar 左侧（推荐）或侧栏 workspace 行；多工作区切换为显式 daemon 重启语义，不伪造即时切换；详见 shell §3。
 - Decisions 导航项右侧显示**待处理 badge**（数字，>99 显示 `99+`；`aria-label="N 个待处理决策"`）；阻塞时 badge 加 `is-blocking` 视觉（琥珀描边）。
 - topbar：eyebrow（分区/阶段）+ 屏幕标题 + 右侧连接 pill + 壳身份；P0 增加「重置布局」入口（图标按钮 + tooltip，见 §6.7）。
 - 内容区：唯一滚动容器（`screen-host`），各屏内部可有独立滚动区（列表/详情），但**页面本身不双滚动**；列表/详情分栏见 §6。
@@ -235,14 +237,16 @@ button({ label:'重试', variant:'secondary', size:'md', icon:'refresh', busy:fa
   "sessionsListWidth": 260,
   "sessionsContextWidth": 260,
   "sessionsContextCollapsed": false,
-  "sessionsSelectedId": "C-0042"
+  "sessionsSelectedId": "C-0042",
+  "activeWorkspaceId": "chorus"
 }
 ```
 
-- 字段：`sidebarWidth`（200–420，默认 264）、`sidebarCollapsed`、`splitRatio`（0.3–0.7，Tasks/Decisions 共用）、`filesExplorerWidth`（200–420，默认 240/260）、`filesExplorerCollapsed`、**`filesTabs`（≤10 个 workspace-relative path，只存 path/顺序）**、**`filesActiveTab`（path 或 null）**、**`filesEditorMode`（preview/source/split；P0 只 preview/source）**、**`filesPreviewWidth`（300–480，默认 360）**、**`filesPreviewCollapsed`（默认 true；P0 无右侧预览时保留字段）**、**`sessionsListWidth`（240–320，默认 260）**、**`sessionsContextWidth`（240–320，默认 260）**、**`sessionsContextCollapsed`（默认 false；960 自动折叠）**、**`sessionsSelectedId`（`C-####` 或 null；失效回退最新）**。
+- 字段：`sidebarWidth`（200–420，默认 264）、`sidebarCollapsed`、`splitRatio`（0.3–0.7，Tasks/Decisions 共用）、`filesExplorerWidth`（200–420，默认 240/260）、`filesExplorerCollapsed`、**`filesTabs`（≤10 个 workspace-relative path，只存 path/顺序）**、**`filesActiveTab`（path 或 null）**、**`filesEditorMode`（preview/source/split；P0 只 preview/source）**、**`filesPreviewWidth`（300–480，默认 360）**、**`filesPreviewCollapsed`（默认 true；P0 无右侧预览时保留字段）**、**`sessionsListWidth`（240–320，默认 260）**、**`sessionsContextWidth`（240–320，默认 260）**、**`sessionsContextCollapsed`（默认 false；960 自动折叠）**、**`sessionsSelectedId`（`C-####` 或 null；失效回退最新）**、**`activeWorkspaceId`（最后打开的 workspace id；失效回退启动 workspace）**。
 - `normalizeLayout` 必须保留/归一化新增字段；旧数据缺字段 → 默认值；未知字段忽略；解析失败 → 默认布局 + console.warn；窗口/容器变窄只重 clamp，不回写非法值；`filesTabs` 过滤绝对路径/`..`/非字符串，超过 10 截断；`filesActiveTab` 不在 tabs 中回退首项。
 - Files Explorer 运行时另按 split 宽度钳制 `min(420, splitWidth - 360 - 8)`；低于 200 自动折叠（视觉），不写非法值；A-lite 的 editor 最小 440、preview P1 最小 300；详见 [`frontend-files-layout-options.md`](frontend-files-layout-options.md) §5。
 - Sessions 运行时 list/context 各 240–320；960 以下 context 自动折叠/抽屉、列表可折叠为主列选择器；不写非法值；详见 [`frontend-sessions.md`](frontend-sessions.md) §9。
+- **多工作区（task-80）**：shell 宽度/折叠全局保留；切换 workspace 时清空 Files tabs/history、Sessions 选中（P0 不跨 workspace 持久化）；`activeWorkspaceId` 持久化最后 workspace；7 nav 不新增 layout 字段；详见 [`frontend-shell-vscode.md`](frontend-shell-vscode.md) §5。
 - **tabs 状态持久化（P0）**：仅 path/顺序/active/mode；不存内容、滚动位置、dirty；history 为会话态，不写入布局；**筛选项/树展开状态**仍不写入布局（P1 再定）；跨屏共享的只有侧栏/全局分栏比例；Files 模式本身由路由 (`#/workspace/files`) 决定，不写入布局。
 
 ### 6.4 存储位置：localStorage vs `.chorus/desktop/layout.json`（决策）
@@ -289,6 +293,7 @@ button({ label:'重试', variant:'secondary', size:'md', icon:'refresh', busy:fa
 9. **Files Explorer（task-68）**：`filesExplorerWidth` 200–420、默认 240；拖拽/折叠/刷新保持；split 宽度 <568 自动折叠；键盘 ←/→ 8/24px、Home/End、双击复位；不写非法值；详见 [`frontend-files.md`](frontend-files.md) §2。
 10. **Files 工作台（task-75，待用户拍板）**：tabs（≤10）/active/mode/preview 宽度/折叠持久化；history 不持久化；A-lite 全高、editor ≥440；B/C 适配后同样验收；详见 [`frontend-files-layout-options.md`](frontend-files-layout-options.md) §5/§7。
 11. **Sessions（task-77）**：列表/context 宽度与折叠、selectedId 持久化；960 context 自动折叠；`#/sessions` 与 `#/command` 兼容；F12 保留；不伪造 streaming/阶段；详见 [`frontend-sessions.md`](frontend-sessions.md) §9。
+12. **7 nav/多工作区（task-80）**：Files 顶级与 Workspace 同级；7 nav 路由/旧链接重定向；workspace switcher/切换时清空 workspace-scoped 状态；activeWorkspaceId；详见 [`frontend-shell-vscode.md`](frontend-shell-vscode.md) §3/§5。
 
 ## 7. Decisions 交互规范
 
@@ -447,8 +452,12 @@ button({ label:'重试', variant:'secondary', size:'md', icon:'refresh', busy:fa
 | UI-18 | **主会话流卡片**：user/answer/status/queue/route/slow/worker（事后摘要）/truncated/error/retry/decision 引用；无实时阶段伪造 | UI-17、`/api/decisions` 只读引用（Q1） | answer/error/truncated/dissent 正确；decision 链接；无字段不渲染；a11y |
 | UI-19 | **Advanced + 兼容迁移**：仅记录/派发/legacy 列表/队列收进 Advanced；保留旧 testid/行为或同轮更新测试；nav/route/标题/README 迁移 | UI-17、现有 command-view/runtime-ui | 旧 Command 能力可用；Advanced 默认折叠；6 nav/测试更新；`#/command` 兼容 |
 | UI-20 | **Context/布局/响应式/ARIA**：context 字段、折叠/宽度持久化、960 窄窗、F12、键盘/ARIA、轮询停止/性能 | UI-17、layout v1 Sessions 字段 | 宽度/折叠记忆；960 无横滚；F12 不冲突；键盘全路径；轮询 stop |
+| UI-21 | **7 nav Shell/IA**（task-80）：Files 顶级（`#/files`）与 Workspace 同级；7 nav（Sessions 第 5）；`#/workspace/files`→`#/files`、`#/command`→`#/sessions`；Workspace 去 Files 模式条；smoke/README/nav 测试 | UI-4、UI-7、Files/Sessions 基线 | `frontend-shell-vscode.md` §6；7 nav；旧深链重定向；6→7 smoke；1280/960 |
+| UI-22 | **Files 全高 + Workspace Overview + status bar**：Files 复用任务 task-75；Overview 保留/移除；status bar；bottom panel P1；F12/批注板/主题不动 | UI-21、UI-13..15 | Files 全高；Overview 无 Files 模式；status bar；F12/主题/批注锚点不回归 |
+| UI-23 | **Workspace switcher/切换**：topbar 最近列表/添加；确认 modal；活跃任务阻止；switching 状态机；daemon 重启 adapter；失败保留；切换后重置/路由 | UI-21、task-81 注册表/生命周期 | 最近列表/添加；活跃阻止；重启状态；失败不显示假数据；成功落 `#/workspace` |
+| UI-24 | **响应式/ARIA/布局/验收**：960/1280；switcher 键盘/ARIA；activeWorkspaceId；切换中 aria-live；无横滚；F12；测试 | UI-21/22/23、UI-7 | 960 无横滚；键盘/ARIA；layout 记忆；切换状态可见；testid/smoke |
 
-**交接顺序（与 Lead 排期一致）**：UI-1 → UI-2 → UI-3/UI-4 → UI-6 → UI-7/UI-8 → UI-9；**task-68 Files：task-69 API → UI-10 → UI-11 → UI-12**（可并行于 Decisions 线，依赖 UI-7 布局）；**task-75 Files 重做：用户拍板 → UI-13 → UI-14 → UI-15 →（P1）UI-16**；**task-77 Sessions：UI-17 → UI-18 → UI-19 → UI-20**（依赖 UI-4/UI-7，可与 Files 并行）；UI-1..4、UI-6..9 由 dev-implementer 串行承接（等 task-62 Markdown 完成后启动），UI-5 已由 task-59 完成。visual（task-61）与 UI-1/2 并行；UI-6 依赖视觉资产（可先用占位图标，按 visual 交付替换）；Files 图标为 P0-E（见 handoff §3.6）；UI-13.. 的 tabs/history 图标如需另开 P0-F 增量。
+**交接顺序（与 Lead 排期一致）**：UI-1 → UI-2 → UI-3/UI-4 → UI-6 → UI-7/UI-8 → UI-9；**task-68 Files：task-69 API → UI-10 → UI-11 → UI-12**（可并行于 Decisions 线，依赖 UI-7 布局）；**task-75 Files 重做：用户拍板 → UI-13 → UI-14 → UI-15 →（P1）UI-16**；**task-77 Sessions：UI-17 → UI-18 → UI-19 → UI-20**（依赖 UI-4/UI-7，可与 Files 并行）；**task-80 Shell：UI-21 → UI-22 → UI-23（等 task-81）→ UI-24**；UI-1..4、UI-6..9 由 dev-implementer 串行承接（等 task-62 Markdown 完成后启动），UI-5 已由 task-59 完成。visual（task-61）与 UI-1/2 并行；UI-6 依赖视觉资产（可先用占位图标，按 visual 交付替换）；Files 图标为 P0-E（见 handoff §3.6）；UI-13.. 的 tabs/history 图标如需另开 P0-F 增量。
 
 ### 8.2 P1（下一迭代）
 
@@ -486,6 +495,8 @@ button({ label:'重试', variant:'secondary', size:'md', icon:'refresh', busy:fa
 | R14 | tabs/history 状态膨胀或失效 path 导致启动异常 | 中 | tabs ≤10、只存 path；失效 path 丢弃并一次性提示；history 仅会话不持久化；损坏值回退默认 |
 | R15 | Sessions 阶段/中间消息被误实现为实时 streaming，伪造 fast/slow/worker 进度 | 高 | 现有 API 无 transcript；P0 只做完成后摘要（`route/slowReview/slowLeaderStatus/slowLeaderDissent/truncated`），运行中只显示队列/状态；P1 另开只读 API |
 | R16 | Command→Sessions 改名破坏 nav 测试/旧 `#/command` 入口 | 中 | 6 nav 数量不变；`#/command` 重定向；旧 Command 低层能力进 Advanced；UI-19 同轮更新测试/README |
+| R17 | 多工作区切换被实现为“即时切换”，daemon 仍是单 workspace root，导致数据错位/丢任务 | 高 | P0 只做显式 daemon 重启；活跃 runtime/queue 时阻止切换；失败保留当前 workspace；task-81 结论优先；UI-23 验收失败态 |
+| R18 | 7 nav/旧 Files 模式迁移漏改 smoke、深链、testid，或 960 下侧栏拥挤 | 中 | UI-21 同轮更新 nav/smoke/README；`#/workspace/files` 重定向；960 截图；旧 `files-mode-*` 测试迁移 |
 | Q1 | Decisions 放第 6 个顶层导航还是 Team/Tasks 的 tab？ | 中 | 建议顶层 + badge（待决策是高频/阻塞事项）；如用户反对再改，不影响 API |
 | Q2 | 决策结果与 `todo/decisions.md` 的持久索引如何对应？ | 中 | 现有 API 无 `decisionRef` 字段；P0 UI 只展示决策记录本身（D-#### 与 `todo/decisions.md` 的 D-### 是两套编号，不强行映射）；如需登记，由 Lead/todo-curator 决定并可另开 API 扩展 |
 | Q3 | 扩展红 `#E06C75` 是否进 brief？ | 低 | UI-only token；后续 brief §4.1 补记，不影响图标/品牌资产 |
@@ -501,3 +512,4 @@ button({ label:'重试', variant:'secondary', size:'md', icon:'refresh', busy:fa
 | 2026-11-19 | v0.3 | **task-68**：Workspace 内 `Files` 模式（`#/workspace/files`，不新增第 7 nav）；IDE 式文件树 + 只读 Viewer；§6.3 对齐实际 `chorus.layout.v1` 扁平实现并追加 `filesExplorerWidth/filesExplorerCollapsed`；新增 UI-10..12、R11/R12；详见 [`frontend-files.md`](frontend-files.md) | design-lead |
 | 2026-11-19 | v0.4 | **task-75**：Files 布局重做选项（A-lite/B/C）待用户拍板；§6.3 追加 `filesTabs/filesActiveTab/filesEditorMode/filesPreviewWidth/filesPreviewCollapsed`；新增 UI-13..16、R13/R14；详见 [`frontend-files-layout-options.md`](frontend-files-layout-options.md) | design-lead |
 | 2026-11-19 | v0.5 | **task-77**：Command→Sessions（`#/sessions`，`#/command` 兼容；Advanced 收低层）；混合会话流/五状态/context/composer；§6.3 追加 `sessionsListWidth/sessionsContextWidth/sessionsContextCollapsed/sessionsSelectedId`；UI-17..20、R15/R16；详见 [`frontend-sessions.md`](frontend-sessions.md) | design-lead |
+| 2026-11-19 | v0.6 | **task-80**：Files 顶级与 Workspace 同级，6→7 nav（Sessions 第 5）；VS Code Shell/status bar；workspace switcher/显式 daemon 重启；§6.3 追加 `activeWorkspaceId`；UI-21..24、R17/R18；详见 [`frontend-shell-vscode.md`](frontend-shell-vscode.md) | design-lead |

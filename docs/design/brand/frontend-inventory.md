@@ -2,8 +2,8 @@
 
 > **用途**：把 [`frontend-system.md`](frontend-system.md) 的体系落成**可执行清单**：每个控件/布局的 ID、层级、优先级、变体/状态、工厂 API、DOM/class/testid 契约、无障碍与验收；dev-implementer 可据此拆前端任务，visual-designer 可据此做视觉交付，design-lead 据此评审。
 > **目标读者**：dev-implementer、design-lead、visual-designer、dev-reviewer、Lead。
-> **关联文档**：[`frontend-system.md`](frontend-system.md)（体系/布局/Decisions 规范）、[`frontend-visual-handoff.md`](frontend-visual-handoff.md)（美术交付）、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)（Files 布局）、[`frontend-sessions.md`](frontend-sessions.md)（Sessions 混合会话）、[`../../../src/desktop/renderer/README.md`](../../../src/desktop/renderer/README.md)（现状与兼容约束）、[`../../../src/daemon/README.md`](../../../src/daemon/README.md)（API）。
-> **状态**：P0 草案 v0.5（2026-11-19，task-63 对齐 task-59 决策 API；task-68 追加 Files Explorer/Viewer；task-75 追加 Files 布局重做 UI-13..；task-77 追加 Sessions UI-17..）；随 `frontend-system.md` 评审；新增控件/变体必须先更新本清单再实现（design-lead 评审）。
+> **关联文档**：[`frontend-system.md`](frontend-system.md)（体系/布局/Decisions 规范）、[`frontend-visual-handoff.md`](frontend-visual-handoff.md)（美术交付）、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)（Files 布局）、[`frontend-sessions.md`](frontend-sessions.md)（Sessions 混合会话）、[`frontend-shell-vscode.md`](frontend-shell-vscode.md)（7 nav/VS Code Shell/多工作区）、[`../../../src/desktop/renderer/README.md`](../../../src/desktop/renderer/README.md)（现状与兼容约束）、[`../../../src/daemon/README.md`](../../../src/daemon/README.md)（API）。
+> **状态**：P0 草案 v0.6（2026-11-19，task-63 对齐 task-59 决策 API；task-68 追加 Files Explorer/Viewer；task-75 追加 Files 布局重做 UI-13..；task-77 追加 Sessions UI-17..；task-80 追加 7 nav/VS Code Shell/多工作区 UI-21..）；随 `frontend-system.md` 评审；新增控件/变体必须先更新本清单再实现（design-lead 评审）。
 
 ## 0. 使用方式
 
@@ -92,6 +92,8 @@
 | CMP-44 | SessionComposer | P0（task-77） | textarea + 发送；Ctrl/Cmd+Enter；≤4000；空禁用；提交中防双发 | POST `/api/runtime/messages`；成功清空并选新 run；失败保留；队列状态；不乐观插入；无附件/富文本 | 空/成功/错误/queueing；焦点/ARIA |
 | CMP-45 | SessionContext | P0（task-77） | 窄右栏：状态/队列/渠道/sessionId/耗时/attempt/route/slow/truncated/finishReason/resumed/decision/任务·文件快捷 | 只显示现有字段；缺字段 `—`；model 不伪造（API 未暴露）；可折叠；960 抽屉 | 折叠/宽度；缺失字段；无横滚 |
 | CMP-46 | SessionsAdvanced | P0（task-77） | 旧 Command 低层：仅记录/派发/legacy 列表/队列原始；默认折叠 | 保留旧 testid/行为到迁移完成；不占 nav；不污染主 composer | 旧能力可用；默认折叠；测试/兼容 |
+| CMP-47 | WorkspaceSwitcher | P0（task-80） | topbar 当前 workspace + 下拉最近列表（name/root basename/lastOpened/missing）；添加工作区入口；当前项勾选 | registry 由 app/task-81 提供；renderer 不存 registry；不暴露绝对路径给 agent；加载/空/错误；`aria-haspopup/listbox` | 当前/最近/空/错误/添加校验；键盘；切换中禁用 |
+| CMP-48 | WorkspaceSwitchDialog | P0（task-80） | 切换确认/状态：目标、daemon 重启警告、活跃任务阻止、validating/stopping/starting/reconnecting/ready/failed | 不伪造即时切换；失败保留当前 workspace；`aria-live`；不显示目标假数据 | 空闲切换成功、活跃阻止、失败保留、重试 |
 
 ## 4. 数据驱动工厂（L3）
 
@@ -107,6 +109,7 @@
 | DTF-08 | `fileKind(entry)` / `fileIcon(name, encoding?)` / `formatBytes(n)` | P0 | 文件条目/文件名/API encoding | `dir→folder/folder-open`；`.md/.markdown→Markdown`（file-markdown）；代码/配置扩展→file-code；其他 utf8→file；binary→file-binary；大小 B/KiB/MiB（1 位）；未知回退 file |
 | DTF-09 | `normalizeTabs(record)` / `pushHistory(history, path)` / `fileModeFor(path)` | P0（task-75） | layout record / tab path / 文件类型 | tabs ≤10、去重、path 校验（相对/无 `..`）；active 回退；history 会话栈 ≤50、前进分支截断；Markdown→preview/source，非 MD→source；不存内容 |
 | DTF-10 | `sessionStatus(command, result, queue, pendingDecisionsByCommand)` / `derivePhaseCards(result)` | P0（task-77） | commands/result/queue/decision 引用 | 五状态优先级（needs-decision>failed>active>waiting>done）；phase 卡只从 result 字段派生；无字段不渲染；不伪造 streaming/中间消息；不把 legacy 当 session |
+| DTF-11 | `workspaceSwitchState(target, queue, sessionStatus)` / `resetWorkspaceScopedState(layout)` | P0（task-80） | registry/queue/session/layout | 校验→活跃阻止→confirm→validating/stopping/starting/reconnecting/ready/failed；失败保留当前；切换清 Files tabs/history、Sessions 选中；activeWorkspaceId 持久化；不伪造即时切换 |
 
 ## 5. 布局与屏幕
 
@@ -118,16 +121,17 @@
 | LAY-04 | GridCardsLayout | P0 | `repeat(auto-fill,minmax(220px,1fr))` | Team 成员卡不拉伸变形 |
 | LAY-05 | FormListLayout | P0 | banner + form panel + list panel | Command 队列/轮询行为不变 |
 | LAY-06 | TimelineLayout | P0 | 单面板事件流 | 只读；倒序；limit 显示 |
-| SCR-01 | Workspace | P0 | 快照/计数/事件/命令 | 三态；待决策卡；testid 兼容 |
+| SCR-01 | Workspace Overview | P0（task-80） | 快照/计数/事件/命令/待决策/团队/任务/队列摘要 + Files/Sessions 快捷；**不含文件树/模式条** | 切换后默认落此；三态；待决策卡；testid 兼容；Files 入口卡 |
 | SCR-02 | Decisions | P0 | **由 task-59 的 Command 最小 Inbox 迁移为第 2 导航独立屏**（system §7.3）：列表/详情 + 筛选 + 操作 + 过期/取消只读 + 历史列表；数据只走现有 `/api/decisions` | system §7.8；保留旧 decisions 选择器/接口名或同轮更新测试；不新增存储/API |
 | SCR-03 | Tasks | P0 | 筛选 + 列表/详情 | 现有测试与行为（只读、详情）不变 |
 | SCR-04 | Team | P0 | 成员网格 + taskTeams | 空态文案保留 |
-| SCR-05 | Sessions（原 Command） | P0 | 列表/主会话流/上下文；Composer；Advanced 收旧仅记录/派发/legacy | 6 nav 不变；`#/sessions` + `#/command` 兼容；仅 runtime 进列表；不建消息存储 |
+| SCR-05 | Sessions（原 Command） | P0 | 列表/主会话流/上下文；Composer；Advanced 收旧仅记录/派发/legacy | **7 nav 第 5 项**；`#/sessions` + `#/command` 兼容；仅 runtime 进列表；不建消息存储 |
 | SCR-06 | Timeline | P0 | 事件流 | 只读 |
 | LAY-07 | FilesWorkspaceLayout | P0 | Workspace Files 模式：模式条 + Explorer（200–420，默认 240，可折叠）+ resizer + Viewer（min 360）；`--files-explorer-width` | `frontend-files.md` §2；`chorus.layout.v1` 追加 `filesExplorerWidth/Collapsed`；窄窗自动折叠；1280/960 |
 | LAY-08 | FilesWorkbenchLayout | P0（task-75 待拍板） | A-lite：全高 workbench + header/模式条 + Explorer + tabs + breadcrumb/history + editor（≥440）+ 可选 preview（300–480）；B/C 复用容器 | `frontend-files-layout-options.md` §2/§5；追加 `filesTabs/filesActiveTab/filesEditorMode/filesPreviewWidth/filesPreviewCollapsed`；移除 `min(72vh,720)`；6 nav 不变 |
-| LAY-09 | SessionsLayout | P0（task-77） | list 240–320 + main（min 480）+ context 240–320（可折叠）；960 context 抽屉/列表折叠；全高、主列内部滚动 | `frontend-sessions.md` §2/§9；layout 追加 `sessionsListWidth/sessionsContextWidth/sessionsContextCollapsed/sessionsSelectedId`；6 nav/`#/command` 兼容；F12 |
-| SCR-07 | Workspace · Files | P0 | `#/workspace/files`：Files 工作台；只读；替代 document-preview file picker；A-lite 推荐待拍板 | 6 nav 不变；深链；无 file input；测试迁移（UI-12/13..） |
+| LAY-09 | SessionsLayout | P0（task-77） | list 240–320 + main（min 480）+ context 240–320（可折叠）；960 context 抽屉/列表折叠；全高、主列内部滚动 | `frontend-sessions.md` §2/§9；layout 追加 `sessionsListWidth/sessionsContextWidth/sessionsContextCollapsed/sessionsSelectedId`；7 nav/`#/command` 兼容；F12 |
+| LAY-10 | AppShellLayout | P0（task-80） | 7 nav 侧栏 + topbar workspace switcher + screen-host + status bar；Files 全高；无 activity bar/dock；960 侧栏折叠 | `frontend-shell-vscode.md` §1/§2；6→7 nav；`#/files`/`#/workspace/files` 重定向；layout 追加 `activeWorkspaceId`；1280/960 |
+| SCR-07 | Files（顶级） | P0（task-80） | `#/files`：全高 Files 工作台；`#/workspace/files` 重定向；只读；替代旧 Workspace Files 子模式 | 7 nav 与 Workspace 同级；深链 `#/files?path=`；无 file input；task-75 UI 复用 |
 
 ## 6. 交互态矩阵（P0 必测）
 
@@ -150,6 +154,8 @@
 | SessionsList | ✓ | — | ✓ | ✓ | — | ✓ | ✓ | — |
 | SessionComposer | ✓ | — | ✓ | ✓(send) | ✓ | ✓(submitting) | — | ✓(empty) |
 | SessionContext | ✓ | — | ✓ | — | — | ✓ | — | — |
+| WorkspaceSwitcher | ✓ | ✓ | ✓ | ✓ | ✓(switching) | ✓ | ✓(current) | — |
+| WorkspaceSwitchDialog | ✓ | — | ✓ | — | ✓ | ✓(state) | — | ✓(failed) |
 | Files Resizer | ✓ | ✓ | ✓ | ✓ | — | — | — | — |
 | Resizer | ✓ | ✓ | ✓ | ✓ | — | — | — | — |
 
@@ -159,7 +165,7 @@
 
 **保留现有（不得改名）**：`brand-icon`、`shell-footer`、`screen-root`、`screen-title`、`connection-pill`、`shell-identity`、`shell-status`、`workspace-label`、`loading-state`、`error-state`、`empty-state`、`task-list`、`task-detail`、`command-note`、`command-input`、`command-actor`、`command-submit`、`runtime-submit`、`runtime-queue`、`command-list`、`dispatch-<id>`、`retry-<id>`、`workspace-warnings`；**Decisions（task-59 已落地，UI-6 迁移时保留接口名/选择器或同轮更新测试）**：`decisions-panel`、`decisions-empty`、`decisions-error`、`data-decisions-panel`、`data-decisions-retry`、`data-decision-id`、`data-decision-status`、`data-decision-action`、`data-option-id`、`data-decision-note`、`data-decision-message`、`data-decision-resolution`、`decision-card`、`decision-risk`、`decision-evidence`、`decision-history`、`api.getDecisions`、`api.resolveDecision`、`decisions-view.js`/`decisions-ui.js` 导出名（`renderDecisionsPanel`/`refreshDecisionsPanel`/`handleDecisionAction`）。
 
-**新增（建议）**：`decisions-nav`、`decisions-badge`、`decision-list`、`decision-card-<id>`、`decision-detail`、`decision-actions`、`decision-approve`、`decision-reject`、`decision-choose`、`decision-request-changes`、`decision-confirm-dialog`、`decision-confirm-irreversible`、`decision-history-list`、`layout-resizer-sidebar`、`layout-resizer-split`、`layout-reset`、`sidebar-toggle`、`nav-decisions`；**Files（task-68）**：`workspace-files`、`files-mode-switch`、`files-mode-overview`、`files-explorer`、`file-tree`、`file-tree-root`、`file-tree-empty`、`file-tree-loading`、`file-tree-error`、`file-tree-truncated`、`file-tree-item`（`data-path`）、`files-resizer`、`files-explorer-toggle`、`file-viewer`、`file-breadcrumb`、`file-meta`、`file-readonly`、`file-body`、`file-loading`、`file-error`、`file-binary`、`file-too-large`、`file-empty`、`file-refresh`、`file-copy-path`、`file-source-ranges`；**Files 布局重做（task-75）**：`file-tabs`、`file-tab`（`data-path`）、`file-tab-close`、`files-history-back`、`files-history-forward`、`file-breadcrumb`（升级为可点击 `CMP-36`）、`file-view-toggle`、`file-preview-pane`、`files-workbench`；**Sessions（task-77）**：`sessions-screen`、`nav-sessions`、`sessions-list`、`sessions-list-item`（`data-command-id`）、`sessions-empty`、`sessions-error`、`sessions-filter-*`、`session-main`、`session-title`、`session-user`、`session-status-card`、`session-phase-route`、`session-phase-slow`、`session-phase-worker`、`session-answer`、`session-error`、`session-truncated`、`session-decision-link`、`session-context`、`session-context-toggle`、`session-composer`、`session-input`、`session-send`、`session-queue`、`session-refresh`、`sessions-advanced`、`session-advanced-toggle`；**旧 Command 保留在 Advanced**：`command-note`、`command-input`、`command-actor`、`command-submit`、`runtime-submit`、`command-list`、`runtime-queue`、`dispatch-<id>`、`retry-<id>`；保留 `data-doc-ranges`/`data-src-start`/`data-src-end` 语义。
+**新增（建议）**：`decisions-nav`、`decisions-badge`、`decision-list`、`decision-card-<id>`、`decision-detail`、`decision-actions`、`decision-approve`、`decision-reject`、`decision-choose`、`decision-request-changes`、`decision-confirm-dialog`、`decision-confirm-irreversible`、`decision-history-list`、`layout-resizer-sidebar`、`layout-resizer-split`、`layout-reset`、`sidebar-toggle`、`nav-decisions`；**Files（task-68）**：`workspace-files`、`files-mode-switch`、`files-mode-overview`、`files-explorer`、`file-tree`、`file-tree-root`、`file-tree-empty`、`file-tree-loading`、`file-tree-error`、`file-tree-truncated`、`file-tree-item`（`data-path`）、`files-resizer`、`files-explorer-toggle`、`file-viewer`、`file-breadcrumb`、`file-meta`、`file-readonly`、`file-body`、`file-loading`、`file-error`、`file-binary`、`file-too-large`、`file-empty`、`file-refresh`、`file-copy-path`、`file-source-ranges`；**Files 布局重做（task-75）**：`file-tabs`、`file-tab`（`data-path`）、`file-tab-close`、`files-history-back`、`files-history-forward`、`file-breadcrumb`（升级为可点击 `CMP-36`）、`file-view-toggle`、`file-preview-pane`、`files-workbench`；**Sessions（task-77）**：`sessions-screen`、`nav-sessions`、`sessions-list`、`sessions-list-item`（`data-command-id`）、`sessions-empty`、`sessions-error`、`sessions-filter-*`、`session-main`、`session-title`、`session-user`、`session-status-card`、`session-phase-route`、`session-phase-slow`、`session-phase-worker`、`session-answer`、`session-error`、`session-truncated`、`session-decision-link`、`session-context`、`session-context-toggle`、`session-composer`、`session-input`、`session-send`、`session-queue`、`session-refresh`、`sessions-advanced`、`session-advanced-toggle`；**7 nav/Shell（task-80）**：`nav-files`、`workspace-switcher`、`workspace-switcher-current`、`workspace-switcher-list`、`workspace-item`（`data-workspace-id`）、`workspace-add`、`workspace-switch-confirm`、`workspace-switch-status`、`shell-status-bar`；旧 Command 保留在 Advanced：`command-note`、`command-input`、`command-actor`、`command-submit`、`runtime-submit`、`command-list`、`runtime-queue`、`dispatch-<id>`、`retry-<id>`；保留 `data-doc-ranges`/`data-src-start`/`data-src-end` 语义。
 
 ## 8. 迁移映射（旧 class → 新组件）
 
@@ -182,9 +188,10 @@
 | `.decision-card` / `.decision-*`（task-59 最小 Inbox） | `CMP-16`/`CMP-17`/`CMP-19` + DTF-06 | UI-6 迁移；保留 `data-decision-*` 行为钩子与测试断言到迁移完成 |
 | `.command-*`（旧 Command 低层） | `CMP-46` `SessionsAdvanced` | task-77 将仅记录/派发/legacy 列表收进 Advanced；保留旧 testid/行为到迁移完成或同轮更新测试 |
 | `.document-preview*`（file picker/粘贴/编译） | `CMP-29`–`CMP-33` + `LAY-07` + `SCR-07` | UI-12 迁移：删除 `input[type=file]`/`data-doc-file`/粘贴；保留 `compileDocument`/`sourceMap.blocks`/`data-doc-ranges`/`data-src-start/end` 语义 |
-| `.c-files-split`（task-68 单 Viewer） | `LAY-08` + `CMP-31/35/36/37/39` | task-75 按用户拍板 A/B/C 重排；保留 Explorer/Viewer 能力与 6 nav；移除固定 72vh |
+| `.c-files-split`（task-68 单 Viewer） | `LAY-08` + `CMP-31/35/36/37/39` | task-75 按用户拍板 A/B/C 重排；保留 Explorer/Viewer 能力与 7 nav；移除固定 72vh |
+| Workspace 内 Files 模式条 / `.files-mode-*` | `CMP-47/48` + `LAY-10` + `SCR-07` | task-80：Files 升顶级 `#/files`，旧 `#/workspace/files` 重定向；删除 mode switch；nav 6→7；`workspace-label` 改为 switcher（UI-21 同轮更新测试） |
 
-## 9. P0 实施顺序与验收（对应 system §8.1 UI-1..UI-20）
+## 9. P0 实施顺序与验收（对应 system §8.1 UI-1..UI-24）
 
 | 步骤 | 任务 | 内容/验收 |
 |---|---|---|
@@ -208,7 +215,11 @@
 | 17 | **UI-18** | CMP-42/43 + DTF-10：主流程 user/status/route/slow/worker 事后摘要/answer/error/truncated/retry/decision 引用 |
 | 18 | **UI-19** | CMP-46：Advanced 收旧仅记录/派发/legacy；旧 testid/行为/测试同轮迁移 |
 | 19 | **UI-20** | CMP-45/LAY-09：context/宽度/折叠/960/F12/键盘/ARIA/轮询停止 |
+| 20 | **UI-21** | LAY-10 + SCR-01/07：7 nav、Files 顶级、Workspace Overview、路由重定向、7 nav smoke/README/测试迁移 |
+| 21 | **UI-22** | Files 全高 + Overview + status bar；复用 task-75；bottom panel P1；F12/批注板/主题不回归 |
+| 22 | **UI-23** | CMP-47/48 + DTF-11：workspace switcher/最近/添加/确认/活跃阻止/daemon 重启/失败保留；依赖 task-81 |
+| 23 | **UI-24** | 960/1280、switcher 键盘/ARIA、activeWorkspaceId、切换状态、测试/验收 |
 
-> **交接顺序**：UI-1 → UI-2 → UI-3/UI-4 → UI-6 → UI-7/UI-8 → UI-9；Files 线：task-69 API → UI-10 → UI-11 → UI-12（可并行于 Decisions 线，依赖 UI-7）；**task-75：用户拍板 A/B/C → UI-13 → UI-14 → UI-15 →（P1）UI-16**；**task-77 Sessions：UI-17 → UI-18 → UI-19 → UI-20**（依赖 UI-4/UI-7，可与 Files 并行）；UI-1..4、UI-6..9 由 dev 串行承接（Lead 已排期，等 task-62 Markdown 完成后启动）；UI-5 已完成。visual（task-61）与 UI-1/2 并行；Files 图标 P0-E 见 handoff §3.6；tabs/history 图标如需另开 P0-F 增量。
+> **交接顺序**：UI-1 → UI-2 → UI-3/UI-4 → UI-6 → UI-7/UI-8 → UI-9；Files 线：task-69 API → UI-10 → UI-11 → UI-12（可并行于 Decisions 线，依赖 UI-7）；**task-75：用户拍板 A/B/C → UI-13 → UI-14 → UI-15 →（P1）UI-16**；**task-77 Sessions：UI-17 → UI-18 → UI-19 → UI-20**（依赖 UI-4/UI-7，可与 Files 并行）；**task-80 Shell：UI-21 → UI-22 → UI-23（等 task-81）→ UI-24**；UI-1..4、UI-6..9 由 dev 串行承接（Lead 已排期，等 task-62 Markdown 完成后启动）；UI-5 已完成。visual（task-61）与 UI-1/2 并行；Files 图标 P0-E 见 handoff §3.6；tabs/history 图标如需另开 P0-F 增量。
 
 **Definition of Done（每个 UI 任务）**：代码 ≤300 行/文件；无新依赖；`pnpm typecheck`/`pnpm test` 绿；受影响屏幕截图（1280×800、960×640）；design-lead 目视；无 DSH/外部 URL；testid 不回归。

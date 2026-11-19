@@ -184,6 +184,8 @@
 | D76 | 修复图标虚线框（与 D74 同轮，记录当前基线 36/231） | P0 | 用户反馈 | 已完成并提交 |
 | D77 | Dev 批注板移植完成：点选元素 → selector/testid/text/route/rect → 写批注 → 自动保存到 `.chorus/dev-annotations.jsonl`（append-only/last-write-wins），GET/POST/PATCH API；Alt+Shift+A、shadow DOM 可拖动面板、marker/列表/resolve、离线 outbox 自动重试；无导出按钮；仅 dev flag 注入；39 files/243 tests 全绿 | P0 | 用户要求移植 Memoria 批注板并去掉手动导出；task-78 | 自动保存/恢复可用；真实 L6 交互待用户；无截图/多人；Session 展示 P1 |
 | D78 | 批注板反馈修正：面板背景改为 0.97 不透明+blur；列表/编辑区增加删除批注（soft delete tombstone，GET 过滤），保留 Resolve/编辑；定向测试 6/6 | P0 | 用户反馈背景太透明/没有删除；D-091 | 刷新生效；可删除并保留审计 |
+| D79 | VS Code 风格 Shell 设计完成：7 nav（Files 与 Workspace 同级）、无 activity bar（P1）、Files 全高 Explorer+editor、Workspace Overview、topbar workspace switcher、daemon 重启切换、活跃任务阻止切换；UI-21..23 待实现 | P1 | 用户要求 Files 同级/VS Code 风格/多工作区；task-80；D-094 | 设计完成；实现排在前置改造后 |
+| D80 | 多工作区架构方案完成：应用级 userData `workspaces.json`、P0 停旧→ensure 新（单活跃）、活跃任务阻止切换、控制面走 Electron IPC、不扩 `/api/workspaces`；前置需 app root/workspace root 分离、应用数据目录、单实例锁、`/api/state` additive；plain 工作区 P0 拒绝，P1 显式初始化 | P1 | 用户要求多工作区；task-81；D-093 | 待前置改造；注册表/切换/UI 随后 |
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 
