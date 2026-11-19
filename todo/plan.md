@@ -163,6 +163,7 @@
 | D55 | 运行时队列 + Command 屏最小 UI：runtime channel 串行队列、busy 202 queued、完成后自动 pump、重启恢复 pending、legacy 隔离；Command 屏“发送到运行时”/队列状态/route 展示 | P1 | D53；task-56 | 真实队列恢复两条命令并跑完；130 tests 全绿；UI 静态/接口冒烟通过 |
 | D56 | 桌面启动可靠性：daemon spawn 日志、startup 3 次重试、运行期 watchdog 自动拉起/重连、关壳如实记录 alive/dead | P1 | task-57 | 真实 kill daemon 后 316ms 恢复；日志有原因；139 tests 全绿 |
 | D57 | 运行时 UI/启动修正：队列接收后发送按钮立即恢复（不 await 完整轮询，可连续排队）；快捷启动只走单 daemon ensure，避免 supervisor+Electron 双实例/5179 错端口 | P1 | D55/D56；用户实测反馈 | 按钮可在运行中继续发送；5178 单 daemon；139 tests 全绿 |
+| D58 | **Chorus 内建能力层**（AOCI/索引、Covenant/架构、XERJ/检索）：定义 `IndexService`/`ArchitectureService`/`RetrievalService`；索引与架构数据归 `.chorus/`；daemon 拥有调度/健康/UI；AOCI 作为兼容格式/迁移来源，Covenant 作为 vendored 库/格式，XERJ 仅可选内部后端；进程隔离仅作为受管 worker | P1 | D-064；D43/D44 方向修正；慢 leader 之后 | 索引可在任务完成后自动更新；架构看板在 Chorus 内可读；无外部 AOCI/Covenant 产品依赖；状态在 UI 可见 |
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 
