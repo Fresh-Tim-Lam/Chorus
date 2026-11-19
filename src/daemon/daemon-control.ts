@@ -128,7 +128,10 @@ export async function detectDaemon(workspaceRoot: string, options: MyOptions = {
   const info = readDaemonInfo(workspaceRoot);
   if (!info) return null;
   const alive = isProcessAlive(info.pid);
-  const healthy = alive ? await probeHealth(info, options) : false;
+  // A stale pid check must not make a healthy loopback daemon invisible: Electron's
+  // process.kill(pid, 0) can disagree with the daemon's own pid, and that mismatch
+  // caused a second daemon to spawn on the next port. Health is the authority.
+  const healthy = await probeHealth(info, options);
   return { info, healthy, alive };
 }
 

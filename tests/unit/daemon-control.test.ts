@@ -128,6 +128,28 @@ describe('detect / ensure / stop', () => {
     expect(spawnCalls).toBe(0);
   });
 
+  it('reuses a healthy daemon when the pid liveness check is stale', async () => {
+    const root = newRoot();
+    const { port } = await startFakeHealth();
+    writeDaemonInfo(root, daemonInfo(root, port, 2_000_000));
+    const detected = await detectDaemon(root);
+    expect(detected).toMatchObject({ healthy: true, alive: false });
+    let spawnCalls = 0;
+    const ensured = await ensureDaemon({
+      workspaceRoot: root,
+      rendererDir: path.join(root, 'renderer'),
+      assetsDir: path.join(root, 'assets'),
+      version: '0.0.0',
+      spawnImpl: (() => {
+        spawnCalls += 1;
+        throw new Error('should not spawn');
+      }) as never,
+    });
+    expect(ensured.reused).toBe(true);
+    expect(ensured.spawned).toBe(false);
+    expect(spawnCalls).toBe(0);
+  });
+
   it('spawns a detached daemon when none is running, waits for health, and writes chorusd.log', async () => {
     const root = newRoot();
     const { port } = await startFakeHealth();
