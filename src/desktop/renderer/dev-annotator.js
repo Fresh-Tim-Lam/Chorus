@@ -6,22 +6,7 @@ import { escapeHtml } from './render-utils.js';
 import { ANNOTATOR_STYLE } from './ui/dev-annotator-style.js';
 import { ANNOTATOR_TEMPLATE } from './ui/dev-annotator-template.js';
 import { enableBoardDrag } from './ui/dev-annotator-drag.js';
-import {
-  ANNOTATIONS_API,
-  applyPatch,
-  collectTarget,
-  createLocalId,
-  enqueueOutbox,
-  formatSyncState,
-  isLocalId,
-  mergeAnnotations,
-  readCache,
-  readOutbox,
-  removeOutbox,
-  toCreateBody,
-  writeCache,
-  writeOutbox,
-} from './ui/dev-annotator-model.js';
+import { ANNOTATIONS_API, applyPatch, collectTarget, createLocalId, enqueueOutbox, formatSyncState, isLocalId, mergeAnnotations, readCache, readOutbox, removeOutbox, toCreateBody, writeCache, writeOutbox } from './ui/dev-annotator-model.js';
 
 const state = { active: false, pending: null, editingId: null, annotations: [], outbox: [], panelOpen: false, flushing: false, degraded: false };
 
@@ -93,7 +78,7 @@ function mount() {
       : state.annotations.map((annotation, index) => `<div class="item${annotation.status === 'resolved' ? ' is-resolved' : ''}" data-annotation-id="${escapeHtml(annotation.id)}">
           <div class="k">#${index + 1} ${escapeHtml(annotation.selector).slice(0, 90)}</div>
           <div class="n">${escapeHtml(annotation.note || annotation.text || '').slice(0, 160)} ${annotation.status === 'resolved' ? '· resolved' : ''}${isLocalId(annotation.id) ? ' · 未同步' : ''}</div>
-          <div class="ops"><button type="button" data-act="edit" data-id="${escapeHtml(annotation.id)}">编辑</button><button type="button" data-act="resolve" data-id="${escapeHtml(annotation.id)}">Resolve</button></div>
+          <div class="ops"><button type="button" data-act="edit" data-id="${escapeHtml(annotation.id)}">编辑</button><button type="button" data-act="resolve" data-id="${escapeHtml(annotation.id)}">Resolve</button><button class="danger" type="button" data-act="delete" data-id="${escapeHtml(annotation.id)}">删除</button></div>
         </div>`).join('');
     scheduleMarkers();
     syncStatus();
@@ -125,6 +110,8 @@ function mount() {
     $('[data-field="note"]').value = annotation?.note ?? '';
     const resolve = $('[data-action="resolve"]');
     if (resolve) resolve.hidden = !annotation;
+    const remove = $('[data-action="delete"]');
+    if (remove) remove.hidden = !annotation;
     openPanel(true);
     showOutline(pending.el || targetOf(pending));
   };
@@ -165,7 +152,9 @@ function mount() {
           const record = await api(operation.method, operation.method === 'PATCH' ? operation.id : undefined, operation.body);
           if (operation.method === 'POST') {
             state.annotations = state.annotations.filter((item) => item.id !== operation.localId);
-            state.annotations.push(record);
+            if (record.status !== 'deleted') state.annotations.push(record);
+          } else if (record.status === 'deleted') {
+            state.annotations = state.annotations.filter((item) => item.id !== record.id);
           } else {
             state.annotations = state.annotations.map((item) => (item.id === record.id ? record : item));
           }
@@ -226,20 +215,30 @@ function mount() {
     syncStatus();
     void doFlush();
   };
-  const resolve = (id) => {
+  const setAnnotationStatus = (id, status) => {
     const annotation = state.annotations.find((item) => item.id === id);
     if (!annotation) return;
-    state.annotations = state.annotations.map((item) => (item.id === id ? applyPatch(item, { status: 'resolved' }) : item));
+    if (status === 'deleted') {
+      state.annotations = state.annotations.filter((item) => item.id !== id);
+    } else {
+      state.annotations = state.annotations.map((item) => (item.id === id ? applyPatch(item, { status }) : item));
+    }
     if (isLocalId(id)) {
       const operation = state.outbox.find((item) => item.method === 'POST' && item.localId === id);
-      if (operation) operation.body = { ...operation.body, status: 'resolved' };
+      if (operation) operation.body = { ...operation.body, status };
     } else {
-      state.outbox = enqueueOutbox(state.outbox, { method: 'PATCH', id, body: { status: 'resolved' } });
+      state.outbox = enqueueOutbox(state.outbox, { method: 'PATCH', id, body: { status } });
     }
     persist();
     renderList();
     syncStatus();
     void doFlush();
+  };
+  const resolve = (id) => setAnnotationStatus(id, 'resolved');
+  const remove = (id) => {
+    if (!window.confirm('删除这条批注？工作区日志会保留 tombstone，界面不再显示。')) return;
+    setAnnotationStatus(id, 'deleted');
+    closeEditor();
   };
   const copySelector = async (element) => {
     const target = collectTarget(element, {});
@@ -276,11 +275,13 @@ function mount() {
     if (action === 'cancel') { closeEditor(); openPanel(false); return; }
     if (action === 'save') { save(); return; }
     if (action === 'resolve') { if (state.editingId) resolve(state.editingId); return; }
+    if (action === 'delete') { if (state.editingId) remove(state.editingId); return; }
     const button = target.closest('[data-act]');
     if (button) {
       const id = button.getAttribute('data-id') ?? '';
       if (button.getAttribute('data-act') === 'edit') editItem(id);
       else if (button.getAttribute('data-act') === 'resolve') resolve(id);
+      else if (button.getAttribute('data-act') === 'delete') remove(id);
     }
   });
 

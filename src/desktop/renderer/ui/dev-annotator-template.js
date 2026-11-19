@@ -14,6 +14,7 @@ export const ANNOTATOR_TEMPLATE = `
       <label>批注 / 问题 / 期望<textarea data-field="note" rows="3" placeholder="例如：这里应该拆成两个区域；文案应改为…"></textarea></label>
       <div class="row">
         <button type="button" data-action="cancel">取消</button>
+        <button class="danger" type="button" data-action="delete" hidden>删除批注</button>
         <button class="danger" type="button" data-action="resolve" hidden>标记 resolved</button>
         <button class="primary" type="button" data-action="save">保存（自动同步）</button>
       </div>

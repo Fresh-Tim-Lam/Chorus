@@ -11,7 +11,7 @@ import { withBoardLock } from '../tasks/board-lock.js';
 import { readJsonlTolerant } from './jsonl.js';
 
 export const DEV_ANNOTATION_SCHEMA = 'chorus/dev-annotation/v1';
-export const ANNOTATION_STATUSES = ['open', 'resolved'] as const;
+export const ANNOTATION_STATUSES = ['open', 'resolved', 'deleted'] as const;
 export const ANNOTATION_ID_PATTERN = /^ann-[a-z0-9-]+$/;
 export const MAX_SELECTOR_LENGTH = 2000;
 export const MAX_NOTE_LENGTH = 4000;
@@ -163,7 +163,7 @@ function isValidRecord(value: unknown): value is DevAnnotationRecord {
     && (record.viewport === null || isRecord(record.viewport))
     && typeof record.route === 'string'
     && typeof record.url === 'string'
-    && (record.status === 'open' || record.status === 'resolved');
+    && (record.status === 'open' || record.status === 'resolved' || record.status === 'deleted');
 }
 
 /** 折叠 append-only 日志：同 id 取 revision 最大；同 revision 取后写。 */
@@ -206,7 +206,7 @@ export class DevAnnotationStore {
 
   read(): DevAnnotationReadResult {
     const result = this.readRaw();
-    return { annotations: foldAnnotations(result.records), skippedLines: result.skippedLines, missing: result.missing };
+    return { annotations: foldAnnotations(result.records).filter((record) => record.status !== 'deleted'), skippedLines: result.skippedLines, missing: result.missing };
   }
 
   list(): DevAnnotationRecord[] {

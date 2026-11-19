@@ -20,6 +20,7 @@ button.tiny { padding: 2px 6px; font-size: 11px; }
 .status[data-tone="ok"] { color: var(--color-success, #3fb950); }
 .status[data-tone="error"], .status[data-tone="warn"] { color: var(--color-danger, #ff7b72); }
 .panel { display: none; width: 390px; max-width: calc(100vw - 36px); margin-top: 8px; padding: 11px; background: var(--color-bg-panel, #0d1117); border: 1px solid var(--color-border, #30363d); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.45); }
+.bar, .panel { background: rgba(10, 23, 20, 0.97); backdrop-filter: blur(8px); }
 .panel.open { display: block; }
 .meta { margin-bottom: 7px; color: var(--color-text-tertiary, #8b949e); font-size: 10.5px; word-break: break-all; }
 label { display: block; margin: 7px 0 3px; color: var(--color-text-secondary, #adbac7); font-size: 11px; }

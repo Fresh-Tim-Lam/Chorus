@@ -90,6 +90,11 @@ describe('dev annotation API', () => {
     expect(patched.body).toMatchObject({ id, note: '已解决', status: 'resolved', revision: 2 });
     const conflict = await request(base, 'PATCH', `/api/dev/annotations/${encodeURIComponent(id)}`, { note: 'x', expectedRevision: 1 });
     expect(conflict.status).toBe(409);
+    const deleted = await request(base, 'PATCH', `/api/dev/annotations/${encodeURIComponent(id)}`, { status: 'deleted' });
+    expect(deleted.status).toBe(200);
+    expect(deleted.body).toMatchObject({ id, status: 'deleted', revision: 3 });
+    const afterDelete = await request(base, 'GET', '/api/dev/annotations');
+    expect((afterDelete.body as { annotations: unknown[] }).annotations).toHaveLength(0);
     const missing = await request(base, 'PATCH', '/api/dev/annotations/ann-missing', { note: 'x' });
     expect(missing.status).toBe(404);
     const invalid = await request(base, 'POST', '/api/dev/annotations', { selector: '' });

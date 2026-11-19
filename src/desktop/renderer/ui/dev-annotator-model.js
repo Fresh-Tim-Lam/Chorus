@@ -141,7 +141,7 @@ export function mergeAnnotations(serverAnnotations, cachedAnnotations, outbox) {
     const pendingCreate = operations.some((operation) => operation.method === 'POST' && operation.localId === annotation.id);
     if (pendingCreate) merged.push(annotation);
   }
-  return merged.sort((left, right) => String(left.createdAt).localeCompare(String(right.createdAt)) || String(left.id).localeCompare(String(right.id)));
+  return merged.filter((annotation) => annotation.status !== 'deleted').sort((left, right) => String(left.createdAt).localeCompare(String(right.createdAt)) || String(left.id).localeCompare(String(right.id)));
 }
 
 export function toCreateBody(target, { note = '', selector = null, text = null } = {}) {

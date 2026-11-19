@@ -88,5 +88,6 @@ describe('dev annotator model', () => {
     expect(toCreateBody({ selector: 'a', tag: 'a', text: 'T' }, { note: 'N', selector: 'a' })).toMatchObject({ selector: 'a', note: 'N', text: 'T' });
     expect(formatSyncState(0)).toContain('已保存');
     expect(formatSyncState(2)).toContain('未同步');
+    expect(mergeAnnotations(server, [], [{ key: 'op-3', method: 'PATCH', id: 'ann-1', body: { status: 'deleted' } }]).map((item) => item.id)).toEqual(['ann-2']);
   });
 });
