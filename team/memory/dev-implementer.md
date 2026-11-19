@@ -1,24 +1,6 @@
 # 记忆卡：dev-implementer
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 27 older section(s) · truncated: true -->
-
-## dev-implementer · 实现：Files A-lite 只读布局（tabs/breadcrumb/history/全高文本区）
-<!-- task-id: task-76 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-76「实现：Files A-lite 只读布局（tabs/breadcrumb/history/全高文本区）」：src/desktop/renderer/files-screen.js, src/desktop/renderer/files-workbench.js, src/desktop/renderer/ui/files-navigation.js, src/desktop/renderer/ui/files-tree.js, src/desktop/renderer/ui/files-viewer.js, src/desktop/renderer/ui/files.css, src/desktop/renderer/ui/layout.js, src/desktop/renderer/ui/layout-ui.js, src/desktop/renderer/README.md, src/desktop/renderer/ui/README.md, tests/unit/files-navigation.test.ts, tests/unit/files-screen.test.ts, tests/unit/ui-layout.test.ts, tests/unit/desktop-renderer.test.ts
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\files-screen.js": file has not been read — read the file, then retry
-- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\files.css": file has not been read — read the file, then retry
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 28 older section(s) · truncated: true -->
 
 ## dev-implementer · 实现：Chorus dev 点选批注板（自动保存，不手动导出）
 <!-- task-id: task-78 -->
@@ -37,6 +19,7 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
+
 ## dev-implementer · 实现：Sessions 混合会话屏（Command→Sessions，UI-17..20）
 <!-- task-id: task-79 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -53,6 +36,7 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## dev-implementer · 前置：app/workspace root 分离 + 应用级 userData + 单实例锁
 <!-- task-id: task-83 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -65,6 +49,24 @@ authority: machine
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\app-root.test.ts": file has not been read — read the file, then retry
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\daemon\supervisor-control.ts": file has not been read — read the file, then retry
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\daemon\main.ts": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · B0：src 结构守卫 + 债务基线（先守卫后重构）
+<!-- task-id: task-95 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-95「B0：src 结构守卫 + 债务基线（先守卫后重构）」：scripts/check-src-layout.mjs, scripts/src-layout-core.mjs, scripts/src-layout-graph.mjs, scripts/src-layout-selftest.mjs, scripts/layout-debt.json, scripts/granularity-baseline.json, scripts/legacy-shims.json, scripts/README.md, package.json
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: old_string was not found in "D:\AAA_Project\Chorus\scripts\src-layout-core.mjs"
+- 工具 write 失败：Error: cannot write "D:\AAA_Project\Chorus\scripts\layout-debt.json": file changed since it was read — re-read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\package.json": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\scripts\README.md": file has not been read — read the file, then retry
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）

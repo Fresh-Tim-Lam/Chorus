@@ -1,0 +1,30 @@
+{
+  "schema": "chorus/src-layout-debt/v1",
+  "batch": "B0",
+  "note": "B0 债务基线（task-95 / D-103）：仅登记当前存量违规；新违规 FAIL。每批重构删除对应条目，P1 清零。",
+  "items": [
+    { "rule": "G1", "key": "src/desktop/assets", "owner": "dev-implementer", "expiresBatch": "B5", "reason": "桌面资产目录缺 README；B5 desktop 拆分时补 assets README/规则" },
+    { "rule": "G2", "key": "src/README.md", "owner": "lead", "expiresBatch": "B1", "reason": "src 根 README 仍是旧结构，缺五段；B1 脚手架/索引更新时补" },
+    { "rule": "G3", "key": "src/benchmarks", "owner": "dev-implementer", "expiresBatch": "P1", "reason": "模块根直接源码 3 > 2；P1 拆分 benchmarks", "directFiles": 3 },
+    { "rule": "G3", "key": "src/daemon", "owner": "dev-implementer", "expiresBatch": "B4", "reason": "模块根直接源码 28 > 2；B4 daemon 拆分", "directFiles": 28 },
+    { "rule": "G3", "key": "src/desktop", "owner": "dev-implementer", "expiresBatch": "B5", "reason": "模块根直接源码 10 > 2；B5 desktop 拆分", "directFiles": 10 },
+    { "rule": "G3", "key": "src/desktop/renderer", "owner": "dev-implementer", "expiresBatch": "B5", "reason": "直接源码 14 > 硬上限 10；B5 desktop/renderer 拆分", "directFiles": 14 },
+    { "rule": "G3", "key": "src/desktop/renderer/ui", "owner": "dev-implementer", "expiresBatch": "B5", "reason": "直接源码 16 > 硬上限 10；B5 desktop/renderer/ui 拆分", "directFiles": 16 },
+    { "rule": "G3", "key": "src/document/formats/markdown/parser/block", "owner": "markdown-porter", "expiresBatch": "P1", "reason": "直接源码 7 > 软上限 6；P1 文档模块收尾", "directFiles": 7 },
+    { "rule": "G3", "key": "src/runtime", "owner": "dev-implementer", "expiresBatch": "B3", "reason": "模块根直接源码 13 > 2；B3 runtime 拆分", "directFiles": 13 },
+    { "rule": "G3", "key": "src/tasks", "owner": "dev-implementer", "expiresBatch": "P1", "reason": "模块根直接源码 4 > 2；P1 tasks 拆分", "directFiles": 4 },
+    { "rule": "G6", "key": "src/daemon/read-routes.ts", "owner": "dev-implementer", "expiresBatch": "B4", "reason": "存量 re-export 旧入口，未登记 shim；B4 daemon/http 迁移时消除" },
+    { "rule": "G6", "key": "src/document/formats/markdown/parser.ts", "owner": "markdown-porter", "expiresBatch": "P1", "reason": "存量 parser 兼容 facade，未登记 shim；P1 文档模块收尾" },
+    { "rule": "G6", "key": "src/document/render/html.ts", "owner": "markdown-porter", "expiresBatch": "P1", "reason": "存量 render/html 兼容 facade，未登记 shim；P1 文档模块收尾" },
+    { "rule": "G6", "key": "src/document/types.ts", "owner": "markdown-porter", "expiresBatch": "B2", "reason": "存量 document/types 兼容 facade；B2 迁 contracts 后消除" },
+    { "rule": "G7", "key": "cycle:benchmarks,report", "owner": "dev-implementer", "expiresBatch": "P1", "reason": "已知 report↔benchmarks 环；P1 解环" },
+    { "rule": "G7", "key": "cycle:daemon,desktop,runtime", "owner": "dev-implementer", "expiresBatch": "B4", "reason": "已知 daemon↔desktop、daemon↔runtime 环（SCC 合并）；B4 解环" },
+    { "rule": "G7", "key": "pair:benchmarks<->report", "owner": "dev-implementer", "expiresBatch": "P1", "reason": "已知 report↔benchmarks 双向环；P1 解环" },
+    { "rule": "G7", "key": "pair:daemon<->desktop", "owner": "dev-implementer", "expiresBatch": "B4", "reason": "已知 daemon↔desktop 双向环；B4 解环" },
+    { "rule": "G7", "key": "pair:daemon<->runtime", "owner": "dev-implementer", "expiresBatch": "B3", "reason": "已知 daemon↔runtime 双向环；B3 解环" },
+    { "rule": "G7", "key": "edge:runtime->daemon", "owner": "dev-implementer", "expiresBatch": "B3", "reason": "禁止 runtime→daemon；B2/B3 contracts/runtime 拆分后移除" },
+    { "rule": "G7", "key": "edge:daemon->desktop", "owner": "dev-implementer", "expiresBatch": "B4", "reason": "禁止 daemon→desktop；B4 dev-server 移入 daemon/http" },
+    { "rule": "G7", "key": "edge:report->benchmarks", "owner": "dev-implementer", "expiresBatch": "P1", "reason": "禁止 report→benchmarks；P1 report/benchmarks 解环" },
+    { "rule": "G7", "key": "edge:benchmarks->report", "owner": "dev-implementer", "expiresBatch": "P1", "reason": "禁止 benchmarks→report；P1 report/benchmarks 解环" }
+  ]
+}
