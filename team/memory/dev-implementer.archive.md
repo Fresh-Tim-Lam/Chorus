@@ -302,3 +302,24 @@ authority: machine
 
 
 
+
+<!-- archived team-memory-card section -->
+## dev-implementer · S3-3b-3a：chorusd supervisor 自动拉起 + 计划停止
+<!-- task-id: task-43 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-43「S3-3b-3a：chorusd supervisor 自动拉起 + 计划停止」：src/daemon/supervisor-control.ts, src/daemon/main.ts, src/daemon/README.md, scripts/chorusd-supervisor.mjs, scripts/README.md, package.json, tests/unit/supervisor-control.test.ts, artifacts/s3-supervisor/supervisor-report.json, artifacts/s3-supervisor/supervisor-drill.log, artifacts/s3-supervisor/supervisor-log.jsonl, artifacts/s3-supervisor/run-supervisor-drill.mjs, artifacts/s3-supervisor/README.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+

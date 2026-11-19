@@ -8,7 +8,7 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { CommandValidationError } from './command-store.js';
-import { DEFAULT_EVENT_LIMIT, MAX_EVENT_LIMIT, WorkspaceStore } from './workspace-store.js';
+import { WorkspaceStore } from './workspace-store.js';
 import { CommandResultStore } from '../runtime/command-results.js';
 import { CommandDispatcher } from '../runtime/command-dispatcher.js';
 import { DshRuntime, type LeadRuntime } from '../runtime/dsh-runtime.js';
@@ -16,6 +16,8 @@ import { getDrainState, isDraining, requestDrain } from './drain-state.js';
 import { buildLeadDispatchPrompt } from './workspace-brief.js';
 import { createRuntimeQueue } from './runtime-messages.js';
 import { handleRuntimeRoutes } from './runtime-routes.js';
+import { handleReadRoutes } from './read-routes.js';
+import { handleDecisionRoutes } from './decision-routes.js';
 import { readJsonBody, sendError, sendJson } from './api-http.js';
 import type { SliceRuntimeFactories } from '../runtime/runtime-slice.js';
 import type { RuntimeQueue } from '../runtime/runtime-queue.js';
@@ -88,11 +90,6 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
       }
       const method = (request.method ?? 'GET').toUpperCase();
       const pathname = url.pathname;
-      const allowRead = (): boolean => {
-        if (method === 'GET' || method === 'HEAD') return true;
-        sendError(response, 405, 'method-not-allowed');
-        return false;
-      };
       // S3-3b-2：draining 期间拒绝新的写操作（已接受的 running command 允许完成）。
       const rejectIfDraining = (): boolean => {
         if (!isDraining()) return false;
@@ -100,11 +97,6 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
         return true;
       };
 
-      if (pathname === '/api/workspace') {
-        if (!allowRead()) return;
-        sendJson(response, 200, store.getSnapshot());
-        return;
-      }
       // S3-3b-2：跨进程优雅停止入口（daemon:stop 使用；Windows 无 SIGTERM handler）。
       if (pathname === '/api/daemon/drain') {
         if (method !== 'POST') {
@@ -113,6 +105,11 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
         }
         requestDrain('daemon-stop');
         sendJson(response, 202, { status: 'draining', ...getDrainState() });
+        return;
+      }
+      const readRoute = handleReadRoutes({ pathname, method, url, store });
+      if (readRoute) {
+        sendJson(response, readRoute.status, readRoute.body);
         return;
       }
       const runtimeRoute = await handleRuntimeRoutes({
@@ -128,46 +125,19 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
         sendJson(response, runtimeRoute.status, runtimeRoute.body);
         return;
       }
-      if (pathname === '/api/tasks') {
-        if (!allowRead()) return;
-        sendJson(response, 200, store.listTasks());
-        return;
-      }
-      if (pathname.startsWith('/api/tasks/')) {
-        if (!allowRead()) return;
-        let taskId: string;
-        try {
-          taskId = decodeURIComponent(pathname.slice('/api/tasks/'.length));
-        } catch {
-          sendError(response, 400, 'bad-request');
-          return;
-        }
-        const task = store.getTask(taskId);
-        if (!task) {
-          sendError(response, 404, 'task-not-found');
-          return;
-        }
-        sendJson(response, 200, task);
-        return;
-      }
-      if (pathname === '/api/team') {
-        if (!allowRead()) return;
-        sendJson(response, 200, store.getTeam());
-        return;
-      }
-      if (pathname === '/api/timeline') {
-        if (!allowRead()) return;
-        const rawLimit = url.searchParams.get('limit');
-        let limit = DEFAULT_EVENT_LIMIT;
-        if (rawLimit !== null) {
-          const parsed = Number(rawLimit);
-          if (!Number.isInteger(parsed) || parsed < 1 || parsed > MAX_EVENT_LIMIT) {
-            sendError(response, 400, 'invalid-limit', `limit must be an integer in 1..${MAX_EVENT_LIMIT}`);
-            return;
-          }
-          limit = parsed;
-        }
-        sendJson(response, 200, store.listEvents(limit));
+      const decisionRoute = await handleDecisionRoutes({
+        pathname,
+        method,
+        url,
+        request,
+        repoRoot: options.rootDir,
+        now: options.now,
+        lockTimeoutMs: options.lockTimeoutMs,
+        draining: isDraining(),
+        drainReason: getDrainState().reason,
+      });
+      if (decisionRoute) {
+        sendJson(response, decisionRoute.status, decisionRoute.body);
         return;
       }
       const dispatchMatch = /^\/api\/commands\/([^/]+)\/dispatch$/.exec(pathname);

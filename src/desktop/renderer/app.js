@@ -18,6 +18,7 @@ import {
   renderWorkspaceScreen,
 } from './views.js';
 import { dispatchCommand, refreshRuntimeQueue, retryCommand, submitLegacyCommand, submitRuntimeMessage } from './runtime-ui.js';
+import { handleDecisionAction, refreshDecisionsPanel } from './decisions-ui.js';
 
 const appState = window.__CHORUS_STATE__ ?? {};
 const desktop = window.chorus?.desktop ?? null;
@@ -80,7 +81,10 @@ async function renderScreen(screen = routeFromHash()) {
     const data = await screen.load();
     currentData = data;
     root.innerHTML = screen.render(data);
-    if (screen.id === 'command') void refreshRuntimeQueue();
+    if (screen.id === 'command') {
+      void refreshRuntimeQueue();
+      void refreshDecisionsPanel();
+    }
     setConnection('online', `connected · localhost:${appState.port ?? '—'}`);
   } catch (error) {
     currentData = null;
@@ -132,6 +136,16 @@ root.addEventListener('click', (event) => {
   const retry = target.closest('[data-retry]');
   if (retry) {
     void renderScreen(currentScreen ?? routeFromHash());
+    return;
+  }
+  const decisionButton = target.closest('[data-decision-action]');
+  if (decisionButton) {
+    void handleDecisionAction(decisionButton);
+    return;
+  }
+  const decisionsRetry = target.closest('[data-decisions-retry]');
+  if (decisionsRetry) {
+    void refreshDecisionsPanel();
     return;
   }
   const dispatchButton = target.closest('[data-dispatch-command]');

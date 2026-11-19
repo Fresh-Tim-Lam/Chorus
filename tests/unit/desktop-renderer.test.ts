@@ -14,10 +14,12 @@ const apiJs = read('api.js');
 const viewsJs = read('views.js');
 const commandViewJs = read('command-view.js');
 const runtimeUiJs = read('runtime-ui.js');
+const decisionsViewJs = read('decisions-view.js');
+const decisionsUiJs = read('decisions-ui.js');
 const renderUtilsJs = read('render-utils.js');
 const stylesCss = read('styles.css');
 
-const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'render-utils.js', 'README.md'];
+const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'render-utils.js', 'README.md'];
 
 describe('S1 smoke invariants in the shell skeleton', () => {
   it('keeps brand icon, shell footer, workspace label and port placeholder', () => {
@@ -54,7 +56,7 @@ describe('five-screen hash routing and API usage', () => {
   });
 
   it('consumes the daemon APIs from src/daemon/README.md', () => {
-    for (const endpoint of ['/api/workspace', '/api/tasks', '/api/team', '/api/timeline', '/api/commands', '/api/runtime/messages', '/api/runtime/queue']) {
+    for (const endpoint of ['/api/workspace', '/api/tasks', '/api/team', '/api/timeline', '/api/commands', '/api/runtime/messages', '/api/runtime/queue', '/api/decisions']) {
       expect(apiJs, endpoint).toContain(endpoint);
     }
     expect(apiJs).toContain('/api/tasks/${encodeURIComponent(id)}');
@@ -128,6 +130,23 @@ describe('screen content and three states', () => {
     expect(commandViewJs).toContain('失败不自动重试');
   });
 
+  it('shows the minimal Decision Inbox panel in the Command screen', () => {
+    expect(commandViewJs).toContain('data-decisions-panel');
+    expect(decisionsViewJs).toContain('data-testid="decisions-panel"');
+    expect(decisionsViewJs).toContain('data-decision-action');
+    expect(decisionsViewJs).toContain('decision-risk');
+    expect(decisionsViewJs).toContain('decision-evidence');
+    expect(decisionsViewJs).toContain('decision-history');
+    expect(decisionsViewJs).toContain('批准');
+    expect(decisionsViewJs).toContain('拒绝');
+    expect(decisionsViewJs).toContain('要求修改');
+    expect(decisionsUiJs).toContain('api.resolveDecision');
+    expect(decisionsUiJs).toContain("actor: 'user'");
+    expect(appJs).toContain('refreshDecisionsPanel');
+    expect(appJs).toContain('handleDecisionAction');
+    expect(apiJs).toContain('/api/decisions');
+  });
+
   it('supports task status filters and team S3 empty state', () => {
     expect(viewsJs).toContain('data-task-filter=');
     for (const filter of ['all', 'ready', 'in_progress', 'completed']) {
@@ -156,7 +175,7 @@ describe('branding and file hygiene', () => {
     const imports = [...appJs.matchAll(/from\s+'([^']+)'/g)].map((match) => match[1]);
     expect(imports.length).toBeGreaterThan(0);
     for (const specifier of imports) expect(specifier.startsWith('./'), specifier).toBe(true);
-    for (const file of ['app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'render-utils.js']) {
+    for (const file of ['app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'render-utils.js']) {
       const content = read(file);
       expect(content, file).not.toMatch(/https?:\/\//);
       expect(content, file).not.toMatch(/require\(/);
@@ -169,7 +188,7 @@ describe('branding and file hygiene', () => {
 
   it('keeps renderer source files within the line limit and exists as files', () => {
     const files = readdirSync(rendererDir);
-    for (const file of ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'render-utils.js']) {
+    for (const file of ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'render-utils.js']) {
       expect(files, file).toContain(file);
       expect(read(file).split(/\r?\n/).length, file).toBeLessThanOrEqual(300);
     }

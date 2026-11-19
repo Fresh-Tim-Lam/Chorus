@@ -85,6 +85,7 @@ export function renderCommandScreen(commands) {
       <span>主按钮「发送到运行时」会把命令写入 channel=runtime 并自动排队，单 worker 串行执行、完成后自动下一条；失败不自动重试。「仅记录」保持旧行为（不会自动执行），旧「派发到 Lead」路径仍保留可回退。写操作会被拦截，结果在 .chorus/command-results.jsonl，C-#### 按顺序执行。</span>
     </div>
     <div data-runtime-queue-slot>${renderRuntimeQueueBanner(null)}</div>
+    <div data-decisions-panel><section class="panel"><p class="muted">决策加载中…</p></section></div>
     ${panel(
       '发送命令',
       `<form class="command-form" data-command-form>

@@ -18,6 +18,7 @@
 - [`slice-events.ts`](slice-events.ts)：append-only `.chorus/runtime/slice-events.jsonl`（锁内追加，`chorus/runtime-slice-events/v1`），事件 `slice.started`/`fast-leader.completed`/`slow-leader.started|completed|failed|skipped`/`worker.started`/`worker.completed`/`slice.completed`/`slice.failed`；只记录 commandId/phase/route/durationMs/sessionId/dissent/reason/脱敏 error，不写 key/完整 prompt；写入失败抛错（不得伪造成功）；
 - [`runtime-slice.ts`](runtime-slice.ts)：**S3-3c 单 worker 垂直切片**——`runSlice(command, options)`：快 leader（现有 LeadRuntime/Lead session）→ answer 直接 completed；delegate 用独立 `DshRuntime` + `.chorus/runtime/worker-session.json` 跑单 worker → 人话结果（fast reply + 执行结果）；`slowReview=true` 时 worker 前跑一次独立慢 leader，意见作为非审批上下文注入 worker，异议/风险/失败标注到最终结果与 `CommandResultRecord.slowReview/slowLeaderStatus/slowLeaderDissent`；两个（必要时三个）runtime 都 close；失败/空结果/事件写入失败都 fail 不伪造 completed；`createSliceTurnExecutor()` 供 daemon 注入 dispatcher。
 - [`runtime-queue.ts`](runtime-queue.ts)：**S3-3c runtime 队列**——只管理 `channel="runtime"` 命令，按 C-id 顺序队列、单 worker 串行；busy 时入队而非拒绝；dispatcher `onSettled` 后自动 pump；failed 不自动重试；`recover()` 只恢复无结果的 runtime 命令（legacy/interrupted/completed/failed 不重跑）；状态从 commands+results 派生，不建易失队列文件。
+- [`decision-client.ts`](decision-client.ts)：**S3-3d agent 侧 Decision client**——HTTP create/list/get/wait/cancel；故意不提供 resolve（agent 不能拍板）；wait 超时明确返回“等待用户决策（未批准）”，不伪造批准；`describeDecisionWait`/`createAndWaitDecision` 给 worker/agent 接续用。
 
 ## 边界
 
@@ -26,6 +27,7 @@
 - **S3-3c 慢 leader 按需审查**：默认不触发；只有快 leader 判定高影响/信息不足/冲突/不可逆/安全/架构/多角色才请求一次；慢 leader 给反题/风险/替代/证据/建议，**不是审批门、不中转、不派 worker**；失败默认继续 worker，但结果必须明确“慢 leader 未完成/失败”，不伪造；不做多 worker/角色扩展。
 - worker 用独立 session 文件，不能覆盖 `lead-session.json`；慢 leader 用独立 `slow-leader-session.json`；所有启动的 runtime 都必须 close；
 - 不实现 UI/HTTP：daemon 负责 API（`POST /api/commands/:id/dispatch`、`GET /api/commands` 合并状态、`POST /api/runtime/messages` 自动切片），renderer 负责按钮/轮询；
+- **S3-3d 决策边界**：agent 侧 `decision-client.ts` 只能 create/list/get/wait/cancel，**不提供 resolve**；等待超时明确“未批准”，不自动续跑/不伪造拍板；不实现多决策投票/审批流/自动 defaultAction。
 - 不改 `.chorus/commands.jsonl`（只读），不修改任务板/工作区；
 - **只读边界（S3-3a P0）**：子进程固定 `DSH_PERMISSION_MODE=read-only`（dsh-base sandbox-policy 读取），shell/写文件类工具会被 dsh sandbox 拦截；拦截时模型回复文本（如 `CHORUS_READONLY_BLOCKED`）落为 result，命令状态仍可能是 `completed`——UI/调用方必须按文本判断“被拦截”，不能把 completed 当成功（S3-3b 增加 denied 语义）；
 - **无审批流**：S3-3a 未启用 `approvalRequests`/审批 UI，因此只允许纯文本无副作用命令；S3-3b 若需要工具能力，必须先实现审批 answerer/更细沙箱，不能依赖 prompt 约束。

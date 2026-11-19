@@ -221,3 +221,14 @@ code, .command-id, .task-id, .kv dd, .workspace-path {
 .badge-slow-dissent { background: rgba(228, 87, 46, 0.2); color: #e4572e; }
 .badge-slow-failed { background: rgba(228, 87, 46, 0.12); color: #e4572e; border: 1px dashed rgba(228, 87, 46, 0.5); }
 .badge-slow-skipped { opacity: 0.65; }
+
+/* S3-3d Decision Inbox 最小样式 */
+.decision-card { border: 1px solid rgba(246, 237, 225, 0.18); border-radius: 8px; padding: 12px 14px; margin: 10px 0; }
+.decision-card-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.decision-card-head h3 { margin: 0; font-size: 15px; }
+.decision-summary { margin: 8px 0; white-space: pre-wrap; }
+.decision-risk, .decision-recommendation, .decision-evidence, .decision-options { margin: 8px 0; font-size: 13px; }
+.decision-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.decision-resolution { margin-top: 8px; font-size: 13px; }
+.decision-history { margin-top: 14px; }
+.decision-history summary { cursor: pointer; }

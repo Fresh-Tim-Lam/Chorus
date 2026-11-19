@@ -12,6 +12,11 @@
 - [`runtime-messages.ts`](runtime-messages.ts)：**S3-3c runtime 入队**——`POST /api/runtime/messages` 校验 `{text}` → 追加 `channel="runtime"` command → `RuntimeQueue.enqueue` → 202 `{commandId,status:"queued"|"running",queued,depth}`（busy 排队，不 409）；同时导出 `createRuntimeQueue`（启动 recovery）；legacy 手工路径不变；
 - [`api-http.ts`](api-http.ts)：`api.ts` 抽出的 JSON 响应/错误体/受限请求体读取（S3-3c 为 api.ts 减行、避免棘轮膨胀）；
 - [`runtime-routes.ts`](runtime-routes.ts)：`POST /api/runtime/messages` 与 `GET /api/runtime/queue` 的路由处理（S3-3c 从 api.ts 抽出；draining 503、body 400）；
+- [`read-routes.ts`](read-routes.ts)：workspace/tasks/task detail/team/timeline 只读路由（S3-3d 从 api.ts 抽出，保持原 200/400/404/405 语义）；
+- [`decision-protocol.ts`](decision-protocol.ts)：**S3-3d DecisionRequest 协议类型/常量**——`idempotencyKey/title/summary/kind/blocking` 必填，选项/推荐/风险/证据/expiresAt/defaultAction 可选；状态/action/risk enums；
+- [`decision-validation.ts`](decision-validation.ts)：**S3-3d 结构化校验**——长度/选项 id 唯一/kind 与 options 匹配/敏感信息拒绝/expiresAt 未来/`defaultAction` 必须有明确预先授权；resolve/cancel 输入校验；
+- [`decision-store.ts`](decision-store.ts)：**S3-3d 持久决策存储**——append-only `.chorus/decisions.jsonl` + `.chorus/decisions.lock`，按 id last-write-wins；idempotencyKey 幂等、pending→resolved/cancelled revision+1、expired 按 expiresAt 计算；重启恢复 pending；不自动执行 defaultAction；
+- [`decision-routes.ts`](decision-routes.ts)：**S3-3d 决策 HTTP 路由**——创建/列表/详情/resolve/cancel/wait 长轮询；resolve 仅 actor=user（agent 403）；写操作 draining 503；
 - [`api.ts`](api.ts)：`/api/*` 路由与 JSON 语义（200/201/202/400/404/405/409/500），含请求体解析与 loopback 校验；S3-3a 增加 `POST /api/commands/:id/dispatch`（委托 `src/runtime/command-dispatcher`）与 `GET /api/commands` 结果合并；S3-3b-2 增加内部 `POST /api/daemon/drain`（跨进程优雅停止）并在 draining 期间对写路由返回 503；由 `src/desktop/dev-server.ts` 挂载；
 - [`main.ts`](main.ts)：**`chorusd` CLI 入口**（`--foreground` 前台常驻、`--ensure` 复用或拉起、`--stop` 优雅停止、`--status` 打印健康、`--drain-timeout` 秒）；启动 `src/desktop/dev-server.ts` 的 `startDevServer`（复用现有静态资源/API 行为），写 pid/json、打印 URL、SIGTERM/SIGINT/HTTP drain 进入 graceful drain、启动恢复 running command；
 - [`drain.ts`](drain.ts)：**S3-3b-2 graceful drain 纯逻辑**——轮询 `.chorus/command-results.jsonl` 等待 running command 完成；超时用 `markInterruptedCommands` 标 interrupted；返回 `{drained,timedOut,waitedMs,running,interrupted}`；
@@ -99,9 +104,23 @@ scripts/chorusd-supervisor.mjs ──spawn──► dist/daemon/main.js --foregr
 | `GET /api/runtime/queue` | 队列状态 `{channel:"runtime",depth,running,queued,total}`（只读；不自动执行 legacy） | 200 |
 | `POST /api/commands/:id/dispatch` | 旧路径：触发单条命令异步派发（不阻塞 HTTP），命令不存在 404、已有 running/completed/failed 或 runtime 忙 409；成功返回 `{commandId,status:"running",startedAt}`；draining 时 503 | **202** / 404 / 409 / 503 |
 | `POST /api/daemon/drain` | 内部跨进程优雅停止请求（`daemon:stop` 用）：进入 draining 并返回 202；幂等 | **202** / 405 |
+| `POST /api/decisions` | **S3-3d 创建决策**：结构化 DecisionRequest（必填 idempotencyKey/title/summary/kind/blocking；选项/推荐/风险/证据/expiresAt 可选）；同 idempotencyKey 幂等返回已有（200），新决策 201；draining 503 | **201** / 200 / 400 / 503 |
+| `GET /api/decisions?status=pending\|resolved\|expired\|cancelled` | 决策列表 `{decisions,pending}`，pending 优先；status 非法 400 | 200 / 400 |
+| `GET /api/decisions/:id` | 单条决策；不存在 404 | 200 / 404 |
+| `POST /api/decisions/:id/resolve` | 用户拍板 body `{action: approve\|reject\|choose\|request_changes, optionId?, note?, actor:"user"}`；只有 actor=user 允许（agent 403），revision+1 持久化；已 resolved/cancelled 409、expired 410 | 200 / 400 / 403 / 404 / 409 / 410 |
+| `POST /api/decisions/:id/cancel` | agent 取消自己的 pending body `{reason, actor?}`；记录原因/revision；已终态 409 | 200 / 400 / 404 / 409 |
+| `GET /api/decisions/:id/wait?timeoutMs=` | 有界长轮询（0..30000ms，默认 10000）：返回 `{decision,timedOut,waitedMs}`；超时仍 pending，绝不表示批准 | 200 / 400 / 404 |
 
 S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提供、行为不变。
 所有响应 `content-type: application/json; charset=utf-8`；错误体为 `{ error, detail? }`。
+
+### S3-3d 决策/拍板协议
+
+- **写入**：agent 通过 `POST /api/decisions` 提交结构化 DecisionRequest；同 `idempotencyKey` 幂等返回已有，不重复创建；agent 提交后只等待/继续，不反复提醒用户。
+- **拍板**：只有 `actor:"user"` 可调用 resolve（approve/reject/choose/request_changes）；agent 调用返回 403；record 带 `revision+1`、时间、note、resolution，append-only 持久化，重启后 pending 仍可 resolve。
+- **等待**：agent 用 `GET /api/decisions/:id/wait?timeoutMs=` 有界长轮询；超时返回 timedOut=true 且 decision 仍 pending，绝不表示批准；`src/runtime/decision-client.ts` 封装 create/list/get/wait/cancel（故意无 resolve）。
+- **过期/取消**：`expiresAt` 到期在读取时显示 `expired`（不会自动执行 defaultAction）；agent 可 cancel 自己的 pending 并记录原因；defaultAction 仅存审计，首版不自动拍板。
+- **UI**：Command 屏内嵌最小 Decisions Inbox（pending 数量/卡片/选项/推荐/风险/证据/历史/用户 action）；视觉与体系化布局后续由设计团队重做（task-60/61）。
 
 ### S3-3a 派发语义与只读边界
 
@@ -140,7 +159,7 @@ S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提�
 
 ## 约束
 
-- 数据文件 schema：`workspace.json` 为 `chorus/workspace/v1`，命令日志一行一条 `{id,text,actor,status,ts,channel?}`（channel 缺省=legacy；runtime 才自动排队），命令结果一行一条 `{commandId,status,startedAt,...}`（append-only，last-write-wins 读取）；
+- 数据文件 schema：`workspace.json` 为 `chorus/workspace/v1`，命令日志一行一条 `{id,text,actor,status,ts,channel?}`（channel 缺省=legacy；runtime 才自动排队），命令结果一行一条 `{commandId,status,startedAt,...}`（append-only，last-write-wins 读取）；决策 `.chorus/decisions.jsonl` 一行一条 `chorus/decision/v1` 快照（append-only、last-write-wins、锁 `.chorus/decisions.lock`）；
 - daemon 落盘 schema：`.chorus/daemon/chorusd.json` 为 `chorus/daemon/v1`（`{pid,port,host,url,workspaceRoot,rendererDir,assetsDir,version,appName,appId,workspaceId,platform,startedAt}`），`chorusd.pid` 为纯文本 pid；`/health` 仍返回 `chorus-desktop-ok`，不新增/变更 API 语义；
 - 新文件源码 ≤300 行；不修改 renderer/main/preload 之外的壳文件（S2-2/S3-3 范围）；
 - supervisor 状态 schema：`supervisor.json` 为 `chorus/daemon-supervisor/v1`；`supervisor.lock`/`planned-stop` 为短生命周期控制文件；supervisor 只能通过 `scripts/chorusd-supervisor.mjs` 启动（`daemon:supervise`），避免双开；

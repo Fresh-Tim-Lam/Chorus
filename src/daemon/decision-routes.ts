@@ -1,0 +1,159 @@
+/**
+ * 决策 HTTP 路由（S3-3d）：从 api.ts 抽出的独立路由模块。
+ *
+ * 端点：`POST/GET /api/decisions`、`GET /api/decisions/:id`、`POST .../resolve`、
+ * `POST .../cancel`、`GET .../wait?timeoutMs=`。全部 JSON；resolve 只接受 actor=user
+ * （agent 不能拍板），写操作在 draining 期间 503；wait 为有界长轮询/客户端 polling helper。
+ */
+import type { IncomingMessage } from 'node:http';
+import { readJsonBody } from './api-http.js';
+import {
+  DECISION_STATUSES,
+  validateDecisionCancel,
+  validateDecisionInput,
+  validateDecisionResolve,
+  type DecisionStatus,
+} from './decision-validation.js';
+import { DecisionStore } from './decision-store.js';
+
+export interface DecisionRouteResult {
+  status: number;
+  body: unknown;
+}
+
+export interface DecisionRouteOptions {
+  pathname: string;
+  method: string;
+  url: URL;
+  request: IncomingMessage;
+  repoRoot: string;
+  now?: () => number;
+  lockTimeoutMs?: number;
+  draining: boolean;
+  drainReason?: string | null;
+}
+
+const WAIT_DEFAULT_MS = 10_000;
+const WAIT_MAX_MS = 30_000;
+const WAIT_POLL_MS = 100;
+
+function error(status: number, code: string, detail?: string): DecisionRouteResult {
+  return { status, body: detail === undefined ? { error: code } : { error: code, detail } };
+}
+
+function isReadMethod(method: string): boolean {
+  return method === 'GET' || method === 'HEAD';
+}
+
+function parseStatus(value: string | null): DecisionStatus | null | undefined {
+  if (value === null) return undefined;
+  return (DECISION_STATUSES as readonly string[]).includes(value) ? (value as DecisionStatus) : null;
+}
+
+function decodeId(raw: string): string | null {
+  try {
+    const id = decodeURIComponent(raw);
+    return id === '' ? null : id;
+  } catch {
+    return null;
+  }
+}
+
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function waitForDecision(store: DecisionStore, id: string, timeoutMs: number): Promise<{ decision: ReturnType<DecisionStore['get']>; timedOut: boolean; waitedMs: number }> {
+  const startedAt = Date.now();
+  const deadline = startedAt + timeoutMs;
+  let decision = store.get(id);
+  while (decision?.status === 'pending' && Date.now() < deadline) {
+    await sleep(Math.min(WAIT_POLL_MS, Math.max(1, deadline - Date.now())));
+    decision = store.get(id);
+  }
+  return { decision, timedOut: decision?.status === 'pending', waitedMs: Date.now() - startedAt };
+}
+
+export async function handleDecisionRoutes(options: DecisionRouteOptions): Promise<DecisionRouteResult | null> {
+  if (options.pathname !== '/api/decisions' && !options.pathname.startsWith('/api/decisions/')) return null;
+  const store = new DecisionStore({ rootDir: options.repoRoot, now: options.now, lockTimeoutMs: options.lockTimeoutMs });
+  const writeDraining = (): DecisionRouteResult | null => {
+    if (!options.draining) return null;
+    return error(503, 'daemon-draining', options.drainReason ?? 'daemon is shutting down');
+  };
+  const readBody = async (): Promise<{ ok: true; value: unknown } | { ok: false; result: DecisionRouteResult }> => {
+    try {
+      return { ok: true, value: await readJsonBody(options.request) };
+    } catch (bodyError) {
+      return { ok: false, result: error(400, 'invalid-body', bodyError instanceof Error ? bodyError.message : 'invalid-body') };
+    }
+  };
+
+  if (options.pathname === '/api/decisions') {
+    if (isReadMethod(options.method)) {
+      const status = parseStatus(options.url.searchParams.get('status'));
+      if (status === null) return error(400, 'invalid-status', `status must be one of ${DECISION_STATUSES.join('/')}`);
+      const decisions = store.list(status === undefined ? {} : { status });
+      return { status: 200, body: { decisions, pending: decisions.filter((decision) => decision.status === 'pending').length } };
+    }
+    if (options.method !== 'POST') return error(405, 'method-not-allowed');
+    const draining = writeDraining();
+    if (draining) return draining;
+    const body = await readBody();
+    if (!body.ok) return body.result;
+    const validated = validateDecisionInput(body.value, options.now ? options.now() : Date.now());
+    if (!validated.ok) return error(400, 'invalid-decision', validated.detail);
+    const result = store.create(validated.value);
+    return { status: result.idempotent ? 200 : 201, body: result };
+  }
+
+  const match = /^\/api\/decisions\/([^/]+)(?:\/(resolve|cancel|wait))?$/.exec(options.pathname);
+  if (!match) return error(404, 'not-found');
+  const id = decodeId(match[1] ?? '');
+  if (id === null) return error(400, 'bad-request');
+  const sub = match[2];
+
+  if (sub === undefined) {
+    if (!isReadMethod(options.method)) return error(405, 'method-not-allowed');
+    const decision = store.get(id);
+    return decision ? { status: 200, body: decision } : error(404, 'decision-not-found');
+  }
+
+  if (sub === 'wait') {
+    if (!isReadMethod(options.method)) return error(405, 'method-not-allowed');
+    const rawTimeout = options.url.searchParams.get('timeoutMs');
+    let timeoutMs = WAIT_DEFAULT_MS;
+    if (rawTimeout !== null) {
+      const parsed = Number(rawTimeout);
+      if (!Number.isInteger(parsed) || parsed < 0 || parsed > WAIT_MAX_MS) return error(400, 'invalid-timeout', `timeoutMs must be an integer in 0..${WAIT_MAX_MS}`);
+      timeoutMs = parsed;
+    }
+    const waited = await waitForDecision(store, id, timeoutMs);
+    if (!waited.decision) return error(404, 'decision-not-found');
+    return { status: 200, body: { decision: waited.decision, timedOut: waited.timedOut, waitedMs: waited.waitedMs } };
+  }
+
+  if (options.method !== 'POST') return error(405, 'method-not-allowed');
+  const draining = writeDraining();
+  if (draining) return draining;
+  const body = await readBody();
+  if (!body.ok) return body.result;
+
+  if (sub === 'resolve') {
+    if (typeof body.value !== 'object' || body.value === null || Array.isArray(body.value)) return error(400, 'invalid-body', 'body must be a JSON object');
+    const actor = (body.value as Record<string, unknown>).actor;
+    if (actor !== 'user') return error(403, 'user-only', 'only the user can resolve a decision; agents must wait');
+    const validated = validateDecisionResolve(body.value);
+    if (!validated.ok) return error(400, 'invalid-resolution', validated.detail);
+    const result = store.resolve(id, validated.value);
+    if (result.ok) return { status: 200, body: { decision: result.decision } };
+    const status = result.code === 'not-found' ? 404 : result.code === 'expired' ? 410 : result.code === 'not-pending' ? 409 : 400;
+    return { status, body: { error: result.code, detail: result.detail, ...(result.decision === undefined ? {} : { decision: result.decision }) } };
+  }
+
+  // sub === 'cancel'
+  const validated = validateDecisionCancel(body.value);
+  if (!validated.ok) return error(400, 'invalid-cancel', validated.detail);
+  const result = store.cancel(id, validated.value);
+  if (result.ok) return { status: 200, body: { decision: result.decision } };
+  const status = result.code === 'not-found' ? 404 : result.code === 'expired' ? 410 : 409;
+  return { status, body: { error: result.code, detail: result.detail, ...(result.decision === undefined ? {} : { decision: result.decision }) } };
+}
