@@ -3,9 +3,13 @@ import {
   DEFAULT_LAYOUT,
   LAYOUT_STORAGE_KEY,
   adjustFilesExplorerWidth,
+  adjustSessionsContextWidth,
+  adjustSessionsListWidth,
   adjustSidebarWidth,
   adjustSplitRatio,
   clampFilesExplorerWidth,
+  clampSessionsContextWidth,
+  clampSessionsListWidth,
   clampSidebarWidth,
   clampSplitRatio,
   layoutCssVars,
@@ -48,8 +52,8 @@ describe('layout state (chorus.layout.v1)', () => {
   });
 
   it('converts layout to CSS vars and keyboard-adjusts within bounds', () => {
-    expect(layoutCssVars({ sidebarWidth: 280, sidebarCollapsed: false, splitRatio: 0.6, filesExplorerWidth: 260, filesExplorerCollapsed: false })).toEqual({ '--sidebar-width': '280px', '--split-a': '60%', '--files-explorer-width': '260px' });
-    expect(layoutCssVars({ sidebarWidth: 280, sidebarCollapsed: true, splitRatio: 0.6, filesExplorerWidth: 260, filesExplorerCollapsed: true })).toEqual({ '--sidebar-width': '0px', '--split-a': '60%', '--files-explorer-width': '0px' });
+    expect(layoutCssVars({ sidebarWidth: 280, sidebarCollapsed: false, splitRatio: 0.6, filesExplorerWidth: 260, filesExplorerCollapsed: false, sessionsListWidth: 280, sessionsContextWidth: 300, sessionsContextCollapsed: false })).toEqual({ '--sidebar-width': '280px', '--split-a': '60%', '--files-explorer-width': '260px', '--sessions-list-width': '280px', '--sessions-context-width': '300px' });
+    expect(layoutCssVars({ sidebarWidth: 280, sidebarCollapsed: true, splitRatio: 0.6, filesExplorerWidth: 260, filesExplorerCollapsed: true, sessionsContextCollapsed: true })).toEqual({ '--sidebar-width': '0px', '--split-a': '60%', '--files-explorer-width': '0px', '--sessions-list-width': '260px', '--sessions-context-width': '0px' });
     expect(adjustSidebarWidth(264, 8)).toBe(272);
     expect(adjustSidebarWidth(414, 24)).toBe(420);
     expect(adjustSidebarWidth(204, -24)).toBe(200);
@@ -63,5 +67,21 @@ describe('layout state (chorus.layout.v1)', () => {
     expect(clampFilesExplorerWidth(240, 600)).toBe(232);
     expect(adjustFilesExplorerWidth(240, 8)).toBe(248);
     expect(adjustFilesExplorerWidth(416, 24)).toBe(320);
+  });
+
+  it('normalizes additive Sessions width/collapse/selected fields', () => {
+    const normalized = normalizeLayout({ sessionsListWidth: 999, sessionsContextWidth: 100, sessionsContextCollapsed: true, sessionsSelectedId: 'C-0042' });
+    expect(normalized.sessionsListWidth).toBe(320);
+    expect(normalized.sessionsContextWidth).toBe(240);
+    expect(normalized.sessionsContextCollapsed).toBe(true);
+    expect(normalized.sessionsSelectedId).toBe('C-0042');
+    expect(normalizeLayout({ sessionsSelectedId: '../bad' }).sessionsSelectedId).toBeNull();
+    expect(clampSessionsListWidth(260)).toBe(260);
+    expect(clampSessionsContextWidth(999, 900)).toBe(320);
+    expect(adjustSessionsListWidth(312, 24)).toBe(320);
+    expect(adjustSessionsContextWidth(248, -24)).toBe(240);
+    expect(DEFAULT_LAYOUT.sessionsListWidth).toBe(260);
+    expect(DEFAULT_LAYOUT.sessionsContextWidth).toBe(260);
+    expect(DEFAULT_LAYOUT.sessionsContextCollapsed).toBe(false);
   });
 });

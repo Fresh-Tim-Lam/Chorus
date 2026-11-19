@@ -164,7 +164,7 @@ async function captureAndVerify(window: BrowserWindow, daemonInfo: EnsuredDaemon
   const windowTitle = window.getTitle();
   const appName = app.getName();
   const appUserModelId = readAppUserModelId();
-  const expectedNav = ['Workspace', 'Decisions', 'Team', 'Tasks', 'Command', 'Timeline'];
+  const expectedNav = ['Workspace', 'Decisions', 'Team', 'Tasks', 'Sessions', 'Timeline'];
   const checks: Record<string, boolean> = {
     windowTitle: windowTitle === WINDOW_TITLE,
     appName: appName === APP_NAME,

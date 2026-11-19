@@ -5,12 +5,18 @@
  */
 import {
   adjustFilesExplorerWidth,
+  adjustSessionsContextWidth,
+  adjustSessionsListWidth,
   adjustSidebarWidth,
   adjustSplitRatio,
   clampFilesExplorerWidth,
+  clampSessionsContextWidth,
+  clampSessionsListWidth,
   clampSidebarWidth,
   clampSplitRatio,
   FILES_EXPLORER_MAX,
+  SESSIONS_PANEL_MAX,
+  SESSIONS_PANEL_MIN,
   layoutCssVars,
   readLayout,
   resetLayout,
@@ -23,6 +29,8 @@ const SPLIT_STEP = 0.02;
 const SPLIT_STEP_SHIFT = 0.05;
 const FILES_STEP = 8;
 const FILES_STEP_SHIFT = 24;
+const SESSIONS_STEP = 8;
+const SESSIONS_STEP_SHIFT = 24;
 
 let state = null;
 let initialized = false;
@@ -54,11 +62,17 @@ function apply(layout) {
     toggle.setAttribute('aria-expanded', layout.filesExplorerCollapsed ? 'false' : 'true');
     toggle.setAttribute('aria-label', layout.filesExplorerCollapsed ? '展开文件 Explorer' : '折叠文件 Explorer');
   }
+  for (const toggle of document.querySelectorAll('[data-session-context-toggle]')) {
+    toggle.setAttribute('aria-expanded', layout.sessionsContextCollapsed ? 'false' : 'true');
+    toggle.setAttribute('aria-label', layout.sessionsContextCollapsed ? '展开会话上下文' : '折叠会话上下文');
+  }
   for (const resizer of document.querySelectorAll('[data-resizer]')) {
     const kind = resizer.getAttribute('data-resizer');
     if (kind === 'split') resizer.setAttribute('aria-valuenow', String(Math.round(layout.splitRatio * 100)));
     else if (kind === 'files') resizer.setAttribute('aria-valuenow', String(layout.filesExplorerCollapsed ? 0 : layout.filesExplorerWidth));
-    else resizer.setAttribute('aria-valuenow', String(layout.sidebarCollapsed ? 0 : layout.sidebarWidth));
+    else if (kind === 'sessions-list') resizer.setAttribute('aria-valuenow', String(layout.sessionsListWidth));
+    else if (kind === 'sessions-context') resizer.setAttribute('aria-valuenow', String(layout.sessionsContextCollapsed ? 0 : layout.sessionsContextWidth));
+    else if (kind === 'sidebar') resizer.setAttribute('aria-valuenow', String(layout.sidebarCollapsed ? 0 : layout.sidebarWidth));
   }
 }
 
@@ -96,9 +110,11 @@ function beginPointer(event, resizer) {
   const shell = document.querySelector('.app-shell');
   const split = resizer.closest('.c-split');
   const filesSplit = resizer.closest('.c-files-split');
+  const sessionsBody = resizer.closest('.c-sessions-body');
   if (kind === 'split' && !split) return;
   if (kind === 'files' && !filesSplit) return;
-  activeDrag = { kind, resizer, shell, split, filesSplit };
+  if ((kind === 'sessions-list' || kind === 'sessions-context') && !sessionsBody) return;
+  activeDrag = { kind, resizer, shell, split, filesSplit, sessionsBody };
   event.preventDefault();
   resizer.setPointerCapture?.(event.pointerId);
   document.body.classList.add('is-resizing');
@@ -127,6 +143,18 @@ function movePointer(event) {
     const rect = activeDrag.split.getBoundingClientRect();
     const ratio = clampSplitRatio((event.clientX - rect.left) / Math.max(1, rect.width));
     persist({ ...getLayout(), splitRatio: ratio });
+    return;
+  }
+  if (activeDrag.kind === 'sessions-list' && activeDrag.sessionsBody) {
+    const rect = activeDrag.sessionsBody.getBoundingClientRect();
+    const width = clampSessionsListWidth(event.clientX - rect.left, rect.width);
+    persist({ ...getLayout(), sessionsListWidth: width });
+    return;
+  }
+  if (activeDrag.kind === 'sessions-context' && activeDrag.sessionsBody) {
+    const rect = activeDrag.sessionsBody.getBoundingClientRect();
+    const width = clampSessionsContextWidth(rect.right - event.clientX, rect.width);
+    persist({ ...getLayout(), sessionsContextCollapsed: false, sessionsContextWidth: width });
   }
 }
 
@@ -150,6 +178,18 @@ function handleKey(event, resizer) {
     if (event.key === 'ArrowLeft') persist({ ...current, splitRatio: adjustSplitRatio(current.splitRatio, -(step ? SPLIT_STEP_SHIFT : SPLIT_STEP)) });
     else if (event.key === 'ArrowRight') persist({ ...current, splitRatio: adjustSplitRatio(current.splitRatio, step ? SPLIT_STEP_SHIFT : SPLIT_STEP) });
     else if (event.key === 'Home' || event.key === 'End') persist({ ...current, splitRatio: 0.5 });
+    else return;
+  } else if (kind === 'sessions-list') {
+    if (event.key === 'ArrowLeft') persist({ ...current, sessionsListWidth: adjustSessionsListWidth(current.sessionsListWidth, -(step ? SESSIONS_STEP_SHIFT : SESSIONS_STEP)) });
+    else if (event.key === 'ArrowRight') persist({ ...current, sessionsListWidth: adjustSessionsListWidth(current.sessionsListWidth, step ? SESSIONS_STEP_SHIFT : SESSIONS_STEP) });
+    else if (event.key === 'Home') persist({ ...current, sessionsListWidth: SESSIONS_PANEL_MIN });
+    else if (event.key === 'End') persist({ ...current, sessionsListWidth: SESSIONS_PANEL_MAX });
+    else return;
+  } else if (kind === 'sessions-context') {
+    if (event.key === 'ArrowLeft') persist({ ...current, sessionsContextCollapsed: false, sessionsContextWidth: adjustSessionsContextWidth(current.sessionsContextWidth, step ? SESSIONS_STEP_SHIFT : SESSIONS_STEP) });
+    else if (event.key === 'ArrowRight') persist({ ...current, sessionsContextCollapsed: false, sessionsContextWidth: adjustSessionsContextWidth(current.sessionsContextWidth, -(step ? SESSIONS_STEP_SHIFT : SESSIONS_STEP)) });
+    else if (event.key === 'Home') persist({ ...current, sessionsContextCollapsed: false, sessionsContextWidth: SESSIONS_PANEL_MIN });
+    else if (event.key === 'End') persist({ ...current, sessionsContextCollapsed: false, sessionsContextWidth: SESSIONS_PANEL_MAX });
     else return;
   } else {
     if (event.key === 'ArrowLeft') persist({ ...current, sidebarWidth: adjustSidebarWidth(current.sidebarWidth, -(step ? SIDEBAR_STEP_SHIFT : SIDEBAR_STEP)) });
@@ -192,9 +232,10 @@ export function initLayout() {
   });
   document.addEventListener('dblclick', (event) => {
     const target = event.target;
-    if (target instanceof Element && target.closest('[data-resizer="files"]')) {
-      persist({ ...getLayout(), filesExplorerCollapsed: false, filesExplorerWidth: 260 });
-    }
+    if (!(target instanceof Element)) return;
+    if (target.closest('[data-resizer="files"]')) persist({ ...getLayout(), filesExplorerCollapsed: false, filesExplorerWidth: 260 });
+    else if (target.closest('[data-resizer="sessions-list"]')) persist({ ...getLayout(), sessionsListWidth: 260 });
+    else if (target.closest('[data-resizer="sessions-context"]')) persist({ ...getLayout(), sessionsContextCollapsed: false, sessionsContextWidth: 260 });
   });
   window.addEventListener('resize', () => {
     const current = getLayout();

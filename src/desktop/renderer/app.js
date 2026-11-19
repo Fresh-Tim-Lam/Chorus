@@ -1,15 +1,14 @@
 /**
  * Chorus 六屏 MVP 渲染入口（S2-2 + S3-3g）。
  *
- * hash 路由 `#/workspace` `#/decisions` `#/team` `#/tasks` `#/command` `#/timeline`；
- * 每屏从 daemon API 拉数据；Command POST 后刷新列表；Decisions 独立屏 + 待决 badge；
- * 布局 localStorage 记忆（sidebar/split）由 ui/layout-ui 恢复。纯 ES module，无框架/依赖。
+ * hash 路由 `#/workspace` `#/decisions` `#/team` `#/tasks` `#/sessions` `#/timeline`；
+ * `#/command[/:id]` 兼容重定向到 Sessions；每屏从 daemon API 拉数据；Sessions POST 后刷新列表；
+ * Decisions 独立屏 + 待决 badge；布局 localStorage 记忆由 ui/layout-ui 恢复。纯 ES module，无框架/依赖。
  */
 import { api } from './api.js';
 import {
   errorState,
   loadingState,
-  renderCommandScreen,
   renderTaskDetail,
   renderTasksScreen,
   renderTeamScreen,
@@ -17,9 +16,10 @@ import {
   renderWorkspaceScreen,
 } from './views.js';
 import { renderDecisionsScreen } from './decisions-view.js';
-import { dispatchCommand, refreshRuntimeQueue, retryCommand, submitLegacyCommand, submitRuntimeMessage } from './runtime-ui.js';
+import { dispatchCommand, retryCommand, submitLegacyCommand, submitRuntimeMessage } from './runtime-ui.js';
 import { handleDecisionAction, refreshDecisionsBadge, syncDecisionsBadge } from './decisions-ui.js';
 import { mountFilesScreen } from './files-screen.js';
+import { mountSessionsScreen } from './sessions-ui.js';
 import { icon } from './ui/primitives.js';
 import { initLayout, syncLayoutDom } from './ui/layout-ui.js';
 
@@ -33,6 +33,7 @@ const navItems = Array.from(document.querySelectorAll('[data-nav]'));
 let taskFilter = 'all';
 let currentScreen = null;
 let currentData = null;
+let cleanupScreen = null;
 let bootRendered = false;
 
 const screens = [
@@ -40,13 +41,18 @@ const screens = [
   { id: 'decisions', title: 'Decisions', load: () => api.getDecisions(), render: (data, param) => renderDecisionsScreen(data, param) },
   { id: 'team', title: 'Team', load: () => api.getTeam(), render: (data) => renderTeamScreen(data) },
   { id: 'tasks', title: 'Tasks', load: () => api.getTasks(), render: (data) => renderTasksScreen(data, taskFilter) },
-  { id: 'command', title: 'Command', load: () => api.getCommands(), render: (data) => renderCommandScreen(data) },
+  { id: 'sessions', title: 'Sessions', load: () => api.getCommands(), render: () => '' },
   { id: 'timeline', title: 'Timeline', load: () => api.getTimeline(50), render: (data) => renderTimelineScreen(data) },
 ];
 
 function routeFromHash() {
   const raw = window.location.hash.replace(/^#/, '').replace(/^\/+/, '');
-  const [id, param] = raw.split('/');
+  let [id, param] = raw.split('/');
+  if (id === 'command') {
+    const target = param ? `#/sessions/${encodeURIComponent(param)}` : '#/sessions';
+    window.history.replaceState(null, '', target);
+    id = 'sessions';
+  }
   const screen = screens.find((item) => item.id === (id || 'workspace')) ?? screens[0];
   let decoded;
   try {
@@ -90,6 +96,7 @@ function enhanceShellIcons() {
 }
 
 async function renderScreen(screen = routeFromHash()) {
+  if (cleanupScreen) { cleanupScreen(); cleanupScreen = null; }
   currentScreen = screen;
   titleNode.textContent = screen.title;
   root.dataset.activeScreen = screen.id;
@@ -100,12 +107,13 @@ async function renderScreen(screen = routeFromHash()) {
     currentData = data;
     if (screen.id === 'workspace' && screen.param === 'files') {
       mountFilesScreen(root, data);
+    } else if (screen.id === 'sessions') {
+      cleanupScreen = mountSessionsScreen(root, data, screen.param);
     } else {
       root.innerHTML = screen.render(data, screen.param);
     }
     syncLayoutDom();
     if (screen.id === 'decisions') syncDecisionsBadge(data);
-    if (screen.id === 'command') void refreshRuntimeQueue();
     setConnection('online', `connected · localhost:${appState.port ?? '—'}`);
   } catch (error) {
     currentData = null;

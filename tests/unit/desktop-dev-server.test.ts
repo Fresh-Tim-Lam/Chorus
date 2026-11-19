@@ -136,7 +136,7 @@ describe('desktop dev server', () => {
     expect(state).toMatchObject({ appName: 'Chorus', appId: 'ai.chorus.desktop', workspaceId: 'chorus', port: server.port });
 
     const html = await (await fetch(`${server.url}/`)).text();
-    for (const token of ['Chorus', 'MVP 常驻工作区 chorus', 'Workspace', 'Team', 'Tasks', 'Command', 'Timeline', `localhost:${server.port}`]) {
+    for (const token of ['Chorus', 'MVP 常驻工作区 chorus', 'Workspace', 'Team', 'Tasks', 'Sessions', 'Timeline', `localhost:${server.port}`]) {
       expect(html).toContain(token);
     }
     expect(html).not.toMatch(/dsh|deepseek/i);

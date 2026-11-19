@@ -14,6 +14,15 @@ export const FILES_EXPLORER_MAX = 320;
 export const FILES_EXPLORER_VIEWER_MIN = 360;
 export const PREVIEW_MIN = 300;
 export const PREVIEW_MAX = 480;
+export const SESSIONS_PANEL_MIN = 240;
+export const SESSIONS_PANEL_MAX = 320;
+export const SESSIONS_MAIN_MIN = 480;
+const SESSIONS_ID_PATTERN = /^C-\d+$/;
+
+export function normalizeSessionsSelectedId(value) {
+  return typeof value === 'string' && SESSIONS_ID_PATTERN.test(value) ? value : null;
+}
+
 export const DEFAULT_LAYOUT = Object.freeze({
   sidebarWidth: 264,
   sidebarCollapsed: false,
@@ -25,6 +34,10 @@ export const DEFAULT_LAYOUT = Object.freeze({
   filesEditorMode: 'preview',
   filesPreviewWidth: 360,
   filesPreviewCollapsed: true,
+  sessionsListWidth: 260,
+  sessionsContextWidth: 260,
+  sessionsContextCollapsed: false,
+  sessionsSelectedId: null,
 });
 
 export function clampSidebarWidth(value, viewportWidth = Number.POSITIVE_INFINITY) {
@@ -50,6 +63,21 @@ export function clampPreviewWidth(value) {
   return Math.round(Math.min(PREVIEW_MAX, Math.max(PREVIEW_MIN, numeric)));
 }
 
+function clampSessionsPanelWidth(value, splitWidth) {
+  const numeric = typeof value === 'number' && Number.isFinite(value) ? value : 260;
+  const available = Number.isFinite(splitWidth) ? splitWidth - SESSIONS_MAIN_MIN - 16 : SESSIONS_PANEL_MAX;
+  const max = Math.max(SESSIONS_PANEL_MIN, Math.min(SESSIONS_PANEL_MAX, available));
+  return Math.round(Math.min(max, Math.max(SESSIONS_PANEL_MIN, numeric)));
+}
+
+export function clampSessionsListWidth(value, splitWidth = Number.POSITIVE_INFINITY) {
+  return clampSessionsPanelWidth(value, splitWidth);
+}
+
+export function clampSessionsContextWidth(value, splitWidth = Number.POSITIVE_INFINITY) {
+  return clampSessionsPanelWidth(value, splitWidth);
+}
+
 export function normalizeLayout(value) {
   const record = typeof value === 'object' && value !== null ? value : {};
   const filesTabs = normalizeTabs(record.filesTabs);
@@ -64,6 +92,10 @@ export function normalizeLayout(value) {
     filesEditorMode: normalizeEditorMode(record.filesEditorMode),
     filesPreviewWidth: clampPreviewWidth(record.filesPreviewWidth),
     filesPreviewCollapsed: record.filesPreviewCollapsed !== false,
+    sessionsListWidth: clampSessionsListWidth(record.sessionsListWidth),
+    sessionsContextWidth: clampSessionsContextWidth(record.sessionsContextWidth),
+    sessionsContextCollapsed: record.sessionsContextCollapsed === true,
+    sessionsSelectedId: normalizeSessionsSelectedId(record.sessionsSelectedId),
   };
 }
 
@@ -106,6 +138,8 @@ export function layoutCssVars(layout) {
     '--sidebar-width': normalized.sidebarCollapsed ? '0px' : `${normalized.sidebarWidth}px`,
     '--split-a': `${Math.round(normalized.splitRatio * 100)}%`,
     '--files-explorer-width': normalized.filesExplorerCollapsed ? '0px' : `${normalized.filesExplorerWidth}px`,
+    '--sessions-list-width': `${normalized.sessionsListWidth}px`,
+    '--sessions-context-width': normalized.sessionsContextCollapsed ? '0px' : `${normalized.sessionsContextWidth}px`,
   };
 }
 
@@ -119,6 +153,14 @@ export function adjustSplitRatio(current, delta) {
 
 export function adjustFilesExplorerWidth(current, delta) {
   return clampFilesExplorerWidth((normalizeLayout({ filesExplorerWidth: current }).filesExplorerWidth) + delta);
+}
+
+export function adjustSessionsListWidth(current, delta) {
+  return clampSessionsListWidth((normalizeLayout({ sessionsListWidth: current }).sessionsListWidth) + delta);
+}
+
+export function adjustSessionsContextWidth(current, delta) {
+  return clampSessionsContextWidth((normalizeLayout({ sessionsContextWidth: current }).sessionsContextWidth) + delta);
 }
 
 export function describeLayout(layout) {

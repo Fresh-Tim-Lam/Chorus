@@ -28,6 +28,7 @@ const devAnnotatorModelJs = read('ui/dev-annotator-model.js');
 const devAnnotatorStyleJs = read('ui/dev-annotator-style.js');
 const devAnnotatorTemplateJs = read('ui/dev-annotator-template.js');
 const devAnnotatorDragJs = read('ui/dev-annotator-drag.js');
+const sessionsViewJs = read('sessions-view.js');
 const renderUtilsJs = read('render-utils.js');
 const stylesCss = read('styles.css');
 const tokensCss = read('ui/tokens.css');
@@ -47,8 +48,8 @@ const decisionsCss = read('ui/decisions.css');
 const mainTs = readFileSync(path.join(repoRoot, 'src', 'desktop', 'main.ts'), 'utf8');
 const daemonMainTs = readFileSync(path.join(repoRoot, 'src', 'daemon', 'main.ts'), 'utf8');
 
-const UI_FILES = ['ui/tokens.css', 'ui/base.css', 'ui/controls.css', 'ui/panels.css', 'ui/layout.css', 'ui/decisions.css', 'ui/files.css', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js', 'ui/icons.js', 'ui/layout.js', 'ui/layout-ui.js', 'ui/files-model.js', 'ui/files-navigation.js', 'ui/files-tree.js', 'ui/files-viewer.js', 'ui/dev-annotator-model.js', 'ui/dev-annotator-style.js', 'ui/dev-annotator-template.js', 'ui/dev-annotator-drag.js', 'ui/README.md'];
-const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'files-workbench.js', 'dev-annotator.js', 'render-utils.js', ...UI_FILES, 'README.md'];
+const UI_FILES = ['ui/tokens.css', 'ui/base.css', 'ui/controls.css', 'ui/panels.css', 'ui/layout.css', 'ui/decisions.css', 'ui/files.css', 'ui/sessions.css', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js', 'ui/icons.js', 'ui/layout.js', 'ui/layout-ui.js', 'ui/files-model.js', 'ui/files-navigation.js', 'ui/files-tree.js', 'ui/files-viewer.js', 'ui/dev-annotator-model.js', 'ui/dev-annotator-style.js', 'ui/dev-annotator-template.js', 'ui/dev-annotator-drag.js', 'ui/README.md'];
+const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'files-workbench.js', 'sessions-model.js', 'sessions-view.js', 'sessions-ui.js', 'dev-annotator.js', 'render-utils.js', ...UI_FILES, 'README.md'];
 
 describe('S1 smoke invariants in the shell skeleton', () => {
   it('keeps brand icon, shell footer, workspace label and port placeholder', () => {
@@ -65,10 +66,13 @@ describe('S1 smoke invariants in the shell skeleton', () => {
 
   it('keeps exactly six [data-nav] buttons with the expected labels', () => {
     const navs = [...indexHtml.matchAll(/data-nav="([a-z]+)"/g)].map((match) => match[1]);
-    expect(navs).toEqual(['workspace', 'decisions', 'team', 'tasks', 'command', 'timeline']);
-    for (const label of ['Workspace', 'Decisions', 'Team', 'Tasks', 'Command', 'Timeline']) {
+    expect(navs).toEqual(['workspace', 'decisions', 'team', 'tasks', 'sessions', 'timeline']);
+    for (const label of ['Workspace', 'Decisions', 'Team', 'Tasks', 'Sessions', 'Timeline']) {
       expect(indexHtml).toContain(`>${label}</span>`);
     }
+    expect(indexHtml).toContain('data-testid="nav-sessions"');
+    expect(indexHtml).toContain('data-nav-icon="nav-command"');
+    expect(indexHtml).not.toContain('data-nav="command"');
     expect(indexHtml).toContain('data-decisions-badge');
     expect(mainTs).toContain('navCount: Array.isArray(probe.navLabels) && probe.navLabels.length === 6');
     expect(mainTs).toContain("'Decisions'");
@@ -78,10 +82,13 @@ describe('S1 smoke invariants in the shell skeleton', () => {
 });
 
 describe('six-screen hash routing and API usage', () => {
-  it('defines all six hash routes', () => {
-    for (const route of ['#/workspace', '#/decisions', '#/team', '#/tasks', '#/command', '#/timeline']) {
+  it('defines all six hash routes with Sessions replacing Command', () => {
+    for (const route of ['#/workspace', '#/decisions', '#/team', '#/tasks', '#/sessions', '#/timeline']) {
       expect(indexHtml).toContain(`data-route="${route}"`);
     }
+    expect(appJs).toContain("id === 'command'");
+    expect(appJs).toContain("'#/sessions'");
+    expect(appJs).toContain('replaceState');
     expect(appJs).toContain('dataset.route');
     expect(appJs).toContain("addEventListener('hashchange'");
     expect(indexHtml).toContain('data-testid="screen-root"');
@@ -99,14 +106,16 @@ describe('six-screen hash routing and API usage', () => {
 
 describe('screen content and three states', () => {
   it('renders every screen with data and empty/loading/error states', () => {
-    for (const screenId of ['workspace', 'decisions', 'team', 'tasks', 'command', 'timeline']) {
-      const source = screenId === 'command' ? commandViewJs : screenId === 'decisions' ? decisionsViewJs : viewsJs;
+    for (const screenId of ['workspace', 'decisions', 'team', 'tasks', 'timeline']) {
+      const source = screenId === 'decisions' ? decisionsViewJs : viewsJs;
       expect(source).toContain(`data-screen="${screenId}"`);
     }
+    expect(sessionsViewJs).toContain('data-screen="sessions"');
     expect(viewsJs).toContain('export function renderWorkspaceScreen');
     expect(viewsJs).toContain('export function renderTeamScreen');
     expect(viewsJs).toContain('export function renderTasksScreen');
     expect(commandViewJs).toContain('export function renderCommandScreen');
+    expect(sessionsViewJs).toContain('export function renderSessionsScreen');
     expect(viewsJs).toContain('export function renderTimelineScreen');
     expect(viewsJs).toContain('export function loadingState');
     expect(viewsJs).toContain('export function errorState');

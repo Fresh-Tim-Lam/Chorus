@@ -2,7 +2,7 @@
  * Chorus 六屏中的四屏视图渲染（S2-2；S3-3f 迁移四屏到 ui 工厂）：纯函数 —— API 数据 → HTML 字符串。
  *
  * 不做 fetch、不碰 DOM、不持状态；动态数据全部经 escapeHtml；控件来自 ui/ 工厂
- * （buttons/panels/cards/rows/state），Command 屏保持 command-view.js 原结构。
+ * （buttons/panels/cards/rows/state），旧 command-view 收进 Sessions Advanced；
  * 三态：loading / error / empty 由 ui/feedback 提供，app.js 负责切换。
  */
 import { escapeHtml, formatTime } from './render-utils.js';
@@ -80,7 +80,7 @@ export function renderWorkspaceScreen(snapshot) {
         <div class="quick-links">
           ${button({ label: '查看任务', variant: 'secondary', attrs: { 'data-goto': '#/tasks' } })}
           ${button({ label: '查看团队', variant: 'secondary', attrs: { 'data-goto': '#/team' } })}
-          ${button({ label: '提交命令', variant: 'secondary', attrs: { 'data-goto': '#/command' } })}
+          ${button({ label: '打开 Sessions', variant: 'secondary', attrs: { 'data-goto': '#/sessions' } })}
         </div>`,
       })}
       ${panel({
