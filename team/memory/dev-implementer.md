@@ -1,24 +1,6 @@
 # 记忆卡：dev-implementer
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 19 older section(s) · truncated: true -->
-
-## dev-implementer · 实现：决策/拍板协议 + 持久 API + 最小 Decision Inbox
-<!-- task-id: task-59 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-59「实现：决策/拍板协议 + 持久 API + 最小 Decision Inbox」：src/daemon/decision-protocol.ts, src/daemon/decision-validation.ts, src/daemon/decision-store.ts, src/daemon/decision-routes.ts, src/daemon/read-routes.ts, src/daemon/api.ts, src/runtime/decision-client.ts, src/daemon/README.md, src/runtime/README.md, src/desktop/renderer/decisions-view.js, src/desktop/renderer/decisions-ui.js, src/desktop/renderer/command-view.js, src/desktop/renderer/app.js, src/desktop/renderer/api.js, src/desktop/renderer/styles.css, src/desktop/renderer/README.md, tests/unit/decision-store.test.ts, tests/unit/decision-api.test.ts, tests/unit/decision-client.test.ts, tests/unit/desktop-renderer.test.ts
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\command-view.js": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\daemon\README.md": file has not been read — read the file, then retry
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 20 older section(s) · truncated: true -->
 
 ## dev-implementer · 实现：MVP 文档编译/预览（Markdown 适配器，带源码范围）
 <!-- task-id: task-62 -->
@@ -37,6 +19,8 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
+
+
 ## dev-implementer · 前端 P0-A：设计 token/组件工厂 + 现有五屏迁移
 <!-- task-id: task-64 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -53,6 +37,8 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
+
 ## dev-implementer · 前端 P0-B：Decisions 屏/6 导航/可拖拽布局/收口
 <!-- task-id: task-65 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -65,6 +51,37 @@ authority: machine
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\feedback.js": file has not been read — read the file, then retry
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\views.js": file has not been read — read the file, then retry
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\ui-factories.test.ts": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+## dev-implementer · 实现：只读工作区文件树/文件 API（IDE Explorer 数据层）
+<!-- task-id: task-69 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-69「实现：只读工作区文件树/文件 API（IDE Explorer 数据层）」：src/daemon/read-routes.ts, tests/unit/workspace-files-api.test.ts
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\daemon\read-routes.ts": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · 重构：拆分 read-routes 满足 L12 棘轮（不改 API）
+<!-- task-id: task-71 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-71「重构：拆分 read-routes 满足 L12 棘轮（不改 API）」：src/daemon/read-routes.ts, src/daemon/read-routes-impl.ts, tests/unit/workspace-files-api.test.ts
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）
