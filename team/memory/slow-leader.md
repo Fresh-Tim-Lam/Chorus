@@ -23,6 +23,7 @@ authority: machine
 
 
 
+
 ## slow-leader · D45/0018：需求路由规则 v0 + 3 条真实消息演练
 <!-- task-id: task-48 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -37,6 +38,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 
@@ -61,6 +63,7 @@ authority: machine
 
 
 
+
 ## slow-leader · 设计：多层记忆兜底 + 慢 leader 指引（避免多余消息跳）
 <!-- task-id: task-51 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -76,6 +79,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 
@@ -95,6 +99,7 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
+
 ## slow-leader · 补辩证机制：下游挑战通道与升级/直面用户边界
 <!-- task-id: task-54 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -110,6 +115,7 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## slow-leader · 架构：多工作区注册/切换与 daemon 生命周期
 <!-- task-id: task-81 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -118,6 +124,21 @@ authority: machine
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
 （本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## slow-leader · 审计：src 模块目录组织与重构方案（daemon/runtime/desktop/tasks）
+<!-- task-id: task-94 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-94「审计：src 模块目录组织与重构方案（daemon/runtime/desktop/tasks）」：docs/architecture/src-module-layout-audit.md, docs/architecture/README.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 team_task_update 失败：Error: stale team task "task-94" revision 2; current revision is 1
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）
