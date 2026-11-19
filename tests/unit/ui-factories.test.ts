@@ -85,6 +85,15 @@ describe('ui primitives', () => {
     // 旧 36 的 20/24 变体快照 hash（与 task-70 HEAD icons.js 一致）；只追加新 8 项。
     expect(createHash('sha256').update(JSON.stringify(old36)).digest('hex')).toBe('8c021a6fc1f7d5c1b5bfd1390b842ea8f262448be854fcd8252fa853f5c3f2cb');
   });
+
+  it('does not draw a dashed frame around real SVG icons', () => {
+    const css = read('ui/controls.css');
+    const baseRule = css.slice(css.indexOf('.c-icon {'), css.indexOf('}', css.indexOf('.c-icon {')));
+    expect(baseRule).not.toContain('border');
+    expect(css).toContain('.c-icon.is-missing');
+    expect(icon('nav-tasks')).not.toContain('is-missing');
+    expect(icon('missing-icon-for-test')).toContain('is-missing');
+  });
 });
 
 describe('ui panels/feedback/status', () => {

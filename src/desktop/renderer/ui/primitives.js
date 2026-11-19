@@ -28,7 +28,7 @@ export function icon(name, size = 16, title = '') {
   const variant = getIcon(name, sizeValue);
   if (!variant) {
     if (typeof console !== 'undefined') console.warn(`[chorus-ui] missing icon: ${name}`);
-    return `<span class="c-icon c-icon--${sizeValue}" data-icon="${escapeAttr(name ?? 'unknown')}" aria-hidden="true"${title ? ` title="${escapeAttr(title)}"` : ''}></span>`;
+    return `<span class="c-icon c-icon--${sizeValue} is-missing" data-icon="${escapeAttr(name ?? 'unknown')}" aria-hidden="true"${title ? ` title="${escapeAttr(title)}"` : ''}></span>`;
   }
   return `<svg class="c-icon c-icon--${sizeValue}" data-icon="${escapeAttr(name)}" width="${sizeValue}" height="${sizeValue}" viewBox="0 0 ${variant.viewBox} ${variant.viewBox}" fill="none" stroke="currentColor" aria-hidden="true" focusable="false"${title ? ` role="img" aria-label="${escapeAttr(title)}"` : ''}>${variant.elements.join('')}</svg>`;
 }
