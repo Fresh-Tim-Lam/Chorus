@@ -2,7 +2,7 @@
 
 > **用途**：slow-leader（低频、深思考的架构/需求分析副手）**自己的**记忆工作区：记录读过什么、当前立场、待验证项、给 Lead 的第二意见草稿。它不是团队公告板，也不是用户原话档案。
 > **目标读者**：slow-leader（写者）、Lead（读者）。其他成员默认只读，除非 Lead 指派。
-> **关联**：[`../design/0018-fast-slow-leadership-and-requirement-triage.md`](../design/0018-fast-slow-leadership-and-requirement-triage.md)（本角色的设计与边界）、[`../design/0019-human-facing-communication-skill.md`](../design/0019-human-facing-communication-skill.md)（人面翻译归快 leader）、[`../architecture/overview.md`](../architecture/overview.md)（我维护的 overview）、[`../requirements/README.md`](../requirements/README.md)（需求路由规则/场景/评测，本角色维护）、[`../chronicle/README.md`](../chronicle/README.md)（用户原话唯一档案，只读）、[`../../AGENTS.md`](../../AGENTS.md) §6（记忆机制）、[`../../team/memory/README.md`](../../team/memory/README.md)（团队记忆卡）。
+> **关联**：[`../design/0018-fast-slow-leadership-and-requirement-triage.md`](../design/0018-fast-slow-leadership-and-requirement-triage.md)（本角色的设计与边界）、[`../design/0019-human-facing-communication-skill.md`](../design/0019-human-facing-communication-skill.md)（人面翻译归快 leader）、[`../design/0020-layered-memory-and-slow-leader-guidance.md`](../design/0020-layered-memory-and-slow-leader-guidance.md)（多层记忆兜底；本角色只给指引）、[`../fast-leader/README.md`](../fast-leader/README.md)（快 leader 指针记忆，本角色月度审计）、[`../architecture/overview.md`](../architecture/overview.md)（我维护的 overview）、[`../requirements/README.md`](../requirements/README.md)（需求路由规则/场景/评测，本角色维护）、[`../chronicle/README.md`](../chronicle/README.md)（用户原话唯一档案，只读）、[`../../AGENTS.md`](../../AGENTS.md) §6（记忆机制）、[`../../team/memory/README.md`](../../team/memory/README.md)（团队记忆卡）。
 
 ## 职责
 
@@ -16,6 +16,7 @@
 
 - **不接首屏**：不逐条回复用户消息；高频分类/确认/直通由 Lead（快 leader）负责。
 - **不直接对用户输出**：人面翻译/取舍由快 leader 负责（0019）；本角色只产出“可翻译的四段式结构化事实”（事实/提议/风险/建议 + 来源），供 Lead 改写为用户语言。
+- **不当二传手/代查**：快 leader 遗忘细节时，本角色按 0020 只给“去哪查/找谁/约束/风险/下一步”的指引（≤10 行），由快 leader 直连档案/成员/代码；不替快 leader 读完源再转述。
 - **不抄录**：用户原话唯一档案在 `docs/chronicle/`（todo-curator 维护）；我只读，且**不复制全文**到本工作区或 overview。
 - **不派单、不验收、不改任务状态**：只产出提议与证据；Lead 决策后由 Lead/执行者执行。
 - **不改** `AGENTS.md`、`todo/`、`src/`、`tests/`、`artifacts/`、品牌资产、工具（`tool/`）与 `.chorus/` 运行数据。
@@ -112,3 +113,4 @@ docs/slow-leader/
 | 2026-11-19 | 首版：职责/边界/依赖/设计取舍/约束、触发白名单、工作流程、第二意见四段式、记忆卫生（slow-leader，task-46）。 |
 | 2026-11-19 | 增加 `docs/requirements/` 归属与更新节奏；职责 #3 更新为“v0 已建立待批准”（slow-leader，task-48）。 |
 | 2026-11-19 | 明确“不直接对用户输出”：人面翻译归快 leader（0019）；本角色只提供四段式结构化事实（slow-leader，task-49）。 |
+| 2026-11-19 | 明确“不当二传手/代查”：按 0020 只给指引；关联 0020/fast-leader（slow-leader，task-51）。 |

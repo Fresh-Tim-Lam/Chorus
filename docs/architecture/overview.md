@@ -1,7 +1,7 @@
 # Chorus 项目 overview（运行态摘要）
 
 > **状态**：生效（slow-leader 维护，2026-11-19 首版）。
-> **最后核验**：`2026-11-19T09:15:35+08:00`（Asia/Shanghai），核验点：git HEAD `c09a5b5`；工作区唯一修改 `team/dispatch-log.jsonl`；本轮未跑测试/构建门禁。
+> **最后核验**：`2026-11-19T10:02:56+08:00`（Asia/Shanghai），核验点：git HEAD `5630734`；本轮核验 docs/README 索引、workspace roster、plan D45–D49、chronicle 条目；未跑测试/构建门禁。
 > **用途**：一屏回答“Chorus 现在是什么、哪些能力已实现、还缺什么、团队是谁、有哪些已知文档漂移”，供 Lead、用户、新成员与 Agent 快速进入状态。
 > **目标读者**：Lead、用户、新加入成员、需要判断现状的 Agent。
 > **关联**：[`README.md`](README.md)（本目录规则）、[`../../AGENTS.md`](../../AGENTS.md)、[`../../todo/plan.md`](../../todo/plan.md)、[`../design/0018-fast-slow-leadership-and-requirement-triage.md`](../design/0018-fast-slow-leadership-and-requirement-triage.md)、[`../../arch/README.md`](../../arch/README.md)、[`../chronicle/README.md`](../chronicle/README.md)。
@@ -95,10 +95,10 @@
 
 | # | 漂移 | 事实 | 建议处理 |
 |---|---|---|---|
-| D-1 | 团队事实双源 | `.chorus/workspace.json` 与 `AGENTS.md` 头部（2026-11-17）、根 `README.md` 状态段（2026-11-17）仍记 **6 人**（缺 todo-curator、slow-leader）；运行时实际 8 人（含 Lead） | Lead 同步三处；同步前以本页 §5 roster 为准 |
-| D-2 | 计划自相矛盾 | `todo/plan.md` 的 P0 任务清单里 S1-1/S2-1/S3-1 写“未开始”，但同文件 D9/D10 状态条与任务事实显示已完成；DSH 共享任务板 task-29（S2-2）仍 `pending`，而 D10 记 S2-2 完成 | Lead 核对任务板并修 plan |
+| D-1 | 团队事实双源（**已解决**） | `AGENTS.md` 头部/§2、`.chorus/workspace.json`、`team/module-owners.md` 已同步 **8 人**（含 todo-curator、slow-leader，D-049）；`chorus-dev` taskTeam 仍只登记原 6 人、status=migrating（有意为之，不擅自塞新成员） | 已由 Lead 同步；taskTeam 迁移时再按迁移清单处理 |
+| D-2 | 计划状态需持续核对 | `todo/plan.md` 任务清单与 D 编号状态条可能不同步（如 S1-1/S2-1/S3-1 行）；DSH 共享任务板个别任务状态需 Lead 核对 | Lead 核对任务板后修 plan；overview 不据此判断 |
 | D-3 | `docs/reference/architecture.md` 过时 | 该文件 v0（2026-11-16）称“模块均为骨架（只有 README，无实现）”；S3 已有 runtime/daemon/tasks 等实现 | 保留为“架构草案”，由架构 owner 另立更新；本页不据此判断现状 |
-| D-4 | docs 索引未登记新目录 | `docs/README.md` 子目录表缺 `chronicle/`、`architecture/`、`slow-leader/` | Lead 在 `docs/README.md` 登记（本轮新增目录不在 slow-leader 写域） |
+| D-4 | docs 索引（**部分解决**） | `docs/README.md` 已登记 `chronicle/`、`architecture/`、`slow-leader/`、`requirements/`、0018/0019/requirements 文档（D-049 及后续）；**`fast-leader/` 与 0020 尚未登记**（本轮新增，Lead 写域） | Lead 在 `docs/README.md` 登记 `fast-leader/`、0020 及 0020 相关条目 |
 
 ## 6. 关键事实源地图（去哪看什么）
 
@@ -107,7 +107,9 @@
 | 团队契约 / 写域 / 验收阶梯 / 机制开关 | [`AGENTS.md`](../../AGENTS.md)、[`.chorus/metrics.yaml`](../../.chorus/metrics.yaml) |
 | 当前计划 / 待办 / 开放问题 | [`todo/plan.md`](../../todo/plan.md)、[`todo/requests.md`](../../todo/requests.md)、[`todo/decisions.md`](../../todo/decisions.md) |
 | 用户到底在何时说了什么（逐字） | [`docs/chronicle/user-words.md`](../chronicle/user-words.md)（todo-curator 维护；条目状态见其 README） |
-| 设计决策与论证 | `docs/design/00NN-*.md`（0012 壳/daemon 生命周期；0013 skill/worklog；0014 SE 团队；0015 索引边界；0016 团队可视化；0017 AOCI；0018 快/慢 leader） |
+| 设计决策与论证 | `docs/design/00NN-*.md`（0012 壳/daemon 生命周期；0013 skill/worklog；0014 SE 团队；0015 索引边界；0016 团队可视化；0017 AOCI；0018 快/慢 leader；0019 人-agent 沟通；0020 多层记忆兜底） |
+| 需求路由 / 人话输出 / 遗忘协议 | `docs/requirements/`（README、scenarios、triage-rules、evaluation、human-communication、context-recovery、drill-2026-11-19） |
+| 快 leader 指针记忆（提案） | `docs/fast-leader/pointer-index.md`（骨架，待 Lead 确认后启用；只存指针） |
 | 图示契约（C4/流程） | `arch/README.md` + `arch/*.cvn.yaml` + Covenant 看板 |
 | 运行时实现与边界 | `src/runtime/README.md`、`src/daemon/README.md`、`src/desktop/`、`src/tasks/README.md` |
 | 派发与收口流水 | `team/dispatch-log.jsonl`、`team/memory/<member>.md` |
@@ -116,7 +118,7 @@
 
 ## 7. 当前主要风险/缺口（Top 5）
 
-1. **单 Lead 上下文瓶颈**：所有用户消息、分类、派发、深设计共享 Lead 上下文；本页配套设计见 0018（快/慢 leader、通道、场景分类）。
+1. **单 Lead 上下文瓶颈**：所有用户消息、分类、派发、深设计共享 Lead 上下文；配套设计见 0018（快/慢 leader、通道、场景分类）与 0020（多层记忆兜底/慢 leader 指引，避免多跳）。
 2. **6 角色团队迁入未完成**：S3-3b-3b 未开始；当前 Command 只能跑单 Lead 只读单轮，不能真实调度团队。
 3. **审批/denied 语义缺失**：只读拦截时命令状态可能仍为 `completed`，调用方不能把 completed 一律当成功。
 4. **索引/契约工具未闭环**：AOCI 未接 Chorus、Covenant 团队可视化/组织契约未建；文档靠人工同步（本页已登记 4 处漂移）。
@@ -125,14 +127,30 @@
 ## 8. 提案/计划（非现状，明确标注）
 
 - 快/慢 leader 与需求分类：见 [0018](../design/0018-fast-slow-leadership-and-requirement-triage.md)（提议，待裁决 Q1–Q8）；
+- 人-agent 沟通规范（快 leader“人话翻译”）：见 [0019](../design/0019-human-facing-communication-skill.md)（提议；P0 人工检查单 `docs/requirements/human-communication.md`）；
+- 多层记忆兜底 + 慢 leader 指引：见 [0020](../design/0020-layered-memory-and-slow-leader-guidance.md)（提议；`docs/fast-leader/` 骨架待 Lead 启用）；
+- 需求路由/评测 v0：`docs/requirements/`（规则 candidate，待 Lead 批准；演练见 `drill-2026-11-19.md`）；
+- 上下文遗忘回答协议：`docs/requirements/context-recovery.md`（生效，D49）；
 - 团队架构可视化（0016）与 AOCI 独立实例（0017）：提议，未实施；
 - skill/worklog（0013）、SE 知识团队（0014）、模块 owner 粒度（0015 生效）：按 `todo/plan.md` D20–D44 排期；
 - 6 角色团队迁移/自举：S3-3b-3b（D28），未开始。
+
+## 9. 记忆分层与兜底（提案，见 0020）
+
+| 层 | 内容 | 状态（2026-11-19） |
+|---|---|---|
+| L1 热上下文 | 当前会话 | 现状（易丢失） |
+| L2 快 leader 指针记忆 | `docs/fast-leader/pointer-index.md`（索引级缓存） | **提案/骨架**，待 Lead 确认后启用；只存指针与元数据 |
+| L3 overview/架构知识 | 本文件 + `docs/slow-leader/` | 现状（本文件由 slow-leader 维护） |
+| L4 持久档案/证据/代码/成员 | chronicle、decisions、任务板、repo、成员 | 现状（权威源） |
+
+**检索顺序**：L1 → L2（命中且 TTL 内 → 直接去 L4 取证）→ L4（有指针时）→ L3（未命中/需判断 → 要一条指引）→ L4（按指引深入）→ 用户确认/登记缺口。**L2/L3 不替代 L4 事实源**；慢 leader 只给指引、不代查（避免多一跳）。
 
 ## 变更记录与核验方式
 
 | 日期 | 变更 |
 |---|---|
 | 2026-11-19 | 首版（slow-leader，task-46）：定位、运行时架构、S1–S3 状态、工具链、团队与 4 处漂移、事实源地图、风险。 |
+| 2026-11-19 | 复核更新（slow-leader，task-51）：HEAD 5630734；D-1/D-4 标记已解决/部分解决；补 0019/0020/requirements/fast-leader/context-recovery 指针；新增 §9 记忆分层（提案）。 |
 
 **核验命令（只读）**：`git rev-parse --short HEAD`、`git status --porcelain`、`Get-ChildItem .chorus`、本会话 `list_agents`、`team_task_list`、读 `src/runtime/README.md`/`src/daemon/README.md`/`arch/README.md`/`docs/chronicle/README.md`。下次更新前先重跑这些核验，并更新 `last_verified_at`。

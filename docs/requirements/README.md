@@ -63,7 +63,7 @@
 | [`decisions.md`](decisions.md) | 需求相关裁决 → `todo/decisions.md` 链接 | v0 草案 |
 | [`drill-2026-11-19.md`](drill-2026-11-19.md) | 3 条真实用户消息路由演练（分类/通道/结果/误判/缺口） | 已完成（样本） |
 | [`human-communication.md`](human-communication.md) | 面向用户的 H1–H10 人话输出检查单 + 30 秒自检 + 3 组短示例 + 例外 | v0 草案 |
-| [`context-recovery.md`](context-recovery.md) | 上下文遗忘时：先承认、查 chronicle/overview/决策/任务证据、四段式回答、找不到就问；不编造 | v0（2026-11-19） |
+| [`context-recovery.md`](context-recovery.md) | 上下文遗忘时：先承认、查 chronicle/overview/决策/任务证据、四段式回答、找不到就问；§3.1 含本地兜底/慢 leader 指引（0020） | v0（2026-11-19） |
 
 ## 变更记录
 
@@ -71,3 +71,4 @@
 |---|---|
 | 2026-11-19 | 初始化目录与五段语料；场景表/分流规则/评测方法/决策链接 + 3 条真实消息演练（slow-leader，task-48，待 Lead 批准）。 |
 | 2026-11-19 | 新增 `human-communication.md`（人话输出检查单，依据 0019）；索引补登（slow-leader，task-49，待 Lead 批准）。 |
+| 2026-11-19 | `context-recovery.md` 增加 §3.1 本地兜底/慢 leader 指引（链接 0020）；索引说明补 0020（slow-leader，task-51）。 |

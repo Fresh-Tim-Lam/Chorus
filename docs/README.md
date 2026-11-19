@@ -19,6 +19,7 @@
 | `architecture/` | 项目运行态 overview（慢 leader 维护；事实/提案分离） | [`architecture/README.md`](architecture/README.md) |
 | `slow-leader/` | 慢 leader 记忆工作区（低频触发/第二意见） | [`slow-leader/README.md`](slow-leader/README.md) |
 | `requirements/` | 需求分类、路由规则、评测与演练（slow-leader 起草、Lead 批） | [`requirements/README.md`](requirements/README.md) |
+| `fast-leader/` | 快 leader 的指针记忆与检索缓存（只存指针，不复制事实） | [`fast-leader/README.md`](fast-leader/README.md) |
 | `prompts/` | 可复用提示词模板 | [`prompts/README.md`](prompts/README.md) |
 | `refs/` | 开发参考资料摘录 | [`refs/README.md`](refs/README.md) |
 | `migration/` | DSH 过渡团队/工作区迁移冻结包与 parity 记录 | [`migration/README.md`](migration/README.md) |
@@ -64,6 +65,7 @@
 | [`design/0017-aoci-chorus-bootstrap.md`](design/0017-aoci-chorus-bootstrap.md) | 为 Chorus 配独立 AOCI 实例：注册/scope/baseline/首索引/维护 owner（提议） |
 | [`design/0018-fast-slow-leadership-and-requirement-triage.md`](design/0018-fast-slow-leadership-and-requirement-triage.md) | 快/慢 leader、抄录通道、需求分类与场景分流（提议） |
 | [`design/0019-human-facing-communication-skill.md`](design/0019-human-facing-communication-skill.md) | 快 leader 的人-agent沟通规范：去黑话、人话翻译、输出检查单（提议） |
+| [`design/0020-layered-memory-and-slow-leader-guidance.md`](design/0020-layered-memory-and-slow-leader-guidance.md) | 多层记忆兜底、快 leader 指针记忆、慢 leader 指引协议（避免多跳） |
 | [`requirements/human-communication.md`](requirements/human-communication.md) | 人对人输出检查单 H1–H10、示例与例外 |
 | [`chronicle/README.md`](chronicle/README.md) | 用户原话时间戳档案：原文/摘要分离、append-only、幂等 |
 | [`architecture/overview.md`](architecture/overview.md) | 项目 overview：运行态事实、角色、状态与漂移（慢 leader 维护） |

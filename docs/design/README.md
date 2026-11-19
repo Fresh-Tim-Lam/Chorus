@@ -27,6 +27,7 @@
 | [`0017-aoci-chorus-bootstrap.md`](0017-aoci-chorus-bootstrap.md) | AOCI 给 Chorus 配独立实例：`aoci-chorus` MCP、scope/baseline/首索引、owner 与不污染现有实例 | 提议（待确认，D43–D44） |
 | [`0018-fast-slow-leadership-and-requirement-triage.md`](0018-fast-slow-leadership-and-requirement-triage.md) | 快/慢 leader、抄录/留痕通道、需求分析与场景分类：单 Lead 瓶颈拆解、消息通道与防失真、场景决策表、文档体系与实现路径 | 提议（待确认，Q1–Q8；P0 文档/手动流程） |
 | [`0019-human-facing-communication-skill.md`](0019-human-facing-communication-skill.md) | 快 leader 的人-agent 沟通规范与“人话翻译”skill：唯一人面通道、R1–R10 规则、skill 卡、5 组 before/after、与 0018/chronicle/overview 接口 | 提议（待确认，P0 人工模板） |
+| [`0020-layered-memory-and-slow-leader-guidance.md`](0020-layered-memory-and-slow-leader-guidance.md) | 多层记忆兜底（L1–L4）+ 快 leader 指针记忆 + 慢 leader 只给指引协议；回答“是否冗余/是否多跳” | 提议（待确认，P0 人工） |
 | [`brand/README.md`](brand/README.md) | 品牌与视觉设计小组：职责、边界、产出与验收 | 生效（设计小组） |
 
 ## ADR 规则

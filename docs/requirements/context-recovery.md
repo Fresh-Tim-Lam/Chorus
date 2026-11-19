@@ -3,7 +3,7 @@
 > **状态**：v0（2026-11-19，Lead 起草；供快 leader 在上下文被压缩/遗忘后使用）。
 > **用途**：用户问到旧细节，而快 leader 的当前上下文里没有时，规定“怎么查、怎么答、怎么承认不知道”，避免编造或把内部编号端给用户。
 > **目标读者**：Lead（快 leader）、slow-leader、todo-curator、所有面向用户的成员。
-> **关联**：[`human-communication.md`](human-communication.md)、[`../chronicle/README.md`](../chronicle/README.md)、[`../architecture/overview.md`](../architecture/overview.md)、[`../../todo/decisions.md`](../../todo/decisions.md)、[`../../todo/plan.md`](../../todo/plan.md)。
+> **关联**：[`human-communication.md`](human-communication.md)、[`../design/0020-layered-memory-and-slow-leader-guidance.md`](../design/0020-layered-memory-and-slow-leader-guidance.md)（四层兜底/快 leader 指针记忆/慢 leader 指引协议）、[`../fast-leader/README.md`](../fast-leader/README.md)、[`../chronicle/README.md`](../chronicle/README.md)、[`../architecture/overview.md`](../architecture/overview.md)、[`../../todo/decisions.md`](../../todo/decisions.md)、[`../../todo/plan.md`](../../todo/plan.md)。
 
 ## 1. 触发条件
 
@@ -37,6 +37,16 @@
 4. 任务板、派发记录、工作轨迹、评审：实际做了什么、证据在哪；
 5. 代码、提交、产物、运行状态：现在到底是不是这样；
 6. 仍不明确：问用户一个收窄问题（不超过一个），或请 slow-leader 从设计角度补判断。
+
+### 3.1 本地兜底与慢 leader 指引（见 0020）
+
+上面的检索顺序在 **L2 指针记忆** + **L3 慢 leader 指引**加持下可更快；完整设计见 [`../design/0020-layered-memory-and-slow-leader-guidance.md`](../design/0020-layered-memory-and-slow-leader-guidance.md)。本节只记执行要点，不重复长文：
+
+1. **先查 L2**：`docs/fast-leader/pointer-index.md`（索引级缓存；命中且 TTL 内 → 直接去权威源，**不以标签为答案**）；
+2. **L2 未命中/过期/需要判断** → 向 slow-leader 要**一条指引**（去哪查/找谁/约束/风险/下一步/不确定，≤10 行），**不要求慢 leader 代查或代答**；
+3. 拿到指引后**快 leader 自己**去 chronicle/decisions/任务板/代码/成员处取证；慢 leader 不当中转站；
+4. 简单查询（原话、状态、谁负责、代码现状）**不咨询**慢 leader；
+5. 查不到：按 §2.6 承认并问一个收窄问题；同时在本条协议/任务里登记缺口并指定 owner（原话缺失→todo-curator；实现不明→dev）。
 
 ## 4. 回答格式（对用户）
 
@@ -77,3 +87,4 @@
 | 日期 | 变更 |
 |---|---|
 | 2026-11-19 | 初版：触发条件、回答原则、检索顺序、回答格式、升级分工、局限与验收场景（Lead）。 |
+| 2026-11-19 | 增加 §3.1 本地兜底与慢 leader 指引（链接 0020，不重复长文）；关联补 0020/fast-leader（slow-leader，task-51）。 |
