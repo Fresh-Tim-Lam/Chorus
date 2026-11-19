@@ -2,7 +2,7 @@
 
 > **用途**：Chorus 桌面壳里的六屏 UI（Workspace / Decisions / Team / Tasks / Command / Timeline），消费 daemon API，纯 HTML/CSS/ES module（无框架、无构建步骤）。
 > **目标读者**：UI 实现者、验收者、S3 迁移者。
-> **状态**：MVP（S2-2）+ S3-3c 队列/慢 leader + S3-3d Decision Inbox + **P0-B/C/D UI-6..15**（Decisions、6 nav、layout localStorage、Command 工厂、Files A-lite tabs/breadcrumb/history/Preview-Source；2026-11-19；真实视觉 L6 交设计组/用户）。
+> **状态**：MVP（S2-2）+ S3-3c 队列/慢 leader + S3-3d Decision Inbox + **P0-B/C/D UI-6..15**（Decisions、6 nav、layout localStorage、Command 工厂、Files A-lite tabs/breadcrumb/history/Preview-Source；2026-11-19；真实视觉 L6 交设计组/用户）+ **dev 批注板（task-78，dev-only shadow overlay）**。
 
 ## 职责
 
@@ -12,7 +12,8 @@
 - [`views.js`](views.js)：Workspace/Team/Tasks/Timeline 四屏纯渲染函数；Workspace 含 Overview/Files 模式条；Tasks 使用可拖拽分栏；
 - [`files-screen.js`](files-screen.js)：**Workspace Files 模式壳（A-lite）**——Overview↔Files 头、Explorer toggle、当前文件、挂载 workbench；只读；
 - [`files-workbench.js`](files-workbench.js)：**UI-13/14/15**——全高 Explorer+editor、多 tabs（≤10，持久化 path）、可点击 breadcrumb、Alt←/→ 会话 history、Markdown Preview/Source、空/错误/大文件状态；
-- [`ui/`](ui/README.md)：**token/base + 控件工厂 + 图标/layout/decisions/files**——`files.css`/`files-model.js`/`files-navigation.js`/`files-tree.js`/`files-viewer.js`、`tokens.css`/`base.css`/`controls.css`/`panels.css`/`layout.css`/`decisions.css`、`html.js`/`primitives.js`/`feedback.js`/`panels.js`/`status.js`/`icons.js`/`layout.js`/`layout-ui.js`；
+- [`dev-annotator.js`](dev-annotator.js)：**task-78 dev-only 点选批注板**——shadow DOM 右下角可拖动面板、Alt+Shift+A、hover outline、marker/列表/编辑/resolve、Alt 点击复制 selector；自动 POST/PATCH `.chorus/dev-annotations.jsonl`，失败 localStorage outbox 自动重试；无导出按钮；仅 `__CHORUS_STATE__.dev` 注入；
+- [`ui/`](ui/README.md)：**token/base + 控件工厂 + 图标/layout/decisions/files/dev-annotator**——`files.css`/`files-model.js`/`files-navigation.js`/`files-tree.js`/`files-viewer.js`、`dev-annotator-model.js`/`dev-annotator-style.js`/`dev-annotator-template.js`/`dev-annotator-drag.js`、`tokens.css`/`base.css`/`controls.css`/`panels.css`/`layout.css`/`decisions.css`、`html.js`/`primitives.js`/`feedback.js`/`panels.js`/`status.js`/`icons.js`/`layout.js`/`layout-ui.js`；
 - [`command-view.js`](command-view.js)：Command 屏视图——运行时队列 banner、命令行（channel/route/status、慢 leader/截断 badge）、发送/仅记录按钮；**仅保留 Decisions 紧凑入口**，不再重复 Inbox；
 - [`runtime-ui.js`](runtime-ui.js)：Command 屏交互——发送到运行时/仅记录、轮询结果、刷新队列、runtime 失败人工重试；
 - [`decisions-view.js`](decisions-view.js)：**独立 Decisions 屏（UI-6）**——待决列表/详情/历史、选项/推荐/风险/不可逆/证据、用户 action（approve/reject/choose/request_changes + resolution.note）；

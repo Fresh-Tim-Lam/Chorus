@@ -182,6 +182,7 @@
 | D74 | 修复图标虚线框：`.c-icon` 全局 `border: 1.5px dashed` 是图标外框来源；移除真实 SVG 的边框，仅缺图占位保留 `.is-missing` 虚线；36 files/231 tests 全绿 | P0 | 用户反馈“很多图表有圆角矩形虚线框” | 真实图标只保留内部线稿；刷新生效 |
 | D75 | Sessions 混合会话屏设计完成并拍板：Command→Sessions（6 nav、#/sessions、#/command 兼容），左 run 列表 + 主事件流（user/answer/route/slow/worker 事后摘要/truncated/queue/decision）+ 右上下文栏 + composer；只用现有 commands/queue/messages/decisions 数据，不建第二套消息存储；P0 不 streaming/群聊/内联审批；UI-17..20 待实现 | P1 | 用户拍板混合 Session；task-77；D-088/D-089 | Q1–Q5 按推荐通过；实现排在批注板后 |
 | D76 | 修复图标虚线框（与 D74 同轮，记录当前基线 36/231） | P0 | 用户反馈 | 已完成并提交 |
+| D77 | Dev 批注板移植完成：点选元素 → selector/testid/text/route/rect → 写批注 → 自动保存到 `.chorus/dev-annotations.jsonl`（append-only/last-write-wins），GET/POST/PATCH API；Alt+Shift+A、shadow DOM 可拖动面板、marker/列表/resolve、离线 outbox 自动重试；无导出按钮；仅 dev flag 注入；39 files/243 tests 全绿 | P0 | 用户要求移植 Memoria 批注板并去掉手动导出；task-78 | 自动保存/恢复可用；真实 L6 交互待用户；无截图/多人；Session 展示 P1 |
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 

@@ -13,6 +13,8 @@
 - [`api-http.ts`](api-http.ts)：`api.ts` 抽出的 JSON 响应/错误体/受限请求体读取（S3-3c 为 api.ts 减行、避免棘轮膨胀）；
 - [`runtime-routes.ts`](runtime-routes.ts)：`POST /api/runtime/messages` 与 `GET /api/runtime/queue` 的路由处理（S3-3c 从 api.ts 抽出；draining 503、body 400）；
 - [`read-routes.ts`](read-routes.ts)：workspace/tasks/task detail/team/timeline 只读路由（S3-3d 从 api.ts 抽出，保持原 200/400/404/405 语义）；
+- [`dev-annotation-store.ts`](dev-annotation-store.ts)：**dev 点选批注存储（task-78）**——append-only `.chorus/dev-annotations.jsonl`（schema `chorus/dev-annotation/v1`），按 id last-write-wins、revision 递增；坏行容错、`.chorus/dev-annotations.lock` 串行写；不硬删除，`open|resolved`；
+- [`dev-annotation-routes.ts`](dev-annotation-routes.ts)：**dev 批注 HTTP 路由**——`GET/POST /api/dev/annotations`、`PATCH /api/dev/annotations/:id`；400/404/405/409；loopback 由 api.ts 统一校验；注释内容不执行/不注入 DOM；
 - [`decision-protocol.ts`](decision-protocol.ts)：**S3-3d DecisionRequest 协议类型/常量**——`idempotencyKey/title/summary/kind/blocking` 必填，选项/推荐/风险/证据/expiresAt/defaultAction 可选；状态/action/risk enums；
 - [`decision-validation.ts`](decision-validation.ts)：**S3-3d 结构化校验**——长度/选项 id 唯一/kind 与 options 匹配/敏感信息拒绝/expiresAt 未来/`defaultAction` 必须有明确预先授权；resolve/cancel 输入校验；
 - [`decision-store.ts`](decision-store.ts)：**S3-3d 持久决策存储**——append-only `.chorus/decisions.jsonl` + `.chorus/decisions.lock`，按 id last-write-wins；idempotencyKey 幂等、pending→resolved/cancelled revision+1、expired 按 expiresAt 计算；重启恢复 pending；不自动执行 defaultAction；
@@ -110,6 +112,9 @@ scripts/chorusd-supervisor.mjs ──spawn──► dist/daemon/main.js --foregr
 | `POST /api/decisions/:id/resolve` | 用户拍板 body `{action: approve\|reject\|choose\|request_changes, optionId?, note?, actor:"user"}`；只有 actor=user 允许（agent 403），revision+1 持久化；已 resolved/cancelled 409、expired 410 | 200 / 400 / 403 / 404 / 409 / 410 |
 | `POST /api/decisions/:id/cancel` | agent 取消自己的 pending body `{reason, actor?}`；记录原因/revision；已终态 409 | 200 / 400 / 404 / 409 |
 | `GET /api/decisions/:id/wait?timeoutMs=` | 有界长轮询（0..30000ms，默认 10000）：返回 `{decision,timedOut,waitedMs}`；超时仍 pending，绝不表示批准 | 200 / 400 / 404 |
+| `GET /api/dev/annotations` | **task-78 dev 批注列表**：折叠后的最新快照 `{annotations,skippedLines,missing}`；坏行只计数不抛错 | 200 |
+| `POST /api/dev/annotations` | 创建批注 body `{selector,tag?,testid?,dataPath?,dataNav?,text?,note?,rect?,viewport?,route?,url?}`；返回 revision=1、status=open 的 `chorus/dev-annotation/v1` | **201** / 400 |
+| `PATCH /api/dev/annotations/:id` | 更新 `{note?,selector?,text?,status?:open\|resolved,expectedRevision?}`；revision+1、last-write-wins；expectedRevision 不匹配 409；不做硬删除 | 200 / 400 / 404 / 409 |
 
 S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提供、行为不变。
 所有响应 `content-type: application/json; charset=utf-8`；错误体为 `{ error, detail? }`。

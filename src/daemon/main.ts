@@ -164,17 +164,19 @@ async function runForeground(config: CliConfig): Promise<number> {
 
   let server: DevServerHandle;
   try {
+    const desktopState = {
+      appName: config.appName,
+      appId: config.appId,
+      version: config.version,
+      workspaceId: config.workspaceId,
+      workspaceRoot: config.workspaceRoot,
+      platform: process.platform,
+      dev: true,
+    };
     server = await startDevServer({
       rendererDir: config.rendererDir,
       assetsDir: config.assetsDir,
-      state: {
-        appName: config.appName,
-        appId: config.appId,
-        version: config.version,
-        workspaceId: config.workspaceId,
-        workspaceRoot: config.workspaceRoot,
-        platform: process.platform,
-      },
+      state: desktopState,
       host: config.host,
       port: config.port,
     });

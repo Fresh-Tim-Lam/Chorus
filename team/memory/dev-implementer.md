@@ -1,24 +1,6 @@
 # 记忆卡：dev-implementer
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 23 older section(s) · truncated: true -->
-
-## dev-implementer · 实现：只读工作区文件树/文件 API（IDE Explorer 数据层）
-<!-- task-id: task-69 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-69「实现：只读工作区文件树/文件 API（IDE Explorer 数据层）」：src/daemon/read-routes.ts, tests/unit/workspace-files-api.test.ts
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\daemon\read-routes.ts": file has not been read — read the file, then retry
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 24 older section(s) · truncated: true -->
 
 ## dev-implementer · 重构：拆分 read-routes 满足 L12 棘轮（不改 API）
 <!-- task-id: task-71 -->
@@ -34,6 +16,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 
@@ -56,6 +39,7 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
+
 ## dev-implementer · 实现：Files Explorer 接入 P0-E 8 图标（44 键 icons.js）
 <!-- task-id: task-74 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -75,6 +59,7 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## dev-implementer · 实现：Files A-lite 只读布局（tabs/breadcrumb/history/全高文本区）
 <!-- task-id: task-76 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -84,6 +69,22 @@ authority: machine
 authority: machine
 - 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\files-screen.js": file has not been read — read the file, then retry
 - 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\files.css": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · 实现：Chorus dev 点选批注板（自动保存，不手动导出）
+<!-- task-id: task-78 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-78「实现：Chorus dev 点选批注板（自动保存，不手动导出）」：src/daemon/dev-annotation-store.ts, src/daemon/dev-annotation-routes.ts, src/daemon/api.ts, src/daemon/main.ts, src/desktop/renderer/dev-annotator.js, src/desktop/renderer/ui/dev-annotator-model.js, src/desktop/renderer/ui/dev-annotator-style.js, src/desktop/renderer/ui/dev-annotator-template.js, src/desktop/renderer/ui/dev-annotator-drag.js, src/desktop/renderer/index.html, src/desktop/renderer/README.md, src/desktop/renderer/ui/README.md, src/daemon/README.md, tests/unit/dev-annotation.test.ts, tests/unit/dev-annotator-model.test.ts, tests/unit/desktop-renderer.test.ts
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: old_string was not found in "D:\AAA_Project\Chorus\src\desktop\dev-server.ts"
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\README.md": file has not been read — read the file, then retry
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）

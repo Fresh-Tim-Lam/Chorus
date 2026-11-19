@@ -18,6 +18,7 @@ import { createRuntimeQueue } from './runtime-messages.js';
 import { handleRuntimeRoutes } from './runtime-routes.js';
 import { handleReadRoutes } from './read-routes.js';
 import { handleDecisionRoutes } from './decision-routes.js';
+import { handleDevAnnotationRoutes } from './dev-annotation-routes.js';
 import { readJsonBody, sendError, sendJson } from './api-http.js';
 import type { SliceRuntimeFactories } from '../runtime/runtime-slice.js';
 import type { RuntimeQueue } from '../runtime/runtime-queue.js';
@@ -110,6 +111,18 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
       const readRoute = handleReadRoutes({ pathname, method, url, store });
       if (readRoute) {
         sendJson(response, readRoute.status, readRoute.body);
+        return;
+      }
+      const devAnnotationRoute = await handleDevAnnotationRoutes({
+        pathname,
+        method,
+        request,
+        repoRoot: options.rootDir,
+        now: options.now,
+        lockTimeoutMs: options.lockTimeoutMs,
+      });
+      if (devAnnotationRoute) {
+        sendJson(response, devAnnotationRoute.status, devAnnotationRoute.body);
         return;
       }
       const runtimeRoute = await handleRuntimeRoutes({

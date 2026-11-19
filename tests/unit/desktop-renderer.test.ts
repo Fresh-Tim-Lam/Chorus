@@ -23,6 +23,11 @@ const filesNavigationJs = read('ui/files-navigation.js');
 const filesTreeJs = read('ui/files-tree.js');
 const filesViewerJs = read('ui/files-viewer.js');
 const filesCss = read('ui/files.css');
+const devAnnotatorJs = read('dev-annotator.js');
+const devAnnotatorModelJs = read('ui/dev-annotator-model.js');
+const devAnnotatorStyleJs = read('ui/dev-annotator-style.js');
+const devAnnotatorTemplateJs = read('ui/dev-annotator-template.js');
+const devAnnotatorDragJs = read('ui/dev-annotator-drag.js');
 const renderUtilsJs = read('render-utils.js');
 const stylesCss = read('styles.css');
 const tokensCss = read('ui/tokens.css');
@@ -40,9 +45,10 @@ const uiLayoutUiJs = read('ui/layout-ui.js');
 const layoutCss = read('ui/layout.css');
 const decisionsCss = read('ui/decisions.css');
 const mainTs = readFileSync(path.join(repoRoot, 'src', 'desktop', 'main.ts'), 'utf8');
+const daemonMainTs = readFileSync(path.join(repoRoot, 'src', 'daemon', 'main.ts'), 'utf8');
 
-const UI_FILES = ['ui/tokens.css', 'ui/base.css', 'ui/controls.css', 'ui/panels.css', 'ui/layout.css', 'ui/decisions.css', 'ui/files.css', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js', 'ui/icons.js', 'ui/layout.js', 'ui/layout-ui.js', 'ui/files-model.js', 'ui/files-navigation.js', 'ui/files-tree.js', 'ui/files-viewer.js', 'ui/README.md'];
-const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'files-workbench.js', 'render-utils.js', ...UI_FILES, 'README.md'];
+const UI_FILES = ['ui/tokens.css', 'ui/base.css', 'ui/controls.css', 'ui/panels.css', 'ui/layout.css', 'ui/decisions.css', 'ui/files.css', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js', 'ui/icons.js', 'ui/layout.js', 'ui/layout-ui.js', 'ui/files-model.js', 'ui/files-navigation.js', 'ui/files-tree.js', 'ui/files-viewer.js', 'ui/dev-annotator-model.js', 'ui/dev-annotator-style.js', 'ui/dev-annotator-template.js', 'ui/dev-annotator-drag.js', 'ui/README.md'];
+const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'files-workbench.js', 'dev-annotator.js', 'render-utils.js', ...UI_FILES, 'README.md'];
 
 describe('S1 smoke invariants in the shell skeleton', () => {
   it('keeps brand icon, shell footer, workspace label and port placeholder', () => {
@@ -270,6 +276,32 @@ describe('screen content and three states', () => {
     expect(filesViewerJs).not.toContain('contenteditable');
     expect(filesViewerJs).not.toContain('<textarea');
     expect(filesViewerJs).not.toContain('onclick');
+  });
+
+  it('ships a dev-only shadow-DOM annotator with automatic saving and no export button', () => {
+    expect(indexHtml).toContain("import('/dev-annotator.js')");
+    expect(indexHtml).toContain('__CHORUS_STATE__?.dev === true');
+    expect(daemonMainTs).toContain('dev: true');
+    expect(devAnnotatorJs).toContain('attachShadow');
+    expect(devAnnotatorJs).toContain("event.code === 'KeyA'");
+    expect(devAnnotatorJs).toContain('ANNOTATIONS_API');
+    expect(devAnnotatorJs).toContain('localStorage');
+    expect(devAnnotatorJs).toContain('doFlush');
+    expect(devAnnotatorJs).toContain("method: 'POST'");
+    expect(devAnnotatorJs).toContain("method: 'PATCH'");
+    expect(devAnnotatorJs).toContain('copySelector');
+    expect(devAnnotatorJs).not.toContain('data-action="export"');
+    expect(devAnnotatorTemplateJs).not.toContain('导出');
+    expect(devAnnotatorTemplateJs).not.toContain('JSONL');
+    expect(devAnnotatorModelJs).toContain('buildSelector');
+    expect(devAnnotatorModelJs).toContain('OUTBOX_KEY');
+    expect(devAnnotatorModelJs).toContain('mergeAnnotations');
+    expect(devAnnotatorModelJs).toContain("ANNOTATIONS_API = '/api/dev/annotations'");
+    expect(devAnnotatorStyleJs).toContain('position: fixed');
+    expect(devAnnotatorTemplateJs).toContain('Dev 批注');
+    expect(devAnnotatorTemplateJs).toContain('Alt+Shift+A');
+    expect(devAnnotatorTemplateJs).not.toContain('导出');
+    expect(devAnnotatorDragJs).toContain('pointerdown');
   });
 
   it('supports task status filters and team S3 empty state', () => {

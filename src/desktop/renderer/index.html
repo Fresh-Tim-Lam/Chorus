@@ -77,6 +77,11 @@
     <script>
       window.__CHORUS_STATE__ = __CHORUS_STATE_JSON__;
     </script>
+    <script type="module">
+      if (window.__CHORUS_STATE__?.dev === true) {
+        import('/dev-annotator.js').catch((error) => console.warn('[chorus-dev] annotator unavailable', error));
+      }
+    </script>
     <script type="module" src="/app.js"></script>
   </body>
 </html>

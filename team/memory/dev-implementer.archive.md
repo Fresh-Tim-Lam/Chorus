@@ -500,3 +500,24 @@ authority: machine
 
 
 
+
+<!-- archived team-memory-card section -->
+## dev-implementer · 实现：只读工作区文件树/文件 API（IDE Explorer 数据层）
+<!-- task-id: task-69 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-69「实现：只读工作区文件树/文件 API（IDE Explorer 数据层）」：src/daemon/read-routes.ts, tests/unit/workspace-files-api.test.ts
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\daemon\read-routes.ts": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
