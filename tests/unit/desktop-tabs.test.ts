@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   activateTab,
   activeTab,
+  closeOtherTabs,
   closeRightPane,
   closeTab,
+  closeTabsToRight,
   createTabsState,
   lastWorkspaceTab,
   openTab,
@@ -108,5 +110,18 @@ describe('UI-27 tab model', () => {
     expect(last?.tab.id).toBe('file:README.md');
     activateTab(state, 'left', 'file:README.md');
     expect(activeTab(state)?.id).toBe('file:README.md');
+  });
+
+  it('closes other tabs and tabs to the right for the context menu', () => {
+    const state = createTabsState();
+    openTab(state, conversation('a'));
+    openTab(state, file('a.txt'));
+    openTab(state, file('b.txt'));
+    openTab(state, file('c.txt'));
+    expect(closeTabsToRight(state, 'left', 'file:a.txt').removed).toBe(2);
+    expect(state.panes.left.tabs.map((tab) => tab.id)).toEqual(['conversation:a', 'file:a.txt']);
+    expect(closeOtherTabs(state, 'left', 'file:a.txt').removed).toBe(1);
+    expect(state.panes.left.tabs.map((tab) => tab.id)).toEqual(['file:a.txt']);
+    expect(state.panes.left.activeId).toBe('file:a.txt');
   });
 });

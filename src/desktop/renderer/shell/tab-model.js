@@ -122,6 +122,34 @@ export function closeTab(state, paneId, id) {
   return { status: 'closed', pane: paneId, tab: closed };
 }
 
+export function closeOtherTabs(state, paneId, keepId) {
+  const pane = state.panes[paneId];
+  if (!pane) return { status: 'missing' };
+  const keep = pane.tabs.find((tab) => tab.id === keepId);
+  if (!keep) return { status: 'missing' };
+  const removed = pane.tabs.length - 1;
+  pane.tabs = [keep];
+  pane.activeId = keep.id;
+  state.activePane = paneId;
+  if (keep.kind !== 'architecture') state.lastWorkspaceId = keep.id;
+  return { status: 'closed-others', removed };
+}
+
+export function closeTabsToRight(state, paneId, id) {
+  const pane = state.panes[paneId];
+  if (!pane) return { status: 'missing' };
+  const index = pane.tabs.findIndex((tab) => tab.id === id);
+  if (index < 0) return { status: 'missing' };
+  const removed = pane.tabs.splice(index + 1);
+  if (removed.length > 0 && !pane.tabs.some((tab) => tab.id === pane.activeId)) {
+    pane.activeId = id;
+    state.activePane = paneId;
+    if (pane.tabs[index]?.kind !== 'architecture') state.lastWorkspaceId = pane.tabs[index].id;
+  }
+  if (paneId === 'right' && pane.tabs.length === 0) closeRightPane(state);
+  return { status: 'closed-right-tabs', removed: removed.length };
+}
+
 export function splitRight(state) {
   if (state.split) return { status: 'already' };
   const right = state.panes.right;

@@ -1,4 +1,4 @@
-/** UI-28 Agent family 架构占位页：declared catalog、固定分层布局、Fit/100%、节点详情钩子。 */
+/** UI-28/31 Agent family 架构占位页：declared catalog、固定分层自动适配、节点悬浮入口。 */
 import { escapeHtml } from '../../render-utils.js';
 import { ARCHITECTURE_EMPTY, ARCHITECTURE_SOURCE, ARCHITECTURE_SOURCE_NOTE, loadFamilyCatalog } from './architecture-catalog.js';
 
@@ -6,9 +6,14 @@ const BASE_WIDTH = 960;
 const BASE_HEIGHT = 470;
 const NODE_WIDTH = 164;
 const NODE_HEIGHT = 46;
+const POPOVER_WIDTH = 252;
 const AGENT_LAYER_ORDER = ['external', 'family', 'shared', 'workspace', 'runtime'];
 
-export function mountArchitecturePage(container, { workspace = {}, onOpenAgent = () => undefined } = {}) {
+export function mountArchitecturePage(container, {
+  workspace = {},
+  onOpenDetail = () => undefined,
+  onOpenConversation = () => undefined,
+} = {}) {
   if (!container) return { destroy: () => undefined };
   const catalog = loadFamilyCatalog(workspace);
   if (!catalog.nodes.length) {
@@ -32,14 +37,13 @@ export function mountArchitecturePage(container, { workspace = {}, onOpenAgent =
     const classes = ['arch-node', `arch-node--${node.layer}`, node.currentWorkspace ? 'is-current' : '', node.placeholder ? 'is-placeholder' : ''].filter(Boolean).join(' ');
     const badge = node.scope === 'shared' ? 'shared' : node.scope === 'workspace' ? `ws:${escapeHtml(workspace.name ?? workspace.id ?? 'workspace')}` : escapeHtml(node.scope);
     const inner = `<span class="arch-node-name">${escapeHtml(node.name)}</span><span class="arch-node-role">${escapeHtml(node.role)}</span><span class="arch-node-badge">${badge}</span>`;
-    if (node.agent) return `<button class="${classes}" type="button" data-node-id="${escapeHtml(node.id)}" data-agent-id="${escapeHtml(node.id)}" style="left:${node.x}px;top:${node.y}px" aria-label="打开 ${escapeHtml(node.name)} 详情">${inner}</button>`;
+    if (node.agent) return `<button class="${classes}" type="button" data-node-id="${escapeHtml(node.id)}" data-agent-id="${escapeHtml(node.id)}" style="left:${node.x}px;top:${node.y}px" aria-label="打开 ${escapeHtml(node.name)} 悬浮入口">${inner}</button>`;
     return `<div class="${classes}" data-node-id="${escapeHtml(node.id)}" style="left:${node.x}px;top:${node.y}px">${inner}</div>`;
   };
   const layerLabels = AGENT_LAYER_ORDER.map((layer) => `<span class="arch-layer-label" data-layer="${layer}">${escapeHtml(layer)}</span>`).join('');
   container.innerHTML = `<div class="architecture-page" data-testid="architecture-page" data-source="${ARCHITECTURE_SOURCE}">
     <header class="architecture-header">
       <div class="architecture-heading"><span class="architecture-title">Agent Architecture</span><span class="architecture-source" data-testid="architecture-source">source: ${ARCHITECTURE_SOURCE} · ${ARCHITECTURE_SOURCE_NOTE}</span></div>
-      <div class="architecture-controls"><button class="architecture-control is-active" type="button" data-testid="architecture-fit" aria-pressed="true">Fit</button><button class="architecture-control" type="button" data-testid="architecture-100" aria-pressed="false">100%</button></div>
     </header>
     <div class="architecture-viewport" data-testid="architecture-viewport">
       <div class="architecture-scaler" data-testid="architecture-scaler">
@@ -53,13 +57,14 @@ export function mountArchitecturePage(container, { workspace = {}, onOpenAgent =
     <footer class="architecture-legend" data-testid="architecture-legend"><span class="arch-key arch-key--command">— command/delegate</span><span class="arch-key arch-key--review">--- review/decision</span><span class="arch-key arch-key--data">·· scope/data</span><span class="arch-key arch-key--declared">declared · 非实时</span></footer>
   </div>`;
 
+  const page = container.querySelector('[data-testid="architecture-page"]');
   const viewport = container.querySelector('[data-testid="architecture-viewport"]');
   const scaler = container.querySelector('[data-testid="architecture-scaler"]');
   const canvas = container.querySelector('[data-testid="architecture-canvas"]');
-  const fitButton = container.querySelector('[data-testid="architecture-fit"]');
-  const hundredButton = container.querySelector('[data-testid="architecture-100"]');
-  let fitMode = true;
+  let popover = null;
+
   const applyScale = (scale) => {
+    if (!canvas) return;
     canvas.style.transform = `scale(${scale})`;
     canvas.style.transformOrigin = 'top left';
     if (scaler) {
@@ -71,44 +76,88 @@ export function mountArchitecturePage(container, { workspace = {}, onOpenAgent =
     if (!viewport || !canvas) return;
     const width = Math.max(320, viewport.clientWidth - 24);
     const height = Math.max(220, viewport.clientHeight - 24);
-    fitMode = true;
-    fitButton?.classList.add('is-active');
-    hundredButton?.classList.remove('is-active');
-    if (fitButton) fitButton.setAttribute('aria-pressed', 'true');
-    if (hundredButton) hundredButton.setAttribute('aria-pressed', 'false');
     applyScale(Math.min(width / BASE_WIDTH, height / BASE_HEIGHT, 1));
   };
-  const hundred = () => {
-    fitMode = false;
-    fitButton?.classList.remove('is-active');
-    hundredButton?.classList.add('is-active');
-    if (fitButton) fitButton.setAttribute('aria-pressed', 'false');
-    if (hundredButton) hundredButton.setAttribute('aria-pressed', 'true');
-    applyScale(1);
-  };
-  const onResize = () => { if (fitMode) fit(); };
-  fitButton?.addEventListener('click', fit);
-  hundredButton?.addEventListener('click', hundred);
-  window.addEventListener('resize', onResize);
-  const resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => { if (fitMode) fit(); });
+  window.addEventListener('resize', fit);
+  const resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
   if (resizeObserver && viewport) resizeObserver.observe(viewport);
   fit();
   window.requestAnimationFrame(fit);
 
+  const closePopover = () => {
+    popover?.remove();
+    popover = null;
+  };
+  const showPopover = (node, anchor) => {
+    closePopover();
+    if (!page) return;
+    const pageRect = page.getBoundingClientRect();
+    const nodeRect = anchor.getBoundingClientRect();
+    const workspaceText = node.scope === 'workspace' ? (node.workspaceId ?? workspace.name ?? '—') : node.scope === 'shared' ? 'shared（全族）' : node.scope ?? '—';
+    popover = document.createElement('div');
+    popover.className = 'arch-popover';
+    popover.dataset.testid = 'arch-node-popover';
+    popover.dataset.nodeId = node.id;
+    popover.setAttribute('role', 'dialog');
+    popover.setAttribute('aria-label', `${node.name} 悬浮入口`);
+    popover.innerHTML = `<div class="arch-popover-head"><strong>${escapeHtml(node.name)}</strong><span class="arch-popover-source">declared</span></div>
+      <div class="arch-popover-meta"><span>layer</span><b>${escapeHtml(node.layer)}</b><span>scope</span><b>${escapeHtml(node.scope ?? '—')}</b><span>workspace</span><b>${escapeHtml(String(workspaceText))}</b></div>
+      <div class="arch-popover-actions"><button type="button" data-popover-action="detail" data-testid="arch-node-detail">详情</button><button type="button" data-popover-action="conversation" data-testid="arch-node-conversation">会话</button></div>`;
+    page.append(popover);
+    const left = Math.max(8, Math.min(nodeRect.left - pageRect.left, pageRect.width - POPOVER_WIDTH - 8));
+    const top = Math.max(8, Math.min(nodeRect.bottom - pageRect.top + 6, pageRect.height - 176));
+    popover.style.left = `${left}px`;
+    popover.style.top = `${top}px`;
+    popover.querySelector('[data-popover-action="detail"]')?.focus({ preventScroll: true });
+  };
+
   const onClick = (event) => {
-    const target = event.target instanceof Element ? event.target.closest('[data-agent-id]') : null;
+    const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
-    const node = nodeById.get(target.getAttribute('data-agent-id') ?? '');
-    if (node?.agent) onOpenAgent({ kind: 'agent', id: `agent:${node.id}`, agentId: node.id, title: node.name });
+    const action = target.closest('[data-popover-action]');
+    if (action && popover) {
+      const node = nodeById.get(popover.dataset.nodeId ?? '');
+      const kind = action.getAttribute('data-popover-action');
+      closePopover();
+      if (node && kind === 'detail') onOpenDetail({ kind: 'agent', id: `agent:${node.id}`, agentId: node.id, title: node.name });
+      if (node && kind === 'conversation') onOpenConversation({ kind: 'conversation', id: `conversation:${node.id}`, agentId: node.id, title: node.name, scope: node.scope, workspaceId: node.workspaceId ?? null });
+      return;
+    }
+    const nodeEl = target.closest('[data-agent-id]');
+    if (nodeEl) {
+      event.stopPropagation();
+      const node = nodeById.get(nodeEl.getAttribute('data-agent-id') ?? '');
+      if (node?.agent) showPopover(node, nodeEl);
+    }
+  };
+  const onDocumentPointerDown = (event) => {
+    if (!popover) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    if (popover.contains(target) || target.closest('[data-agent-id]')) return;
+    closePopover();
+  };
+  const onDocumentKeydown = (event) => {
+    if (!popover) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closePopover();
+    }
   };
   container.addEventListener('click', onClick);
+  document.addEventListener('pointerdown', onDocumentPointerDown, true);
+  document.addEventListener('keydown', onDocumentKeydown, true);
 
   return {
     fit,
+    closePopover,
     destroy() {
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', fit);
       resizeObserver?.disconnect();
       container.removeEventListener('click', onClick);
+      document.removeEventListener('pointerdown', onDocumentPointerDown, true);
+      document.removeEventListener('keydown', onDocumentKeydown, true);
+      closePopover();
     },
   };
 }

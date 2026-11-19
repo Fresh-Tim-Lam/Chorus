@@ -1,8 +1,9 @@
-/** UI-27 动态页签 + 双 pane 视图：状态来自 tab-model，DOM 只做渲染/事件。 */
+/** UI-27/31 动态页签 + 双 pane 视图：状态来自 tab-model，DOM 只做渲染/事件。 */
 import { escapeHtml } from '../render-utils.js';
-import { activeTab, activateTab, architectureTab, closeRightPane, closeTab, createTabsState, lastWorkspaceTab, openTab, splitRight } from './tab-model.js';
+import { activeTab, activateTab, closeOtherTabs, closeRightPane, closeTab, closeTabsToRight, createTabsState, lastWorkspaceTab, openTab, splitRight } from './tab-model.js';
 import { mountArchitecturePage } from './architecture/architecture-page.js';
 import { mountTabContent } from './content/content-view.js';
+import { mountTabContextMenu } from './tab-context-menu.js';
 
 const EMPTY_TEXT = '从左侧选择 Agent 或文件';
 const PANE_IDS = ['left', 'right'];
@@ -12,12 +13,9 @@ export function mountTabManager(options) {
     paneElements,
     tabListElements,
     contentElements,
-    splitButton,
-    closePaneButton,
     isNarrow = () => false,
     onModeChange = () => undefined,
     onToast = () => undefined,
-    onArchitectureDetail = () => undefined,
     workspace = {},
   } = options;
   const state = createTabsState();
@@ -26,6 +24,30 @@ export function mountTabManager(options) {
   const architectureViews = new Map();
   const contentViews = new Map();
   const refitArchitecture = () => window.requestAnimationFrame(() => architectureViews.forEach((view) => view.fit?.()));
+  const openTabInActivePane = (item) => open(item);
+  const contextMenu = mountTabContextMenu((action, context) => {
+    if (action === 'split') {
+      if (isNarrow()) onToast('窗口太窄，无法分屏');
+      else if (splitRight(state).status === 'split') {
+        render();
+        refitArchitecture();
+      }
+    } else if (action === 'close-split') {
+      closeRightPane(state);
+      render();
+      refitArchitecture();
+    } else if (action === 'close') {
+      close(context.paneId, context.tabId);
+    } else if (action === 'close-others') {
+      closeOtherTabs(state, context.paneId, context.tabId);
+      render();
+      refitArchitecture();
+    } else if (action === 'close-right-tabs') {
+      closeTabsToRight(state, context.paneId, context.tabId);
+      render();
+      refitArchitecture();
+    }
+  });
 
   const getContentView = (paneId, tab) => {
     const key = `${paneId}:${tab.id}`;
@@ -64,7 +86,11 @@ export function mountTabManager(options) {
         content.innerHTML = contentMarkup(active);
         const host = content.querySelector('[data-architecture-host]');
         if (host) {
-          const view = mountArchitecturePage(host, { workspace, onOpenAgent: openAgentDetail });
+          const view = mountArchitecturePage(host, {
+            workspace,
+            onOpenDetail: openTabInActivePane,
+            onOpenConversation: openTabInActivePane,
+          });
           architectureViews.set(paneId, view);
           window.requestAnimationFrame(() => view.fit?.());
         }
@@ -80,11 +106,6 @@ export function mountTabManager(options) {
       }
       if (paneId === 'left') content.dataset.activeScreen = active?.kind ?? 'workspace';
     }
-    if (closePaneButton) closePaneButton.hidden = !state.split;
-    if (splitButton) {
-      splitButton.disabled = state.split || isNarrow();
-      splitButton.title = state.split ? '已分屏' : isNarrow() ? '窗口太窄，无法分屏' : '右侧分屏';
-    }
     const mode = activeTab(state)?.kind === 'architecture' ? 'architecture' : 'workspace';
     if (mode !== lastMode) {
       lastMode = mode;
@@ -95,17 +116,6 @@ export function mountTabManager(options) {
       focusRequest = null;
       target?.focus({ preventScroll: true });
     }
-  };
-
-  const openAgentDetail = (item) => {
-    const arch = architectureTab(state);
-    if (arch && !state.split) splitRight(state);
-    if (arch) state.activePane = arch.pane.id === 'left' ? 'right' : 'left';
-    const result = openTab(state, item);
-    render();
-    onArchitectureDetail();
-    refitArchitecture();
-    return result;
   };
 
   const open = (item) => {
@@ -186,6 +196,20 @@ export function mountTabManager(options) {
       const target = event.target instanceof Element ? event.target.closest('[data-tab-id]') : null;
       if (target) close(paneId, target.getAttribute('data-tab-id') ?? '');
     });
+    host.addEventListener('contextmenu', (event) => {
+      const target = event.target instanceof Element ? event.target.closest('[data-tab-id]') : null;
+      if (!target) return;
+      event.preventDefault();
+      contextMenu.open({
+        x: event.clientX,
+        y: event.clientY,
+        paneId,
+        tabId: target.getAttribute('data-tab-id') ?? '',
+        split: state.split,
+        canSplit: !isNarrow(),
+        anchor: target,
+      });
+    });
     host.addEventListener('keydown', (event) => {
       const current = event.target instanceof Element ? event.target.closest('[data-tab-id]') : null;
       if (!current) return;
@@ -208,5 +232,5 @@ export function mountTabManager(options) {
   }
 
   render();
-  return { open, openAgentDetail, openArchitecture, restoreWorkspace, split, closeRight, close, activate, resize, fitArchitecture, state: () => state, activeTab: () => activeTab(state) };
+  return { open, openArchitecture, restoreWorkspace, split, closeRight, close, activate, resize, fitArchitecture, state: () => state, activeTab: () => activeTab(state) };
 }

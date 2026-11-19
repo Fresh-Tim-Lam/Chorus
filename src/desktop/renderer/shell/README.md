@@ -1,23 +1,24 @@
-# src/desktop/renderer/shell/ — UI-25/30 最小壳、左栏、动态页签与内容
+# src/desktop/renderer/shell/ — UI-25/31 最小壳、左栏、动态页签与内容
 
-> **状态**：UI-25 壳 + UI-26 Agent/Files 左栏 + UI-27 动态 tabs/双 pane + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容（task-107..112）；旧 7 nav/固定页面不挂载，旧代码保留但不加载（P1 再处理）。
+> **状态**：UI-25 壳 + UI-26 Agent/Files 左栏 + UI-27 动态 tabs/双 pane + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + UI-31 右键菜单/节点 popover（task-107..113）；旧 7 nav/固定页面不挂载，旧代码保留但不加载（P1 再处理）。
 
 ## 职责
 
 - `shell.js`：activity bar 两入口、Workspace 左栏展开/折叠、Agent/Files 页签、hash 重定向、动态 tab 生命周期编排；提供 `chorus:open-tab` / `window.__CHORUS_SHELL__.open` 钩子；
-- `shell.css`：最小壳/左栏列表/双 pane/tabs 布局（48px activity bar、240–320 侧栏、34px tab 条、横向滚动）；
+- `shell.css`：最小壳/左栏列表/双 pane/tabs 布局（48px activity bar、240–320 侧栏、34px tab 条、横向滚动）+ 右键菜单/节点 popover；
 - `agent-catalog.js`：P0 declared Agent family 静态 catalog（shared/workspace 两组，不接 `/api/team`、不伪造 live 状态）；
 - `agent-list.js`：Agent 左栏列表（组折叠、选中、键盘、loading/empty/error/retry、点击 conversation 钩子）；
-- `tab-model.js`：UI-27 纯页签/pane 状态（singleton、每 pane≤10、同 ID 聚焦/跨 pane 可同 ID、关闭邻居、last workspace tab）；
-- `tabs-view.js`：UI-27 tab 条/内容 DOM、关闭/中键/键盘/分屏按钮/空态、UI-30 内容缓存（pane:tab）；
-- [`architecture/README.md`](architecture/README.md)：UI-28 Agent family 架构占位（declared 8 节点/10 边、固定分层、Fit/100%、节点详情钩子）；
+- `tab-model.js`：UI-27 纯页签/pane 状态（singleton、每 pane≤10、同 ID 聚焦/跨 pane 可同 ID、关闭邻居、close others/right、last workspace tab）；
+- `tabs-view.js`：tab 条/内容 DOM、关闭/中键/键盘/空态、右键菜单动作、UI-30 内容缓存（pane:tab）；
+- `tab-context-menu.js`：UI-31 页签右键菜单（右侧分栏/关闭右侧分栏/关闭/关闭其他/关闭右侧页签，Esc 关闭）；
+- [`architecture/README.md`](architecture/README.md)：UI-28/31 架构占位（declared 8 节点/10 边、固定分层自动适配、节点 popover，无 Fit/缩放按钮）；
 - [`content/README.md`](content/README.md)：UI-30 tab 只读内容（File / Agent detail / Lead conversation；简单缓存不重复请求）；
 - Files 页复用 [`../ui/files-tree.js`](../ui/files-tree.js) 的现有树/API，不复制到主区。
 
 ## 边界
 
 - 不实现真实架构数据管道/实时状态（UI-28 P0 用 declared 静态占位；P1 再接）；File 只读、Lead conversation 只读现有 command/result，其他 Agent 会话 P1；
-- UI-27 只做 tabs/双 pane，不做持久化、自由停靠、同步滚动/编辑；P0 刷新清空；
+- UI-27 tabs/双 pane 的 split 操作走 UI-31 右键菜单；不做持久化、自由停靠、同步滚动/编辑；P0 刷新清空；
 - Agent catalog 是声明式 P0，不消费 `/api/team`（开发团队 roster 语义不同）、不显示假绿点/实时状态；
 - 不接管 F12/devtools、主题 token、批注注入（由 main/index 保留）；不新增旧 7 nav。
 

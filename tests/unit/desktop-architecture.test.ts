@@ -33,17 +33,20 @@ describe('UI-28 declared Agent family architecture', () => {
     expect(pageSource).toContain('data-testid="architecture-empty"');
   });
 
-  it('labels source as declared/non-live and wires Fit/100%, legend and agent detail hook', () => {
+  it('labels source as declared/non-live and exposes node popover entries without zoom controls', () => {
     expect(pageSource).toContain('source: ${ARCHITECTURE_SOURCE} · ${ARCHITECTURE_SOURCE_NOTE}');
     expect(ARCHITECTURE_SOURCE_NOTE).toContain('示意，未接真实注册表');
     expect(pageSource).toContain('ARCHITECTURE_SOURCE_NOTE');
-    expect(pageSource).toContain('data-testid="architecture-fit"');
-    expect(pageSource).toContain('data-testid="architecture-100"');
+    expect(pageSource).not.toContain('data-testid="architecture-fit"');
+    expect(pageSource).not.toContain('data-testid="architecture-100"');
     expect(pageSource).toContain('data-testid="architecture-scaler"');
     expect(pageSource).toContain('ResizeObserver');
-    expect(pageSource).toContain('scaler.style.width');
+    expect(pageSource).toContain('arch-node-popover');
+    expect(pageSource).toContain('data-testid="arch-node-detail"');
+    expect(pageSource).toContain('data-testid="arch-node-conversation"');
+    expect(pageSource).toContain('onOpenDetail');
+    expect(pageSource).toContain('onOpenConversation');
     expect(pageSource).toContain('data-testid="architecture-legend"');
-    expect(pageSource).toContain("kind: 'agent'");
     expect(pageSource).not.toMatch(/online|running|heartbeat/i);
     expect(tabsSource).toContain("from './architecture/architecture-page.js'");
     expect(tabsSource).toContain('mountArchitecturePage');

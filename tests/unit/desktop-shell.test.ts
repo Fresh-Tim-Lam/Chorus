@@ -37,7 +37,8 @@ describe('UI-25 minimal shell', () => {
     expect(tabsViewJs).toContain('从左侧选择 Agent 或文件');
     expect(tabsViewJs).toContain('data-testid="empty-state"');
     expect(architecturePageJs).toContain('data-testid="architecture-page"');
-    expect(indexHtml).toContain('data-testid="split-toggle"');
+    expect(indexHtml).not.toContain('data-testid="split-toggle"');
+    expect(indexHtml).not.toContain('data-testid="close-pane"');
     expect(shellCss).toContain('.activity-bar');
     expect(shellCss).toContain('.workspace-sidebar');
   });
@@ -55,8 +56,9 @@ describe('UI-25 minimal shell', () => {
     expect(shellJs).toContain('document.documentElement.dataset.shellReady');
     expect(shellJs).toContain('data-sidebar-tab');
     expect(tabsViewJs).toContain('data-tab-close');
-    expect(tabsViewJs).toContain('onArchitectureDetail');
-    expect(shellJs).toContain('onArchitectureDetail: () => setCollapsed(true)');
+    expect(tabsViewJs).toContain('mountTabContextMenu');
+    expect(tabsViewJs).toContain('closeOtherTabs');
+    expect(tabsViewJs).toContain('closeTabsToRight');
     expect(tabModelJs).toContain('MAX_TABS_PER_PANE = 10');
     expect(tabModelJs).toContain('ARCHITECTURE_ID');
     expect(shellJs).toContain('history.replaceState');

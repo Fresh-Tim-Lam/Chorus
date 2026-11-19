@@ -14,8 +14,6 @@ const sidebarTabs = Array.from(document.querySelectorAll('[data-sidebar-tab]'));
 const sidebarPanels = Array.from(document.querySelectorAll('[data-sidebar-panel]'));
 const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
 const sidebarToggleIcon = document.querySelector('[data-sidebar-toggle-icon]');
-const splitButton = document.querySelector('[data-testid="split-toggle"]');
-const closePaneButton = document.querySelector('[data-testid="close-pane"]');
 const agentHost = document.querySelector('[data-testid="agent-list-host"]');
 const fileHost = document.querySelector('[data-testid="sidebar-file-tree"]');
 const paneElements = { left: document.querySelector('[data-pane="left"]'), right: document.querySelector('[data-pane="right"]') };
@@ -145,12 +143,9 @@ const tabs = mountTabManager({
   paneElements,
   tabListElements,
   contentElements,
-  splitButton,
-  closePaneButton,
   isNarrow: isSplitNarrow,
   onModeChange,
   onToast: showToast,
-  onArchitectureDetail: () => setCollapsed(true),
   workspace,
 });
 tabsReady = true;
@@ -191,8 +186,6 @@ sidebarToggle?.addEventListener('click', () => {
   setCollapsed(!state.collapsed);
   tabs.fitArchitecture();
 });
-splitButton?.addEventListener('click', () => tabs.split());
-closePaneButton?.addEventListener('click', () => tabs.closeRight());
 
 window.addEventListener('hashchange', () => applyRoute(routeFromHash(), { notifyLegacy: true }));
 window.addEventListener('resize', () => {

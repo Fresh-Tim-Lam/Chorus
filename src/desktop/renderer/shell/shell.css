@@ -771,6 +771,7 @@ body {
 }
 
 .architecture-page {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -990,6 +991,126 @@ button.arch-node:hover {
 .arch-key--command { color: var(--color-highlight); }
 .arch-key--review { color: var(--color-text-secondary); }
 .arch-key--data { color: var(--color-action); }
+
+.arch-popover {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  width: 252px;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  background: var(--color-bg-raised);
+  box-shadow: var(--shadow-2);
+}
+
+.arch-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-sm);
+}
+
+.arch-popover-source {
+  padding: 1px 5px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  color: var(--color-text-tertiary);
+  font-size: 9px;
+}
+
+.arch-popover-meta {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: 3px 8px;
+  color: var(--color-text-secondary);
+  font-size: 10px;
+}
+
+.arch-popover-meta span {
+  color: var(--color-text-disabled);
+}
+
+.arch-popover-meta b {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arch-popover-actions {
+  display: flex;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.arch-popover-actions button {
+  flex: 1;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  background: var(--color-bg-panel);
+  font: inherit;
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.arch-popover-actions button:hover,
+.arch-popover-actions button:focus-visible {
+  border-color: var(--color-highlight);
+}
+
+/* UI-31 右键页签菜单：分栏/关闭操作不再占用可见按钮。 */
+.tab-context-menu {
+  position: fixed;
+  z-index: 20;
+  display: flex;
+  min-width: 172px;
+  flex-direction: column;
+  padding: 4px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  box-shadow: var(--shadow-2);
+}
+
+.tab-context-menu[hidden] {
+  display: none;
+}
+
+.tab-context-item {
+  padding: 5px 9px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-xs);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tab-context-item:hover,
+.tab-context-item:focus-visible {
+  background: var(--color-bg-panel);
+}
+
+.tab-context-item:disabled {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.tab-context-separator {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--color-border);
+}
 
 /* 旧 hash/未知页只给瞬态提示，不占布局。 */
 .shell-toast {
