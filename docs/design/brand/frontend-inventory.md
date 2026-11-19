@@ -2,8 +2,8 @@
 
 > **用途**：把 [`frontend-system.md`](frontend-system.md) 的体系落成**可执行清单**：每个控件/布局的 ID、层级、优先级、变体/状态、工厂 API、DOM/class/testid 契约、无障碍与验收；dev-implementer 可据此拆前端任务，visual-designer 可据此做视觉交付，design-lead 据此评审。
 > **目标读者**：dev-implementer、design-lead、visual-designer、dev-reviewer、Lead。
-> **关联文档**：[`frontend-system.md`](frontend-system.md)（体系/布局/Decisions 规范）、[`frontend-visual-handoff.md`](frontend-visual-handoff.md)（美术交付）、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)（Files 布局）、[`frontend-sessions.md`](frontend-sessions.md)（Sessions 混合会话）、[`frontend-shell-vscode.md`](frontend-shell-vscode.md)（7 nav/VS Code Shell/多工作区）、[`../../../src/desktop/renderer/README.md`](../../../src/desktop/renderer/README.md)（现状与兼容约束）、[`../../../src/daemon/README.md`](../../../src/daemon/README.md)（API）。
-> **状态**：P0 草案 v0.6（2026-11-19，task-63 对齐 task-59 决策 API；task-68 追加 Files Explorer/Viewer；task-75 追加 Files 布局重做 UI-13..；task-77 追加 Sessions UI-17..；task-80 追加 7 nav/VS Code Shell/多工作区 UI-21..）；随 `frontend-system.md` 评审；新增控件/变体必须先更新本清单再实现（design-lead 评审）。
+> **关联文档**：[`frontend-system.md`](frontend-system.md)（体系/布局/Decisions 规范）、[`frontend-visual-handoff.md`](frontend-visual-handoff.md)（美术交付）、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)（Files 布局）、[`frontend-sessions.md`](frontend-sessions.md)（Sessions 混合会话）、[`frontend-shell-vscode.md`](frontend-shell-vscode.md)（历史 7 nav，task-106 已取代）、[`frontend-minimal-shell.md`](frontend-minimal-shell.md)（**当前最小壳/动态 tabs/分屏/Agent 架构**）、[`../../../src/desktop/renderer/README.md`](../../../src/desktop/renderer/README.md)（现状与兼容约束）、[`../../../src/daemon/README.md`](../../../src/daemon/README.md)（API）。
+> **状态**：P0 草案 v0.7（2026-11-19，task-63/68/75/77/80 历史；**task-106 最小壳取代 7 nav，UI-21..24 冻结/作废，新 UI-25..29 见 minimal shell**）；随 `frontend-system.md` 评审；新增控件/变体必须先更新本清单再实现（design-lead 评审）。
 
 ## 0. 使用方式
 

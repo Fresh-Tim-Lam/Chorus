@@ -10,6 +10,8 @@ const read = (file: string): string => readFileSync(path.join(rendererDir, file)
 
 const indexHtml = read('index.html');
 const appJs = read('app.js');
+const shellJs = read('shell/shell.js');
+const shellCss = read('shell/shell.css');
 const apiJs = read('api.js');
 const viewsJs = read('views.js');
 const commandViewJs = read('command-view.js');
@@ -49,49 +51,19 @@ const daemonMainTs = readFileSync(path.join(repoRoot, 'src', 'daemon', 'main.ts'
 const startupCheckSrc = readFileSync(path.join(repoRoot, 'src', 'desktop', 'app', 'startup-check.ts'), 'utf8');
 
 const UI_FILES = ['ui/tokens.css', 'ui/base.css', 'ui/controls.css', 'ui/panels.css', 'ui/layout.css', 'ui/decisions.css', 'ui/files.css', 'ui/sessions.css', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js', 'ui/icons.js', 'ui/layout.js', 'ui/layout-ui.js', 'ui/files-model.js', 'ui/files-navigation.js', 'ui/files-tree.js', 'ui/files-viewer.js', 'ui/dev-annotator-model.js', 'ui/dev-annotator-style.js', 'ui/dev-annotator-template.js', 'ui/dev-annotator-drag.js', 'ui/README.md'];
-const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'files-workbench.js', 'sessions-model.js', 'sessions-view.js', 'sessions-ui.js', 'dev-annotator.js', 'render-utils.js', ...UI_FILES, 'README.md'];
-
-describe('S1 smoke invariants in the shell skeleton', () => {
-  it('keeps brand icon, shell footer, workspace label and port placeholder', () => {
-    expect(indexHtml).toContain('<title>Chorus</title>');
-    expect(indexHtml).toContain('data-testid="brand-icon"');
-    expect(indexHtml).toContain('/assets/chorus-mark-dark-256.png');
-    expect(indexHtml).toContain('data-testid="shell-footer"');
-    expect(indexHtml).toContain('Electron dev shell · localhost:__CHORUS_PORT__');
-    expect(indexHtml).toContain('localhost:__CHORUS_PORT__');
-    expect(indexHtml).toContain('MVP 常驻工作区 chorus');
-    expect(indexHtml).toContain('window.__CHORUS_STATE__ = __CHORUS_STATE_JSON__;');
-    expect(indexHtml).toContain('<script type="module" src="/app.js"></script>');
-  });
-
-  it('keeps exactly six [data-nav] buttons with the expected labels', () => {
-    const navs = [...indexHtml.matchAll(/data-nav="([a-z]+)"/g)].map((match) => match[1]);
-    expect(navs).toEqual(['workspace', 'decisions', 'team', 'tasks', 'sessions', 'timeline']);
-    for (const label of ['Workspace', 'Decisions', 'Team', 'Tasks', 'Sessions', 'Timeline']) {
-      expect(indexHtml).toContain(`>${label}</span>`);
-    }
-    expect(indexHtml).toContain('data-testid="nav-sessions"');
-    expect(indexHtml).toContain('data-nav-icon="nav-command"');
-    expect(indexHtml).not.toContain('data-nav="command"');
-    expect(indexHtml).toContain('data-decisions-badge');
-    expect(startupCheckSrc).toContain('navCount: Array.isArray(probe.navLabels) && probe.navLabels.length === 6');
-    expect(startupCheckSrc).toContain("'Decisions'");
-    expect(appJs).toContain('window.__CHORUS_RENDERER_READY__ = true');
-    expect(appJs).toContain('document.documentElement.dataset.shellReady');
-  });
-});
+const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'files-workbench.js', 'sessions-model.js', 'sessions-view.js', 'sessions-ui.js', 'dev-annotator.js', 'render-utils.js', 'shell/shell.js', 'shell/shell.css', 'shell/README.md', ...UI_FILES, 'README.md'];
 
 describe('six-screen hash routing and API usage', () => {
-  it('defines all six hash routes with Sessions replacing Command', () => {
-    for (const route of ['#/workspace', '#/decisions', '#/team', '#/tasks', '#/sessions', '#/timeline']) {
-      expect(indexHtml).toContain(`data-route="${route}"`);
-    }
-    expect(appJs).toContain("id === 'command'");
-    expect(appJs).toContain("'#/sessions'");
-    expect(appJs).toContain('replaceState');
-    expect(appJs).toContain('dataset.route');
-    expect(appJs).toContain("addEventListener('hashchange'");
+  it('defines workspace/architecture routes and redirects legacy hash without old UI', () => {
+    expect(shellJs).toContain("'#/workspace'");
+    expect(shellJs).toContain("'#/architecture'");
+    expect(shellJs).toContain("first === 'sessions'");
+    expect(shellJs).toContain("first === 'command'");
+    expect(shellJs).toContain("LEGACY_RETIRED = new Set(['decisions', 'tasks', 'team', 'timeline'])");
+    expect(shellJs).toContain('history.replaceState');
+    expect(shellJs).toContain("addEventListener('hashchange'");
     expect(indexHtml).toContain('data-testid="screen-root"');
+    expect(indexHtml).not.toContain('data-route=');
   });
 
   it('consumes the daemon APIs from src/daemon/README.md', () => {
@@ -125,11 +97,11 @@ describe('screen content and three states', () => {
     expect(uiFeedbackJs).toContain("testid: 'empty-state'");
     expect(viewsJs).toContain("testid: 'task-list'");
     expect(viewsJs).toContain("testid: 'task-detail'");
-    expect(appJs).toContain('loadingState(');
-    expect(appJs).toContain('errorState(');
+    expect(shellJs).toContain('data-testid="empty-state"');
+    expect(shellJs).toContain('data-testid="architecture-page"');
   });
 
-  it('integrates the icon manifest and P0 layout/decisions styles', () => {
+  it('integrates the icon manifest and UI-25 shell styles', () => {
     expect(uiIconsJs).toContain('nav-decisions');
     expect(uiIconsJs).toContain('action-approve');
     expect(uiIconsJs).toContain('folder-open');
@@ -142,15 +114,15 @@ describe('screen content and three states', () => {
     expect(uiLayoutUiJs).toContain('is-sidebar-collapsed');
     expect(layoutCss).toContain('c-resizer');
     expect(decisionsCss).toContain('decision-detail');
-    expect(indexHtml).toContain('/ui/layout.css');
-    expect(indexHtml).toContain('/ui/decisions.css');
-    expect(indexHtml).toContain('data-resizer="sidebar"');
-    expect(uiLayoutUiJs).toContain("event.key === 'ArrowLeft'");
-    expect(uiLayoutUiJs).toContain("event.key === 'Home'");
-    expect(uiLayoutUiJs).toContain("event.key === 'End'");
-    expect(uiLayoutUiJs).toContain('aria-valuenow');
+    expect(indexHtml).toContain('/ui/tokens.css');
+    expect(indexHtml).toContain('/ui/base.css');
+    expect(indexHtml).toContain('/shell/shell.css');
+    expect(shellCss).toContain('.activity-bar');
+    expect(shellCss).toContain('.workspace-sidebar');
     expect(indexHtml).toContain('data-sidebar-toggle');
-    expect(indexHtml).toContain('data-layout-reset');
+    expect(indexHtml).toContain('data-testid="split-toggle"');
+    expect(indexHtml).not.toContain('data-resizer="sidebar"');
+    expect(indexHtml).not.toContain('data-layout-reset');
   });
 
   it('shows the S3-3c runtime send UI, queue state and legacy fallback on the Command screen', () => {
@@ -164,7 +136,7 @@ describe('screen content and three states', () => {
     expect(commandViewJs).toContain('重试');
     expect(commandViewJs).toContain('data-retry-command');
     expect(commandViewJs).toContain('resumed');
-    expect(appJs).toContain('data-retry-command');
+    expect(appJs).not.toContain('data-retry-command');
     expect(commandViewJs).toContain('command-result');
     expect(commandViewJs).toContain('data-testid="command-note"');
     expect(commandViewJs).toContain("testid: 'command-input'");
@@ -188,7 +160,7 @@ describe('screen content and three states', () => {
     expect(runtimeUiJs).toContain('refreshRuntimeQueue');
     // 队列接收后不能 await 结果轮询：否则“发送到运行时”按钮会一直禁用，无法继续排队。
     expect(runtimeUiJs).toContain('void pollDispatchResult(result.commandId)');
-    expect(appJs).toContain('submitRuntimeMessage');
+    expect(appJs).not.toContain('submitRuntimeMessage');
     expect(apiJs).toContain('/dispatch');
     expect(commandViewJs).toContain('C-####');
     expect(commandViewJs).toContain('单 worker');
@@ -216,15 +188,15 @@ describe('screen content and three states', () => {
     expect(decisionsUiJs).toContain("actor: 'user'");
     expect(decisionsUiJs).toContain('confirmIrreversible');
     expect(decisionsUiJs).toContain('syncDecisionsBadge');
-    expect(appJs).toContain('refreshDecisionsBadge');
-    expect(appJs).toContain('handleDecisionAction');
-    expect(appJs).toContain("id: 'decisions'");
+    expect(appJs).not.toContain('refreshDecisionsBadge');
+    expect(appJs).not.toContain('handleDecisionAction');
+    expect(appJs).not.toContain("id: 'decisions'");
     expect(apiJs).toContain('/api/decisions');
   });
 
-  it('provides the Workspace Files A-lite workbench, read-only tree and viewer', () => {
-    expect(appJs).toContain('mountFilesScreen');
-    expect(appJs).toContain("screen.param === 'files'");
+  it('provides the legacy Workspace Files A-lite workbench module (not mounted)', () => {
+    expect(appJs).not.toContain('mountFilesScreen');
+    expect(appJs).not.toContain("screen.param === 'files'");
     expect(filesScreenJs).toContain('data-testid="workspace-files"');
     expect(filesScreenJs).toContain('data-testid="files-mode-switch"');
     expect(filesWorkbenchJs).toContain('data-testid="files-explorer"');
@@ -360,10 +332,11 @@ describe('branding and file hygiene', () => {
   });
 
   it('uses only relative ES module imports and no external URLs', () => {
-    const imports = [...appJs.matchAll(/from\s+'([^']+)'/g)].map((match) => match[1]);
+    const imports = [...`${appJs}\n${shellJs}`.matchAll(/(?:from\s+|import\s+)'([^']+)'/g)].map((match) => match[1]);
     expect(imports.length).toBeGreaterThan(0);
-    for (const specifier of imports) expect(specifier.startsWith('./'), specifier).toBe(true);
-    for (const file of ['app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'files-workbench.js', 'render-utils.js', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js', 'ui/files-model.js', 'ui/files-navigation.js', 'ui/files-tree.js', 'ui/files-viewer.js']) {
+    expect(imports).toContain('./shell/shell.js');
+    for (const specifier of imports) expect(specifier.startsWith('./') || specifier.startsWith('../'), specifier).toBe(true);
+    for (const file of ['app.js', 'shell/shell.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'files-workbench.js', 'render-utils.js', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js', 'ui/files-model.js', 'ui/files-navigation.js', 'ui/files-tree.js', 'ui/files-viewer.js']) {
       const content = read(file);
       expect(content, file).not.toMatch(/https?:\/\//);
       expect(content, file).not.toMatch(/require\(/);
@@ -379,7 +352,7 @@ describe('branding and file hygiene', () => {
   });
 
   it('keeps renderer source files within the line limit and exists as files', () => {
-    for (const file of ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'files-workbench.js', 'render-utils.js', ...UI_FILES]) {
+    for (const file of ['index.html', 'styles.css', 'app.js', 'shell/shell.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'files-workbench.js', 'render-utils.js', ...UI_FILES]) {
       const content = read(file);
       expect(content.length, file).toBeGreaterThan(0);
       expect(content.split(/\r?\n/).length, file).toBeLessThanOrEqual(300);

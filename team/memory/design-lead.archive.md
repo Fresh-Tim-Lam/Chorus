@@ -193,3 +193,51 @@ authority: machine
 
 
 
+
+<!-- archived team-memory-card section -->
+## design-lead · 评审：Decisions/控件视觉资产 v0.2（task-61 首交）
+<!-- task-id: task-66 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-66「评审：Decisions/控件视觉资产 v0.2（task-61 首交）」：docs/design/brand/frontend-visual-review.md, docs/design/brand/README.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+
+
+
+
+<!-- archived team-memory-card section -->
+## design-lead · 复审：视觉资产 v0.3（M1–M5 修正 diff）
+<!-- task-id: task-67 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-67「复审：视觉资产 v0.3（M1–M5 修正 diff）」：docs/design/brand/frontend-visual-review-v03.md, docs/design/brand/README.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+
+
+

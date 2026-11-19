@@ -8,13 +8,13 @@
 
 - [`main.ts`](main.ts)：Electron 主进程编排——app 身份、窗口、启动 daemon、启动自检、截图；启动失败显示明确错误且不打开假可用窗口（行数冻结，生命周期/自检已拆出）；
 - [`app-bootstrap.ts`](app/app-bootstrap.ts)：**task-83 启动前生命周期**——应用级 userData（`CHORUS_APP_DATA` 优先）、旧仓库 `.chorus/desktop/profile` 一次性可回退迁移、`requestSingleInstanceLock`（第二实例聚焦已有窗口后退出）；不写 secret；
-- [`startup-check.ts`](app/startup-check.ts)：**启动自检**——窗口标题/身份/preload/图标/6 nav/品牌/screenshot；summary 的 `workspaceRoot` 用实际数据根；
+- [`startup-check.ts`](app/startup-check.ts)：**UI-25 启动自检**——窗口标题/身份/preload/activity bar 2 项/侧栏 Agent+Files/空态/无旧 nav+无 footer/screenshot；summary 的 `workspaceRoot` 用实际数据根；
 - [`daemon-close.ts`](app/daemon-close.ts)：关壳时 daemon 健康探测，只探测/记录 alive|dead，不主动停 daemon；
 - [`app-data.ts`](app/app-data.ts)：应用数据目录解析与旧 profile 迁移纯 helper；
 - [`single-instance.ts`](app/single-instance.ts)：单实例锁纯 helper（`CHORUS_DISABLE_SINGLE_INSTANCE=1` 仅测试/脚本旁路）；
 - [`daemon-session.ts`](daemon/daemon-session.ts)：**S3-3b-3c daemon 客户端会话**——启动 `ensureDaemonWithRetry`（3 次/短退避，每次日志+事件，失败含脱敏 chorusd.log 尾部）；窗口 watchdog 每 2.5s `detectDaemon`，死亡/不健康时页面注入离线 banner 并 ensure 重启/重连（失败指数退避）；关壳时 detect 后如实写 alive/dead；daemon 数据/事件使用实际 workspaceRoot；
 - [`preload.ts`](preload.ts)：最小 contextBridge，向渲染层暴露只读 `window.chorus.desktop`（版本/平台），不暴露 Node API；
-- [`renderer/`](renderer/)：品牌 landing 骨架（`index.html` / `styles.css` / `app.js`），6 个导航（Workspace / Decisions / Team / Tasks / Sessions / Timeline）+ P0 图标/布局/Decisions/Sessions 屏；
+- [`renderer/`](renderer/)：UI-25 最小壳（`index.html` / `app.js` / `shell/shell.js`）；activity bar 2 入口（Workspace / Agent Architecture）+ Workspace 侧栏 Agent/Files + 无默认主区页；旧六屏模块保留待 UI-29 清理；
 - [`shell/devtools.ts`](shell/devtools.ts)：DevTools 快捷键/启动开关（动态 import 自 main）；
 - [`assets/`](assets/)：品牌资产副本（含 `assets/README.md`，来源见 §资产来源，设计源只读不改）。
 
@@ -58,7 +58,7 @@ pnpm desktop:dev --smoke      # 启动 → 截图 → 打印自检 JSON → 退�
 ```
 
 `--smoke` 输出 JSON（`summary` + `checks`）包含 `windowTitle` / `appName` / `appUserModelId` /
-`serverUrl` / `port` / `screenshot`；截图固定写到 `artifacts/s1-shell/chorus-window.png`。
+`serverUrl` / `port` / `activityLabels` / `sidebarTabs` / `emptyState` / `screenshot`；截图固定写到 `artifacts/s1-shell/chorus-window.png`。
 `/health` 返回 `chorus-desktop-ok`，`/api/state` 返回只读壳状态。
 
 ### 受限宿主（agent 沙箱 / 受限桌面会话）启动方式

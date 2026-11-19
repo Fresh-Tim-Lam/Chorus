@@ -2,8 +2,9 @@
 
 > **用途**：修正流程——**批注不由 Lead 自己看/判断/修 UI**。Lead 只负责路由、排期、验收；design-lead 负责 triage/verdict/设计任务；visual-designer 负责视觉资产；dev-implementer 只按 design task 实现；slow-leader 负责架构。本文定义批注来源、字段、角色边界、状态回写、当前批注归口，以及如何避免 Lead 再手读。
 > **目标读者**：Lead、design-lead、visual-designer、dev-implementer、slow-leader、dev-reviewer。
-> **关联文档**：[`README.md`](README.md)（品牌索引）、[`frontend-shell-vscode.md`](frontend-shell-vscode.md)（task-80，7 nav/VS Code Shell/多工作区）、[`frontend-sessions.md`](frontend-sessions.md)（task-77）、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)（task-75）、[`../../../docs/architecture/multi-workspace.md`](../../../docs/architecture/multi-workspace.md)（task-81）、[`../../../src/daemon/dev-annotation-routes.ts`](../../../src/daemon/dev-annotation-routes.ts)（GET/POST/PATCH）、[`../../../src/daemon/dev-annotation-store.ts`](../../../src/daemon/dev-annotation-store.ts)（append-only/tombstone）、[`../../../AGENTS.md`](../../../AGENTS.md)（L6/L12）。
+> **关联文档**：[`README.md`](README.md)（品牌索引）、[`frontend-shell-vscode.md`](frontend-shell-vscode.md)（task-80，7 nav/VS Code Shell/多工作区）、[`frontend-sessions.md`](frontend-sessions.md)（task-77）、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)（task-75）、[`../../../docs/architecture/multi-workspace.md`](../../../docs/architecture/multi-workspace.md)（task-81）、[`../../../src/daemon/annotations/dev-annotation-store.ts`](../../../src/daemon/annotations/dev-annotation-store.ts)（append-only/tombstone）、[`../../../AGENTS.md`](../../../AGENTS.md)（L6/L12）。
 > **状态**：**P0 流程规范（2026-11-19，task-82）**；只写 `docs/design/brand/`，不改 src/资产、不 commit；本任务只读批注，**不写 annotation store**。
+> **task-106 更新（2026-11-19）**：最小壳（Workspace + Agent Architecture、动态 tabs/分屏）取代 task-80 的 7 nav/多工作区 switcher。当前表 §6 是 task-82 历史归口；下一批 triage 映射以 [`frontend-minimal-shell.md`](frontend-minimal-shell.md) 为准：#1 Files 导航/#2 根节点由 task-106 承接；#3 多工作区列表退 P1（task-81），不在 P0 最小壳。状态仍不硬删。
 
 ## 0. 一页结论
 
@@ -130,3 +131,4 @@ write_scopes：docs/design/brand/
 | 日期 | 版本 | 变更 | 作者 |
 |---|---|---|---|
 | 2026-11-19 | v0.1 | 首版：triage 角色/字段/流程/状态回写；当前 4 条批注归口（3 open + 1 deleted）；Q1–Q3 | design-lead |
+| 2026-11-19 | v0.2 | task-80 approve（7 nav 已拍板）；实现任务 task-84/85 已建；当前批注映射从设计 task 改为实现 task；Q1 标已拍板，Q2/Q3 待拍板 | design-lead |

@@ -39,7 +39,7 @@ describe('explicit app root / workspace root', () => {
     handles.push(server);
     const html = await (await fetch(`${server.url}/`)).text();
     expect(html).toContain('data-testid="screen-root"');
-    expect(html).toContain('Sessions');
+    expect(html).toContain('Agent Architecture');
     const apiState = (await (await fetch(`${server.url}/api/state`)).json()) as Record<string, unknown>;
     expect(apiState).toMatchObject({ workspaceId: 'ws-external', workspaceName: 'External Workspace', workspaceKind: 'chorus', workspaceRoot });
     expect(apiState.workspaceRoot).toBe(workspaceRoot);

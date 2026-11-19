@@ -50,7 +50,7 @@ export function daemonSpawnEnvironment(hostEnv: NodeJS.ProcessEnv, electronHost:
 }
 
 export function defaultLauncherScript(): string {
-  return path.join(path.dirname(fileURLToPath(import.meta.url)), 'main.js');
+  return path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'main.js');
 }
 
 /** detached 启动 daemon，stdout/stderr 追加到 `.chorus/daemon/chorusd.log`；返回 pid。 */

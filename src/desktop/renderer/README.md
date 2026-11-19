@@ -1,13 +1,14 @@
-# src/desktop/renderer/ — Chorus 六屏 MVP UI（S2-2 + S3-3c/d/e + P0 UI-1..20）
+# src/desktop/renderer/ — Chorus 最小壳（UI-25）+ 旧屏历史模块
 
-> **用途**：Chorus 桌面壳里的六屏 UI（Workspace / Decisions / Team / Tasks / **Sessions** / Timeline），消费 daemon API，纯 HTML/CSS/ES module（无框架、无构建步骤）。
-> **目标读者**：UI 实现者、验收者、S3 迁移者。
-> **状态**：MVP（S2-2）+ S3-3c 队列/慢 leader + S3-3d Decision Inbox + **P0-B/C/D UI-6..20**（Decisions、6 nav、layout localStorage、Command→Sessions 混合会话屏、Files A-lite tabs/breadcrumb/history/Preview-Source；2026-11-19；真实视觉 L6 交设计组/用户）+ **dev 批注板（task-78，dev-only shadow overlay）**。
+> **用途**：Chorus 桌面壳前端。**UI-25 当前只挂载最小壳**：48px activity bar（Workspace / Agent Architecture）、Workspace 左栏 Agent/Files 页签、无默认主区页；旧六屏模块保留为历史/待 UI-29 清理，不再挂载。
+> **目标读者**：UI 实现者、验收者、后续 UI-26..29 开发者。
+> **状态**：UI-25 壳骨架（task-107，2026-11-19）；旧 7 nav/fixed pages 已退场；F12/主题 token/批注注入保留。
 
 ## 职责
 
-- [`index.html`](index.html)：壳骨架——品牌侧栏（`[data-testid=brand-icon]`、`MVP 常驻工作区 chorus`、**6 个 `[data-nav]`**、Decisions pending badge）+ topbar（侧栏折叠/布局重置）+ 屏幕容器 + `[data-testid=shell-footer]`；
-- [`app.js`](app.js)：六屏 hash 路由（`#/workspace` `#/workspace/files` `#/decisions[/:id]` `#/team` `#/tasks` `#/sessions[/:commandId]` `#/timeline`）、`#/command` 重定向兼容、每屏数据加载、三态切换、布局恢复、Decisions badge 同步、Sessions timer cleanup；
+- [`index.html`](index.html)：UI-25 最小壳 DOM——activity bar 两入口、Workspace 侧栏 Agent/Files、主区 tab 条 + 空态 + Architecture 空页；无旧 nav/footer/brand 侧栏；
+- [`app.js`](app.js)：只 import [`shell/shell.js`](shell/shell.js)；旧屏编排不再加载；
+- [`shell/README.md`](shell/README.md)：**UI-25 最小壳实现**（activity bar/侧栏折叠/动态 tab 占位/旧 hash 映射）；文件 `shell.js` + `shell.css`；
 - [`api.js`](api.js)：同源 `/api/*` fetch 封装（超时/错误归一化）；含 `getWorkspaceTree` / `getWorkspaceFile` / `postRuntimeMessage` / `getRuntimeQueue` / `getDecisions` / `resolveDecision`；
 - [`views.js`](views.js)：Workspace/Team/Tasks/Timeline 四屏纯渲染函数；Workspace 含 Overview/Files 模式条；Tasks 使用可拖拽分栏；
 - [`files-screen.js`](files-screen.js)：**Workspace Files 模式壳（A-lite）**——Overview↔Files 头、Explorer toggle、当前文件、挂载 workbench；只读；
@@ -26,31 +27,26 @@
 
 ## 边界
 
-- Sessions 主流程只负责自然语言入队/展示：runtime-only run 五状态、队列/route/slow/worker 事后摘要；不建消息/transcript 存储、不伪造 streaming/中间消息；
-- Sessions composer → `POST /api/runtime/messages`（channel=runtime 自动排队）；Advanced 保留「仅记录」→ 旧 `POST /api/commands`（legacy，不自动执行）与旧「派发到 Lead」；
-- Workspace Files 只读：不新建/重命名/删除/保存/上传；不执行文件内容或 HTML；不打开外部链接；系统文件选择器已移除；
-- 不改任务状态（Tasks 只读；详情通过 `GET /api/tasks/:id` 拉取）；
+- UI-25 只做壳骨架：主区对话/文件/架构图内容由 UI-26/27/28 接入；不调用 daemon API、不挂载旧 views/decisions/sessions/files 屏；
+- 无底部 status/footer、无默认 dashboard、无旧 7 nav；旧 hash 只做重定向/瞬态提示；
+- 旧屏模块（views/decisions/files/sessions 等）保留为历史代码，UI-29 清理前不 import/不渲染；
 - 不引入框架/打包器/新依赖；不出现外部 harness 品牌；
 - 不负责 daemon 数据语义：接口契约以 `src/daemon/README.md` 为准。
 
 ## 依赖
 
-- 上游：`src/desktop/dev-server.ts`（提供 `/api/*` 与静态资源、注入 `window.__CHORUS_STATE__`）；`src/desktop/preload.ts`（`window.chorus.desktop` 只读信息）；task-69 `GET /api/workspace/tree|file`；`src/document` 浏览器 ESM `/document/index.js`；
-- 下游：S2 验收（S1 smoke 6 nav、六屏）；S3 队列/manual 派发验收；Files UI（UI-10..15）；Sessions UI（UI-17..20）；布局 localStorage 属本地 UI 状态，不新增 daemon API。
+- 上游：`src/daemon/http/server.ts`（提供 `/api/*` 与静态资源、注入 `window.__CHORUS_STATE__`）；`src/desktop/preload.ts`（`window.chorus.desktop` 只读信息）；task-69 `GET /api/workspace/tree|file`；`src/document` 浏览器 ESM `/document/index.js`；
+- 下游：UI-26 Workspace 左栏 Agent/Files 列表、UI-27 动态 tabs/split、UI-28 Architecture 图、UI-29 旧页清理；F12/主题/批注注入保持。
 
 ## 设计取舍
 
-- hash 路由：刷新/深链保持、无需服务端配合；`[data-nav]` 仍由 index.html 静态渲染，保证 S1 smoke 的 navCount/navLabels 不回归；Files 是 Workspace 内部模式（`#/workspace/files`），不新增第 7 nav；Sessions 第 5 nav，`#/command[/:id]` 重定向到 `#/sessions[/:id]`；
-- 原生 ES module：`<script type="module" src="/app.js">`，浏览器直接加载，无构建链；
-- 所有屏幕渲染为字符串，由 app.js 挂载；三态统一 loading/error/empty，API 失败不白屏；Files Explorer 懒加载每目录 `depth=1`，空/加载/错误/500 截断在树内联展示；
-- P0-B：Decisions 独立为第 2 导航；布局 key `chorus.layout.v1` 存侧栏/分栏/files/sessions 字段（list/context 宽度 240–320、context 折叠、selected commandId），旧数据回退默认；折叠用 opacity/translate 不用 width/height 动画；
-- P0-C Files：Viewer 只读等宽/Markdown 256 KiB 编译上限、512 KiB API 上限、源码范围保留 `data-doc-ranges`/`data-src-start/end`；
-- P0-D A-lite：全高 workbench、tabs 只存 path（≤10）、breadcrumb 目录定位、Alt←/→ 会话 history（不持久化）、Preview/Source 只读，无编辑/保存/dirty；Explorer 200–320 默认 260；窄窗自动折叠 Explorer；
-- P0-E Sessions：全高左列表/主混合流/右 context/composer；runtime-only run 五状态；1.5s 轮询仅在有 active/waiting 时启动、最多 120 次；`#/command` 兼容；Advanced 默认折叠；960/1200 窄窗 context/list 折叠/覆盖；
-- 图标来自 visual manifest 内联 `ui/icons.js`；插画放 `src/desktop/assets/ui/`；旧 Command 选择器/行为收进 Sessions Advanced，工厂只改外观结构。
+- 最小壳 hash：`#/workspace` 与 `#/architecture` 两个模式；旧 `#/decisions|team|tasks|timeline|sessions|command|files` 只映射到 Workspace/侧栏并给瞬态提示，不挂载旧 UI；
+- 主区无默认 tab：Workspace 空态只一行；Architecture 打开单个 `Agent Architecture` 空页；split 按钮留占位（UI-27）；
+- 原生 ES module，无构建链；壳文件放 `shell/` 子目录，避免 renderer 根直接源码增长；
+- 旧屏模块作为历史代码保留但不 import；主题 token `ui/tokens.css`/`ui/base.css` 继续加载，F12 由 main 保持。
 
 ## 约束
 
-- 新文件源码 ≤300 行；保持 S1 选择器（`[data-nav]`、`[data-testid=brand-icon]`、`[data-testid=shell-footer]`、`MVP 常驻工作区 chorus`、`localhost:<port>` 页脚）；
-- 页面无外部 harness 名称/图标/字样；`main.ts` 只更新 navCount/expectedNav，不改 daemon；
-- 已知限制：无分页/搜索/排序/浏览器自动化测试；Task/Decisions 详情为只读+用户决议，不提供 agent cancel；Files 无编辑/监听/搜索/缩略图/分栏；Sessions P0 无实时 transcript/phase、消息搜索/导出、附件/富文本/@/内联审批；真实视觉与截图验收未做（L6 交用户/设计组）。
+- 新文件源码 ≤300 行；壳选择器：`[data-activity]` 2 个、`[data-sidebar-tab]` 2 个、`[data-testid="empty-state"]`、`[data-testid="screen-root"]`；不再有 `[data-nav]`/`[data-testid="shell-footer"]`；
+- 页面无外部 harness 名称/图标/字样；F12/devtools、主题 token、批注注入不回归；
+- 已知限制：UI-25 不含 Agent/文件内容、真实架构图、分屏功能；旧屏模块待 UI-29 清理；真实视觉与截图验收交 Lead/用户。
