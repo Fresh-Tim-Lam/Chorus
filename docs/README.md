@@ -79,6 +79,7 @@
 | [`design/brand/frontend-visual-review-v03.md`](design/brand/frontend-visual-review-v03.md) | 视觉资产 v0.3 复审（task-67）：approve、M1–M5 复验、三类资产集成边界 |
 | [`design/brand/frontend-visual-review-files-icons.md`](design/brand/frontend-visual-review-files-icons.md) | P0-E Files 图标复审（task-73）：approve、44 主源/58 光学版、旧 36 未变 |
 | [`design/brand/frontend-files.md`](design/brand/frontend-files.md) | Files 模式：IDE 式文件树 Explorer + 只读查看器（task-68）：位置/交互/API/布局/UI-10..12 |
+| [`design/brand/frontend-files-layout-options.md`](design/brand/frontend-files-layout-options.md) | Files 布局重做方案（task-75）：A-lite/B/C、tabs/history/breadcrumb、UI-13..16、待拍板 |
 | [`experiments/experiment-log.md`](experiments/experiment-log.md) | 机制实验日志（EXP-001 N1 baseline 预注册） |
 | [`experiments/n1-experiment-protocol.md`](experiments/n1-experiment-protocol.md) | N1 实验协议：环境、资源档位、基准集、复现性与判定 |
 | [`refs/dsh-capability-notes.md`](refs/dsh-capability-notes.md) | DSH 插件能力静态核对（C1–C10） |

@@ -2,8 +2,8 @@
 
 > **用途**：把当前 Workspace 里未设计的「选择本地 Markdown 文件」input/file picker，替换为 Chorus 内的 **IDE 式文件树 + 只读文件查看器**；定义位置/布局/树交互/查看器/只读 API 契约/过滤/与 `chorus.layout.v1` 的兼容/UI-10..12 拆分与验收。
 > **目标读者**：dev-implementer（task-69 API + UI-10..12）、design-lead（评审）、visual-designer（补图标）、Lead（排期/决策）。
-> **关联文档**：[`frontend-system.md`](frontend-system.md)（§2 Workspace、§3 token、§6 布局、§8 任务）、[`frontend-inventory.md`](frontend-inventory.md)（新增控件/布局/testid）、[`frontend-visual-handoff.md`](frontend-visual-handoff.md)（新增图标清单）、[`../../../src/document/README.md`](../../../src/document/README.md)（Markdown 编译）、[`../../../src/desktop/renderer/document-preview.js`](../../../src/desktop/renderer/document-preview.js)（现有可复用编译/范围逻辑）、[`../../../src/daemon/README.md`](../../../src/daemon/README.md)（API 约定）、[`../../../AGENTS.md`](../../../AGENTS.md)（L6/L12）。
-> **状态**：P0 草案（2026-11-19，task-68）；**只设计，不改 `src/`/资产，不 commit**；实现依赖 task-69 只读 API。
+> **关联文档**：[`frontend-system.md`](frontend-system.md)（§2 Workspace、§3 token、§6 布局、§8 任务）、[`frontend-inventory.md`](frontend-inventory.md)（新增控件/布局/testid）、[`frontend-visual-handoff.md`](frontend-visual-handoff.md)（新增图标清单）、[`../../../src/document/README.md`](../../../src/document/README.md)（Markdown 编译）、[`../../../src/desktop/renderer/ui/files-viewer.js`](../../../src/desktop/renderer/ui/files-viewer.js)（当前 Viewer 编译/范围逻辑）、[`../../../src/daemon/README.md`](../../../src/daemon/README.md)（API 约定）、[`../../../AGENTS.md`](../../../AGENTS.md)（L6/L12）。
+> **状态**：P0 草案（2026-11-19，task-68）；**布局更新（task-75）**：本文 Explorer+单 Viewer 为 v0.1 基线；用户已表示对布局/导航不满意，重做选项见 [`frontend-files-layout-options.md`](frontend-files-layout-options.md)，**待用户拍板**；UI-13.. 实现以拍板方案为准。**只设计，不改 `src/`/资产，不 commit**；实现依赖 task-69 只读 API。
 
 ## 0. 一页结论
 
