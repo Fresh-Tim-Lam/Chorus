@@ -1,25 +1,6 @@
 # 记忆卡：dev-implementer
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 12 older section(s) · truncated: true -->
-
-## dev-implementer · S3-3b-2：daemon graceful drain + Lead session resume
-<!-- task-id: task-40 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-40「S3-3b-2：daemon graceful drain + Lead session resume」：src/runtime/dsh-runtime.ts, src/runtime/lead-session.ts, src/runtime/runtime-errors.ts, src/runtime/README.md, src/runtime/command-results.ts, src/runtime/command-dispatcher.ts, src/daemon/main.ts, src/daemon/api.ts, src/daemon/daemon-control.ts, src/daemon/drain.ts, src/daemon/drain-state.ts, src/daemon/README.md, src/desktop/renderer/views.js, tests/unit/dsh-runtime.test.ts, tests/unit/daemon-drain.test.ts, tests/unit/desktop-renderer.test.ts, artifacts/s3b2/drain-resume-report.json, artifacts/s3b2/drain-resume.log, artifacts/s3b2/run-drain-resume.mjs, artifacts/s3b2/README.md
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\runtime\command-results.ts": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\runtime\command-dispatcher.ts": file has not been read — read the file, then retry
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 13 older section(s) · truncated: true -->
 
 ## dev-implementer · S3-3c：工作区简报注入 + Lead 输出预算修复（总结类命令）
 <!-- task-id: task-41 -->
@@ -39,6 +20,7 @@ authority: machine
 
 
 
+
 ## dev-implementer · S3-3b-3a：chorusd supervisor 自动拉起 + 计划停止
 <!-- task-id: task-43 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -53,6 +35,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 ## dev-implementer · 实现：Chorus 运行时单 worker 垂直切片（快 leader → worker → 结果）
@@ -70,6 +53,7 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## dev-implementer · 实现：运行时队列 + Command 屏最小 UI（发送到运行时）
 <!-- task-id: task-56 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -80,6 +64,23 @@ authority: machine
 - 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\daemon\runtime-messages.ts": file has not been read — read the file, then retry
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\runtime-messages-api.test.ts": file has not been read — read the file, then retry
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\runtime\README.md": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · 修复：桌面启动 daemon 未拉起/先死 + 运行期 watchdog + 日志
+<!-- task-id: task-57 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-57「修复：桌面启动 daemon 未拉起/先死 + 运行期 watchdog + 日志」：src/daemon/daemon-spawn.ts, src/daemon/daemon-startup.ts, src/daemon/daemon-control.ts, src/daemon/README.md, src/desktop/daemon-session.ts, src/desktop/main.ts, src/desktop/README.md, tests/unit/daemon-startup.test.ts, tests/unit/daemon-session.test.ts, tests/unit/daemon-control.test.ts, .chorus/daemon/chorusd.log, artifacts/s3-daemon/daemon-events.jsonl
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\daemon\daemon-control.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\main.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: old_string and new_string must differ
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）

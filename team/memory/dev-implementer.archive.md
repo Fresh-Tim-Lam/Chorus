@@ -258,3 +258,25 @@ authority: machine
 
 
 
+
+<!-- archived team-memory-card section -->
+## dev-implementer · S3-3b-2：daemon graceful drain + Lead session resume
+<!-- task-id: task-40 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-40「S3-3b-2：daemon graceful drain + Lead session resume」：src/runtime/dsh-runtime.ts, src/runtime/lead-session.ts, src/runtime/runtime-errors.ts, src/runtime/README.md, src/runtime/command-results.ts, src/runtime/command-dispatcher.ts, src/daemon/main.ts, src/daemon/api.ts, src/daemon/daemon-control.ts, src/daemon/drain.ts, src/daemon/drain-state.ts, src/daemon/README.md, src/desktop/renderer/views.js, tests/unit/dsh-runtime.test.ts, tests/unit/daemon-drain.test.ts, tests/unit/desktop-renderer.test.ts, artifacts/s3b2/drain-resume-report.json, artifacts/s3b2/drain-resume.log, artifacts/s3b2/run-drain-resume.mjs, artifacts/s3b2/README.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\runtime\command-results.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\runtime\command-dispatcher.ts": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+

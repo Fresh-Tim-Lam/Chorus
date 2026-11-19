@@ -8,11 +8,13 @@ import path from 'node:path';
 import {
   DAEMON_SCHEMA,
   clearDaemonInfo,
+  daemonLogFile,
   daemonPaths,
   daemonSpawnEnvironment,
   detectDaemon,
   ensureDaemon,
   isProcessAlive,
+  launchDaemonDetached,
   readDaemonInfo,
   stopDaemon,
   writeDaemonInfo,
@@ -126,14 +128,16 @@ describe('detect / ensure / stop', () => {
     expect(spawnCalls).toBe(0);
   });
 
-  it('spawns a detached daemon when none is running and waits for health', async () => {
+  it('spawns a detached daemon when none is running, waits for health, and writes chorusd.log', async () => {
     const root = newRoot();
     const { port } = await startFakeHealth();
     let spawnCalls = 0;
-    const fakeSpawn = (() => {
+    let spawnOptions: Record<string, unknown> | null = null;
+    const fakeSpawn = ((_command: string, _args: readonly string[], options: Record<string, unknown>) => {
       spawnCalls += 1;
+      spawnOptions = options;
       writeDaemonInfo(root, daemonInfo(root, port, process.pid));
-      return { pid: process.pid, unref: () => undefined };
+      return { pid: process.pid, unref: () => undefined, on: () => undefined };
     }) as never;
     const ensured = await ensureDaemon({
       workspaceRoot: root,
@@ -144,6 +148,31 @@ describe('detect / ensure / stop', () => {
     });
     expect(spawnCalls).toBe(1);
     expect(ensured).toMatchObject({ reused: false, spawned: true });
+    expect(spawnOptions).toMatchObject({ detached: true, windowsHide: true });
+    expect(Array.isArray((spawnOptions as { stdio?: unknown } | null)?.stdio)).toBe(true);
+    const log = readFileSync(daemonLogFile(root), 'utf8');
+    expect(log).toContain('chorusd spawn');
+    expect(log).toContain('--foreground');
+    expect(log).toContain(`pid=${process.pid}`);
+  });
+
+  it('records a synchronous spawn failure in chorusd.log without swallowing the error', () => {
+    const root = newRoot();
+    const fakeSpawn = (() => {
+      throw new Error('spawn EACCES');
+    }) as never;
+    expect(() =>
+      launchDaemonDetached({
+        workspaceRoot: root,
+        rendererDir: path.join(root, 'renderer'),
+        assetsDir: path.join(root, 'assets'),
+        version: '0.0.0',
+        spawnImpl: fakeSpawn,
+      }),
+    ).toThrow(/spawn EACCES/);
+    const log = readFileSync(daemonLogFile(root), 'utf8');
+    expect(log).toContain('chorusd spawn');
+    expect(log).toContain('launch failed: spawn EACCES');
   });
 
   it('stops a real spawned process gracefully and clears pid files', async () => {

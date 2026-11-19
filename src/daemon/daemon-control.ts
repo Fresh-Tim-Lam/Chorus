@@ -8,9 +8,18 @@
  * - daemon 重启时把无终态的 `running` command 追加 `failed(interrupted)`，保证不丢、可重试。
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, appendFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { launchDaemonDetached, type LaunchDaemonOptions } from './daemon-spawn.js';
+
+export {
+  appendDaemonLog,
+  daemonLogFile,
+  daemonSpawnEnvironment,
+  defaultLauncherScript,
+  launchDaemonDetached,
+} from './daemon-spawn.js';
+export type { LaunchDaemonOptions } from './daemon-spawn.js';
 
 export const DAEMON_SCHEMA = 'chorus/daemon/v1';
 export const DAEMON_HEALTH_BODY = 'chorus-desktop-ok';
@@ -121,64 +130,6 @@ export async function detectDaemon(workspaceRoot: string, options: MyOptions = {
   const alive = isProcessAlive(info.pid);
   const healthy = alive ? await probeHealth(info, options) : false;
   return { info, healthy, alive };
-}
-
-export interface LaunchDaemonOptions {
-  workspaceRoot: string;
-  rendererDir: string;
-  assetsDir: string;
-  version: string;
-  appName?: string;
-  appId?: string;
-  workspaceId?: string;
-  port?: number;
-  host?: string;
-  drainTimeoutMs?: number;
-  electronHost?: boolean;
-  launcherScript?: string;
-  env?: NodeJS.ProcessEnv;
-  spawnImpl?: typeof spawn;
-}
-
-/** daemon 子进程 env：Electron 宿主要用 run-as-node 才能用 electron.exe 跑 Node 脚本。 */
-export function daemonSpawnEnvironment(hostEnv: NodeJS.ProcessEnv, electronHost: boolean): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = { ...hostEnv };
-  if (electronHost) env.ELECTRON_RUN_AS_NODE = '1';
-  return env;
-}
-
-export function defaultLauncherScript(): string {
-  return path.join(path.dirname(fileURLToPath(import.meta.url)), 'main.js');
-}
-
-export function launchDaemonDetached(options: LaunchDaemonOptions): number {
-  const spawnImpl = options.spawnImpl ?? spawn;
-  const launcher = options.launcherScript ?? defaultLauncherScript();
-  const electronHost = options.electronHost ?? Boolean(process.versions.electron);
-  const args = [
-    launcher,
-    '--foreground',
-    '--workspace-root', path.resolve(options.workspaceRoot),
-    '--renderer-dir', path.resolve(options.rendererDir),
-    '--assets-dir', path.resolve(options.assetsDir),
-    '--version', options.version,
-    '--app-name', options.appName ?? 'Chorus',
-    '--app-id', options.appId ?? 'ai.chorus.desktop',
-    '--workspace-id', options.workspaceId ?? 'chorus',
-    '--host', options.host ?? DEFAULT_DAEMON_HOST,
-    '--port', String(options.port ?? DEFAULT_DAEMON_PORT),
-    '--drain-timeout', String(Math.max(0, Math.round((options.drainTimeoutMs ?? 30_000) / 1000))),
-  ];
-  const child = spawnImpl(process.execPath, args, {
-    cwd: path.resolve(options.workspaceRoot),
-    env: daemonSpawnEnvironment(options.env ?? process.env, electronHost),
-    detached: true,
-    stdio: 'ignore',
-    windowsHide: true,
-  });
-  child.unref();
-  if (typeof child.pid !== 'number') throw new Error('failed to spawn chorusd (no pid)');
-  return child.pid;
 }
 
 export interface EnsureDaemonOptions extends Omit<LaunchDaemonOptions, 'spawnImpl'> {

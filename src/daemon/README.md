@@ -16,7 +16,9 @@
 - [`main.ts`](main.ts)：**`chorusd` CLI 入口**（`--foreground` 前台常驻、`--ensure` 复用或拉起、`--stop` 优雅停止、`--status` 打印健康、`--drain-timeout` 秒）；启动 `src/desktop/dev-server.ts` 的 `startDevServer`（复用现有静态资源/API 行为），写 pid/json、打印 URL、SIGTERM/SIGINT/HTTP drain 进入 graceful drain、启动恢复 running command；
 - [`drain.ts`](drain.ts)：**S3-3b-2 graceful drain 纯逻辑**——轮询 `.chorus/command-results.jsonl` 等待 running command 完成；超时用 `markInterruptedCommands` 标 interrupted；返回 `{drained,timedOut,waitedMs,running,interrupted}`；
 - [`drain-state.ts`](drain-state.ts)：draining 进程内状态 + 跨进程 drain 请求（Windows 外部 SIGTERM 不触发 JS handler，`daemon:stop` 走 `POST /api/daemon/drain`）；
-- [`daemon-control.ts`](daemon-control.ts)：daemon 生命周期控制纯逻辑——pid/json 读写、`/health` 探测、detached spawn（Electron 宿主自动加 `ELECTRON_RUN_AS_NODE=1`）、已有健康 daemon 复用、优雅停止（先 HTTP drain，等待 > drain timeout，超时才 SIGKILL）；
+- [`daemon-control.ts`](daemon-control.ts)：daemon 生命周期控制纯逻辑——pid/json 读写、`/health` 探测、已有健康 daemon 复用、优雅停止（先 HTTP drain，等待 > drain timeout，超时才 SIGKILL）；detached spawn 实现见 [`daemon-spawn.ts`](daemon-spawn.ts)；
+- [`daemon-spawn.ts`](daemon-spawn.ts)：**S3-3b-3c detached 启动 + 启动日志**——stdout/stderr 追加到 `.chorus/daemon/chorusd.log`（父进程 spawn 后关闭 fd，保留 detached/unref；记录 launch 时间/args/pid/错误，不写 key），Electron 宿主注入 `ELECTRON_RUN_AS_NODE=1`；
+- [`daemon-startup.ts`](daemon-startup.ts)：**S3-3b-3c 启动重试/诊断**——`ensureDaemonWithRetry` 有限次短退避、attempts 历史、失败抛 `DaemonStartupError`（含脱敏 daemon 日志尾部）；`describeDaemonHealth`/`daemonLogTail` 供桌面 watchdog/错误 UI 使用；
 - [`daemon-recovery.ts`](daemon-recovery.ts)：启动恢复（latest `running` → 追加 `failed(interrupted)`，历史保留、可重试）与 `artifacts/s3-daemon/daemon-events.jsonl` 生命周期证据；
 - [`supervisor-control.ts`](supervisor-control.ts)：**S3-3b-3a supervisor 控制逻辑**——`.chorus/daemon/supervisor.json`（pid/daemonPid/restarts/lastExit）、单实例锁 `supervisor.lock`、指数退避 `computeBackoffDelay()`、计划停止文件 `planned-stop`、`delegateStopToSupervisor()`（daemon:stop 在 supervisor 运行时委托它停止）；supervisor 脚本见 [`../../scripts/chorusd-supervisor.mjs`](../../scripts/chorusd-supervisor.mjs)；
 - [`jsonl.ts`](jsonl.ts)：容错 JSON/JSONL 读取（缺失/坏行不抛错，计数返回）；
@@ -36,6 +38,13 @@ Electron 壳 (客户端) --HTTP--> chorusd (独立 node 进程; pid/health 落�
 - **壳边界**：`src/desktop/main.ts` 不再 `startDevServer`；`window-all-closed` 只 `app.quit()`，不杀 daemon（daemon 生命周期由 `daemon:stop` 管理）。
 - **启动恢复**：daemon 启动时若 `command-results.jsonl` 最新状态仍为 `running`，追加 `failed`（`error.category="interrupted"`、`name="DaemonRestartError"`），不覆盖历史；因 dispatcher 允许 latest=failed 重试，UI「重试」即可恢复。
 - **端口**：默认 5178，占用时沿用 `startDevServer` 的自动递增；pid/json 记录实际端口/URL。
+
+## S3-3b-3c 启动日志、重试与桌面 watchdog
+
+- **启动日志**：`launchDaemonDetached` 不再 `stdio:'ignore'`；daemon 的 stdout/stderr 追加到 `.chorus/daemon/chorusd.log`（目录 gitignored），文件含每次 spawn 的时间、launcher args、pid，以及 daemon 自身的启动 JSON/错误堆栈；不写 key。父进程 spawn 后立即关闭 log fd，detached/unref 语义不变。
+- **启动重试**：`ensureDaemonWithRetry`（`daemon-startup.ts`）默认 3 次、退避 600/1200ms；每次尝试经 `onAttempt` 记录事件；全部失败抛 `DaemonStartupError`（attempts + 脱敏 log 尾部 + `logFile`），桌面壳据此显示明确错误、不创建假可用窗口。
+- **桌面 watchdog**（`src/desktop/daemon-session.ts`）：窗口打开后每 2.5s detectDaemon；死亡/健康检查失败时把 connection pill 改为 `daemon 离线 · 正在重连…` 并插入 banner，调用 ensure 重启/重连（URL 变化 loadURL，否则 reload）；失败按指数退避，成功后移除 banner；事件写 `artifacts/s3-daemon/daemon-events.jsonl`。
+- **关壳**：只 detect 后如实写 `shell closed; chorusd alive/dead pid=…`，不主动停 daemon。
 
 ## S3-3b-2 graceful drain + Lead session resume
 

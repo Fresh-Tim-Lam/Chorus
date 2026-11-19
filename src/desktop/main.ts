@@ -12,11 +12,12 @@
  *
  * 只做壳，不做业务；daemon 生命周期见 `src/daemon/README.md`。
  */
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, dialog } from 'electron';
 import { copyFileSync, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ensureDaemon, type EnsuredDaemon } from '../daemon/daemon-control.js';
+import type { EnsuredDaemon } from '../daemon/daemon-control.js';
+import { createDaemonWatchdog, createDesktopAppOptions, logShellCloseDaemonState, startDesktopDaemon, type DaemonWatchdog, type DesktopAppOptions } from './daemon-session.js';
 
 const APP_NAME = 'Chorus';
 const APP_ID = 'ai.chorus.desktop';
@@ -92,6 +93,7 @@ const PROBE_SCRIPT = `(() => {
 })()`;
 
 let daemon: EnsuredDaemon | undefined;
+let watchdog: DaemonWatchdog | undefined;
 
 function fail(message: string): never {
   console.error(`[chorus-desktop] FAILED: ${message}`);
@@ -217,44 +219,42 @@ async function run(): Promise<void> {
   const iconPath = path.join(assetsDir, 'chorus-app.ico');
   const preloadPath = preparePreload();
   if (!existsSync(iconPath)) fail(`brand icon missing: ${iconPath}`);
-
   const startupTimer = setTimeout(() => {
     console.error(`[chorus-desktop] FAILED: startup timeout after ${STARTUP_TIMEOUT_MS}ms`);
     app.exit(1);
   }, STARTUP_TIMEOUT_MS);
   try {
-    // 壳只做客户端：复用/拉起独立 chorusd；窗口关闭不杀 daemon（用 pnpm daemon:stop 停）。
-    daemon = await ensureDaemon({
-      workspaceRoot: appRoot,
+    // 壳只做客户端：复用/拉起独立 chorusd；启动失败会重试 3 次并抛明确错误（不开假窗口）。
+    const desktopOptions: DesktopAppOptions = createDesktopAppOptions({
+      appRoot,
       rendererDir,
       assetsDir,
       version: app.getVersion(),
-      appName: APP_NAME,
-      appId: APP_ID,
-      workspaceId: WORKSPACE_ID,
-      electronHost: Boolean(process.versions.electron),
       log: (message) => console.log(`[chorus-desktop] ${message}`),
     });
+    const startup = await startDesktopDaemon(desktopOptions);
+    daemon = startup;
     console.log(
-      `[chorus-desktop] chorusd pid=${daemon.info.pid} url=${daemon.info.url} reused=${daemon.reused} spawned=${daemon.spawned}`,
+      `[chorus-desktop] chorusd pid=${daemon.info.pid} url=${daemon.info.url} reused=${daemon.reused} spawned=${daemon.spawned} attempts=${startup.attempts.length}`,
     );
     const window = createWindow(daemon.info.url, iconPath, preloadPath);
+    watchdog = createDaemonWatchdog({ ...desktopOptions, window, initialUrl: daemon.info.url });
     app.on('window-all-closed', () => {
-      // S3-3b-1：关闭壳不停止 daemon；daemon 由 `pnpm daemon:stop` 管理。
-      console.log('[chorus-desktop] shell closed, chorusd keeps running');
-      app.quit();
+      // 关壳不主动停 daemon；只探测并如实记录 alive/dead。
+      watchdog?.stop();
+      void logShellCloseDaemonState({ appRoot, log: desktopOptions.log }).finally(() => app.quit());
     });
     await window.loadURL(daemon.info.url);
     await captureAndVerify(window, daemon.info, daemon.reused, appRoot);
   } finally {
     clearTimeout(startupTimer);
   }
-
   if (smokeMode) app.exit(0);
 }
 
 run().catch((error: unknown) => {
   const message = error instanceof Error ? error.stack ?? error.message : String(error);
   console.error(`[chorus-desktop] FAILED: ${message}`);
+  if (!smokeMode) dialog.showErrorBox('Chorus 无法启动', message);
   app.exit(1);
 });

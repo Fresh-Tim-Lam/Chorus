@@ -1,12 +1,13 @@
 # src/desktop/ — Chorus Electron dev 壳（S1）
 
-> **用途**：Chorus 自己的桌面壳（S1 dev 态）：品牌窗口 + 本地 HTTP dev server + 品牌 landing 骨架；不做业务屏（S2 接入 daemon）。
+> **用途**：Chorus 自己的桌面壳（S1 dev 态）：品牌窗口 + daemon 客户端（启动 ensure/看护/重连）+ 本地 HTTP dev server；不做业务屏（S2 接入 daemon）。
 > **目标读者**：桌面壳 owner、前端/daemon 接入者、验收者。
-> **状态**：骨架（S1-1，2026-11-18）。只验证「web 打端口 + 桌面窗口 + 名称/图标替换」路线，不是发布态。
+> **状态**：S3-3b-3c（2026-11-19）：启动 daemon 重试、运行期 watchdog、离线可见、chorusd.log 启动证据；仍是 dev 壳，不是发布态。
 
 ## 职责
 
-- [`main.ts`](main.ts)：Electron 主进程——app 身份（`Chorus` / `ai.chorus.desktop`）、1280×800 深色窗口、品牌图标、启动 dev server、启动自检、截图；
+- [`main.ts`](main.ts)：Electron 主进程——app 身份（`Chorus` / `ai.chorus.desktop`）、1280×800 深色窗口、品牌图标、启动 daemon、启动自检、截图；启动失败显示明确错误且不打开假可用窗口；
+- [`daemon-session.ts`](daemon-session.ts)：**S3-3b-3c daemon 客户端会话**——启动 `ensureDaemonWithRetry`（3 次/短退避，每次日志+事件，失败含脱敏 chorusd.log 尾部）；窗口 watchdog 每 2.5s `detectDaemon`，死亡/不健康时页面注入离线 banner 并 ensure 重启/重连（失败指数退避）；关壳时 detect 后如实写 alive/dead；
 - [`dev-server.ts`](dev-server.ts)：loopback HTTP（5178 起占用自动递增），服务 renderer 静态页与品牌资产，提供 `/health`、`/api/state`；
 - [`preload.ts`](preload.ts)：最小 contextBridge，向渲染层暴露只读 `window.chorus.desktop`（版本/平台），不暴露 Node API；
 - [`renderer/`](renderer/)：品牌 landing 骨架（`index.html` / `styles.css` / `app.js`），5 个导航占位（Workspace / Team / Tasks / Command / Timeline）；
@@ -14,20 +15,23 @@
 
 ## 边界
 
-- 不实现业务屏 / 任务板 / daemon / IPC（S2+）；
+- 壳是 daemon 客户端，不实现 daemon/任务板业务、不做 supervisor；
+- 关壳不主动停 daemon（生命周期见 `src/daemon/README.md` 与 ADR-0012）；
 - 不引入 Vite/React（本切片约定；S2 再换正式 web UI）；
 - 不修改 `docs/design/` 下的设计资产，assets 只是拷贝；
 - 不做安装包 / 签名 / 自动更新（S4）。
 
 ## 依赖
 
-- 上游：`electron`（根 package.json devDependency）、Node 内置 `http` / `fs` / `path`；
+- 上游：`electron`（根 package.json devDependency）、`node:http`/`fs`/`path`、`src/daemon/daemon-control.ts` + `daemon-startup.ts`；
 - 下游：S2 的 Chorus daemon HTTP/WS 层；模块登记在 [`../README.md`](../README.md)。
 
 ## 设计取舍
 
 - renderer 直接由 Node `http` 服务静态文件（不引入打包器）：S1 目标是「可运行 + 可验收」，S2 换 Vite 时路由层可保留；
 - app 身份三处一致：窗口标题 `Chorus`、`app.setName('Chorus')`、`app.setAppUserModelId('ai.chorus.desktop')`；
+- **启动失败可见**：ensure 重试 3 次（600ms/1200ms），事件写 `artifacts/s3-daemon/daemon-events.jsonl`；仍失败抛 `DaemonStartupError`（含 `.chorus/daemon/chorusd.log` 脱敏尾部），main 弹错误框并退出，不创建窗口；
+- **运行期不静默**：watchdog 2.5s detect；死亡/不健康 → 页面 connection pill 变「daemon 离线 · 正在重连…」+ banner；ensure 成功同 URL reload、URL 变化 loadURL；失败指数退避（≤30s）不刷屏；
 - 自检 + 截图内置在 `--smoke` 模式：证据一键复现，任一断言失败以非零退出码让失败可见；
 - preload 用 CommonJS 写法（Electron 对 `.js` preload 的加载方式），并 `Object.freeze` 只读暴露。
 
@@ -35,8 +39,8 @@
 
 - 写域：只动 `src/desktop/`；设计资产只读；
 - 产品窗口不出现 DSH（DeepSeek Harness）名称/图标/字样：`--smoke` 自检含 `noDshBranding` 断言；
-- 端口只绑定 `127.0.0.1`，不对外监听；不打印任何密钥；
-- 新文件源码 ≤300 行、测试 ≤400 行（L12）。
+- 端口只绑定 `127.0.0.1`，不对外监听；不打印任何密钥；daemon 日志 `.chorus/daemon/chorusd.log` 只记录命令/pid/进程输出，不写 key；
+- 新文件源码 ≤300 行、测试 ≤400 行（L12）；main.ts 保持冻结行数。
 
 ## 运行与验收
 

@@ -161,6 +161,7 @@
 | D53 | **已完成（首版，2026-11-19）**：Chorus 内运行垂直切片：一条用户消息→快 leader 分类/通道→一个 worker 派发→结果事件→人话回报；持久事件日志、重启恢复、单写者/去重；保留 DSH 手工兜底与影子双跑 | P0 | D28 父项；D-056；现有 daemon/session/supervisor | 真实请求端到端无需 Lead 手工中继；事件可回放；daemon 重启不丢任务；无重复派发；可回退 DSH |
 | D54 | 下游挑战通道：专职执行者可直连快 leader 提交有证据的不同意见（不经 slow-leader 中转）；快 leader 记录采纳/修改/拒绝理由；重大分歧可见；安全/不可逆风险可升级；≤1 页、一轮、禁止无新证据翻案 | P1 | D52；0021 更新；slow-leader 不当关卡 | 至少 2 个真实下游异议被记录/回应；未被静默吞掉；无噪声化 |
 | D55 | 运行时队列 + Command 屏最小 UI：runtime channel 串行队列、busy 202 queued、完成后自动 pump、重启恢复 pending、legacy 隔离；Command 屏“发送到运行时”/队列状态/route 展示 | P1 | D53；task-56 | 真实队列恢复两条命令并跑完；130 tests 全绿；UI 静态/接口冒烟通过 |
+| D56 | 桌面启动可靠性：daemon spawn 日志、startup 3 次重试、运行期 watchdog 自动拉起/重连、关壳如实记录 alive/dead | P1 | task-57 | 真实 kill daemon 后 316ms 恢复；日志有原因；139 tests 全绿 |
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 
