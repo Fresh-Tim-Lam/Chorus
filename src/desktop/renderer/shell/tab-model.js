@@ -1,4 +1,4 @@
-/** UI-27 动态页签/双 pane 纯状态模型：无 DOM、无持久化。 */
+/** UI-27 纯页签兼容层：运行时由 shell/state 的 ShellState store 接管；保留给旧单测/迁移。 */
 export const MAX_TABS_PER_PANE = 10;
 export const ARCHITECTURE_ID = 'architecture';
 const KIND_PREFIXES = ['conversation:', 'agent:', 'file:'];

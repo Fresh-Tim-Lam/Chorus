@@ -1,6 +1,6 @@
-/** UI-27/31 动态页签 + 双 pane 视图：状态来自 tab-model，DOM 只做渲染/事件。 */
+/** UI-27/31 动态页签 + 双 pane 视图：状态来自 ShellState store，DOM 只渲染/发 action。 */
 import { escapeHtml } from '../render-utils.js';
-import { activeTab, activateTab, closeOtherTabs, closeRightPane, closeTab, closeTabsToRight, createTabsState, lastWorkspaceTab, openTab, splitRight } from './tab-model.js';
+import { actions, activeTab, activeTabInPane, canSplit, currentWorkspace, lastWorkspaceTab } from './state/index.js';
 import { mountArchitecturePage } from './architecture/architecture-page.js';
 import { mountTabContent } from './content/content-view.js';
 import { mountTabContextMenu } from './tab-context-menu.js';
@@ -13,12 +13,14 @@ export function mountTabManager(options) {
     paneElements,
     tabListElements,
     contentElements,
+    store,
     isNarrow = () => false,
     onModeChange = () => undefined,
     onToast = () => undefined,
-    workspace = {},
   } = options;
-  const state = createTabsState();
+  if (!store) throw new Error('mountTabManager requires ShellState store');
+  const getState = () => store.getState();
+  const workspace = () => currentWorkspace(getState());
   let lastMode = null;
   let focusRequest = null;
   const architectureViews = new Map();
@@ -27,33 +29,35 @@ export function mountTabManager(options) {
   const openTabInActivePane = (item) => open(item);
   const contextMenu = mountTabContextMenu((action, context) => {
     if (action === 'split') {
-      if (isNarrow()) onToast('窗口太窄，无法分屏');
-      else if (splitRight(state).status === 'split') {
-        render();
-        refitArchitecture();
-      }
+      if (isNarrow()) { onToast('窗口太窄，无法分屏'); return; }
+      if (!canSplit(getState())) return;
+      const result = store.dispatch(actions.splitMove(context.paneId, context.tabId));
+      if (result.status === 'moved') { render(); refitArchitecture(); }
     } else if (action === 'close-split') {
-      closeRightPane(state);
+      const result = store.dispatch(actions.splitClose());
+      if (result.status === 'limit') onToast('合并后超过 10 个页签，先关闭右侧页签');
       render();
       refitArchitecture();
     } else if (action === 'close') {
       close(context.paneId, context.tabId);
     } else if (action === 'close-others') {
-      closeOtherTabs(state, context.paneId, context.tabId);
+      store.dispatch(actions.closeOtherTabs(context.paneId, context.tabId));
       render();
       refitArchitecture();
     } else if (action === 'close-right-tabs') {
-      closeTabsToRight(state, context.paneId, context.tabId);
+      store.dispatch(actions.closeTabsToRight(context.paneId, context.tabId));
       render();
       refitArchitecture();
     }
+  }, () => {
+    if (getState().contextMenu) store.dispatch(actions.contextMenuClose());
   });
 
   const getContentView = (paneId, tab) => {
     const key = `${paneId}:${tab.id}`;
     let view = contentViews.get(key);
     if (!view) {
-      view = mountTabContent(tab, { workspace });
+      view = mountTabContent(tab, { workspace: workspace() });
       if (view) contentViews.set(key, view);
     }
     return view;
@@ -70,6 +74,7 @@ export function mountTabManager(options) {
   };
 
   const render = () => {
+    const state = getState();
     for (const paneId of PANE_IDS) {
       const pane = state.panes[paneId];
       const paneEl = paneElements[paneId];
@@ -78,16 +83,16 @@ export function mountTabManager(options) {
       if (!paneEl || !tabList || !content) continue;
       paneEl.hidden = paneId === 'right' && !state.split;
       paneEl.classList.toggle('is-active', state.activePane === paneId);
-      tabList.innerHTML = pane.tabs.map((tab) => tabMarkup(tab, tab.id === pane.activeId, paneId)).join('');
+      tabList.innerHTML = pane.tabs.map((tab) => tabMarkup(tab, tab.id === pane.activeTabId, paneId)).join('');
       architectureViews.get(paneId)?.destroy?.();
       architectureViews.delete(paneId);
-      const active = activeTab({ ...state, activePane: paneId }) ?? null;
+      const active = activeTabInPane(state, paneId);
       if (active?.kind === 'architecture') {
         content.innerHTML = contentMarkup(active);
         const host = content.querySelector('[data-architecture-host]');
         if (host) {
           const view = mountArchitecturePage(host, {
-            workspace,
+            workspace: workspace(),
             onOpenDetail: openTabInActivePane,
             onOpenConversation: openTabInActivePane,
           });
@@ -119,7 +124,7 @@ export function mountTabManager(options) {
   };
 
   const open = (item) => {
-    const result = openTab(state, item);
+    const result = store.dispatch(actions.openView(item));
     if (result.status === 'limit') onToast('每个 pane 最多 10 个页签，请先关闭页签');
     else if (result.status === 'invalid') onToast('无法打开该页签');
     render();
@@ -127,13 +132,14 @@ export function mountTabManager(options) {
   };
 
   const activate = (paneId, id) => {
-    if (!activateTab(state, paneId, id)) return;
+    const result = store.dispatch(actions.activateTab(paneId, id));
+    if (result.status !== 'activated') return;
     focusRequest = { pane: paneId, id };
     render();
   };
 
   const close = (paneId, id) => {
-    const result = closeTab(state, paneId, id);
+    const result = store.dispatch(actions.closeTab(paneId, id));
     render();
     return result;
   };
@@ -143,24 +149,28 @@ export function mountTabManager(options) {
       onToast('窗口太窄，无法分屏');
       return { status: 'narrow' };
     }
-    const result = splitRight(state);
+    const state = getState();
+    const active = activeTab(state);
+    if (!active) return { status: 'missing' };
+    const result = store.dispatch(actions.splitMove(state.activePane, active.id));
     render();
     refitArchitecture();
     return result;
   };
 
   const closeRight = () => {
-    closeRightPane(state);
+    const result = store.dispatch(actions.splitClose());
+    if (result.status === 'limit') onToast('合并后超过 10 个页签，先关闭右侧页签');
     render();
     refitArchitecture();
+    return result;
   };
 
   const restoreWorkspace = () => {
-    const target = lastWorkspaceTab(state);
-    if (target) activate(target.pane.id, target.tab.id);
+    const target = lastWorkspaceTab(getState());
+    if (target) activate(target.paneId, target.tab.id);
     else {
-      state.activePane = 'left';
-      state.panes.left.activeId = null;
+      store.dispatch(actions.activitySelect('workspace'));
       render();
     }
   };
@@ -168,7 +178,11 @@ export function mountTabManager(options) {
   const openArchitecture = () => open({ kind: 'architecture' });
 
   const resize = () => {
-    if (isNarrow() && state.split) closeRightPane(state);
+    const state = getState();
+    if (isNarrow() && state.split) {
+      const result = store.dispatch(actions.splitClose());
+      if (result.status === 'limit') onToast('窄窗且合并超过 10 个页签，请先关闭右侧页签');
+    }
     render();
     refitArchitecture();
   };
@@ -200,15 +214,10 @@ export function mountTabManager(options) {
       const target = event.target instanceof Element ? event.target.closest('[data-tab-id]') : null;
       if (!target) return;
       event.preventDefault();
-      contextMenu.open({
-        x: event.clientX,
-        y: event.clientY,
-        paneId,
-        tabId: target.getAttribute('data-tab-id') ?? '',
-        split: state.split,
-        canSplit: !isNarrow(),
-        anchor: target,
-      });
+      const state = getState();
+      const context = { paneId, tabId: target.getAttribute('data-tab-id') ?? '' };
+      store.dispatch(actions.contextMenuOpen({ ...context, x: event.clientX, y: event.clientY, canSplit: canSplit(state, { narrow: isNarrow() }) }));
+      contextMenu.open({ ...context, x: event.clientX, y: event.clientY, split: state.split, canSplit: canSplit(state, { narrow: isNarrow() }), anchor: target });
     });
     host.addEventListener('keydown', (event) => {
       const current = event.target instanceof Element ? event.target.closest('[data-tab-id]') : null;
@@ -232,5 +241,5 @@ export function mountTabManager(options) {
   }
 
   render();
-  return { open, openArchitecture, restoreWorkspace, split, closeRight, close, activate, resize, fitArchitecture, state: () => state, activeTab: () => activeTab(state) };
+  return { open, openArchitecture, restoreWorkspace, split, closeRight, close, activate, resize, fitArchitecture, state: getState, activeTab: () => activeTab(getState()) };
 }

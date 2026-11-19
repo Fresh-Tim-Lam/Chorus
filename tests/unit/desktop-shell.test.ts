@@ -104,7 +104,7 @@ describe('UI-25 minimal shell', () => {
     expect(shellJs).toContain("first === 'sessions' || first === 'command'");
     expect(shellJs).toContain("LEGACY_RETIRED = new Set(['decisions', 'tasks', 'team', 'timeline'])");
     expect(shellJs).toContain("first === 'architecture'");
-    expect(shellJs).toContain("return { mode: 'workspace', sidebarTab: state.sidebarTab };");
+    expect(shellJs).toContain('sidebarTab: getState().sidebar.tab');
     expect(shellJs).toContain("showToast('旧页面已下线（P1 重新接入）')");
     expect(appJs).not.toMatch(/views\.js|command-view\.js|files-screen\.js|sessions-view\.js/);
     expect(indexHtml).not.toContain('data-screen=');

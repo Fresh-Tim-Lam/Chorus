@@ -1,5 +1,5 @@
 /** UI-31 页签右键菜单：分栏/关闭/关闭其他/关闭右侧；无可见分栏按钮。 */
-export function mountTabContextMenu(onAction) {
+export function mountTabContextMenu(onAction, onClose = () => undefined) {
   const element = document.createElement('div');
   element.className = 'tab-context-menu';
   element.dataset.testid = 'tab-context-menu';
@@ -15,6 +15,7 @@ export function mountTabContextMenu(onAction) {
     document.removeEventListener('pointerdown', onOutside, true);
     document.removeEventListener('keydown', onKeydown, true);
     window.removeEventListener('resize', close);
+    onClose();
   };
   const onOutside = (event) => {
     if (!(event.target instanceof Node) || element.contains(event.target)) return;

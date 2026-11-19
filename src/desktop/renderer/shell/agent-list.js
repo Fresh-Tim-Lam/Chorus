@@ -4,16 +4,16 @@ import { groupAgents, loadDeclaredAgentCatalog } from './agent-catalog.js';
 
 const STATUS_LABEL = 'declared（声明式，非实时）';
 
-export function mountAgentList(container, { workspace = {}, onOpen = () => undefined, onStatus = () => undefined } = {}) {
+export function mountAgentList(container, { workspace = {}, onOpen = () => undefined, onStatus = () => undefined, onSelect = () => undefined, selectedId = () => '' } = {}) {
   if (!container) return null;
   const workspaceName = workspace.name ?? workspace.id ?? 'Chorus';
-  const state = { status: 'loading', agents: [], error: '', selectedId: '', focusedId: '', collapsed: new Set() };
+  const state = { status: 'loading', agents: [], error: '', focusedId: '', collapsed: new Set() };
 
   const badge = (agent) => (agent.scope === 'shared' ? 'shared' : `ws:${workspaceName}`);
 
   const rowMarkup = (agent) => {
-    const selected = agent.id === state.selectedId;
-    const focused = agent.id === (state.focusedId || state.selectedId);
+    const selected = agent.id === selectedId();
+    const focused = agent.id === (state.focusedId || selectedId());
     return `<button class="agent-row${selected ? ' is-selected' : ''}" type="button" role="treeitem" data-agent-id="${escapeHtml(agent.id)}" data-agent-scope="${escapeHtml(agent.scope)}" aria-selected="${selected}" tabindex="${focused ? '0' : '-1'}" title="${escapeHtml(agent.role)}">
       <span class="agent-status-dot is-declared" title="${STATUS_LABEL}" aria-label="${STATUS_LABEL}"></span>
       <span class="agent-name">${escapeHtml(agent.name)}</span>
@@ -45,7 +45,7 @@ export function mountAgentList(container, { workspace = {}, onOpen = () => undef
       return;
     }
     container.innerHTML = `<div class="agent-groups" data-testid="agent-list" role="tree" aria-label="Workspace Agent 列表">${groupsMarkup()}</div>`;
-    const focusRow = container.querySelector(`[data-agent-id="${CSS.escape(state.focusedId || state.selectedId)}"]`);
+    const focusRow = container.querySelector(`[data-agent-id="${CSS.escape(state.focusedId || selectedId())}"]`);
     if (focusRow && container.contains(document.activeElement)) focusRow.focus({ preventScroll: true });
   };
 
@@ -69,8 +69,8 @@ export function mountAgentList(container, { workspace = {}, onOpen = () => undef
   };
 
   const choose = (agent, open) => {
-    state.selectedId = agent.id;
     state.focusedId = agent.id;
+    onSelect(agent);
     render();
     const row = container.querySelector(`[data-agent-id="${CSS.escape(agent.id)}"]`);
     row?.focus({ preventScroll: true });
@@ -131,6 +131,7 @@ export function mountAgentList(container, { workspace = {}, onOpen = () => undef
       container.innerHTML = '';
     },
     reload: load,
-    selected: () => state.selectedId,
+    refresh: render,
+    selected: selectedId,
   };
 }

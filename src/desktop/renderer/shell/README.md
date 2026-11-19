@@ -1,16 +1,17 @@
 # src/desktop/renderer/shell/ — UI-25/31 最小壳、左栏、动态页签与内容
 
-> **状态**：UI-25 壳 + UI-26 Agent/Files 左栏 + UI-27 动态 tabs/双 pane + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + UI-31 右键菜单/节点 popover（task-107..113）；旧 7 nav/固定页面不挂载，旧代码保留但不加载（P1 再处理）。
+> **状态**：UI-25 壳 + UI-26 Agent/Files 左栏 + UI-27 动态 tabs/双 pane + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + UI-30 ShellState 单源状态 + UI-31 右键菜单/节点 popover（task-107..116）；旧 7 nav/固定页面不挂载，旧代码保留但不加载（P1 再处理）。
 
 ## 职责
 
-- `shell.js`：activity bar 两入口、Workspace 左栏展开/折叠、Agent/Files 页签、hash 重定向、动态 tab 生命周期编排；提供 `chorus:open-tab` / `window.__CHORUS_SHELL__.open` 钩子；
+- `shell.js`：activity bar 两入口、Workspace 左栏展开/折叠、Agent/Files 页签、hash 重定向、动态 tab 生命周期编排；创建单一 ShellState store，提供 `chorus:open-tab` / `window.__CHORUS_SHELL__` 钩子；
 - `shell.css`：最小壳/左栏列表/双 pane/tabs 布局（48px activity bar、240–320 侧栏、34px tab 条、横向滚动）+ 右键菜单/节点 popover；
 - `agent-catalog.js`：P0 declared Agent family 静态 catalog（shared/workspace 两组，不接 `/api/team`、不伪造 live 状态）；
-- `agent-list.js`：Agent 左栏列表（组折叠、选中、键盘、loading/empty/error/retry、点击 conversation 钩子）；
-- `tab-model.js`：UI-27 纯页签/pane 状态（singleton、每 pane≤10、同 ID 聚焦/跨 pane 可同 ID、关闭邻居、close others/right、last workspace tab）；
-- `tabs-view.js`：tab 条/内容 DOM、关闭/中键/键盘/空态、右键菜单动作、UI-30 内容缓存（pane:tab）；
+- `agent-list.js`：Agent 左栏列表（组折叠、选中/键盘、loading/empty/error/retry；selection 从 ShellState getter/action 读写）；
+- `tab-model.js`：UI-27 纯页签兼容层（保留给旧单测；运行时由 [`state/README.md`](state/README.md) 的 ShellState 接管）；
+- `tabs-view.js`：tab 条/内容 DOM、关闭/中键/键盘/空态、右键菜单动作、UI-30 内容缓存（pane:tab）；只读 store/发 action，不存 tabs；
 - `tab-context-menu.js`：UI-31 页签右键菜单（右侧分栏/关闭右侧分栏/关闭/关闭其他/关闭右侧页签，Esc 关闭）；
+- [`state/README.md`](state/README.md)：UI-30 ShellState 单源状态机（activity/sidebar/pane/tab/selection/agentContext/fileTree/contextMenu + selectors/actions/store）；
 - [`architecture/README.md`](architecture/README.md)：UI-28/31 架构占位（declared 8 节点/10 边、固定分层自动适配、节点 popover，无 Fit/缩放按钮）；
 - [`content/README.md`](content/README.md)：UI-30 tab 只读内容（File / Agent detail / Lead conversation；简单缓存不重复请求）；
 - Files 页复用 [`../ui/files-tree.js`](../ui/files-tree.js) 的现有树/API，不复制到主区。

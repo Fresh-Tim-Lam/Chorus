@@ -1,11 +1,12 @@
 /**
  * UI-25/29 最小壳入口：activity bar + Workspace 侧栏 + 动态 tabs/双 pane + 架构占位。
- * 纯 ESM DOM 编排；旧 7 nav/固定页面不挂载（旧代码保留但不加载，P1 再处理）。
+ * 所有 shell/selection/workspace 状态在 ShellState；DOM 只渲染和 dispatch。
  */
 import { icon } from '../ui/primitives.js';
 import { mountFileTree } from '../ui/files-tree.js';
 import { mountAgentList } from './agent-list.js';
 import { mountTabManager } from './tabs-view.js';
+import { actions, activeTab, createShellStore } from './state/index.js';
 
 const ARCHITECTURE_ICON = '<svg class="c-icon c-icon--20" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3.2v3.1M4.8 16.8v-3.1M15.2 16.8v-3.1M10 6.3 4.8 13.7M10 6.3l5.2 7.4" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="2.7" r="1.6" stroke="currentColor" stroke-width="1.3"/><circle cx="4.8" cy="17.3" r="1.6" stroke="currentColor" stroke-width="1.3"/><circle cx="15.2" cy="17.3" r="1.6" stroke="currentColor" stroke-width="1.3"/></svg>';
 const shell = document.querySelector('.shell');
@@ -21,13 +22,14 @@ const tabListElements = { left: document.querySelector('[data-pane-tabs="left"]'
 const contentElements = { left: document.querySelector('[data-pane-content="left"]'), right: document.querySelector('[data-pane-content="right"]') };
 const appState = window.__CHORUS_STATE__ ?? {};
 const workspace = { id: appState.workspaceId ?? 'chorus', name: appState.workspaceName ?? appState.workspaceId ?? 'Chorus' };
+const store = createShellStore({ workspaceId: workspace.id, workspaceName: workspace.name });
+const getState = () => store.getState();
 const NARROW = '(max-width: 960px)';
 const SPLIT_MIN = 900;
 const LEGACY_RETIRED = new Set(['decisions', 'tasks', 'team', 'timeline']);
-const state = { sidebarTab: 'agent', collapsed: false };
 let toastTimer = 0;
 let fileTree = null;
-let tabsReady = false;
+let agentList = null;
 const initialHash = window.location.hash;
 
 function isNarrow() {
@@ -38,35 +40,49 @@ function isSplitNarrow() {
   return typeof window.matchMedia === 'function' && window.matchMedia(`(max-width: ${SPLIT_MIN}px)`).matches;
 }
 
-function setActivity(mode) {
+function renderActivity() {
+  const activity = getState().activity;
   for (const button of activityButtons) {
-    const active = button.dataset.activity === mode;
+    const active = button.dataset.activity === activity;
     button.classList.toggle('is-active', active);
     if (active) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   }
+  if (shell) shell.dataset.mode = activity;
 }
 
-function setSidebarTab(tab) {
-  state.sidebarTab = tab === 'files' ? 'files' : 'agent';
+function renderSidebar() {
+  const sidebar = getState().sidebar;
   for (const button of sidebarTabs) {
-    const active = button.dataset.sidebarTab === state.sidebarTab;
+    const active = button.dataset.sidebarTab === sidebar.tab;
     button.classList.toggle('is-active', active);
     button.setAttribute('aria-selected', String(active));
     button.tabIndex = active ? 0 : -1;
   }
-  for (const panel of sidebarPanels) panel.hidden = panel.dataset.sidebarPanel !== state.sidebarTab;
-  if (state.sidebarTab === 'files') ensureFileTree();
+  for (const panel of sidebarPanels) panel.hidden = panel.dataset.sidebarPanel !== sidebar.tab;
+  if (!shell || !sidebarToggle) return;
+  shell.dataset.sidebar = sidebar.collapsed ? 'collapsed' : 'expanded';
+  sidebarToggle.setAttribute('aria-expanded', String(!sidebar.collapsed));
+  sidebarToggle.setAttribute('aria-label', sidebar.collapsed ? '展开侧栏' : '折叠侧栏');
+  sidebarToggle.title = sidebar.collapsed ? '展开侧栏' : '折叠侧栏';
+  if (sidebarToggleIcon) sidebarToggleIcon.textContent = sidebar.collapsed ? '›' : '‹';
+}
+
+function setActivity(mode) {
+  store.dispatch(actions.activitySelect(mode));
+  renderActivity();
+}
+
+function setSidebarTab(tab) {
+  store.dispatch(actions.sidebarTabSelect(tab));
+  renderSidebar();
+  if (getState().sidebar.tab === 'files') ensureFileTree();
 }
 
 function setCollapsed(collapsed) {
-  state.collapsed = Boolean(collapsed);
-  if (!shell || !sidebarToggle) return;
-  shell.dataset.sidebar = state.collapsed ? 'collapsed' : 'expanded';
-  sidebarToggle.setAttribute('aria-expanded', String(!state.collapsed));
-  sidebarToggle.setAttribute('aria-label', state.collapsed ? '展开侧栏' : '折叠侧栏');
-  sidebarToggle.title = state.collapsed ? '展开侧栏' : '折叠侧栏';
-  if (sidebarToggleIcon) sidebarToggleIcon.textContent = state.collapsed ? '›' : '‹';
+  if (getState().sidebar.collapsed === Boolean(collapsed)) return;
+  store.dispatch(actions.sidebarToggle());
+  renderSidebar();
 }
 
 function showToast(message) {
@@ -89,8 +105,7 @@ function setHash(mode) {
 function onModeChange(mode) {
   setActivity(mode);
   setCollapsed(mode === 'architecture' ? true : isNarrow());
-  if (shell) shell.dataset.mode = mode;
-  if (tabsReady) setHash(mode);
+  setHash(mode);
 }
 
 function openItem(item) {
@@ -102,9 +117,11 @@ function openItem(item) {
 function exposeShellApi() {
   window.__CHORUS_SHELL__ = {
     open: openItem,
-    mode: () => (tabs.activeTab()?.kind === 'architecture' ? 'architecture' : 'workspace'),
-    sidebarTab: () => state.sidebarTab,
-    layout: () => tabs.state(),
+    mode: () => (activeTab(getState())?.kind === 'architecture' ? 'architecture' : 'workspace'),
+    sidebarTab: () => getState().sidebar.tab,
+    layout: getState,
+    state: getState,
+    dispatch: (action) => store.dispatch(action),
   };
 }
 
@@ -123,17 +140,15 @@ function routeFromHash(hash = window.location.hash) {
   if (first === 'files' || (first === 'workspace' && second === 'files')) return { mode: 'workspace', sidebarTab: 'files' };
   if (first === 'sessions' || first === 'command') return { mode: 'workspace', sidebarTab: 'agent' };
   if (LEGACY_RETIRED.has(first)) return { mode: 'workspace', sidebarTab: 'agent', retired: true };
-  return { mode: 'workspace', sidebarTab: state.sidebarTab };
+  return { mode: 'workspace', sidebarTab: getState().sidebar.tab };
 }
 
 function applyRoute(route, { notifyLegacy = true } = {}) {
   if (route.sidebarTab) setSidebarTab(route.sidebarTab);
   if (route.mode === 'architecture') tabs.openArchitecture();
   else {
-    tabsReady = true;
     setCollapsed(isNarrow());
     setActivity('workspace');
-    shell.dataset.mode = 'workspace';
     setHash('workspace');
   }
   if (route.retired && notifyLegacy) showToast('旧页面已下线（P1 重新接入）');
@@ -143,19 +158,29 @@ const tabs = mountTabManager({
   paneElements,
   tabListElements,
   contentElements,
+  store,
   isNarrow: isSplitNarrow,
   onModeChange,
   onToast: showToast,
-  workspace,
 });
-tabsReady = true;
-mountAgentList(agentHost, { workspace, onOpen: openItem });
+agentList = mountAgentList(agentHost, {
+  workspace,
+  onOpen: openItem,
+  onSelect: (agent) => store.dispatch(actions.selectAgent(agent.id)),
+  selectedId: () => getState().selection.agentId,
+});
+store.subscribe(() => {
+  renderActivity();
+  renderSidebar();
+  agentList?.refresh?.();
+});
 exposeShellApi();
 
 for (const button of activityButtons) {
   button.addEventListener('click', () => {
     if (button.dataset.activity === 'architecture') tabs.openArchitecture();
     else {
+      setActivity('workspace');
       tabs.restoreWorkspace();
       setCollapsed(isNarrow());
     }
@@ -183,14 +208,14 @@ for (const button of sidebarTabs) {
 }
 
 sidebarToggle?.addEventListener('click', () => {
-  setCollapsed(!state.collapsed);
+  setCollapsed(!getState().sidebar.collapsed);
   tabs.fitArchitecture();
 });
 
 window.addEventListener('hashchange', () => applyRoute(routeFromHash(), { notifyLegacy: true }));
 window.addEventListener('resize', () => {
   tabs.resize();
-  if (tabs.activeTab()?.kind === 'architecture') setCollapsed(true);
+  if (activeTab(getState())?.kind === 'architecture') setCollapsed(true);
   else if (isNarrow()) setCollapsed(true);
 });
 
@@ -199,13 +224,15 @@ if (workspaceIcon) workspaceIcon.innerHTML = icon('layout-panel-left', 20);
 const architectureIcon = document.querySelector('[data-activity-icon="architecture"]');
 if (architectureIcon) architectureIcon.innerHTML = ARCHITECTURE_ICON;
 
+renderActivity();
+renderSidebar();
 applyRoute(routeFromHash(initialHash), { notifyLegacy: true });
-setSidebarTab(state.sidebarTab);
+setSidebarTab(getState().sidebar.tab);
 window.__CHORUS_RENDERER_READY__ = true;
 document.documentElement.dataset.shellReady = 'true';
 console.log('[chorus-desktop] shell ready', {
   activity: activityButtons.map((button) => button.getAttribute('aria-label')),
-  mode: tabs.activeTab()?.kind === 'architecture' ? 'architecture' : 'workspace',
+  mode: activeTab(getState())?.kind === 'architecture' ? 'architecture' : 'workspace',
   port: appState.port,
   preloadBridge: Boolean(window.chorus?.desktop),
 });
