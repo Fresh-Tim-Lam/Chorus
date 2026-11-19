@@ -177,6 +177,7 @@
 | D69 | Files UI 完成：Workspace 内 `#/workspace/files` 模式；Explorer 懒加载/展开折叠/键盘/ARIA/截断，宽度可拖拽/折叠/记忆；Viewer Markdown 编译+源码范围、文本/代码只读、binary/413/403/404/empty/error、刷新/复制路径/范围 toggle；删除原生 picker/document-preview；不新增第 7 nav；35 files/225 tests 全绿 | P1 | task-70；D-078/D-079 | 功能 UI 完成；P0-E 图标仍占位；真实 Electron L6 待用户 |
 | D70 | 修复 Electron/daemon 重复实例：`detectDaemon` 以 health 为准，不再因 Electron 的 pid 存活检查误判而 spawn 第二 daemon；实测 5178 单实例复用，桌面窗口打开后不再出现 5179。新增回归测试（健康但 pid stale 仍复用） | P0 | D-075；用户报告重复 daemon/无法启动 | 35 files/226 tests 全绿；当前 5178 单实例；后续可再加 ensure 锁 |
 | D71 | Files Explorer 接入 P0-E 图标：manifest 44 主源/58 光学版经 design review approve；dev 重新生成 44 键 `ui/icons.js`（旧 36 逐行不变），替换 folder/file/chevron 占位；Files 类型映射/16px optical/chevron 非 tab stop；35 files/227 tests 全绿 | P1 | task-72/73/74；D-080 | 图标接入完成；真实视觉 L6 待用户 |
+| D72 | Dev 态 F12：Electron 主进程支持 F12 / Ctrl+Shift+I 切换 DevTools；`--devtools` 启动仍可 detached 打开；抽到 `src/desktop/devtools.ts` 避免 main 膨胀；36 files/230 tests 全绿 | P0 | 用户要求前后端设计对齐 | 可直接 F12 检查 DOM/CSS/布局；仅 dev shell 生效 |
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 
