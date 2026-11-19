@@ -14,7 +14,7 @@
 - [`single-instance.ts`](app/single-instance.ts)：单实例锁纯 helper（`CHORUS_DISABLE_SINGLE_INSTANCE=1` 仅测试/脚本旁路）；
 - [`daemon-session.ts`](daemon/daemon-session.ts)：**S3-3b-3c daemon 客户端会话**——启动 `ensureDaemonWithRetry`（3 次/短退避，每次日志+事件，失败含脱敏 chorusd.log 尾部）；窗口 watchdog 每 2.5s `detectDaemon`，死亡/不健康时页面注入离线 banner 并 ensure 重启/重连（失败指数退避）；关壳时 detect 后如实写 alive/dead；daemon 数据/事件使用实际 workspaceRoot；
 - [`preload.ts`](preload.ts)：最小 contextBridge，向渲染层暴露只读 `window.chorus.desktop`（版本/平台），不暴露 Node API；
-- [`renderer/`](renderer/)：UI-25/29 最小壳（`index.html` / `app.js` / `shell/`）；activity bar 2 入口 + Workspace 侧栏 Agent 两组列表/Files 树 + 动态页签/左右双 pane + Agent 架构 declared 占位 + open-tab 钩子；旧六屏代码保留但不挂载/不删除 API；
+- [`renderer/`](renderer/)：UI-25/34 最小壳（`index.html` / `app.js` / `shell/`）；activity bar 2 入口（显式状态）+ Workspace 侧栏 Agent 两组列表/Files 树 + Architecture 工作区列表（P0 Chorus 占位）+ 可手动折叠双模式侧栏 + 动态页签/左右双 pane（split 仅右键菜单、移动 active tab）+ Agent 架构 declared 占位/节点 popover + File/Agent detail 只读内容；`shell/state/` 为单一 ShellState；旧六屏代码保留但不挂载/不删除 API；
 - [`shell/devtools.ts`](shell/devtools.ts)：DevTools 快捷键/启动开关（动态 import 自 main）；
 - [`assets/`](assets/)：品牌资产副本（含 `assets/README.md`，来源见 §资产来源，设计源只读不改）。
 

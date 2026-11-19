@@ -1,6 +1,6 @@
 /** UI-27/31 动态页签 + 双 pane 视图：状态来自 ShellState store，DOM 只渲染/发 action。 */
 import { escapeHtml } from '../render-utils.js';
-import { actions, activeTab, activeTabInPane, canSplit, canSplitClose, currentWorkspace, lastWorkspaceTab } from './state/index.js';
+import { actions, activeTab, activeTabInPane, canSplit, canSplitClose, currentWorkspace } from './state/index.js';
 import { mountArchitecturePage } from './architecture/architecture-page.js';
 import { mountTabContent } from './content/content-view.js';
 import { mountTabContextMenu } from './tab-context-menu.js';
@@ -16,14 +16,12 @@ export function mountTabManager(options) {
     contentElements,
     store,
     isNarrow = () => false,
-    onModeChange = () => undefined,
     onToast = () => undefined,
   } = options;
   if (!store) throw new Error('mountTabManager requires ShellState store');
   const getState = () => store.getState();
   const workspace = () => currentWorkspace(getState());
   const workspaceForTab = (tab) => getState().workspaceList.find((item) => item.id === (tab?.workspaceId ?? getState().currentWorkspaceId)) ?? workspace();
-  let lastMode = null;
   let focusRequest = null;
   const architectureViews = new Map();
   const contentViews = new Map();
@@ -114,11 +112,6 @@ export function mountTabManager(options) {
       }
       if (paneId === 'left') content.dataset.activeScreen = active?.kind ?? 'workspace';
     }
-    const mode = activeTab(state)?.kind === 'architecture' ? 'architecture' : 'workspace';
-    if (mode !== lastMode) {
-      lastMode = mode;
-      onModeChange(mode);
-    }
     if (focusRequest) {
       const target = document.querySelector(`[data-tab-id="${CSS.escape(focusRequest.id)}"][data-tab-pane="${focusRequest.pane}"]`);
       focusRequest = null;
@@ -167,15 +160,6 @@ export function mountTabManager(options) {
     render();
     refitArchitecture();
     return result;
-  };
-
-  const restoreWorkspace = () => {
-    const target = lastWorkspaceTab(getState());
-    if (target) activate(target.paneId, target.tab.id);
-    else {
-      store.dispatch(actions.activitySelect('workspace'));
-      render();
-    }
   };
 
   const openArchitecture = () => open({ kind: 'architecture' });
@@ -244,5 +228,5 @@ export function mountTabManager(options) {
   }
 
   render();
-  return { render, open, openArchitecture, restoreWorkspace, split, closeRight, close, activate, resize, fitArchitecture, state: getState, activeTab: () => activeTab(getState()) };
+  return { render, open, openArchitecture, split, closeRight, close, activate, resize, fitArchitecture, state: getState, activeTab: () => activeTab(getState()) };
 }

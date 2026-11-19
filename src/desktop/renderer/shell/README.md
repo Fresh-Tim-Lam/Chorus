@@ -1,6 +1,6 @@
-# src/desktop/renderer/shell/ — UI-25/33 最小壳、左栏、动态页签与内容
+# src/desktop/renderer/shell/ — UI-25/34 最小壳、左栏、动态页签与内容
 
-> **状态**：UI-25 壳 + UI-26 Agent/Files 左栏 + UI-27 动态 tabs/双 pane + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + UI-30 ShellState 单源状态 + UI-31 三视图/workspace 绑定 + UI-32 Activity/双模式左栏 + **UI-33 pane/tab/分屏状态机**（task-107..119）；旧 7 nav/固定页面不挂载，旧代码保留但不加载（P1 再处理）。
+> **状态**：UI-25 壳 + UI-26 Agent/Files 左栏 + UI-27 动态 tabs/双 pane + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + UI-30 ShellState 单源状态 + UI-31 三视图/workspace 绑定 + UI-32 Activity/双模式左栏 + **UI-33 pane/tab/分屏状态机** + **UI-34 旧规则退场/最终验收**（task-107..120）；旧 7 nav/固定页面不挂载，旧代码保留但不加载（P1 再处理）。
 
 ## 职责
 

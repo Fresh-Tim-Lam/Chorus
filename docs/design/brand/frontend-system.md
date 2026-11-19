@@ -3,7 +3,7 @@
 > **用途**：定义 Chorus 桌面壳前端的**设计体系与交互规范**——设计 token、控件工厂（基础件/组合件/数据驱动件）、布局系统（VSCode 式可拖拽/可记忆）、Decisions（决策）屏交互、与现有 `styles.css` 的迁移策略，以及首版（P0）可落地范围；给 dev-implementer 拆任务、visual-designer 做视觉交付的共同依据。
 > **目标读者**：Lead、design-lead、visual-designer、dev-implementer、dev-reviewer；后续任何改桌面 UI 的成员。
 > **关联文档**：[`brief.md`](brief.md)（品牌叙事/色板/图标）、[`final/01-refrain-c/README.md`](final/01-refrain-c/README.md)（当前图标 v1.4）、[`frontend-inventory.md`](frontend-inventory.md)（组件/布局清单，可执行）、[`frontend-visual-handoff.md`](frontend-visual-handoff.md)（美术交付清单）、[`frontend-files.md`](frontend-files.md)（Files Explorer/Viewer 基线，task-68）、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)（Files 布局重做选项，task-75 待拍板）、[`frontend-sessions.md`](frontend-sessions.md)（Sessions 混合会话，task-77）、[`frontend-shell-vscode.md`](frontend-shell-vscode.md)（历史 7 nav 方案，**task-106 已取代**）、[`frontend-minimal-shell.md`](frontend-minimal-shell.md)（**当前最小壳：Workspace/Agent Architecture、动态 tabs/分屏**）、[`../../design/0010-mvp-shell-and-resident-workspace.md`](../../design/0010-mvp-shell-and-resident-workspace.md) §5–§6（工作区状态归属/品牌验收）、[`../../../src/desktop/renderer/README.md`](../../../src/desktop/renderer/README.md)（现状）、[`../../../src/daemon/README.md`](../../../src/daemon/README.md)（API 约定）、[`../../../AGENTS.md`](../../../AGENTS.md)（写域/评审/L12）。
-> **状态**：**P0 草案（v0.7，task-106 最小壳；旧 7 nav/UI-21..24 冻结/作废；task-75 Files 布局待拍板；可评审）**，2026-11-19；待 Lead 下发 dev 任务与 visual 任务，用户 L6 仅看视觉/交互结果。**本文件不改 `src/`、不 commit。**
+> **状态**：**P0 草案（v0.8，task-115 最小壳状态机/2 分区三视图；旧 7 nav/UI-21..24 冻结/作废；task-75 Files 布局待拍板；可评审）**，2026-11-19；待 Lead 下发 dev 任务与 visual 任务，用户 L6 仅看视觉/交互结果。**本文件不改 `src/`、不 commit。**
 
 ## 0. 一页结论（给 Lead / 用户）
 
@@ -456,8 +456,13 @@ button({ label:'重试', variant:'secondary', size:'md', icon:'refresh', busy:fa
 | UI-22 | **Files 全高 + Workspace Overview + status bar**：Files 复用任务 task-75；Overview 保留/移除；status bar；bottom panel P1；F12/批注板/主题不动 | UI-21、UI-13..15 | Files 全高；Overview 无 Files 模式；status bar；F12/主题/批注锚点不回归 |
 | UI-23 | **Workspace switcher/切换**：topbar 最近列表/添加；确认 modal；活跃任务阻止；switching 状态机；daemon 重启 adapter；失败保留；切换后重置/路由 | UI-21、task-81 注册表/生命周期 | 最近列表/添加；活跃阻止；重启状态；失败不显示假数据；成功落 `#/workspace` |
 | UI-24 | **响应式/ARIA/布局/验收**：960/1280；switcher 键盘/ARIA；activeWorkspaceId；切换中 aria-live；无横滚；F12；测试 | UI-21/22/23、UI-7 | 960 无横滚；键盘/ARIA；layout 记忆；切换状态可见；testid/smoke |
+| UI-30 | **ShellState 状态机抽取**（task-115）：activity/sidebar/pane/tab/selection/agentContext/fileTree/contextMenu 单一 store；视图只 dispatch/渲染；无本地 open/active/selected | 当前 shell、task-115 | 状态表/转换单测；无 view 副本；打开/激活/关闭一致 |
+| UI-31 | **三视图 + workspace 绑定**：`agent:<id>` 详情、`architecture:<ws>`、`file:<ws>:<path>`；无 conversation；架构按 workspace singleton；文件树跟随 agentContext | UI-30 | 三视图 ID/聚焦规则；workspace 绑定；file tabs 保留 |
+| UI-32 | **Activity/sidebar**：架构侧栏工作区列表（占位）、不强制收起；点工作区开/聚焦 architecture；activity 显式 | UI-30/31 | 两入口；侧栏可见；工作区点击；旧全局架构规则无残留 |
+| UI-33 | **Pane/tab/分屏/context menu**：2 pane、右键移动/关闭合并、窄窗、空态、active pane | UI-30 | 2 pane 上限；分屏移动；关闭不丢 tabs；<900 禁用 |
+| UI-34 | **退场/测试/验收**：旧 nav/conversation/全局 architecture 移除；旧 hash；testid/README/smoke；F12/主题/批注板 | UI-30..33 | 旧页不渲染；重定向；全量测试；不回归 |
 
-**交接顺序（与 Lead 排期一致）**：UI-1 → UI-2 → UI-3/UI-4 → UI-6 → UI-7/UI-8 → UI-9；**task-68 Files：task-69 API → UI-10 → UI-11 → UI-12**（可并行于 Decisions 线，依赖 UI-7 布局）；**task-75 Files 重做：用户拍板 → UI-13 → UI-14 → UI-15 →（P1）UI-16**；**task-77 Sessions：UI-17 → UI-18 → UI-19 → UI-20**（依赖 UI-4/UI-7，可与 Files 并行）；**task-80 Shell：UI-21 → UI-22 → UI-23（等 task-81）→ UI-24**；UI-1..4、UI-6..9 由 dev-implementer 串行承接（等 task-62 Markdown 完成后启动），UI-5 已由 task-59 完成。visual（task-61）与 UI-1/2 并行；UI-6 依赖视觉资产（可先用占位图标，按 visual 交付替换）；Files 图标为 P0-E（见 handoff §3.6）；UI-13.. 的 tabs/history 图标如需另开 P0-F 增量。
+**交接顺序（与 Lead 排期一致）**：UI-1 → UI-2 → UI-3/UI-4 → UI-6 → UI-7/UI-8 → UI-9；**task-68 Files：task-69 API → UI-10 → UI-11 → UI-12**（可并行于 Decisions 线，依赖 UI-7 布局）；**task-75 Files 重做：用户拍板 → UI-13 → UI-14 → UI-15 →（P1）UI-16**；**task-77 Sessions：UI-17 → UI-18 → UI-19 → UI-20**（依赖 UI-4/UI-7，可与 Files 并行）；**task-80 Shell：UI-21 → UI-22 → UI-23（等 task-81）→ UI-24**；**task-115 最小壳：UI-30 → UI-31 →（UI-32/33 并行）→ UI-34**（UI-21..24 冻结）；UI-1..4、UI-6..9 由 dev-implementer 串行承接（等 task-62 Markdown 完成后启动），UI-5 已由 task-59 完成。visual（task-61）与 UI-1/2 并行；UI-6 依赖视觉资产（可先用占位图标，按 visual 交付替换）；Files 图标为 P0-E（见 handoff §3.6）；UI-13.. 的 tabs/history 图标如需另开 P0-F 增量。
 
 ### 8.2 P1（下一迭代）
 

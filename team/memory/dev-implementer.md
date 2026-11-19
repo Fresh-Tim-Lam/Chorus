@@ -1,24 +1,6 @@
 # 记忆卡：dev-implementer
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 48 older section(s) · truncated: true -->
-
-## dev-implementer · UI-30：ShellState 单源状态机
-<!-- task-id: task-116 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-116「UI-30：ShellState 单源状态机」：src/desktop/renderer/shell/state/README.md, src/desktop/renderer/shell/state/shell-state.js, src/desktop/renderer/shell/state/selectors.js, src/desktop/renderer/shell/state/actions.js, src/desktop/renderer/shell/state/store.js, src/desktop/renderer/shell/state/tab-id.js, src/desktop/renderer/shell/state/index.js, src/desktop/renderer/shell/shell.js, src/desktop/renderer/shell/tabs-view.js, src/desktop/renderer/shell/agent-list.js, src/desktop/renderer/shell/tab-context-menu.js, src/desktop/renderer/shell/tab-model.js, src/desktop/renderer/shell/README.md, src/desktop/renderer/README.md, src/desktop/README.md, src/README.md, tests/unit/shell-state.test.ts, tests/unit/shell-state-ownership.test.ts, tests/unit/desktop-shell.test.ts, artifacts/s1-shell/task116-final.log, artifacts/s1-shell/task116-final.png, artifacts/s1-shell/task116-split.log, artifacts/s1-shell/task116-split.png, artifacts/s1-shell/task116-split-move.png, artifacts/s1-shell/task116-state.png, artifacts/s1-shell/task116-smoke.log
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\desktop-shell.test.ts": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\README.md": file has not been read — read the file, then retry
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 49 older section(s) · truncated: true -->
 
 ## dev-implementer · UI-31：三视图 + workspace 绑定
 <!-- task-id: task-117 -->
@@ -40,6 +22,7 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
+
 ## dev-implementer · UI-32：Activity bar 与双模式左栏
 <!-- task-id: task-118 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -56,6 +39,7 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## dev-implementer · UI-33：pane/tab/分屏状态机
 <!-- task-id: task-119 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -64,6 +48,21 @@ authority: machine
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
 （本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · UI-34：旧规则退场与状态机验收
+<!-- task-id: task-120 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-120「UI-34：旧规则退场与状态机验收」：src/desktop/renderer/shell/tabs-view.js, src/desktop/renderer/shell/shell.js, src/desktop/renderer/shell/README.md, src/desktop/renderer/README.md, src/desktop/README.md, src/README.md, tests/unit/ui34-retirement.test.ts, tests/unit/ui33-panes.test.ts, tests/unit/ui32-activity.test.ts, tests/unit/ui31-workspace.test.ts, tests/unit/shell-state.test.ts, artifacts/s1-shell/task120-agent-detail.png, artifacts/s1-shell/task120-file-tree.png, artifacts/s1-shell/task120-architecture-sidebar.png, artifacts/s1-shell/task120-architecture.png, artifacts/s1-shell/task120-split.png, artifacts/s1-shell/task120-merge.png, artifacts/s1-shell/task120-legacy-hash.png, artifacts/s1-shell/task120-final.log, artifacts/s1-shell/task120-smoke.log
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\README.md": file has not been read — read the file, then retry
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）
