@@ -16,6 +16,7 @@
 | [`frontend-system.md`](frontend-system.md) | **前端设计体系 v0.2**：token/控件工厂/布局系统/Decisions 交互/迁移策略/P0 范围（**已对齐 task-59 决策 API**，不重复设计存储/API） | P0 草案 v0.2（2026-11-19，task-63 修正；待 dev 开工前 Lead 评审） |
 | [`frontend-inventory.md`](frontend-inventory.md) | **控件/布局清单 v0.2**：ID、层级、优先级、变体/状态、工厂 API、DOM/testid、验收、迁移映射；UI-5 已由 task-59 覆盖 | P0 草案 v0.2（随体系评审） |
 | [`frontend-visual-handoff.md`](frontend-visual-handoff.md) | **视觉交付清单 v0.2**（task-61）：图标/空态插画/决策卡状态/布局 chrome、命名目录与验收（**动作/状态已对齐 task-59**） | P0 清单 v0.2（task-61 输入） |
+| [`frontend-visual-review.md`](frontend-visual-review.md) | **视觉资产评审 v0.2（task-66）**：对 92 个交付文件独立核验，verdict=request-changes；必改 M1–M5、可选 O1–O7、v0.3 要求与证据 | 评审记录 2026-11-19（待 v0.3 复审） |
 
 ## 职责
 

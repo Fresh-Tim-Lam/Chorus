@@ -74,7 +74,8 @@
 | [`design/brand/README.md`](design/brand/README.md) | 品牌与视觉设计小组：职责、边界、产出与验收 |
 | [`design/brand/frontend-system.md`](design/brand/frontend-system.md) | 前端设计体系（P0 草案）：token/控件工厂/布局系统/Decisions 交互/迁移策略 |
 | [`design/brand/frontend-inventory.md`](design/brand/frontend-inventory.md) | 前端控件/布局清单（可执行）：ID/状态/API/testid/验收/迁移映射 |
-| [`design/brand/frontend-visual-handoff.md`](design/brand/frontend-visual-handoff.md) | visual-designer 视觉交付清单（task-61）：图标/插画/决策卡状态/命名目录
+| [`design/brand/frontend-visual-handoff.md`](design/brand/frontend-visual-handoff.md) | visual-designer 视觉交付清单（task-61）：图标/插画/决策卡状态/命名目录 |
+| [`design/brand/frontend-visual-review.md`](design/brand/frontend-visual-review.md) | 视觉资产 v0.2 独立评审（task-66）：verdict、必改 M1–M5、v0.3 要求 |
 | [`experiments/experiment-log.md`](experiments/experiment-log.md) | 机制实验日志（EXP-001 N1 baseline 预注册） |
 | [`experiments/n1-experiment-protocol.md`](experiments/n1-experiment-protocol.md) | N1 实验协议：环境、资源档位、基准集、复现性与判定 |
 | [`refs/dsh-capability-notes.md`](refs/dsh-capability-notes.md) | DSH 插件能力静态核对（C1–C10） |
