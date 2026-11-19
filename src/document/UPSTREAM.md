@@ -9,6 +9,7 @@
 
 ## 参考文件
 
+源码：
 - `src/memoria/ui/static/app/js/ast.js`
 - `src/memoria/ui/static/app/js/lexer.js`
 - `src/memoria/ui/static/app/js/parser.js`
@@ -16,11 +17,25 @@
 - `src/memoria/ui/static/app/js/mapper.js`
 - `src/memoria/ui/static/app/js/markdown-preview.js`
 
-## 本目录使用方式
+设计文档（P0 架构与映射思想的主要依据）：
+- `docs/design/edit-syntax-and-mapping.md`（三坐标系、前缀/后缀长度表、边界处理）
+- `docs/design/preview-sync-refactor-plan.md`（AST→Lexer→Parser→SourceGen→Mapper→Renderer 分层与每阶段验证）
+- `docs/design/render-fidelity-contract.md`（投影 A/B、unsupported≠退化、缺字段必须失败）
+- `docs/design/preview-render-pipeline.md`、`preview-render-refactor.md`（渲染管线分档与增量策略，P1 参考）
 
-- **clean-room 精简重写为 Chorus TS/ESM 模块**，未复制 Memoria 原文件；保留其“源码范围 → AST → DOM → 源码映射”的设计思想、字段命名语义（block id、1-based 行、offset）与安全预览目标。
-- 仅覆盖 MVP 所需子集：块级 Markdown + 基础 inline + block source map；未移植图谱/FSRS/mapper/edit-handler/公式/Mermaid/整应用。
-- 若未来需要直接 vendored Memoria 原文件，必须另建 `tool/memoria-upstream/UPSTREAM.md` 并按 L12 登记行数例外/不可修改范围；不得静默塞入普通源码。
+## 本目录使用方式（clean-room 边界）
+
+- **clean-room 重写为 Chorus TS/ESM 模块，未复制 Memoria 原文件**；移植的是**设计思想与不变量**，不是源码行：
+  - 保留：AST 为核心、每节点源码范围、source↔AST↔rendered 三坐标映射的目标、安全预览、round-trip 需保真空白/前缀；
+  - 改进：range 直接存在节点上（替代 Memoria mapper 的「按节点类型推导前缀/后缀长度」1628 行方案）；空行用 `gapBefore`+`trailingNewlines` 而非 blankLine block；能力矩阵三档显式化；
+  - 明确不移植：图谱/FSRS/wikilink/highlight/font_* 语法、表格/公式/Mermaid/MathJax、edit-handler 回写、markdown-preview.js 的整应用逻辑。
+- P0 目录对应关系：
+  - `formats/markdown/lexer/` ← Memoria `lexer.js`（仅块级+行内 token 思想）
+  - `formats/markdown/parser/{block,inline}/` ← `parser.js`（按职责重拆）
+  - `formats/markdown/source-gen/` ← `source-gen.js`（保真字段策略）
+  - `position/` ← `mapper.js`（重写为 range 查找 + 纯文本 rendered 口径，无 DOM 依赖）
+  - `render/` ← 安全 HTML 子集（替代 `markdown-preview.js` 的渲染部分）
+- 未直接复制/未 vendored 任何 Memoria 文件；若未来需要直接 vendored 原文件，必须另建 `tool/memoria-upstream/UPSTREAM.md`，按 L12 登记行数例外/不可修改范围，不得静默塞入普通源码。
 
 ## 合规备注
 

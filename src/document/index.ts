@@ -1,39 +1,12 @@
-/** 文档编译/预览公共入口（S3-3e）；浏览器通过 `/document/index.js` 使用构建产物。 */
-export { compileDocument, compileMarkdown } from './compiler/index.js';
-export { MARKDOWN_FORMAT, MARKDOWN_SYNTAX, MARKDOWN_EXTENSIONS, parseMarkdownDocument } from './formats/markdown/index.js';
-export { renderDocumentHtml, renderInlineNodes, escapeHtml, sanitizeHref } from './render/html.js';
-export { buildSourceMap, findBlockAtLine, findBlockAtOffset, rangeLines, sourceForBlock } from './source-map/index.js';
-export {
-  DEFAULT_MAX_DOCUMENT_BYTES,
-  DOCUMENT_FORMATS,
-  DocumentCompileError,
-  sourceTextForRange,
-  utf8ByteLength,
-} from './types.js';
-export type {
-  BlockNode,
-  BlockquoteBlock,
-  CodeBlock,
-  CompileOptions,
-  CompileResult,
-  DocumentAst,
-  DocumentErrorCode,
-  DocumentFormat,
-  DocumentStats,
-  EmphasisInline,
-  HeadingBlock,
-  InlineCodeInline,
-  InlineNode,
-  LineBreakInline,
-  LinkInline,
-  ListBlock,
-  ListItem,
-  ParagraphBlock,
-  SourceMap,
-  SourceMapEntry,
-  SourceRange,
-  StrikethroughInline,
-  StrongInline,
-  TextInline,
-  ThematicBreakBlock,
-} from './types.js';
+/**
+ * 文档编译/预览公共入口（浏览器通过 `/document/index.js` 使用构建产物）。
+ *
+ * 只做聚合再导出；实现按职责在子文件夹（详见 README.md 的模块图）。
+ */
+export * from './contract/index.js';
+export * from './ast/index.js';
+export * from './formats/markdown/index.js';
+export * from './render/index.js';
+export * from './source-map/index.js';
+export * from './position/index.js';
+export * from './compiler/index.js';

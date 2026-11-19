@@ -1,46 +1,30 @@
 /**
- * Markdown 适配器入口（S3-3e）：格式元数据 + 解析适配。
+ * Markdown 适配器入口（兼容 facade）：格式元数据 + 解析适配。
  *
- * 未来新增语言解析器时放 `src/code-intel/languages/<lang>/`，不要按语言建顶层目录。
+ * 实现按职责在子文件夹：`capabilities/`（三档能力矩阵）、`lexer/`、`parser/`、`source-gen/`。
+ * 本文件只保留旧导出名（L12 棘轮：只减不增）。
  */
-import type { DocumentFormat } from '../../types.js';
+import type { DocumentFormat } from '../../contract/formats.js';
 import { parseMarkdown, type ParsedMarkdown } from './parser.js';
+import {
+  LEGACY_MARKDOWN_SYNTAX,
+  MARKDOWN_CAPABILITIES,
+  capabilitiesOf,
+  type CapabilityTier,
+  type MarkdownCapabilities,
+  type MarkdownSyntaxSupport,
+  type SyntaxCapability,
+} from './capabilities/index.js';
 
 export const MARKDOWN_FORMAT: DocumentFormat = 'markdown';
 export const MARKDOWN_EXTENSIONS = ['.md', '.markdown'] as const;
 
-export interface MarkdownSyntaxSupport {
-  supported: string[];
-  unsupported: string[];
-}
+/** 旧 API 兼容视图（UI 提示用）；新代码请用 `MARKDOWN_CAPABILITIES`。 */
+export const MARKDOWN_SYNTAX: MarkdownSyntaxSupport = LEGACY_MARKDOWN_SYNTAX;
+export const MARKDOWN_CAPABILITIES_MATRIX: MarkdownCapabilities = MARKDOWN_CAPABILITIES;
 
-/** 当前 MVP 子集，供 UI 提示和测试断言；新增语法必须同步 README/测试。 */
-export const MARKDOWN_SYNTAX: MarkdownSyntaxSupport = {
-  supported: [
-    'ATX headings (#..######)',
-    'paragraphs / soft line breaks',
-    'bold (** / __)',
-    'italic (* / _)',
-    'strikethrough (~~)',
-    'inline code (`...`)',
-    'links ([text](url), http(s)/relative/fragment only)',
-    'fenced code blocks (``` / ~~~)',
-    'blockquotes (>) one level',
-    'unordered / ordered lists (flat)',
-    'thematic breaks (--- / *** / ___)',
-  ],
-  unsupported: [
-    'raw HTML blocks/inline HTML',
-    'images (![alt](url))',
-    'tables',
-    'nested lists / task lists',
-    'indented code blocks',
-    'setext headings',
-    'reference links / autolinks',
-    'math ($...$ / $$...$$)',
-    'Mermaid/graphs/FSRS/edit write-back',
-  ],
-};
+export { capabilitiesOf, MARKDOWN_CAPABILITIES, LEGACY_MARKDOWN_SYNTAX };
+export type { CapabilityTier, MarkdownCapabilities, MarkdownSyntaxSupport, ParsedMarkdown, SyntaxCapability };
 
 export function parseMarkdownDocument(source: string): ParsedMarkdown {
   return parseMarkdown(source);

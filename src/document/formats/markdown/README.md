@@ -1,29 +1,33 @@
-# Markdown 适配器（MVP 子集）
+# Markdown 适配器（AST 内核，P0）
 
 ## 职责
 
-- `lexer.ts`：源码行扫描为带范围 RawBlock（标题/段落/围栏代码/引用/列表/分隔线）；
-- `parser.ts`：RawBlock + 行内标记 → 带 block id/源码范围的 `DocumentAst`；
-- `index.ts`：格式元数据、支持语法清单、`parseMarkdownDocument()` 适配入口。
+- 把 Markdown 源码解析为带源码范围的 AST（`parser/`，block/inline 分文件夹）；
+- 提供词法层（`lexer/`，块扫描 + 行内 token，保留原始切片与绝对 offset）；
+- 提供 AST → Markdown 生成（`source-gen/`，round-trip）；
+- 声明语法能力矩阵（`capabilities/`，supported / degraded / unsupported 三档）；
+- `index.ts` 是兼容 facade（旧 `MARKDOWN_FORMAT` / `MARKDOWN_EXTENSIONS` / `MARKDOWN_SYNTAX` / `parseMarkdownDocument`）。
 
 ## 边界
 
-- 只覆盖 `MARKDOWN_SYNTAX.supported`；不支持 raw HTML/图片/表格/嵌套列表/缩进代码块/setext/reference links/autolinks/公式/Mermaid；
-- 不做 AST→Markdown 回写（MVP 不编辑回写）；source-gen 的源码范围思想由 `source-map/` 承担；
-- 行内 node 不单独带范围（MVP 只承诺 block 行范围）。
+- 不做渲染（`../../render/`）、不做位置映射（`../../position/`）、不做编译编排（`../../compiler/`）；
+- 不是完整 CommonMark：矩阵之外行为未定义（不据此判绿）；
+- 不引入第三方 Markdown 解析器/不 import Node 内置。
 
 ## 依赖
 
-- `../../types`；`lexer.ts` 与 `parser.ts` 相互独立，`index.ts` 汇总；
-- 参考 Memoria 的 lexer/parser 块级设计（见 [`../../UPSTREAM.md`](../../UPSTREAM.md)）。
+- 上游：`../../contract/`（range/格式）、`../../ast/`（节点工厂与文本转义）；
+- 下游：`../../compiler/`、`../../position/`、`../../source-map/`、测试。
 
 ## 设计取舍
 
-- 行号 1-based、offset 0-based；block range 包含首行到末行内容（不含分隔空行）；
-- 未闭合 fence 视为到文末的 code block，不抛错；坏 Markdown 尽量降级为 paragraph；
-- 列表只做扁平；引用只做一层且内部按 paragraph 呈现。
+- **lexer 保留原始切片**（`RawSegment{text,line,startOffset,endOffset}`）：parser 无需二次找位置，inline 节点 range 精确；引用/列表前缀作为保真字段回传。
+- **parser 拆 block/inline 两层文件夹**：block 按类型一文件、inline 按职责（emphasis/text/link）一文件，新增语法只加文件不改大文件。
+- **source-gen 双路径**：保真字段存在时逐字节还原，缺省时输出规范形式；两条路径都测试，防「raw 回显」假 round-trip。
+- **能力矩阵独立文件夹**：旧 `index.ts` 只有 43 行（棘轮只减不增），矩阵迁出后可持续演进。
 
 ## 约束
 
-- 不 import Node 内置；新语法必须同步 `MARKDOWN_SYNTAX`、测试和本 README；
-- 文件保持 ≤300 行；不从 Memoria 复制整个文件。
+- 文件 ≤300 行（L12），本目录源码文件目标 ≤160 行；
+- 新语法必须四件套：lexer 识别 + parser 建节点 + source-gen 生成 + capabilities/测试登记；
+- 不支持语法必须降级为 text（内容不丢），不得静默丢弃。

@@ -1,19 +1,19 @@
 /**
- * 源码映射（S3-3e）：DocumentAst block ↔ 源码行/offset 范围。
+ * 源码映射（兼容实现，底层位置事实源是 AST 的 range）：DocumentAst block ↔ 源码行/offset 范围。
  *
- * 这是未来 IDE 源码↔预览同步的稳定接口：block id 同时写入安全 HTML 的 data-*；
- * 行号 1-based、offset 0-based；`text` 是源码原文切片，便于高亮/跳转。
+ * 这是桌面预览「范围面板」与未来 IDE 源码↔预览同步的稳定接口：
+ * block id 同时写入安全 HTML 的 data-*；行号 1-based、offset 0-based；
+ * `text` 是源码原文切片，便于高亮/跳转。
  */
-import type { BlockNode, SourceMap, SourceMapEntry, SourceRange } from '../types.js';
-import { sourceTextForRange } from '../types.js';
+import type { BlockNode } from '../ast/types.js';
+import type { SourceMap, SourceMapEntry } from './types.js';
+import { rangeContainsLine, rangeContainsOffset, rangeLineCount, sourceTextForRange, type SourceRange } from '../contract/range.js';
 
 function walkBlocks(blocks: BlockNode[], out: BlockNode[]): void {
   for (const block of blocks) {
     out.push(block);
     if (block.type === 'blockquote') walkBlocks(block.children, out);
-    if (block.type === 'list') {
-      for (const item of block.items) walkBlocks(item.children, out);
-    }
+    if (block.type === 'list') for (const item of block.items) walkBlocks(item.children, out);
   }
 }
 
@@ -22,7 +22,7 @@ function makeEntry(source: string, block: BlockNode): SourceMapEntry {
     blockId: block.id,
     type: block.type,
     range: block.range,
-    lineCount: Math.max(1, block.range.endLine - block.range.startLine + 1),
+    lineCount: rangeLineCount(block.range),
     text: sourceTextForRange(source, block.range),
   };
 }
@@ -36,10 +36,10 @@ export function buildSourceMap(source: string, blocks: BlockNode[], lineCount: n
     lineCount,
     blocks: entries,
     getBlockAtLine(line: number): SourceMapEntry | undefined {
-      return entries.find((entry) => entry.range.startLine <= line && entry.range.endLine >= line);
+      return entries.find((entry) => rangeContainsLine(entry.range, line));
     },
     getBlockAtOffset(offset: number): SourceMapEntry | undefined {
-      return entries.find((entry) => entry.range.startOffset <= offset && entry.range.endOffset >= offset);
+      return entries.find((entry) => rangeContainsOffset(entry.range, offset));
     },
   };
 }
