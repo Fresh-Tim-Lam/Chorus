@@ -44,10 +44,27 @@ export function detectLineEnding(source: string): LineEnding {
   return newline > 0 && source[newline - 1] === '\r' ? '\r\n' : '\n';
 }
 
-/** 文末连续换行数（`\n` 个数；CRLF 也按 1 个换行计）。 */
+/** 统计一段字节里的换行序列数（`\n` 或 `\r\n` 均计 1）。 */
+export function countLineEndings(text: string): number {
+  let count = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] !== '\n') continue;
+    count += 1;
+    if (i + 1 < text.length && text[i + 1] === '\n') continue;
+  }
+  return count;
+}
+
+/** 文末连续换行数：支持 LF 与 CRLF（`a\r\n\r\n\r\n` → 3）。 */
 export function countTrailingNewlines(source: string): number {
   let count = 0;
-  for (let i = source.length - 1; i >= 0 && source[i] === '\n'; i -= 1) count += 1;
+  let i = source.length - 1;
+  while (i >= 0) {
+    if (source[i] !== '\n') break;
+    count += 1;
+    i -= 1;
+    if (i >= 0 && source[i] === '\r') i -= 1;
+  }
   return count;
 }
 

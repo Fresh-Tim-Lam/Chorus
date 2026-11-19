@@ -69,13 +69,27 @@ function collectBlockInlines(block: BlockNode, blockPath: number[], out: InlineE
   }
 }
 
+/** 递归收集全部 block（顶层 + 引用/列表项内嵌套），保证 renderer/source-map/position 的 id 契约一致。 */
+function collectNestedBlocks(block: BlockNode, out: BlockNode[]): void {
+  out.push(block);
+  if (block.type === 'blockquote') {
+    for (const child of block.children) collectNestedBlocks(child, out);
+  } else if (block.type === 'list') {
+    for (const item of block.items) for (const child of item.children) collectNestedBlocks(child, out);
+  }
+}
+
 export function buildPositionIndex(ast: DocumentAst): DocumentIndex {
   const blocks: BlockEntry[] = ast.blocks.map((block, index) => ({ block, index }));
   const inlineEntries: InlineEntry[] = [];
   ast.blocks.forEach((block, index) => collectBlockInlines(block, [index], inlineEntries));
 
   const blockById = new Map<string, BlockNode>();
-  for (const { block } of blocks) blockById.set(block.id, block);
+  for (const block of ast.blocks) {
+    const nested: BlockNode[] = [];
+    collectNestedBlocks(block, nested);
+    for (const candidate of nested) blockById.set(candidate.id, candidate);
+  }
 
   const inlineAtOffset = (offset: number): NodeLocation | undefined => {
     let best: InlineEntry | undefined;

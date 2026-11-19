@@ -5,5 +5,11 @@ import type { BlockParseContext } from '../context.js';
 import { parseInlineSegments } from '../inline/index.js';
 
 export function buildParagraph(raw: RawParagraph, ctx: BlockParseContext): ParagraphBlock {
-  return paragraphBlock(ctx.nextId(), parseInlineSegments(raw.segments), raw.range, raw.gapBefore);
+  return paragraphBlock(
+    ctx.nextId(),
+    parseInlineSegments(raw.segments, ctx.lineEnding),
+    raw.range,
+    raw.gapBefore,
+    raw.gapText,
+  );
 }

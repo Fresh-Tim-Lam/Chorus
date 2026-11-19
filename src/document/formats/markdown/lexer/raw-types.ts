@@ -18,6 +18,8 @@ interface RawBlockBase {
   range: SourceRange;
   /** 本块之前连续空行数（不含上一块结尾的换行）。 */
   gapBefore: number;
+  /** 每个空行的原文（长度 = gapBefore）；空行含空白字符时填充。 */
+  gapText?: string[];
 }
 
 export interface RawHeading extends RawBlockBase {
@@ -41,7 +43,11 @@ export interface RawCode extends RawBlockBase {
   info: string;
   lang: string;
   code: string;
+  /** 代码区原始行（[] = 无代码行）。 */
+  codeLines: string[];
   closed: boolean;
+  /** 闭合围栏原文整行（含缩进/长度/尾随空白）；未闭合时为空串。 */
+  closingFence: string;
   indent: string;
 }
 
@@ -60,6 +66,9 @@ export interface RawListItemData {
   range: SourceRange;
 }
 
+/** 旧导出名兼容（task-88 M5）：曾以 `RawListItem` 导出，保留别名不破旧 import。 */
+export type RawListItem = RawListItemData;
+
 export interface RawList extends RawBlockBase {
   kind: 'list';
   ordered: boolean;
@@ -69,6 +78,7 @@ export interface RawList extends RawBlockBase {
 
 export interface RawThematicBreak extends RawBlockBase {
   kind: 'thematicBreak';
+  /** 原文整行（含前导缩进/尾随空白）。 */
   marker: string;
 }
 
@@ -78,6 +88,8 @@ export interface LexedDocument {
   blocks: RawBlock[];
   lines: import('./lines.js').SourceLine[];
   lineCount: number;
+  /** 最后一个 block 之后的原始字节（含换行符与空白空行），逐字节保真。 */
+  trailingText: string;
   trailingNewlines: number;
   lineEnding: import('../../../ast/document.js').LineEnding;
 }

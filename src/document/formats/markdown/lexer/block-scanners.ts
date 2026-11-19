@@ -47,6 +47,7 @@ export function scanFence(lines: SourceLine[], start: number): { block: RawCode;
   const fenceChar = fence[0] ?? '`';
   const closingRe = new RegExp(`^ {0,3}${escapeRegExp(fenceChar)}{${fence.length},}[ \\t]*$`);
   const codeLines: string[] = [];
+  let closingFence = '';
   let index = start + 1;
   let end = start;
   let closed = false;
@@ -54,6 +55,7 @@ export function scanFence(lines: SourceLine[], start: number): { block: RawCode;
     const line = lines[index];
     if (!line) break;
     if (closingRe.test(line.text)) {
+      closingFence = line.text;
       end = index;
       index += 1;
       closed = true;
@@ -63,8 +65,14 @@ export function scanFence(lines: SourceLine[], start: number): { block: RawCode;
     end = index;
     index += 1;
   }
-  // 文件末尾换行产生的空行不当作未闭合 fence 的额外代码行。
-  if (!closed && codeLines[codeLines.length - 1] === '') codeLines.pop();
+  if (!closed) {
+    // 文件末尾换行会让 splitSourceLines 产生一个空行伪影：它属于文档尾部而非代码行，
+    // 由 document.trailingText 承载，so 这里剥离并把块 range 收回最后一条真实行。
+    if (codeLines.length > 0 && codeLines[codeLines.length - 1] === '') {
+      codeLines.pop();
+      end = Math.max(start, end - 1);
+    }
+  }
   const lang = info.trim().split(/\s+/)[0] ?? '';
   return {
     block: {
@@ -73,7 +81,9 @@ export function scanFence(lines: SourceLine[], start: number): { block: RawCode;
       info,
       lang,
       code: codeLines.join('\n'),
+      codeLines,
       closed,
+      closingFence,
       indent: first.text.slice(0, first.text.length - first.text.trimStart().length),
       range: rangeOfLines(lines, start, end),
       gapBefore: 0,

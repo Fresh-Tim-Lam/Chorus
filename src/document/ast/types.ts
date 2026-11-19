@@ -53,6 +53,8 @@ export interface InlineCodeInline extends InlineBase {
   value: string;
   /** 原文反引号串（内容含反引号时长度 >1）。 */
   delimiter?: string;
+  /** 原始源码切片（含定界符；跨行时保留真实换行符），用于逐字节 round-trip。 */
+  raw?: string;
 }
 
 export interface LinkInline extends InlineBase {
@@ -86,6 +88,8 @@ interface BlockBase {
   range: SourceRange;
   /** 本块之前连续空行数（不含上一块结尾的换行）；round-trip 用。 */
   gapBefore?: number;
+  /** 每个空行的原文（长度应与 gapBefore 一致）；为空行含空白字符时填充。 */
+  gapText?: string[];
 }
 
 export interface HeadingBlock extends BlockBase {
@@ -117,6 +121,10 @@ export interface CodeBlock extends BlockBase {
   closed?: boolean;
   /** 围栏行缩进。 */
   indent?: string;
+  /** 闭合围栏原文整行（含缩进/长度/尾随空白）；未闭合时缺省。 */
+  closingFence?: string;
+  /** 代码区原始行（保真；空数组 = 无代码行，区别于「一行空行」）。 */
+  codeLines?: string[];
 }
 
 export interface BlockquoteBlock extends BlockBase {
@@ -149,7 +157,7 @@ export interface ListBlock extends BlockBase {
 
 export interface ThematicBreakBlock extends BlockBase {
   type: 'thematicBreak';
-  /** 原文分隔线标记（`---`/`***`/`___` 等）。 */
+  /** 原文分隔线整行（含前导缩进/尾随空白，如 `  ---  `）。 */
   marker?: string;
 }
 

@@ -29,10 +29,13 @@ import type { DocumentFormat } from '../contract/formats.js';
 
 // ── inline ──
 
+/** canonical 生成会转义的字符：含这些字符的 text 必须保留 raw 才能逐字节往返。 */
+const CANONICAL_ESCAPE_HINT = /[\\`*_[\]~]/;
+
 export function textInline(value: string, range?: SourceRange, raw?: string): TextInline {
   const node: TextInline = { type: 'text', value };
   if (range) node.range = range;
-  if (raw !== undefined && raw !== value) node.raw = raw;
+  if (raw !== undefined && (raw !== value || CANONICAL_ESCAPE_HINT.test(value))) node.raw = raw;
   return node;
 }
 
@@ -64,10 +67,11 @@ export function strikethroughInline(children: InlineNode[], range?: SourceRange,
   return node;
 }
 
-export function inlineCodeInline(value: string, range?: SourceRange, delimiter?: string): InlineCodeInline {
+export function inlineCodeInline(value: string, range?: SourceRange, delimiter?: string, raw?: string): InlineCodeInline {
   const node: InlineCodeInline = { type: 'inlineCode', value };
   if (range) node.range = range;
   if (delimiter) node.delimiter = delimiter;
+  if (raw) node.raw = raw;
   return node;
 }
 
@@ -88,20 +92,38 @@ export function lineBreakInline(range?: SourceRange, raw?: string): LineBreakInl
 
 // ── block ──
 
+interface GapExtras {
+  gapBefore?: number;
+  gapText?: string[];
+}
+
+function withGap<T extends object>(block: T, extras: GapExtras): T {
+  if (extras.gapBefore !== undefined) (block as GapExtras).gapBefore = extras.gapBefore;
+  if (extras.gapText) (block as GapExtras).gapText = extras.gapText;
+  return block;
+}
+
 export function headingBlock(
   id: string,
   level: number,
   children: InlineNode[],
   range: SourceRange,
-  extras: { indent?: string; separator?: string; closingHashes?: string; gapBefore?: number } = {},
+  extras: GapExtras & { indent?: string; separator?: string; closingHashes?: string } = {},
 ): HeadingBlock {
-  return { type: 'heading', id, level, children, range, ...extras };
+  const { gapBefore, gapText, ...fidelity } = extras;
+  const block: HeadingBlock = { type: 'heading', id, level, children, range, ...fidelity };
+  return withGap(block, { gapBefore, gapText });
 }
 
-export function paragraphBlock(id: string, children: InlineNode[], range: SourceRange, gapBefore?: number): ParagraphBlock {
+export function paragraphBlock(
+  id: string,
+  children: InlineNode[],
+  range: SourceRange,
+  gapBefore?: number,
+  gapText?: string[],
+): ParagraphBlock {
   const block: ParagraphBlock = { type: 'paragraph', id, children, range };
-  if (gapBefore !== undefined) block.gapBefore = gapBefore;
-  return block;
+  return withGap(block, { gapBefore, gapText });
 }
 
 export function codeBlockNode(
@@ -109,21 +131,29 @@ export function codeBlockNode(
   lang: string,
   code: string,
   range: SourceRange,
-  extras: { fence?: string; info?: string; closed?: boolean; indent?: string; gapBefore?: number } = {},
+  extras: GapExtras & {
+    fence?: string;
+    info?: string;
+    closed?: boolean;
+    indent?: string;
+    closingFence?: string;
+    codeLines?: string[];
+  } = {},
 ): CodeBlock {
-  return { type: 'codeBlock', id, lang, code, range, ...extras };
+  const { gapBefore, gapText, ...fidelity } = extras;
+  const block: CodeBlock = { type: 'codeBlock', id, lang, code, range, ...fidelity };
+  return withGap(block, { gapBefore, gapText });
 }
 
 export function blockquoteBlock(
   id: string,
   children: BlockNode[],
   range: SourceRange,
-  extras: { prefixes?: string[]; gapBefore?: number } = {},
+  extras: GapExtras & { prefixes?: string[] } = {},
 ): BlockquoteBlock {
-  const block: BlockquoteBlock = { type: 'blockquote', id, children, range };
-  if (extras.prefixes) block.prefixes = extras.prefixes;
-  if (extras.gapBefore !== undefined) block.gapBefore = extras.gapBefore;
-  return block;
+  const { gapBefore, gapText, ...fidelity } = extras;
+  const block: BlockquoteBlock = { type: 'blockquote', id, children, range, ...fidelity };
+  return withGap(block, { gapBefore, gapText });
 }
 
 export function listItemNode(
@@ -142,24 +172,29 @@ export function listBlock(
   items: ListItem[],
   range: SourceRange,
   gapBefore?: number,
+  gapText?: string[],
 ): ListBlock {
   const block: ListBlock = { type: 'list', id, ordered, start, items, range };
-  if (gapBefore !== undefined) block.gapBefore = gapBefore;
-  return block;
+  return withGap(block, { gapBefore, gapText });
 }
 
-export function thematicBreakBlock(id: string, range: SourceRange, marker?: string, gapBefore?: number): ThematicBreakBlock {
+export function thematicBreakBlock(
+  id: string,
+  range: SourceRange,
+  marker?: string,
+  gapBefore?: number,
+  gapText?: string[],
+): ThematicBreakBlock {
   const block: ThematicBreakBlock = { type: 'thematicBreak', id, range };
   if (marker) block.marker = marker;
-  if (gapBefore !== undefined) block.gapBefore = gapBefore;
-  return block;
+  return withGap(block, { gapBefore, gapText });
 }
 
 export function documentAst(
   format: DocumentFormat,
   blocks: BlockNode[],
   sourceLines: number,
-  extras: { trailingNewlines?: number; lineEnding?: LineEnding } = {},
+  extras: { range?: SourceRange; trailingNewlines?: number; trailingText?: string; lineEnding?: LineEnding } = {},
 ): DocumentAst {
   return { type: 'document', format, sourceLines, blocks, ...extras };
 }

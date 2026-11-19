@@ -3,8 +3,10 @@
  *
  * 只做词法判断（text/escape/lineBreak/code/link/delimiter），**不做** delimiter 配对
  * （那是 `parser/inline/emphasis.ts` 的语义职责）。每个 token 保留 `raw`、绝对 offset 与
- * 1-based 行号，供 parser 直接给 inline 节点写 range，避免二次拼串导致位置漂移。
+ * 1-based 行号；跨行 token 的 `raw` 使用真实换行符（CRLF 文档为 `\r\n`），
+ * 供 parser 写精确 range 与 source-gen 逐字节还原。
  */
+import type { LineEnding } from '../../../ast/document.js';
 import { isEscapable } from '../../../ast/text.js';
 import type { RawSegment } from './raw-types.js';
 
@@ -32,6 +34,7 @@ export interface LineBreakToken extends TokenBase {
 
 export interface CodeToken extends TokenBase {
   type: 'code';
+  /** 内容（换行统一归一为 `\n`，供渲染/映射使用）。 */
   value: string;
   delimiter: string;
 }
@@ -109,7 +112,6 @@ function readCodeSpan(content: string, start: number): { value: string; delimite
     const found = content.indexOf(delimiter, search);
     if (found === -1) return null;
     if (content[found + run] === '`') {
-      // 闭合串长度大于开头串：继续向后找。
       search = found + run;
       while (content[search] === '`') search += 1;
       continue;
@@ -119,7 +121,11 @@ function readCodeSpan(content: string, start: number): { value: string; delimite
   return null;
 }
 
-function tokenizeFlat(flat: FlatSource): InlineToken[] {
+function withLineEnding(raw: string, lineEnding: LineEnding): string {
+  return lineEnding === '\n' ? raw : raw.replace(/\n/g, lineEnding);
+}
+
+function tokenizeFlat(flat: FlatSource, lineEnding: LineEnding): InlineToken[] {
   const { content, offsets, lines } = flat;
   const tokens: InlineToken[] = [];
   let i = 0;
@@ -145,7 +151,7 @@ function tokenizeFlat(flat: FlatSource): InlineToken[] {
           type: 'code',
           value: span.value,
           delimiter: span.delimiter,
-          raw: content.slice(i, span.next),
+          raw: withLineEnding(content.slice(i, span.next), lineEnding),
           startOffset: offsets[i] ?? 0,
           endOffset: endOffsetAfter(offsets, span.next - 1),
           startLine: lineAt(lines, i),
@@ -158,39 +164,39 @@ function tokenizeFlat(flat: FlatSource): InlineToken[] {
     if (char === '!') {
       const image = IMAGE_RE.exec(content.slice(i));
       if (image) {
-        const raw = image[0];
+        const raw = withLineEnding(image[0], lineEnding);
         tokens.push({
           type: 'text',
           value: raw,
           raw,
           startOffset: offsets[i] ?? 0,
-          endOffset: endOffsetAfter(offsets, i + raw.length - 1),
+          endOffset: endOffsetAfter(offsets, i + image[0].length - 1),
           startLine: lineAt(lines, i),
-          endLine: lineAt(lines, i + raw.length - 1),
+          endLine: lineAt(lines, i + image[0].length - 1),
         });
-        i += raw.length;
+        i += image[0].length;
         continue;
       }
     }
     if (char === '[') {
       const link = LINK_RE.exec(content.slice(i));
       if (link) {
-        const raw = link[0];
+        const raw = withLineEnding(link[0], lineEnding);
         const token: LinkToken = {
           type: 'link',
           text: link[1] ?? '',
           href: link[2] ?? '',
           raw,
           startOffset: offsets[i] ?? 0,
-          endOffset: endOffsetAfter(offsets, i + raw.length - 1),
+          endOffset: endOffsetAfter(offsets, i + link[0].length - 1),
           startLine: lineAt(lines, i),
-          endLine: lineAt(lines, i + raw.length - 1),
+          endLine: lineAt(lines, i + link[0].length - 1),
           textStartOffset: offsets[i + 1] ?? offsets[i] ?? 0,
           textStartLine: lineAt(lines, i + 1),
         };
         if (link[3] !== undefined) token.title = link[3];
         tokens.push(token);
-        i += raw.length;
+        i += link[0].length;
         continue;
       }
     }
@@ -231,9 +237,9 @@ function tokenizeFlat(flat: FlatSource): InlineToken[] {
     if (char === '\n') {
       tokens.push({
         type: 'lineBreak',
-        raw: '\n',
+        raw: lineEnding,
         startOffset: offsets[i] ?? 0,
-        endOffset: (offsets[i] ?? 0) + 1,
+        endOffset: (offsets[i] ?? 0) + lineEnding.length,
         startLine: lineAt(lines, i),
         endLine: lineAt(lines, i),
       });
@@ -257,13 +263,13 @@ function tokenizeFlat(flat: FlatSource): InlineToken[] {
   return tokens;
 }
 
-/** 多段（跨行）内容 → inline token；换行 token 的 offset 指向上一行内容末尾。 */
-export function tokenizeInline(segments: RawSegment[]): InlineToken[] {
-  return tokenizeFlat(flattenSegments(segments));
+/** 多段（跨行）内容 → inline token；换行 token 的 raw 使用 `lineEnding`。 */
+export function tokenizeInline(segments: RawSegment[], lineEnding: LineEnding = '\n'): InlineToken[] {
+  return tokenizeFlat(flattenSegments(segments), lineEnding);
 }
 
 /** 单段文本（如链接文本）→ inline token；offset/行号以入参起算，内部换行递增行号。 */
-export function tokenizeInlineText(text: string, baseOffset: number, baseLine = 1): InlineToken[] {
+export function tokenizeInlineText(text: string, baseOffset: number, baseLine = 1, lineEnding: LineEnding = '\n'): InlineToken[] {
   const offsets: number[] = [];
   const lines: number[] = [];
   let line = baseLine;
@@ -272,5 +278,5 @@ export function tokenizeInlineText(text: string, baseOffset: number, baseLine = 
     lines.push(line);
     if (text[index] === '\n') line += 1;
   }
-  return tokenizeFlat({ content: text, offsets, lines });
+  return tokenizeFlat({ content: text, offsets, lines }, lineEnding);
 }

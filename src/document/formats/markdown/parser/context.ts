@@ -1,9 +1,11 @@
 /**
- * block id 分配器：与既有实现保持同一序列（`b1`、`b2`…），list item 段落沿用
- * 「先分配块 id，再逐项分配」的顺序，保证既有 `data-block-id` 断言不回归。
+ * block 解析上下文：id 分配器 + 文档换行符风格（跨行 inline 的换行 raw/range 需要它）。
  */
+import type { LineEnding } from '../../../ast/document.js';
+
 export interface BlockParseContext {
   nextId(): string;
+  lineEnding: LineEnding;
 }
 
 export function createBlockIdAllocator(prefix = 'b'): () => string {

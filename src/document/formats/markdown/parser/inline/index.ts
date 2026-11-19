@@ -3,6 +3,7 @@
  *
  * 顺序：合并 text/escape → lineBreak/code/link → delimiter 配对容器（递归）。
  * 未配对 delimiter 降级为 text；图片等未支持语法已在 lexer 层降级为 text。
+ * 跨行 token 的 range/raw 由 lexer 按真实换行符提供（CRLF 文档为 `\r\n`）。
  */
 import {
   boldItalicInline,
@@ -13,6 +14,7 @@ import {
   strongInline,
   textInline,
 } from '../../../../ast/create.js';
+import type { LineEnding } from '../../../../ast/document.js';
 import type { InlineNode } from '../../../../ast/types.js';
 import type { SourceRange } from '../../../../contract/range.js';
 import { tokenizeInline, type InlineToken } from '../../lexer/inline.js';
@@ -54,7 +56,13 @@ function makeDelimited(marker: string, children: InlineNode[], range: SourceRang
   }
 }
 
-function buildNodes(tokens: InlineToken[], from: number, to: number, pairs: Map<number, number>): InlineNode[] {
+function buildNodes(
+  tokens: InlineToken[],
+  from: number,
+  to: number,
+  pairs: Map<number, number>,
+  lineEnding: LineEnding,
+): InlineNode[] {
   const out: InlineNode[] = [];
   let index = from;
   while (index < to) {
@@ -81,19 +89,19 @@ function buildNodes(tokens: InlineToken[], from: number, to: number, pairs: Map<
       continue;
     }
     if (token.type === 'code') {
-      out.push(inlineCodeInline(token.value, tokenRange(token), token.delimiter));
+      out.push(inlineCodeInline(token.value, tokenRange(token), token.delimiter, token.raw));
       index += 1;
       continue;
     }
     if (token.type === 'link') {
-      out.push(buildLinkNode(token, parseInlineTokens));
+      out.push(buildLinkNode(token, (linkTokens) => buildNodes(linkTokens, 0, linkTokens.length, pairDelimiters(linkTokens), lineEnding)));
       index += 1;
       continue;
     }
     const closingIndex = pairs.get(index);
     const closing = closingIndex !== undefined ? tokens[closingIndex] : undefined;
     if (closingIndex !== undefined && closing && closingIndex < to) {
-      const children = buildNodes(tokens, index + 1, closingIndex, pairs);
+      const children = buildNodes(tokens, index + 1, closingIndex, pairs, lineEnding);
       out.push(makeDelimited(token.marker, children, spanRange(token, closing)));
       index = closingIndex + 1;
       continue;
@@ -104,10 +112,10 @@ function buildNodes(tokens: InlineToken[], from: number, to: number, pairs: Map<
   return out;
 }
 
-export function parseInlineTokens(tokens: InlineToken[]): InlineNode[] {
-  return buildNodes(tokens, 0, tokens.length, pairDelimiters(tokens));
+export function parseInlineTokens(tokens: InlineToken[], lineEnding: LineEnding = '\n'): InlineNode[] {
+  return buildNodes(tokens, 0, tokens.length, pairDelimiters(tokens), lineEnding);
 }
 
-export function parseInlineSegments(segments: RawSegment[]): InlineNode[] {
-  return parseInlineTokens(tokenizeInline(segments));
+export function parseInlineSegments(segments: RawSegment[], lineEnding: LineEnding = '\n'): InlineNode[] {
+  return parseInlineTokens(tokenizeInline(segments, lineEnding), lineEnding);
 }

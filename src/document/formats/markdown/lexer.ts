@@ -1,9 +1,6 @@
-/**
- * 兼容 facade：词法实现已迁至 `lexer/`（lines / raw-types / block / block-scanners / inline）。
- * 保留旧路径与旧导出名，供既有调用方与测试继续使用；本文件只做再导出（L12 棘轮：只减不增）。
- */
+/** 兼容 facade：词法实现已迁至 `lexer/`；保留旧路径/旧导出名（含 task-88 恢复的 `RawListItem` 别名），只做再导出。 */
 export { lexMarkdown } from './lexer/block.js';
-export { splitSourceLines, detectLineEnding, countTrailingNewlines, isBlankLine, rangeOfLines } from './lexer/lines.js';
+export { splitSourceLines, detectLineEnding, countTrailingNewlines, countLineEndings, isBlankLine, rangeOfLines } from './lexer/lines.js';
 export type { SourceLine } from './lexer/lines.js';
 export type {
   LexedDocument as LexResult,
@@ -13,6 +10,7 @@ export type {
   RawCode,
   RawHeading,
   RawList,
+  RawListItem,
   RawListItemData,
   RawParagraph,
   RawSegment,

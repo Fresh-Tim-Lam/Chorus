@@ -61,7 +61,7 @@ describe('source-gen：round-trip（generate(parse(src)) === src）', () => {
 describe('source-gen：不依赖 raw 回显的规范生成路径（防假 round-trip）', () => {
   const FIDELITY_KEYS = [
     'raw', 'delimiter', 'marker', 'markerSpace', 'fence', 'info', 'closed',
-    'indent', 'prefixes', 'separator', 'closingHashes', 'number',
+    'indent', 'prefixes', 'separator', 'closingHashes', 'number', 'codeLines', 'closingFence',
   ];
 
   function stripFidelity(ast: DocumentAst): DocumentAst {

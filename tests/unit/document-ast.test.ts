@@ -72,6 +72,13 @@ describe('AST：位置与文档级保真字段', () => {
     expect(list.items.map((item) => [item.marker, item.number])).toEqual([['2)', 2], ['3)', 3]]);
   });
 
+  it('根节点也带覆盖整个源码的 range（所有 AST 节点都有范围的机器不变量）', () => {
+    const doc = parseMarkdown('# h\n\np\n');
+    expect(doc.range).toMatchObject({ startLine: 1, startOffset: 0, endOffset: '# h\n\np\n'.length });
+    expect(doc.range!.endLine).toBeGreaterThanOrEqual(1);
+    expect(parseMarkdown('').range).toMatchObject({ startOffset: 0, endOffset: 0, startLine: 1 });
+  });
+
   it('walkAst/getNodeAtPath/getNodeText 与 path 语义稳定', () => {
     const doc = parseMarkdown('# A\n\n- x\n- y\n');
     const seen: string[] = [];

@@ -20,7 +20,7 @@ export function buildList(raw: RawList, ctx: BlockParseContext): ListBlock {
   const id = ctx.nextId();
   const items: ListItem[] = raw.items.map((item, index) => {
     const itemId = `${id}-i${index + 1}`;
-    const paragraph = paragraphBlock(ctx.nextId(), parseInlineSegments(item.segments), innerRange(item));
+    const paragraph = paragraphBlock(ctx.nextId(), parseInlineSegments(item.segments, ctx.lineEnding), innerRange(item));
     return listItemNode(itemId, [paragraph], item.range, {
       marker: item.marker,
       markerSpace: item.markerSpace,
@@ -28,5 +28,5 @@ export function buildList(raw: RawList, ctx: BlockParseContext): ListBlock {
       ...(item.number !== undefined ? { number: item.number } : {}),
     });
   });
-  return listBlock(id, raw.ordered, raw.start, items, raw.range, raw.gapBefore);
+  return listBlock(id, raw.ordered, raw.start, items, raw.range, raw.gapBefore, raw.gapText);
 }

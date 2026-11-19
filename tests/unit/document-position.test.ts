@@ -109,13 +109,90 @@ describe('position：负例（缺字段/越界/被篡改的 AST 必须暴露）'
     expect(renderedToSourceOffset(paragraph, 999)).toBeUndefined();
   });
 
-  it('篡改 range 后映射结果随之偏移（不允许静默「修正」）', () => {
+  it('篡改 range 造成结构非法 ⇒ 映射返回 undefined（不静默修正、不伪造）', () => {
     const { paragraph } = document();
     const first = paragraph.children[0];
     expect(first?.range).toBeDefined();
-    first!.range = { startLine: 3, endLine: 3, startOffset: first!.range!.startOffset + 10, endOffset: first!.range!.endOffset + 10 };
-    const mapped = renderedToSourceOffset(paragraph, 0);
-    expect(mapped).toBe(first!.range.startOffset);
-    expect(mapped).not.toBe(SRC.indexOf('段落'));
+    // 把首个子节点整体移出父段落内容区：结构非法，位置映射必须拒绝。
+    first!.range = { startLine: 3, endLine: 3, startOffset: first!.range!.startOffset + 1000, endOffset: first!.range!.endOffset + 1000 };
+    expect(renderedToSourceOffset(paragraph, 0)).toBeUndefined();
+    expect(sourceToRenderedOffset(paragraph, SRC.indexOf('段落'))).toBeUndefined();
+  });
+
+  it('start > end 的结构非法 range ⇒ 映射 undefined', () => {
+    const { paragraph } = document();
+    const first = paragraph.children[0];
+    first!.range = { startLine: 3, endLine: 3, startOffset: first!.range!.startOffset + 2, endOffset: first!.range!.startOffset };
+    expect(renderedToSourceOffset(paragraph, 0)).toBeUndefined();
+  });
+});
+
+describe('position：转义文本的双向映射（M4-R1 回归）', () => {
+  const ESCAPED = 'a \\*q\n';
+
+  it('转义文本 rendered→source→rendered 对每个 rendered 偏移恒等', () => {
+    const paragraph = parseMarkdown(ESCAPED).blocks[0] as ParagraphBlock;
+    const text = renderedTextForBlock(paragraph);
+    expect(text).toBe('a *q');
+    const bad: string[] = [];
+    for (let offset = 0; offset <= text.length; offset += 1) {
+      const sourceOffset = renderedToSourceOffset(paragraph, offset);
+      if (sourceOffset === undefined) {
+        bad.push(`r${offset}->undefined`);
+        continue;
+      }
+      const back = sourceToRenderedOffset(paragraph, sourceOffset);
+      if (back !== offset) bad.push(`r${offset}->s${sourceOffset}->r${back}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('转义文本 source→rendered→source：被转义字符映射到其 rendered 字符（含 offset3）', () => {
+    const paragraph = parseMarkdown(ESCAPED).blocks[0] as ParagraphBlock;
+    // 源码 'a \*q\n'：0='a'、1=' '、2='\'、3='*'（被转义内容）、4='q'；rendered='a *q'。
+    // 被转义字符 offset3 必须映射到 rendered 2（'*'），不能落到后面的 q。
+    expect(sourceToRenderedOffset(paragraph, 3)).toBe(2);
+    expect(renderedToSourceOffset(paragraph, 2)).toBe(3);
+    // 普通字符与反斜杠之外的位置保持恒等。
+    for (const sourceOffset of [0, 1, 4]) {
+      const renderedOffset = sourceToRenderedOffset(paragraph, sourceOffset);
+      expect(renderedOffset).toBeDefined();
+      expect(renderedToSourceOffset(paragraph, renderedOffset!)).toBe(sourceOffset);
+    }
+    // 反斜杠本身是“一对二”的边界：映射到它转义的 rendered 字符（不是错映射到 q），
+    // 但 source→rendered→source 不承诺在反斜杠位置恒等。
+    expect(sourceToRenderedOffset(paragraph, 2)).toBe(2);
+    expect(renderedToSourceOffset(paragraph, 2)).toBe(3);
+  });
+
+  it('多个转义/开头转义：每个被转义字符都映射到自己的 rendered 位置', () => {
+    const paragraph = parseMarkdown('\\*a \\_b\\_ c\\\\d\n').blocks[0] as ParagraphBlock;
+    const text = renderedTextForBlock(paragraph);
+    // rendered→source→rendered 全 offset 恒等。
+    for (let offset = 0; offset <= text.length; offset += 1) {
+      const sourceOffset = renderedToSourceOffset(paragraph, offset);
+      expect(sourceOffset).toBeDefined();
+      expect(sourceToRenderedOffset(paragraph, sourceOffset!)).toBe(offset);
+    }
+    // 扫描 text.raw：每个转义对的第二个字符（被转义字符）的 source 位置 → 其 value 索引 → 再回源。
+    const node = paragraph.children[0];
+    if (node?.type !== 'text' || node.raw === undefined) throw new Error('expected single text node with raw');
+    const raw = node.raw;
+    const base = node.range!.startOffset;
+    let valueIndex = 0;
+    let pairs = 0;
+    for (let i = 0; i < raw.length; i += 1) {
+      if (raw[i] === '\\' && raw[i + 1] !== undefined) {
+        const escapedSourceOffset = base + i + 1;
+        expect(sourceToRenderedOffset(paragraph, escapedSourceOffset)).toBe(valueIndex);
+        expect(renderedToSourceOffset(paragraph, valueIndex)).toBe(escapedSourceOffset);
+        pairs += 1;
+        i += 1;
+        valueIndex += 1;
+      } else {
+        valueIndex += 1;
+      }
+    }
+    expect(pairs).toBe(4);
   });
 });

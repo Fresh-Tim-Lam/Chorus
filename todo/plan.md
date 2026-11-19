@@ -189,7 +189,7 @@
 
 | D81 | 批注 triage 协议完成（task-82）：批注只作为设计输入；Lead 只建 triage/路由/验收/按表 PATCH，不再手读/改 UI；design-lead 分类/严重度/verdict/target；visual 只资产；dev 只按 UI 任务实现；slow-leader 架构；`resolved/deleted` 只 append PATCH，deleted 保留 tombstone；当前 3 条 open 已归口 task-80/84/85 | P0 | 用户批评 Lead 不应代做前端设计判断；task-82；D-095 | 协议 + 分类表已产出；后续按表执行 |
 | D82 | 批注根节点回归：文件树根点击 toggle 已由 Lead 临时修，设计 triage 要求 dev 补回归测试并入 dev 实现/design 验收；Lead 不再继续改 UI | P0 | 设计 triage 表；D-095 | 待 dev 补测试；根 bug 已修 |
-| D83 | Memoria Markdown AST 内核移植完成：14 个文件夹、40 源码 + 14 README；AST 每 block/inline 带 source range；source-gen round-trip；position 双向映射；能力矩阵 13 supported/10 degraded/3 unsupported；旧文件全部 shim 且只减；48 files/313 tests 全绿。独立评审待做 | P1 | 用户要求 AST 内核与双向同步基础；task-86 | 内核完成；DOM 编辑/预览接入、P1 节点扩展待后续 |
+| D83 | Memoria Markdown AST 内核移植完成并通过独立复审：14 个文件夹、40 源码 + 14 README；AST 每 block/inline 带 source range；source-gen round-trip；position 双向映射 + validate；能力矩阵 13/10/3；CRLF/围栏/canonical/转义位置边界已修；旧入口 8 文件只减；50 files/399 tests 全绿。待接 DOM 编辑/预览与 P1 节点 | P1 | 用户要求 AST 内核与双向同步基础；task-86/88/90/92；review 87/89/91/93 approve | 内核完成；独立复审 approve；编辑/预览 UI 接入 P1 |
 
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。

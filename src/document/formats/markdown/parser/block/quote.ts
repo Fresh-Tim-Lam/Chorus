@@ -19,6 +19,10 @@ function innerRange(raw: RawBlockquote): SourceRange {
 
 export function buildBlockquote(raw: RawBlockquote, ctx: BlockParseContext): BlockquoteBlock {
   const id = ctx.nextId();
-  const child = paragraphBlock(ctx.nextId(), parseInlineSegments(raw.segments), innerRange(raw));
-  return blockquoteBlock(id, [child], raw.range, { prefixes: raw.prefixes, gapBefore: raw.gapBefore });
+  const child = paragraphBlock(ctx.nextId(), parseInlineSegments(raw.segments, ctx.lineEnding), innerRange(raw));
+  return blockquoteBlock(id, [child], raw.range, {
+    prefixes: raw.prefixes,
+    gapBefore: raw.gapBefore,
+    gapText: raw.gapText,
+  });
 }

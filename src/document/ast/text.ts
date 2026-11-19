@@ -28,24 +28,49 @@ export function unescapeTextRaw(raw: string): string {
   return out;
 }
 
-/** raw 偏移 → value 偏移；落在转义对中间时归属已完成的 value 字符之后。 */
+/**
+ * raw 偏移 → value 偏移（用于 source→rendered）。
+ *
+ * 转义对 `\x` 在 value 中只占 1 个字符；落在 `\` 或 `x` 上时都归属该转义对对应的 value 字符
+ * （偏移等于该字符的 value 索引），保证被转义字符的 source 位置能映射到它的 rendered 位置；
+ * 落在转义对之后则归属其后一个 value 字符。`\` 与 `x` 的一对二自然歧义按此契约处理。
+ */
 export function valueOffsetForRawOffset(raw: string, rawOffset: number): number {
   let value = 0;
   let i = 0;
   while (i < rawOffset && i < raw.length) {
-    i += raw[i] === '\\' && isEscapable(raw[i + 1]) ? 2 : 1;
-    value += 1;
+    if (raw[i] === '\\' && isEscapable(raw[i + 1])) {
+      if (rawOffset === i || rawOffset === i + 1) return value;
+      i += 2;
+      value += 1;
+    } else {
+      i += 1;
+      value += 1;
+    }
   }
   return value;
 }
 
-/** value 偏移 → raw 偏移（value 偏移必须落在字符边界）。 */
+/**
+ * value 偏移 → raw 偏移（value 偏移必须落在字符边界）。
+ *
+ * 转义对 `\x`：value 字符对应两个 raw 位置；这里返回**被转义字符 `x` 本身**的 raw 偏移
+ * （而不是反斜杠），使 rendered→source→rendered 与被转义字符的 source→rendered→source 都恒等；
+ * 反斜杠本身由 `valueOffsetForRawOffset` 归到同一个 value 字符（一对二边界）。
+ */
 export function rawOffsetForValueOffset(raw: string, valueOffset: number): number {
   let value = 0;
   let i = 0;
   while (value < valueOffset && i < raw.length) {
-    i += raw[i] === '\\' && isEscapable(raw[i + 1]) ? 2 : 1;
+    if (raw[i] === '\\' && isEscapable(raw[i + 1])) {
+      i += 2;
+      value += 1;
+      continue;
+    }
+    i += 1;
     value += 1;
   }
+  // 循环停在目标 value 字符的 raw 起点：若该字符由转义对表示，返回被转义字符本身的位置。
+  if (i < raw.length && raw[i] === '\\' && isEscapable(raw[i + 1])) return i + 1;
   return i;
 }

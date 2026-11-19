@@ -19,17 +19,17 @@ export interface SyntaxCapability {
 
 const CAPABILITIES: SyntaxCapability[] = [
   { id: 'heading', syntax: 'ATX headings (#..######)', tier: 'supported', behavior: '解析 + 渲染；保留缩进/收尾 # 逐字节回写' },
-  { id: 'paragraph', syntax: 'paragraphs / soft line breaks', tier: 'supported', behavior: '解析 + 渲染；保留原始行内容与换行' },
+  { id: 'paragraph', syntax: 'paragraphs / soft line breaks', tier: 'supported', behavior: '解析 + 渲染；保留原始行内容与换行（LF / 统一 CRLF）' },
   { id: 'bold', syntax: 'bold (** / __)', tier: 'supported', behavior: '解析 + 渲染；保留原文定界符' },
   { id: 'italic', syntax: 'italic (* / _)', tier: 'supported', behavior: '解析 + 渲染；保留原文定界符' },
   { id: 'bold-italic', syntax: 'bold italic (*** / ___)', tier: 'supported', behavior: '解析为 boldItalic 节点，渲染 <strong><em>' },
   { id: 'strikethrough', syntax: 'strikethrough (~~)', tier: 'supported', behavior: '解析 + 渲染；保留原文定界符' },
-  { id: 'inline-code', syntax: 'inline code (`...`)', tier: 'supported', behavior: '解析 + 渲染；保留反引号串长度' },
+  { id: 'inline-code', syntax: 'inline code (`...`)', tier: 'supported', behavior: '解析 + 渲染；保留反引号串与跨行原文' },
   { id: 'link', syntax: 'links ([text](url))', tier: 'supported', behavior: '解析 + 渲染；http(s)/mailto/相对/fragment 白名单；title 保留' },
-  { id: 'code-block', syntax: 'fenced code blocks (``` / ~~~)', tier: 'supported', behavior: '解析 + 渲染；保留围栏/语言/未闭合状态' },
-  { id: 'blockquote', syntax: 'blockquotes (>) one level', tier: 'supported', behavior: '解析 + 渲染；保留每行原始引用前缀' },
-  { id: 'list', syntax: 'unordered / ordered lists (flat)', tier: 'supported', behavior: '解析 + 渲染；保留标记、缩进与有序项手工序号' },
-  { id: 'thematic-break', syntax: 'thematic breaks (--- / *** / ___)', tier: 'supported', behavior: '解析 + 渲染；保留原文标记' },
+  { id: 'code-block', syntax: 'fenced code blocks (``` / ~~~)', tier: 'supported', behavior: '解析 + 渲染；保留 opener/closing 围栏原文（缩进/长度/尾随空白）、空代码行数与未闭合状态' },
+  { id: 'blockquote', syntax: 'blockquotes (>) one level', tier: 'supported', behavior: '解析 + 渲染；保留每行原始引用前缀（含 CRLF）' },
+  { id: 'list', syntax: 'unordered / ordered lists (flat)', tier: 'supported', behavior: '解析 + 渲染；保留标记、缩进、有序项手工序号与懒惰续行' },
+  { id: 'thematic-break', syntax: 'thematic breaks (--- / *** / ___)', tier: 'supported', behavior: '解析 + 渲染；保留整行原文（含前导缩进/尾随空白）' },
   { id: 'escape', syntax: 'backslash escapes', tier: 'supported', behavior: '转义折入 text（value 解码，raw 保留）' },
 
   { id: 'image', syntax: 'images (![alt](url))', tier: 'degraded', behavior: '不渲染 <img>；整段按原文文本显示，内容不丢' },

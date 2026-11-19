@@ -27,13 +27,14 @@
 
 - **clean-room 重写为 Chorus TS/ESM 模块，未复制 Memoria 原文件**；移植的是**设计思想与不变量**，不是源码行：
   - 保留：AST 为核心、每节点源码范围、source↔AST↔rendered 三坐标映射的目标、安全预览、round-trip 需保真空白/前缀；
-  - 改进：range 直接存在节点上（替代 Memoria mapper 的「按节点类型推导前缀/后缀长度」1628 行方案）；空行用 `gapBefore`+`trailingNewlines` 而非 blankLine block；能力矩阵三档显式化；
+  - 改进：range 直接存在节点上（替代 Memoria mapper 的「按节点类型推导前缀/后缀长度」1628 行方案）；空行用 `gapBefore`/`gapText`/`trailingText` 而非 blankLine block；能力矩阵三档显式化；CRLF 与围栏原文由 lexer 保真（task-88 修复项）；
   - 明确不移植：图谱/FSRS/wikilink/highlight/font_* 语法、表格/公式/Mermaid/MathJax、edit-handler 回写、markdown-preview.js 的整应用逻辑。
-- P0 目录对应关系：
-  - `formats/markdown/lexer/` ← Memoria `lexer.js`（仅块级+行内 token 思想）
+- 目录对应关系：
+  - `formats/markdown/lexer/` ← Memoria `lexer.js`（块级+行内 token 思想；CRLF/围栏原文保真为 Chorus 自有实现）
   - `formats/markdown/parser/{block,inline}/` ← `parser.js`（按职责重拆）
-  - `formats/markdown/source-gen/` ← `source-gen.js`（保真字段策略）
-  - `position/` ← `mapper.js`（重写为 range 查找 + 纯文本 rendered 口径，无 DOM 依赖）
+  - `formats/markdown/source-gen/` ← `source-gen.js`（保真字段 + canonical 策略）
+  - `position/` ← `mapper.js`（重写为 range 查找 + 纯文本 rendered 口径，无 DOM 依赖；越界/结构非法返回 undefined）
+  - `validate/` ← 无直接上游（借鉴 `render-fidelity-contract.md` 的「缺字段必须失败」原则，Chorus 自有 range/源码一致性校验）
   - `render/` ← 安全 HTML 子集（替代 `markdown-preview.js` 的渲染部分）
 - 未直接复制/未 vendored 任何 Memoria 文件；若未来需要直接 vendored 原文件，必须另建 `tool/memoria-upstream/UPSTREAM.md`，按 L12 登记行数例外/不可修改范围，不得静默塞入普通源码。
 

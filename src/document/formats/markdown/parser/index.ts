@@ -17,9 +17,16 @@ export type ParsedMarkdown = DocumentAst;
 
 export function parseMarkdown(source: string): ParsedMarkdown {
   const lexed = lexMarkdown(source);
-  const blocks = parseBlocks(lexed.blocks, { nextId: createBlockIdAllocator() });
+  const blocks = parseBlocks(lexed.blocks, { nextId: createBlockIdAllocator(), lineEnding: lexed.lineEnding });
   return documentAst('markdown', blocks, lexed.lineCount, {
+    range: {
+      startLine: 1,
+      endLine: Math.max(1, lexed.lineCount),
+      startOffset: 0,
+      endOffset: source.length,
+    },
     trailingNewlines: lexed.trailingNewlines,
+    trailingText: lexed.trailingText,
     lineEnding: lexed.lineEnding,
   });
 }

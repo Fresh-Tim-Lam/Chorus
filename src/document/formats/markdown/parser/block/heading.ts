@@ -5,10 +5,11 @@ import type { BlockParseContext } from '../context.js';
 import { parseInlineSegments } from '../inline/index.js';
 
 export function buildHeading(raw: RawHeading, ctx: BlockParseContext): HeadingBlock {
-  return headingBlock(ctx.nextId(), raw.level, parseInlineSegments([raw.content]), raw.range, {
+  return headingBlock(ctx.nextId(), raw.level, parseInlineSegments([raw.content], ctx.lineEnding), raw.range, {
     indent: raw.indent,
     separator: raw.separator,
     closingHashes: raw.closingHashes,
     gapBefore: raw.gapBefore,
+    gapText: raw.gapText,
   });
 }

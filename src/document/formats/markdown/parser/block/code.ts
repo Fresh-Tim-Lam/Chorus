@@ -9,6 +9,9 @@ export function buildCode(raw: RawCode, ctx: BlockParseContext): CodeBlock {
     info: raw.info,
     closed: raw.closed,
     indent: raw.indent,
+    closingFence: raw.closingFence,
+    codeLines: raw.codeLines,
     gapBefore: raw.gapBefore,
+    gapText: raw.gapText,
   });
 }

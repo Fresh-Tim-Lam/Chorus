@@ -1,7 +1,9 @@
 /**
  * 块节点 → Markdown 源码（单块）。
  *
- * 空行/块间距由 `index.ts` 统一处理；本文件只生成块自身字节，优先使用保真字段。
+ * 空行/块间距由 `index.ts` 统一处理；本文件只生成块自身字节。
+ * 生成策略：保真字段存在时逐字节还原；缺省时输出规范形式（canonical），
+ * 且 canonical 必须保证「重解析后语义等价」（code fence 按内容选择足够长度）。
  */
 import type { LineEnding } from '../../../ast/document.js';
 import type { BlockNode, ListBlock, ListItem } from '../../../ast/types.js';
@@ -11,15 +13,35 @@ export interface GenerateContext {
   lineEnding: LineEnding;
 }
 
+/** canonical 围栏：长度必须大于代码内容中最长反引号串。 */
+export function canonicalFenceFor(code: string): string {
+  let longest = 0;
+  let run = 0;
+  for (const char of code) {
+    if (char === '`') {
+      run += 1;
+      if (run > longest) longest = run;
+    } else {
+      run = 0;
+    }
+  }
+  return '`'.repeat(Math.max(3, longest + 1));
+}
+
+function codeLinesOf(block: BlockNode & { type: 'codeBlock' }): string[] {
+  if (block.codeLines) return block.codeLines;
+  return block.code === '' ? [] : block.code.split('\n');
+}
+
 function generateCodeBlock(block: BlockNode & { type: 'codeBlock' }, ctx: GenerateContext): string {
+  const eol = ctx.lineEnding;
+  const fence = block.fence ?? canonicalFenceFor(block.code);
   const indent = block.indent ?? '';
-  const fence = block.fence ?? '```';
   const info = block.info ?? block.lang;
-  const opener = `${indent}${fence}${info}`;
-  if (block.code === '' && block.closed !== true) return opener;
-  const lines = [opener, block.code];
-  if (block.closed !== false) lines.push(`${indent}${fence}`);
-  return lines.join(ctx.lineEnding);
+  const lines: string[] = [`${indent}${fence}${info}`];
+  for (const codeLine of codeLinesOf(block)) lines.push(codeLine);
+  if (block.closed !== false) lines.push(block.closingFence ?? `${indent}${fence}`);
+  return lines.join(eol);
 }
 
 function generateBlockquote(block: BlockNode & { type: 'blockquote' }, ctx: GenerateContext): string {
@@ -48,10 +70,11 @@ export function generateBlock(block: BlockNode, ctx: GenerateContext): string {
     case 'heading': {
       const indent = block.indent ?? '';
       const separator = block.separator ?? ' ';
-      return `${indent}${'#'.repeat(block.level)}${separator}${generateInlineNodes(block.children)}${block.closingHashes ?? ''}`;
+      const content = generateInlineNodes(block.children, ctx);
+      return `${indent}${'#'.repeat(block.level)}${separator}${content}${block.closingHashes ?? ''}`;
     }
     case 'paragraph':
-      return generateInlineNodes(block.children);
+      return generateInlineNodes(block.children, ctx);
     case 'codeBlock':
       return generateCodeBlock(block, ctx);
     case 'blockquote':
