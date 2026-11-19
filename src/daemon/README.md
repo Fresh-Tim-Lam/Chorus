@@ -2,10 +2,13 @@
 
 > **用途**：给 Chorus MVP 五屏提供只读数据视图与「用户命令」写入口；聚合工作区元数据、任务板、事件流与命令日志，并以 `/api/*` 暴露给桌面壳（S2-2 的五屏 UI 消费）；S3-3a 起支持单条命令派发到单个只读 Lead DSH session；**S3-3b-1 起 HTTP server 由独立 `chorusd` 进程承载，Electron 壳只是客户端**（壳关闭/重启不中断 daemon，见 `docs/design/0012-self-iteration-and-daemon-lifetime.md`）。
 > **目标读者**：daemon owner、S2/S3-3 UI 实现者、验收者。
-> **状态**：S2-1 数据层 + API 已实现；S3-3a 增加命令派发（202 异步）与结果合并（`command-results.jsonl`）；S3-3b-1 增加独立 daemon 进程/pid/health/优雅停止/启动恢复。graceful drain、持久 session、6 角色调度仍不在本模块（S3-3b-2/3）。
+> **状态**：S2-1 数据层 + API 已实现；S3-3a 增加命令派发（202 异步）与结果合并（`command-results.jsonl`）；S3-3b-1 增加独立 daemon 进程/pid/health/优雅停止/启动恢复；**task-83 起显式 app root（代码/资源）与 workspace root（`.chorus/` 数据）分离**。graceful drain、持久 session、6 角色调度仍不在本模块（S3-3b-2/3）。
 
 ## 职责
 
+- [`app-paths.ts`](app-paths.ts)：**task-83 app root/workspace root 路径纯逻辑**——app root 推导（`dist/daemon` 上溯两级）、renderer/assets/daemon launcher 默认路径；外部 workspace 不需要自己的 `dist/`；
+- [`daemon-config.ts`](daemon-config.ts)：**chorusd CLI 配置**——`--app-root`、`--workspace-root`、renderer/assets override、版本从 app root 读、显示身份从 workspace root 读；
+- [`workspace-identity.ts`](workspace-identity.ts)：**`/api/state` additive 身份**——读 `.chorus/workspace.json` 的 id/name（缺失时 basename），返回 `chorus|plain`，不暴露绝对路径；
 - [`workspace-store.ts`](workspace-store.ts)：只读聚合 `.chorus/workspace.json`（工作区 + 开发团队 roster + taskTeams）、`.chorus/tasks/board.jsonl`（last-write-wins 回放）、`.chorus/metrics/events.jsonl`（时间线）、命令日志；提供 `getSnapshot()` / `listTasks()` / `getTask(id)` / `getTeam()` / `listEvents(limit)` / `listCommands()`；
 - [`command-store.ts`](command-store.ts)：append-only `.chorus/commands.jsonl`，`appendCommand(text, actor, options?)` 校验文本（非空/≤4000 字符）、生成 `C-0001` 递增 id、`status: "pending"`、真实时间；S3-3c 增加 `channel?: "legacy"|"runtime"`（缺省=legacy；runtime 才自动排队）；跨进程追加用 `.chorus/commands.lock` 串行化；
 - [`workspace-brief.ts`](workspace-brief.ts)：**S3-3c 只读工作区简报 + Lead prompt wrapper**——派发时把 workspace 元数据/counts/任务简表/团队/taskTeams/最近事件命令压成 ≤4KB 快照（明确标注「派发时快照、不是实时、禁止改文件」），并包一层只读单轮/优先直接回答/总结类不调工具的指令；超长逐级裁剪、按字节硬截断，不读 `.env`/不含 key；
@@ -20,14 +23,14 @@
 - [`decision-store.ts`](decision-store.ts)：**S3-3d 持久决策存储**——append-only `.chorus/decisions.jsonl` + `.chorus/decisions.lock`，按 id last-write-wins；idempotencyKey 幂等、pending→resolved/cancelled revision+1、expired 按 expiresAt 计算；重启恢复 pending；不自动执行 defaultAction；
 - [`decision-routes.ts`](decision-routes.ts)：**S3-3d 决策 HTTP 路由**——创建/列表/详情/resolve/cancel/wait 长轮询；resolve 仅 actor=user（agent 403）；写操作 draining 503；
 - [`api.ts`](api.ts)：`/api/*` 路由与 JSON 语义（200/201/202/400/404/405/409/500），含请求体解析与 loopback 校验；S3-3a 增加 `POST /api/commands/:id/dispatch`（委托 `src/runtime/command-dispatcher`）与 `GET /api/commands` 结果合并；S3-3b-2 增加内部 `POST /api/daemon/drain`（跨进程优雅停止）并在 draining 期间对写路由返回 503；由 `src/desktop/dev-server.ts` 挂载；
-- [`main.ts`](main.ts)：**`chorusd` CLI 入口**（`--foreground` 前台常驻、`--ensure` 复用或拉起、`--stop` 优雅停止、`--status` 打印健康、`--drain-timeout` 秒）；启动 `src/desktop/dev-server.ts` 的 `startDevServer`（复用现有静态资源/API 行为），写 pid/json、打印 URL、SIGTERM/SIGINT/HTTP drain 进入 graceful drain、启动恢复 running command；
+- [`main.ts`](main.ts)：**`chorusd` CLI 入口**（`--foreground` 前台常驻、`--ensure` 复用或拉起、`--stop` 优雅停止、`--status` 打印健康、`--drain-timeout` 秒；`--workspace-root` 数据根、`--app-root` 代码/资源根）；启动 `src/desktop/dev-server.ts` 的 `startDevServer`（显式 workspaceRoot；renderer/资产来自 app root），写 pid/json、打印 URL、SIGTERM/SIGINT/HTTP drain 进入 graceful drain、启动恢复 running command；`/api/state` 额外带 workspace 显示名/种类；
 - [`drain.ts`](drain.ts)：**S3-3b-2 graceful drain 纯逻辑**——轮询 `.chorus/command-results.jsonl` 等待 running command 完成；超时用 `markInterruptedCommands` 标 interrupted；返回 `{drained,timedOut,waitedMs,running,interrupted}`；
 - [`drain-state.ts`](drain-state.ts)：draining 进程内状态 + 跨进程 drain 请求（Windows 外部 SIGTERM 不触发 JS handler，`daemon:stop` 走 `POST /api/daemon/drain`）；
 - [`daemon-control.ts`](daemon-control.ts)：daemon 生命周期控制纯逻辑——pid/json 读写、`/health` 探测、已有健康 daemon 复用、优雅停止（先 HTTP drain，等待 > drain timeout，超时才 SIGKILL）；detached spawn 实现见 [`daemon-spawn.ts`](daemon-spawn.ts)；
-- [`daemon-spawn.ts`](daemon-spawn.ts)：**S3-3b-3c detached 启动 + 启动日志**——stdout/stderr 追加到 `.chorus/daemon/chorusd.log`（父进程 spawn 后关闭 fd，保留 detached/unref；记录 launch 时间/args/pid/错误，不写 key），Electron 宿主注入 `ELECTRON_RUN_AS_NODE=1`；
+- [`daemon-spawn.ts`](daemon-spawn.ts)：**S3-3b-3c detached 启动 + 启动日志**——stdout/stderr 追加到 `.chorus/daemon/chorusd.log`（父进程 spawn 后关闭 fd，保留 detached/unref；记录 launch 时间/args/pid/错误，不写 key），Electron 宿主注入 `ELECTRON_RUN_AS_NODE=1`；task-83 起 launcher 默认 app root `dist/daemon/main.js`、cwd=app root，不读 workspace 的 `dist/`；
 - [`daemon-startup.ts`](daemon-startup.ts)：**S3-3b-3c 启动重试/诊断**——`ensureDaemonWithRetry` 有限次短退避、attempts 历史、失败抛 `DaemonStartupError`（含脱敏 daemon 日志尾部）；`describeDaemonHealth`/`daemonLogTail` 供桌面 watchdog/错误 UI 使用；
 - [`daemon-recovery.ts`](daemon-recovery.ts)：启动恢复（latest `running` → 追加 `failed(interrupted)`，历史保留、可重试）与 `artifacts/s3-daemon/daemon-events.jsonl` 生命周期证据；
-- [`supervisor-control.ts`](supervisor-control.ts)：**S3-3b-3a supervisor 控制逻辑**——`.chorus/daemon/supervisor.json`（pid/daemonPid/restarts/lastExit）、单实例锁 `supervisor.lock`、指数退避 `computeBackoffDelay()`、计划停止文件 `planned-stop`、`delegateStopToSupervisor()`（daemon:stop 在 supervisor 运行时委托它停止）；supervisor 脚本见 [`../../scripts/chorusd-supervisor.mjs`](../../scripts/chorusd-supervisor.mjs)；
+- [`supervisor-control.ts`](supervisor-control.ts)：**S3-3b-3a supervisor 控制逻辑**——`.chorus/daemon/supervisor.json`（pid/daemonPid/restarts/lastExit/appRoot）、单实例锁 `supervisor.lock`、指数退避 `computeBackoffDelay()`、计划停止文件 `planned-stop`、`delegateStopToSupervisor()`（daemon:stop 在 supervisor 运行时委托它停止）；supervisor 脚本见 [`../../scripts/chorusd-supervisor.mjs`](../../scripts/chorusd-supervisor.mjs)，task-83 起 daemon script/子进程 cwd 用 app root；
 - [`jsonl.ts`](jsonl.ts)：容错 JSON/JSONL 读取（缺失/坏行不抛错，计数返回）；
 - [`types.ts`](types.ts)：数据与传输类型。
 
@@ -45,6 +48,13 @@ Electron 壳 (客户端) --HTTP--> chorusd (独立 node 进程; pid/health 落�
 - **壳边界**：`src/desktop/main.ts` 不再 `startDevServer`；`window-all-closed` 只 `app.quit()`，不杀 daemon（daemon 生命周期由 `daemon:stop` 管理）。
 - **启动恢复**：daemon 启动时若 `command-results.jsonl` 最新状态仍为 `running`，追加 `failed`（`error.category="interrupted"`、`name="DaemonRestartError"`），不覆盖历史；因 dispatcher 允许 latest=failed 重试，UI「重试」即可恢复。
 - **端口**：默认 5178，占用时沿用 `startDevServer` 的自动递增；pid/json 记录实际端口/URL。
+
+## task-83 app root / workspace root 分离
+
+- **定义**：app root 承载代码、`dist/`、renderer/assets；workspace root 只承载 `.chorus/` 数据。daemon 的 `--workspace-root` 显式指定数据根，`--app-root`/`--renderer-dir`/`--assets-dir` 指定代码与资源；外部 workspace 不需要自己的 `dist/`。
+- **启动链**：`daemon-spawn` 从 launcher 推导 app root 并传 `--app-root`、以 app root 为 cwd，默认 launcher 取 app root `dist/daemon/main.js`；supervisor 同样使用 app root 的 script/cwd，`.chorus/daemon/` 仍写 workspace root。
+- **数据面**：`startDevServer` 必须显式传 `workspaceRoot`，不再从 rendererDir 上溯；`/api/state` additive `workspaceName/workspaceKind`（来自 workspace 身份），不新增绝对路径；原 `workspaceRoot` 字段保留到 P1 脱敏。
+- **未做**：多工作区注册表/切换（task-84/85）；plain workspace 的初始化。
 
 ## S3-3b-3c 启动日志、重试与桌面 watchdog
 

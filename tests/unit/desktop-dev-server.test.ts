@@ -27,15 +27,15 @@ const baseState: Omit<DesktopState, 'port'> = {
   appId: 'ai.chorus.desktop',
   version: '0.0.0',
   workspaceId: 'chorus',
+  workspaceName: 'Chorus',
+  workspaceKind: 'chorus',
   workspaceRoot: repoRoot,
   platform: 'win32',
 };
-
 const handles: DevServerHandle[] = [];
 const fixtureRoots: string[] = [];
-
 async function start(port = 0): Promise<DevServerHandle> {
-  const handle = await startDevServer({ rendererDir, assetsDir, state: baseState, port });
+  const handle = await startDevServer({ workspaceRoot: baseState.workspaceRoot, rendererDir, assetsDir, state: baseState, port });
   handles.push(handle);
   return handle;
 }
@@ -133,7 +133,7 @@ describe('desktop dev server', () => {
     expect(await health.text()).toBe(HEALTH_BODY);
 
     const state = (await (await fetch(`${server.url}/api/state`)).json()) as Record<string, unknown>;
-    expect(state).toMatchObject({ appName: 'Chorus', appId: 'ai.chorus.desktop', workspaceId: 'chorus', port: server.port });
+    expect(state).toMatchObject({ appName: 'Chorus', appId: 'ai.chorus.desktop', workspaceId: 'chorus', workspaceName: 'Chorus', workspaceKind: 'chorus', port: server.port });
 
     const html = await (await fetch(`${server.url}/`)).text();
     for (const token of ['Chorus', 'MVP 常驻工作区 chorus', 'Workspace', 'Team', 'Tasks', 'Sessions', 'Timeline', `localhost:${server.port}`]) {

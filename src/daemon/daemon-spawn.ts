@@ -61,7 +61,7 @@ export function launchDaemonDetached(options: LaunchDaemonOptions): number {
   const args = [
     launcher,
     '--foreground',
-    '--workspace-root', path.resolve(options.workspaceRoot),
+    '--workspace-root', path.resolve(options.workspaceRoot), '--app-root', path.resolve(launcher, '..', '..', '..'),
     '--renderer-dir', path.resolve(options.rendererDir),
     '--assets-dir', path.resolve(options.assetsDir),
     '--version', options.version,
@@ -86,7 +86,7 @@ export function launchDaemonDetached(options: LaunchDaemonOptions): number {
   }
   try {
     const child = spawnImpl(process.execPath, args, {
-      cwd: path.resolve(options.workspaceRoot),
+      cwd: path.resolve(launcher, '..', '..', '..'),
       env: daemonSpawnEnvironment(options.env ?? process.env, electronHost),
       detached: true,
       stdio: ['ignore', logFd, logFd],

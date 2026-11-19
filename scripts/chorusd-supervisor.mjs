@@ -22,8 +22,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 
-const scriptPath = fileURLToPath(import.meta.url);
-const scriptDir = path.dirname(scriptPath);
+const scriptPath = fileURLToPath(import.meta.url), scriptDir = path.dirname(scriptPath);
 const repoFromScript = path.resolve(scriptDir, '..');
 const control = await import(pathToFileURL(path.join(repoFromScript, 'dist', 'daemon', 'supervisor-control.js')).href);
 
@@ -45,8 +44,9 @@ function parseArgs(argv) {
 }
 
 const { flags, values } = parseArgs(process.argv.slice(2));
+const appRoot = path.resolve(values.get('app-root') ?? repoFromScript);
 const workspaceRoot = path.resolve(values.get('workspace-root') ?? process.cwd());
-const daemonScript = path.resolve(values.get('daemon-script') ?? path.join(workspaceRoot, 'dist', 'daemon', 'main.js'));
+const daemonScript = path.resolve(values.get('daemon-script') ?? path.join(appRoot, 'dist', 'daemon', 'main.js'));
 const drainTimeoutMs = Math.max(0, Number(values.get('drain-timeout') ?? 30) * 1000);
 const paths = control.supervisorPaths(workspaceRoot);
 const daemonLog = path.join(paths.dir, 'supervisor-daemon.log');
@@ -123,8 +123,8 @@ async function runEnsure() {
     console.log(JSON.stringify({ schema: 'chorus/supervisor-ensure/v1', reused: true, supervisor: info }, null, 2));
     return 0;
   }
-  const child = spawn(process.execPath, [scriptPath, '--workspace-root', workspaceRoot, '--daemon-script', daemonScript, '--drain-timeout', String(Math.round(drainTimeoutMs / 1000))], {
-    cwd: workspaceRoot,
+  const child = spawn(process.execPath, [scriptPath, '--workspace-root', workspaceRoot, '--app-root', appRoot, '--daemon-script', daemonScript, '--drain-timeout', String(Math.round(drainTimeoutMs / 1000))], {
+    cwd: appRoot,
     detached: true,
     stdio: 'ignore',
     windowsHide: true,
@@ -142,7 +142,7 @@ async function runEnsure() {
 
 async function stopDaemonInternal() {
   const env = { ...process.env, CHORUS_SUPERVISOR_INTERNAL: '1' };
-  const child = spawn(process.execPath, [daemonScript, '--stop'], { cwd: workspaceRoot, env, stdio: 'ignore', windowsHide: true });
+  const child = spawn(process.execPath, [daemonScript, '--stop', '--workspace-root', workspaceRoot, '--app-root', appRoot], { cwd: appRoot, env, stdio: 'ignore', windowsHide: true });
   await new Promise((resolve) => {
     const timer = setTimeout(() => {
       child.kill('SIGKILL');
@@ -186,7 +186,7 @@ async function runForeground() {
   const spawnDaemon = () => {
     const out = openSync(daemonLog, 'a');
     child = spawn(process.execPath, control.buildDaemonArgs({ daemonScript, workspaceRoot, drainTimeoutMs }), {
-      cwd: workspaceRoot,
+      cwd: appRoot,
       env: { ...process.env },
       stdio: ['ignore', out, out],
       windowsHide: true,

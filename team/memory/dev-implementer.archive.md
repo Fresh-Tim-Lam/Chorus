@@ -563,3 +563,27 @@ authority: machine
 
 
 
+
+<!-- archived team-memory-card section -->
+## dev-implementer · 实现：Files Explorer 接入 P0-E 8 图标（44 键 icons.js）
+<!-- task-id: task-74 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-74「实现：Files Explorer 接入 P0-E 8 图标（44 键 icons.js）」：src/desktop/renderer/ui/icons.js, src/desktop/renderer/ui/files-tree.js, src/desktop/renderer/ui/files-model.js, src/desktop/renderer/ui/files.css, src/desktop/renderer/ui/README.md, tests/unit/ui-factories.test.ts, tests/unit/files-model.test.ts, tests/unit/desktop-renderer.test.ts
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\files-model.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\files-tree.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\files.css": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\files-model.test.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\desktop-renderer.test.ts": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+

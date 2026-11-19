@@ -2,15 +2,20 @@
 
 > **用途**：Chorus 自己的桌面壳（S1 dev 态）：品牌窗口 + daemon 客户端（启动 ensure/看护/重连）+ 本地 HTTP dev server；不做业务屏（S2 接入 daemon）。
 > **目标读者**：桌面壳 owner、前端/daemon 接入者、验收者。
-> **状态**：S3-3b-3c（2026-11-19）：启动 daemon 重试、运行期 watchdog、离线可见、chorusd.log 启动证据；仍是 dev 壳，不是发布态。
+> **状态**：S3-3b-3c（2026-11-19）：启动 daemon 重试、运行期 watchdog、离线可见、chorusd.log 启动证据；**task-83 应用级 userData/单实例/app-workspace root 分离**；仍是 dev 壳，不是发布态。
 
 ## 职责
 
-- [`main.ts`](main.ts)：Electron 主进程——app 身份（`Chorus` / `ai.chorus.desktop`）、1280×800 深色窗口、品牌图标、启动 daemon、启动自检、截图；启动失败显示明确错误且不打开假可用窗口；
-- [`daemon-session.ts`](daemon-session.ts)：**S3-3b-3c daemon 客户端会话**——启动 `ensureDaemonWithRetry`（3 次/短退避，每次日志+事件，失败含脱敏 chorusd.log 尾部）；窗口 watchdog 每 2.5s `detectDaemon`，死亡/不健康时页面注入离线 banner 并 ensure 重启/重连（失败指数退避）；关壳时 detect 后如实写 alive/dead；
-- [`dev-server.ts`](dev-server.ts)：loopback HTTP（5178 起占用自动递增），服务 renderer 静态页与品牌资产，提供 `/health`、`/api/state`；
+- [`main.ts`](main.ts)：Electron 主进程编排——app 身份、窗口、启动 daemon、启动自检、截图；启动失败显示明确错误且不打开假可用窗口（行数冻结，生命周期/自检已拆出）；
+- [`app-bootstrap.ts`](app-bootstrap.ts)：**task-83 启动前生命周期**——应用级 userData（`CHORUS_APP_DATA` 优先）、旧仓库 `.chorus/desktop/profile` 一次性可回退迁移、`requestSingleInstanceLock`（第二实例聚焦已有窗口后退出）；不写 secret；
+- [`startup-check.ts`](startup-check.ts)：**启动自检**——窗口标题/身份/preload/图标/6 nav/品牌/screenshot；summary 的 `workspaceRoot` 用实际数据根；
+- [`daemon-close.ts`](daemon-close.ts)：关壳时 daemon 健康探测，只探测/记录 alive|dead，不主动停 daemon；
+- [`app-data.ts`](app-data.ts)：应用数据目录解析与旧 profile 迁移纯 helper；
+- [`single-instance.ts`](single-instance.ts)：单实例锁纯 helper（`CHORUS_DISABLE_SINGLE_INSTANCE=1` 仅测试/脚本旁路）；
+- [`daemon-session.ts`](daemon-session.ts)：**S3-3b-3c daemon 客户端会话**——启动 `ensureDaemonWithRetry`（3 次/短退避，每次日志+事件，失败含脱敏 chorusd.log 尾部）；窗口 watchdog 每 2.5s `detectDaemon`，死亡/不健康时页面注入离线 banner 并 ensure 重启/重连（失败指数退避）；关壳时 detect 后如实写 alive/dead；daemon 数据/事件使用实际 workspaceRoot；
+- [`dev-server.ts`](dev-server.ts)：loopback HTTP（5178 起占用自动递增），显式 `workspaceRoot` 数据根 + app root 的 renderer/资产；提供 `/health`、`/api/state`（含 additive `workspaceName/workspaceKind`）；
 - [`preload.ts`](preload.ts)：最小 contextBridge，向渲染层暴露只读 `window.chorus.desktop`（版本/平台），不暴露 Node API；
-- [`renderer/`](renderer/)：品牌 landing 骨架（`index.html` / `styles.css` / `app.js`），6 个导航（Workspace / Decisions / Team / Tasks / Command / Timeline）+ P0 图标/布局/Decisions 屏；
+- [`renderer/`](renderer/)：品牌 landing 骨架（`index.html` / `styles.css` / `app.js`），6 个导航（Workspace / Decisions / Team / Tasks / Sessions / Timeline）+ P0 图标/布局/Decisions/Sessions 屏；
 - [`assets/`](assets/)：品牌资产副本（来源见 §资产来源，设计源只读不改）。
 
 ## 边界
@@ -23,8 +28,8 @@
 
 ## 依赖
 
-- 上游：`electron`（根 package.json devDependency）、`node:http`/`fs`/`path`、`src/daemon/daemon-control.ts` + `daemon-startup.ts`；
-- 下游：S2 的 Chorus daemon HTTP/WS 层；模块登记在 [`../README.md`](../README.md)。
+- 上游：`electron`（根 package.json devDependency）、`node:http`/`fs`/`path`、`src/daemon/daemon-control.ts` + `daemon-startup.ts` + `daemon/app-paths.ts` + `daemon/workspace-identity.ts`；
+- 下游：S2 的 Chorus daemon HTTP/WS 层；多工作区切换（task-85）只在此壳上扩展；模块登记在 [`../README.md`](../README.md)。
 
 ## 设计取舍
 
@@ -33,14 +38,15 @@
 - **启动失败可见**：ensure 重试 3 次（600ms/1200ms），事件写 `artifacts/s3-daemon/daemon-events.jsonl`；仍失败抛 `DaemonStartupError`（含 `.chorus/daemon/chorusd.log` 脱敏尾部），main 弹错误框并退出，不创建窗口；
 - **运行期不静默**：watchdog 2.5s detect；死亡/不健康 → 页面 connection pill 变「daemon 离线 · 正在重连…」+ banner；ensure 成功同 URL reload、URL 变化 loadURL；失败指数退避（≤30s）不刷屏；
 - 自检 + 截图内置在 `--smoke` 模式：证据一键复现，任一断言失败以非零退出码让失败可见；
-- preload 用 CommonJS 写法（Electron 对 `.js` preload 的加载方式），并 `Object.freeze` 只读暴露。
+- preload 用 CommonJS 写法（Electron 对 `.js` preload 的加载方式），并 `Object.freeze` 只读暴露；
+- **task-83 app/workspace root 分离**：app root = 代码/构建产物/资源；workspace root = `.chorus/` 数据；renderer/assets 与 daemon launcher 均来自 app root，任意外部 workspace 不需要自己的 `dist/`；Electron userData 迁到应用级，旧仓库 profile 只在目标不存在/为空时复制，失败保留旧目录，回退可设 `CHORUS_APP_DATA` 指回旧 profile；`requestSingleInstanceLock` 第二实例聚焦后退出；`/api/state` additive `workspaceName/workspaceKind` 不新增绝对路径。
 
 ## 约束
 
 - 写域：只动 `src/desktop/`；设计资产只读；
 - 产品窗口不出现 DSH（DeepSeek Harness）名称/图标/字样：`--smoke` 自检含 `noDshBranding` 断言；
 - 端口只绑定 `127.0.0.1`，不对外监听；不打印任何密钥；daemon 日志 `.chorus/daemon/chorusd.log` 只记录命令/pid/进程输出，不写 key；
-- 新文件源码 ≤300 行、测试 ≤400 行（L12）；main.ts 保持冻结行数。
+- 新文件源码 ≤300 行、测试 ≤400 行（L12）；main.ts 保持冻结行数（task-83 已把生命周期/自检拆到新模块）；
 
 ## 运行与验收
 

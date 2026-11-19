@@ -25,8 +25,10 @@ import {
 } from '../daemon/daemon-startup.js';
 
 export interface DesktopAppOptions {
-  /** 仓库根 = 工作区根。 */
+  /** app root = 代码/资源/构建产物根；不是 workspace 数据根。 */
   appRoot: string;
+  /** workspace 数据根（`.chorus/` 所在）；task-83 起与 appRoot 分离。 */
+  workspaceRoot: string;
   rendererDir: string;
   assetsDir: string;
   version: string;
@@ -43,6 +45,7 @@ const WATCHDOG_INTERVAL_MS = 2500;
 /** main.ts 的 app 身份/路径默认值（避免 main 重复构造长对象）。 */
 export function createDesktopAppOptions(options: {
   appRoot: string;
+  workspaceRoot?: string;
   rendererDir: string;
   assetsDir: string;
   version: string;
@@ -50,6 +53,7 @@ export function createDesktopAppOptions(options: {
 }): DesktopAppOptions {
   return {
     ...options,
+    workspaceRoot: options.workspaceRoot ?? options.appRoot,
     appName: 'Chorus',
     appId: 'ai.chorus.desktop',
     workspaceId: 'chorus',
@@ -59,7 +63,7 @@ export function createDesktopAppOptions(options: {
 
 export function buildDesktopEnsureOptions(options: DesktopAppOptions): EnsureDaemonOptions {
   return {
-    workspaceRoot: options.appRoot,
+    workspaceRoot: options.workspaceRoot,
     rendererDir: options.rendererDir,
     assetsDir: options.assetsDir,
     version: options.version,
@@ -72,7 +76,7 @@ export function buildDesktopEnsureOptions(options: DesktopAppOptions): EnsureDae
 }
 
 function recordEvent(options: DesktopAppOptions, event: Record<string, unknown>): void {
-  appendDaemonEvent(options.appRoot, event);
+  appendDaemonEvent(options.workspaceRoot, event);
 }
 
 function shorten(value: unknown, max = 500): string {
@@ -223,7 +227,7 @@ export function createDaemonWatchdog(options: WatchdogOptions): DaemonWatchdog {
     if (busy || stopped) return;
     let detected: DetectedDaemon | null;
     try {
-      detected = await detect(options.appRoot);
+      detected = await detect(options.workspaceRoot);
     } catch {
       detected = null;
     }
@@ -251,25 +255,6 @@ export function createDaemonWatchdog(options: WatchdogOptions): DaemonWatchdog {
   };
 }
 
-/** 关闭壳时只探测、不清 daemon：如实日志 alive/dead。 */
-export async function logShellCloseDaemonState(options: {
-  appRoot: string;
-  log: (message: string) => void;
-  detectImpl?: (workspaceRoot: string) => Promise<DetectedDaemon | null>;
-}): Promise<{ health: 'healthy' | 'unhealthy' | 'dead'; pid?: number }> {
-  const detect = options.detectImpl ?? ((root: string) => detectDaemon(root));
-  let detected: DetectedDaemon | null = null;
-  try {
-    detected = await detect(options.appRoot);
-  } catch {
-    detected = null;
-  }
-  const health = describeDaemonHealth(detected);
-  const pid = detected?.info.pid;
-  options.log(`[chorus-desktop] shell closed; chorusd ${health === 'healthy' ? 'alive' : 'dead'}${pid === undefined ? '' : ` pid=${pid}`}${health === 'unhealthy' ? ' (unhealthy)' : ''}`);
-  appendDaemonEvent(options.appRoot, { event: 'desktop-shell-closed', daemon: health === 'healthy' ? 'alive' : 'dead', health, ...(pid === undefined ? {} : { pid }) });
-  return { health, pid };
-}
-
 /** 兼容导出：给 main 启动错误拼明确信息用。 */
+export { logShellCloseDaemonState } from './daemon-close.js';
 export { DaemonStartupError };

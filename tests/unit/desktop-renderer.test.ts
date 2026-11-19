@@ -45,8 +45,8 @@ const uiLayoutJs = read('ui/layout.js');
 const uiLayoutUiJs = read('ui/layout-ui.js');
 const layoutCss = read('ui/layout.css');
 const decisionsCss = read('ui/decisions.css');
-const mainTs = readFileSync(path.join(repoRoot, 'src', 'desktop', 'main.ts'), 'utf8');
 const daemonMainTs = readFileSync(path.join(repoRoot, 'src', 'daemon', 'main.ts'), 'utf8');
+const startupCheckSrc = readFileSync(path.join(repoRoot, 'src', 'desktop', 'startup-check.ts'), 'utf8');
 
 const UI_FILES = ['ui/tokens.css', 'ui/base.css', 'ui/controls.css', 'ui/panels.css', 'ui/layout.css', 'ui/decisions.css', 'ui/files.css', 'ui/sessions.css', 'ui/html.js', 'ui/primitives.js', 'ui/feedback.js', 'ui/panels.js', 'ui/status.js', 'ui/icons.js', 'ui/layout.js', 'ui/layout-ui.js', 'ui/files-model.js', 'ui/files-navigation.js', 'ui/files-tree.js', 'ui/files-viewer.js', 'ui/dev-annotator-model.js', 'ui/dev-annotator-style.js', 'ui/dev-annotator-template.js', 'ui/dev-annotator-drag.js', 'ui/README.md'];
 const RENDERER_FILES = ['index.html', 'styles.css', 'app.js', 'api.js', 'views.js', 'command-view.js', 'runtime-ui.js', 'decisions-view.js', 'decisions-ui.js', 'files-screen.js', 'files-workbench.js', 'sessions-model.js', 'sessions-view.js', 'sessions-ui.js', 'dev-annotator.js', 'render-utils.js', ...UI_FILES, 'README.md'];
@@ -74,8 +74,8 @@ describe('S1 smoke invariants in the shell skeleton', () => {
     expect(indexHtml).toContain('data-nav-icon="nav-command"');
     expect(indexHtml).not.toContain('data-nav="command"');
     expect(indexHtml).toContain('data-decisions-badge');
-    expect(mainTs).toContain('navCount: Array.isArray(probe.navLabels) && probe.navLabels.length === 6');
-    expect(mainTs).toContain("'Decisions'");
+    expect(startupCheckSrc).toContain('navCount: Array.isArray(probe.navLabels) && probe.navLabels.length === 6');
+    expect(startupCheckSrc).toContain("'Decisions'");
     expect(appJs).toContain('window.__CHORUS_RENDERER_READY__ = true');
     expect(appJs).toContain('document.documentElement.dataset.shellReady');
   });

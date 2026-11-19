@@ -31,13 +31,15 @@ export interface DesktopState {
   appId: string;
   version: string;
   workspaceId: string;
+  workspaceName?: string;
+  workspaceKind?: string;
   workspaceRoot: string;
   platform: string;
   port: number;
 }
 
 export interface DevServerOptions {
-  /** `src/desktop/renderer/` 绝对路径。 */
+  workspaceRoot: string;
   rendererDir: string;
   /** `src/desktop/assets/` 绝对路径。 */
   assetsDir: string;
@@ -47,8 +49,6 @@ export interface DevServerOptions {
   port?: number;
   /** 绑定地址，默认 127.0.0.1。 */
   host?: string;
-  /** 工作区根目录（`.chorus/` 所在）；省略时由 rendererDir 上溯三级推断（仓库根）。 */
-  workspaceRoot?: string;
   /** S3-3e：构建产物 `dist/document/`（只读浏览器 ESM）；省略时由 rendererDir 上溯推断。 */
   documentDir?: string;
   /** S3-3a：Lead runtime 工厂（测试注入 fake；默认 daemon 内建真实 DshRuntime）。 */
@@ -126,7 +126,7 @@ function createRequestHandler(
   portRef: { current: number },
   daemonApi: DaemonApi,
 ): (request: IncomingMessage, response: ServerResponse) => void {
-  const stateFor = (): DesktopState => ({ ...options.state, port: portRef.current });
+  const stateFor = (): DesktopState => ({ ...options.state, workspaceRoot: path.resolve(options.workspaceRoot), port: portRef.current });
   return (request, response) => {
     let pathname: string;
     try {
@@ -220,8 +220,8 @@ export async function startDevServer(options: DevServerOptions): Promise<DevServ
   const host = options.host ?? DEFAULT_HOST;
   const requestedPort = options.port ?? DEFAULT_DEV_PORT;
   const indexHtml = readIfFile(path.join(options.rendererDir, 'index.html'));
-  if (!indexHtml) throw new Error(`desktop dev server: missing renderer/index.html under ${options.rendererDir}`);
-  const workspaceRoot = options.workspaceRoot ?? path.resolve(options.rendererDir, '..', '..', '..');
+  if (!indexHtml) throw new Error(`desktop dev server: missing renderer/index.html under app root`);
+  const workspaceRoot = path.resolve(options.workspaceRoot);
   const daemonApi = createDaemonApi({ rootDir: workspaceRoot, leadRuntimeFactory: options.leadRuntimeFactory });
   const portRef = { current: requestedPort };
 
