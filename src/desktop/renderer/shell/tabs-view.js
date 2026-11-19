@@ -2,6 +2,7 @@
 import { escapeHtml } from '../render-utils.js';
 import { activeTab, activateTab, architectureTab, closeRightPane, closeTab, createTabsState, lastWorkspaceTab, openTab, splitRight } from './tab-model.js';
 import { mountArchitecturePage } from './architecture/architecture-page.js';
+import { mountTabContent } from './content/content-view.js';
 
 const EMPTY_TEXT = '从左侧选择 Agent 或文件';
 const PANE_IDS = ['left', 'right'];
@@ -23,7 +24,18 @@ export function mountTabManager(options) {
   let lastMode = null;
   let focusRequest = null;
   const architectureViews = new Map();
+  const contentViews = new Map();
   const refitArchitecture = () => window.requestAnimationFrame(() => architectureViews.forEach((view) => view.fit?.()));
+
+  const getContentView = (paneId, tab) => {
+    const key = `${paneId}:${tab.id}`;
+    let view = contentViews.get(key);
+    if (!view) {
+      view = mountTabContent(tab, { workspace });
+      if (view) contentViews.set(key, view);
+    }
+    return view;
+  };
 
   const tabMarkup = (tab, active, paneId) => `<button class="main-tab${active ? ' is-active' : ''}" type="button" role="tab" aria-selected="${active}" tabindex="${active ? '0' : '-1'}" data-tab-id="${escapeHtml(tab.id)}" data-tab-pane="${paneId}">
     <span class="main-tab-title">${escapeHtml(tab.title)}</span>
@@ -31,11 +43,8 @@ export function mountTabManager(options) {
   </button>`;
 
   const contentMarkup = (tab) => {
-    if (!tab) return `<div class="empty-state" data-testid="empty-state">${EMPTY_TEXT}</div>`;
-    if (tab.kind === 'architecture') return '<div class="architecture-host" data-architecture-host></div>';
-    if (tab.kind === 'conversation') return `<div class="tab-placeholder" data-testid="conversation-placeholder"><span class="tab-placeholder-title">${escapeHtml(tab.title)}</span></div>`;
-    if (tab.kind === 'agent') return `<div class="tab-placeholder" data-testid="agent-placeholder"><span class="tab-placeholder-title">${escapeHtml(tab.title)}</span></div>`;
-    return `<div class="tab-placeholder tab-placeholder--file" data-testid="file-placeholder"><span class="tab-placeholder-title">${escapeHtml(tab.path ?? tab.title)}</span></div>`;
+    if (!tab || tab.kind !== 'architecture') return `<div class="empty-state" data-testid="empty-state">${EMPTY_TEXT}</div>`;
+    return '<div class="architecture-host" data-architecture-host></div>';
   };
 
   const render = () => {
@@ -51,14 +60,23 @@ export function mountTabManager(options) {
       architectureViews.get(paneId)?.destroy?.();
       architectureViews.delete(paneId);
       const active = activeTab({ ...state, activePane: paneId }) ?? null;
-      content.innerHTML = contentMarkup(active);
       if (active?.kind === 'architecture') {
+        content.innerHTML = contentMarkup(active);
         const host = content.querySelector('[data-architecture-host]');
         if (host) {
           const view = mountArchitecturePage(host, { workspace, onOpenAgent: openAgentDetail });
           architectureViews.set(paneId, view);
           window.requestAnimationFrame(() => view.fit?.());
         }
+      } else if (active) {
+        const view = getContentView(paneId, active);
+        if (view) {
+          if (content.firstElementChild !== view.element) content.replaceChildren(view.element);
+        } else {
+          content.innerHTML = contentMarkup(null);
+        }
+      } else {
+        content.innerHTML = contentMarkup(null);
       }
       if (paneId === 'left') content.dataset.activeScreen = active?.kind ?? 'workspace';
     }

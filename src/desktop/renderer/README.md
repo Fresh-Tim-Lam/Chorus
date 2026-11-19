@@ -1,14 +1,14 @@
-# src/desktop/renderer/ — Chorus 最小壳（UI-25/29）+ 旧屏历史模块
+# src/desktop/renderer/ — Chorus 最小壳（UI-25/30）+ 旧屏历史模块
 
-> **用途**：Chorus 桌面壳前端。**UI-25/29 当前只挂载最小壳**：48px activity bar（Workspace / Agent Architecture）、Workspace 左栏 Agent/Files 页签（UI-26 列表/树）、动态页签 + 左右双 pane、Agent 架构声明式占位；旧六屏代码保留为历史（不挂载、不删除 API/数据），旧 hash 只做重定向/一次性提示。
+> **用途**：Chorus 桌面壳前端。**UI-25/30 当前只挂载最小壳**：48px activity bar（Workspace / Agent Architecture）、Workspace 左栏 Agent/Files 页签（UI-26 列表/树）、动态页签 + 左右双 pane、Agent 架构声明式占位、File/Agent detail/Lead conversation 只读内容；旧六屏代码保留为历史（不挂载、不删除 API/数据），旧 hash 只做重定向/一次性提示。
 > **目标读者**：UI 实现者、验收者、后续维护者。
-> **状态**：UI-25 壳 + UI-26 Workspace 左栏 + UI-27 动态 tabs/双 pane + UI-28 架构占位 + UI-29 旧页面退场（task-107..111，2026-11-19）；旧 7 nav/fixed pages 已退场；F12/主题 token/批注注入保留。
+> **状态**：UI-25 壳 + UI-26 Workspace 左栏 + UI-27 动态 tabs/双 pane + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容（task-107..112，2026-11-19）；旧 7 nav/fixed pages 已退场；F12/主题 token/批注注入保留。
 
 ## 职责
 
-- [`index.html`](index.html)：UI-25/29 最小壳 DOM——activity bar 两入口、Workspace 侧栏 Agent/Files、左右双 pane tab 条 + 空态；无旧 nav/footer/brand 侧栏；
+- [`index.html`](index.html)：UI-25/30 最小壳 DOM——activity bar 两入口、Workspace 侧栏 Agent/Files、左右双 pane tab 条 + 空态；无旧 nav/footer/brand 侧栏；
 - [`app.js`](app.js)：只 import [`shell/shell.js`](shell/shell.js)；旧屏编排不再加载；
-- [`shell/README.md`](shell/README.md)：**UI-25/29 最小壳/左栏/双 pane/架构占位**（activity bar/侧栏折叠/Agent 两组列表/Files 树/tab-model/tabs-view/`architecture/`）；文件 `shell.js`、`shell.css`、`agent-catalog.js`、`agent-list.js`、`tab-model.js`、`tabs-view.js`、`architecture/`；
+- [`shell/README.md`](shell/README.md)：**UI-25/30 最小壳/左栏/双 pane/架构占位/内容**（activity bar/侧栏折叠/Agent 两组列表/Files 树/tab-model/tabs-view/`architecture/`/`content/`）；文件 `shell.js`、`shell.css`、`agent-catalog.js`、`agent-list.js`、`tab-model.js`、`tabs-view.js`、`architecture/`、`content/`；
 - [`api.js`](api.js)：同源 `/api/*` fetch 封装（超时/错误归一化）；含 `getWorkspaceTree` / `getWorkspaceFile` / `postRuntimeMessage` / `getRuntimeQueue` / `getDecisions` / `resolveDecision`；
 - [`views.js`](views.js)：Workspace/Team/Tasks/Timeline 四屏纯渲染函数；Workspace 含 Overview/Files 模式条；Tasks 使用可拖拽分栏；
 - [`files-screen.js`](files-screen.js)：**Workspace Files 模式壳（A-lite）**——Overview↔Files 头、Explorer toggle、当前文件、挂载 workbench；只读；
@@ -27,7 +27,7 @@
 
 ## 边界
 
-- UI-25/29 只做壳/左栏/动态 tabs/双 pane/架构占位：真实对话/文件内容待后续；不挂载旧 views/decisions/sessions/files 屏；
+- UI-25/30 做壳/左栏/动态 tabs/双 pane/架构占位 + File/Agent detail/Lead conversation 只读内容；其他 Agent 会话明确 P1；不挂载旧 views/decisions/sessions/files 屏；
 - Agent 是 P0 declared catalog（不接 `/api/team`、不伪造 live 状态）；Files 复用现有 `ui/files-tree.js`/API；
 - 动态 tab 每 pane≤10、同 ID 聚焦、跨 pane 允许同只读 item、architecture singleton；P0 不持久化、不做自由停靠/同步滚动；
 - 无底部 status/footer、无默认 dashboard、无旧 7 nav；旧 hash 只做重定向/瞬态提示；
@@ -38,7 +38,7 @@
 ## 依赖
 
 - 上游：`src/daemon/http/server.ts`（提供 `/api/*` 与静态资源、注入 `window.__CHORUS_STATE__`）；`src/desktop/preload.ts`（`window.chorus.desktop` 只读信息）；task-69 `GET /api/workspace/tree|file`；`src/document` 浏览器 ESM `/document/index.js`；
-- 下游：UI-26 Workspace 左栏 Agent/Files 列表、UI-27 动态 tabs/split、UI-28 架构声明式占位、UI-29 旧页面退场/最终验收；F12/主题/批注注入保持。
+- 下游：UI-26 Workspace 左栏 Agent/Files 列表、UI-27 动态 tabs/split、UI-28 架构声明式占位、UI-29 旧页面退场、UI-30 tab 内容；F12/主题/批注注入保持。
 
 ## 设计取舍
 
@@ -51,4 +51,4 @@
 
 - 新文件源码 ≤300 行；壳选择器：`[data-activity]` 2 个、`[data-sidebar-tab]` 2 个、`[data-testid="empty-state"]`、`[data-testid="screen-root"]`；不再有 `[data-nav]`/`[data-testid="shell-footer"]`；
 - 页面无外部 harness 名称/图标/字样；F12/devtools、主题 token、批注注入不回归；
-- 已知限制：UI-28 架构图是静态 declared 占位（8 节点/10 边，非真实注册表/消息流）；conversation/file/agent 页是标题占位；无持久化/自由停靠/同步滚动；旧屏代码保留但不挂载，P1 再处理；真实视觉与截图验收交 Lead/用户。
+- 已知限制：UI-28 架构图是静态 declared 占位（8 节点/10 边，非真实注册表/消息流）；File 为只读（binary/too-large 状态）；Lead conversation 只读现有 command/result；其他 Agent 会话 P1 未接入；无持久化/自由停靠/同步滚动；旧屏代码保留但不挂载，P1 再处理；真实视觉与截图验收交 Lead/用户。

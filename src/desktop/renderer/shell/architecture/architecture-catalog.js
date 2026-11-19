@@ -35,8 +35,8 @@ export function loadFamilyCatalog(workspace = {}) {
   const workspaceId = workspace.id ?? 'chorus';
   const workspaceName = workspace.name ?? workspaceId;
   const nodes = BASE_NODES.map((node) => {
-    if (node.layer !== 'workspace' || node.id === 'workspace') return { ...node, workspaceId: node.layer === 'workspace' ? workspaceId : null };
-    return { ...node, workspaceId, currentWorkspace: true };
+    if (node.layer !== 'workspace' || node.id === 'workspace') return { ...node, source: 'declared', workspaceId: node.layer === 'workspace' ? workspaceId : null };
+    return { ...node, source: 'declared', workspaceId, currentWorkspace: true };
   });
   const shaped = nodes.map((node) => (node.id === 'workspace' ? { ...node, name: `Workspace · ${workspaceName}`, currentWorkspace: true } : node));
   return { nodes: shaped, edges: BASE_EDGES.map((edge) => ({ ...edge })) };

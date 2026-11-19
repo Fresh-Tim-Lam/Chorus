@@ -1,23 +1,6 @@
 # 记忆卡：dev-implementer
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 41 older section(s) · truncated: true -->
-
-## dev-implementer · UI-26：Workspace Agent / Files 左栏列表
-<!-- task-id: task-108 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-108「UI-26：Workspace Agent / Files 左栏列表」：src/desktop/renderer/index.html, src/desktop/renderer/shell/shell.js, src/desktop/renderer/shell/shell.css, src/desktop/renderer/shell/agent-catalog.js, src/desktop/renderer/shell/agent-list.js, src/desktop/renderer/shell/README.md, src/desktop/renderer/README.md, src/desktop/README.md, src/desktop/renderer/ui/files-model.js, tests/unit/desktop-shell.test.ts, artifacts/s1-shell/chorus-window.png, artifacts/s1-shell/ui26-files.png, artifacts/s1-shell/ui26-electron-smoke.log
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\README.md": file has not been read — read the file, then retry
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 42 older section(s) · truncated: true -->
 
 ## dev-implementer · UI-27：动态页签 + 左右分屏
 <!-- task-id: task-109 -->
@@ -35,6 +18,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 ## dev-implementer · UI-28：Agent 架构图占位页
@@ -56,6 +40,7 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## dev-implementer · UI-29：旧页面退场与前端最终验收
 <!-- task-id: task-111 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -65,6 +50,21 @@ authority: machine
 authority: machine
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\README.md": file has not been read — read the file, then retry
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\README.md": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · UI-30：文件内容 / Agent 详情 / Lead 对话内容
+<!-- task-id: task-112 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-112「UI-30：文件内容 / Agent 详情 / Lead 对话内容」：src/desktop/renderer/shell/content/content-view.js, src/desktop/renderer/shell/content/file-content.js, src/desktop/renderer/shell/content/agent-detail-content.js, src/desktop/renderer/shell/content/conversation-content.js, src/desktop/renderer/shell/content/README.md, src/desktop/renderer/shell/tabs-view.js, src/desktop/renderer/shell/shell.css, src/desktop/renderer/shell/architecture/architecture-catalog.js, src/desktop/renderer/README.md, src/desktop/renderer/shell/README.md, src/desktop/README.md, src/README.md, tests/unit/desktop-content.test.ts, artifacts/s1-shell/ui30-readme.png, artifacts/s1-shell/ui30-lead-conversation.png, artifacts/s1-shell/ui30-worker-unavailable.png, artifacts/s1-shell/ui30-agent-detail.png, artifacts/s1-shell/ui30-final.log, artifacts/s1-shell/ui30-electron-smoke.log
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\shell.css": file has not been read — read the file, then retry
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）
