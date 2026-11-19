@@ -165,6 +165,7 @@
 | D57 | 运行时 UI/启动修正：队列接收后发送按钮立即恢复（不 await 完整轮询，可连续排队）；快捷启动只走单 daemon ensure，避免 supervisor+Electron 双实例/5179 错端口 | P1 | D55/D56；用户实测反馈 | 按钮可在运行中继续发送；5178 单 daemon；139 tests 全绿 |
 | D58 | **Chorus 内建能力层**（AOCI/索引、Covenant/架构、XERJ/检索）：定义 `IndexService`/`ArchitectureService`/`RetrievalService`；索引与架构数据归 `.chorus/`；daemon 拥有调度/健康/UI；AOCI 作为兼容格式/迁移来源，Covenant 作为 vendored 库/格式，XERJ 仅可选内部后端；进程隔离仅作为受管 worker | P1 | D-064；D43/D44 方向修正；慢 leader 之后 | 索引可在任务完成后自动更新；架构看板在 Chorus 内可读；无外部 AOCI/Covenant 产品依赖；状态在 UI 可见 |
 | D59 | 慢 leader 按需触发：快 leader 决定一次非审批审查；独立 session；高风险/歧义/冲突才触发；失败继续 worker 但明确标注；结果/事件/UI badge 可追溯；worker max-tokens 截断显式提示 | P1 | D52/D54；task-58 | 真实高风险请求触发 slowReview=true 且 dissent 可见；普通请求不触发；153 tests 全绿 |
+| D60 | MVP Markdown 编译/渲染：先做源码范围可映射的 block/inline AST → HTML 预览，再为后续 IDE 源码↔预览同步留接口；Memoria 仅作 `.refs` 行为/设计参考，不直接搬 AGPL 代码；设计/布局由前端设计组收口 | P1 | D-067；用户新需求；task-60 设计规范 | 同一 Markdown 渲染稳定、可定位到源码行、前端可显示；不把 Memoria 全应用/图谱/FSRS 带入 MVP |
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 
