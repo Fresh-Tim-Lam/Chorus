@@ -90,6 +90,28 @@
 
 ---
 
+## U-20261119-04 · timestamp: unknown · 2026-11-19 · 人-agent 沟通规范（快 leader 人话输出）
+
+- timestamp: unknown
+- date_known: 2026-11-19
+- observed_event_time: 2026-11-19T09:47:26.831+08:00（会话记录事件时间，**非用户端发送时刻**，仅作证据）
+- timestamp_source: DSH 父会话记录 `session-ddd67ecf-87c1-4b36-8a5c-c28d404d248d` idx 7740（`user/message`，`time=1795052846831`）；Lead 投递时未采样精确发送时间，故主字段保持 `unknown`
+- timezone: Asia/Shanghai
+- source: turn 42 / user via lead（turn 号由父会话中下一条 assistant 记录的 `turn` 字段核实）
+- turn: 42
+- status: verbatim
+- verbatim_sha256: 372ddba676dc92cbfaf2ae2faa2c1f2416e3384f30428d8ee7a94c3d9b766044
+- verbatim_provenance: 原文取自 DSH 父会话记录（该条无 U+00B7 空格显示编码），与 Lead 投递/task-50 描述逐字比对一致（139 字符）；sha256 基于该原文
+> 原文（逐字，含空格/标点；字节级以 text 块为准）：
+```text
+另外， 人-agent沟通规范，不能像对待agent一样和人会话，这就体现出  快leader的作用（因为把话说好可能快速冲击上下文，不过这就是他的定位）， 他得把向agent汇报的话讲清楚， 不把内部的黑话带上来，比如   字母+数字代号，  得思考怎么说，这是一门skill
+```
+- summary: 用户要求建立「人-agent 沟通规范」：不能像对 agent 一样对人说话；快 leader 负责把向 agent 汇报的内部内容翻译成人话（去掉字母+数字代号等黑话），这本身是一门需要练习的 skill。
+- tags: [human-communication, fast-leader, skill, requirements]
+- evidence: `docs/design/0019-human-facing-communication-skill.md`、`docs/requirements/human-communication.md`；Lead 投递（task-50）；DSH 父会话记录（见 `timestamp_source`）
+
+---
+
 ## 索引（按入库顺序）
 
 | ID | 时间 | 标签 | 状态 |
@@ -98,3 +120,4 @@
 | U-20261119-01 | unknown（2026-11-19） | se-knowledge-team | 回填 |
 | U-20261119-02 | unknown（2026-11-19） | visualization, aoci | 回填 |
 | U-20261119-03 | 2026-11-19T09:11:03+08:00 | leadership, requirements | **逐字（turn 40，sha256 已记）** |
+| U-20261119-04 | unknown（date_known 2026-11-19；observed 09:47:26.831） | human-communication, skill | **逐字（turn 42，sha256 已记）** |

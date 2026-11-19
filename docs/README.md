@@ -63,6 +63,8 @@
 | [`design/0016-architecture-visualization-in-chorus.md`](design/0016-architecture-visualization-in-chorus.md) | Chorus 内团队架构可视化：Covenant 适配层/魔改边界、数据管道、Team 屏入口（提议） |
 | [`design/0017-aoci-chorus-bootstrap.md`](design/0017-aoci-chorus-bootstrap.md) | 为 Chorus 配独立 AOCI 实例：注册/scope/baseline/首索引/维护 owner（提议） |
 | [`design/0018-fast-slow-leadership-and-requirement-triage.md`](design/0018-fast-slow-leadership-and-requirement-triage.md) | 快/慢 leader、抄录通道、需求分类与场景分流（提议） |
+| [`design/0019-human-facing-communication-skill.md`](design/0019-human-facing-communication-skill.md) | 快 leader 的人-agent沟通规范：去黑话、人话翻译、输出检查单（提议） |
+| [`requirements/human-communication.md`](requirements/human-communication.md) | 人对人输出检查单 H1–H10、示例与例外 |
 | [`chronicle/README.md`](chronicle/README.md) | 用户原话时间戳档案：原文/摘要分离、append-only、幂等 |
 | [`architecture/overview.md`](architecture/overview.md) | 项目 overview：运行态事实、角色、状态与漂移（慢 leader 维护） |
 | [`design/brand/README.md`](design/brand/README.md) | 品牌与视觉设计小组：职责、边界、产出与验收 |

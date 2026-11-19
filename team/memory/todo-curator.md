@@ -19,6 +19,7 @@ authority: machine
 
 
 
+
 ## todo-curator · 规划：软件工程知识团队（案例分析/方法研讨/基准实验基础设施）
 <!-- task-id: task-44 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -34,6 +35,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 ## todo-curator · 规划：Chorus 团队架构可视化（Covenant 魔改）+ AOCI 给 Chorus 配实例
@@ -53,11 +55,27 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## todo-curator · 建立用户原话时间戳档案（chronicle）
 <!-- task-id: task-47 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
 authority: machine
 - 完成任务 task-47「建立用户原话时间戳档案（chronicle）」：docs/chronicle/README.md, docs/chronicle/user-words.md, docs/working/2026-11-19-chronicle.md, docs/working/README.md, docs/working/ideas.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\chronicle\README.md": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## todo-curator · 留痕：人-agent沟通规范（快 leader 人话输出）
+<!-- task-id: task-50 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-50「留痕：人-agent沟通规范（快 leader 人话输出）」：docs/chronicle/user-words.md, docs/chronicle/README.md, todo/requests.md
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\chronicle\README.md": file has not been read — read the file, then retry

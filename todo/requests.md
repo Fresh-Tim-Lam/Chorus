@@ -208,3 +208,16 @@
 - 设计 [`docs/design/0018-fast-slow-leadership-and-requirement-triage.md`](../docs/design/0018-fast-slow-leadership-and-requirement-triage.md)、overview [`docs/architecture/overview.md`](../docs/architecture/overview.md)、慢 leader 工作区 [`docs/slow-leader/README.md`](../docs/slow-leader/README.md)、用户原话档案 [`docs/chronicle/README.md`](../docs/chronicle/README.md)；
 - `todo/plan.md` 续接 D45–D47（P0 手动路由、需求分析流程、抄录自动化）；
 - 团队事实同步为 8 人（新增 todo-curator、slow-leader），D-049；未改代码/品牌；chronicle/0018 等文档待 commit。
+
+## 2026-11-19 人-agent 沟通规范（快 leader 人话输出）
+
+**用户原话**：
+
+> 另外， 人-agent沟通规范，不能像对待agent一样和人会话，这就体现出  快leader的作用（因为把话说好可能快速冲击上下文，不过这就是他的定位）， 他得把向agent汇报的话讲清楚， 不把内部的黑话带上来，比如   字母+数字代号，  得思考怎么说，这是一门skill
+
+**处理**：
+
+- 这是“快 leader 的人话输出规范”：快 leader 是唯一人面通道，需要把向 agent 汇报的内部内容（含字母+数字代号等黑话）翻译成人话；该能力按 skill 建设，**不要求当前修改 Chorus 运行时**（先规范/模板/人工执行）；
+- 完整规范 [`docs/design/0019-human-facing-communication-skill.md`](../docs/design/0019-human-facing-communication-skill.md)（slow-leader 产出，提议）；可执行检查单 [`docs/requirements/human-communication.md`](../docs/requirements/human-communication.md)；
+- 原话逐字归档：[`docs/chronicle/user-words.md`](../docs/chronicle/user-words.md) 条目 U-20261119-04（`timestamp: unknown`，`date_known=2026-11-19`；会话记录中的事件时间仅作证据，不伪造用户发送时刻）；
+- 未改 Chorus 运行时/代码/AGENTS/决策/品牌；当前按 0019 的 P0 人工规范执行，实现另立任务。

@@ -11,7 +11,8 @@
 2. **分流规则**：可执行的 if/then（[`triage-rules.md`](triage-rules.md)），定义 C0–C4 通道、R2 强制确认、模糊先确认、长文转 C3、口令直通、未知回退；
 3. **评测方法**：定义误分类率/返工率/确认往返/需求达成率/延迟（[`evaluation.md`](evaluation.md)），规定手工抽样与“无基线不得宣称改善”；
 4. **决策链接**：只维护指向 `todo/decisions.md` 的裁决索引（[`decisions.md`](decisions.md)），不复制长文；
-5. **演练证据**：用真实用户消息做路由演练，记录分类/通道/实际结果/误判/缺口（[`drill-2026-11-19.md`](drill-2026-11-19.md)）。
+5. **演练证据**：用真实用户消息做路由演练，记录分类/通道/实际结果/误判/缺口（[`drill-2026-11-19.md`](drill-2026-11-19.md)）；
+6. **人面输出检查单**：面向用户的人话沟通检查单 H1–H10（[`human-communication.md`](human-communication.md)，依据 0019），供快 leader 在输出前自检。
 
 ## 边界
 
@@ -58,12 +59,14 @@
 |---|---|---|
 | [`scenarios.md`](scenarios.md) | 12 类场景 + 判据 + 真实例子 + 通道/owner/产出 + 证据等级 | v0 草案 |
 | [`triage-rules.md`](triage-rules.md) | C0–C4 定义 + T01–T10 可执行 if/then + 优先级/兜底 | v0 草案 |
-| [`evaluation.md`](evaluation.md) | 五个指标定义 + 无基线声明 + 手工抽样方法 + 自动化门槛 | v0 草案 |
+| [`evaluation.md`](evaluation.md) | 六个指标定义（含保真缺口率）+ 无基线声明 + 手工抽样方法 + 自动化门槛 | v0 草案 |
 | [`decisions.md`](decisions.md) | 需求相关裁决 → `todo/decisions.md` 链接 | v0 草案 |
 | [`drill-2026-11-19.md`](drill-2026-11-19.md) | 3 条真实用户消息路由演练（分类/通道/结果/误判/缺口） | 已完成（样本） |
+| [`human-communication.md`](human-communication.md) | 面向用户的 H1–H10 人话输出检查单 + 30 秒自检 + 3 组短示例 + 例外 | v0 草案 |
 
 ## 变更记录
 
 | 日期 | 变更 |
 |---|---|
 | 2026-11-19 | 初始化目录与五段语料；场景表/分流规则/评测方法/决策链接 + 3 条真实消息演练（slow-leader，task-48，待 Lead 批准）。 |
+| 2026-11-19 | 新增 `human-communication.md`（人话输出检查单，依据 0019）；索引补登（slow-leader，task-49，待 Lead 批准）。 |

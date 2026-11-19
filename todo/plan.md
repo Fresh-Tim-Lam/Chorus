@@ -153,6 +153,7 @@
 | D45 | P0 手动路由：Lead 按 0018 §4.4 分类；todo-curator 逐条 chronicle；slow-leader 维护 overview；3 条真实消息路由演练 + 记录 | P1 | 0018 确认；chronicle 已建 | **已完成（3/3 事后一致；drill-2026-11-19）** |
 | D46 | 需求分析流程：`docs/requirements/` 场景表/决策表/评测 rubric（slow-leader 起草、Lead 批准） | P1 | D45；Lead 批目录 | **v0 已建（规则 candidate，待双人标注/Lead 批）** |
 | D47 | 抄录自动化：用户消息→chronicle 的确定性管道 + 日检对账 + dispatch-log turn 关联；不新增抄录 agent | P2 | D45；Chorus/脚本层 | 每条用户消息有 chronicle 条目或缺口告警；重复投递幂等 |
+| D48 | 人-agent沟通规范：快 leader 用户面输出检查单 H1–H10；去内部代号、事实/提议/不确定分开、计划≠完成；P0 人工+5 示例自检，P1 模板化/抽查 | P1 | D45、0019/human-communication 批准 | 用户可见输出通过检查单；不出现未解释的内部编号；风险/不确定不丢失 |
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 
