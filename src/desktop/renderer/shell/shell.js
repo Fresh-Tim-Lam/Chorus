@@ -5,6 +5,8 @@
  * F12/devtools、主题 token、批注注入仍由 main/index 提供；本文件不接管 F12。
  */
 import { icon } from '../ui/primitives.js';
+import { mountFileTree } from '../ui/files-tree.js';
+import { mountAgentList } from './agent-list.js';
 
 const ARCHITECTURE_ICON = '<svg class="c-icon c-icon--20" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3.2v3.1M4.8 16.8v-3.1M15.2 16.8v-3.1M10 6.3 4.8 13.7M10 6.3l5.2 7.4" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="2.7" r="1.6" stroke="currentColor" stroke-width="1.3"/><circle cx="4.8" cy="17.3" r="1.6" stroke="currentColor" stroke-width="1.3"/><circle cx="15.2" cy="17.3" r="1.6" stroke="currentColor" stroke-width="1.3"/></svg>';
 
@@ -16,10 +18,40 @@ const sidebarPanels = Array.from(document.querySelectorAll('[data-sidebar-panel]
 const tabList = document.querySelector('[data-testid="main-tablist"]');
 const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
 const sidebarToggleIcon = document.querySelector('[data-sidebar-toggle-icon]');
+const agentHost = document.querySelector('[data-testid="agent-list-host"]');
+const fileHost = document.querySelector('[data-testid="sidebar-file-tree"]');
+const appState = window.__CHORUS_STATE__ ?? {};
+const workspace = {
+  id: appState.workspaceId ?? 'chorus',
+  name: appState.workspaceName ?? appState.workspaceId ?? 'Chorus',
+};
 const state = { mode: 'workspace', sidebarTab: 'agent', collapsed: false };
 const NARROW = '(max-width: 960px)';
 const LEGACY_RETIRED = new Set(['decisions', 'tasks', 'team', 'timeline']);
 let toastTimer = 0;
+let fileTree = null;
+let agentList = null;
+
+/** UI-26 只提供 open 钩子；UI-27 再接动态 tab 管理器。 */
+function openItem(item) {
+  window.dispatchEvent(new CustomEvent('chorus:open-tab', { detail: item }));
+}
+
+function exposeShellApi() {
+  window.__CHORUS_SHELL__ = {
+    open: openItem,
+    mode: () => state.mode,
+    sidebarTab: () => state.sidebarTab,
+  };
+}
+
+function ensureFileTree() {
+  if (fileTree || !fileHost) return;
+  fileTree = mountFileTree(fileHost, {
+    rootName: workspace.name,
+    onFileSelect: (filePath) => openItem({ kind: 'file', id: `file:${filePath}`, path: filePath, title: filePath.split('/').pop() || filePath }),
+  });
+}
 
 function isNarrow() {
   return typeof window.matchMedia === 'function' && window.matchMedia(NARROW).matches;
@@ -49,6 +81,7 @@ function setSidebarTab(tab) {
   for (const panel of sidebarPanels) {
     panel.hidden = panel.dataset.sidebarPanel !== state.sidebarTab;
   }
+  if (state.sidebarTab === 'files') ensureFileTree();
 }
 
 function setCollapsed(collapsed) {
@@ -168,6 +201,8 @@ if (workspaceIcon) workspaceIcon.innerHTML = icon('layout-panel-left', 20);
 const architectureIcon = document.querySelector('[data-activity-icon="architecture"]');
 if (architectureIcon) architectureIcon.innerHTML = ARCHITECTURE_ICON;
 
+agentList = mountAgentList(agentHost, { workspace, onOpen: openItem });
+exposeShellApi();
 applyRoute(routeFromHash(), { replaceHash: true });
 setSidebarTab(state.sidebarTab);
 window.__CHORUS_RENDERER_READY__ = true;

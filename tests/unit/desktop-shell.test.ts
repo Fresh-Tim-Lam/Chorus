@@ -11,6 +11,8 @@ const indexHtml = read('index.html');
 const appJs = read('app.js');
 const shellJs = read('shell/shell.js');
 const shellCss = read('shell/shell.css');
+const agentCatalogJs = read('shell/agent-catalog.js');
+const agentListJs = read('shell/agent-list.js');
 const startupCheckTs = readFileSync(path.join(repoRoot, 'src', 'desktop', 'app', 'startup-check.ts'), 'utf8');
 
 describe('UI-25 minimal shell', () => {
@@ -50,5 +52,39 @@ describe('UI-25 minimal shell', () => {
     expect(shellJs).toContain('data-sidebar-tab');
     expect(shellJs).toContain('data-tab-close');
     expect(shellJs).toContain('history.replaceState');
+  });
+
+  it('renders declared Agent groups without pretending team API or live status', () => {
+    expect(agentCatalogJs).toContain("AGENT_SOURCE = 'declared'");
+    expect(agentCatalogJs).toContain("status: 'declared'");
+    expect(agentCatalogJs).toContain("scope: 'shared'");
+    expect(agentCatalogJs).toContain("scope: 'workspace'");
+    expect(agentCatalogJs).toContain('上层共享 Agent · 全族');
+    expect(agentCatalogJs).toContain('当前工作区 ·');
+    expect(agentCatalogJs).not.toMatch(/api\.getTeam|fetch\(|from '\.\.\/api\.js'/);
+    expect(agentListJs).not.toMatch(/api\.getTeam|fetch\(/);
+    expect(agentListJs).toContain('agent-status-dot is-declared');
+    expect(agentListJs).toContain('ws:');
+    expect(agentListJs).not.toMatch(/online|running/i);
+    expect(shellJs).toContain('agent-list-host');
+    expect(indexHtml).toContain('data-testid="agent-list-host"');
+    expect(shellJs).toContain('mountAgentList');
+  });
+
+  it('reuses the files tree in the sidebar and exposes open-tab hooks only', () => {
+    expect(shellJs).toContain("from '../ui/files-tree.js'");
+    expect(shellJs).toContain('mountFileTree');
+    expect(shellJs).toContain('ensureFileTree');
+    expect(shellJs).toContain('onFileSelect');
+    expect(shellJs).toContain('file:${filePath}');
+    expect(agentListJs).toContain('conversation:${agent.id}');
+    expect(shellJs).toContain('chorus:open-tab');
+    expect(shellJs).toContain('window.__CHORUS_SHELL__');
+    expect(indexHtml).toContain('data-testid="sidebar-file-tree"');
+    expect(agentListJs).toContain('agent-list-loading');
+    expect(agentListJs).toContain('agent-list-error');
+    expect(agentListJs).toContain('agent-group-empty');
+    expect(agentListJs).toContain("event.key === 'ArrowDown'");
+    expect(agentListJs).toContain("event.key === 'Enter'");
   });
 });

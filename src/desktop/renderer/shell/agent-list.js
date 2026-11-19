@@ -1,0 +1,136 @@
+/** UI-26 Workspace Agent 左栏列表：declared catalog、两组、选中/键盘/加载/空/错误。 */
+import { escapeHtml } from '../render-utils.js';
+import { groupAgents, loadDeclaredAgentCatalog } from './agent-catalog.js';
+
+const STATUS_LABEL = 'declared（声明式，非实时）';
+
+export function mountAgentList(container, { workspace = {}, onOpen = () => undefined, onStatus = () => undefined } = {}) {
+  if (!container) return null;
+  const workspaceName = workspace.name ?? workspace.id ?? 'Chorus';
+  const state = { status: 'loading', agents: [], error: '', selectedId: '', focusedId: '', collapsed: new Set() };
+
+  const badge = (agent) => (agent.scope === 'shared' ? 'shared' : `ws:${workspaceName}`);
+
+  const rowMarkup = (agent) => {
+    const selected = agent.id === state.selectedId;
+    const focused = agent.id === (state.focusedId || state.selectedId);
+    return `<button class="agent-row${selected ? ' is-selected' : ''}" type="button" role="treeitem" data-agent-id="${escapeHtml(agent.id)}" data-agent-scope="${escapeHtml(agent.scope)}" aria-selected="${selected}" tabindex="${focused ? '0' : '-1'}" title="${escapeHtml(agent.role)}">
+      <span class="agent-status-dot is-declared" title="${STATUS_LABEL}" aria-label="${STATUS_LABEL}"></span>
+      <span class="agent-name">${escapeHtml(agent.name)}</span>
+      <span class="agent-badge">${escapeHtml(badge(agent))}</span>
+    </button>`;
+  };
+
+  const groupsMarkup = () => groupAgents(state.agents, workspaceName).map((group) => {
+    const collapsed = state.collapsed.has(group.id);
+    const rows = group.items.length > 0
+      ? `<div class="agent-rows" role="group">${group.items.map(rowMarkup).join('')}</div>`
+      : `<div class="agent-group-empty" data-testid="agent-group-empty">${escapeHtml(group.empty)}</div>`;
+    return `<section class="agent-group" data-agent-group="${escapeHtml(group.id)}">
+      <button class="agent-group-toggle" type="button" data-agent-group-toggle="${escapeHtml(group.id)}" aria-expanded="${!collapsed}">
+        <span class="agent-group-chevron" aria-hidden="true">${collapsed ? '›' : '⌄'}</span>
+        <span class="agent-group-title">${escapeHtml(group.title)}</span>
+      </button>
+      ${collapsed ? '' : rows}
+    </section>`;
+  }).join('');
+
+  const render = () => {
+    if (state.status === 'loading') {
+      container.innerHTML = '<div class="agent-list-state" data-testid="agent-list-loading"><span class="c-spinner c-spinner--sm" aria-hidden="true"></span> 正在加载 Agent 目录…</div>';
+      return;
+    }
+    if (state.status === 'error') {
+      container.innerHTML = `<div class="agent-list-state agent-list-state--error" data-testid="agent-list-error"><span>${escapeHtml(state.error || 'Agent 目录读取失败')}</span><button class="c-button c-button--ghost c-button--sm" type="button" data-agent-retry>重试</button></div>`;
+      return;
+    }
+    container.innerHTML = `<div class="agent-groups" data-testid="agent-list" role="tree" aria-label="Workspace Agent 列表">${groupsMarkup()}</div>`;
+    const focusRow = container.querySelector(`[data-agent-id="${CSS.escape(state.focusedId || state.selectedId)}"]`);
+    if (focusRow && container.contains(document.activeElement)) focusRow.focus({ preventScroll: true });
+  };
+
+  const load = async () => {
+    state.status = 'loading';
+    state.error = '';
+    render();
+    onStatus('loading');
+    try {
+      state.agents = await loadDeclaredAgentCatalog(workspace);
+      state.status = 'ready';
+      state.focusedId = state.agents[0]?.id ?? '';
+      render();
+      onStatus('ready');
+    } catch (error) {
+      state.status = 'error';
+      state.error = error instanceof Error ? error.message : 'Agent 目录读取失败';
+      render();
+      onStatus('error');
+    }
+  };
+
+  const choose = (agent, open) => {
+    state.selectedId = agent.id;
+    state.focusedId = agent.id;
+    render();
+    const row = container.querySelector(`[data-agent-id="${CSS.escape(agent.id)}"]`);
+    row?.focus({ preventScroll: true });
+    if (open) onOpen({ kind: 'conversation', id: `conversation:${agent.id}`, agentId: agent.id, title: agent.name, scope: agent.scope, workspaceId: agent.workspaceId });
+  };
+
+  const rows = () => Array.from(container.querySelectorAll('[data-agent-id]'));
+
+  container.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    const retry = target.closest('[data-agent-retry]');
+    if (retry) {
+      void load();
+      return;
+    }
+    const toggle = target.closest('[data-agent-group-toggle]');
+    if (toggle) {
+      const id = toggle.getAttribute('data-agent-group-toggle') ?? '';
+      if (state.collapsed.has(id)) state.collapsed.delete(id);
+      else state.collapsed.add(id);
+      render();
+      return;
+    }
+    const row = target.closest('[data-agent-id]');
+    if (!row) return;
+    const agent = state.agents.find((item) => item.id === row.getAttribute('data-agent-id'));
+    if (agent) choose(agent, true);
+  });
+
+  container.addEventListener('keydown', (event) => {
+    const row = event.target instanceof Element ? event.target.closest('[data-agent-id]') : null;
+    if (!row) return;
+    const list = rows();
+    const index = list.indexOf(row);
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      const agent = state.agents.find((item) => item.id === row.getAttribute('data-agent-id'));
+      if (agent) choose(agent, true);
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? list.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
+    const target = list[next];
+    if (!target) return;
+    const agent = state.agents.find((item) => item.id === target.getAttribute('data-agent-id'));
+    if (agent) choose(agent, false);
+    const focused = container.querySelector(`[data-agent-id="${CSS.escape(agent?.id ?? '')}"]`);
+    focused?.focus({ preventScroll: true });
+  });
+
+  render();
+  void load();
+
+  return {
+    destroy() {
+      container.innerHTML = '';
+    },
+    reload: load,
+    selected: () => state.selectedId,
+  };
+}

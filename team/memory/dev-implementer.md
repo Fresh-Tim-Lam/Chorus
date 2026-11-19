@@ -1,24 +1,6 @@
 # 记忆卡：dev-implementer
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 36 older section(s) · truncated: true -->
-
-## dev-implementer · B4：daemon 拆分为 http/lifecycle/decisions/annotations/workspace
-<!-- task-id: task-99 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-99「B4：daemon 拆分为 http/lifecycle/decisions/annotations/workspace」：src/daemon/main.ts, src/daemon/http/api.ts, src/daemon/http/api-http.ts, src/daemon/http/read-routes.ts, src/daemon/http/read-routes-impl.ts, src/daemon/http/runtime-routes.ts, src/daemon/http/decision-routes.ts, src/daemon/http/dev-routes.ts, src/daemon/http/server.ts, src/daemon/lifecycle/daemon-control.ts, src/daemon/lifecycle/daemon-spawn.ts, src/daemon/lifecycle/daemon-startup.ts, src/daemon/lifecycle/daemon-recovery.ts, src/daemon/lifecycle/drain.ts, src/daemon/lifecycle/drain-state.ts, src/daemon/lifecycle/app-paths.ts, src/daemon/lifecycle/daemon-config.ts, src/daemon/supervisor/supervisor-control.ts, src/daemon/workspace/workspace-store.ts, src/daemon/workspace/workspace-brief.ts, src/daemon/workspace/workspace-identity.ts, src/daemon/commands/runtime-messages.ts, src/daemon/decisions/decision-store.ts, src/daemon/annotations/dev-annotation-store.ts, src/daemon/README.md, src/daemon/http/README.md, src/daemon/lifecycle/README.md, src/daemon/supervisor/README.md, src/daemon/workspace/README.md, src/daemon/commands/README.md, src/daemon/decisions/README.md, src/daemon/annotations/README.md, src/desktop/README.md, src/README.md, scripts/chorusd-supervisor.mjs, scripts/granularity-baseline.json, scripts/layout-debt.json
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-（本段会话没有记录到失败的调用）
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 37 older section(s) · truncated: true -->
 
 ## dev-implementer · B5：desktop 拆分为 app/shell/daemon
 <!-- task-id: task-100 -->
@@ -34,6 +16,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 
@@ -53,6 +36,7 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
+
 ## dev-implementer · B6.1：selftest 读取生产 debt 并覆盖 expired
 <!-- task-id: task-104 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -68,6 +52,7 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## dev-implementer · UI-25：最小壳骨架（activity bar / sidebar / 无默认页）
 <!-- task-id: task-107 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -78,6 +63,21 @@ authority: machine
 - 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\app\startup-check.ts": file has not been read — read the file, then retry
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\shell.js": file has not been read — read the file, then retry
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\sessions-static.test.ts": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · UI-26：Workspace Agent / Files 左栏列表
+<!-- task-id: task-108 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-108「UI-26：Workspace Agent / Files 左栏列表」：src/desktop/renderer/index.html, src/desktop/renderer/shell/shell.js, src/desktop/renderer/shell/shell.css, src/desktop/renderer/shell/agent-catalog.js, src/desktop/renderer/shell/agent-list.js, src/desktop/renderer/shell/README.md, src/desktop/renderer/README.md, src/desktop/README.md, src/desktop/renderer/ui/files-model.js, tests/unit/desktop-shell.test.ts, artifacts/s1-shell/chorus-window.png, artifacts/s1-shell/ui26-files.png, artifacts/s1-shell/ui26-electron-smoke.log
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\README.md": file has not been read — read the file, then retry
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）

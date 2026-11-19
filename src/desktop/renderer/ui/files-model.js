@@ -53,7 +53,7 @@ export function buildVisibleRows(childrenByPath, expandedPaths, root = { path: '
   const expanded = expandedPaths instanceof Set ? expandedPaths : new Set(expandedPaths ?? []);
   const visit = (path, depth) => {
     if (!expanded.has(path)) return;
-    for (const entry of sortEntries(childrenByPath?.[path])) {
+    for (const entry of sortEntries(childrenByPath instanceof Map ? childrenByPath.get(path) : childrenByPath?.[path])) {
       rows.push({ ...entry, depth });
       if (entry.type === 'dir' && expanded.has(entry.path)) visit(entry.path, depth + 1);
     }
