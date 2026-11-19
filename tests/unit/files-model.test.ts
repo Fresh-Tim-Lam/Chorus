@@ -4,6 +4,7 @@ import {
   FILE_TREE_LIMIT,
   MARKDOWN_PREVIEW_LIMIT,
   buildVisibleRows,
+  fileIconName,
   fileKind,
   fileTypeLabel,
   formatBreadcrumb,
@@ -44,6 +45,11 @@ describe('files model', () => {
     expect(fileKind('README.md')).toBe('markdown');
     expect(fileKind('main.ts')).toBe('code');
     expect(fileKind('LICENSE')).toBe('text');
+    expect(fileIconName('README.md')).toBe('file-markdown');
+    expect(fileIconName('main.ts')).toBe('file-code');
+    expect(fileIconName('bin.dat')).toBe('file-binary');
+    expect(fileIconName('archive.zip')).toBe('file-binary');
+    expect(fileIconName('LICENSE')).toBe('file');
     expect(fileTypeLabel('x.md')).toBe('Markdown');
     expect(fileTypeLabel('x.ts')).toBe('代码');
     expect(fileTypeLabel('x.bin', 'binary')).toBe('二进制');

@@ -7,6 +7,7 @@ export const FILE_API_LIMIT = 512 * 1024;
 export const FILE_TREE_LIMIT = 500;
 
 const CODE_EXTENSIONS = new Set(['ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs', 'json', 'css', 'html', 'htm', 'yaml', 'yml', 'toml', 'py', 'rs', 'go', 'sh', 'bash', 'sql', 'xml', 'ini', 'conf']);
+const BINARY_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'ico', 'bmp', 'pdf', 'zip', 'gz', 'tar', '7z', 'rar', 'exe', 'dll', 'so', 'dylib', 'bin', 'dat', 'wasm', 'woff', 'woff2', 'ttf', 'otf', 'mp3', 'mp4', 'mov', 'wav', 'sqlite', 'db']);
 
 export function extensionOf(name) {
   const index = String(name ?? '').lastIndexOf('.');
@@ -21,6 +22,15 @@ export function isMarkdownPath(name) {
 export function fileKind(name) {
   if (isMarkdownPath(name)) return 'markdown';
   return CODE_EXTENSIONS.has(extensionOf(name)) ? 'code' : 'text';
+}
+
+/** Tree 图标映射：目录由调用方处理；这里只映射文件（P0-E 8 图标）。 */
+export function fileIconName(name) {
+  const extension = extensionOf(name);
+  if (isMarkdownPath(name)) return 'file-markdown';
+  if (CODE_EXTENSIONS.has(extension)) return 'file-code';
+  if (BINARY_EXTENSIONS.has(extension)) return 'file-binary';
+  return 'file';
 }
 
 export function fileTypeLabel(name, encoding = 'utf8') {

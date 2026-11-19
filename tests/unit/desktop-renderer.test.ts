@@ -115,6 +115,9 @@ describe('screen content and three states', () => {
   it('integrates the icon manifest and P0 layout/decisions styles', () => {
     expect(uiIconsJs).toContain('nav-decisions');
     expect(uiIconsJs).toContain('action-approve');
+    expect(uiIconsJs).toContain('folder-open');
+    expect(uiIconsJs).toContain('chevron-right');
+    expect(uiIconsJs).toContain('file-markdown');
     expect(uiIconsJs).toContain('currentColor');
     expect(uiLayoutJs).toContain('LAYOUT_STORAGE_KEY');
     expect(uiLayoutJs).toContain('chorus.layout.v1');
@@ -211,6 +214,10 @@ describe('screen content and three states', () => {
     expect(filesScreenJs).toContain('data-testid="file-viewer"');
     expect(filesScreenJs).toContain('data-resizer="files"');
     expect(filesTreeJs).toContain('getWorkspaceTree');
+    expect(filesTreeJs).toContain('fileIconName');
+    expect(filesTreeJs).toContain("'folder-open'");
+    expect(filesTreeJs).toContain("'chevron-right'");
+    expect(filesTreeJs).toContain("'chevron-down'");
     expect(filesTreeJs).toContain('role="treeitem"');
     expect(filesTreeJs).toContain('data-testid="file-tree-truncated"');
     expect(filesViewerJs).toContain("const DOCUMENT_MODULE_URL = '/document/index.js'");
@@ -225,6 +232,9 @@ describe('screen content and three states', () => {
     expect(filesViewerJs).toContain('file-loading');
     expect(filesViewerJs).toContain('file-empty');
     expect(filesModelJs).toContain('MARKDOWN_PREVIEW_LIMIT');
+    expect(filesModelJs).toContain('file-markdown');
+    expect(filesModelJs).toContain('file-code');
+    expect(filesModelJs).toContain('file-binary');
     expect(filesModelJs).toContain('mapFileError');
     expect(filesCss).toContain('c-files-split');
     expect(apiJs).toContain('getWorkspaceTree');

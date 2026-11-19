@@ -23,7 +23,7 @@
 
 - 工厂输出同时保留 `c-*` 与旧 class，确保 S1/S2/S3 选择器与现有样式兼容；
 - 主按钮使用 `--color-on-action` 深松墨文字（对比度 4.57:1）；
-- 图标使用 visual-designer `manifest/icons.json` 生成的 `icons.js`（内联 SVG、currentColor、缺图标回退占位）；插画用 `/assets/ui/*.svg`；P0-E folder/file 图标未交付前用现有图标占位；
+- 图标使用 visual-designer `manifest/icons.json` 生成的 `icons.js`（44 项=旧 36 + P0-E 8；内联 SVG、currentColor、16px optical；缺图标回退占位）；插画用 `/assets/ui/*.svg`；Files 树已接 folder/folder-open/file-*/chevron；
 - 布局 key `chorus.layout.v1`（侧栏宽/折叠/分栏 + `filesExplorerWidth/filesExplorerCollapsed`），键盘可达、损坏值回退；折叠只做 opacity/translate，不做 width/height 动画；
 - Files 只读：Explorer 懒加载 `depth=1`，Viewer 不执行 HTML/外链；Markdown 256 KiB 编译上限、API 512 KiB；源码范围保留 `data-doc-ranges`/`data-src-start/end`；
 - 所有动态文本 `escapeHtml`，属性经 `attrs()` 校验；body/content 只接受可信工厂 HTML 或 `src/document` 编译 HTML。

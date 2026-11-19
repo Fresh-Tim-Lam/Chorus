@@ -5,7 +5,7 @@
 import { api } from '../api.js';
 import { escapeHtml } from '../render-utils.js';
 import { icon } from './primitives.js';
-import { buildVisibleRows, mapTreeError, sortEntries } from './files-model.js';
+import { buildVisibleRows, fileIconName, mapTreeError, sortEntries } from './files-model.js';
 
 const MAX_DEPTH = 8;
 
@@ -31,9 +31,9 @@ export function mountFileTree(container, { rootName = 'workspace', onFileSelect 
     const isSelected = row.path !== '' && selected.path === row.path;
     const label = escapeHtml(row.name);
     const testid = row.path === '' ? 'file-tree-root' : 'file-tree-item';
-    const iconName = isDir ? 'layout-panel-left' : 'evidence-file';
+    const iconName = isDir ? (isExpanded ? 'folder-open' : 'folder') : fileIconName(row.name);
     return `<div class="file-tree-row${isSelected ? ' is-selected' : ''}${row.path === focused ? ' is-focused' : ''}" role="treeitem" data-testid="${testid}" data-path="${escapeHtml(row.path)}" data-type="${isDir ? 'dir' : 'file'}" data-depth="${depth}" aria-level="${depth + 1}"${isDir ? ` aria-expanded="${isExpanded ? 'true' : 'false'}"` : ''}${isSelected ? ' aria-selected="true"' : ''} tabindex="${row.path === focused ? '0' : '-1'}" style="--tree-depth:${depth}">
-      ${isDir ? `<span class="file-tree-chevron" aria-hidden="true">${isExpanded ? '▾' : '▸'}</span>` : '<span class="file-tree-chevron" aria-hidden="true"></span>'}
+      ${isDir ? `<span class="file-tree-chevron" aria-hidden="true">${icon(isExpanded ? 'chevron-down' : 'chevron-right', 16)}</span>` : '<span class="file-tree-chevron" aria-hidden="true"></span>'}
       <span class="file-tree-icon" aria-hidden="true">${icon(iconName, 16)}</span>
       <span class="file-tree-name" title="${escapeHtml(row.path || rootName)}">${label}</span>
     </div>`;

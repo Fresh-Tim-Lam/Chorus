@@ -7,7 +7,8 @@ import { badge, button, chip, icon, select, spinner, textArea, textInput } from 
 import { banner, emptyState, errorState, loadingState } from '../../src/desktop/renderer/ui/feedback';
 import { card, kvList, listRow, panel, statTile, toolbar } from '../../src/desktop/renderer/ui/panels';
 import { decisionStatusBadge, statusBadge, statusTone } from '../../src/desktop/renderer/ui/status';
-import { iconNames } from '../../src/desktop/renderer/ui/icons';
+import { createHash } from 'node:crypto';
+import { getIcon, iconNames } from '../../src/desktop/renderer/ui/icons';
 
 const testDir = path.dirname(fileURLToPath(import.meta.url));
 const rendererDir = path.resolve(testDir, '..', '..', 'src', 'desktop', 'renderer');
@@ -44,23 +45,45 @@ describe('ui primitives', () => {
     expect(html).toContain('type="button"');
   });
 
-  it('builds badges/chips/icons/spinners/fields with accessibility contracts', () => {
+  it('builds badges/chips/spinners/fields with accessibility contracts', () => {
     expect(badge({ label: 'ok', tone: 'ok', size: 'xs', testid: 'b' })).toContain('c-badge--ok');
     expect(badge({ label: 'ok', tone: 'ok' })).not.toContain('data-testid=');
     const chipHtml = chip({ label: '全部', active: true, count: 3, action: 'filter-all', attrs: { 'data-task-filter': 'all' } });
     expect(chipHtml).toContain('aria-pressed="true"');
     expect(chipHtml).toContain('data-task-filter="all"');
     expect(chipHtml).toContain('c-chip__count');
+    expect(spinner('md', '加载中')).toContain('role="progressbar"');
+    expect(textInput({ name: 'text', label: '文本', value: '"x', invalid: true })).toContain('aria-invalid="true"');
+    expect(textArea({ name: 'body', label: '正文', rows: 9 })).toContain('rows="6"');
+    expect(select({ name: 'kind', label: '类型', options: [{ value: 'a', label: 'A' }], value: 'a' })).toContain('<option value="a" selected>A</option>');
+  });
+
+  it('keeps 44 P0-E icons with old 36 unchanged and 16px optical files icons', () => {
     expect(icon('nav-tasks', 20)).toContain('c-icon--20');
     expect(icon('nav-decisions', 20)).toContain('<svg');
     expect(icon('nav-decisions', 20)).toContain('currentColor');
     expect(iconNames()).toContain('nav-decisions');
     expect(iconNames()).toContain('action-approve');
-    expect(iconNames().length).toBeGreaterThanOrEqual(24);
-    expect(spinner('md', '加载中')).toContain('role="progressbar"');
-    expect(textInput({ name: 'text', label: '文本', value: '"x', invalid: true })).toContain('aria-invalid="true"');
-    expect(textArea({ name: 'body', label: '正文', rows: 9 })).toContain('rows="6"');
-    expect(select({ name: 'kind', label: '类型', options: [{ value: 'a', label: 'A' }], value: 'a' })).toContain('<option value="a" selected>A</option>');
+    expect(iconNames()).toHaveLength(44);
+    expect(iconNames().slice(0, 36)).toEqual([
+      'nav-workspace', 'nav-decisions', 'nav-tasks', 'nav-team', 'nav-command', 'nav-timeline',
+      'action-approve', 'action-reject', 'action-choose', 'action-request-changes',
+      'status-pending', 'status-blocked', 'status-resolved', 'status-approved', 'status-rejected', 'status-chosen', 'status-changes', 'status-expired', 'status-cancelled', 'status-error',
+      'risk-low', 'risk-medium', 'risk-high', 'risk-critical', 'one-way',
+      'evidence-file', 'evidence-task', 'evidence-review', 'evidence-metric', 'evidence-decision',
+      'layout-panel-left', 'layout-collapse', 'layout-resizer', 'refresh', 'more', 'copy',
+    ]);
+    expect(iconNames().slice(36)).toEqual(['folder', 'folder-open', 'file', 'file-markdown', 'file-code', 'file-binary', 'chevron-right', 'chevron-down']);
+    expect(getIcon('folder', 16)?.viewBox).toBe(16);
+    expect(getIcon('folder-open', 16)?.viewBox).toBe(16);
+    expect(getIcon('file-markdown', 16)?.viewBox).toBe(16);
+    expect(getIcon('file-code', 16)?.viewBox).toBe(16);
+    expect(getIcon('file-binary', 16)?.viewBox).toBe(16);
+    expect(getIcon('chevron-right', 16)?.viewBox).toBe(16);
+    expect(getIcon('missing-icon')).toBeNull();
+    const old36 = Object.fromEntries(iconNames().slice(0, 36).map((name) => [name, { 20: getIcon(name, 20), 24: getIcon(name, 24) }]));
+    // 旧 36 的 20/24 变体快照 hash（与 task-70 HEAD icons.js 一致）；只追加新 8 项。
+    expect(createHash('sha256').update(JSON.stringify(old36)).digest('hex')).toBe('8c021a6fc1f7d5c1b5bfd1390b842ea8f262448be854fcd8252fa853f5c3f2cb');
   });
 });
 

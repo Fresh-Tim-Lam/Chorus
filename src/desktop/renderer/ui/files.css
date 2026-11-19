@@ -51,7 +51,8 @@ body.is-files-explorer-collapsed .c-files-split { grid-template-columns: 0 8px m
 .file-tree-row:hover { background: var(--color-bg-panel); }
 .file-tree-row.is-focused { outline: 2px solid var(--color-focus-ring); outline-offset: -2px; }
 .file-tree-row.is-selected { border-left-color: var(--color-highlight); background: var(--color-bg-raised); }
-.file-tree-chevron { width: 14px; color: var(--color-text-tertiary); text-align: center; }
+.file-tree-chevron { display: inline-flex; width: 14px; color: var(--color-text-tertiary); text-align: center; }
+.file-tree-chevron svg { width: 14px; height: 14px; }
 .file-tree-icon { display: inline-flex; color: var(--color-text-secondary); }
 .file-tree-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .file-tree-inline { min-height: 26px; padding: 2px var(--space-3) 2px calc(var(--space-4) + 14px); color: var(--color-text-tertiary); font-size: var(--fs-2xs); display: flex; align-items: center; gap: var(--space-2); }

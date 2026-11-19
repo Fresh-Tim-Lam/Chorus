@@ -176,7 +176,7 @@
 | D68 | 只读文件 API 完成：`GET /api/workspace/tree`（depth 1..8、entries≤500、忽略目录、truncated）与 `/file`（UTF-8 原样、binary 标记、512KiB、敏感路径拒绝、realpath 防穿越/符号链接）；`read-routes.ts` 60→7 行薄 re-export，实现移入 `read-routes-impl.ts` 271 行满足 L12；`api.ts` 0 diff；33 files/219 tests 全绿 | P1 | task-69/71；D-076 | 只读安全 API；无写操作；UI 仍待设计规范 |
 | D69 | Files UI 完成：Workspace 内 `#/workspace/files` 模式；Explorer 懒加载/展开折叠/键盘/ARIA/截断，宽度可拖拽/折叠/记忆；Viewer Markdown 编译+源码范围、文本/代码只读、binary/413/403/404/empty/error、刷新/复制路径/范围 toggle；删除原生 picker/document-preview；不新增第 7 nav；35 files/225 tests 全绿 | P1 | task-70；D-078/D-079 | 功能 UI 完成；P0-E 图标仍占位；真实 Electron L6 待用户 |
 | D70 | 修复 Electron/daemon 重复实例：`detectDaemon` 以 health 为准，不再因 Electron 的 pid 存活检查误判而 spawn 第二 daemon；实测 5178 单实例复用，桌面窗口打开后不再出现 5179。新增回归测试（健康但 pid stale 仍复用） | P0 | D-075；用户报告重复 daemon/无法启动 | 35 files/226 tests 全绿；当前 5178 单实例；后续可再加 ensure 锁 |
-| D71 | Files Explorer 接入 P0-E 图标：manifest 44 主源/58 光学版经 design review approve；dev 重新生成 44 键 `ui/icons.js`（旧 36 不变），替换 folder/file/chevron 占位；视觉已收口 C1/C2 | P1 | task-72/73/74；D-080 | 8 图标可用；旧 36 不变；Files 树按类型/展开状态显示 |
+| D71 | Files Explorer 接入 P0-E 图标：manifest 44 主源/58 光学版经 design review approve；dev 重新生成 44 键 `ui/icons.js`（旧 36 逐行不变），替换 folder/file/chevron 占位；Files 类型映射/16px optical/chevron 非 tab stop；35 files/227 tests 全绿 | P1 | task-72/73/74；D-080 | 图标接入完成；真实视觉 L6 待用户 |
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 
