@@ -28,7 +28,7 @@
 | [`0018-fast-slow-leadership-and-requirement-triage.md`](0018-fast-slow-leadership-and-requirement-triage.md) | 快/慢 leader、抄录/留痕通道、需求分析与场景分类：单 Lead 瓶颈拆解、消息通道与防失真、场景决策表、文档体系与实现路径 | 提议（待确认，Q1–Q8；P0 文档/手动流程） |
 | [`0019-human-facing-communication-skill.md`](0019-human-facing-communication-skill.md) | 快 leader 的人-agent 沟通规范与“人话翻译”skill：唯一人面通道、R1–R10 规则、skill 卡、5 组 before/after、与 0018/chronicle/overview 接口 | 提议（待确认，P0 人工模板） |
 | [`0020-layered-memory-and-slow-leader-guidance.md`](0020-layered-memory-and-slow-leader-guidance.md) | 多层记忆兜底（L1–L4）+ 快 leader 指针记忆 + 慢 leader 只给指引协议；回答“是否冗余/是否多跳” | 提议（待确认，P0 人工） |
-| [`0021-dialectical-review-and-feedback.md`](0021-dialectical-review-and-feedback.md) | 辩证兜底（正题—反题—合题）：谁负责/何时触发/一轮时间盒/用户反馈 5 句格式/记录；3 个真实案例 | 提议（待确认，P0 人工+案例） |
+| [`0021-dialectical-review-and-feedback.md`](0021-dialectical-review-and-feedback.md) | 辩证兜底（上游—下游—用户三层挑战）：正题—反题—合题、下游直连快 leader、升级/直面用户边界、手工参与语义、用户反馈 5 句格式；4 个真实案例 | 提议（待确认，P0 人工+案例） |
 | [`brand/README.md`](brand/README.md) | 品牌与视觉设计小组：职责、边界、产出与验收 | 生效（设计小组） |
 
 ## ADR 规则

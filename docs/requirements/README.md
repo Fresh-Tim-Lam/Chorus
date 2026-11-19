@@ -65,7 +65,7 @@
 | [`drill-2026-11-19.md`](drill-2026-11-19.md) | 3 条真实用户消息路由演练（分类/通道/结果/误判/缺口） | 已完成（样本） |
 | [`human-communication.md`](human-communication.md) | 面向用户的 H1–H10 人话输出检查单 + 30 秒自检 + 3 组短示例 + 例外 | v0 草案 |
 | [`context-recovery.md`](context-recovery.md) | 上下文遗忘时：先承认、查 chronicle/overview/决策/任务证据、四段式回答、找不到就问；§3.1 含本地兜底/慢 leader 指引（0020） | v0（2026-11-19） |
-| [`dialectical-feedback.md`](dialectical-feedback.md) | 触发辩证后的用户面 D1–D6 检查单 + 30 秒自检 + 2 组短示例（key 安全 / 快慢 leader 过度设计） | v0 草案 |
+| [`dialectical-feedback.md`](dialectical-feedback.md) | 触发辩证后的用户面 D1–D7 检查单（含“不同意见/谁反对/是否已解决”字段）+ 30 秒自检 + 2 组短示例（key 安全含下游异议 / 快慢 leader 过度设计） | v0 草案 |
 
 ## 变更记录
 
@@ -75,3 +75,4 @@
 | 2026-11-19 | 新增 `human-communication.md`（人话输出检查单，依据 0019）；索引补登（slow-leader，task-49，待 Lead 批准）。 |
 | 2026-11-19 | `context-recovery.md` 增加 §3.1 本地兜底/慢 leader 指引（链接 0020）；索引说明补 0020（slow-leader，task-51）。 |
 | 2026-11-19 | 新增 `dialectical-feedback.md`（触发辩证后的用户面检查单，依据 0021）（slow-leader，task-53，待 Lead 批准）。 |
+| 2026-11-19 | `dialectical-feedback.md` 增补 D7 异议字段与下游异议示例/例外（依据 0021 三层挑战）（slow-leader，task-54）。 |
