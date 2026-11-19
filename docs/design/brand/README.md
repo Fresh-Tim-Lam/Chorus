@@ -13,10 +13,11 @@
 | [`concepts/concepts.md`](concepts/concepts.md) | 每个方向的几何、色值、16px 处理、风险与生图提示词 | 概念阶段 |
 | [`concepts/boards/overview-board.png`](concepts/boards/overview-board.png) | 4 个方向总览板（自绘矢量，不是 AI 成品） | 概念阶段 |
 | [`final/01-refrain-c/`](final/01-refrain-c/) | 用户选定的 **01-v1** 矢量精修（v1.4 两端真半圆）、16px 光学版、`.ico`/`.png` 全尺寸 | **资产层完成（design-lead r5 approve）；用户 L6 待 S1 实机** |
-| [`frontend-system.md`](frontend-system.md) | **前端设计体系 v0.4**：token/控件工厂/布局系统/Decisions 交互/Files 工作台/迁移策略/P0 范围（**已对齐 task-59 决策 API、实际 layout 实现与 task-75 布局选项**） | P0 草案 v0.4（2026-11-19，task-75 Files 布局待拍板） |
-| [`frontend-inventory.md`](frontend-inventory.md) | **控件/布局清单 v0.4**：ID、层级、优先级、变体/状态、工厂 API、DOM/testid、验收、迁移映射；含 Files 工作台 UI-13.. 控件 | P0 草案 v0.4（task-75 追加） |
+| [`frontend-system.md`](frontend-system.md) | **前端设计体系 v0.5**：token/控件工厂/布局系统/Decisions 交互/Files 工作台/Sessions 混合会话/迁移策略/P0 范围 | P0 草案 v0.5（2026-11-19，task-77 Sessions） |
+| [`frontend-inventory.md`](frontend-inventory.md) | **控件/布局清单 v0.5**：ID、层级、优先级、变体/状态、工厂 API、DOM/testid、验收、迁移映射；含 Files 工作台与 Sessions UI-17.. 控件 | P0 草案 v0.5（task-77 追加） |
 | [`frontend-files.md`](frontend-files.md) | **Files（task-68）**：IDE 式只读文件树 + Viewer 基线；位置/布局扩展/树交互/viewer/API 契约/图标/UI-10..12/待决策 | P0 设计草案 v0.1（task-75 布局重做中，见下条） |
 | [`frontend-files-layout-options.md`](frontend-files-layout-options.md) | **Files 布局重做选项（task-75）**：A VS Code 式 / B 文档工作台 / C 最小改动；树/文本导航、layout v1、UI-13..、5 个待拍板问题 | 方案草案 2026-11-19（**待用户拍板**） |
+| [`frontend-sessions.md`](frontend-sessions.md) | **Sessions（task-77）**：Command→Sessions（6 nav）、混合会话流/五状态/context/composer/Advanced、UI-17..、待拍板 | P0 设计草案 2026-11-19（待 Lead/dev） |
 | [`frontend-visual-handoff.md`](frontend-visual-handoff.md) | **视觉交付清单 v0.2（task-61）**：图标/空态插画/决策卡状态/布局 chrome、命名目录与验收；**task-68 追加 P0-E Files 图标（§3.6）** | P0 清单 v0.2 + P0-E 增量（2026-11-19） |
 | [`frontend-visual-review.md`](frontend-visual-review.md) | **视觉资产评审 v0.2（task-66）**：对 92 个交付文件独立核验，verdict=request-changes；必改 M1–M5、可选 O1–O7、v0.3 要求与证据 | 评审记录 2026-11-19（v0.3 已复审通过，见下条） |
 | [`frontend-visual-review-v03.md`](frontend-visual-review-v03.md) | **视觉资产复审 v0.3（task-67）**：M1–M5 + O1/O2 复核、v0.2 保留核验、机器校验；verdict=approve；三类集成边界；C1 非阻塞文字订正 | 复审记录 2026-11-19（approve；待 visual 收口 C1/C2） |
