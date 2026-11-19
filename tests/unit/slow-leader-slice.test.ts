@@ -2,12 +2,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { CommandDispatcher } from '../../src/runtime/command-dispatcher';
-import { CommandStore } from '../../src/daemon/command-store';
+import { CommandDispatcher } from '../../src/runtime/dispatch/command-dispatcher';
+import { CommandStore } from '../../src/runtime/dispatch/command-store';
 import type { CommandRecord } from '../../src/contracts/daemon-api';
-import type { LeadRuntime, LeadTurnResult } from '../../src/runtime/dsh-runtime';
-import { runSlice } from '../../src/runtime/runtime-slice';
-import { readSliceEvents } from '../../src/runtime/slice-events';
+import type { LeadRuntime, LeadTurnResult } from '../../src/runtime/session/dsh-runtime';
+import { runSlice } from '../../src/runtime/slice/runtime-slice';
+import { readSliceEvents } from '../../src/runtime/slice/slice-events';
 
 const roots: string[] = [];
 

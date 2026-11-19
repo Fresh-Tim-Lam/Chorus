@@ -5,11 +5,11 @@
  * 结果仍从 `GET /api/commands` 查；legacy 手工路径保持不变。
  */
 import type { CommandRecord } from '../contracts/daemon-api.js';
-import type { CommandDispatcher } from '../runtime/command-dispatcher.js';
-import type { RuntimeQueue } from '../runtime/runtime-queue.js';
-import { RuntimeQueue as RuntimeQueueImpl } from '../runtime/runtime-queue.js';
-import { createSliceTurnExecutor, type SliceRuntimeFactories } from '../runtime/runtime-slice.js';
-import { CommandValidationError } from './command-store.js';
+import type { CommandDispatcher } from '../runtime/dispatch/command-dispatcher.js';
+import type { RuntimeQueue } from '../runtime/dispatch/runtime-queue.js';
+import { RuntimeQueue as RuntimeQueueImpl } from '../runtime/dispatch/runtime-queue.js';
+import { createSliceTurnExecutor, type SliceRuntimeFactories } from '../runtime/slice/runtime-slice.js';
+import { CommandValidationError } from '../runtime/dispatch/command-store.js';
 import type { WorkspaceStore } from './workspace-store.js';
 import { buildWorkspaceBrief } from './workspace-brief.js';
 

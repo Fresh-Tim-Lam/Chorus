@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { withBoardLock } from '../tasks/board-lock.js';
-import { readJsonlTolerant } from './jsonl.js';
+import { readJsonlTolerant } from '../runtime/dispatch/jsonl.js';
 
 export const DEV_ANNOTATION_SCHEMA = 'chorus/dev-annotation/v1';
 export const ANNOTATION_STATUSES = ['open', 'resolved', 'deleted'] as const;

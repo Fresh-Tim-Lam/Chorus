@@ -9,9 +9,9 @@
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import type { CommandRecord } from '../contracts/daemon-api.js';
+import type { CommandRecord } from '../../contracts/daemon-api.js';
 import { CommandResultStore, type CommandResultError, type CommandResultRecord, type CommandResultStatus } from './command-results.js';
-import { DshRuntimeError, classifyRuntimeError, type LeadRuntime, type LeadTurnResult } from './dsh-runtime.js';
+import { DshRuntimeError, classifyRuntimeError, type LeadRuntime, type LeadTurnResult } from '../session/dsh-runtime.js';
 
 export type DispatchConflictReason = 'already-dispatched' | 'runtime-busy';
 

@@ -8,7 +8,7 @@
  */
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { withBoardLock } from '../tasks/board-lock.js';
+import { withBoardLock } from '../../tasks/board-lock.js';
 
 export type CommandResultStatus = 'running' | 'completed' | 'failed';
 

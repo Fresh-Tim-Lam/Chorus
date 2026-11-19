@@ -6,9 +6,9 @@
  * - 两个 runtime 都必须 close；失败/空结果/超时/事件写入失败都 fail，不伪造 completed；
  * - 事件 append-only 到 `.chorus/runtime/slice-events.jsonl`（见 slice-events.ts）。
  */
-import type { CommandRecord } from '../contracts/daemon-api.js';
+import type { CommandRecord } from '../../contracts/daemon-api.js';
 import path from 'node:path';
-import { DshRuntime, type LeadRuntime, type LeadTurnResult } from './dsh-runtime.js';
+import { DshRuntime, type LeadRuntime, type LeadTurnResult } from '../session/dsh-runtime.js';
 import { buildFastLeaderPrompt, parseFastLeaderDecision, type FastLeaderRoute } from './fast-leader.js';
 import { buildWorkerPrompt, type WorkerSlowLeaderContext } from './worker-prompt.js';
 import { appendSliceEvent, sanitizeSliceError } from './slice-events.js';

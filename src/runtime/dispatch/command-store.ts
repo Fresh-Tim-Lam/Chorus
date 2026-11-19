@@ -7,9 +7,9 @@
  */
 import { appendFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { withBoardLock } from '../tasks/board-lock.js';
+import { withBoardLock } from '../../tasks/board-lock.js';
 import { readJsonlTolerant } from './jsonl.js';
-import type { CommandRecord } from '../contracts/daemon-api.js';
+import type { CommandRecord } from '../../contracts/daemon-api.js';
 
 export const COMMAND_ID_PATTERN = /^C-(\d+)$/;
 export const MAX_COMMAND_TEXT_LENGTH = 4000;

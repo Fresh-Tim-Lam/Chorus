@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { readLeadSession, writeLeadSession } from '../../src/runtime/lead-session';
+import { readLeadSession, writeLeadSession } from '../../src/runtime/session/lead-session';
 import {
   DSH_ELECTRON_RUN_AS_NODE_ENV,
   DSH_LEAD_DEFAULTS,
@@ -15,7 +15,7 @@ import {
   resolveDshApiKey,
   sanitizeLeadRuntimeEnv,
   type HarnessLike,
-} from '../../src/runtime/dsh-runtime';
+} from '../../src/runtime/session/dsh-runtime';
 
 const roots: string[] = [];
 

@@ -7,7 +7,7 @@ import {
   CommandValidationError,
   DEFAULT_COMMAND_ACTOR,
   MAX_COMMAND_TEXT_LENGTH,
-} from '../../src/daemon/command-store';
+} from '../../src/runtime/dispatch/command-store';
 import { MAX_EVENT_LIMIT, SNAPSHOT_EVENT_LIMIT, WorkspaceStore } from '../../src/daemon/workspace-store';
 import { SNAPSHOT_SCHEMA } from '../../src/contracts/daemon-api';
 

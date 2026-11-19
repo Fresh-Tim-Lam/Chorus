@@ -1,7 +1,7 @@
 /** 工作区显示身份（task-83 `/api/state` additive）：不读 secret，不返回绝对路径。 */
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { readJsonObjectTolerant } from './jsonl.js';
+import { readJsonObjectTolerant } from '../runtime/dispatch/jsonl.js';
 
 export const DEFAULT_WORKSPACE_ID = 'chorus';
 export const DEFAULT_WORKSPACE_NAME = 'Chorus';

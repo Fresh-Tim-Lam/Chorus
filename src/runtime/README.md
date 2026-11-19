@@ -6,19 +6,20 @@
 
 ## 职责
 
-- [`dsh-runtime.ts`](dsh-runtime.ts)：`DshRuntime.runLeadTurn(prompt, options)` 用 `@deepseek-ai/dsh-sdk-client` 的 `DeepSeekHarness` 起 `profile=sdk` 的 dsh runtime（provider `deepseek-official` / model `deepseek-v4-flash` / maxTokens **4096**（S3-3c 由 1024 提升，避免总结类命令被 max-tokens 截断）/ `dshHome=.chorus/runtime/dsh-home`），单轮返回 `{finalResponse, finishReason, sessionId, durationMs, events, notifications, resumed, resumeReason}`；**强制子进程 `DSH_PERMISSION_MODE=read-only` 并清洗宿主继承的危险模式（danger-full-access/workspace-write 不透传）**，**Electron 宿主自动加 `ELECTRON_RUN_AS_NODE=1`**（fix2：SDK 用 `process.execPath=electron.exe` spawn，必须让子进程以 Node 模式跑 dsh bin），`getInfo()` 返回 `permissionMode/hostPermissionMode/electronHost/electronRunAsNode` 供审计；提供超时、错误分类（timeout/auth/protocol/runtime-exit/dependency）、`close()` 回收；key 只从进程环境或仓库根 `.env` 读取，不打印/不落日志（错误信息统一 redact）；
-- [`lead-session.ts`](lead-session.ts)：**S3-3b-2 Lead session 持久恢复**——成功一轮后原子写 `.chorus/runtime/lead-session.json`（`chorus/lead-session/v1`：sessionId/updatedAt/dshHome）；下一轮先 `harness.resumeSession(savedId)` + `session.run(prompt)`，resume 失败 fallback 新 session 并如实返回 `resumed=false/reason`（不伪造上下文）；
-- [`runtime-errors.ts`](runtime-errors.ts)：`DshRuntimeError` / 错误分类 / key 脱敏纯函数（从 dsh-runtime 拆出，供 session/超时逻辑共用）；
-- [`runtime-env.ts`](runtime-env.ts)：子进程 env 纯函数策略（只读强制 + 宿主危险模式清洗 + Electron run-as-node 追加；测试可直接单测，不依赖真实 SDK）；
-- [`command-dispatcher.ts`](command-dispatcher.ts)：从 `.chorus/commands.jsonl` 只读取 pending 命令 → 单个 Lead runtime 执行 → 写 append-only `.chorus/command-results.jsonl`（running/completed/failed，completed 记录带 `resumed/resumeReason`）；支持可选 `promptBuilder`（S3-3c：daemon 注入 ≤4KB 只读工作区简报 + 只读单轮指令；未注入时原样透传，测试 fake 不受影响）；幂等（running/completed 不重复执行）、**failed 可重试**（追加 attempt+1 的新记录，历史行保留）、单 Lead session（同时只允许一条在跑）、失败不伪造 result；
-- [`command-results.ts`](command-results.ts)：结果日志的锁内追加与容错读取（last-write-wins），供 dispatcher 与 daemon 共用。
-- [`fast-leader.ts`](fast-leader.ts)：**S3-3c 快 leader 路由**——`buildFastLeaderPrompt(commandText, briefText)` 要求只输出严格 JSON `{route:"answer"|"delegate", task, reply, slowReview?, slowQuestion?}`；`parseFastLeaderDecision()` 容忍 code fence/前后噪声，无法可靠解析或 answer 为空时 **fallback=delegate（task=用户原文）并标记 fallback**，不把解析失败当成功 answer；`slowReview` 缺省/非法值按 false，只在 delegate 有效；
-- [`slow-leader.ts`](slow-leader.ts)：**S3-3c 慢 leader 按需审查（非审批）**——快 leader 判定高影响/信息不足/冲突/不可逆/安全/架构/多角色时，worker 前调用一次独立慢 leader；只产出假设/风险与反例/替代方案/需补证据/建议（prompt 要求≤400 字、不批准/不拒绝/不中转/不派 worker），输出含 `SLOW_REVIEW_DISSENT: yes|no`；独立 `.chorus/runtime/slow-leader-session.json`；失败默认继续 worker，但结果/事件明确标注未完成，不伪造审查成功；错误脱敏；
-- [`worker-prompt.ts`](worker-prompt.ts)：worker prompt（角色说明 + 单任务 + 只读/不越权 + 简洁结果；worker 不直接对用户）；S3-3c 可选注入「慢 leader 非审批意见/失败说明」，慢 leader 不是审批门；
-- [`slice-events.ts`](slice-events.ts)：append-only `.chorus/runtime/slice-events.jsonl`（锁内追加，`chorus/runtime-slice-events/v1`），事件 `slice.started`/`fast-leader.completed`/`slow-leader.started|completed|failed|skipped`/`worker.started`/`worker.completed`/`slice.completed`/`slice.failed`；只记录 commandId/phase/route/durationMs/sessionId/dissent/reason/脱敏 error，不写 key/完整 prompt；写入失败抛错（不得伪造成功）；
-- [`runtime-slice.ts`](runtime-slice.ts)：**S3-3c 单 worker 垂直切片**——`runSlice(command, options)`：快 leader（现有 LeadRuntime/Lead session）→ answer 直接 completed；delegate 用独立 `DshRuntime` + `.chorus/runtime/worker-session.json` 跑单 worker → 人话结果（fast reply + 执行结果）；`slowReview=true` 时 worker 前跑一次独立慢 leader，意见作为非审批上下文注入 worker，异议/风险/失败标注到最终结果与 `CommandResultRecord.slowReview/slowLeaderStatus/slowLeaderDissent`；两个（必要时三个）runtime 都 close；失败/空结果/事件写入失败都 fail 不伪造 completed；`createSliceTurnExecutor()` 供 daemon 注入 dispatcher。
-- [`runtime-queue.ts`](runtime-queue.ts)：**S3-3c runtime 队列**——只管理 `channel="runtime"` 命令，按 C-id 顺序队列、单 worker 串行；busy 时入队而非拒绝；dispatcher `onSettled` 后自动 pump；failed 不自动重试；`recover()` 只恢复无结果的 runtime 命令（legacy/interrupted/completed/failed 不重跑）；状态从 commands+results 派生，不建易失队列文件。
-- [`decision-client.ts`](decision-client.ts)：**S3-3d agent 侧 Decision client**——HTTP create/list/get/wait/cancel；故意不提供 resolve（agent 不能拍板）；wait 超时明确返回“等待用户决策（未批准）”，不伪造批准；`describeDecisionWait`/`createAndWaitDecision` 给 worker/agent 接续用。
+- [`dsh-runtime.ts`](session/dsh-runtime.ts)：`DshRuntime.runLeadTurn(prompt, options)` 用 `@deepseek-ai/dsh-sdk-client` 的 `DeepSeekHarness` 起 `profile=sdk` 的 dsh runtime（provider `deepseek-official` / model `deepseek-v4-flash` / maxTokens **4096**（S3-3c 由 1024 提升，避免总结类命令被 max-tokens 截断）/ `dshHome=.chorus/runtime/dsh-home`），单轮返回 `{finalResponse, finishReason, sessionId, durationMs, events, notifications, resumed, resumeReason}`；**强制子进程 `DSH_PERMISSION_MODE=read-only` 并清洗宿主继承的危险模式（danger-full-access/workspace-write 不透传）**，**Electron 宿主自动加 `ELECTRON_RUN_AS_NODE=1`**（fix2：SDK 用 `process.execPath=electron.exe` spawn，必须让子进程以 Node 模式跑 dsh bin），`getInfo()` 返回 `permissionMode/hostPermissionMode/electronHost/electronRunAsNode` 供审计；提供超时、错误分类（timeout/auth/protocol/runtime-exit/dependency）、`close()` 回收；key 只从进程环境或仓库根 `.env` 读取，不打印/不落日志（错误信息统一 redact）；
+- [`lead-session.ts`](session/lead-session.ts)：**S3-3b-2 Lead session 持久恢复**——成功一轮后原子写 `.chorus/runtime/lead-session.json`（`chorus/lead-session/v1`：sessionId/updatedAt/dshHome）；下一轮先 `harness.resumeSession(savedId)` + `session.run(prompt)`，resume 失败 fallback 新 session 并如实返回 `resumed=false/reason`（不伪造上下文）；
+- [`runtime-errors.ts`](session/runtime-errors.ts)：`DshRuntimeError` / 错误分类 / key 脱敏纯函数（从 dsh-runtime 拆出，供 session/超时逻辑共用）；
+- [`runtime-env.ts`](session/runtime-env.ts)：子进程 env 纯函数策略（只读强制 + 宿主危险模式清洗 + Electron run-as-node 追加；测试可直接单测，不依赖真实 SDK）；
+- [`command-dispatcher.ts`](dispatch/command-dispatcher.ts)：从 `.chorus/commands.jsonl` 只读取 pending 命令 → 单个 Lead runtime 执行 → 写 append-only `.chorus/command-results.jsonl`（running/completed/failed，completed 记录带 `resumed/resumeReason`）；支持可选 `promptBuilder`（S3-3c：daemon 注入 ≤4KB 只读工作区简报 + 只读单轮指令；未注入时原样透传，测试 fake 不受影响）；幂等（running/completed 不重复执行）、**failed 可重试**（追加 attempt+1 的新记录，历史行保留）、单 Lead session（同时只允许一条在跑）、失败不伪造 result；
+- [`command-results.ts`](dispatch/command-results.ts)：结果日志的锁内追加与容错读取（last-write-wins），供 dispatcher 与 daemon 共用。
+- [`fast-leader.ts`](slice/fast-leader.ts)：**S3-3c 快 leader 路由**——`buildFastLeaderPrompt(commandText, briefText)` 要求只输出严格 JSON `{route:"answer"|"delegate", task, reply, slowReview?, slowQuestion?}`；`parseFastLeaderDecision()` 容忍 code fence/前后噪声，无法可靠解析或 answer 为空时 **fallback=delegate（task=用户原文）并标记 fallback**，不把解析失败当成功 answer；`slowReview` 缺省/非法值按 false，只在 delegate 有效；
+- [`slow-leader.ts`](slice/slow-leader.ts)：**S3-3c 慢 leader 按需审查（非审批）**——快 leader 判定高影响/信息不足/冲突/不可逆/安全/架构/多角色时，worker 前调用一次独立慢 leader；只产出假设/风险与反例/替代方案/需补证据/建议（prompt 要求≤400 字、不批准/不拒绝/不中转/不派 worker），输出含 `SLOW_REVIEW_DISSENT: yes|no`；独立 `.chorus/runtime/slow-leader-session.json`；失败默认继续 worker，但结果/事件明确标注未完成，不伪造审查成功；错误脱敏；
+- [`worker-prompt.ts`](slice/worker-prompt.ts)：worker prompt（角色说明 + 单任务 + 只读/不越权 + 简洁结果；worker 不直接对用户）；S3-3c 可选注入「慢 leader 非审批意见/失败说明」，慢 leader 不是审批门；
+- [`slice-events.ts`](slice/slice-events.ts)：append-only `.chorus/runtime/slice-events.jsonl`（锁内追加，`chorus/runtime-slice-events/v1`），事件 `slice.started`/`fast-leader.completed`/`slow-leader.started|completed|failed|skipped`/`worker.started`/`worker.completed`/`slice.completed`/`slice.failed`；只记录 commandId/phase/route/durationMs/sessionId/dissent/reason/脱敏 error，不写 key/完整 prompt；写入失败抛错（不得伪造成功）；
+- [`runtime-slice.ts`](slice/runtime-slice.ts)：**S3-3c 单 worker 垂直切片**——`runSlice(command, options)`：快 leader（现有 LeadRuntime/Lead session）→ answer 直接 completed；delegate 用独立 `DshRuntime` + `.chorus/runtime/worker-session.json` 跑单 worker → 人话结果（fast reply + 执行结果）；`slowReview=true` 时 worker 前跑一次独立慢 leader，意见作为非审批上下文注入 worker，异议/风险/失败标注到最终结果与 `CommandResultRecord.slowReview/slowLeaderStatus/slowLeaderDissent`；两个（必要时三个）runtime 都 close；失败/空结果/事件写入失败都 fail 不伪造 completed；`createSliceTurnExecutor()` 供 daemon 注入 dispatcher。
+- [`command-store.ts`](dispatch/command-store.ts)：append-only `.chorus/commands.jsonl` 命令存储（B3 从 daemon 移入 runtime/dispatch）；`jsonl.ts` 容错读取同目录。
+- [`runtime-queue.ts`](dispatch/runtime-queue.ts)：**S3-3c runtime 队列**——只管理 `channel="runtime"` 命令，按 C-id 顺序队列、单 worker 串行；busy 时入队而非拒绝；dispatcher `onSettled` 后自动 pump；failed 不自动重试；`recover()` 只恢复无结果的 runtime 命令（legacy/interrupted/completed/failed 不重跑）；状态从 commands+results 派生，不建易失队列文件。
+- [`decision-client.ts`](decision/decision-client.ts)：**S3-3d agent 侧 Decision client**——HTTP create/list/get/wait/cancel；故意不提供 resolve（agent 不能拍板）；wait 超时明确返回“等待用户决策（未批准）”，不伪造批准；`describeDecisionWait`/`createAndWaitDecision` 给 worker/agent 接续用。
 
 ## 边界
 
@@ -57,12 +58,12 @@
 - 已知限制：单轮无上下文、无审批、无并发、无重试；dshHome 状态可清理；失败只落 error 类别/消息（已 redact）；S3-3c 只有单 worker + FIFO 队列；慢 leader 为可选单次审查（默认不触发、失败不阻断、无审批语义/无角色扩展）；failed 不自动重试（人工重发新命令）；
 - 真实证据：`artifacts/s3-lead/readonly-report.json`（危险宿主 env 被覆盖、写文件命令被拦截且 marker 不存在、只读下普通回复仍 completed）。
 
-## 目标子文件夹（B1 脚手架，task-96）
+## 子文件夹（B3 已迁入，task-98）
 
-当前只有 README，无源码迁入；B3 按审计目标树纯移动。
+B3 已按审计目标树纯移动，runtime 根无常驻源码。
 
 - [`session/`](session/README.md)：DSH 会话/lead session/环境/错误适配。
-- [`dispatch/`](dispatch/README.md)：命令派发、结果与 command-store。
-- [`queue/`](queue/README.md)：runtime 队列/背压/队列事件。
+- [`dispatch/`](dispatch/README.md)：命令派发、结果、runtime 队列、command-store/jsonl。
+- [`queue/`](queue/README.md)：语义索引；实现归 `dispatch/runtime-queue.ts`，不单独分队列。
 - [`slice/`](slice/README.md)：单 worker 切片编排与提示词。
 - [`decision/`](decision/README.md)：agent 侧 decision client。

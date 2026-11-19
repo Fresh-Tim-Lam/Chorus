@@ -15,7 +15,7 @@ import {
   type DevServerHandle,
 } from '../../src/desktop/dev-server';
 import { SNAPSHOT_SCHEMA } from '../../src/contracts/daemon-api';
-import type { LeadRuntime, LeadTurnOptions, LeadTurnResult } from '../../src/runtime/dsh-runtime';
+import type { LeadRuntime, LeadTurnOptions, LeadTurnResult } from '../../src/runtime/session/dsh-runtime';
 
 const testDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(testDir, '..', '..');

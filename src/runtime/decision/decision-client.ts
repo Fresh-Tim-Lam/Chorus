@@ -5,7 +5,7 @@
  * agent 提交后等待 wait（有界长轮询）或继续其他工作，不再反复提醒用户；等待超时返回
  * 明确的“等待用户决策（未批准）”状态，调用方不得伪造已批准。
  */
-import type { DecisionInput, DecisionRecord, DecisionStatus } from '../contracts/decision/validation.js';
+import type { DecisionInput, DecisionRecord, DecisionStatus } from '../../contracts/decision/validation.js';
 
 export interface DecisionClientOptions {
   baseUrl: string;

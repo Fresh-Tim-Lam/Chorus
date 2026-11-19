@@ -8,7 +8,7 @@
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { CommandResultStore } from '../runtime/command-results.js';
+import { CommandResultStore } from '../runtime/dispatch/command-results.js';
 
 export interface InterruptedCommand {
   commandId: string;

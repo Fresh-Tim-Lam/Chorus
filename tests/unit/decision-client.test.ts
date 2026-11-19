@@ -5,7 +5,7 @@ import {
   createAndWaitDecision,
   describeDecisionWait,
   type DecisionWaitResponse,
-} from '../../src/runtime/decision-client';
+} from '../../src/runtime/decision/decision-client';
 import type { DecisionRecord } from '../../src/contracts/decision/validation';
 
 function record(overrides: Partial<DecisionRecord> = {}): DecisionRecord {

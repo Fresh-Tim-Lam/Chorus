@@ -18,7 +18,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { createDaemonApi, type DaemonApi } from '../daemon/api.js';
-import type { LeadRuntime } from '../runtime/dsh-runtime.js';
+import type { LeadRuntime } from '../runtime/session/dsh-runtime.js';
 
 export const DEFAULT_DEV_PORT = 5178;
 export const MAX_PORT_ATTEMPTS = 20;

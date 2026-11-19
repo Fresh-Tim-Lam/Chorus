@@ -8,8 +8,8 @@
  *   结果的不自动重跑（running 由 daemon recovery 标 interrupted，避免重复执行）；
  * - legacy（无 channel）命令一律不参与队列、不自动执行。
  */
-import { CommandStore, isRuntimeCommand } from '../daemon/command-store.js';
-import type { CommandRecord } from '../contracts/daemon-api.js';
+import { CommandStore, isRuntimeCommand } from './command-store.js';
+import type { CommandRecord } from '../../contracts/daemon-api.js';
 import { CommandResultStore } from './command-results.js';
 import type { CommandDispatcher, ExecuteTurnResult } from './command-dispatcher.js';
 

@@ -3,11 +3,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { CommandRecord } from '../../src/contracts/daemon-api';
-import type { LeadRuntime, LeadTurnResult } from '../../src/runtime/dsh-runtime';
-import { runSlice, workerSessionFile } from '../../src/runtime/runtime-slice';
-import { readSliceEvents } from '../../src/runtime/slice-events';
-import { buildFastLeaderPrompt, parseFastLeaderDecision } from '../../src/runtime/fast-leader';
-import { buildWorkerPrompt } from '../../src/runtime/worker-prompt';
+import type { LeadRuntime, LeadTurnResult } from '../../src/runtime/session/dsh-runtime';
+import { runSlice, workerSessionFile } from '../../src/runtime/slice/runtime-slice';
+import { readSliceEvents } from '../../src/runtime/slice/slice-events';
+import { buildFastLeaderPrompt, parseFastLeaderDecision } from '../../src/runtime/slice/fast-leader';
+import { buildWorkerPrompt } from '../../src/runtime/slice/worker-prompt';
 
 const roots: string[] = [];
 

@@ -2,10 +2,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import type { LeadRuntime, LeadTurnResult } from '../../src/runtime/dsh-runtime';
-import { buildFastLeaderPrompt, parseFastLeaderDecision } from '../../src/runtime/fast-leader';
-import { leadSessionFile } from '../../src/runtime/lead-session';
-import { workerSessionFile } from '../../src/runtime/runtime-slice';
+import type { LeadRuntime, LeadTurnResult } from '../../src/runtime/session/dsh-runtime';
+import { buildFastLeaderPrompt, parseFastLeaderDecision } from '../../src/runtime/slice/fast-leader';
+import { leadSessionFile } from '../../src/runtime/session/lead-session';
+import { workerSessionFile } from '../../src/runtime/slice/runtime-slice';
 import {
   buildSlowLeaderPrompt,
   defaultSlowLeaderFactory,
@@ -14,7 +14,7 @@ import {
   parseSlowLeaderDissent,
   slowLeaderSessionFile,
   type SlowLeaderOutcome,
-} from '../../src/runtime/slow-leader';
+} from '../../src/runtime/slice/slow-leader';
 
 const roots: string[] = [];
 

@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { CommandStore, isRuntimeCommand } from '../../src/daemon/command-store';
-import { CommandDispatcher, type ExecuteTurnResult } from '../../src/runtime/command-dispatcher';
-import { CommandResultStore } from '../../src/runtime/command-results';
-import { RuntimeQueue } from '../../src/runtime/runtime-queue';
-import type { LeadRuntime, LeadTurnResult } from '../../src/runtime/dsh-runtime';
+import { CommandStore, isRuntimeCommand } from '../../src/runtime/dispatch/command-store';
+import { CommandDispatcher, type ExecuteTurnResult } from '../../src/runtime/dispatch/command-dispatcher';
+import { CommandResultStore } from '../../src/runtime/dispatch/command-results';
+import { RuntimeQueue } from '../../src/runtime/dispatch/runtime-queue';
+import type { LeadRuntime, LeadTurnResult } from '../../src/runtime/session/dsh-runtime';
 
 const roots: string[] = [];
 

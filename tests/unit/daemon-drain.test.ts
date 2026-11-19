@@ -3,7 +3,7 @@ import { createServer } from 'node:net';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { CommandResultStore } from '../../src/runtime/command-results';
+import { CommandResultStore } from '../../src/runtime/dispatch/command-results';
 import { drainRunningCommands, listRunningCommands } from '../../src/daemon/drain';
 import { beginDraining, endDraining, getDrainState, isDraining, onDrainRequested, requestDrain } from '../../src/daemon/drain-state';
 import { startDevServer } from '../../src/desktop/dev-server';

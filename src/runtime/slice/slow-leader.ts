@@ -8,7 +8,7 @@
  * - 只读单轮；不记录完整 prompt；错误脱敏；输出≤1600 字符（prompt 要求≤400 字）。
  */
 import path from 'node:path';
-import { DshRuntime, type LeadRuntime, type LeadTurnResult } from './dsh-runtime.js';
+import { DshRuntime, type LeadRuntime, type LeadTurnResult } from '../session/dsh-runtime.js';
 import { sanitizeSliceError, type SliceEventError } from './slice-events.js';
 
 export type SlowLeaderStatus = 'skipped' | 'completed' | 'failed';

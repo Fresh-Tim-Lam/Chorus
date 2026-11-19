@@ -1,23 +1,27 @@
 # src/runtime/decision/
 
-> **状态**：B1 脚手架（task-96）；当前只有 README。B3 迁入 decision-client。
+> **状态**：B3 已迁入（task-98）。
 
 ## 职责
 
-agent 侧 decision client：请求/等待/解析决策引用，不执行审批动作。
+agent 侧 decision client：create/list/get/wait/cancel；故意不提供 resolve。
 
 ## 边界
 
-不实现 decision store/路由/长轮询服务端；不内联 UI 审批。
+不实现 decision store/HTTP route/长轮询服务端；不自动审批；不 import daemon。
 
 ## 依赖
 
-contracts/decision（协议/校验）；daemon 的只读决策 HTTP（通过注入 client，不在 runtime 直接依赖 daemon 实现）。
+contracts/decision（协议/校验）；注入的 HTTP client。
 
 ## 设计取舍
 
-client 与 contracts 分离：协议纯校验上移后，runtime 不再 import daemon validation。
+client 与协议分离：协议/校验在 contracts，runtime 不再 import daemon validation。
 
 ## 约束
 
 单文件 ≤300 行；超时/取消不伪造批准；B3 只移动。
+
+## 文件
+
+- `decision-client.ts`：Decision client（← 原 runtime/decision-client.ts）

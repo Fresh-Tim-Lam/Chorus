@@ -10,7 +10,6 @@
 - [`daemon-config.ts`](daemon-config.ts)：**chorusd CLI 配置**——`--app-root`、`--workspace-root`、renderer/assets override、版本从 app root 读、显示身份从 workspace root 读；
 - [`workspace-identity.ts`](workspace-identity.ts)：**`/api/state` additive 身份**——读 `.chorus/workspace.json` 的 id/name（缺失时 basename），返回 `chorus|plain`，不暴露绝对路径；
 - [`workspace-store.ts`](workspace-store.ts)：只读聚合 `.chorus/workspace.json`（工作区 + 开发团队 roster + taskTeams）、`.chorus/tasks/board.jsonl`（last-write-wins 回放）、`.chorus/metrics/events.jsonl`（时间线）、命令日志；提供 `getSnapshot()` / `listTasks()` / `getTask(id)` / `getTeam()` / `listEvents(limit)` / `listCommands()`；
-- [`command-store.ts`](command-store.ts)：append-only `.chorus/commands.jsonl`，`appendCommand(text, actor, options?)` 校验文本（非空/≤4000 字符）、生成 `C-0001` 递增 id、`status: "pending"`、真实时间；S3-3c 增加 `channel?: "legacy"|"runtime"`（缺省=legacy；runtime 才自动排队）；跨进程追加用 `.chorus/commands.lock` 串行化；
 - [`workspace-brief.ts`](workspace-brief.ts)：**S3-3c 只读工作区简报 + Lead prompt wrapper**——派发时把 workspace 元数据/counts/任务简表/团队/taskTeams/最近事件命令压成 ≤4KB 快照（明确标注「派发时快照、不是实时、禁止改文件」），并包一层只读单轮/优先直接回答/总结类不调工具的指令；超长逐级裁剪、按字节硬截断，不读 `.env`/不含 key；
 - [`runtime-messages.ts`](runtime-messages.ts)：**S3-3c runtime 入队**——`POST /api/runtime/messages` 校验 `{text}` → 追加 `channel="runtime"` command → `RuntimeQueue.enqueue` → 202 `{commandId,status:"queued"|"running",queued,depth}`（busy 排队，不 409）；同时导出 `createRuntimeQueue`（启动 recovery）；legacy 手工路径不变；
 - [`api-http.ts`](api-http.ts)：`api.ts` 抽出的 JSON 响应/错误体/受限请求体读取（S3-3c 为 api.ts 减行、避免棘轮膨胀）；
@@ -20,7 +19,7 @@
 - [`dev-annotation-routes.ts`](dev-annotation-routes.ts)：**dev 批注 HTTP 路由**——`GET/POST /api/dev/annotations`、`PATCH /api/dev/annotations/:id`；400/404/405/409；loopback 由 api.ts 统一校验；注释内容不执行/不注入 DOM；
 - [`decision-store.ts`](decision-store.ts)：**S3-3d 持久决策存储**——append-only `.chorus/decisions.jsonl` + `.chorus/decisions.lock`，按 id last-write-wins；idempotencyKey 幂等、pending→resolved/cancelled revision+1、expired 按 expiresAt 计算；重启恢复 pending；不自动执行 defaultAction；协议/校验来自 [`../contracts/decision/`](../contracts/decision/README.md)；
 - [`decision-routes.ts`](decision-routes.ts)：**S3-3d 决策 HTTP 路由**——创建/列表/详情/resolve/cancel/wait 长轮询；resolve 仅 actor=user（agent 403）；写操作 draining 503；
-- [`api.ts`](api.ts)：`/api/*` 路由与 JSON 语义（200/201/202/400/404/405/409/500），含请求体解析与 loopback 校验；S3-3a 增加 `POST /api/commands/:id/dispatch`（委托 `src/runtime/command-dispatcher`）与 `GET /api/commands` 结果合并；S3-3b-2 增加内部 `POST /api/daemon/drain`（跨进程优雅停止）并在 draining 期间对写路由返回 503；由 `src/desktop/dev-server.ts` 挂载；
+- [`api.ts`](api.ts)：`/api/*` 路由与 JSON 语义（200/201/202/400/404/405/409/500），含请求体解析与 loopback 校验；S3-3a 增加 `POST /api/commands/:id/dispatch`（委托 `src/runtime/dispatch/command-dispatcher`）与 `GET /api/commands` 结果合并；S3-3b-2 增加内部 `POST /api/daemon/drain`（跨进程优雅停止）并在 draining 期间对写路由返回 503；由 `src/desktop/dev-server.ts` 挂载；
 - [`main.ts`](main.ts)：**`chorusd` CLI 入口**（`--foreground` 前台常驻、`--ensure` 复用或拉起、`--stop` 优雅停止、`--status` 打印健康、`--drain-timeout` 秒；`--workspace-root` 数据根、`--app-root` 代码/资源根）；启动 `src/desktop/dev-server.ts` 的 `startDevServer`（显式 workspaceRoot；renderer/资产来自 app root），写 pid/json、打印 URL、SIGTERM/SIGINT/HTTP drain 进入 graceful drain、启动恢复 running command；`/api/state` 额外带 workspace 显示名/种类；
 - [`drain.ts`](drain.ts)：**S3-3b-2 graceful drain 纯逻辑**——轮询 `.chorus/command-results.jsonl` 等待 running command 完成；超时用 `markInterruptedCommands` 标 interrupted；返回 `{drained,timedOut,waitedMs,running,interrupted}`；
 - [`drain-state.ts`](drain-state.ts)：draining 进程内状态 + 跨进程 drain 请求（Windows 外部 SIGTERM 不触发 JS handler，`daemon:stop` 走 `POST /api/daemon/drain`）；
@@ -29,7 +28,6 @@
 - [`daemon-startup.ts`](daemon-startup.ts)：**S3-3b-3c 启动重试/诊断**——`ensureDaemonWithRetry` 有限次短退避、attempts 历史、失败抛 `DaemonStartupError`（含脱敏 daemon 日志尾部）；`describeDaemonHealth`/`daemonLogTail` 供桌面 watchdog/错误 UI 使用；
 - [`daemon-recovery.ts`](daemon-recovery.ts)：启动恢复（latest `running` → 追加 `failed(interrupted)`，历史保留、可重试）与 `artifacts/s3-daemon/daemon-events.jsonl` 生命周期证据；
 - [`supervisor-control.ts`](supervisor-control.ts)：**S3-3b-3a supervisor 控制逻辑**——`.chorus/daemon/supervisor.json`（pid/daemonPid/restarts/lastExit/appRoot）、单实例锁 `supervisor.lock`、指数退避 `computeBackoffDelay()`、计划停止文件 `planned-stop`、`delegateStopToSupervisor()`（daemon:stop 在 supervisor 运行时委托它停止）；supervisor 脚本见 [`../../scripts/chorusd-supervisor.mjs`](../../scripts/chorusd-supervisor.mjs)，task-83 起 daemon script/子进程 cwd 用 app root；
-- [`jsonl.ts`](jsonl.ts)：容错 JSON/JSONL 读取（缺失/坏行不抛错，计数返回）；
 - 所有 daemon 内数据/传输 DTO 已迁 [`../contracts/daemon-api.ts`](../contracts/daemon-api.ts)，本模块只保留实现与 store/route。
 
 ## S3-3b-1 独立 chorusd 进程
@@ -75,7 +73,7 @@ SIGTERM/SIGINT/HTTP drain ──► draining: POST /api/commands、POST .../disp
 - **drain 期间**：`GET /api/*` 仍可读；新 command/dispatch 返回 503 `{error:"daemon-draining",detail}`；已接受的 running command 不被取消，等它自然完成。
 - **stop 等待**：`daemon-control.stopDaemon` 从 `chorusd.json` 读 `drainTimeoutMs`，默认等待 `drainTimeoutMs + 15s` 后才 SIGKILL；正常路径不 forced（证据 `stop.forced` 不存在/`stopDidNotForce`）。
 - **事件**：`artifacts/s3-daemon/daemon-events.jsonl` 追加 `draining`、`drain-waited`（含 waitedMs/running/drained）或 `drain-timeout`、`drain-interrupted`、`stopped`。
-- **Lead session resume**：`src/runtime/lead-session.ts` 持久化 `.chorus/runtime/lead-session.json`；daemon 重启后下一次派发先 `resumeSession`+`session.run`，失败 fallback 新 session 且 `resumed=false/reason` 落盘（详见 `src/runtime/README.md`）。
+- **Lead session resume**：`src/runtime/session/lead-session.ts` 持久化 `.chorus/runtime/lead-session.json`；daemon 重启后下一次派发先 `resumeSession`+`session.run`，失败 fallback 新 session 且 `resumed=false/reason` 落盘（详见 `src/runtime/README.md`）。
 - **与启动恢复的关系**：drain 成功完成 → 重启后无 running 需要恢复；daemon 被强杀/崩溃 → 下次启动恢复 running→interrupted（S3-3b-1 已有）。
 
 ## S3-3c 工作区简报注入 + 输出预算
@@ -131,7 +129,7 @@ S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提�
 
 - **写入**：agent 通过 `POST /api/decisions` 提交结构化 DecisionRequest；同 `idempotencyKey` 幂等返回已有，不重复创建；agent 提交后只等待/继续，不反复提醒用户。
 - **拍板**：只有 `actor:"user"` 可调用 resolve（approve/reject/choose/request_changes）；agent 调用返回 403；record 带 `revision+1`、时间、note、resolution，append-only 持久化，重启后 pending 仍可 resolve。
-- **等待**：agent 用 `GET /api/decisions/:id/wait?timeoutMs=` 有界长轮询；超时返回 timedOut=true 且 decision 仍 pending，绝不表示批准；`src/runtime/decision-client.ts` 封装 create/list/get/wait/cancel（故意无 resolve）。
+- **等待**：agent 用 `GET /api/decisions/:id/wait?timeoutMs=` 有界长轮询；超时返回 timedOut=true 且 decision 仍 pending，绝不表示批准；`src/runtime/decision/decision-client.ts` 封装 create/list/get/wait/cancel（故意无 resolve）。
 - **过期/取消**：`expiresAt` 到期在读取时显示 `expired`（不会自动执行 defaultAction）；agent 可 cancel 自己的 pending 并记录原因；defaultAction 仅存审计，首版不自动拍板。
 - **UI**：Command 屏内嵌最小 Decisions Inbox（pending 数量/卡片/选项/推荐/风险/证据/历史/用户 action）；视觉与体系化布局后续由设计团队重做（task-60/61）。
 
@@ -145,7 +143,7 @@ S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提�
 - **S3-3c Command 屏**：主按钮「发送到运行时」→ `/api/runtime/messages`；「仅记录」+ 旧「派发到 Lead」保留为 legacy 路径；行内显示 channel/route/状态，banner 显示队列 running/depth/total。
 - 失败不伪造：runtime 抛错/`finishReason=error` 时写 `failed`（无 `result` 字段），`error` 含 redact 后的类别/消息；`GET /api/commands` 的 `result` 含 `attempt`，UI 对 failed 行展示「重试」按钮（重试走同一 dispatch 接口）。
 - **Electron 宿主**：`src/runtime/` 会对 Electron 主进程的 runtime 子进程注入 `ELECTRON_RUN_AS_NODE=1`（SDK 用 electron.exe 作 Node 运行 dsh bin），daemon 侧无需感知；普通 Node 宿主不注入。
-- **只读强制**：派发下层 `src/runtime/dsh-runtime.ts` 固定子进程 `DSH_PERMISSION_MODE=read-only`，并清洗宿主继承的 danger-full-access/workspace-write；用户命令不能执行 shell 或写工作区文件（dsh sandbox 拦截）。被拦截时模型文本（如 `CHORUS_READONLY_BLOCKED`）落在 `result`，状态可能仍是 `completed`——调用方不能把 completed 一律当成功（S3-3b 增加 denied 语义）。
+- **只读强制**：派发下层 `src/runtime/session/dsh-runtime.ts` 固定子进程 `DSH_PERMISSION_MODE=read-only`，并清洗宿主继承的 danger-full-access/workspace-write；用户命令不能执行 shell 或写工作区文件（dsh sandbox 拦截）。被拦截时模型文本（如 `CHORUS_READONLY_BLOCKED`）落在 `result`，状态可能仍是 `completed`——调用方不能把 completed 一律当成功（S3-3b 增加 denied 语义）。
 - 审批流未启用：S3-3a 只允许纯文本无副作用命令；工具/审批设计属 S3-3b。
 
 ## 边界
@@ -187,6 +185,6 @@ S1 的 `GET /health` / `GET /api/state` 仍由 `src/desktop/dev-server.ts` 提�
 - [`lifecycle/`](lifecycle/README.md)：进程控制/启动/恢复/drain/配置/路径。
 - [`supervisor/`](supervisor/README.md)：supervisor 控制逻辑；脚本仍在 `scripts/`。
 - [`workspace/`](workspace/README.md)：工作区聚合/简报/身份/JSONL。
-- [`commands/`](commands/README.md)：runtime 入队入口（command-store 按 B3 归 runtime）。
+- [`commands/`](commands/README.md)：runtime 入队入口（command-store 已归 runtime/dispatch）。
 - [`decisions/`](decisions/README.md)：decision store；协议/校验去 contracts。
 - [`annotations/`](annotations/README.md)：dev 批注存储；路由去 http。

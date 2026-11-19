@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createDaemonApi } from '../../src/daemon/api';
 import { beginDraining, endDraining } from '../../src/daemon/drain-state';
-import type { LeadRuntime, LeadTurnResult } from '../../src/runtime/dsh-runtime';
+import type { LeadRuntime, LeadTurnResult } from '../../src/runtime/session/dsh-runtime';
 
 const roots: string[] = [];
 const servers: Server[] = [];

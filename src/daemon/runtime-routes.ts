@@ -4,7 +4,7 @@
  */
 import type { IncomingMessage } from 'node:http';
 import type { WorkspaceStore } from './workspace-store.js';
-import type { RuntimeQueue } from '../runtime/runtime-queue.js';
+import type { RuntimeQueue } from '../runtime/dispatch/runtime-queue.js';
 import { readJsonBody } from './api-http.js';
 import { handleRuntimeMessage } from './runtime-messages.js';
 
