@@ -1,28 +1,6 @@
 # 记忆卡：dev-implementer
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 54 older section(s) · truncated: true -->
-
-## dev-implementer · UI-36：region 类型浏览器与异类型顶替
-<!-- task-id: task-124 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-124「UI-36：region 类型浏览器与异类型顶替」：src/desktop/renderer/shell/state/shell-state.js, src/desktop/renderer/shell/state/selectors.js, src/desktop/renderer/shell/state/README.md, src/desktop/renderer/shell/tabs-view.js, src/desktop/renderer/shell/README.md, src/desktop/renderer/README.md, src/desktop/renderer/shell/shell.js, src/desktop/renderer/shell/content/agent-detail-content.js, tests/unit/shell-state.test.ts, tests/unit/ui33-panes.test.ts, tests/unit/ui34-retirement.test.ts, artifacts/s1-shell/task124-A-architecture.png, artifacts/s1-shell/task124-popover.png, artifacts/s1-shell/task124-B-agent.png, artifacts/s1-shell/task124-B-agent-two.png, artifacts/s1-shell/task124-example.png, artifacts/s1-shell/task124-menu.png, artifacts/s1-shell/task124-narrow-replace.png, artifacts/s1-shell/task124-narrow-merge.png, artifacts/s1-shell/task124-final.log, artifacts/s1-shell/task124-narrow-merge.log, artifacts/s1-shell/task124-smoke.log
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\tabs-view.js": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: old_string was not found in "D:\AAA_Project\Chorus\tests\unit\shell-state.test.ts"
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\state\README.md": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\README.md": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\README.md": file has not been read — read the file, then retry
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 55 older section(s) · truncated: true -->
 
 ## dev-implementer · UI-37：页签栏滚轮横向滚动 + 1–2px 滚动条
 <!-- task-id: task-125 -->
@@ -43,6 +21,7 @@ authority: machine
 
 
 
+
 ## dev-implementer · UI-38：Agent 页会话记录 + Lead composer
 <!-- task-id: task-126 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -57,6 +36,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 ## dev-implementer · UI-40：MainState 核心（Empty/Single/Dual + Page）
@@ -75,6 +55,7 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## dev-implementer · UI-41：Trigger Engine（有向触发 + 源页面保护）
 <!-- task-id: task-130 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -84,6 +65,22 @@ authority: machine
 authority: machine
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\main-state\index.js": file has not been read — read the file, then retry
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\main-state\README.md": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-implementer · UI-42：页面生命周期与场景恢复
+<!-- task-id: task-131 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-131「UI-42：页面生命周期与场景恢复」：src/desktop/renderer/shell/main-state/lifecycle/lifecycle.js, src/desktop/renderer/shell/main-state/lifecycle/README.md, src/desktop/renderer/shell/main-state/index.js, src/desktop/renderer/shell/main-state/README.md, src/desktop/renderer/shell/README.md, tests/unit/lifecycle.test.ts, artifacts/s1-shell/task131-smoke.log
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\main-state\index.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\README.md": file has not been read — read the file, then retry
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）

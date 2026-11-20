@@ -9,6 +9,7 @@ export * from './scene.js';
 export * from './main-state.js';
 export * from './selectors.js';
 export * from './trigger/trigger-engine.js';
+export * from './lifecycle/lifecycle.js';
 
 const legacyRegion = (id, page, active) => ({
   id,
