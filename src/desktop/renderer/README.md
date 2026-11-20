@@ -51,6 +51,6 @@
 ## 约束
 
 - 新文件源码 ≤300 行；壳选择器：`[data-activity]` 2 个、`[data-sidebar-tab]` 2 个、`[data-testid="empty-state"]`、`[data-testid="screen-root"]`；不再有 `[data-nav]`/`[data-testid="shell-footer"]`；
-- 分屏/region：最多 2 region（A 必有，B 空折叠）、每 region≤10、**每 region 单一类型，绝不混排**；没有全局 splitMove；非上下文入口 activeRegion，视图内导航跨另一 region；<900px 禁建 B/降级同区，缩窄同 type merge≤10 否则保留、异 type 保留 active 侧；无可见 split 按钮；
+- 分屏/region：最多 2 region（A 必有，B 空折叠）、每 region≤10、**每 region 单一类型，绝不混排**；没有全局 splitMove；非上下文入口 activeRegion，视图内导航跨另一 region；<900px 禁建 B/降级同区，缩窄同 type merge≤10 否则保留、异 type 保留 active 侧；无可见 split 按钮；tab bar 溢出 wheel deltaY 横滚、2px 滚动条、active scrollIntoView；
 - 页面无外部 harness 名称/图标/字样；F12/devtools、主题 token、批注注入不回归；
 - 已知限制：UI-28 架构图是静态 declared 占位（8 节点/10 边，非真实注册表/消息流；无 Fit/缩放）；File 为只读（binary/too-large 状态）；Agent detail/session 为 declared，无 live；P0 无 conversation view、无多工作区切换（Architecture 列表仅 Chorus 占位）；无持久化/自由停靠/同步滚动；旧屏代码保留但不挂载，P1 再处理；真实视觉与截图验收交 Lead/用户。

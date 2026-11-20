@@ -63,6 +63,11 @@ export function mountTabManager(options) {
     <span class="main-tab-close" data-tab-close="${escapeHtml(tab.id)}" role="button" aria-label="关闭 ${escapeHtml(tab.title)}">×</span>
   </button>`;
 
+  const scrollActiveIntoView = (tabList) => {
+    const active = tabList.querySelector('.main-tab.is-active');
+    active?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  };
+
   const contentMarkup = (tab) => {
     if (tab?.kind === 'architecture') return '<div class="architecture-host" data-architecture-host></div>';
     return `<div class="empty-state" data-testid="empty-state">${getState().activity === 'architecture' ? EMPTY_ARCHITECTURE_TEXT : EMPTY_TEXT}</div>`;
@@ -84,6 +89,7 @@ export function mountTabManager(options) {
         continue;
       }
       tabList.innerHTML = target.tabs.map((tab) => tabMarkup(tab, tab.id === target.activeTabId, regionId)).join('');
+      scrollActiveIntoView(tabList);
       architectureViews.get(regionId)?.destroy?.();
       architectureViews.delete(regionId);
       const active = activeTabFor(state, regionId);
@@ -181,6 +187,13 @@ export function mountTabManager(options) {
       store.dispatch(actions.focusRegion(regionId));
       render();
     });
+    tabList.addEventListener('wheel', (event) => {
+      if (tabList.scrollWidth <= tabList.clientWidth) return;
+      const delta = event.deltaY !== 0 ? event.deltaY : event.deltaX;
+      if (!delta) return;
+      event.preventDefault();
+      tabList.scrollLeft += delta;
+    }, { passive: false });
     tabList.addEventListener('click', (event) => {
       const target = event.target instanceof Element ? event.target.closest('[data-tab-id]') : null;
       if (!target) return;

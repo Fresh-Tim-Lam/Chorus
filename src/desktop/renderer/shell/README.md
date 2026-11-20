@@ -9,7 +9,7 @@
 - `agent-catalog.js`：P0 declared Agent family 静态 catalog（shared/workspace 两组，不接 `/api/team`、不伪造 live 状态）；
 - `agent-list.js`：Agent 左栏列表（组折叠、选中/键盘、loading/empty/error/retry；selection 从 ShellState getter/action 读写；点击开 `agent:<id>` 详情到 activeRegion）；
 - `tab-model.js`：UI-27 纯页签兼容层（保留给旧单测；运行时由 [`state/README.md`](state/README.md) 的 ShellState 接管）；
-- `tabs-view.js`：region A/B 各自 tab 条/内容 DOM、关闭/中键/键盘/空态、右键三项、UI-35 内容缓存（region:tab）；只读 store/发 action，不存 tabs；视图内导航跨另一 region，非上下文入口 activeRegion；
+- `tabs-view.js`：region A/B 各自 tab 条/内容 DOM、关闭/中键/键盘/空态、右键三项、UI-35 内容缓存（region:tab）；只读 store/发 action，不存 tabs；视图内导航跨另一 region，非上下文入口 activeRegion；tab bar 溢出时 wheel deltaY 横滚、active scrollIntoView；
 - `tab-context-menu.js`：UI-35 页签右键菜单（关闭/关闭其他/关闭右侧页签；Esc/外部/键盘关闭；无分屏/移动项）；
 - [`state/README.md`](state/README.md)：UI-35 ShellState 单源状态机（activity/sidebar/regions/activeRegion/selection/agentContext/fileTree/contextMenu + selectors/actions/store）；
 - [`architecture/README.md`](architecture/README.md)：UI-28/31 架构占位（declared 8 节点/10 边、固定分层自动适配、节点 popover 仅【详情】，无 Fit/缩放）；
@@ -36,7 +36,7 @@
 - region A 必有，B 由视图内导航创建；B 空自动折叠；每 region≤10；关闭 active 取右邻居再左邻居；关闭 B 最后自动折叠；
 - 非上下文入口（左栏 Agent/Files、架构侧栏工作区）→ activeRegion；同 type 加/聚焦，异 type 替换 activeRegion；视图内导航（架构节点 popover→Agent、Agent session 文件引用→file）→ **另一半 region**；只有 A 时创建 B；B 同 type 加/聚焦、异 type 整个替换；目标已开聚焦；目标满 10 toast 且状态不变；源 region 原 active 保留；
 - <900px 禁创建 B，视图内导航降级 source region（异 type 替换、同 type 添加）；已有两区缩窄自动 merge：同 type 合并（≤10，否则保留两区+toast），异 type 按 activeRegion 保留一侧并 toast；窗口变宽不自动建 B；
-- 主区没有全局 tab 栏；每个 region 一条 tab 条；activeRegion 视觉由 tab 激活/点击区分；
+- 主区没有全局 tab 栏；每个 region 一条 tab 条；activeRegion 视觉由 tab 激活/点击区分；tab bar 溢出时 wheel deltaY 横滚且不滚页面/不切 active，active scrollIntoView；横向滚动条仅 tab bar、2px；
 - 右键菜单为 ShellState contextMenu 单开，仅关闭/关闭其他/关闭右侧；Esc、外部 pointerdown、resize 关闭；↑↓/Home/End 移动菜单焦点；
 - activity 只由 activity bar 显式改变，tab 激活不改 activity/sidebar；Architecture 只切侧栏、不自动开图、不自动收；点工作区条目才开/聚焦；侧栏可手动折叠；
 - activity bar 支持 ↑/↓/Home/End 移动 + Enter/Space 切换；workspace 列表支持键盘移动/active aria；切模式时若焦点在侧栏内，移到对应 active 控件；

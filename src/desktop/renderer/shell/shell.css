@@ -441,7 +441,34 @@ body {
   min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
-  scrollbar-width: thin;
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+.main-tabs::-webkit-scrollbar {
+  width: 2px;
+  height: 2px;
+}
+
+.main-tabs::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.main-tabs::-webkit-scrollbar-thumb {
+  min-height: 24px;
+  border-radius: 1px;
+  background: var(--color-border-strong, var(--color-border));
+}
+
+.main-tabs::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-tertiary);
+}
+
+.main-tabs::-webkit-scrollbar-button,
+.main-tabs::-webkit-scrollbar-corner {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .main-tab {
