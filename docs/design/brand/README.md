@@ -19,7 +19,8 @@
 | [`frontend-files-layout-options.md`](frontend-files-layout-options.md) | **Files 布局重做选项（task-75）**：A VS Code 式 / B 文档工作台 / C 最小改动；树/文本导航、layout v1、UI-13..、5 个待拍板问题 | 方案草案 2026-11-19（**待用户拍板**） |
 | [`frontend-sessions.md`](frontend-sessions.md) | **Sessions（task-77）**：Command→Sessions（6 nav）、混合会话流/五状态/context/composer/Advanced、UI-17..、待拍板 | P0 设计草案 2026-11-19（待 Lead/dev） |
 | [`frontend-shell-vscode.md`](frontend-shell-vscode.md) | **历史 7 nav Shell（task-80）**：Files 顶级/多工作区/UI-21..；**task-106 已取代，仅历史参考** | 已被取代（2026-11-19） |
-| [`frontend-minimal-shell.md`](frontend-minimal-shell.md) | **最小前端壳 v0.4（task-106/115/121/123）**：双单类型 region `{type,tabs,activeTabId}`、异类型整区替换、同类型加/聚焦、popover、右键仅关闭、窄窗/合并、UI-35..39 | P0 设计草案 2026-11-20（当前实现依据） |
+| [`frontend-minimal-shell.md`](frontend-minimal-shell.md) | **最小前端壳 v0.4（历史，task-106/115/121/123）**：布局/内容/旧 v0.4 参考；**控件状态机已被 `frontend-main-state.md` v0.5 取代** | 历史布局参考（2026-11-20） |
+| [`frontend-main-state.md`](frontend-main-state.md) | **主页面状态机 v0.5（task-127，唯一权威）**：`Empty/Single/Dual`、File/Agent/Architecture Page、有向触发、源不可替换、冷却/保存/退出、快照 key、UI-40..44 重写 | P0 设计 v0.5 2026-11-20（当前状态机依据） |
 | [`frontend-annotation-triage.md`](frontend-annotation-triage.md) | **批注 Triage（task-82）**：来源/角色/字段/verdict/状态回写；当前 3 open + 1 deleted 归口；Lead 只路由不判 UI | 流程规范 2026-11-19（生效） |
 | [`frontend-visual-handoff.md`](frontend-visual-handoff.md) | **视觉交付清单 v0.2（task-61）**：图标/空态插画/决策卡状态/布局 chrome、命名目录与验收；**task-68 追加 P0-E Files 图标（§3.6）** | P0 清单 v0.2 + P0-E 增量（2026-11-19） |
 | [`frontend-visual-review.md`](frontend-visual-review.md) | **视觉资产评审 v0.2（task-66）**：对 92 个交付文件独立核验，verdict=request-changes；必改 M1–M5、可选 O1–O7、v0.3 要求与证据 | 评审记录 2026-11-19（v0.3 已复审通过，见下条） |

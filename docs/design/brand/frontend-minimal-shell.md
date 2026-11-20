@@ -4,6 +4,7 @@
 > **目标读者**：用户（继续指挥）、Lead（排期/验收）、dev-implementer（UI-35..）、design-lead（状态机 owner）、visual-designer、slow-leader。
 > **关联文档**：[`frontend-shell-vscode.md`](frontend-shell-vscode.md)（历史 7 nav，已废）、[`frontend-annotation-triage.md`](frontend-annotation-triage.md)、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)（文件树/预览）、[`frontend-sessions.md`](frontend-sessions.md)（旧会话内容参考）、[`../../../docs/architecture/overview.md`](../../../docs/architecture/overview.md)、[`../../../docs/architecture/multi-workspace.md`](../../../docs/architecture/multi-workspace.md)（P1）、[`../../../src/desktop/renderer/shell/shell.js`](../../../src/desktop/renderer/shell/shell.js)、[`../../../src/desktop/renderer/shell/state/shell-state.js`](../../../src/desktop/renderer/shell/state/shell-state.js)、[`../../../src/desktop/renderer/shell/state/tab-id.js`](../../../src/desktop/renderer/shell/state/tab-id.js)、[`../../../src/desktop/renderer/index.html`](../../../src/desktop/renderer/index.html)、[`../../../AGENTS.md`](../../../AGENTS.md)（L6/L12）。
 > **状态**：**P0 最小壳 v0.4（2026-11-20，task-123）**；只写 `docs/design/brand/`，不改 src/资产、不 commit；**design-lead 是控件状态机 owner**；dev 已实现并验证，本文按最终语义收口。
+> **v0.5 取代声明（2026-11-20，task-127）**：**控件状态机以 [`frontend-main-state.md`](frontend-main-state.md) v0.5 为唯一权威**。本文仅保留布局/内容/旧 v0.4 参考；Activity 作为页面触发、`activeRegion` 顶层、sidebar 直接替换 activeRegion、立即整体替换等规则**已作废**。新实现按 MainState（Empty/Single/Dual）与有向触发重写。
 
 ## 0. 一页结论
 
