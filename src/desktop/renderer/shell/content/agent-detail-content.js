@@ -1,7 +1,12 @@
-/** UI-35 Agent 页：declared 详情 + session 同页；session 文件引用来自真实 workspace tree。 */
+/** UI-38 Agent 页：declared 详情 + Lead 真实 commands/result + composer；其他 Agent P1 提示。 */
 import { api } from '../../api.js';
 import { escapeHtml } from '../../render-utils.js';
 import { loadFamilyCatalog } from '../architecture/architecture-catalog.js';
+
+const MAX_TEXT_LENGTH = 4000;
+const POLL_MS = 1200;
+const TERMINAL = new Set(['completed', 'failed']);
+const STATUS_LABEL = { queued: 'queued', running: 'running', completed: 'completed', failed: 'failed', pending: 'pending' };
 
 function edgeRows(edges, nodes, direction, targetId) {
   return edges
@@ -24,23 +29,156 @@ export function buildAgentDetail(workspace, agentId) {
   };
 }
 
-const sessionMarkup = (files) => {
-  const items = files.length
-    ? files.map((file) => `<li><button class="agent-file-link" type="button" data-agent-file-path="${escapeHtml(file)}">${escapeHtml(file)}</button></li>`).join('')
-    : '<li class="agent-session-empty" data-testid="agent-session-files-empty">暂无可打开的工作区文件</li>';
-  return `<section class="agent-session" data-testid="agent-session">
-    <header class="detail-subhead"><h2>Session</h2><span class="content-note">declared · P0 未接入实时会话</span></header>
-    <div class="agent-session-state" data-testid="agent-session-state">当前仅展示 declared 关系与该 Agent workspace 的文件引用；不伪造消息/运行态。</div>
-    <h3>文件引用</h3>
-    <ul class="agent-file-list" data-testid="agent-session-files">${items}</ul>
-  </section>`;
+const formatTime = (value) => {
+  if (!value) return '—';
+  const date = typeof value === 'number' ? new Date(value) : new Date(String(value));
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleString('zh-CN', { hour12: false });
 };
+
+const statusOf = (command) => command?.result?.status ?? command?.status ?? 'pending';
+export const recentCommands = (commands, limit = 12) => (Array.isArray(commands) ? [...commands] : [])
+  .sort((a, b) => (a?.ts ?? 0) - (b?.ts ?? 0))
+  .slice(-limit);
+const resultOf = (command) => {
+  const value = command?.result?.result ?? command?.result?.error ?? '';
+  if (!value) return '';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'object' && typeof value.message === 'string') return value.message;
+  return JSON.stringify(value);
+};
+
+function commandMarkup(command) {
+  const status = statusOf(command);
+  const label = STATUS_LABEL[status] ?? status;
+  const result = resultOf(command);
+  const completed = command.result?.completedAt;
+  return `<article class="agent-command" data-command-id="${escapeHtml(command.id)}" data-command-status="${escapeHtml(status)}">
+    <header class="agent-command-head"><span class="agent-command-id">${escapeHtml(command.id)}</span><span class="agent-command-status is-${escapeHtml(status)}">${escapeHtml(label)}</span><time>${escapeHtml(formatTime(command.ts))}</time></header>
+    <div class="agent-command-text">${escapeHtml(command.text ?? '')}</div>
+    ${result ? `<pre class="agent-command-result" data-testid="agent-command-result">${escapeHtml(String(result))}</pre>` : ''}
+    <div class="agent-command-meta">actor ${escapeHtml(command.actor ?? 'user')}${completed ? ` · 完成 ${escapeHtml(formatTime(completed))}` : ''}</div>
+  </article>`;
+}
+
+const filesMarkup = (files) => (files.length
+  ? files.map((file) => `<li><button class="agent-file-link" type="button" data-agent-file-path="${escapeHtml(file)}">${escapeHtml(file)}</button></li>`).join('')
+  : '<li class="agent-session-empty" data-testid="agent-session-files-empty">暂无可打开的工作区文件</li>');
+
+const sessionMarkup = (isLead) => `<section class="agent-session" data-testid="agent-session">
+  <header class="detail-subhead"><h2>Session</h2><span class="content-note">${isLead ? 'Lead runtime · 真实记录' : 'declared · P1 未接入'}</span></header>
+  <div class="agent-session-state" data-testid="agent-session-state">${isLead ? '读取 /api/commands 的 Lead 命令与结果；仅提交真实 runtime 消息，不伪造执行。' : '该 Agent 的实时 session P1 未接入；仅展示 declared 关系与 workspace 文件引用。'}</div>
+  ${isLead ? '<div class="agent-command-list" data-testid="agent-session-commands"><div class="agent-session-empty">正在读取 Lead 命令记录…</div></div><form class="lead-composer" data-testid="lead-composer"><textarea data-testid="lead-composer-input" maxlength="4000" rows="3" placeholder="给 Lead 发一条消息（Ctrl/Cmd+Enter 发送，Enter 换行）"></textarea><div class="lead-composer-row"><span class="lead-composer-status" data-testid="lead-composer-status" role="status"></span><button type="submit" data-testid="lead-composer-send">发送</button></div></form>' : ''}
+  <h3>文件引用</h3>
+  <ul class="agent-file-list" data-testid="agent-session-files">${filesMarkup([])}</ul>
+</section>`;
+
+function mountLeadSession(element, { isDisposed }) {
+  const list = element.querySelector('[data-testid="agent-session-commands"]');
+  const form = element.querySelector('[data-testid="lead-composer"]');
+  const input = form?.querySelector('[data-testid="lead-composer-input"]');
+  const send = form?.querySelector('[data-testid="lead-composer-send"]');
+  const statusHost = element.querySelector('[data-testid="lead-composer-status"]');
+  let pollTimer = null;
+  let pollCommandId = null;
+  let inFlight = false;
+
+  const setStatus = (text, kind = '') => {
+    if (!statusHost) return;
+    statusHost.textContent = text;
+    statusHost.dataset.kind = kind;
+  };
+  const renderCommands = (commands) => {
+    if (!list) return;
+    const rows = recentCommands(commands);
+    list.innerHTML = rows.length ? rows.map(commandMarkup).join('') : '<div class="agent-session-empty">暂无 Lead 命令记录；发送第一条消息后在此显示。</div>';
+  };
+  const refresh = async () => {
+    if (isDisposed() || inFlight) return;
+    inFlight = true;
+    try {
+      const commands = await api.getCommands();
+      if (isDisposed()) return;
+      renderCommands(Array.isArray(commands) ? commands : []);
+      if (pollCommandId) {
+        const command = (Array.isArray(commands) ? commands : []).find((item) => item.id === pollCommandId);
+        const status = command ? statusOf(command) : 'pending';
+        if (TERMINAL.has(status)) {
+          pollCommandId = null;
+          if (pollTimer) { window.clearInterval(pollTimer); pollTimer = null; }
+          setStatus(`${command.id} ${status}`, status === 'completed' ? 'success' : 'error');
+        } else {
+          setStatus(`${pollCommandId} ${status === 'pending' ? 'queued/running' : status}…`, 'info');
+        }
+      }
+    } catch {
+      if (!isDisposed()) {
+        if (list) list.innerHTML = '<div class="agent-session-error" data-testid="agent-session-error">Lead 命令记录读取失败；稍后重试，不伪造记录。</div>';
+        setStatus('命令记录读取失败', 'error');
+      }
+    } finally {
+      inFlight = false;
+    }
+  };
+  const startPolling = (commandId) => {
+    pollCommandId = commandId;
+    if (pollTimer) window.clearInterval(pollTimer);
+    pollTimer = window.setInterval(() => { void refresh(); }, POLL_MS);
+    void refresh();
+  };
+  const submit = async () => {
+    if (!input || !send) return;
+    const text = input.value;
+    if (text.trim() === '') {
+      setStatus('消息不能为空', 'error');
+      input.focus();
+      return;
+    }
+    if (text.length > MAX_TEXT_LENGTH) {
+      setStatus(`消息最多 ${MAX_TEXT_LENGTH} 字符`, 'error');
+      input.focus();
+      return;
+    }
+    send.disabled = true;
+    setStatus('发送中…', 'info');
+    try {
+      const response = await api.postRuntimeMessage(text, 'user');
+      if (isDisposed()) return;
+      input.value = '';
+      input.focus();
+      setStatus(`已入队 · ${response.commandId} · ${response.status}`, 'info');
+      startPolling(response.commandId);
+    } catch (error) {
+      if (!isDisposed()) {
+        setStatus(`发送失败：${error instanceof Error ? error.message : '网络错误'}`, 'error');
+        input.focus();
+      }
+    } finally {
+      if (!isDisposed() && send) send.disabled = false;
+    }
+  };
+
+  form?.addEventListener('submit', (event) => { event.preventDefault(); void submit(); });
+  input?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      void submit();
+    }
+  });
+  void refresh();
+  return () => {
+    if (pollTimer) window.clearInterval(pollTimer);
+    pollTimer = null;
+    pollCommandId = null;
+  };
+}
 
 export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () => undefined } = {}) {
   const element = document.createElement('section');
   element.className = 'content-pane agent-detail-content';
   element.dataset.testid = 'agent-detail';
   let disposed = false;
+  let stopSession = null;
   const agentId = tab.agentId ?? tab.id.replace(/^agent:/, '');
   const detail = buildAgentDetail(workspace, agentId);
   if (!detail) {
@@ -48,6 +186,7 @@ export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () =
     return { element, destroy: () => { disposed = true; } };
   }
   const { node, incoming, outgoing } = detail;
+  const isLead = agentId === 'lead';
   const scope = node.scope === 'workspace' ? `workspace · ${escapeHtml(node.workspaceId ?? 'current')}` : escapeHtml(node.scope ?? 'unknown');
   element.innerHTML = `<header class="content-header"><div class="content-heading"><span class="content-title">${escapeHtml(node.name)}</span><span class="content-badge">declared · 非实时</span></div><span class="content-meta">${escapeHtml(node.layer)}</span></header>
     <div class="detail-fields" data-testid="agent-detail-fields">
@@ -62,21 +201,27 @@ export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () =
       <section><h2>入边 ${incoming.length}</h2><ul data-testid="agent-incoming-edges">${incoming.length ? incoming.join('') : '<li class="detail-edge detail-edge--empty">无</li>'}</ul></section>
       <section><h2>出边 ${outgoing.length}</h2><ul data-testid="agent-outgoing-edges">${outgoing.length ? outgoing.join('') : '<li class="detail-edge detail-edge--empty">无</li>'}</ul></section>
     </div>
-    ${sessionMarkup([])}`;
-  const workspaceId = tab.workspaceId ?? workspace.id ?? 'chorus';
-  void api.getWorkspaceTree('', 1).then((data) => {
-    if (disposed) return;
-    const files = (Array.isArray(data?.entries) ? data.entries : []).filter((entry) => entry?.type === 'file' && typeof entry.path === 'string').slice(0, 8).map((entry) => entry.path);
-    const host = element.querySelector('[data-testid="agent-session"]');
-    if (!host) return;
-    host.outerHTML = sessionMarkup(files);
-    element.querySelectorAll('[data-agent-file-path]').forEach((button) => {
-      button.addEventListener('click', () => onOpenFile({ kind: 'file', workspaceId, path: button.getAttribute('data-agent-file-path') ?? '', title: button.textContent ?? '' }));
-    });
-  }).catch(() => {
-    if (disposed) return;
-    const host = element.querySelector('[data-testid="agent-session"]');
-    if (host) host.insertAdjacentHTML('beforeend', '<div class="agent-session-error" data-testid="agent-session-error">工作区文件引用读取失败；不伪造文件列表。</div>');
+    ${sessionMarkup(isLead)}`;
+  if (isLead) stopSession = mountLeadSession(element, { isDisposed: () => disposed });
+  const fileList = element.querySelector('[data-testid="agent-session-files"]');
+  fileList?.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('[data-agent-file-path]') : null;
+    if (!button) return;
+    const workspaceId = tab.workspaceId ?? workspace.id ?? 'chorus';
+    onOpenFile({ kind: 'file', workspaceId, path: button.getAttribute('data-agent-file-path') ?? '', title: button.textContent ?? '' });
   });
-  return { element, destroy: () => { disposed = true; } };
+  void api.getWorkspaceTree('', 1).then((data) => {
+    if (disposed || !fileList) return;
+    const files = (Array.isArray(data?.entries) ? data.entries : []).filter((entry) => entry?.type === 'file' && typeof entry.path === 'string').slice(0, 8).map((entry) => entry.path);
+    fileList.innerHTML = filesMarkup(files);
+  }).catch(() => {
+    if (!disposed) element.insertAdjacentHTML('beforeend', '<div class="agent-session-error" data-testid="agent-session-error">工作区文件引用读取失败。</div>');
+  });
+  return {
+    element,
+    destroy: () => {
+      disposed = true;
+      stopSession?.();
+    },
+  };
 }

@@ -1,6 +1,6 @@
 # src/desktop/renderer/ — Chorus 最小壳（UI-25/124）+ 旧屏历史模块
 
-> **用途**：Chorus 桌面壳前端。**UI-25/124 当前只挂载最小壳**：48px activity bar（Workspace / Agent Architecture，显式状态）、Workspace 左栏 Agent/Files 页签（UI-26 列表/树）、Architecture 左栏工作区列表（P0 仅 Chorus）、可手动折叠双模式侧栏、双独立 region A/B（每个是单一类型浏览器：architecture/agent/file；视图内导航跨 region）、Agent 架构声明式占位（节点 popover 仅详情）、File/Agent detail+session 只读内容；旧六屏代码保留为历史（不挂载、不删除 API/数据），旧 hash 只做重定向/一次性提示。
+> **用途**：Chorus 桌面壳前端。**UI-25/124/126 当前只挂载最小壳**：48px activity bar（Workspace / Agent Architecture，显式状态）、Workspace 左栏 Agent/Files 页签（UI-26 列表/树）、Architecture 左栏工作区列表（P0 仅 Chorus）、可手动折叠双模式侧栏、双独立 region A/B（每个是单一类型浏览器：architecture/agent/file；视图内导航跨 region）、Agent 架构声明式占位（节点 popover 仅详情）、File 只读内容、Agent detail；**Lead Session 展示真实 `/api/commands` 记录并可用 composer 发送 runtime 消息，其他 Agent 保留 P1 提示**；旧六屏代码保留为历史（不挂载、不删除 API/数据），旧 hash 只做重定向/一次性提示。
 > **目标读者**：UI 实现者、验收者、后续维护者。
 > **状态**：UI-25 壳 + UI-26 Workspace 左栏 + UI-27 动态 tabs + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + **UI-30 ShellState 单源状态** + UI-31 三视图/workspace 绑定 + **UI-32 Activity/双模式左栏** + UI-33 pane 状态 + **UI-34 旧规则退场** + UI-35 双独立 region + **UI-124 单类型 region 浏览器**（task-107..124，2026-11-20）；旧 7 nav/fixed pages 已退场；F12/主题 token/批注注入保留。
 
@@ -27,7 +27,7 @@
 
 ## 边界
 
-- UI-25/35 做壳/左栏/双 region tabs/架构占位 + File/Agent detail+session 只读内容；tab/active/activeRegion/selection/workspace/agentContext 只有 ShellState 一份，tabs-view/agent-list 只 dispatch/渲染；无全局 split；节点 popover 入口跨 region；非上下文入口 activeRegion；P0 无 conversation view；
+- UI-25/35/124/126 做壳/左栏/双 region tabs/架构占位 + File/Agent detail；Lead Session 使用真实 commands/result 与 composer，其他 Agent P1；tab/active/activeRegion/selection/workspace/agentContext 只有 ShellState 一份，tabs-view/agent-list 只 dispatch/渲染；无全局 split；节点 popover 入口跨 region；非上下文入口 activeRegion；无全局聊天面板；
 - UI-34/35 已断挂旧路径：全局 architecture singleton、activity 随 tab 自动变、Agent→conversation、无 workspace 的 `file:<path>`、全局 splitMove/activePane；旧 hash 仍只做重定向；
 - Agent 是 P0 declared catalog（不接 `/api/team`、不伪造 live 状态）；Files 复用现有 `ui/files-tree.js`/API；
 - 动态 tab 每 region≤10、**每 region 单一 kind（异 kind 整区替换）**、跨 region 可重复、architecture 每 region 每 ws singleton、file tree workspace 跟随 agentContext；P0 不持久化、不做自由停靠/同步滚动；
@@ -53,4 +53,4 @@
 - 新文件源码 ≤300 行；壳选择器：`[data-activity]` 2 个、`[data-sidebar-tab]` 2 个、`[data-testid="empty-state"]`、`[data-testid="screen-root"]`；不再有 `[data-nav]`/`[data-testid="shell-footer"]`；
 - 分屏/region：最多 2 region（A 必有，B 空折叠）、每 region≤10、**每 region 单一类型，绝不混排**；没有全局 splitMove；非上下文入口 activeRegion，视图内导航跨另一 region；<900px 禁建 B/降级同区，缩窄同 type merge≤10 否则保留、异 type 保留 active 侧；无可见 split 按钮；tab bar 溢出 wheel deltaY 横滚、2px 滚动条、active scrollIntoView；
 - 页面无外部 harness 名称/图标/字样；F12/devtools、主题 token、批注注入不回归；
-- 已知限制：UI-28 架构图是静态 declared 占位（8 节点/10 边，非真实注册表/消息流；无 Fit/缩放）；File 为只读（binary/too-large 状态）；Agent detail/session 为 declared，无 live；P0 无 conversation view、无多工作区切换（Architecture 列表仅 Chorus 占位）；无持久化/自由停靠/同步滚动；旧屏代码保留但不挂载，P1 再处理；真实视觉与截图验收交 Lead/用户。
+- 已知限制：UI-28 架构图是静态 declared 占位（8 节点/10 边，非真实注册表/消息流；无 Fit/缩放）；File 为只读（binary/too-large 状态）；Agent detail 为 declared；**Lead Session 的真实 runtime 结果依赖本机 runtime native binding（本环境探测为 failed，UI 如实展示错误）**，其他 Agent P1；无全局聊天面板、无多工作区切换（Architecture 列表仅 Chorus 占位）；无持久化/自由停靠/同步滚动；旧屏代码保留但不挂载，P1 再处理；真实视觉与截图验收交 Lead/用户。

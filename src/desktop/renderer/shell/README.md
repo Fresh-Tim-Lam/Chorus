@@ -18,7 +18,7 @@
 
 ## 边界
 
-- 不实现真实架构数据管道/实时状态（P0 declared 静态占位；P1 再接）；File 只读；P0 无 conversation view，Agent 详情+declared session 同页；
+- 不实现真实架构数据管道/实时状态（P0 declared 静态占位；P1 再接）；File 只读；Agent 详情+session 同页：Lead 读取真实 `/api/commands` 并可 composer 发送 runtime 消息，其他 Agent 明确 P1 无 composer；
 - 主区最多 A/B 两个独立 region；不做全局 tab 栏、splitMove、跨 region 移动 tab、自由停靠、持久化、同步滚动/编辑；刷新回单 region 空态；
 - Agent catalog 是声明式 P0，不消费 `/api/team`（开发团队 roster 语义不同）、不显示假绿点/实时状态；
 - 不接管 F12/devtools、主题 token、批注注入（由 main/index 保留）；不新增旧 7 nav。
