@@ -1,16 +1,16 @@
-# 主页面状态机 v0.5（task-127）：Empty / Single / Dual + 有向触发
+# 主页面状态机 v0.6（P0 定稿，v1.0 语义）：Empty / Single / Dual + 有向触发
 
 > **用途**：用户指出 v0.4 的根因是**把 Activity 按钮当成“打开到 active region 并替换其 type”**，导致 Agent 页被架构图整页顶掉。本文重新抽象唯一权威的控件状态机：`MainState = Empty | Single(Page) | Dual(left,right,activeSide)`；Page 类型 File / Agent / Architecture；页面间是有向触发，源页面永不替换，目标页冷却→保存现场→退出→被目标类型替换。**只设计，不写代码**。
-> **目标读者**：用户（拍板两个开放点）、Lead（排期/验收）、dev-implementer（UI-40..重写）、design-lead（状态机 owner）、visual-designer、slow-leader。
-> **唯一权威**：**控件状态机以本文 v0.5 为准**。`frontend-minimal-shell.md` v0.4 仅保留布局/内容参考；其 Activity 作为页面触发、`activeRegion` 直接替换、v0.4 region 顶层模型**作废**（§9）。
+> **目标读者**：用户（已拍板）、Lead（排期/验收）、dev-implementer（UI-40..重写）、design-lead（状态机 owner）、visual-designer、slow-leader。
+> **唯一权威**：**控件状态机以本文 v0.6（P0 定稿，等同 v1.0 语义）为准**。`frontend-minimal-shell.md` v0.4 仅保留布局/内容参考；其 Activity 作为页面触发、`activeRegion` 直接替换、v0.4 region 顶层模型**作废**（§9）。
 > **关联文档**：[`frontend-minimal-shell.md`](frontend-minimal-shell.md)（布局/旧 v0.4，历史）、[`frontend-system.md`](frontend-system.md)（体系）、[`frontend-inventory.md`](frontend-inventory.md)（可执行清单）、[`frontend-annotation-triage.md`](frontend-annotation-triage.md)、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)、[`../../../src/desktop/renderer/shell/state/shell-state.js`](../../../src/desktop/renderer/shell/state/shell-state.js)、[`../../../src/desktop/renderer/shell/state/selectors.js`](../../../src/desktop/renderer/shell/state/selectors.js)、[`../../../src/desktop/renderer/shell/tabs-view.js`](../../../src/desktop/renderer/shell/tabs-view.js)、[`../../../src/desktop/renderer/shell/shell.js`](../../../src/desktop/renderer/shell/shell.js)、[`../../../AGENTS.md`](../../../AGENTS.md)（L6/L12）。
-> **状态**：**P0 设计 v0.5（2026-11-20，task-127）**；只写 `docs/design/brand/`，不改 src/资产、不 commit；design-lead 是控件状态机 owner；两个开放点待用户拍板（§10），dev 在拍板后重写。
+> **状态**：**P0 定稿 v0.6 / v1.0 语义（2026-11-20，task-128）**；只写 `docs/design/brand/`，不改 src/资产、不 commit；design-lead 是控件状态机 owner；用户已拍板两个开放点（§10），dev 按 UI-40..44 重写。
 
 ## 0. 一页结论
 
 - **根因裁决**：`Activity` 点击被实现为“在 activeRegion 打开页面”；`openInRegion` 遇到不同 type 直接替换 activeRegion，等价于**替换源页面**。Activity 应是**侧栏上下文切换**，不是页面触发。侧栏条目/页面内导航才是触发；触发源页面永不替换，目标永远是**另一个分页面槽位**。
 - **MainState**：`Empty | Single(Page) | Dual(left,right,activeSide)`；Dual 是复合状态（两侧 Page + activeSide + 可选 transition）。
-- **Page**：`type ∈ file|agent|architecture`；同 type 的 tabs（推荐，待用户拍板）；Page 有自现场（scroll/selection/draft/active tab 等）。
+- **Page**：`type ∈ file|agent|architecture`；**已拍板保留同类型 tabs**；Page 有自现场（scroll/selection/draft/selectedNode/popover，仅状态）。
 - **有向触发**：`architecture→agent`、`agent→file`、`activity/sidebar→page`；源页面不替换；Single 下目标类型不同时，若主区可承载两页则创建另一页，否则 **no-op**（绝不替换源）。
 - **目标页替换**：目标 Page `active/background → cooling → saved → exiting → 新 Page(type=target)`；源页保持；替换完成后 activeSide=目标。冷却期间阻塞新触发。
 - **P0**：现场/主状态**不跨重启持久化**（默认内存）；两个开放点：a) 每 Page 是否保留同类型 tabs；b) 被替换 Page 现场是否在同会话恢复。
@@ -35,13 +35,13 @@
 
 ### 1.2 v0.4 作废清单
 
-| v0.4 | v0.5 |
+| v0.4 | v0.6 |
 |---|---|
 | Activity 按钮直接打开/替换 activeRegion 页面 | **Activity 只切侧栏上下文；不产生页面触发** |
 | 非上下文入口（sidebar）直接作用 activeRegion 并替换其 type | sidebar 条目是**有向触发**：source=active page，target=另一槽位；源不替换 |
 | `MainState` 等价于 `{regions:{A,B}}` | 顶层 `Empty/Single/Dual`；Page 才是页面单位；region 是布局实现 |
 | 跨类型“立即整区替换” | 目标页 `cooling→saved→exiting→replace`；源不变 |
-| 同类型 tab 只在 region 内 | 同类型 tab 在 Page 内（推荐）；跨类型永不同栏 |
+| 同类型 tab 只在 region 内 | 同类型 tab 在 Page 内（已拍板）；跨类型永不同栏 |
 | 窄窗 merge/保留 activeRegion | Dual 容量丢失 → 收敛到 Single(active Page)；另一 Page cooling/exit |
 | v0.3 对侧保留后台异类页签 | 仍然作废；异类型目标页整体退出，不后台保留 |
 
@@ -58,11 +58,11 @@ type MainState =
 
 type Page = {
   type: PageType;
-  // 推荐：保留同类型 tabs（待用户拍板 a）；若拍板 no，则 tabs.length 恒为 1
+  // 用户已拍板：保留同类型 tabs（仍不混栏）
   tabs: PageTab[];
   activeTabId: string | null;
-  status: 'active' | 'background' | 'cooling' | 'exiting';
-  scene: PageScene;       // 当前现场（运行中）
+  status: 'active' | 'background' | 'cooling' | 'saved' | 'exiting' | 'restoring';
+  scene: PageScene;       // 仅可序列化 UI 状态；不含渲染数据
 };
 
 type PageTab =
@@ -84,19 +84,25 @@ type Transition = {
 type PageScene = {
   version: 'chorus.pageScene.v1';
   pageType: PageType;
-  identity: string;              // type + 主身份（见 §6.2）
+  identity: string;              // 页面身份（type + 主身份，见 §6.1）
+  tabIds: string[];              // 只存 tab 身份，不存内容
   activeTabId: string | null;
-  tabIds: string[];
-  scrollByTab: Record<string, number>;
-  selectedId: string | null;     // architecture node / agent selection
-  draft: string | null;          // Agent composer/输入草稿（如有）
+  scrollByTab: Record<string, number>; // 每 tab 的滚动位置
+  selection: PageSelection | null;     // 选中身份，不存对象副本
+  draft: string | null;                // 用户未提交草稿（可序列化）
+  selectedNodeId: string | null;       // architecture 选中节点
+  popover: PagePopover | null;         // 节点 popover 身份/锚点
 };
+
+type PageSelection = { kind:'agent'|'file'|'architecture-node'; id:string };
+type PagePopover = { nodeId:string; anchor:'node'|'canvas'; pinned:boolean };
 ```
 
 - `MainState` 是**唯一**控制页面布局/替换的状态；不得再用 `activeRegion` 作为顶层。
 - `Page` 是**单类型页面**；`Page.tabs` 全为同一 `PageType`；不同类页签永不同栏。
 - `Dual` 必须两侧 Page 均非空；任一 Page 空 → 收敛 Single/Empty（§5.3）。
 - `Transition` 只在跨类型替换时存在；同类型打开/聚焦不创建 transition。
+- **scene 只存可序列化 UI 状态**（身份/active/scroll/selection/draft/selectedNode/popover）；**禁止** API 响应、文件内容、HTML、命令结果、DOM/节点实例或任何渲染数据。
 - 组件（sidebar/tabs/content）只读 snapshot + dispatch action；不得维护自己的 page/tab/active 状态。
 
 ## 3. MainState 转换图
@@ -160,17 +166,19 @@ type PageScene = {
 
 - **不同类页签绝不能同栏**：File/Agent/Architecture 永不混排；跨类型只能通过**目标 Page 替换**。
 - 同一 Page 内 tabs 必须同 type；每 Page 的 activeTab 唯一；每 Page tabs ≤10。
-- **推荐（待用户拍板 a）Page 保留同类型 tabs**：不是全局 tab，只是该 Page 内的同类型页；这样 File 可多文件、Agent 可多 Agent、Architecture 可多 workspace。
-- 若用户拍板 **不保留**：Page 只有 1 个 view，同类型触发需另开 Page 或替换；这会显著改变双页语义，需用户确认后改 v0.6。
+- **用户已拍板：Page 保留同类型 tabs**：不是全局 tab，只是该 Page 内的同类型页；File 可多文件、Agent 可多 Agent、Architecture 可多 workspace；仍严格同类型，不混栏。
+- 同类型 tab 命中：同 identity 聚焦现有 tab；否则追加；每 Page ≤10。
 
-### 4.2 PageScene（每页自己的现场）
+### 4.2 PageScene（每页自己的现场，只存状态）
 
-- 最小字段：`activeTabId`、`tabIds`、`scrollByTab`、`selectedId`、`draft`（有则保存）。
-- 类型附加：
-  - FilePage：滚动位置、光标/选区（P0 可仅滚动）。
-  - AgentPage：滚动位置、选中消息/文件引用、composer 草稿（P0 可仅滚动/草稿）。
-  - ArchitecturePage：缩放/平移、选中节点、workspace filter。
+- **允许字段**：`pageType`、`identity`、`tabIds`（身份列表）、`activeTabId`、每 tab 的 `scroll`、`selection`（身份）、`draft`（未提交文本）、`selectedNodeId`、`popover`（node/anchor/pinned）。
+- **禁止字段**：API 响应/实体对象、文件内容或编辑器 buffer、HTML/outerHTML、命令结果/日志正文、DOM 节点/事件对象、图片/二进制、渲染缓存。
+- 类型附加状态：
+  - FilePage：每 tab 滚动位置、（可选 P0）selection 光标/行号；不含文件文本。
+  - AgentPage：滚动位置、选中消息/文件引用 id、composer 草稿；不含消息内容。
+  - ArchitecturePage：缩放/平移、选中节点 id、popover 身份；不含节点/边数据。
 - 现场**不跨重启持久化**（P0）；见 §6。
+- scene 只是**恢复提示**：恢复时必须按 identity 重新拉数据，拿到数据后再套 scroll/selection/draft/popover；不得先渲染 scene 里的旧数据。
 
 ## 5. 有向触发、冷却、保存、退出、恢复
 
@@ -221,9 +229,29 @@ target.status: active|background
 
 - 顺序不可跳过；`cooling` 期间目标页不可点击/输入；source 页保持可用（P0 建议 source 可继续，但新触发被忽略）。
 - 冷却/退出期间 `transition != null`；任何新 trigger **no-op**（P0 不排队）。
-- 退出后旧 Page 的 tabs/内容不再存在于 MainState；旧 Page 现场在内存 archive，P0 是否恢复见 §6.3/§10b。
+- 退出后旧 Page 的 tabs/内容不再存在于 MainState；旧 Page 现场写入内存 archive（仅 scene 状态，不含渲染数据）。
 - `reduced-motion`：cooling/exiting 视觉时长 0，但 scene 保存/状态替换逻辑仍执行。
 - 同类型目标不进入 cooling：直接加/聚焦 tab，旧 active tab 留为同 Page 背景页签（这是页内导航，不是跨类型替换）。
+
+### 5.2.1 现场恢复生命周期（saved → restoring → active）
+
+当用户再次触发到**同一 page identity**、且 archive 有该 identity 的 scene：
+
+```text
+archive.scene(saved)
+  → new Page status = restoring      // 目标槽位先建 Page，显示 loading/骨架
+  → re-fetch by identity             // 按 tabIds/activeTabId 重新拉文件/Agent/架构数据
+  → data ready                       // 不得先渲染旧数据
+  → apply scene state                // scroll/selection/draft/popover/selectedNode
+  → status = active                  // activeSide=目标；source 保持
+```
+
+- `restoring` 期间：Page 只显示 loading/骨架与目标 tab 标题；不允许把 scene 的旧内容当数据渲染。
+- 数据拉取失败/identity 不存在：丢弃该 scene，Page 转 fresh 或错误态（按页面错误规范），不阻塞源页面；不伪造数据。
+- 恢复只发生在**新建 Page** 时；如果目标类型/identity 的 Page 已存在，只聚焦现有 Page，不再从 archive 恢复（避免覆盖当前状态）。
+- 成功恢复后从 archive **consume** 该 scene（移除），避免下次重复恢复过期状态；页面再次冷却时重新保存。
+- `restoring` 不是跨类型替换 transition；不改变源 Page，不阻塞源 Page（目标侧 loading 独立）。
+- P0 默认 loading 可见（不隐藏网络/解析耗时）；reduced-motion 只影响动画，不影响 loading。
 
 ### 5.3 Single 下点击 target 的确定规则
 
@@ -244,39 +272,49 @@ target.status: active|background
 场景 key（内存/P1 storage）:
   chorus.pageScene.v1:<pageType>:<identity>
 
-identity:
-  file:          file:<workspaceId>:<path>
-  agent:         agent:<agentId>
-  architecture:  architecture:<workspaceId>
+identity（只存身份，不含内容）:
+  architecture:  <workspaceId>              // 例 Chorus
+  agent:         <agentId>                  // 例 workspace-agent
+  file:          <workspaceId>:<path>       // 例 Chorus:src/desktop/renderer/shell/shell.js
 
 示例:
-  chorus.pageScene.v1:architecture:architecture:Chorus
-  chorus.pageScene.v1:agent:agent:workspace-agent
-  chorus.pageScene.v1:file:file:Chorus:src/desktop/renderer/shell/shell.js
+  chorus.pageScene.v1:architecture:Chorus
+  chorus.pageScene.v1:agent:workspace-agent
+  chorus.pageScene.v1:file:Chorus:src/desktop/renderer/shell/shell.js
 ```
 
-- 写入时机：目标 Page 进入 `saved` 时；只保存当前 Page 的 scene（含 tabs/active/scroll/selection/draft）。
-- 内存 archive：`Map<sceneKey, PageScene>`，P0 建议 LRU ≤8；关闭/替换不立即删除，供同会话恢复判断。
+- 写入时机：目标 Page 进入 `saved` 时；保存**当前 Page 的 scene 状态**（tabIds/activeTabId/scroll/selection/draft/selectedNode/popover）。
+- **禁止写入**：API 响应、文件内容/buffer、HTML、命令结果/日志正文、DOM/节点实例、图片/二进制、渲染缓存。scene 必须可 JSON 序列化且通过 purity 测试。
+- 内存 archive：`Map<sceneKey, PageScene>`；P0 **LRU 最多 8 个 scene、单 scene ≤8KB、总预算 ≤64KB**；命中/写入 touch，超限淘汰最久未用；不立即删除旧 Page，直到恢复/失败/LRU。
 - P1 storage namespace：`chorus.pageScene.v1`（若未来持久化；P0 不写）。
 - MainState 若未来持久化：`chorus.mainState.v1`（P0 不写；见 §6.3）。
 
-### 6.2 何时恢复
+### 6.2 恢复：先拉数据、loading、再套状态
 
-- 恢复入口：新 Page 创建时，若其 `pageType + identity` 在内存 archive 中有 scene，且用户拍板 b 为“同会话恢复”，则应用 scene（scroll/activeTab/selection/draft）；否则 fresh。
+- 恢复入口：**新建 Page** 时，若 `pageType + identity` 在内存 archive 中有 scene，则 Page 以 `status='restoring'` 创建。
+- 恢复顺序（不可反）：
+  1. 用 `tabIds/activeTabId` 重建 Page tab 外壳（只显示标题/loading）；
+  2. 按 identity 重新拉取 active tab 数据（文件/Agent/架构）；背景 tabs 可 lazy 拉取；
+  3. active tab 数据 ready → 应用该 tab 的 `scroll/selection/draft/selectedNode/popover`；
+  4. `status='active'`；背景 tab 激活/加载后各自应用自己的 scene；
+  5. 成功恢复后 archive **consume** 该 scene；失败则丢弃 scene（页面 fresh/错误态）。
 - 只恢复**同 session、同 workspace、同 page identity**；不跨重启；不跨 workspace。
-- 页面数据（文件内容/Agent 消息/架构数据）重新加载；scene 不替代数据。
+- scene 不是数据源，不得在数据 ready 前渲染旧内容；loading 必须可见（不隐藏网络/解析耗时）。
+- 若目标 Page 已存在（同 type+identity）→ 只聚焦现有 Page，不从 archive 恢复，避免覆盖当前状态。
+- 恢复期间源 Page 不变；`restoring` 不算跨类型 transition；源可用。
 
-### 6.3 P0 持久化（推荐默认）
+### 6.3 P0 持久化（已拍板）
 
-- **P0 不跨重启持久化**：MainState、Page tabs、scene archive 均在内存；刷新回 `Empty`（或实现可选恢复 `activeSide`，但 P0 默认不写 localStorage）。
-- `chorus.mainState.v1`、`chorus.pageScene.v1` 仅作为 P1 key 预留；P0 不写。
-- 现场恢复默认：**同会话内按 identity 恢复（内存）**；是否采用由用户拍板 b。若用户希望更简单，可选“不恢复，永远 fresh”。
+- **P0 不跨重启持久化**：MainState、Page tabs、scene archive 均在内存；刷新回 `Empty`。
+- `chorus.mainState.v1`、`chorus.pageScene.v1` 仅作为 P1 key 预留；P0 不写 localStorage。
+- 现场恢复：**同会话内按 identity 恢复（内存）**；刷新/重启不恢复。
+- 约束一句话：**scene 只存可序列化 UI 状态标识，绝不存渲染数据；恢复先按 identity 拉数据并 loading，再套状态；源页面永不替换。**
 
 ## 7. Dual 复合状态 / 关闭 / 窄窗 / 空态
 
 ### 7.1 Dual 复合状态
 
-- `left/right` Page 均非空；`activeSide` 是当前焦点；一个 Page `active`，另一个 `background`（transition 时目标 `cooling/exiting`）。
+- `left/right` Page 均非空；`activeSide` 是当前焦点；一个 Page `active`，另一个 `background`（transition 时目标 `cooling/saved/exiting`；恢复时目标 `restoring`）。
 - 两侧各自独立 tabs/activeTab/scene；没有全局 tabs。
 - `activeSide` 变化：点击/聚焦一侧；打开目标触发后 activeSide=目标。
 - `transition != null` 时，Dual 仍存在但目标页不可交互；新触发 no-op。
@@ -325,47 +363,54 @@ identity:
 8. `transition != null` 时新触发/关闭目标 no-op；transition 最终必须清空。
 9. 关闭 Page 最后 tab → Page 消失；Dual→Single/Empty；Empty 无 activeSide。
 10. capacity 丢失：Dual→Single(active Page)，另一 Page 现场进入 archive，不混排。
-11. PageScene 只由 pageType+identity 索引；P0 不写 localStorage；不跨重启。
-12. 触发只由用户动作产生，渲染/数据刷新不得自动替换页面。
+11. PageScene 只由 pageType+identity 索引；**只含可序列化 UI 状态标识**；禁止 API 响应/文件内容/HTML/命令结果/DOM；P0 不写 localStorage；不跨重启。
+12. 恢复必须 `saved → restoring →（重新拉数据/loading）→ active`；数据未 ready 不得套/渲染旧数据；失败丢弃 scene。
+13. archive 同会话内存 + LRU（≤8 scene、单 scene ≤8KB、总 ≤64KB）；恢复成功 consume，失败丢弃。
+14. 触发只由用户动作产生，渲染/数据刷新不得自动替换页面。
 
 ## 9. v0.4 作废与 legacy 映射
 
-| v0.4 旧规则 | v0.5 替代 |
+| v0.4 旧规则 | v0.6 替代 |
 |---|---|
 | Activity 按钮 = 打开页面到 activeRegion | Activity 只切 sidebar；不产生页面触发 |
 | `activeRegion` 顶层模型 | `MainState` 顶层；Page 是单位 |
 | sidebar 条目直接替换 activeRegion 的 type | sidebar = Trigger；source=active Page；target=另一侧；source 永不替换 |
 | 跨类型立即整区替换 | 目标 Page cooling→saved→exiting→replace；源保留 |
-| 同类型 tabs 在 region | Page 内同类型 tabs（推荐）；跨类型不同栏 |
+| 同类型 tabs 在 region | Page 内同类型 tabs（已拍板）；跨类型不同栏 |
 | v0.3 对侧保留异类后台页签 | 仍作废；目标页整体退出 |
 | 窄窗合并 activeRegion 类型 | Dual→Single(active Page)；另一页冷却/exit |
 | `chorus.mainState`/Page scene 持久化 | P0 内存；P1 key 预留 |
 
 - 旧 hash/页面、F12/主题/批注板保留；sidebar/文件树/内容视图可复用，但 state 层重写。
 
-## 10. 两个必须用户拍板的点（推荐默认，不定稿）
+## 10. 用户已拍板（P0 定稿约束）
 
 ### a) 每个分页面内部是否保留同类型页签？
 
-- **推荐：保留**。FilePage 可多文件、AgentPage 可多 Agent、ArchitecturePage 可多 workspace；仍严格同类型，不混栏。
-- 影响：Page 状态增加 `tabs/activeTab`，冷却快照需保存整页 tabs；实现比单 view 复杂，但避免“每点一个文件就替换页面”。
-- 若选不保留：Page 只有 1 个 view；同类型触发需要创建另一个同类型 Page 或替换页，双页语义和 target 规则要重写，需另出 v0.6。
+- **已拍板：保留**。FilePage 可多文件、AgentPage 可多 Agent、ArchitecturePage 可多 workspace；仍严格同类型，不混栏。
+- Page 状态包含 `tabs/activeTab`；冷却快照保存整页 tab 身份与 active；恢复时重建 tab 外壳。
 
 ### b) 被替换页面现场再次触发时是否恢复？
 
-- **推荐：同会话内按 `pageType+identity` 在内存恢复；P0 不跨重启持久化。** 例：architecture:Chorus 被 Agent 替换后，下次再打开同一 workspace 架构时恢复 scroll/selected node；刷新/重启后 fresh。
-- 备选：完全不恢复（更简单、永远 fresh）；或恢复并写入 localStorage（P0 不做，P1 再议）。
-- 影响：恢复需要 scene archive + 数据重新加载；不恢复则“保存现场”只用于退出过渡，不提供回访连续性。
+- **已拍板：恢复，但只保留状态，不保留渲染数据。** scene 只含 page/tab identities、activeTab、scroll、selection、draft、selectedNode/popover 等可序列化状态；**禁止 API 响应、文件内容、HTML、命令结果、DOM**。
+- 恢复时按 identity **重新拉数据并 loading**，数据 ready 后再套 scene；失败丢弃 scene。
+- P0 **同会话内存恢复，不跨重启持久化**；scene archive LRU（≤8 scene、单 scene ≤8KB、总 ≤64KB）；恢复成功 consume。
+- 一句话约束：**scene 只存可序列化 UI 状态标识，绝不存渲染数据；恢复先按 identity 拉数据并 loading，再套状态；源页面永不替换。**
+
+### 剩余实现确认（非用户开放点）
+
+- 具体 loading 骨架/冷却时长由 visual/dev 在 P0 实现时定；不得改变状态机顺序与 source 保护。
+- 若后续要跨重启恢复，需另开 P1 设计（`chorus.mainState.v1`/`chorus.pageScene.v1`），P0 不写 localStorage。
 
 ## 11. Dev 重写拆分与验收（状态层重写，不做补丁）
 
 | 任务 | 内容 | 依赖 | 验收 |
 |---|---|---|---|
-| **UI-40 MainState 核心** | 新 `main-state` 纯模块：Empty/Single/Dual、Page、PageTab、Transition、selectors；替换 `shell-state.regions`；不保留 activeRegion 顶层 | 当前 shell | 状态单测；三态转换；Dual 复合；无 activeRegion 顶层 |
+| **UI-40 MainState 核心** | 新 `main-state` 纯模块：Empty/Single/Dual、Page/PageTab/PageScene/Transition、selectors；Page 保留同类型 tabs；替换 `shell-state.regions`；不保留 activeRegion 顶层 | 当前 shell | 状态单测；三态转换；Dual 复合；Page 同类型 tabs；无 activeRegion 顶层 |
 | **UI-41 Trigger Engine** | 有向触发图/载荷；source=active Page；target=另一侧；Single 同类型 tab/异类型 Dual/no-op；Activity 不触发页面 | UI-40 | 根因场景：Agent 页 + Activity Architecture/工作区点击 → Agent 不被替换；单/双/空；同/异类型 |
-| **UI-42 Page 生命周期/现场** | `cooling→saved→exiting→replace`；transition 阻塞；scene capture/restore；内存 archive；P0 不持久化 | UI-40/41 | 目标页冷却/退出/替换；源不变；transition 不叠加；快照 key；恢复按拍板 |
+| **UI-42 Page 生命周期/现场** | `active→cooling→saved→exiting→replaced`；`saved→restoring→active`；transition 阻塞；scene 只存状态标识；archive LRU/预算；恢复先拉数据/loading 再套状态；consume/失败丢弃 | UI-40/41 | 冷却/退出/替换；恢复加载顺序；scene purity（无 API/content/HTML/DOM）；LRU；源不变；transition 不叠加 |
 | **UI-43 UI 迁移** | Activity 只切 sidebar；sidebar 条目走 trigger；tabs/content/file tree 从 Page 读取；删除 activeRegion 替换路径；关闭/窄窗/Dual 收敛 | UI-40..42 | 两页/单页/空态；关闭；窄窗；无旧 activeRegion 替换 |
-| **UI-44 验收/退场** | v0.4 旧触发/activeRegion/merge 删除；旧 testid/hash/README/smoke；根因回归；F12/主题/批注板 | UI-40..43 | 根因场景；全量测试；截图；旧规则无残留 |
+| **UI-44 验收/退场** | v0.4 旧触发/activeRegion/merge 删除；旧 testid/hash/README/smoke；根因回归；F12/主题/批注板；scene purity/内存上限测试 | UI-40..43 | 根因场景；全量测试；截图；旧规则无残留；无渲染数据入 scene |
 
 - **最小顺序**：UI-40 → UI-41 → UI-42 → UI-43 → UI-44。
 - 关键回归用例（必须）：
@@ -374,6 +419,7 @@ identity:
   3. 再点 Agent 文件中引用 → FilePage 替换 Dual 的另一侧（architecture 冷却/退出），AgentPage 保留。
   4. 窄窗 Single 异类型触发 → no-op，source 不变；Dual 缩窄 → 保留 active Page。
   5. 同类型触发 → 同 Page 加/聚焦 tab；满 10 toast。
+  6. Page 冷却后再次以同一 identity 打开 → Page `restoring` 先 loading，按 identity 重新拉数据后才套 scroll/tab/selection/draft；scene JSON 无 API 响应/文件内容/HTML/命令结果/DOM；archive LRU 生效。
 - 无新后端 API；catalog/workspace list 占位；不做持久化。
 
 ## 12. 变更记录
@@ -384,4 +430,4 @@ identity:
 | 2026-11-19 | v0.2 | task-115 状态机/2 pane 三视图 | design-lead |
 | 2026-11-20 | v0.3 | task-121 独立 region/跨 region | design-lead |
 | 2026-11-20 | v0.4 | task-123 单类型 region/异类型替换 | design-lead |
-| 2026-11-20 | **v0.5** | **task-127：MainState Empty/Single/Dual；Page 类型/现场；有向触发；源永不替换；冷却/保存/退出；根因裁决；UI-40..44 重写** | design-lead |
+| 2026-11-20 | **v0.6 / v1.0 语义** | **task-128：用户拍板 a) Page 保留同类型 tabs；b) scene 只存状态不存渲染数据，恢复先按 identity 拉数据 + loading 再套状态；archive 内存 LRU（≤8/8KB/64KB）；生命周期 saved→restoring→active；scene purity/禁止 API/HTML/DOM/命令结果/文件内容；UI-40..44 最终拆分** | design-lead |

@@ -2,8 +2,8 @@
 
 > **用途**：把 [`frontend-system.md`](frontend-system.md) 的体系落成**可执行清单**：每个控件/布局的 ID、层级、优先级、变体/状态、工厂 API、DOM/class/testid 契约、无障碍与验收；dev-implementer 可据此拆前端任务，visual-designer 可据此做视觉交付，design-lead 据此评审。
 > **目标读者**：dev-implementer、design-lead、visual-designer、dev-reviewer、Lead。
-> **关联文档**：[`frontend-system.md`](frontend-system.md)（体系/布局/Decisions 规范）、[`frontend-visual-handoff.md`](frontend-visual-handoff.md)（美术交付）、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)（Files 布局）、[`frontend-sessions.md`](frontend-sessions.md)（Sessions 混合会话）、[`frontend-shell-vscode.md`](frontend-shell-vscode.md)（历史 7 nav，task-106 已取代）、[`frontend-minimal-shell.md`](frontend-minimal-shell.md)（布局/内容，旧 v0.4）、[`frontend-main-state.md`](frontend-main-state.md)（**当前唯一权威 MainState v0.5**）、[`../../../src/desktop/renderer/README.md`](../../../src/desktop/renderer/README.md)（现状与兼容约束）、[`../../../src/daemon/README.md`](../../../src/daemon/README.md)（API）。
-> **状态**：P0 草案 v0.11（2026-11-20，task-63/68/75/77/80 历史；**task-127 MainState v0.5 重写页面状态；UI-35..39/v0.4 语义作废，UI-40..44 当前**）；随 `frontend-system.md` 评审；新增控件/变体必须先更新本清单再实现（design-lead 评审）。
+> **关联文档**：[`frontend-system.md`](frontend-system.md)（体系/布局/Decisions 规范）、[`frontend-visual-handoff.md`](frontend-visual-handoff.md)（美术交付）、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)（Files 布局）、[`frontend-sessions.md`](frontend-sessions.md)（Sessions 混合会话）、[`frontend-shell-vscode.md`](frontend-shell-vscode.md)（历史 7 nav，task-106 已取代）、[`frontend-minimal-shell.md`](frontend-minimal-shell.md)（布局/内容，旧 v0.4）、[`frontend-main-state.md`](frontend-main-state.md)（**当前唯一权威 MainState v0.6/v1.0**）、[`../../../src/desktop/renderer/README.md`](../../../src/desktop/renderer/README.md)（现状与兼容约束）、[`../../../src/daemon/README.md`](../../../src/daemon/README.md)（API）。
+> **状态**：P0 定稿候选 v0.12（2026-11-20，task-63/68/75/77/80 历史；**task-128 MainState v0.6/v1.0 收口 UI-40..44；UI-35..39/v0.4 语义作废**）；随 `frontend-system.md` 评审；新增控件/变体必须先更新本清单再实现（design-lead 评审）。
 
 ## 0. 使用方式
 
@@ -111,7 +111,7 @@
 | DTF-10 | `sessionStatus(command, result, queue, pendingDecisionsByCommand)` / `derivePhaseCards(result)` | P0（task-77） | commands/result/queue/decision 引用 | 五状态优先级（needs-decision>failed>active>waiting>done）；phase 卡只从 result 字段派生；无字段不渲染；不伪造 streaming/中间消息；不把 legacy 当 session |
 | DTF-11 | `workspaceSwitchState(target, queue, sessionStatus)` / `resetWorkspaceScopedState(layout)` | P0（task-80） | registry/queue/session/layout | 校验→活跃阻止→confirm→validating/stopping/starting/reconnecting/ready/failed；失败保留当前；切换清 Files tabs/history、Sessions 选中；activeWorkspaceId 持久化；不伪造即时切换 |
 | DTF-12 | ~~v0.4 regions/单类型替换~~ | ~~P0（task-123）~~ | — | **作废；由 DTF-13 MainState 取代** |
-| DTF-13 | `reduceMain(state, action)` / selectors (`mainKind`,`activePage`,`targetSide`,`canFitDual`,`pageSceneKey`) | P0（task-127） | MainState Empty/Single/Dual；Page/PageTab；Transition；scene | `Empty/Single/Dual`；Page 单类型；有向触发；源不替换；cooldown/saved/exiting；PageScene key；P0 内存 |
+| DTF-13 | `reduceMain(state, action)` / selectors (`mainKind`,`activePage`,`targetSide`,`canFitDual`,`pageSceneKey`) | P0（task-128） | MainState Empty/Single/Dual；Page/PageTab；Transition；scene | `Empty/Single/Dual`；Page 单类型；有向触发；源不替换；cooling→saved→exiting→replaced；saved→restoring→active；scene 只存状态；P0 内存 |
 
 ## 5. 布局与屏幕
 
@@ -134,7 +134,7 @@
 | LAY-09 | SessionsLayout | P0（task-77） | list 240–320 + main（min 480）+ context 240–320（可折叠）；960 context 抽屉/列表折叠；全高、主列内部滚动 | `frontend-sessions.md` §2/§9；layout 追加 `sessionsListWidth/sessionsContextWidth/sessionsContextCollapsed/sessionsSelectedId`；7 nav/`#/command` 兼容；F12 |
 | LAY-10 | AppShellLayout | P0（task-80） | 7 nav 侧栏 + topbar workspace switcher + screen-host + status bar；Files 全高；无 activity bar/dock；960 侧栏折叠 | `frontend-shell-vscode.md` §1/§2；6→7 nav；`#/files`/`#/workspace/files` 重定向；layout 追加 `activeWorkspaceId`；1280/960 |
 | LAY-11 | ~~v0.4 MinimalShellRegions~~ | ~~P0（task-123）~~ | — | **作废；由 LAY-12 MainState 布局取代** |
-| LAY-12 | MainStateLayout | P0（task-127） | activity bar 48 + Workspace/Architecture sidebar + **Empty/Single/Dual**；Dual 两 Page + activeSide；Page 单类型；无全局 tab；P0 不持久化 | `frontend-main-state.md` §2–§7；可承载两页阈值；关闭/窄窗收敛；960 |
+| LAY-12 | MainStateLayout | P0（task-128） | activity bar 48 + Workspace/Architecture sidebar + **Empty/Single/Dual**；Dual 两 Page + activeSide；Page 单类型 + 同类型 tabs；无全局 tab；scene 只存状态/P0 不持久化 | `frontend-main-state.md` v0.6 §2–§7；可承载两页阈值；关闭/窄窗收敛；960 |
 | SCR-07 | Files（顶级） | P0（task-80） | `#/files`：全高 Files 工作台；`#/workspace/files` 重定向；只读；替代旧 Workspace Files 子模式 | 7 nav 与 Workspace 同级；深链 `#/files?path=`；无 file input；task-75 UI 复用 |
 
 ## 6. 交互态矩阵（P0 必测）
@@ -226,9 +226,9 @@
 | 24 | **UI-35..39** | ~~v0.4 region/替换~~ **已被 task-127/UI-40..44 取代** |
 | 25 | **UI-40** | DTF-13 + LAY-12：MainState Empty/Single/Dual；Page/PageTab/Transition；无 activeRegion 顶层 |
 | 26 | **UI-41** | Trigger Engine：架构→Agent、Agent→文件、activity/sidebar→page；source 不替换；Single 同类型 tab/异类型 Dual/no-op；Activity 不触发页面 |
-| 27 | **UI-42** | Page cooling→saved→exiting→replace；transition 阻塞；scene capture/restore；内存 archive；P0 不持久化 |
+| 27 | **UI-42** | Page active→cooling→saved→exiting→replaced；saved→restoring→active；scene 只存状态标识；恢复先拉数据/loading；archive LRU/预算；P0 内存 |
 | 28 | **UI-43** | UI 迁移：Activity 只切 sidebar；sidebar 条目走 trigger；tabs/content/file tree 从 Page 读；删 activeRegion 替换；关闭/窄窗/Dual 收敛 |
-| 29 | **UI-44** | 退场/验收：v0.4 旧触发/activeRegion/merge 删除；旧 hash/testid/README/smoke；根因回归；全量测试 |
+| 29 | **UI-44** | 退场/验收：v0.4 旧触发/activeRegion/merge 删除；旧 hash/testid/README/smoke；根因回归；scene purity/内存上限；全量测试 |
 
 > **交接顺序**：UI-1 → UI-2 → UI-3/UI-4 → UI-6 → UI-7/UI-8 → UI-9；Files 线：task-69 API → UI-10 → UI-11 → UI-12（可并行于 Decisions 线，依赖 UI-7）；**task-75：用户拍板 A/B/C → UI-13 → UI-14 → UI-15 →（P1）UI-16**；**task-77 Sessions：UI-17 → UI-18 → UI-19 → UI-20**（依赖 UI-4/UI-7，可与 Files 并行）；**task-80 Shell：UI-21 → UI-22 → UI-23（等 task-81）→ UI-24**；**task-127 MainState v0.5：UI-40 → UI-41 → UI-42 → UI-43 → UI-44**（UI-21..24、UI-30..34、UI-35..39 状态机语义冻结）；UI-1..4、UI-6..9 由 dev 串行承接（Lead 已排期，等 task-62 Markdown 完成后启动）；UI-5 已完成。visual（task-61）与 UI-1/2 并行；Files 图标 P0-E 见 handoff §3.6；tabs/history 图标如需另开 P0-F 增量。
 
