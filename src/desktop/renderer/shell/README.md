@@ -1,6 +1,6 @@
 # src/desktop/renderer/shell/ — UI-124 最小壳、左栏、单类型 region 与内容
 
-> **状态**：UI-25 壳 + UI-26 Agent/Files 左栏 + UI-27 动态 tabs + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + ShellState 单源 + UI-31 三视图/workspace 绑定 + UI-32 Activity/双模式左栏 + UI-33 pane 状态 + UI-34 旧规则退场 + UI-35 双独立 region + **UI-124 每 region 单一类型浏览器**（task-107..124）；旧 7 nav/固定页面不挂载，旧代码保留但不加载（P1 再处理）。
+> **状态**：UI-25 壳 + UI-26 Agent/Files 左栏 + UI-27 动态 tabs + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + ShellState 单源 + UI-31 三视图/workspace 绑定 + UI-32 Activity/双模式左栏 + UI-33 pane 状态 + UI-34 旧规则退场 + UI-35 双独立 region + **UI-124 每 region 单一类型浏览器** + **UI-40 MainState 纯状态层/旧 ShellState 薄适配**（task-107..129）；旧 7 nav/固定页面不挂载，旧代码保留但不加载（P1 再处理）。
 
 ## 职责
 
@@ -11,7 +11,8 @@
 - `tab-model.js`：UI-27 纯页签兼容层（保留给旧单测；运行时由 [`state/README.md`](state/README.md) 的 ShellState 接管）；
 - `tabs-view.js`：region A/B 各自 tab 条/内容 DOM、关闭/中键/键盘/空态、右键三项、UI-35 内容缓存（region:tab）；只读 store/发 action，不存 tabs；视图内导航跨另一 region，非上下文入口 activeRegion；tab bar 溢出时 wheel deltaY 横滚、active scrollIntoView；
 - `tab-context-menu.js`：UI-35 页签右键菜单（关闭/关闭其他/关闭右侧页签；Esc/外部/键盘关闭；无分屏/移动项）；
-- [`state/README.md`](state/README.md)：UI-35 ShellState 单源状态机（activity/sidebar/regions/activeRegion/selection/agentContext/fileTree/contextMenu + selectors/actions/store）；
+- [`main-state/README.md`](main-state/README.md)：UI-40 MainState 纯状态层（Empty/Single/Dual、Page/PageScene/Transition、scene LRU、旧 ShellState 薄适配）；UI-41/43 再迁移 Trigger 与 UI；
+- [`state/README.md`](state/README.md)：UI-35/124 ShellState 单源状态机（activity/sidebar/regions/activeRegion/selection/agentContext/fileTree/contextMenu + selectors/actions/store）；UI-40 起只维护 `mainState` 只读镜像；
 - [`architecture/README.md`](architecture/README.md)：UI-28/31 架构占位（declared 8 节点/10 边、固定分层自动适配、节点 popover 仅【详情】，无 Fit/缩放）；
 - [`content/README.md`](content/README.md)：UI-35 tab 只读内容（File / Agent detail+session；简单缓存不重复请求）；
 - Files 页复用 [`../ui/files-tree.js`](../ui/files-tree.js) 的现有树/API，不复制到主区。

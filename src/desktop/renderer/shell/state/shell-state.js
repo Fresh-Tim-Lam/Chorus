@@ -1,5 +1,6 @@
-/** UI-124 ShellState：region 是单一类型浏览器；同 region tabs 必须同 kind。 */
+/** UI-124 ShellState：region 是单一类型浏览器；UI-40 增加 mainState 镜像（旧 UI 薄适配）。 */
 import { MAX_TABS_PER_REGION, REGION_IDS, normalizeTab, tabIdentity } from './tab-id.js';
+import { mainStateFromLegacy } from '../main-state/index.js';
 
 const emptyRegion = (id) => ({ id, type: null, tabs: [], activeTabId: null });
 const cloneRegion = (region) => ({ id: region.id, type: region.type ?? region.tabs[0]?.kind ?? null, tabs: [...region.tabs], activeTabId: region.activeTabId });
@@ -12,12 +13,14 @@ const fallbackWorkspace = (state) => state.agentContext?.workspaceId ?? state.cu
 const withFileTree = (state) => ({ ...state, fileTree: { workspaceId: fallbackWorkspace(state) } });
 
 export function createShellState({ workspaceId = 'chorus', workspaceName = 'Chorus' } = {}) {
+  const regions = { A: emptyRegion('A'), B: null };
   return {
     activity: 'workspace',
     sidebar: { collapsed: false, tab: 'agent' },
     currentWorkspaceId: workspaceId,
     workspaceList: [{ id: workspaceId, name: workspaceName, current: true }],
-    regions: { A: emptyRegion('A'), B: null },
+    regions,
+    mainState: mainStateFromLegacy(regions, 'A'),
     regionCount: 1,
     activeRegion: 'A',
     selection: { agentId: null, filePath: null, architectureWorkspaceId: null },
@@ -51,7 +54,7 @@ export function normalizeShellState(state) {
     const preferred = agents.find(({ regionId }) => regionId === activeRegion) ?? agents[0];
     agentContext = { agentId: preferred.tab.agentId, workspaceId: preferred.tab.workspaceId ?? null };
   }
-  return withFileTree({ ...state, regions, regionCount: regions.B ? 2 : 1, activeRegion, agentContext });
+  return withFileTree({ ...state, regions, mainState: mainStateFromLegacy(regions, activeRegion), regionCount: regions.B ? 2 : 1, activeRegion, agentContext });
 }
 
 function result(state, status, detail = {}) {

@@ -1,10 +1,10 @@
-# src/desktop/renderer/shell/state/ — UI-124 ShellState 单源状态
+# src/desktop/renderer/shell/state/ — UI-124 ShellState（UI-40 薄适配）
 
-> **状态**：UI-30 纯状态层（task-116）；UI-31..34 扩展 activity/sidebar/三视图/旧规则退场；UI-35 改为 region A/B；**task-124 region 为单一类型浏览器，异类型整区替换**。
+> **状态**：UI-30 纯状态层（task-116）；UI-31..34 扩展 activity/sidebar/三视图/旧规则退场；UI-35 改为 region A/B；task-124 region 为单一类型浏览器，异类型整区替换；**task-129 UI-40 起额外维护 `mainState` 只读镜像，等 UI-41/43 迁移，旧 UI 行为不变**。
 
 ## 职责
 
-- `shell-state.js`：`createShellState` 与纯 `reduceShellState`；持有 activity/sidebar/workspace/regions/activeRegion/selection/agentContext/fileTree/contextMenu，并在每次转换后维护不变量；**region 是单一类型浏览器**（`type: architecture|agent|file|null`），同 region tabs 必须同 kind；
+- `shell-state.js`：`createShellState` 与纯 `reduceShellState`；持有 activity/sidebar/workspace/regions/activeRegion/selection/agentContext/fileTree/contextMenu，并在每次转换后维护不变量；**region 是单一类型浏览器**（`type: architecture|agent|file|null`），同 region tabs 必须同 kind；UI-40 起 `mainState` 由 [`../main-state/index.js`](../main-state/index.js) 的 `mainStateFromLegacy` 派生（只读镜像，不参与现有 UI）；
 - `tab-id.js`：`agent:<id>` / `architecture:<workspaceId>` / `file:<workspaceId>:<path>` 的构造、旧 UI-25..31 item 规范化与身份比较；
 - `actions.js`：全部可 dispatch 的 action creators（openView/activateTab/close*/navigateView/focusRegion/mergeRegions）；
 - `selectors.js`：region/activeTabFor/activeTab/visibleTabs/tabForIdentity/architectureViewFor/file tree/last workspace/canCreateRegion/canMergeRegions；

@@ -8,7 +8,7 @@
 
 - [`index.html`](index.html)：UI-25/35 最小壳 DOM——activity bar 两入口、Workspace 侧栏 Agent/Files、Architecture 工作区列表、region A/B tab 条 + 空态；无旧 nav/footer/brand 侧栏、无可见 split 按钮；
 - [`app.js`](app.js)：只 import [`shell/shell.js`](shell/shell.js)；旧屏编排不再加载；
-- [`shell/README.md`](shell/README.md)：**UI-25/35 最小壳/左栏/双 region/架构占位/内容**（activity bar/侧栏折叠/Agent 两组列表/Files 树/ShellState/tabs-view/tab-context-menu/`architecture/`/`content/`）；文件 `shell.js`、`shell.css`、`agent-catalog.js`、`agent-list.js`、`tab-model.js`（兼容层，不挂载）、`tabs-view.js`、`tab-context-menu.js`、`state/`、`architecture/`、`content/`；
+- [`shell/README.md`](shell/README.md)：**UI-25/35/124/126/40 最小壳/左栏/双 region/架构占位/内容/MainState 核心**（activity bar/侧栏折叠/Agent 两组列表/Files 树/ShellState/tabs-view/tab-context-menu/`architecture/`/`content/`/`main-state/`）；文件 `shell.js`、`shell.css`、`agent-catalog.js`、`agent-list.js`、`tab-model.js`（兼容层，不挂载）、`tabs-view.js`、`tab-context-menu.js`、`state/`、`main-state/`、`architecture/`、`content/`；
 - [`api.js`](api.js)：同源 `/api/*` fetch 封装（超时/错误归一化）；含 `getWorkspaceTree` / `getWorkspaceFile` / `postRuntimeMessage` / `getRuntimeQueue` / `getDecisions` / `resolveDecision`；
 - [`views.js`](views.js)：Workspace/Team/Tasks/Timeline 四屏纯渲染函数；Workspace 含 Overview/Files 模式条；Tasks 使用可拖拽分栏；
 - [`files-screen.js`](files-screen.js)：**Workspace Files 模式壳（A-lite）**——Overview↔Files 头、Explorer toggle、当前文件、挂载 workbench；只读；
