@@ -27,13 +27,13 @@ describe('UI-32 explicit activity and dual-mode sidebar', () => {
     const shell = createShellStore({ workspaceId: 'chorus', workspaceName: 'Chorus' });
     shell.dispatch(actions.openView({ kind: 'architecture', workspaceId: 'chorus', title: 'Agent Architecture' }));
     expect(shell.getState().activity).toBe('workspace');
-    expect(shell.getState().panes.left.tabs).toHaveLength(1);
+    expect(shell.getState().regions.A.tabs).toHaveLength(1);
     shell.dispatch(actions.sidebarToggle());
     expect(shell.getState().sidebar.collapsed).toBe(true);
     shell.dispatch(actions.activitySelect('architecture'));
     expect(shell.getState().activity).toBe('architecture');
     expect(shell.getState().sidebar.collapsed).toBe(true);
-    expect(shell.getState().panes.left.tabs).toHaveLength(1);
+    expect(shell.getState().regions.A.tabs).toHaveLength(1);
     shell.dispatch(actions.sidebarToggle());
     expect(shell.getState().sidebar.collapsed).toBe(false);
   });

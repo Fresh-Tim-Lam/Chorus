@@ -2,75 +2,59 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { actions, activeTab, canSplit, canSplitClose, createShellStore, MAX_TABS_PER_PANE, paneTabCount, visibleTabs } from '../../src/desktop/renderer/shell/state/index.js';
+import { actions, createShellStore, MAX_TABS_PER_REGION, regionTabCount } from '../../src/desktop/renderer/shell/state/index.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (file: string): string => readFileSync(path.join(repoRoot, 'src', 'desktop', 'renderer', file), 'utf8');
 const store = () => createShellStore({ workspaceId: 'chorus', workspaceName: 'Chorus' });
 const file = (name: string) => ({ kind: 'file', path: `${name}.txt`, title: `${name}.txt` });
-const id = (name: string) => `file:chorus:${name}.txt`;
+const agent = (id: string) => ({ kind: 'agent', id: `agent:${id}`, agentId: id, title: id });
 
-describe('UI-33 pane/tab state machine', () => {
-  it('requires an active tab for split and moves that active tab to the right pane', () => {
+describe('UI-35 region navigation and close', () => {
+  it('keeps each region independent, including duplicate view ids', () => {
     const shell = store();
-    expect(canSplit(shell.getState())).toBe(false);
-    shell.dispatch(actions.openView(file('a')));
-    shell.dispatch(actions.openView(file('b')));
-    expect(canSplit(shell.getState())).toBe(true);
-    const result = shell.dispatch(actions.splitMove('left', id('b')));
-    expect(result.status).toBe('moved');
-    expect(shell.getState().activePane).toBe('right');
-    expect(activeTab(shell.getState())?.id).toBe(id('b'));
-    expect(shell.getState().panes.right.tabs.map((tab) => tab.id)).toEqual([id('b')]);
-    expect(shell.getState().panes.left.tabs.map((tab) => tab.id)).toEqual([id('a')]);
-    expect(canSplit(shell.getState())).toBe(false);
+    shell.dispatch(actions.openView(file('same')));
+    const created = shell.dispatch(actions.navigateView('A', file('same')));
+    expect(created.status).toBe('opened');
+    expect(shell.getState().regions.A.tabs.map((tab) => tab.id)).toEqual(['file:chorus:same.txt']);
+    expect(shell.getState().regions.B?.tabs.map((tab) => tab.id)).toEqual(['file:chorus:same.txt']);
+    expect(shell.getState().regionCount).toBe(2);
   });
 
-  it('closes the active tab into its right neighbour and then the previous neighbour', () => {
+  it('rejects navigation when target region is full without changing activeRegion', () => {
     const shell = store();
-    for (const name of ['a', 'b', 'c']) shell.dispatch(actions.openView(file(name)));
-    shell.dispatch(actions.activateTab('left', id('b')));
-    shell.dispatch(actions.closeTab('left', id('b')));
-    expect(activeTab(shell.getState())?.id).toBe(id('c'));
-    shell.dispatch(actions.closeTab('left', id('c')));
-    expect(activeTab(shell.getState())?.id).toBe(id('a'));
+    shell.dispatch(actions.openView(agent('source')));
+    shell.dispatch(actions.navigateView('A', file('b0')));
+    for (let index = 1; index < MAX_TABS_PER_REGION; index += 1) shell.dispatch(actions.openView(file(`b${index}`)));
+    expect(regionTabCount(shell.getState(), 'B')).toBe(MAX_TABS_PER_REGION);
+    shell.dispatch(actions.activateTab('A', 'agent:source'));
+    const result = shell.dispatch(actions.navigateView('A', file('overflow')));
+    expect(result.status).toBe('limit');
+    expect(shell.getState().activeRegion).toBe('A');
+    expect(regionTabCount(shell.getState(), 'B')).toBe(MAX_TABS_PER_REGION);
   });
 
-  it('enforces capacity per pane and keeps global tab uniqueness', () => {
-    const shell = store();
-    for (let index = 0; index < MAX_TABS_PER_PANE; index += 1) shell.dispatch(actions.openView(file(`f${index}`)));
-    shell.dispatch(actions.splitMove('left', id('f0')));
-    for (let index = 0; index < 9; index += 1) shell.dispatch(actions.openView(file(`r${index}`)));
-    expect(paneTabCount(shell.getState(), 'left')).toBe(9);
-    expect(paneTabCount(shell.getState(), 'right')).toBe(MAX_TABS_PER_PANE);
-    expect(shell.dispatch(actions.openView(file('overflow'))).status).toBe('limit');
-  });
-
-  it('closes the last right tab back to left, and close-right-tabs activates the clicked target', () => {
+  it('closes the last B tab and folds B; close-right-tabs only affects that region', () => {
     const shell = store();
     for (const name of ['a', 'b', 'c']) shell.dispatch(actions.openView(file(name)));
-    shell.dispatch(actions.splitMove('left', id('a')));
-    shell.dispatch(actions.closeTab('right', id('a')));
-    expect(shell.getState().split).toBe(false);
-    expect(shell.getState().activePane).toBe('left');
-    expect(paneTabCount(shell.getState(), 'right')).toBe(0);
-
-    const other = store();
-    for (const name of ['a', 'b', 'c']) other.dispatch(actions.openView(file(name)));
-    other.dispatch(actions.closeTabsToRight('left', id('a')));
-    expect(other.getState().panes.left.tabs.map((tab) => tab.id)).toEqual([id('a')]);
-    expect(activeTab(other.getState())?.id).toBe(id('a'));
+    shell.dispatch(actions.navigateView('A', agent('worker')));
+    shell.dispatch(actions.closeTab('B', 'agent:worker'));
+    expect(shell.getState().regions.B).toBeNull();
+    expect(shell.getState().activeRegion).toBe('A');
+    shell.dispatch(actions.closeTabsToRight('A', 'file:chorus:a.txt'));
+    expect(shell.getState().regions.A.tabs.map((tab) => tab.id)).toEqual(['file:chorus:a.txt']);
+    expect(shell.getState().regions.A.activeTabId).toBe('file:chorus:a.txt');
   });
 
-  it('uses active tab for the split menu and exposes narrow/merge reasons', () => {
+  it('has only close-style tab menu items and no split/move runtime API', () => {
     const tabsView = read('shell/tabs-view.js');
     const menu = read('shell/tab-context-menu.js');
-    expect(tabsView).toContain('const current = activeTab(state);');
-    expect(tabsView).toContain('actions.splitMove(state.activePane, current.id)');
-    expect(tabsView).toContain('canCloseSplit');
-    expect(menu).toContain('窗口太窄（<900px）');
-    expect(menu).toContain('合并后超过 10 个页签');
-    expect(canSplitClose(store().getState())).toBe(false);
-    expect(visibleTabs(store().getState())).toHaveLength(0);
+    expect(menu).toContain('关闭其他页签');
+    expect(menu).toContain('关闭右侧页签');
+    expect(menu).not.toContain('分栏');
+    expect(menu).not.toContain('split');
+    expect(tabsView).not.toContain('splitMove');
+    expect(tabsView).not.toContain('splitClose');
+    expect(tabsView).not.toContain('canSplit');
   });
 });

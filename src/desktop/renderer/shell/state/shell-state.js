@@ -1,7 +1,8 @@
-/** UI-30 ShellState：单一状态树 + 纯 reducer；UI 只 dispatch/渲染。 */
-import { MAX_TABS_PER_PANE, PANE_IDS, normalizeTab, tabIdentity } from './tab-id.js';
+/** UI-35 ShellState：region A/B 各自 tabs/activeTab；无全局 tabs/split/activePane。 */
+import { MAX_TABS_PER_REGION, REGION_IDS, normalizeTab, tabIdentity } from './tab-id.js';
 
-const emptyPane = (id) => ({ id, tabs: [], activeTabId: null });
+const emptyRegion = (id) => ({ id, tabs: [], activeTabId: null });
+const cloneRegion = (region) => ({ id: region.id, tabs: [...region.tabs], activeTabId: region.activeTabId });
 const selectionFor = (tab) => ({
   agentId: tab?.kind === 'agent' ? tab.agentId : null,
   filePath: tab?.kind === 'file' ? tab.path : null,
@@ -16,9 +17,9 @@ export function createShellState({ workspaceId = 'chorus', workspaceName = 'Chor
     sidebar: { collapsed: false, tab: 'agent' },
     currentWorkspaceId: workspaceId,
     workspaceList: [{ id: workspaceId, name: workspaceName, current: true }],
-    panes: { left: emptyPane('left'), right: emptyPane('right') },
-    split: false,
-    activePane: 'left',
+    regions: { A: emptyRegion('A'), B: null },
+    regionCount: 1,
+    activeRegion: 'A',
     selection: { agentId: null, filePath: null, architectureWorkspaceId: null },
     agentContext: null,
     fileTree: { workspaceId },
@@ -27,62 +28,78 @@ export function createShellState({ workspaceId = 'chorus', workspaceName = 'Chor
   };
 }
 
-function findTab(state, identity) {
-  for (const paneId of PANE_IDS) {
-    const pane = state.panes[paneId];
-    const tab = pane.tabs.find((candidate) => tabIdentity(candidate) === identity);
-    if (tab) return { paneId, pane, tab, index: pane.tabs.indexOf(tab) };
-  }
-  return null;
-}
-
-function findAgentTabs(state) {
-  return PANE_IDS.flatMap((paneId) => state.panes[paneId].tabs.filter((tab) => tab.kind === 'agent').map((tab) => ({ paneId, tab })));
-}
-
-function syncActive(state, tab) {
-  const agentContext = tab?.kind === 'agent' ? { agentId: tab.agentId, workspaceId: tab.workspaceId ?? null } : state.agentContext;
-  return withFileTree({
-    ...state,
-    selection: selectionFor(tab),
-    agentContext,
-    lastWorkspaceTabId: tab && tab.kind !== 'architecture' ? tab.id : state.lastWorkspaceTabId,
-  });
+function allAgentTabs(regions) {
+  return REGION_IDS.flatMap((regionId) => (regions[regionId]?.tabs ?? []).filter((tab) => tab.kind === 'agent').map((tab) => ({ regionId, tab })));
 }
 
 export function normalizeShellState(state) {
-  const panes = {
-    left: { ...state.panes.left, tabs: [...state.panes.left.tabs], activeTabId: state.panes.left.activeTabId },
-    right: { ...state.panes.right, tabs: [...state.panes.right.tabs], activeTabId: state.panes.right.activeTabId },
-  };
-  for (const paneId of PANE_IDS) {
-    const pane = panes[paneId];
-    if (!pane.tabs.some((tab) => tab.id === pane.activeTabId)) pane.activeTabId = pane.tabs[0]?.id ?? null;
+  const regions = { A: cloneRegion(state.regions.A ?? emptyRegion('A')), B: state.regions.B ? cloneRegion(state.regions.B) : null };
+  if (regions.B && regions.B.tabs.length === 0) regions.B = null;
+  for (const regionId of REGION_IDS) {
+    const target = regions[regionId];
+    if (!target) continue;
+    if (!target.tabs.some((tab) => tab.id === target.activeTabId)) target.activeTabId = target.tabs[0]?.id ?? null;
   }
-  let split = state.split;
-  if (!split) { panes.right = emptyPane('right'); }
-  if (!panes.left.tabs.length && !panes.right.tabs.length) split = false;
-  let activePane = state.activePane;
-  if (!split) activePane = 'left';
-  else if (!panes[activePane].tabs.length && panes.left.tabs.length + panes.right.tabs.length > 0) activePane = activePane === 'left' ? 'right' : 'left';
+  let activeRegion = state.activeRegion === 'B' && regions.B ? 'B' : 'A';
+  if (activeRegion === 'A' && regions.A.tabs.length === 0 && regions.B?.tabs.length) activeRegion = 'B';
   let agentContext = state.agentContext;
-  const agents = findAgentTabs({ ...state, panes });
+  const agents = allAgentTabs(regions);
   if (agents.length === 0) agentContext = null;
-  else if (agentContext && !agents.some(({ tab }) => tab.agentId === agentContext.agentId)) agentContext = { agentId: agents[0].tab.agentId, workspaceId: agents[0].tab.workspaceId ?? null };
-  const next = { ...state, panes, split, activePane, agentContext };
-  return withFileTree(next);
+  else if (!agentContext || !agents.some(({ tab }) => tab.agentId === agentContext.agentId)) {
+    const preferred = agents.find(({ regionId }) => regionId === activeRegion) ?? agents[0];
+    agentContext = { agentId: preferred.tab.agentId, workspaceId: preferred.tab.workspaceId ?? null };
+  }
+  return withFileTree({ ...state, regions, regionCount: regions.B ? 2 : 1, activeRegion, agentContext });
 }
 
 function result(state, status, detail = {}) {
   return { state, result: { status, ...detail } };
 }
 
-function activateState(state, paneId, tabId) {
-  const pane = state.panes[paneId];
-  const tab = pane?.tabs.find((candidate) => candidate.id === tabId);
+function syncActive(state, regionId, tab) {
+  const agentContext = tab?.kind === 'agent' ? { agentId: tab.agentId, workspaceId: tab.workspaceId ?? null } : state.agentContext;
+  return withFileTree({
+    ...state,
+    selection: selectionFor(tab),
+    agentContext,
+    lastWorkspaceTabId: tab && tab.kind !== 'architecture' ? tab.id : state.lastWorkspaceTabId,
+    activeRegion: regionId,
+  });
+}
+
+function activateState(state, regionId, tabId) {
+  const target = state.regions[regionId];
+  const tab = target?.tabs.find((candidate) => candidate.id === tabId);
   if (!tab) return null;
-  const next = { ...state, activePane: paneId, panes: { ...state.panes, [paneId]: { ...pane, activeTabId: tabId } } };
-  return { state: normalizeShellState(syncActive(next, tab)), tab, paneId };
+  const next = { ...state, regions: { ...state.regions, [regionId]: { ...target, activeTabId: tabId } } };
+  return { state: normalizeShellState(syncActive(next, regionId, tab)), tab, regionId };
+}
+
+function openInRegion(state, regionId, view, { focus = true, status = 'opened' } = {}) {
+  const tab = normalizeTab(view, state.currentWorkspaceId);
+  if (!tab) return result(state, 'invalid');
+  const target = state.regions[regionId];
+  if (!target) return result(state, 'missing');
+  const existing = target.tabs.find((candidate) => tabIdentity(candidate) === tabIdentity(tab));
+  if (existing) {
+    const activated = activateState(state, regionId, existing.id);
+    return result(activated.state, 'focused', { region: regionId, tab: existing });
+  }
+  if (target.tabs.length >= MAX_TABS_PER_REGION) return result(state, 'limit', { region: regionId, tab });
+  const nextTarget = { ...target, tabs: [...target.tabs, tab], activeTabId: focus ? tab.id : target.activeTabId };
+  const next = normalizeShellState({ ...state, regions: { ...state.regions, [regionId]: nextTarget }, activeRegion: regionId });
+  return result(focus ? syncActive(next, regionId, tab) : next, status, { region: regionId, tab });
+}
+
+function closeInRegion(state, regionId, mutate) {
+  const target = state.regions[regionId];
+  if (!target) return result(state, 'missing');
+  const nextTarget = mutate(target);
+  let next = { ...state, regions: { ...state.regions, [regionId]: nextTarget } };
+  if (regionId === 'B' && nextTarget.tabs.length === 0) next = { ...next, regions: { ...next.regions, B: null }, activeRegion: 'A' };
+  const normalized = normalizeShellState(next);
+  const active = normalized.regions[normalized.activeRegion]?.tabs.find((tab) => tab.id === normalized.regions[normalized.activeRegion].activeTabId);
+  return result(active ? normalizeShellState(syncActive(normalized, normalized.activeRegion, active)) : normalized, 'closed', { region: regionId });
 }
 
 export function reduceShellState(state, action = {}) {
@@ -101,91 +118,69 @@ export function reduceShellState(state, action = {}) {
       const selection = { agentId: action.agentId ?? null, filePath: null, architectureWorkspaceId: null };
       return result({ ...state, selection }, 'applied');
     }
-    case 'view/open': {
-      const tab = normalizeTab(action.view, state.currentWorkspaceId);
-      if (!tab) return result(state, 'invalid');
-      const existing = findTab(state, tabIdentity(tab));
-      if (existing) {
-        const activated = activateState(state, existing.paneId, existing.tab.id);
-        return result(activated?.state ?? state, 'focused', { pane: existing.paneId, tab: existing.tab });
-      }
-      const paneId = state.activePane;
-      const pane = state.panes[paneId];
-      if (!pane || pane.tabs.length >= MAX_TABS_PER_PANE) return result(state, 'limit', { pane: paneId, tab });
-      const nextPane = { ...pane, tabs: [...pane.tabs, tab], activeTabId: tab.id };
-      const next = { ...state, panes: { ...state.panes, [paneId]: nextPane } };
-      return result(normalizeShellState(syncActive(next, tab)), 'opened', { pane: paneId, tab });
-    }
+    case 'view/open':
+      return openInRegion(state, state.activeRegion, action.view);
     case 'view/activate': {
-      const activated = activateState(state, action.paneId, action.tabId);
-      return activated ? result(activated.state, 'activated', { pane: activated.paneId, tab: activated.tab }) : result(state, 'missing');
+      const activated = activateState(state, action.regionId, action.tabId);
+      return activated ? result(activated.state, 'activated', { region: activated.regionId, tab: activated.tab }) : result(state, 'missing');
     }
     case 'view/close': {
-      const pane = state.panes[action.paneId];
-      const index = pane?.tabs.findIndex((tab) => tab.id === action.tabId) ?? -1;
-      if (!pane || index < 0) return result(state, 'missing');
-      const tabs = pane.tabs.filter((tab) => tab.id !== action.tabId);
-      const activeTabId = pane.activeTabId === action.tabId ? (tabs[index] ?? tabs[index - 1] ?? null)?.id ?? null : pane.activeTabId;
-      const next = { ...state, panes: { ...state.panes, [action.paneId]: { ...pane, tabs, activeTabId } } };
-      if (action.paneId === 'right' && tabs.length === 0) { next.split = false; next.activePane = 'left'; next.panes = { ...next.panes, right: emptyPane('right') }; }
-      const normalized = normalizeShellState(next);
-      const active = normalized.panes[normalized.activePane]?.tabs.find((tab) => tab.id === normalized.panes[normalized.activePane].activeTabId);
-      return result(active ? normalizeShellState(syncActive(normalized, active)) : normalized, 'closed', { pane: action.paneId });
+      const target = state.regions[action.regionId];
+      const index = target?.tabs.findIndex((tab) => tab.id === action.tabId) ?? -1;
+      if (!target || index < 0) return result(state, 'missing');
+      return closeInRegion(state, action.regionId, (current) => {
+        const tabs = current.tabs.filter((tab) => tab.id !== action.tabId);
+        const activeTabId = current.activeTabId === action.tabId ? (tabs[index] ?? tabs[index - 1] ?? null)?.id ?? null : current.activeTabId;
+        return { ...current, tabs, activeTabId };
+      });
     }
     case 'view/close-others': {
-      const pane = state.panes[action.paneId];
-      const keep = pane?.tabs.find((tab) => tab.id === action.tabId);
-      if (!pane || !keep) return result(state, 'missing');
-      const next = { ...state, activePane: action.paneId, panes: { ...state.panes, [action.paneId]: { ...pane, tabs: [keep], activeTabId: keep.id } } };
-      return result(normalizeShellState(syncActive(next, keep)), 'closed-others');
+      const target = state.regions[action.regionId];
+      const keep = target?.tabs.find((tab) => tab.id === action.tabId);
+      if (!target || !keep) return result(state, 'missing');
+      return closeInRegion(state, action.regionId, (current) => ({ ...current, tabs: [keep], activeTabId: keep.id }));
     }
     case 'view/close-right-tabs': {
-      const pane = state.panes[action.paneId];
-      const index = pane?.tabs.findIndex((tab) => tab.id === action.tabId) ?? -1;
-      if (!pane || index < 0) return result(state, 'missing');
-      const tabs = pane.tabs.slice(0, index + 1);
-      const activeTabId = action.tabId;
-      const next = { ...state, activePane: action.paneId, panes: { ...state.panes, [action.paneId]: { ...pane, tabs, activeTabId } } };
-      if (action.paneId === 'right' && tabs.length === 0) { next.split = false; next.activePane = 'left'; }
-      const normalized = normalizeShellState(next);
-      const active = normalized.panes[normalized.activePane]?.tabs.find((tab) => tab.id === normalized.panes[normalized.activePane].activeTabId);
-      return result(active ? normalizeShellState(syncActive(normalized, active)) : normalized, 'closed-right-tabs');
+      const target = state.regions[action.regionId];
+      const index = target?.tabs.findIndex((tab) => tab.id === action.tabId) ?? -1;
+      if (!target || index < 0) return result(state, 'missing');
+      return closeInRegion(state, action.regionId, (current) => ({ ...current, tabs: current.tabs.slice(0, index + 1), activeTabId: action.tabId }));
     }
-    case 'split/move': {
-      if (action.narrow) return result(state, 'narrow');
-      if (state.split) return result(state, 'already');
-      const pane = state.panes[action.paneId];
-      const index = pane?.tabs.findIndex((tab) => tab.id === action.tabId) ?? -1;
-      if (!pane || index < 0) return result(state, 'missing');
-      const moved = pane.tabs[index];
-      const tabs = pane.tabs.filter((tab) => tab.id !== moved.id);
-      const activeTabId = pane.activeTabId === moved.id ? (tabs[index] ?? tabs[index - 1] ?? null)?.id ?? null : pane.activeTabId;
-      const next = {
-        ...state,
-        split: true,
-        activePane: 'right',
-        panes: {
-          ...state.panes,
-          [action.paneId]: { ...pane, tabs, activeTabId },
-          right: { ...emptyPane('right'), tabs: [moved], activeTabId: moved.id },
-        },
-      };
-      return result(normalizeShellState(syncActive(next, moved)), 'moved', { pane: 'right', tab: moved });
+    case 'region/navigate': {
+      const view = normalizeTab(action.view, state.currentWorkspaceId);
+      if (!view) return result(state, 'invalid');
+      const sourceRegion = action.sourceRegion === 'B' && state.regions.B ? 'B' : 'A';
+      if (!state.regions.B) {
+        if (action.narrow) {
+          const degraded = openInRegion(state, sourceRegion, view, { status: 'degraded' });
+          return result(degraded.state, 'degraded', { sourceRegion, targetRegion: sourceRegion });
+        }
+        const target = { ...emptyRegion('B'), tabs: [view], activeTabId: view.id };
+        const next = normalizeShellState({ ...state, regions: { ...state.regions, B: target }, activeRegion: 'B' });
+        return result(syncActive(next, 'B', view), 'opened', { sourceRegion, targetRegion: 'B', tab: view });
+      }
+      const targetRegion = sourceRegion === 'A' ? 'B' : 'A';
+      const opened = openInRegion(state, targetRegion, view);
+      return { ...opened, result: { ...opened.result, sourceRegion, targetRegion } };
     }
-    case 'split/close': {
-      if (!state.split) return result(state, 'no-split');
-      const total = state.panes.left.tabs.length + state.panes.right.tabs.length;
-      if (total > MAX_TABS_PER_PANE) return result(state, 'limit');
-      const tabs = [...state.panes.left.tabs, ...state.panes.right.tabs];
-      const activeTabId = state.panes.left.activeTabId ?? state.panes.right.activeTabId ?? tabs[0]?.id ?? null;
-      const next = {
+    case 'region/focus': {
+      if (action.regionId === 'B' && !state.regions.B) return result(state, 'missing');
+      const activeRegion = action.regionId === 'B' ? 'B' : 'A';
+      return result(activeRegion === state.activeRegion ? state : { ...state, activeRegion }, 'focused');
+    }
+    case 'region/merge': {
+      if (!state.regions.B) return result(state, 'no-second-region');
+      const total = state.regions.A.tabs.length + state.regions.B.tabs.length;
+      if (total > MAX_TABS_PER_REGION) return result(state, 'limit');
+      const tabs = [...state.regions.A.tabs, ...state.regions.B.tabs];
+      const activeTabId = state.regions.B.activeTabId ?? state.regions.A.activeTabId ?? tabs[0]?.id ?? null;
+      const next = normalizeShellState({
         ...state,
-        split: false,
-        activePane: 'left',
-        panes: { left: { ...state.panes.left, tabs, activeTabId }, right: emptyPane('right') },
-      };
-      const active = tabs.find((tab) => tab.id === activeTabId);
-      return result(normalizeShellState(active ? syncActive(next, active) : next), 'closed');
+        regions: { A: { ...state.regions.A, tabs, activeTabId }, B: null },
+        activeRegion: 'A',
+      });
+      const active = next.regions.A.tabs.find((tab) => tab.id === activeTabId);
+      return result(active ? normalizeShellState(syncActive(next, 'A', active)) : next, 'merged', { region: 'A' });
     }
     case 'context-menu/open':
       return result({ ...state, contextMenu: { open: true, ...action.context } }, 'opened');
@@ -196,4 +191,4 @@ export function reduceShellState(state, action = {}) {
   }
 }
 
-export { findTab, findAgentTabs };
+export { allAgentTabs };

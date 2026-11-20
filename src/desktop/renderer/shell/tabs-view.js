@@ -1,17 +1,17 @@
-/** UI-27/31 动态页签 + 双 pane 视图：状态来自 ShellState store，DOM 只渲染/发 action。 */
+/** UI-35 region A/B 独立 tabs：视图内导航跨 region，非上下文入口 activeRegion。 */
 import { escapeHtml } from '../render-utils.js';
-import { actions, activeTab, activeTabInPane, canSplit, canSplitClose, currentWorkspace } from './state/index.js';
+import { actions, activeTab, activeTabFor, currentWorkspace, region as regionOf } from './state/index.js';
 import { mountArchitecturePage } from './architecture/architecture-page.js';
 import { mountTabContent } from './content/content-view.js';
 import { mountTabContextMenu } from './tab-context-menu.js';
 
 const EMPTY_TEXT = '从左侧选择 Agent 或文件';
 const EMPTY_ARCHITECTURE_TEXT = '选择工作区查看 Agent 团队架构';
-const PANE_IDS = ['left', 'right'];
+const REGION_IDS = ['A', 'B'];
 
 export function mountTabManager(options) {
   const {
-    paneElements,
+    regionElements,
     tabListElements,
     contentElements,
     store,
@@ -25,29 +25,17 @@ export function mountTabManager(options) {
   let focusRequest = null;
   const architectureViews = new Map();
   const contentViews = new Map();
+  const lastActiveTab = new Map();
   const refitArchitecture = () => window.requestAnimationFrame(() => architectureViews.forEach((view) => view.fit?.()));
-  const openTabInActivePane = (item) => open(item);
+
   const contextMenu = mountTabContextMenu((action, context) => {
-    if (action === 'split') {
-      const state = getState();
-      const current = activeTab(state);
-      if (isNarrow()) { onToast('窗口太窄，无法分屏'); return; }
-      if (!current || !canSplit(state)) return;
-      const result = store.dispatch(actions.splitMove(state.activePane, current.id));
-      if (result.status === 'moved') { render(); refitArchitecture(); }
-    } else if (action === 'close-split') {
-      const result = store.dispatch(actions.splitClose());
-      if (result.status === 'limit') onToast('合并后超过 10 个页签，先关闭右侧页签');
-      render();
-      refitArchitecture();
-    } else if (action === 'close') {
-      close(context.paneId, context.tabId);
-    } else if (action === 'close-others') {
-      store.dispatch(actions.closeOtherTabs(context.paneId, context.tabId));
+    if (action === 'close') close(context.regionId, context.tabId);
+    else if (action === 'close-others') {
+      store.dispatch(actions.closeOtherTabs(context.regionId, context.tabId));
       render();
       refitArchitecture();
     } else if (action === 'close-right-tabs') {
-      store.dispatch(actions.closeTabsToRight(context.paneId, context.tabId));
+      store.dispatch(actions.closeTabsToRight(context.regionId, context.tabId));
       render();
       refitArchitecture();
     }
@@ -55,65 +43,76 @@ export function mountTabManager(options) {
     if (getState().contextMenu) store.dispatch(actions.contextMenuClose());
   });
 
-  const getContentView = (paneId, tab) => {
-    const key = `${paneId}:${tab.id}`;
+  const getContentView = (regionId, tab) => {
+    const key = `${regionId}:${tab.id}`;
     let view = contentViews.get(key);
     if (!view) {
-      view = mountTabContent(tab, { workspace: workspaceForTab(tab) });
+      view = mountTabContent(tab, {
+        workspace: workspaceForTab(tab),
+        onOpenFile: (item) => navigateFrom(regionId, item),
+      });
       if (view) contentViews.set(key, view);
     }
     return view;
   };
 
-  const tabMarkup = (tab, active, paneId) => `<button class="main-tab${active ? ' is-active' : ''}" type="button" role="tab" aria-selected="${active}" tabindex="${active ? '0' : '-1'}" data-tab-id="${escapeHtml(tab.id)}" data-tab-pane="${paneId}">
+  const tabMarkup = (tab, active, regionId) => `<button class="main-tab${active ? ' is-active' : ''}" type="button" role="tab" aria-selected="${active}" tabindex="${active ? '0' : '-1'}" data-tab-id="${escapeHtml(tab.id)}" data-tab-region="${regionId}">
     <span class="main-tab-title">${escapeHtml(tab.title)}</span>
     <span class="main-tab-close" data-tab-close="${escapeHtml(tab.id)}" role="button" aria-label="关闭 ${escapeHtml(tab.title)}">×</span>
   </button>`;
 
   const contentMarkup = (tab) => {
-    if (!tab || tab.kind !== 'architecture') return `<div class="empty-state" data-testid="empty-state">${getState().activity === 'architecture' ? EMPTY_ARCHITECTURE_TEXT : EMPTY_TEXT}</div>`;
-    return '<div class="architecture-host" data-architecture-host></div>';
+    if (tab?.kind === 'architecture') return '<div class="architecture-host" data-architecture-host></div>';
+    return `<div class="empty-state" data-testid="empty-state">${getState().activity === 'architecture' ? EMPTY_ARCHITECTURE_TEXT : EMPTY_TEXT}</div>`;
   };
 
   const render = () => {
     const state = getState();
-    for (const paneId of PANE_IDS) {
-      const pane = state.panes[paneId];
-      const paneEl = paneElements[paneId];
-      const tabList = tabListElements[paneId];
-      const content = contentElements[paneId];
-      if (!paneEl || !tabList || !content) continue;
-      paneEl.hidden = paneId === 'right' && !state.split;
-      paneEl.classList.toggle('is-active', state.activePane === paneId);
-      tabList.innerHTML = pane.tabs.map((tab) => tabMarkup(tab, tab.id === pane.activeTabId, paneId)).join('');
-      architectureViews.get(paneId)?.destroy?.();
-      architectureViews.delete(paneId);
-      const active = activeTabInPane(state, paneId);
+    for (const regionId of REGION_IDS) {
+      const target = regionOf(state, regionId);
+      const regionEl = regionElements[regionId];
+      const tabList = tabListElements[regionId];
+      const content = contentElements[regionId];
+      if (!regionEl || !tabList || !content) continue;
+      regionEl.hidden = !target;
+      regionEl.classList.toggle('is-active', state.activeRegion === regionId);
+      if (!target) {
+        tabList.innerHTML = '';
+        content.innerHTML = contentMarkup(null);
+        continue;
+      }
+      tabList.innerHTML = target.tabs.map((tab) => tabMarkup(tab, tab.id === target.activeTabId, regionId)).join('');
+      architectureViews.get(regionId)?.destroy?.();
+      architectureViews.delete(regionId);
+      const active = activeTabFor(state, regionId);
       if (active?.kind === 'architecture') {
         content.innerHTML = contentMarkup(active);
         const host = content.querySelector('[data-architecture-host]');
         if (host) {
           const view = mountArchitecturePage(host, {
             workspace: workspaceForTab(active),
-            onOpenDetail: openTabInActivePane,
+            onOpenDetail: (item) => navigateFrom(regionId, item),
           });
-          architectureViews.set(paneId, view);
-          window.requestAnimationFrame(() => view.fit?.());
+          architectureViews.set(regionId, view);
         }
       } else if (active) {
-        const view = getContentView(paneId, active);
-        if (view) {
+        const view = getContentView(regionId, active);
+        if (view?.element) {
           if (content.firstElementChild !== view.element) content.replaceChildren(view.element);
-        } else {
-          content.innerHTML = contentMarkup(null);
-        }
+        } else content.innerHTML = contentMarkup(null);
       } else {
         content.innerHTML = contentMarkup(null);
       }
-      if (paneId === 'left') content.dataset.activeScreen = active?.kind ?? 'workspace';
+      const activeKey = active?.id ?? null;
+      if (lastActiveTab.get(regionId) !== activeKey) {
+        content.scrollTop = 0;
+        content.scrollLeft = 0;
+        lastActiveTab.set(regionId, activeKey);
+      }
+      if (regionId === 'A') content.dataset.activeScreen = active?.kind ?? 'workspace';
     }
     if (focusRequest) {
-      const target = document.querySelector(`[data-tab-id="${CSS.escape(focusRequest.id)}"][data-tab-pane="${focusRequest.pane}"]`);
+      const target = document.querySelector(`[data-tab-id="${CSS.escape(focusRequest.id)}"][data-tab-region="${focusRequest.region}"]`);
       focusRequest = null;
       target?.focus({ preventScroll: true });
     }
@@ -121,42 +120,31 @@ export function mountTabManager(options) {
 
   const open = (item) => {
     const result = store.dispatch(actions.openView(item));
-    if (result.status === 'limit') onToast('每个 pane 最多 10 个页签，请先关闭页签');
+    if (result.status === 'limit') onToast('每个分区最多 10 个页签，请先关闭页签');
     else if (result.status === 'invalid') onToast('无法打开该页签');
     render();
+    fitArchitecture();
     return result;
   };
 
-  const activate = (paneId, id) => {
-    const result = store.dispatch(actions.activateTab(paneId, id));
-    if (result.status !== 'activated') return;
-    focusRequest = { pane: paneId, id };
-    render();
-  };
-
-  const close = (paneId, id) => {
-    const result = store.dispatch(actions.closeTab(paneId, id));
-    render();
-    return result;
-  };
-
-  const split = () => {
-    if (isNarrow()) {
-      onToast('窗口太窄，无法分屏');
-      return { status: 'narrow' };
-    }
-    const state = getState();
-    const active = activeTab(state);
-    if (!active) return { status: 'missing' };
-    const result = store.dispatch(actions.splitMove(state.activePane, active.id));
+  const navigateFrom = (sourceRegion, item) => {
+    const result = store.dispatch(actions.navigateView(sourceRegion, item, { narrow: isNarrow() }));
+    if (result.status === 'limit') onToast('目标分区最多 10 个页签，请先关闭页签');
+    else if (result.status === 'degraded') onToast('窗口过窄，未开第二分区');
     render();
     refitArchitecture();
     return result;
   };
 
-  const closeRight = () => {
-    const result = store.dispatch(actions.splitClose());
-    if (result.status === 'limit') onToast('合并后超过 10 个页签，先关闭右侧页签');
+  const activate = (regionId, id) => {
+    const result = store.dispatch(actions.activateTab(regionId, id));
+    if (result.status !== 'activated') return;
+    focusRequest = { region: regionId, id };
+    render();
+  };
+
+  const close = (regionId, id) => {
+    const result = store.dispatch(actions.closeTab(regionId, id));
     render();
     refitArchitecture();
     return result;
@@ -166,9 +154,9 @@ export function mountTabManager(options) {
 
   const resize = () => {
     const state = getState();
-    if (isNarrow() && state.split) {
-      const result = store.dispatch(actions.splitClose());
-      if (result.status === 'limit') onToast('窄窗且合并超过 10 个页签，请先关闭右侧页签');
+    if (isNarrow() && state.regions.B) {
+      const result = store.dispatch(actions.mergeRegions());
+      if (result.status === 'limit') onToast('窄窗且合并超过 10 个页签，请先关闭部分页签');
     }
     render();
     refitArchitecture();
@@ -176,57 +164,57 @@ export function mountTabManager(options) {
 
   const fitArchitecture = () => refitArchitecture();
 
-  for (const paneId of PANE_IDS) {
-    const host = tabListElements[paneId];
-    if (!host) continue;
-    host.addEventListener('click', (event) => {
-      const target = event.target instanceof Element ? event.target : null;
+  for (const regionId of REGION_IDS) {
+    const regionEl = regionElements[regionId];
+    const tabList = tabListElements[regionId];
+    if (!regionEl || !tabList) continue;
+    regionEl.addEventListener('pointerdown', (event) => {
+      if (!getState().regions[regionId]) return;
+      const interactive = event.target instanceof Element ? event.target.closest('button, a, [data-tab-id]') : null;
+      if (interactive) return;
+      store.dispatch(actions.focusRegion(regionId));
+      render();
+    });
+    tabList.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target.closest('[data-tab-id]') : null;
       if (!target) return;
-      const closeButton = target.closest('[data-tab-close]');
+      const closeButton = event.target instanceof Element ? event.target.closest('[data-tab-close]') : null;
       if (closeButton) {
         event.preventDefault();
         event.stopPropagation();
-        close(paneId, closeButton.getAttribute('data-tab-close') ?? '');
+        close(regionId, closeButton.getAttribute('data-tab-close') ?? '');
         return;
       }
-      const tab = target.closest('[data-tab-id]');
-      if (tab) activate(paneId, tab.getAttribute('data-tab-id') ?? '');
+      activate(regionId, target.getAttribute('data-tab-id') ?? '');
     });
-    host.addEventListener('auxclick', (event) => {
+    tabList.addEventListener('auxclick', (event) => {
       if (event.button !== 1) return;
       const target = event.target instanceof Element ? event.target.closest('[data-tab-id]') : null;
-      if (target) close(paneId, target.getAttribute('data-tab-id') ?? '');
+      if (target) close(regionId, target.getAttribute('data-tab-id') ?? '');
     });
-    host.addEventListener('contextmenu', (event) => {
+    tabList.addEventListener('keydown', (event) => {
+      const current = event.target instanceof Element ? event.target.closest('[data-tab-id]') : null;
+      if (!current) return;
+      const tabs = Array.from(tabList.querySelectorAll('[data-tab-id]'));
+      const index = tabs.indexOf(current);
+      if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+        event.preventDefault();
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        tabs[next]?.focus();
+      } else if (event.key === 'Delete') {
+        event.preventDefault();
+        close(regionId, current.getAttribute('data-tab-id') ?? '');
+      }
+    });
+    tabList.addEventListener('contextmenu', (event) => {
       const target = event.target instanceof Element ? event.target.closest('[data-tab-id]') : null;
       if (!target) return;
       event.preventDefault();
-      const state = getState();
-      const context = { paneId, tabId: target.getAttribute('data-tab-id') ?? '', narrow: isNarrow(), canSplit: canSplit(state, { narrow: isNarrow() }), canCloseSplit: canSplitClose(state) };
-      store.dispatch(actions.contextMenuOpen({ ...context, x: event.clientX, y: event.clientY }));
-      contextMenu.open({ ...context, x: event.clientX, y: event.clientY, split: state.split, anchor: target });
-    });
-    host.addEventListener('keydown', (event) => {
-      const current = event.target instanceof Element ? event.target.closest('[data-tab-id]') : null;
-      if (!current) return;
-      const tabs = Array.from(host.querySelectorAll('[data-tab-id]'));
-      const index = tabs.indexOf(current);
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        activate(paneId, current.getAttribute('data-tab-id') ?? '');
-        return;
-      }
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-      event.preventDefault();
-      const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
-      const target = tabs[next];
-      if (target) {
-        focusRequest = { pane: paneId, id: target.getAttribute('data-tab-id') ?? '' };
-        render();
-      }
+      const context = { regionId, tabId: target.getAttribute('data-tab-id') ?? '', x: event.clientX, y: event.clientY, anchor: target };
+      store.dispatch(actions.contextMenuOpen({ regionId, tabId: context.tabId, x: context.x, y: context.y }));
+      contextMenu.open(context);
     });
   }
 
-  render();
-  return { render, open, openArchitecture, split, closeRight, close, activate, resize, fitArchitecture, state: getState, activeTab: () => activeTab(getState()) };
+  return { render, open, openArchitecture, navigateFrom, close, activate, resize, fitArchitecture, state: getState, activeTab: () => activeTab(getState()) };
 }

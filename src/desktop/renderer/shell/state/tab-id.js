@@ -1,6 +1,6 @@
-/** UI-30 ShellState 身份：tab id 构造/解析与视图规范化。 */
-export const MAX_TABS_PER_PANE = 10;
-export const PANE_IDS = ['left', 'right'];
+/** UI-35 ShellState 身份：region/tab id 构造/解析与视图规范化。 */
+export const MAX_TABS_PER_REGION = 10;
+export const REGION_IDS = ['A', 'B'];
 
 export const agentTabId = (agentId) => `agent:${agentId}`;
 export const architectureTabId = (workspaceId) => `architecture:${workspaceId}`;

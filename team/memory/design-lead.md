@@ -1,27 +1,6 @@
 # 记忆卡：design-lead
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 12 older section(s) · truncated: true -->
-
-## design-lead · 设计：Files 文件树 + 文本区域导航/布局重做（方案对比）
-<!-- task-id: task-75 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-75「设计：Files 文件树 + 文本区域导航/布局重做（方案对比）」：docs/design/brand/frontend-files-layout-options.md, docs/design/brand/frontend-system.md, docs/design/brand/frontend-inventory.md, docs/design/brand/frontend-files.md
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\design\brand\frontend-system.md": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\design\brand\frontend-files.md": file has not been read — read the file, then retry
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 13 older section(s) · truncated: true -->
 
 ## design-lead · 设计：P0 混合 Session 屏（Command→Sessions，对话+结构化事件）
 <!-- task-id: task-77 -->
@@ -37,6 +16,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 
@@ -61,6 +41,7 @@ authority: machine
 
 
 
+
 ## design-lead · 设计：批注 triage 协议 + 当前批注归口（Lead 不代做 UI 判断）
 <!-- task-id: task-82 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -76,6 +57,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 
@@ -97,6 +79,7 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
+
 ## design-lead · 设计：最小前端壳（工作区/Agent架构图/动态分屏）
 <!-- task-id: task-106 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -112,6 +95,7 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## design-lead · 设计：控件状态机 + 2 分区三视图（agent/架构/文件）
 <!-- task-id: task-115 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -122,6 +106,23 @@ authority: machine
 - 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\design\brand\frontend-minimal-shell.md": file has not been read — read the file, then retry
 - 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\design\brand\frontend-system.md": file has not been read — read the file, then retry
 - 工具 team_task_update 失败：Error: stale team task "task-115" revision 2; current revision is 1
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## design-lead · 设计 v0.3：双独立区域 + 区域本地页签 + 对侧导航
+<!-- task-id: task-121 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-121「设计 v0.3：双独立区域 + 区域本地页签 + 对侧导航」：docs/design/brand/frontend-minimal-shell.md, docs/design/brand/frontend-system.md, docs/design/brand/frontend-inventory.md, docs/design/brand/README.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\design\brand\frontend-minimal-shell.md": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\design\brand\frontend-system.md": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\design\brand\README.md": file has not been read — read the file, then retry
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）

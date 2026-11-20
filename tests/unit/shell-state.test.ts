@@ -1,203 +1,231 @@
 import { describe, expect, it } from 'vitest';
-import { actions, activeTab, agentTabId, architectureTabId, canSplit, canSplitClose, createShellStore, fileTabId, fileTreeWorkspace, lastWorkspaceTab, MAX_TABS_PER_PANE, paneTabCount, visibleTabs } from '../../src/desktop/renderer/shell/state/index.js';
+import { actions, activeRegion, activeTab, activeTabFor, canCreateRegion, canMergeRegions, createShellStore, fileTreeWorkspace, MAX_TABS_PER_REGION, regionTabCount, visibleTabs } from '../../src/desktop/renderer/shell/state/index.js';
 
 const store = () => createShellStore({ workspaceId: 'chorus', workspaceName: 'Chorus' });
-const agent = (id, workspaceId = null, title = id) => ({ kind: 'agent', id: agentTabId(id), agentId: id, title, workspaceId });
-const file = (path, workspaceId = 'chorus') => ({ kind: 'file', id: fileTabId(workspaceId, path), path, title: path, workspaceId });
-const arch = (workspaceId = 'chorus') => ({ kind: 'architecture', id: architectureTabId(workspaceId), title: 'Agent Architecture', workspaceId });
+const agent = (id, workspaceId = null, title = id) => ({ kind: 'agent', id: `agent:${id}`, agentId: id, title, workspaceId });
+const file = (path, workspaceId = 'chorus') => ({ kind: 'file', id: `file:${workspaceId}:${path}`, path, title: path, workspaceId });
+const arch = (workspaceId = 'chorus') => ({ kind: 'architecture', workspaceId, title: 'Agent Architecture' });
+const ids = (shell, regionId) => shell.getState().regions[regionId].tabs.map((tab) => tab.id);
 
-describe('UI-30 ShellState initial/atoms', () => {
-  it('starts with two panes, no tabs, no split and left active', () => {
-    const s = store().getState();
-    expect(Object.keys(s.panes)).toEqual(['left', 'right']);
-    expect(s.split).toBe(false);
-    expect(s.activePane).toBe('left');
-    expect(s.panes.left.tabs).toEqual([]);
-    expect(s.panes.right.tabs).toEqual([]);
-    expect(s.fileTree.workspaceId).toBe('chorus');
-    expect(fileTreeWorkspace(s)).toBe('chorus');
-    expect(s.contextMenu).toBeNull();
-  });
-
-  it('activity/sidebar actions never mutate tabs', () => {
+describe('UI-35 ShellState regions', () => {
+  it('starts with region A only, no global tabs/split and file tree current workspace', () => {
     const shell = store();
-    shell.dispatch(actions.openView(file('README.md')));
-    const before = shell.getState();
-    shell.dispatch(actions.activitySelect('architecture'));
-    shell.dispatch(actions.sidebarTabSelect('files'));
-    shell.dispatch(actions.sidebarToggle());
-    expect(shell.getState().activity).toBe('architecture');
-    expect(shell.getState().sidebar).toEqual({ collapsed: true, tab: 'files' });
-    expect(visibleTabs(shell.getState()).map(({ tab }) => tab.id)).toEqual(visibleTabs(before).map(({ tab }) => tab.id));
+    const state = shell.getState();
+    expect(Object.keys(state.regions)).toEqual(['A', 'B']);
+    expect(state.regions.B).toBeNull();
+    expect(state.regionCount).toBe(1);
+    expect(state.activeRegion).toBe('A');
+    expect(state.panes).toBeUndefined();
+    expect(state.split).toBeUndefined();
+    expect(state.fileTree.workspaceId).toBe('chorus');
+    expect(fileTreeWorkspace(state)).toBe('chorus');
+    expect(canCreateRegion(state)).toBe(true);
+    expect(canCreateRegion(state, { narrow: true })).toBe(false);
   });
-});
 
-describe('UI-30 ShellState view open/focus', () => {
-  it('opens a view in the active pane with canonical ids and selection', () => {
+  it('opens non-context views only in activeRegion and focuses per-region duplicates', () => {
     const shell = store();
-    const result = shell.dispatch(actions.openView({ kind: 'file', id: 'file:README.md', path: 'README.md', title: 'README.md' }));
-    expect(result.status).toBe('opened');
-    expect(visibleTabs(shell.getState()).map(({ tab }) => tab)).toMatchObject([{ id: 'file:chorus:README.md', kind: 'file', workspaceId: 'chorus', path: 'README.md' }]);
-    expect(activeTab(shell.getState())?.id).toBe('file:chorus:README.md');
-    expect(shell.getState().selection.filePath).toBe('README.md');
+    expect(shell.dispatch(actions.openView(file('README.md'))).status).toBe('opened');
+    expect(shell.getState().regions.B).toBeNull();
+    expect(ids(shell, 'A')).toEqual(['file:chorus:README.md']);
+    shell.dispatch(actions.focusRegion('A'));
+    expect(shell.dispatch(actions.openView(file('README.md'))).status).toBe('focused');
+    expect(ids(shell, 'A')).toHaveLength(1);
   });
 
-  it('focuses an existing view globally instead of duplicating it across panes', () => {
+  it('navigates AÃ¢â€ â€™B by creating B, keeps A source active tab, then BÃ¢â€ â€™A opens in A', () => {
     const shell = store();
     shell.dispatch(actions.openView(agent('lead')));
-    shell.dispatch(actions.splitMove('left', 'agent:lead'));
-    const again = shell.dispatch(actions.openView(agent('lead')));
-    expect(again.status).toBe('focused');
-    expect(visibleTabs(shell.getState()).filter(({ tab }) => tab.id === 'agent:lead')).toHaveLength(1);
-    expect(shell.getState().activePane).toBe('right');
+    const created = shell.dispatch(actions.navigateView('A', arch('chorus')));
+    expect(created.status).toBe('opened');
+    expect(created.targetRegion).toBe('B');
+    expect(shell.getState().regionCount).toBe(2);
+    expect(activeRegion(shell.getState())).toBe('B');
+    expect(activeTabFor(shell.getState(), 'A')?.id).toBe('agent:lead');
+    expect(ids(shell, 'B')).toEqual(['architecture:chorus']);
+    const back = shell.dispatch(actions.navigateView('B', file('README.md')));
+    expect(back.targetRegion).toBe('A');
+    expect(ids(shell, 'A')).toEqual(['agent:lead', 'file:chorus:README.md']);
+    expect(ids(shell, 'B')).toEqual(['architecture:chorus']);
+    expect(activeRegion(shell.getState())).toBe('A');
   });
 
-  it('keeps architecture singleton per workspace and allows different workspaces', () => {
+  it('allows the same view in both regions and focuses an existing target view', () => {
     const shell = store();
     shell.dispatch(actions.openView(arch('chorus')));
-    shell.dispatch(actions.openView(arch('other')));
-    expect(visibleTabs(shell.getState()).filter(({ tab }) => tab.kind === 'architecture')).toHaveLength(2);
-    expect(shell.dispatch(actions.openView(arch('chorus'))).status).toBe('focused');
-    expect(visibleTabs(shell.getState()).filter(({ tab }) => tab.kind === 'architecture' && tab.workspaceId === 'chorus')).toHaveLength(1);
+    shell.dispatch(actions.navigateView('A', arch('chorus')));
+    expect(ids(shell, 'A')).toEqual(['architecture:chorus']);
+    expect(ids(shell, 'B')).toEqual(['architecture:chorus']);
+    shell.dispatch(actions.navigateView('B', arch('chorus')));
+    expect(visibleTabs(shell.getState()).filter(({ tab }) => tab.id === 'architecture:chorus')).toHaveLength(2);
+    expect(activeRegion(shell.getState())).toBe('A');
   });
 
-  it('keeps agent and file identities globally unique per workspace', () => {
+  it('degrades navigation to same region in a narrow window and does not create B', () => {
     const shell = store();
     shell.dispatch(actions.openView(agent('lead')));
-    shell.dispatch(actions.openView(file('README.md', 'one')));
-    shell.dispatch(actions.openView(file('README.md', 'two')));
-    const ids = visibleTabs(shell.getState()).map(({ tab }) => tab.id);
-    expect(ids).toEqual(['agent:lead', 'file:one:README.md', 'file:two:README.md']);
+    const result = shell.dispatch(actions.navigateView('A', arch('chorus'), { narrow: true }));
+    expect(result.status).toBe('degraded');
+    expect(shell.getState().regions.B).toBeNull();
+    expect(ids(shell, 'A')).toEqual(['agent:lead', 'architecture:chorus']);
   });
 
-  it('enforces per-pane capacity without silently evicting', () => {
+  it('rejects navigation to a full target region without changing activeRegion or tabs', () => {
     const shell = store();
-    for (let index = 0; index < MAX_TABS_PER_PANE; index += 1) shell.dispatch(actions.openView(file(`f-${index}.txt`)));
-    const result = shell.dispatch(actions.openView(file('overflow.txt')));
-    expect(result.status).toBe('limit');
-    expect(paneTabCount(shell.getState(), 'left')).toBe(MAX_TABS_PER_PANE);
-    expect(visibleTabs(shell.getState()).some(({ tab }) => tab.path === 'overflow.txt')).toBe(false);
-  });
-});
-
-describe('UI-30 ShellState split/close', () => {
-  it('moves the active tab to the right pane and merges back on close', () => {
-    const shell = store();
-    shell.dispatch(actions.openView(agent('a')));
-    shell.dispatch(actions.openView(file('b.txt')));
-    const moved = shell.dispatch(actions.splitMove('left', 'agent:a'));
-    expect(moved.status).toBe('moved');
-    expect(shell.getState().split).toBe(true);
-    expect(shell.getState().activePane).toBe('right');
-    expect(shell.getState().panes.right.tabs.map((tab) => tab.id)).toEqual(['agent:a']);
-    expect(shell.getState().panes.left.tabs.map((tab) => tab.id)).toEqual(['file:chorus:b.txt']);
-    const closed = shell.dispatch(actions.splitClose());
-    expect(closed.status).toBe('closed');
-    expect(shell.getState().split).toBe(false);
-    expect(shell.getState().activePane).toBe('left');
-    expect(shell.getState().panes.left.tabs.map((tab) => tab.id)).toEqual(['file:chorus:b.txt', 'agent:a']);
-    expect(shell.getState().panes.right.tabs).toEqual([]);
+    shell.dispatch(actions.openView(agent('lead')));
+    shell.dispatch(actions.navigateView('A', arch('chorus')));
+    for (let index = 0; index < MAX_TABS_PER_REGION; index += 1) shell.dispatch(actions.openView(file(`f${index}.txt`)));
+    // activeRegion is A after opening files; move five into B is not a region operation, so fill B through both-region tab opens is avoided.
+    const before = shell.getState();
+    expect(regionTabCount(before, 'B')).toBe(10);
+    shell.dispatch(actions.activateTab('A', 'agent:lead'));
+    const limit = shell.dispatch(actions.navigateView('A', file('overflow.txt')));
+    expect(limit.status).toBe('limit');
+    expect(shell.getState().activeRegion).toBe('A');
+    expect(regionTabCount(shell.getState(), 'B')).toBe(10);
   });
 
-  it('refuses a merge over capacity and keeps both panes intact', () => {
+  it('merges B into A when capacity allows and folds B after closing its last tab', () => {
     const shell = store();
-    for (let index = 0; index < MAX_TABS_PER_PANE; index += 1) shell.dispatch(actions.openView(file(`f-${index}.txt`)));
-    shell.dispatch(actions.splitMove('left', 'file:chorus:f-0.txt'));
-    for (let index = 1; index < 3; index += 1) shell.dispatch(actions.openView(file(`r-${index}.txt`)));
-    expect(canSplitClose(shell.getState())).toBe(false);
-    const result = shell.dispatch(actions.splitClose());
-    expect(result.status).toBe('limit');
-    expect(shell.getState().split).toBe(true);
-    expect(visibleTabs(shell.getState())).toHaveLength(MAX_TABS_PER_PANE + 2);
+    shell.dispatch(actions.openView(file('a.txt')));
+    shell.dispatch(actions.navigateView('A', agent('worker')));
+    expect(canMergeRegions(shell.getState())).toBe(true);
+    expect(shell.dispatch(actions.mergeRegions()).status).toBe('merged');
+    expect(shell.getState().regions.B).toBeNull();
+    expect(shell.getState().activeRegion).toBe('A');
+    expect(ids(shell, 'A')).toEqual(['file:chorus:a.txt', 'agent:worker']);
+
+    const other = store();
+    other.dispatch(actions.openView(file('a.txt')));
+    other.dispatch(actions.navigateView('A', agent('worker')));
+    other.dispatch(actions.closeTab('B', 'agent:worker'));
+    expect(other.getState().regions.B).toBeNull();
+    expect(other.getState().activeRegion).toBe('A');
   });
 
-  it('closing the last right tab collapses to left; closing left last while split keeps right active', () => {
+  it('close active selects right neighbour then previous, and closing A last activates B', () => {
     const shell = store();
-    shell.dispatch(actions.openView(agent('a')));
-    shell.dispatch(actions.splitMove('left', 'agent:a'));
-    shell.dispatch(actions.closeTab('right', 'agent:a'));
-    expect(shell.getState().split).toBe(false);
-    expect(shell.getState().activePane).toBe('left');
+    for (const name of ['a.txt', 'b.txt', 'c.txt']) shell.dispatch(actions.openView(file(name)));
+    shell.dispatch(actions.activateTab('A', 'file:chorus:b.txt'));
+    shell.dispatch(actions.closeTab('A', 'file:chorus:b.txt'));
+    expect(activeTabFor(shell.getState(), 'A')?.id).toBe('file:chorus:c.txt');
+    shell.dispatch(actions.closeTab('A', 'file:chorus:c.txt'));
+    expect(activeTabFor(shell.getState(), 'A')?.id).toBe('file:chorus:a.txt');
 
     const second = store();
     second.dispatch(actions.openView(file('left.txt')));
-    second.dispatch(actions.openView(file('right.txt')));
-    second.dispatch(actions.splitMove('left', 'file:chorus:left.txt'));
-    second.dispatch(actions.closeTab('left', 'file:chorus:right.txt'));
-    expect(second.getState().split).toBe(true);
-    expect(second.getState().activePane).toBe('right');
-    expect(activeTab(second.getState())?.id).toBe('file:chorus:left.txt');
+    second.dispatch(actions.navigateView('A', agent('worker')));
+    second.dispatch(actions.closeTab('A', 'file:chorus:left.txt'));
+    expect(second.getState().regions.B).not.toBeNull();
+    expect(second.getState().activeRegion).toBe('B');
+    expect(activeTab(second.getState())?.id).toBe('agent:worker');
   });
 
-  it('closes other/right tabs in the same pane only', () => {
+  it('keeps agentContext/fileTree sticky across file/architecture and across regions', () => {
     const shell = store();
-    for (const path of ['a', 'b', 'c']) shell.dispatch(actions.openView(file(`${path}.txt`)));
-    shell.dispatch(actions.splitMove('left', 'file:chorus:a.txt'));
-    shell.dispatch(actions.openView(file('d.txt')));
-    shell.dispatch(actions.closeTabsToRight('right', 'file:chorus:a.txt'));
-    expect(shell.getState().panes.right.tabs.map((tab) => tab.id)).toEqual(['file:chorus:a.txt']);
-    shell.dispatch(actions.openView(file('e.txt')));
-    shell.dispatch(actions.closeOtherTabs('right', 'file:chorus:e.txt'));
-    expect(shell.getState().panes.right.tabs.map((tab) => tab.id)).toEqual(['file:chorus:e.txt']);
-  });
-});
-
-describe('UI-30 agentContext/fileTree/selection', () => {
-  it('updates agent context only on agent activation and keeps it sticky across files', () => {
-    const shell = store();
-    shell.dispatch(actions.openView(agent('worker', 'other-ws')));
-    shell.dispatch(actions.openView(file('src/a.ts')));
-    expect(shell.getState().agentContext).toEqual({ agentId: 'worker', workspaceId: 'other-ws' });
-    expect(fileTreeWorkspace(shell.getState())).toBe('other-ws');
-    expect(shell.getState().fileTree.workspaceId).toBe('other-ws');
-    expect(activeTab(shell.getState())?.kind).toBe('file');
-  });
-
-  it('falls back to current workspace for shared agents and after the last agent closes', () => {
-    const shell = store();
-    shell.dispatch(actions.openView(agent('lead')));
-    expect(fileTreeWorkspace(shell.getState())).toBe('chorus');
-    shell.dispatch(actions.closeTab('left', 'agent:lead'));
+    shell.dispatch(actions.openView(agent('worker', 'ws-worker')));
+    expect(fileTreeWorkspace(shell.getState())).toBe('ws-worker');
+    shell.dispatch(actions.openView(arch('chorus')));
+    expect(shell.getState().agentContext).toEqual({ agentId: 'worker', workspaceId: 'ws-worker' });
+    shell.dispatch(actions.navigateView('A', file('README.md', 'ws-worker')));
+    expect(shell.getState().agentContext).toEqual({ agentId: 'worker', workspaceId: 'ws-worker' });
+    shell.dispatch(actions.closeTab('A', 'agent:worker'));
     expect(shell.getState().agentContext).toBeNull();
     expect(fileTreeWorkspace(shell.getState())).toBe('chorus');
   });
 
-  it('switches context to another open agent when the active agent closes', () => {
+  it('keeps one context menu state and region focus valid', () => {
     const shell = store();
-    shell.dispatch(actions.openView(agent('a')));
-    shell.dispatch(actions.openView(agent('b', 'ws-b')));
-    expect(shell.getState().agentContext).toEqual({ agentId: 'b', workspaceId: 'ws-b' });
-    shell.dispatch(actions.closeTab('left', 'agent:b'));
-    expect(shell.getState().agentContext).toEqual({ agentId: 'a', workspaceId: null });
-    expect(fileTreeWorkspace(shell.getState())).toBe('chorus');
-  });
-
-  it('does not clear file tree when activating a file/architecture tab', () => {
-    const shell = store();
-    shell.dispatch(actions.openView(agent('a', 'ws-a')));
-    shell.dispatch(actions.openView(arch('chorus')));
-    expect(shell.getState().agentContext).toEqual({ agentId: 'a', workspaceId: 'ws-a' });
-    expect(fileTreeWorkspace(shell.getState())).toBe('ws-a');
+    shell.dispatch(actions.openView(file('README.md')));
+    shell.dispatch(actions.contextMenuOpen({ regionId: 'A', tabId: 'file:chorus:README.md', x: 10, y: 20 }));
+    shell.dispatch(actions.contextMenuOpen({ regionId: 'A', tabId: 'file:chorus:README.md', x: 30, y: 40 }));
+    expect(shell.getState().contextMenu).toMatchObject({ open: true, x: 30, y: 40 });
+    expect(shell.dispatch(actions.contextMenuClose()).status).toBe('closed');
+    expect(shell.getState().contextMenu).toBeNull();
+    expect(shell.dispatch(actions.focusRegion('B')).status).toBe('missing');
+    expect(activeRegion(shell.getState())).toBe('A');
   });
 });
 
-describe('UI-30 ShellState menus/capacity selectors', () => {
-  it('keeps one context-menu state and closes it', () => {
+describe('UI-35 region extras', () => {
+  it('opens non-context views in activeRegion B without touching A', () => {
     const shell = store();
-    shell.dispatch(actions.contextMenuOpen({ paneId: 'left', tabId: 'agent:a', x: 10, y: 20 }));
-    shell.dispatch(actions.contextMenuOpen({ paneId: 'left', tabId: 'agent:b', x: 30, y: 40 }));
-    expect(shell.getState().contextMenu).toMatchObject({ open: true, tabId: 'agent:b' });
-    shell.dispatch(actions.contextMenuClose());
-    expect(shell.getState().contextMenu).toBeNull();
+    shell.dispatch(actions.openView(agent('source')));
+    shell.dispatch(actions.navigateView('A', arch('chorus')));
+    expect(activeRegion(shell.getState())).toBe('B');
+    shell.dispatch(actions.openView(file('from-tree.txt')));
+    expect(ids(shell, 'A')).toEqual(['agent:source']);
+    expect(ids(shell, 'B')).toEqual(['architecture:chorus', 'file:chorus:from-tree.txt']);
+    expect(activeRegion(shell.getState())).toBe('B');
   });
 
-  it('disables split in a narrow window and remembers the last workspace tab', () => {
+  it('rejects merge when A+B exceeds capacity and keeps B', () => {
     const shell = store();
-    shell.dispatch(actions.openView(file('README.md')));
-    expect(canSplit(shell.getState())).toBe(true);
-    expect(canSplit(shell.getState(), { narrow: true })).toBe(false);
-    expect(shell.dispatch(actions.splitMove('left', 'file:chorus:README.md', { narrow: true })).status).toBe('narrow');
-    expect(shell.getState().split).toBe(false);
-    expect(lastWorkspaceTab(shell.getState())?.tab.id).toBe('file:chorus:README.md');
+    for (let index = 0; index < MAX_TABS_PER_REGION; index += 1) shell.dispatch(actions.openView(file(`a${index}.txt`)));
+    shell.dispatch(actions.navigateView('A', agent('worker')));
+    expect(shell.getState().regions.B).not.toBeNull();
+    expect(shell.dispatch(actions.mergeRegions()).status).toBe('limit');
+    expect(shell.getState().regions.B?.tabs).toHaveLength(1);
+    expect(ids(shell, 'A')).toHaveLength(MAX_TABS_PER_REGION);
+  });
+
+  it('close-other/close-right in B stay region-local and B folds only when empty', () => {
+    const shell = store();
+    shell.dispatch(actions.openView(file('a.txt')));
+    shell.dispatch(actions.navigateView('A', agent('worker')));
+    shell.dispatch(actions.openView(file('b.txt')));
+    shell.dispatch(actions.openView(file('c.txt')));
+    shell.dispatch(actions.closeOtherTabs('B', 'agent:worker'));
+    expect(ids(shell, 'B')).toEqual(['agent:worker']);
+    shell.dispatch(actions.closeTab('B', 'agent:worker'));
+    expect(shell.getState().regions.B).toBeNull();
+    expect(ids(shell, 'A')).toEqual(['file:chorus:a.txt']);
+  });
+
+  it('keeps architecture per-region per-workspace singleton', () => {
+    const shell = store();
+    shell.dispatch(actions.openView(arch('chorus')));
+    shell.dispatch(actions.navigateView('A', arch('chorus')));
+    expect(ids(shell, 'A')).toEqual(['architecture:chorus']);
+    expect(ids(shell, 'B')).toEqual(['architecture:chorus']);
+    shell.dispatch(actions.activateTab('A', 'architecture:chorus'));
+    shell.dispatch(actions.openView(arch('other')));
+    expect(ids(shell, 'A')).toEqual(['architecture:chorus', 'architecture:other']);
+  });
+
+  it('focuses target view without duplicating in target region', () => {
+    const shell = store();
+    shell.dispatch(actions.openView(agent('source')));
+    shell.dispatch(actions.navigateView('A', arch('chorus')));
+    shell.dispatch(actions.navigateView('A', arch('chorus')));
+    expect(ids(shell, 'B')).toEqual(['architecture:chorus']);
+    expect(activeRegion(shell.getState())).toBe('B');
+  });
+
+  it('returns invalid for a malformed view', () => {
+    const shell = store();
+    expect(shell.dispatch(actions.openView({ kind: 'unknown' })).status).toBe('invalid');
+    expect(shell.dispatch(actions.navigateView('A', null)).status).toBe('invalid');
+  });
+
+  it('focusRegion validates B existence and updates active pane', () => {
+    const shell = store();
+    expect(shell.dispatch(actions.focusRegion('B')).status).toBe('missing');
+    shell.dispatch(actions.openView(agent('source')));
+    shell.dispatch(actions.navigateView('A', arch('chorus')));
+    expect(activeRegion(shell.getState())).toBe('B');
+    shell.dispatch(actions.focusRegion('A'));
+    expect(activeRegion(shell.getState())).toBe('A');
+    expect(activeTabFor(shell.getState(), 'B')?.id).toBe('architecture:chorus');
+  });
+
+  it('closing last B returns file tree to current workspace', () => {
+    const shell = store();
+    shell.dispatch(actions.openView(agent('worker', 'ws-worker')));
+    shell.dispatch(actions.navigateView('A', agent('other', 'ws-other')));
+    expect(fileTreeWorkspace(shell.getState())).toBe('ws-other');
+    shell.dispatch(actions.closeTab('B', 'agent:other'));
+    expect(shell.getState().regions.B).toBeNull();
+    expect(fileTreeWorkspace(shell.getState())).toBe('ws-worker');
   });
 });

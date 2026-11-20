@@ -1,4 +1,4 @@
-/** UI-31 页签右键菜单：分栏/关闭/关闭其他/关闭右侧；无可见分栏按钮。 */
+/** UI-35 region 页签右键菜单：仅关闭/关闭其他/关闭右侧；无分屏/移动项。 */
 export function mountTabContextMenu(onAction, onClose = () => undefined) {
   const element = document.createElement('div');
   element.className = 'tab-context-menu';
@@ -37,16 +37,12 @@ export function mountTabContextMenu(onAction, onClose = () => undefined) {
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
     items[next]?.focus();
   };
-  const item = (action, label, options = {}) => `<button class="tab-context-item" type="button" role="menuitem" data-menu-action="${action}" ${options.disabled ? 'disabled' : ''}${options.title ? ` title="${options.title}"` : ''}>${label}</button>`;
+  const item = (action, label) => `<button class="tab-context-item" type="button" role="menuitem" data-menu-action="${action}">${label}</button>`;
 
   const open = (context) => {
     close();
     current = context;
-    const hasSplit = context.split === true;
-    const splitItem = hasSplit
-      ? item('close-split', '关闭右侧分栏', { disabled: context.canCloseSplit === false, title: context.canCloseSplit === false ? '合并后超过 10 个页签' : '' })
-      : item('split', '在右侧分栏', { disabled: context.canSplit === false, title: context.canSplit === false ? (context.narrow ? '窗口太窄（<900px）' : '没有可移动的页签') : '' });
-    element.innerHTML = `${splitItem}<div class="tab-context-separator" role="separator"></div>${item('close', '关闭')}${item('close-others', '关闭其他页签')}${item('close-right-tabs', '关闭右侧页签')}`;
+    element.innerHTML = `${item('close', '关闭')}${item('close-others', '关闭其他页签')}${item('close-right-tabs', '关闭右侧页签')}`;
     element.hidden = false;
     const width = element.offsetWidth;
     const height = element.offsetHeight;

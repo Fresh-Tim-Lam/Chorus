@@ -3,7 +3,7 @@
 > **用途**：把 [`frontend-system.md`](frontend-system.md) 的体系落成**可执行清单**：每个控件/布局的 ID、层级、优先级、变体/状态、工厂 API、DOM/class/testid 契约、无障碍与验收；dev-implementer 可据此拆前端任务，visual-designer 可据此做视觉交付，design-lead 据此评审。
 > **目标读者**：dev-implementer、design-lead、visual-designer、dev-reviewer、Lead。
 > **关联文档**：[`frontend-system.md`](frontend-system.md)（体系/布局/Decisions 规范）、[`frontend-visual-handoff.md`](frontend-visual-handoff.md)（美术交付）、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)（Files 布局）、[`frontend-sessions.md`](frontend-sessions.md)（Sessions 混合会话）、[`frontend-shell-vscode.md`](frontend-shell-vscode.md)（历史 7 nav，task-106 已取代）、[`frontend-minimal-shell.md`](frontend-minimal-shell.md)（**当前最小壳/动态 tabs/分屏/Agent 架构**）、[`../../../src/desktop/renderer/README.md`](../../../src/desktop/renderer/README.md)（现状与兼容约束）、[`../../../src/daemon/README.md`](../../../src/daemon/README.md)（API）。
-> **状态**：P0 草案 v0.8（2026-11-19，task-63/68/75/77/80 历史；**task-106 最小壳取代 7 nav；task-115 状态机/2 分区三视图，UI-21..24 冻结，UI-30..34 当前**）；随 `frontend-system.md` 评审；新增控件/变体必须先更新本清单再实现（design-lead 评审）。
+> **状态**：P0 草案 v0.9（2026-11-20，task-63/68/75/77/80 历史；**task-121 双 Region v0.3 取代 task-115 的 2 pane 状态机，UI-30..34 冻结，UI-35..39 当前**）；随 `frontend-system.md` 评审；新增控件/变体必须先更新本清单再实现（design-lead 评审）。
 
 ## 0. 使用方式
 
@@ -110,7 +110,7 @@
 | DTF-09 | `normalizeTabs(record)` / `pushHistory(history, path)` / `fileModeFor(path)` | P0（task-75） | layout record / tab path / 文件类型 | tabs ≤10、去重、path 校验（相对/无 `..`）；active 回退；history 会话栈 ≤50、前进分支截断；Markdown→preview/source，非 MD→source；不存内容 |
 | DTF-10 | `sessionStatus(command, result, queue, pendingDecisionsByCommand)` / `derivePhaseCards(result)` | P0（task-77） | commands/result/queue/decision 引用 | 五状态优先级（needs-decision>failed>active>waiting>done）；phase 卡只从 result 字段派生；无字段不渲染；不伪造 streaming/中间消息；不把 legacy 当 session |
 | DTF-11 | `workspaceSwitchState(target, queue, sessionStatus)` / `resetWorkspaceScopedState(layout)` | P0（task-80） | registry/queue/session/layout | 校验→活跃阻止→confirm→validating/stopping/starting/reconnecting/ready/failed；失败保留当前；切换清 Files tabs/history、Sessions 选中；activeWorkspaceId 持久化；不伪造即时切换 |
-| DTF-12 | `createShellState()` / `reduceShell(state, action)` / selectors (`activeTab`,`fileTreeWorkspace`,`agentContext`,`architectureTabFor`) | P0（task-115） | activity/sidebar/pane/tab/selection/contextMenu | 单一 store；tab ID `agent:<id>`/`architecture:<ws>`/`file:<ws>:<path>`；全局唯一/architecture per-workspace singleton；文件树 selector 跟随 agentContext；无持久化 |
+| DTF-12 | `createShellState()` / `reduceShell(state, action)` / selectors (`activeTabFor`,`regionForView`,`fileTreeWorkspace`,`agentContext`) | P0（task-121） | activity/sidebar/regions/tabs/selection/contextMenu | 两个独立 region；同 region tab ID 唯一、跨 region 可重复；视图内导航跨 region；非上下文 activeRegion；文件树 selector；无持久化 |
 
 ## 5. 布局与屏幕
 
@@ -132,7 +132,7 @@
 | LAY-08 | FilesWorkbenchLayout | P0（task-75 待拍板） | A-lite：全高 workbench + header/模式条 + Explorer + tabs + breadcrumb/history + editor（≥440）+ 可选 preview（300–480）；B/C 复用容器 | `frontend-files-layout-options.md` §2/§5；追加 `filesTabs/filesActiveTab/filesEditorMode/filesPreviewWidth/filesPreviewCollapsed`；移除 `min(72vh,720)`；6 nav 不变 |
 | LAY-09 | SessionsLayout | P0（task-77） | list 240–320 + main（min 480）+ context 240–320（可折叠）；960 context 抽屉/列表折叠；全高、主列内部滚动 | `frontend-sessions.md` §2/§9；layout 追加 `sessionsListWidth/sessionsContextWidth/sessionsContextCollapsed/sessionsSelectedId`；7 nav/`#/command` 兼容；F12 |
 | LAY-10 | AppShellLayout | P0（task-80） | 7 nav 侧栏 + topbar workspace switcher + screen-host + status bar；Files 全高；无 activity bar/dock；960 侧栏折叠 | `frontend-shell-vscode.md` §1/§2；6→7 nav；`#/files`/`#/workspace/files` 重定向；layout 追加 `activeWorkspaceId`；1280/960 |
-| LAY-11 | MinimalShellStateLayout | P0（task-115） | activity bar 48 + Workspace sidebar 240–320 + main 1–2 pane；Architecture sidebar 工作区列表；pane tabs；无 status/dock | `frontend-minimal-shell.md` §1/§2/§6；2 pane 上限；active/tab/selection/agentContext 单一 store；960 |
+| LAY-11 | MinimalShellRegions | P0（task-121） | activity bar 48 + Workspace/Architecture sidebar + **A/B 两个独立 region**（各自 tabs/active）；无全局 tab/splitMove/status/dock；B 仅视图内导航创建 | `frontend-minimal-shell.md` v0.3 §1/§2/§6；per-region tabs；2 region 阈值/合并；960 |
 | SCR-07 | Files（顶级） | P0（task-80） | `#/files`：全高 Files 工作台；`#/workspace/files` 重定向；只读；替代旧 Workspace Files 子模式 | 7 nav 与 Workspace 同级；深链 `#/files?path=`；无 file input；task-75 UI 复用 |
 
 ## 6. 交互态矩阵（P0 必测）
@@ -221,12 +221,12 @@
 | 21 | **UI-22** | Files 全高 + Overview + status bar；复用 task-75；bottom panel P1；F12/批注板/主题不回归 |
 | 22 | **UI-23** | CMP-47/48 + DTF-11：workspace switcher/最近/添加/确认/活跃阻止/daemon 重启/失败保留；依赖 task-81 |
 | 23 | **UI-24** | 960/1280、switcher 键盘/ARIA、activeWorkspaceId、切换状态、测试/验收 |
-| 24 | **UI-30** | DTF-12 + LAY-11：ShellState store/selectors；activity/sidebar/pane/tab/selection/agentContext/contextMenu 单源；view 只 dispatch |
-| 25 | **UI-31** | 三视图 ID：`agent:<id>`/`architecture:<ws>`/`file:<ws>:<path>`；无 conversation；文件树 context selector |
-| 26 | **UI-32** | Activity 显式；Architecture 侧栏工作区列表；不强制收起；点工作区开/聚焦 |
-| 27 | **UI-33** | 2 pane/右键移动/关闭分屏/合并/窄窗/空态/active pane |
-| 28 | **UI-34** | 旧 nav/conversation/全局 architecture 退场；旧 hash；testid/README/smoke；全量验收 |
+| 24 | **UI-35** | DTF-12 + LAY-11：A/B region 独立 tabs/active；删除全局 tab/splitMove/全局 architecture |
+| 25 | **UI-36** | 视图内导航跨 region：架构→Agent、Agent→文件；单 A 建 B；A/B 目标退后台；已开聚焦；满 10 toast；非上下文 activeRegion |
+| 26 | **UI-37** | Architecture 侧栏工作区列表不收起；点工作区 activeRegion；文件树 agentContext 驱动；file tab workspace 绑定 |
+| 27 | **UI-38** | 右键仅关闭/关闭其他/关闭右侧；B 空折叠；窄窗禁建/降级/合并；不丢 tabs |
+| 28 | **UI-39** | 旧全局 tab/splitMove/architecture/conversation 退场；旧 hash；testid/README/smoke；全量验收 |
 
-> **交接顺序**：UI-1 → UI-2 → UI-3/UI-4 → UI-6 → UI-7/UI-8 → UI-9；Files 线：task-69 API → UI-10 → UI-11 → UI-12（可并行于 Decisions 线，依赖 UI-7）；**task-75：用户拍板 A/B/C → UI-13 → UI-14 → UI-15 →（P1）UI-16**；**task-77 Sessions：UI-17 → UI-18 → UI-19 → UI-20**（依赖 UI-4/UI-7，可与 Files 并行）；**task-80 Shell：UI-21 → UI-22 → UI-23（等 task-81）→ UI-24**；**task-115 最小壳：UI-30 → UI-31 →（UI-32/33 并行）→ UI-34**（UI-21..24 冻结）；UI-1..4、UI-6..9 由 dev 串行承接（Lead 已排期，等 task-62 Markdown 完成后启动）；UI-5 已完成。visual（task-61）与 UI-1/2 并行；Files 图标 P0-E 见 handoff §3.6；tabs/history 图标如需另开 P0-F 增量。
+> **交接顺序**：UI-1 → UI-2 → UI-3/UI-4 → UI-6 → UI-7/UI-8 → UI-9；Files 线：task-69 API → UI-10 → UI-11 → UI-12（可并行于 Decisions 线，依赖 UI-7）；**task-75：用户拍板 A/B/C → UI-13 → UI-14 → UI-15 →（P1）UI-16**；**task-77 Sessions：UI-17 → UI-18 → UI-19 → UI-20**（依赖 UI-4/UI-7，可与 Files 并行）；**task-80 Shell：UI-21 → UI-22 → UI-23（等 task-81）→ UI-24**；**task-121 最小壳 v0.3：UI-35 → UI-36 →（UI-37/38 并行）→ UI-39**（UI-21..24、UI-30..34 冻结）；UI-1..4、UI-6..9 由 dev 串行承接（Lead 已排期，等 task-62 Markdown 完成后启动）；UI-5 已完成。visual（task-61）与 UI-1/2 并行；Files 图标 P0-E 见 handoff §3.6；tabs/history 图标如需另开 P0-F 增量。
 
 **Definition of Done（每个 UI 任务）**：代码 ≤300 行/文件；无新依赖；`pnpm typecheck`/`pnpm test` 绿；受影响屏幕截图（1280×800、960×640）；design-lead 目视；无 DSH/外部 URL；testid 不回归。

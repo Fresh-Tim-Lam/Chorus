@@ -1,21 +1,21 @@
-/** UI-30 ShellState selectors：视图只读这些派生值，不复制状态。 */
-import { MAX_TABS_PER_PANE, PANE_IDS, tabIdentity } from './tab-id.js';
+/** UI-35 ShellState selectors：region 内派生；不跨 region 判重。 */
+import { MAX_TABS_PER_REGION, REGION_IDS, tabIdentity } from './tab-id.js';
 
-export function activeTabInPane(state, paneId) {
-  const pane = state.panes[paneId];
-  return pane?.tabs.find((tab) => tab.id === pane.activeTabId) ?? null;
+export function region(state, regionId = state.activeRegion) {
+  return regionId === 'B' ? state.regions.B : state.regions.A;
+}
+
+export function activeRegion(state) {
+  return state.activeRegion;
+}
+
+export function activeTabFor(state, regionId = state.activeRegion) {
+  const target = region(state, regionId);
+  return target?.tabs.find((tab) => tab.id === target.activeTabId) ?? null;
 }
 
 export function activeTab(state) {
-  return activeTabInPane(state, state.activePane);
-}
-
-export function activePane(state) {
-  return state.panes[state.activePane];
-}
-
-export function activePaneId(state) {
-  return state.activePane;
+  return activeTabFor(state, state.activeRegion);
 }
 
 export function currentWorkspace(state) {
@@ -23,19 +23,22 @@ export function currentWorkspace(state) {
 }
 
 export function visibleTabs(state) {
-  return PANE_IDS.flatMap((paneId) => state.panes[paneId].tabs.map((tab) => ({ paneId, tab })));
+  return REGION_IDS.flatMap((regionId) => {
+    const target = region(state, regionId);
+    return target ? target.tabs.map((tab) => ({ regionId, tab })) : [];
+  });
 }
 
-export function paneForTab(state, tabId) {
-  return PANE_IDS.map((paneId) => state.panes[paneId]).find((pane) => pane.tabs.some((tab) => tab.id === tabId)) ?? null;
+export function regionForTab(state, tabId) {
+  return REGION_IDS.find((regionId) => region(state, regionId)?.tabs.some((tab) => tab.id === tabId)) ?? null;
 }
 
-export function tabForIdentity(state, identity) {
-  return visibleTabs(state).find(({ tab }) => tabIdentity(tab) === identity)?.tab ?? null;
+export function tabForIdentity(state, regionId, identity) {
+  return region(state, regionId)?.tabs.find((tab) => tabIdentity(tab) === identity) ?? null;
 }
 
-export function architectureTabFor(state, workspaceId) {
-  return visibleTabs(state).find(({ tab }) => tab.kind === 'architecture' && tab.workspaceId === workspaceId)?.tab ?? null;
+export function architectureViewFor(state, workspaceId, regionId = state.activeRegion) {
+  return region(state, regionId)?.tabs.find((tab) => tab.kind === 'architecture' && tab.workspaceId === workspaceId) ?? null;
 }
 
 export function agentContext(state) {
@@ -51,22 +54,24 @@ export function lastWorkspaceTab(state) {
     ? visibleTabs(state).find(({ tab }) => tab.id === state.lastWorkspaceTabId && tab.kind !== 'architecture')
     : null;
   if (remembered) return remembered;
-  for (const paneId of ['right', 'left']) {
-    const pane = state.panes[paneId];
-    const tab = [...pane.tabs].reverse().find((candidate) => candidate.kind !== 'architecture');
-    if (tab) return { paneId, tab };
+  for (const regionId of ['B', 'A']) {
+    const target = region(state, regionId);
+    const tab = target ? [...target.tabs].reverse().find((candidate) => candidate.kind !== 'architecture') : null;
+    if (tab) return { regionId, tab };
   }
   return null;
 }
 
-export function paneTabCount(state, paneId) {
-  return state.panes[paneId]?.tabs.length ?? 0;
+export function regionTabCount(state, regionId) {
+  return region(state, regionId)?.tabs.length ?? 0;
 }
 
-export function canSplit(state, { narrow = false } = {}) {
-  return !narrow && !state.split && Boolean(activeTab(state));
+export function canCreateRegion(state, { narrow = false } = {}) {
+  return !narrow && !state.regions.B;
 }
 
-export function canSplitClose(state) {
-  return state.split && state.panes.left.tabs.length + state.panes.right.tabs.length <= MAX_TABS_PER_PANE;
+export function canMergeRegions(state) {
+  return Boolean(state.regions.B) && state.regions.A.tabs.length + state.regions.B.tabs.length <= MAX_TABS_PER_REGION;
 }
+
+export { MAX_TABS_PER_REGION, REGION_IDS };

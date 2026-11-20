@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,11 +36,11 @@ describe('UI-34 old rules retirement', () => {
   it('keeps the full ShellState invariant surface after retirement', () => {
     const store = createShellStore({ workspaceId: 'chorus', workspaceName: 'Chorus' });
     for (const name of ['README.md', 'AGENTS.md']) store.dispatch(actions.openView({ kind: 'file', workspaceId: 'chorus', path: name, title: name }));
-    store.dispatch(actions.splitMove('left', 'file:chorus:AGENTS.md'));
-    expect(store.getState().split).toBe(true);
-    expect(store.getState().activePane).toBe('right');
-    expect(store.dispatch(actions.splitClose()).status).toBe('closed');
-    expect(store.getState().split).toBe(false);
-    expect(store.getState().activePane).toBe('left');
+    const navigated = store.dispatch(actions.navigateView('A', { kind: 'agent', id: 'agent:worker', agentId: 'worker', title: 'Worker', workspaceId: 'chorus' }));
+    expect(navigated.targetRegion).toBe('B');
+    expect(store.getState().regionCount).toBe(2);
+    expect(store.dispatch(actions.mergeRegions()).status).toBe('merged');
+    expect(store.getState().regions.B).toBeNull();
+    expect(store.getState().activeRegion).toBe('A');
   });
 });

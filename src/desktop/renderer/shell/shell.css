@@ -379,7 +379,7 @@ body {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
-  min-width: 0;
+  min-width: 320px;
   min-height: 0;
 }
 
@@ -835,6 +835,65 @@ body {
 .content-note {
   color: var(--color-text-disabled);
   font-size: 10px;
+}
+
+.agent-session {
+  margin: 0 14px 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.detail-subhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.detail-subhead h2,
+.agent-session h3 {
+  margin: 0 0 8px;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+}
+
+.agent-session-state {
+  margin: 0 0 12px;
+  color: var(--color-text-tertiary);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.agent-file-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent-file-link {
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.agent-file-link:hover,
+.agent-file-link:focus-visible {
+  color: var(--color-text-primary);
+  border-color: var(--color-highlight);
+}
+
+.agent-session-empty,
+.agent-session-error {
+  color: var(--color-text-tertiary);
+  font-size: var(--fs-xs);
 }
 
 .architecture-host {

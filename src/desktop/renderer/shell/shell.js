@@ -22,9 +22,9 @@ const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
 const sidebarToggleIcon = document.querySelector('[data-sidebar-toggle-icon]');
 const agentHost = document.querySelector('[data-testid="agent-list-host"]');
 const fileHost = document.querySelector('[data-testid="sidebar-file-tree"]');
-const paneElements = { left: document.querySelector('[data-pane="left"]'), right: document.querySelector('[data-pane="right"]') };
-const tabListElements = { left: document.querySelector('[data-pane-tabs="left"]'), right: document.querySelector('[data-pane-tabs="right"]') };
-const contentElements = { left: document.querySelector('[data-pane-content="left"]'), right: document.querySelector('[data-pane-content="right"]') };
+const regionElements = { A: document.querySelector('[data-region="A"]'), B: document.querySelector('[data-region="B"]') };
+const tabListElements = { A: document.querySelector('[data-region-tabs="A"]'), B: document.querySelector('[data-region-tabs="B"]') };
+const contentElements = { A: document.querySelector('[data-region-content="A"]'), B: document.querySelector('[data-region-content="B"]') };
 const appState = window.__CHORUS_STATE__ ?? {};
 const workspace = { id: appState.workspaceId ?? 'chorus', name: appState.workspaceName ?? appState.workspaceId ?? 'Chorus' };
 const store = createShellStore({ workspaceId: workspace.id, workspaceName: workspace.name });
@@ -196,7 +196,6 @@ function applyRoute(route, { notifyLegacy = true } = {}) {
     setActivity('architecture');
     tabs.openArchitecture();
   } else {
-    setCollapsed(isNarrow());
     setActivity('workspace');
     setHash('workspace');
   }
@@ -204,7 +203,7 @@ function applyRoute(route, { notifyLegacy = true } = {}) {
 }
 
 const tabs = mountTabManager({
-  paneElements,
+  regionElements,
   tabListElements,
   contentElements,
   store,
@@ -274,7 +273,6 @@ sidebarToggle?.addEventListener('click', () => {
 window.addEventListener('hashchange', () => applyRoute(routeFromHash(), { notifyLegacy: true }));
 window.addEventListener('resize', () => {
   tabs.resize();
-  if (isNarrow()) setCollapsed(true);
 });
 
 const workspaceIcon = document.querySelector('[data-activity-icon="workspace"]');
@@ -286,6 +284,7 @@ renderActivity();
 renderSidebar();
 applyRoute(routeFromHash(initialHash), { notifyLegacy: true });
 setSidebarTab(getState().sidebar.tab);
+tabs.render();
 window.__CHORUS_RENDERER_READY__ = true;
 document.documentElement.dataset.shellReady = 'true';
 console.log('[chorus-desktop] shell ready', {

@@ -1,19 +1,19 @@
-# src/desktop/renderer/shell/content/ — UI-30/31 tab 只读内容
+# src/desktop/renderer/shell/content/ — UI-35 tab 只读内容
 
-> **状态**：UI-30（task-112）+ UI-31（task-117）；File / Agent detail 两个内容 renderer。数据只来自现有 `/api/workspace/file` 与 declared architecture catalog，不新增后端、不建 per-Agent 存储。
+> **状态**：UI-30（task-112）+ UI-31（task-117）+ UI-35（task-122）；File / Agent detail+session 两个内容 renderer。数据只来自现有 `/api/workspace/file`、`/api/workspace/tree` 与 declared architecture catalog，不新增后端、不建 per-Agent 存储。
 
 ## 职责
 
-- `content-view.js`：按 tab kind 选择内容模块（file/agent）；
+- `content-view.js`：按 tab kind 选择内容模块（file/agent），透传 `onOpenFile` 跨 region 导航回调；
 - `file-content.js`：只读文件内容、language、行数、大小，以及 loading/error/binary/too-large/403/404 状态；
-- `agent-detail-content.js`：读取 `architecture-catalog` 的 declared 字段与入/出边，不显示 live；
-- 缓存由上层 `tabs-view` 按 `paneId:tabId` 保存，切换 tab 不重复请求。
+- `agent-detail-content.js`：declared 字段/入出边 + 同页 Session；Session 文件引用来自真实 workspace tree 顶层文件，点击触发 `onOpenFile`；
+- 缓存由上层 `tabs-view` 按 `regionId:tabId` 保存，切换 tab 不重复请求。
 
 ## 边界
 
 - 不新增/修改后端 API，不建 per-Agent command/message 存储，不挂载旧 sessions 页面；
-- 不保留旧 conversation view；Agent 详情替代会话（P0 无真实子 Agent 消息通道）；
-- 不把 declared catalog 当实时 registry；不显示假绿点、假消息、per-Agent 对话；
+- 不保留旧 conversation view；Agent 页只展示 declared 详情 + declared session 文件引用（P0 无真实子 Agent 消息通道）；
+- 不把 declared catalog 当实时 registry；不显示假绿点、假消息、per-Agent 对话；Session 明确标注 declared/P0 未接入；
 - File 只读，不提供编辑/保存；binary/too-large 只显示状态不伪造内容。
 
 ## 依赖
