@@ -5,7 +5,7 @@
 ## 职责
 
 - `tab-id.js`：PageTab 身份（agent/architecture/file）规范化、`pageIdentityOf`、`sceneKey`、旧 ViewTab 兼容转换；每 Page 最多 10 个同类型 tab。
-- `page.js`：`createPage/withTab/withoutTab`、PageScene（`chorus.pageScene.v1`）构造与 sanitize；只保留 tab 身份/active/scroll/selection/draft/selectedNode/popover。
+- `page.js`：`createPage/withTab/withoutTab`、PageScene（`chorus.pageScene.v1`）构造与 sanitize；只保留 tab 身份/active/scroll/selection/draft/selectedNode/popover；UI-45 起 `scrollByTab[tabId]` 为 `scrollKey→scrollTop` 对象（main/content/file-code/agent-session/architecture-viewport/details 等稳定 key），整页恢复保留 tabIds/order/active。
 - `scene.js`：内存 `Map` 语义 LRU archive（≤8 scene、单 scene ≤8KB、总 ≤64KB）；`putScene` touch/evict、`takeScene` consume、`savePageScene`、scene purity。
 - `main-state.js`：`emptyMainState`、`openPage`、`trigger`、`advanceTransition`、`closeTab/closePage`、`activateSide`、`updatePageScene`；状态形状严格为 `Empty | Single(page) | Dual(left,right,activeSide,transition)`。
 - `selectors.js`：`activePage/activeTabOfState/pageAt/pages/canFitDual/isTransitioning/otherSide`；`TWO_PAGE_MIN=900`。

@@ -2,7 +2,7 @@
 import { activePage, isTransitioning, otherSide } from '../selectors.js';
 import { normalizePageTab, PAGE_TYPES } from '../tab-id.js';
 import { trigger } from '../main-state.js';
-import { savePageScene } from '../scene.js';
+import { savePageScene, peekSceneForTab } from '../scene.js';
 
 export const TRIGGER_INTENTS = Object.freeze({
   'architecture-to-agent': { sourceType: 'architecture', targetType: 'agent' },
@@ -41,6 +41,12 @@ function result(state, status, detail = {}) {
 
 function noop(state, intent, reason = 'no-op') {
   return result(state, 'no-op', { intent, reason });
+}
+
+/** 同类型目标已存在时通常只加 tab；只有目标 tab 尚未打开且 archive 有整页现场才进入恢复。 */
+function archiveForSameType(archive, target, page) {
+  if (!archive || !page || page.tabs.some((tab) => tab.id === target.id)) return undefined;
+  return peekSceneForTab(archive, target.type, target.id) ? archive : undefined;
 }
 
 function mapMainResult(mainResult, intent, extra = {}) {
@@ -109,8 +115,9 @@ export function applyTrigger(state, payload, options = {}) {
   }
   if (state.kind === 'single') {
     if (state.page.type === target.type) {
-      const main = trigger(state, { targetView: target }, { ...options, archive: undefined });
-      return mapMainResult(main, intent, { archive, sourceSide: null, targetSide: null });
+      const restoreArchive = archiveForSameType(archive, target, state.page);
+      const main = trigger(state, { targetView: target }, { ...options, archive: restoreArchive });
+      return mapMainResult(main, intent, { archive: main.archive ?? archive, sourceSide: null, targetSide: null });
     }
     const main = trigger(state, { targetView: target }, branchOptions);
     return mapMainResult(main, intent, {
@@ -125,8 +132,9 @@ export function applyTrigger(state, payload, options = {}) {
   const targetSide = otherSide(sourceSide);
   const targetPage = state[targetSide];
   if (targetPage.type === target.type) {
-    const main = trigger(state, { targetView: target }, { ...options, archive: undefined });
-    return mapMainResult(main, intent, { archive, sourceSide, targetSide });
+    const restoreArchive = archiveForSameType(archive, target, targetPage);
+    const main = trigger(state, { targetView: target }, { ...options, archive: restoreArchive });
+    return mapMainResult(main, intent, { archive: main.archive ?? archive, sourceSide, targetSide });
   }
   if (archive) {
     const saved = savePageScene(archive, targetPage);

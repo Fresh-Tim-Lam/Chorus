@@ -9,6 +9,33 @@ import {
 
 export const PAGE_STATUSES = ['active', 'background', 'cooling', 'saved', 'exiting', 'restoring'];
 export const SCENE_FIELDS = ['scrollByTab', 'selection', 'draft', 'selectedNodeId', 'popover'];
+export const MAX_SCROLL_KEYS_PER_TAB = 16;
+export const SCROLL_KEYS = [
+  'main', 'content', 'file-code', 'file-content', 'agent-detail',
+  'agent-session', 'agent-commands', 'architecture-page', 'architecture-viewport', 'details',
+];
+
+/** scrollByTab 兼容 UI-45 前的单 number 与新的 per-tab scrollKey 对象；只保留稳定 key/有限数字。 */
+export function normalizeScrollByTab(input, tabIds = []) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return {};
+  const allowedTabs = tabIds.length ? new Set(tabIds) : null;
+  const output = {};
+  for (const [tabId, value] of Object.entries(input)) {
+    if (typeof tabId !== 'string' || (allowedTabs && !allowedTabs.has(tabId))) continue;
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      output[tabId] = { main: value };
+      continue;
+    }
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+    const record = {};
+    for (const [key, scrollTop] of Object.entries(value).slice(0, MAX_SCROLL_KEYS_PER_TAB)) {
+      if (!SCROLL_KEYS.includes(key) || typeof scrollTop !== 'number' || !Number.isFinite(scrollTop)) continue;
+      record[key] = scrollTop;
+    }
+    if (Object.keys(record).length) output[tabId] = record;
+  }
+  return output;
+}
 
 const sceneDefaults = () => ({
   version: PAGE_SCENE_VERSION,
@@ -60,9 +87,7 @@ export function sceneFromPage(page) {
   scene.tabIds = page.tabs.map((tab) => tab.id);
   scene.activeTabId = page.activeTabId;
   if (source.scrollByTab && typeof source.scrollByTab === 'object' && !Array.isArray(source.scrollByTab)) {
-    scene.scrollByTab = Object.fromEntries(Object.entries(source.scrollByTab)
-      .filter(([key, value]) => scene.tabIds.includes(key) && typeof value === 'number' && Number.isFinite(value))
-      .map(([key, value]) => [key, value]));
+    scene.scrollByTab = normalizeScrollByTab(source.scrollByTab, scene.tabIds);
   }
   if (source.selection && typeof source.selection === 'object') {
     const kind = source.selection.kind;
@@ -121,9 +146,38 @@ export function withoutTab(page, tabId) {
   return syncScene({ ...page, tabs, activeTabId });
 }
 
-export function setCamera(page, { scrollTop, tabId } = {}) {
+export function setCamera(page, { scrollTop, tabId, key = 'main' } = {}) {
   if (!page || typeof scrollTop !== 'number') return page;
-  const key = tabId ?? page.activeTabId;
-  if (!key) return page;
-  return setScene(page, { scrollByTab: { ...(page.scene?.scrollByTab ?? {}), [key]: scrollTop } });
+  const targetTab = tabId ?? page.activeTabId;
+  if (!targetTab) return page;
+  const scrollByTab = normalizeScrollByTab(page.scene?.scrollByTab, page.tabs.map((tab) => tab.id));
+  const prior = typeof scrollByTab[targetTab] === 'object' ? scrollByTab[targetTab] : {};
+  return setScene(page, { scrollByTab: { ...scrollByTab, [targetTab]: { ...prior, [key]: scrollTop } } });
+}
+
+/** 同一 Page 已存在时把 archive 完整 tab 条合并进来；不替换已有 tabs，不丢身份/顺序。 */
+export function mergeRestoredPage(existingPage, restoredPage, targetTabId) {
+  if (!restoredPage || !Array.isArray(restoredPage.tabs)) return { ...withTab(existingPage, activeTabOf(restoredPage)), restored: false };
+  const tabs = [...existingPage.tabs];
+  for (const tab of restoredPage.tabs) {
+    if (tabs.some((candidate) => candidate.id === tab.id)) continue;
+    if (tabs.length >= MAX_TABS_PER_PAGE) break;
+    tabs.push(tab);
+  }
+  if (!tabs.some((tab) => tab.id === targetTabId)) return { ...withTab(existingPage, activeTabOf(restoredPage)), restored: false };
+  const page = syncScene({ ...existingPage, tabs, activeTabId: targetTabId });
+  const scrollByTab = normalizeScrollByTab(
+    { ...(existingPage.scene?.scrollByTab ?? {}), ...(restoredPage.scene?.scrollByTab ?? {}) },
+    tabs.map((tab) => tab.id),
+  );
+  const restoredScene = restoredPage.scene ?? {};
+  page.scene = {
+    ...page.scene,
+    scrollByTab,
+    draft: typeof restoredScene.draft === 'string' && !existingPage.scene?.draft ? restoredScene.draft : page.scene.draft,
+    selection: restoredScene.selection ?? page.scene.selection,
+    selectedNodeId: restoredScene.selectedNodeId ?? page.scene.selectedNodeId,
+    popover: restoredScene.popover ?? page.scene.popover,
+  };
+  return { page: syncScene(page), status: 'opened', tab: activeTabOf(page), restored: true };
 }

@@ -10,6 +10,8 @@ import {
   mainStateFromLegacy,
   markRestoreStarted,
   normalizePageTab,
+  pageIdentityOfPage,
+  peekScene,
   savePageScene,
   setScene,
   syncScene,
@@ -105,9 +107,13 @@ function updateActiveTab(state, regionId, tabId) {
 function closeOne(state, mainState, tabId, side) {
   const page = pageAtSide(mainState, side);
   let archive = archiveOf(state);
-  if (page && page.tabs.length === 1) {
-    const saved = savePageScene(archive, page);
-    archive = saved.archive;
+  if (page) {
+    const existing = peekScene(archive, page.type, pageIdentityOfPage(page));
+    const existingTabs = Array.isArray(existing?.tabIds) ? existing.tabIds.length : 0;
+    if (page.tabs.length >= existingTabs) {
+      const saved = savePageScene(archive, page);
+      archive = saved.archive;
+    }
   }
   const result = closeMainTab(mainState, tabId, { side });
   return { mainState: result.state, archive, status: result.status };

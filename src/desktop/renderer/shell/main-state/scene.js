@@ -1,6 +1,6 @@
 /** UI-40 PageScene archive：仅可序列化 UI 状态；内存 LRU（≤8/8KB/64KB）；restore consume。 */
 import { PAGE_TYPES, pageIdentityOf, sceneKey } from './tab-id.js';
-import { sceneFromPage } from './page.js';
+import { normalizeScrollByTab, sceneFromPage } from './page.js';
 
 export const MAX_SCENES = 8;
 export const MAX_SCENE_BYTES = 8 * 1024;
@@ -37,12 +37,13 @@ function sanitizeValue(value) {
 }
 
 export function sanitizeScene(scene) {
+  const rawScrollByTab = scene?.scrollByTab;
   const safe = sanitizeValue(scene ?? {});
   const tabIds = Array.isArray(safe.tabIds) ? safe.tabIds.filter((id) => typeof id === 'string') : [];
-  const scrollSource = safe.scrollByTab && typeof safe.scrollByTab === 'object' && !Array.isArray(safe.scrollByTab) ? safe.scrollByTab : {};
-  const scrollByTab = Object.fromEntries(Object.entries(scrollSource)
-    .filter(([key, value]) => typeof key === 'string' && typeof value === 'number' && Number.isFinite(value))
-    .slice(0, tabIds.length || 10));
+  const scrollSource = rawScrollByTab && typeof rawScrollByTab === 'object' && !Array.isArray(rawScrollByTab)
+    ? rawScrollByTab
+    : safe.scrollByTab && typeof safe.scrollByTab === 'object' && !Array.isArray(safe.scrollByTab) ? safe.scrollByTab : {};
+  const scrollByTab = normalizeScrollByTab(scrollSource, tabIds.slice(0, 10));
   const selection = safe.selection && typeof safe.selection === 'object'
     && ['agent', 'file', 'architecture-node'].includes(safe.selection.kind)
     && typeof safe.selection.id === 'string'
@@ -108,6 +109,25 @@ export function takeScene(archive, type, identity) {
 
 export function peekScene(archive, type, identity) {
   return archive.entries.find((entry) => entry.key === sceneKey(type, identity))?.scene ?? null;
+}
+
+/** 恢复时允许从任意 tab 身份找回整页 scene；取 tabIds 最全的候选（关闭顺序不同也可恢复全部 tabs）。 */
+function bestSceneForTab(archive, type, tabId) {
+  if (!type || !tabId) return null;
+  const candidates = archive.entries.filter((entry) => entry.scene?.pageType === type && Array.isArray(entry.scene.tabIds) && entry.scene.tabIds.includes(tabId));
+  if (!candidates.length) return null;
+  return candidates.reduce((best, entry) => (entry.scene.tabIds.length >= best.scene.tabIds.length ? entry : best));
+}
+
+export function peekSceneForTab(archive, type, tabId) {
+  return bestSceneForTab(archive, type, tabId)?.scene ?? null;
+}
+
+export function takeSceneForTab(archive, type, tabId) {
+  const entry = bestSceneForTab(archive, type, tabId);
+  if (!entry) return { archive, status: 'miss', scene: null };
+  const nextArchive = recalc({ ...archive, entries: archive.entries.filter((candidate) => candidate.key !== entry.key) });
+  return { archive: nextArchive, status: 'consumed', scene: { ...entry.scene }, key: entry.key };
 }
 
 export const consumeScene = takeScene;

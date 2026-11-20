@@ -24,6 +24,11 @@ export function declaredAgentCatalog(workspace = {}) {
   }));
 }
 
+/** tab 恢复只有 id 时用于显示标题；未知 id 返回 null。 */
+export function declaredAgentName(agentId) {
+  return [...SHARED_AGENTS, ...WORKSPACE_AGENTS].find((agent) => agent.id === agentId)?.name ?? null;
+}
+
 export function groupAgents(agents, workspaceName) {
   return [
     { id: 'shared', title: '上层共享 Agent · 全族', empty: '暂无共享 Agent', items: agents.filter((agent) => agent.scope === 'shared') },

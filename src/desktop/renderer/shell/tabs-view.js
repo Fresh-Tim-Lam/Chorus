@@ -5,10 +5,12 @@ import { mountArchitecturePage } from './architecture/architecture-page.js';
 import { mountTabContent } from './content/content-view.js';
 import { mountTabContextMenu } from './tab-context-menu.js';
 import { createPageRuntime } from './runtime/page-runtime.js';
+import { declaredAgentName } from './agent-catalog.js';
 
 const EMPTY_TEXT = '从左侧选择 Agent 或文件';
 const EMPTY_ARCHITECTURE_TEXT = '选择工作区查看 Agent 团队架构';
 const REGION_IDS = ['A', 'B'];
+const displayTitle = (tab) => (tab.type === 'agent' ? declaredAgentName(tab.agentId) ?? tab.title : tab.title);
 
 export function mountTabManager(options) {
   const {
@@ -28,24 +30,33 @@ export function mountTabManager(options) {
   const contentViews = new Map();
   const lastActiveTab = new Map();
   const refitArchitecture = () => window.requestAnimationFrame(() => architectureViews.forEach((view) => view.fit?.()));
+  const getTabElement = (regionId, tabId) => {
+    const cached = contentViews.get(`${regionId}:${tabId}`);
+    if (cached?.element) return cached.element;
+    const active = activeTabFor(getState(), regionId);
+    return active?.id === tabId ? contentElements[regionId] : null;
+  };
   const runtime = createPageRuntime({
     store,
     contentElements,
+    getTabElement,
     getState,
     render: () => render(),
     refitArchitecture,
     onToast,
   });
-  const { pageForRegion, isRestoringRegion, handleContentReady, captureScene, captureTargetScene, handleTriggerResult } = runtime;
+  const { pageForRegion, isRestoringRegion, handleContentReady, shouldRestoreTab, handleTabReady, navigationIntent, captureScene, captureTargetScene, applyScene, handleTriggerResult } = runtime;
   const restoringKeys = new Set();
 
   const contextMenu = mountTabContextMenu((action, context) => {
     if (action === 'close') close(context.regionId, context.tabId);
     else if (action === 'close-others') {
+      captureScene(context.regionId);
       store.dispatch(actions.pageCloseOtherTabs(context.regionId, context.tabId));
       render();
       refitArchitecture();
     } else if (action === 'close-right-tabs') {
+      captureScene(context.regionId);
       store.dispatch(actions.pageCloseRightTabs(context.regionId, context.tabId));
       render();
       refitArchitecture();
@@ -58,12 +69,13 @@ export function mountTabManager(options) {
     const key = `${regionId}:${tab.id}`;
     let view = contentViews.get(key);
     if (!view) {
-      const restoring = pageForRegion(getState(), regionId)?.status === 'restoring';
+      const restoringPage = pageForRegion(getState(), regionId)?.status === 'restoring';
+      const pendingTab = shouldRestoreTab(regionId, tab.id);
       view = mountTabContent(tab, {
         workspace: workspaceForTab(tab),
         onOpenFile: (item) => navigateFrom(regionId, item),
-        onReady: restoring ? () => handleContentReady(regionId, tab, true) : () => undefined,
-        onError: restoring ? () => handleContentReady(regionId, tab, false) : () => undefined,
+        onReady: restoringPage ? () => handleContentReady(regionId, tab, true) : pendingTab ? () => handleTabReady(regionId, tab) : () => undefined,
+        onError: restoringPage ? () => handleContentReady(regionId, tab, false) : () => undefined,
       });
       if (view) contentViews.set(key, view);
     }
@@ -71,8 +83,8 @@ export function mountTabManager(options) {
   };
 
   const tabMarkup = (tab, active, regionId) => `<button class="main-tab${active ? ' is-active' : ''}" type="button" role="tab" aria-selected="${active}" tabindex="${active ? '0' : '-1'}" data-tab-id="${escapeHtml(tab.id)}" data-tab-region="${regionId}">
-    <span class="main-tab-title">${escapeHtml(tab.title)}</span>
-    <span class="main-tab-close" data-tab-close="${escapeHtml(tab.id)}" role="button" aria-label="关闭 ${escapeHtml(tab.title)}">×</span>
+    <span class="main-tab-title">${escapeHtml(displayTitle(tab))}</span>
+    <span class="main-tab-close" data-tab-close="${escapeHtml(tab.id)}" role="button" aria-label="关闭 ${escapeHtml(displayTitle(tab))}">×</span>
   </button>`;
 
   const scrollActiveIntoView = (tabList) => {
@@ -109,13 +121,14 @@ export function mountTabManager(options) {
       const page = pageForRegion(state, regionId);
       const restoring = page?.status === 'restoring';
       const transitioning = ['cooling', 'saved', 'exiting'].includes(page?.status);
-      const restoringKey = `${regionId}:${active?.id ?? ''}`;
       if (restoring) {
-        if (!restoringKeys.has(restoringKey)) {
-          restoringKeys.add(restoringKey);
-          const stale = contentViews.get(restoringKey);
+        for (const tab of page.tabs) {
+          const key = `${regionId}:${tab.id}`;
+          if (restoringKeys.has(key)) continue;
+          restoringKeys.add(key);
+          const stale = contentViews.get(key);
           stale?.destroy?.();
-          contentViews.delete(restoringKey);
+          contentViews.delete(key);
         }
       } else {
         for (const key of restoringKeys) if (key.startsWith(`${regionId}:`)) restoringKeys.delete(key);
@@ -130,6 +143,7 @@ export function mountTabManager(options) {
           });
           architectureViews.set(regionId, view);
           if (restoring) window.queueMicrotask(() => handleContentReady(regionId, active, true));
+          else if (shouldRestoreTab(regionId, active.id)) window.queueMicrotask(() => handleTabReady(regionId, active));
         }
       } else if (active) {
         const view = getContentView(regionId, active);
@@ -152,11 +166,9 @@ export function mountTabManager(options) {
         overlay.textContent = restoring ? '正在恢复页面…' : '正在切换分页面…';
       } else overlay?.remove();
       const activeKey = active?.id ?? null;
-      if (lastActiveTab.get(regionId) !== activeKey) {
-        content.scrollTop = 0;
-        content.scrollLeft = 0;
-        lastActiveTab.set(regionId, activeKey);
-      }
+      const activeChanged = lastActiveTab.get(regionId) !== activeKey;
+      if (active && (activeChanged || shouldRestoreTab(regionId, active.id))) applyScene(regionId, active);
+      if (activeChanged) lastActiveTab.set(regionId, activeKey);
       if (regionId === 'A') content.dataset.activeScreen = active?.kind ?? 'workspace';
     }
     if (focusRequest) {
@@ -164,15 +176,6 @@ export function mountTabManager(options) {
       focusRequest = null;
       target?.focus({ preventScroll: true });
     }
-  };
-
-  const navigationIntent = (sourceRegion, item) => {
-    const main = getState().mainState;
-    const source = main?.kind === 'dual' ? pageForRegion({ mainState: main }, sourceRegion) : main?.kind === 'single' ? main.page : null;
-    const targetType = item?.kind;
-    if (source?.type === 'architecture' && targetType === 'agent') return 'architecture-to-agent';
-    if (source?.type === 'agent' && targetType === 'file') return 'agent-to-file';
-    return null;
   };
 
   const open = (item) => {
@@ -204,6 +207,7 @@ export function mountTabManager(options) {
   };
 
   const activate = (regionId, id) => {
+    captureScene(regionId);
     const result = store.dispatch(actions.pageActivateTab(regionId, id));
     if (result.status !== 'activated') return;
     focusRequest = { region: regionId, id };

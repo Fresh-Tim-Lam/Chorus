@@ -1,15 +1,13 @@
-# src/desktop/renderer/shell/runtime/ — UI-43 tabs 页面运行时
+# src/desktop/renderer/shell/runtime/ — UI-45 tabs 页面运行时
 
-> **状态**：UI-43（task-132）从 tabs-view 抽出的可复用运行时；纯 DOM 读取 + dispatch，不新增业务状态。
+> **状态**：UI-43 建立，UI-45 扩展多 tab scene/逐 tab 懒恢复；纯 DOM 读取 + dispatch，不新增业务状态。
 
 ## 职责
 
-- `page-runtime.js`：`createPageRuntime({store,contentElements,getState,render,refitArchitecture,onToast})`：
-  - 从当前 active Tab 内容读取 scene（scrollByTab/draft）并 `pageUpdateScene`；
-  - replacement 前抓取目标侧 scene；
-  - content ready/error 时 `pageFinishRestore`，成功套用 scene（scroll/draft）；
-  - replacement 触发后按 `saved→exiting→replaced` 驱动 `pageAdvance`，更新 overlay；
-  - 统一把 Trigger 结果（blocked/narrow/invalid/replaced）转 toast。
+- `page-runtime.js`：`createPageRuntime({store,contentElements,getTabElement,getState,render,refitArchitecture,onToast})`：
+  - UI-45：按 Page 的**全部 tabs**捕获 scene（active tab + 已缓存后台 tab DOM）；每个 tab 的 `scrollByTab[tabId]` 是 `scrollKey → scrollTop` 对象（main/content/file-code/file-content/agent-detail/agent-session/agent-commands/architecture-page/architecture-viewport/details）；
+  - replacement/close/切 tab 前由 tabs-view 调用 capture；恢复时 active tab ready 后套用，后台 tab 进入 pending，**切到该 tab/content ready 后逐 tab 恢复**，不提前挂载；
+  - content ready/error 时 `pageFinishRestore`；replacement 触发后按 `saved→exiting→replaced` 驱动 `pageAdvance`；统一把 Trigger 结果转 toast。
 - `tabs-view.js` 保留渲染/DOM 事件；本目录只处理页面生命周期周边动作，不重复 MainState 语义。
 
 ## 边界
