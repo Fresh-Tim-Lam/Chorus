@@ -1,6 +1,6 @@
 # src/desktop/renderer/shell/main-state/ — UI-40 MainState 纯状态层
 
-> **状态**：UI-40（task-129）P0 核心；按 `docs/design/brand/frontend-main-state.md` v0.6 重写。当前只提供纯状态与旧 ShellState 薄适配；UI-41/42/43 再接 Trigger/生命周期/渲染迁移。不新增后端、不写 localStorage、不 commit。
+> **状态**：UI-40（task-129）P0 核心 + UI-41 Trigger Engine（task-130）；按 `docs/design/brand/frontend-main-state.md` v0.6 重写。当前提供纯状态、旧 ShellState 薄适配与纯 trigger engine；UI-42/43 再接生命周期/渲染迁移。不新增后端、不写 localStorage、不 commit。
 
 ## 职责
 
@@ -10,6 +10,7 @@
 - `main-state.js`：`emptyMainState`、`openPage`、`trigger`、`advanceTransition`、`closeTab/closePage`、`activateSide`、`updatePageScene`；状态形状严格为 `Empty | Single(page) | Dual(left,right,activeSide,transition)`。
 - `selectors.js`：`activePage/activeTabOfState/pageAt/pages/canFitDual/isTransitioning/otherSide`；`TWO_PAGE_MIN=900`。
 - `index.js`：公共纯 API 出口；同时包含 `mainStateFromLegacy` / `legacyFromMainState` 旧 ShellState 薄适配（旧 ShellState 读取 `regions` 继续工作，同时维护只读 `mainState` 镜像）；不 import DOM、API、渲染模块。
+- [`trigger/README.md`](trigger/README.md)：UI-41 Trigger Engine（有向触发图、Activity 不触发页面、source 保护、archive save/restore）。
 
 ## 边界
 
