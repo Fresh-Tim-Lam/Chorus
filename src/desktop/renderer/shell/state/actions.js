@@ -1,10 +1,17 @@
-/** UI-35 ShellState actions：region A/B 独立 tabs；无 splitMove/移动语义。 */
+/** UI-35/43 ShellState actions：旧 action 名在 page mode 下由 bridge 路由到 MainState。 */
 export const actions = {
   activitySelect: (activity) => ({ type: 'activity/select', activity }),
   sidebarTabSelect: (tab) => ({ type: 'sidebar/tab', tab }),
   sidebarToggle: () => ({ type: 'sidebar/toggle' }),
   selectAgent: (agentId) => ({ type: 'selection/agent', agentId }),
-  openView: (view) => ({ type: 'view/open', view }),
+  pageEnable: () => ({ type: 'page/enable' }),
+  pageTrigger: (payload, options = {}) => ({ type: 'page/trigger', payload, options }),
+  pageAdvance: (toPhase, now) => ({ type: 'page/advance', toPhase, now }),
+  pageMarkRestore: (side, now) => ({ type: 'page/mark-restore', side, now }),
+  pageFinishRestore: (side, options = {}) => ({ type: 'page/finish-restore', side, ...options }),
+  pageUpdateScene: (side, patch) => ({ type: 'page/update-scene', side, patch }),
+  pageCollapse: (keepSide) => ({ type: 'page/collapse', keepSide }),
+  openView: (view, options = {}) => ({ type: 'view/open', view, options }),
   activateTab: (regionId, tabId) => ({ type: 'view/activate', regionId, tabId }),
   closeTab: (regionId, tabId) => ({ type: 'view/close', regionId, tabId }),
   closeOtherTabs: (regionId, tabId) => ({ type: 'view/close-others', regionId, tabId }),

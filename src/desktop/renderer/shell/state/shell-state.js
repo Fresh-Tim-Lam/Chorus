@@ -1,6 +1,7 @@
-/** UI-124 ShellState：region 是单一类型浏览器；UI-40 增加 mainState 镜像（旧 UI 薄适配）。 */
+/** UI-124 ShellState：region 是单一类型浏览器；UI-40/43 增加 mainState authoritative 模式。 */
 import { MAX_TABS_PER_REGION, REGION_IDS, normalizeTab, tabIdentity } from './tab-id.js';
-import { mainStateFromLegacy } from '../main-state/index.js';
+import { legacyFromMainState, mainStateFromLegacy, normalizeMainState } from '../main-state/index.js';
+import { reducePageAction } from './bridge/page-actions.js';
 
 const emptyRegion = (id) => ({ id, type: null, tabs: [], activeTabId: null });
 const cloneRegion = (region) => ({ id: region.id, type: region.type ?? region.tabs[0]?.kind ?? null, tabs: [...region.tabs], activeTabId: region.activeTabId });
@@ -36,17 +37,29 @@ function allAgentTabs(regions) {
 }
 
 export function normalizeShellState(state) {
-  const regions = { A: cloneRegion(state.regions.A ?? emptyRegion('A')), B: state.regions.B ? cloneRegion(state.regions.B) : null };
-  if (regions.B && regions.B.tabs.length === 0) regions.B = null;
-  for (const regionId of REGION_IDS) {
-    const target = regions[regionId];
-    if (!target) continue;
-    target.type = target.tabs[0]?.kind ?? null;
-    if (target.type) target.tabs = target.tabs.filter((tab) => tab.kind === target.type);
-    if (!target.tabs.some((tab) => tab.id === target.activeTabId)) target.activeTabId = target.tabs[0]?.id ?? null;
+  const authoritative = state.mainStateAuthoritative === true && Boolean(state.mainState);
+  let regions;
+  let activeRegion;
+  let mainState;
+  if (authoritative) {
+    mainState = normalizeMainState(state.mainState);
+    const legacy = legacyFromMainState(mainState);
+    regions = { A: cloneRegion(legacy.regions.A), B: legacy.regions.B ? cloneRegion(legacy.regions.B) : null };
+    activeRegion = legacy.activeRegion === 'B' && regions.B ? 'B' : 'A';
+  } else {
+    regions = { A: cloneRegion(state.regions.A ?? emptyRegion('A')), B: state.regions.B ? cloneRegion(state.regions.B) : null };
+    if (regions.B && regions.B.tabs.length === 0) regions.B = null;
+    for (const regionId of REGION_IDS) {
+      const target = regions[regionId];
+      if (!target) continue;
+      target.type = target.tabs[0]?.kind ?? null;
+      if (target.type) target.tabs = target.tabs.filter((tab) => tab.kind === target.type);
+      if (!target.tabs.some((tab) => tab.id === target.activeTabId)) target.activeTabId = target.tabs[0]?.id ?? null;
+    }
+    activeRegion = state.activeRegion === 'B' && regions.B ? 'B' : 'A';
+    if (activeRegion === 'A' && regions.A.tabs.length === 0 && regions.B?.tabs.length) activeRegion = 'B';
+    mainState = mainStateFromLegacy(regions, activeRegion);
   }
-  let activeRegion = state.activeRegion === 'B' && regions.B ? 'B' : 'A';
-  if (activeRegion === 'A' && regions.A.tabs.length === 0 && regions.B?.tabs.length) activeRegion = 'B';
   let agentContext = state.agentContext;
   const agents = allAgentTabs(regions);
   if (agents.length === 0) agentContext = null;
@@ -54,7 +67,12 @@ export function normalizeShellState(state) {
     const preferred = agents.find(({ regionId }) => regionId === activeRegion) ?? agents[0];
     agentContext = { agentId: preferred.tab.agentId, workspaceId: preferred.tab.workspaceId ?? null };
   }
-  return withFileTree({ ...state, regions, mainState: mainStateFromLegacy(regions, activeRegion), regionCount: regions.B ? 2 : 1, activeRegion, agentContext });
+  let selection = state.selection;
+  if (authoritative) {
+    const activeTab = regions[activeRegion]?.tabs.find((tab) => tab.id === regions[activeRegion].activeTabId);
+    if (activeTab) selection = selectionFor(activeTab);
+  }
+  return withFileTree({ ...state, regions, mainState, regionCount: regions.B ? 2 : 1, activeRegion, agentContext, selection });
 }
 
 function result(state, status, detail = {}) {
@@ -114,6 +132,8 @@ function closeInRegion(state, regionId, mutate) {
 }
 
 export function reduceShellState(state, action = {}) {
+  const pageOutcome = reducePageAction(state, action);
+  if (pageOutcome) return { state: pageOutcome.state === state ? state : normalizeShellState(pageOutcome.state), result: pageOutcome.result };
   switch (action.type) {
     case 'activity/select': {
       const activity = action.activity === 'architecture' ? 'architecture' : 'workspace';

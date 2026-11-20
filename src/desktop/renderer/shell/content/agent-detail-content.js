@@ -173,7 +173,7 @@ function mountLeadSession(element, { isDisposed }) {
   };
 }
 
-export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () => undefined } = {}) {
+export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () => undefined, onReady = () => undefined, onError = () => undefined } = {}) {
   const element = document.createElement('section');
   element.className = 'content-pane agent-detail-content';
   element.dataset.testid = 'agent-detail';
@@ -214,8 +214,12 @@ export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () =
     if (disposed || !fileList) return;
     const files = (Array.isArray(data?.entries) ? data.entries : []).filter((entry) => entry?.type === 'file' && typeof entry.path === 'string').slice(0, 8).map((entry) => entry.path);
     fileList.innerHTML = filesMarkup(files);
+    onReady(files);
   }).catch(() => {
-    if (!disposed) element.insertAdjacentHTML('beforeend', '<div class="agent-session-error" data-testid="agent-session-error">工作区文件引用读取失败。</div>');
+    if (!disposed) {
+      element.insertAdjacentHTML('beforeend', '<div class="agent-session-error" data-testid="agent-session-error">工作区文件引用读取失败。</div>');
+      onError(new Error('workspace-tree-failed'));
+    }
   });
   return {
     element,

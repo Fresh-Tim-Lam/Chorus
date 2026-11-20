@@ -31,7 +31,7 @@ function header(title, payload = {}) {
   return `<header class="content-header"><div class="content-heading"><span class="content-title content-title--file">${escapeHtml(title)}</span>${language ? `<span class="content-badge" data-testid="file-language">${escapeHtml(language)}</span>` : ''}</div><span class="content-meta">${meta}</span></header>`;
 }
 
-export function mountFileContent(tab) {
+export function mountFileContent(tab, { onReady = () => undefined, onError = () => undefined } = {}) {
   const element = document.createElement('section');
   element.className = 'content-pane file-content';
   element.dataset.testid = 'file-content';
@@ -64,9 +64,15 @@ export function mountFileContent(tab) {
     renderLoading();
     try {
       const payload = await api.getWorkspaceFile(path);
-      if (!destroyed) renderPayload(payload);
+      if (!destroyed) {
+        renderPayload(payload);
+        onReady(payload);
+      }
     } catch (error) {
-      if (!destroyed) renderError(error);
+      if (!destroyed) {
+        renderError(error);
+        onError(error);
+      }
     }
   };
   element.addEventListener('click', (event) => {

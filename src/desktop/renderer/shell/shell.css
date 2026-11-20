@@ -516,10 +516,31 @@ body {
 }
 
 .main-content {
+  position: relative;
   flex: 1;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+}
+
+.main-content.is-restoring > .content-pane,
+.main-content.is-transitioning > .content-pane,
+.main-content.is-restoring > .architecture-page,
+.main-content.is-transitioning > .architecture-page {
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.page-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 4;
+  color: var(--color-text-secondary);
+  background: color-mix(in srgb, var(--color-bg-canvas) 72%, transparent);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.04em;
 }
 
 .empty-state {

@@ -28,6 +28,7 @@ const contentElements = { A: document.querySelector('[data-region-content="A"]')
 const appState = window.__CHORUS_STATE__ ?? {};
 const workspace = { id: appState.workspaceId ?? 'chorus', name: appState.workspaceName ?? appState.workspaceId ?? 'Chorus' };
 const store = createShellStore({ workspaceId: workspace.id, workspaceName: workspace.name });
+store.dispatch(actions.pageEnable());
 const getState = () => store.getState();
 const NARROW = '(max-width: 960px)';
 const SPLIT_MIN = 900;
@@ -194,7 +195,6 @@ function applyRoute(route, { notifyLegacy = true } = {}) {
   if (route.sidebarTab) setSidebarTab(route.sidebarTab);
   if (route.mode === 'architecture') {
     setActivity('architecture');
-    tabs.openArchitecture();
   } else {
     setActivity('workspace');
     setHash('workspace');

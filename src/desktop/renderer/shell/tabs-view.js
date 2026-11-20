@@ -4,12 +4,11 @@ import { actions, activeTab, activeTabFor, currentWorkspace, region as regionOf 
 import { mountArchitecturePage } from './architecture/architecture-page.js';
 import { mountTabContent } from './content/content-view.js';
 import { mountTabContextMenu } from './tab-context-menu.js';
+import { createPageRuntime } from './runtime/page-runtime.js';
 
 const EMPTY_TEXT = '从左侧选择 Agent 或文件';
 const EMPTY_ARCHITECTURE_TEXT = '选择工作区查看 Agent 团队架构';
 const REGION_IDS = ['A', 'B'];
-const TYPE_LABEL = { architecture: 'Architecture', agent: 'Agent', file: 'File' };
-const typeLabel = (type) => TYPE_LABEL[type] ?? '同类型';
 
 export function mountTabManager(options) {
   const {
@@ -29,6 +28,16 @@ export function mountTabManager(options) {
   const contentViews = new Map();
   const lastActiveTab = new Map();
   const refitArchitecture = () => window.requestAnimationFrame(() => architectureViews.forEach((view) => view.fit?.()));
+  const runtime = createPageRuntime({
+    store,
+    contentElements,
+    getState,
+    render: () => render(),
+    refitArchitecture,
+    onToast,
+  });
+  const { pageForRegion, isRestoringRegion, handleContentReady, captureScene, captureTargetScene, handleTriggerResult } = runtime;
+  const restoringKeys = new Set();
 
   const contextMenu = mountTabContextMenu((action, context) => {
     if (action === 'close') close(context.regionId, context.tabId);
@@ -49,9 +58,12 @@ export function mountTabManager(options) {
     const key = `${regionId}:${tab.id}`;
     let view = contentViews.get(key);
     if (!view) {
+      const restoring = pageForRegion(getState(), regionId)?.status === 'restoring';
       view = mountTabContent(tab, {
         workspace: workspaceForTab(tab),
         onOpenFile: (item) => navigateFrom(regionId, item),
+        onReady: restoring ? () => handleContentReady(regionId, tab, true) : () => undefined,
+        onError: restoring ? () => handleContentReady(regionId, tab, false) : () => undefined,
       });
       if (view) contentViews.set(key, view);
     }
@@ -86,6 +98,7 @@ export function mountTabManager(options) {
       if (!target) {
         tabList.innerHTML = '';
         content.innerHTML = contentMarkup(null);
+        content.classList.remove('is-restoring', 'is-transitioning');
         continue;
       }
       tabList.innerHTML = target.tabs.map((tab) => tabMarkup(tab, tab.id === target.activeTabId, regionId)).join('');
@@ -93,6 +106,20 @@ export function mountTabManager(options) {
       architectureViews.get(regionId)?.destroy?.();
       architectureViews.delete(regionId);
       const active = activeTabFor(state, regionId);
+      const page = pageForRegion(state, regionId);
+      const restoring = page?.status === 'restoring';
+      const transitioning = ['cooling', 'saved', 'exiting'].includes(page?.status);
+      const restoringKey = `${regionId}:${active?.id ?? ''}`;
+      if (restoring) {
+        if (!restoringKeys.has(restoringKey)) {
+          restoringKeys.add(restoringKey);
+          const stale = contentViews.get(restoringKey);
+          stale?.destroy?.();
+          contentViews.delete(restoringKey);
+        }
+      } else {
+        for (const key of restoringKeys) if (key.startsWith(`${regionId}:`)) restoringKeys.delete(key);
+      }
       if (active?.kind === 'architecture') {
         content.innerHTML = contentMarkup(active);
         const host = content.querySelector('[data-architecture-host]');
@@ -102,6 +129,7 @@ export function mountTabManager(options) {
             onOpenDetail: (item) => navigateFrom(regionId, item),
           });
           architectureViews.set(regionId, view);
+          if (restoring) window.queueMicrotask(() => handleContentReady(regionId, active, true));
         }
       } else if (active) {
         const view = getContentView(regionId, active);
@@ -111,6 +139,18 @@ export function mountTabManager(options) {
       } else {
         content.innerHTML = contentMarkup(null);
       }
+      content.classList.toggle('is-restoring', Boolean(restoring));
+      content.classList.toggle('is-transitioning', Boolean(transitioning));
+      let overlay = content.querySelector('[data-testid="page-overlay"]');
+      if (restoring || transitioning) {
+        if (!overlay) {
+          overlay = document.createElement('div');
+          overlay.className = 'page-overlay';
+          overlay.dataset.testid = 'page-overlay';
+          content.append(overlay);
+        }
+        overlay.textContent = restoring ? '正在恢复页面…' : '正在切换分页面…';
+      } else overlay?.remove();
       const activeKey = active?.id ?? null;
       if (lastActiveTab.get(regionId) !== activeKey) {
         content.scrollTop = 0;
@@ -127,20 +167,18 @@ export function mountTabManager(options) {
   };
 
   const open = (item) => {
-    const result = store.dispatch(actions.openView(item));
-    if (result.status === 'limit') onToast('每个分区最多 10 个页签，请先关闭页签');
-    else if (result.status === 'invalid') onToast('无法打开该页签');
-    else if (result.status === 'replaced') onToast(`当前分区仅显示一种类型，已替换为 ${typeLabel(result.tab?.kind)}`);
+    captureTargetScene();
+    const result = store.dispatch(actions.openView(item, { canFitDual: !isNarrow() }));
+    handleTriggerResult(result);
     render();
     fitArchitecture();
     return result;
   };
 
   const navigateFrom = (sourceRegion, item) => {
+    captureTargetScene();
     const result = store.dispatch(actions.navigateView(sourceRegion, item, { narrow: isNarrow() }));
-    if (result.status === 'limit') onToast('目标分区最多 10 个页签，请先关闭页签');
-    else if (result.status === 'degraded') onToast('窗口过窄，未开第二分区；已在当前分区打开');
-    else if (result.status === 'replaced') onToast(`目标分区仅显示一种类型，已替换为 ${typeLabel(result.tab?.kind)}`);
+    handleTriggerResult(result);
     render();
     refitArchitecture();
     return result;
@@ -154,6 +192,7 @@ export function mountTabManager(options) {
   };
 
   const close = (regionId, id) => {
+    captureScene(regionId);
     const result = store.dispatch(actions.closeTab(regionId, id));
     render();
     refitArchitecture();
@@ -165,10 +204,10 @@ export function mountTabManager(options) {
   const resize = () => {
     const state = getState();
     if (isNarrow() && state.regions.B) {
-      const keptType = state.regions.A.type === state.regions.B.type ? state.regions.A.type : state.activeRegion === 'B' ? state.regions.B.type : state.regions.A.type;
-      const result = store.dispatch(actions.mergeRegions());
-      if (result.status === 'limit') onToast('窄窗且合并超过 10 个页签，请先关闭部分页签');
-      else if (result.status === 'replaced') onToast(`窄窗不能并排不同类型，已保留当前区域（${typeLabel(keptType)}）`);
+      captureScene('A');
+      captureScene('B');
+      const result = store.dispatch(actions.pageCollapse());
+      if (result.status === 'collapsed') onToast('窗口过窄，仅保留当前分页面');
     }
     render();
     refitArchitecture();
