@@ -1,34 +1,38 @@
-# docs/architecture/ — 项目运行态 overview 与架构导航
+# docs/architecture/ — 项目运行态 overview、团队组织模型与概念体系
 
-> **用途**：存放**由慢 leader 维护**的项目运行态 overview（[`overview.md`](overview.md)）：当前阶段、运行时架构、已实现能力、缺口、团队角色、已知文档漂移。它是人和 Agent 进入项目时的“当前事实一屏导航”，不是新的架构契约。
-> **目标读者**：Lead、用户、新加入成员、需要判断“现在到底有什么”的 Agent。
-> **关联**：[`../design/0018-fast-slow-leadership-and-requirement-triage.md`](../design/0018-fast-slow-leadership-and-requirement-triage.md)（慢 leader 职责与文档体系）、[`../../arch/README.md`](../../arch/README.md)（Covenant 图示契约）、[`../reference/architecture.md`](../reference/architecture.md)（架构草案 v0）、[`../README.md`](../README.md)（docs 总索引）、[`../../AGENTS.md`](../../AGENTS.md)。
+> **用途**：存放四类架构级文档：① **运行态 overview**（[`overview.md`](overview.md)，slow-leader 维护）——当前阶段、运行时架构、能力、缺口、角色、文档漂移；② **团队组织模型**（[`team/`](team/README.md)，team-architect 维护）——角色/写域/契约 owner/通信/上下文治理/直通用户通道；③ **概念体系**（[`concepts/`](concepts/README.md)，team-architect 维护）——Event/Log/Audit、Protocol/Contract/Spec 等概念的可执行定义与注册机制；④ **业务语义域**（[`intent/`](intent/README.md)，product-architect 维护）——Intent Contract 的事件源、状态机、权限、审计与存储等产品业务逻辑。四者都是“人和 Agent 进入项目时的当前事实/定义导航”，不是新的产品契约。
+> **目标读者**：Lead、用户、新加入成员、需要判断“现在到底有什么 / 谁负责什么 / 某个词是什么意思”的 Agent。
+> **关联**：[`../design/0018-fast-slow-leadership-and-requirement-triage.md`](../design/0018-fast-slow-leadership-and-requirement-triage.md)（慢 leader 职责与文档体系）、[`../design/0019-human-facing-communication-skill.md`](../design/0019-human-facing-communication-skill.md)、[`../design/0021-dialectical-review-and-feedback.md`](../design/0021-dialectical-review-and-feedback.md)、[`../../arch/README.md`](../../arch/README.md)（Covenant 图示契约）、[`../reference/architecture.md`](../reference/architecture.md)（架构草案 v0）、[`../README.md`](../README.md)（docs 总索引）、[`../../AGENTS.md`](../../AGENTS.md)。
 
 ## 职责
 
-- 维护单页“当前事实”：阶段、架构、能力、缺口、角色、漂移；
-- 每节标注来源路径与最后核验时间，区分**已核实事实**与**提案/计划**；
-- 发现文档与代码/任务板/chronicle 冲突时，登记漂移并交 Lead 处理。
+- 维护三类“当前事实/当前定义”：
+  1. 运行态 overview：阶段、架构、能力、缺口、角色、漂移（每节来源 + 最后核验时间）；
+  2. 团队组织模型：拓扑、角色/写域、契约 owner、并行/上下文规则、直通用户通道（提案/裁决状态显式）；
+  3. 概念体系：概念定义、边界、关系、状态与证据、注册/准入/冲突机制。
+- 发现文档与代码/任务板/chronicle 冲突时，登记漂移并交 Lead 处理；不自行改他域事实源。
 
 ## 边界
 
 - **不是**图示契约（`arch/*.cvn.yaml`）与架构草案（`docs/reference/architecture.md`）的替代；三源冲突时以代码/任务板/chronicle 为准；
-- **不**维护活跃计划（在 `todo/plan.md`）、不维护决策（在 `todo/decisions.md`/design ADR）、不维护指标口径（在 `.chorus/metrics.yaml`）；
+- **不**维护活跃计划（在 `todo/plan.md`）、不维护决策正文（在 `todo/decisions.md`）、不维护指标口径（在 `.chorus/metrics.yaml`）；
 - **不**复制用户原话或长篇设计正文，只做摘要 + 指针；原话唯一档案在 `docs/chronicle/`；
-- 写者只有 slow-leader；其他成员只读；更新需 Lead 知晓。
+- **不**把提案写成现状：overview 用 `last_verified_at`；team/concepts 用 `已实现 / 仅文档约定 / 规划中` 标记与证据；
+- 写者分工：`overview.md`/`multi-workspace.md`/`src-module-layout-audit.md` = slow-leader；`team/**` 与 `concepts/**` = team-architect；`intent/**` = product-architect（业务语义，不是 UI/视觉设计）；`README.md` 索引由 team-architect 在索引变更时同步（待 Lead 在 `module-owners.md` 登记后生效；`intent/` 索引由 product-architect 登记，见变更记录）。
 
 ## 依赖
 
-- 输入事实源：代码与 README（`src/`、`scripts/`、`package.json`）、任务板（DSH 共享任务板与 `.chorus/tasks/board.jsonl`）、`team/dispatch-log.jsonl`、`docs/chronicle/`、`todo/plan.md`、`arch/README.md`、`.chorus/workspace.json`；
-- 输出消费者：Lead、用户、新成员 onboarding、design 文档的“现状”引用；
-- 触发：里程碑/阶段切换、架构或运行方式变化、团队角色变化、发现漂移、月度例行。
+- 输入事实源：代码与 README（`src/`、`scripts/`、`package.json`）、任务板（DSH 共享任务板与 `.chorus/tasks/board.jsonl`）、`team/dispatch-log.jsonl`、`docs/chronicle/`、`todo/plan.md`、`arch/README.md`、`.chorus/workspace.json`、`docs/design/**`；
+- 输出消费者：Lead、用户、新成员 onboarding、design 文档的“现状”引用、后续 Chorus 团队组织/概念能力实现；
+- 触发：里程碑/阶段切换、架构或运行方式变化、团队角色变化、发现漂移、月度审计、概念新增/冲突裁决。
 
 ## 设计取舍
 
-1. **为什么单独一个目录而不是塞进 `docs/reference/`**：`reference/` 是稳定的“理解系统”说明（架构草案 v0 长期不频繁动）；overview 是**高频更新、带核验时间的运行态摘要**，二者生命周期与读者不同；混放会让草案被误当现状。
-2. **为什么强调 `last_verified_at`**：项目在快速迭代，任何“现状”都会过期；没有核验时间的事实等于记忆，不是档案。
-3. **为什么只写事实 + 指针**：避免与 `arch/`、`todo/`、`chronicle/` 形成第二事实源；overview 只回答“现在有什么、缺什么、去哪看”。
-4. **为什么不复制用户原话**：原文只存 chronicle 一处（防摘要漂移与多处不一致）。
+1. **为什么分三个子目录/文件而不是一个 overview**：overview 是高频更新的运行态事实；团队组织模型是低频、可裁决的语义契约；概念体系是跨文档/代码/数据的定义权威。三者读者与生命周期不同，混放会让事实、提案、定义互相污染。
+2. **为什么强调 `last_verified_at`/状态标记**：项目快速迭代，任何“现状/定义”都会过期；没有核验时间与证据的事实等于记忆。
+3. **为什么只写事实 + 指针**：避免与 `arch/`、`todo/`、`chronicle/`、`.chorus/` 形成第二事实源；本目录只回答“现在有什么/谁负责/这个词什么意思、去哪看”。
+4. **为什么团队/概念文档要标“提议/已裁决”**：用户明确区分规划与现状（AGENTS §7.10 用语纪律）；本目录是组织与概念治理的提案主载体，裁决后由 Lead 同步权威文件。
+5. **为什么不复制用户原话**：原文只存 chronicle 一处（防摘要漂移与多处不一致）。
 
 ## 约束
 
@@ -39,8 +43,37 @@
 
 ## 索引
 
-| 文件 | 内容 | 状态 |
-|---|---|---|
-| [`overview.md`](overview.md) | 项目运行态 overview（slow-leader 维护） | 生效（2026-11-19 首版） |
-| [`multi-workspace.md`](multi-workspace.md) | 多工作区架构方案：注册表/校验/损坏恢复、daemon 生命周期对比与 P0 停旧启新、切换语义、添加/移除/最近、IPC 与 API 边界、P0/P1 顺序、未验证项 | 提议（2026-11-19，待 Lead/用户拍板；与 task-80 对齐） |
-| [`src-module-layout-audit.md`](src-module-layout-audit.md) | src 模块目录审计与重构方案：逐模块现状/依赖/循环、目标目录树、逐文件移动映射、shim/迁移规则、守卫 G1–G9、“先守卫后重构”、P0/P1 验收 | 审计+提议（2026-11-19；不改 src） |
+| 文件 | 内容 | 状态 | 维护者 |
+|---|---|---|---|
+| [`overview.md`](overview.md) | 项目运行态 overview | 生效（2026-11-19 首版） | slow-leader |
+| [`multi-workspace.md`](multi-workspace.md) | 多工作区架构方案：注册表/校验/损坏恢复、daemon 生命周期对比与 P0 停旧启新、切换语义、添加/移除/最近、IPC 与 API 边界、P0/P1 顺序、未验证项 | 提议（2026-11-19，待 Lead/用户拍板；与 task-80 对齐） | slow-leader |
+| [`src-module-layout-audit.md`](src-module-layout-audit.md) | src 模块目录审计与重构方案：逐模块现状/依赖/循环、目标目录树、逐文件移动映射、shim/迁移规则、守卫 G1–G9、“先守卫后重构”、P0/P1 验收 | 审计+提议（2026-11-19；不改 src） | slow-leader |
+| [`team/README.md`](team/README.md) | 团队组织模型目录规则与索引 | 生效（本目录） | team-architect |
+| [`team/team-organization-audit.md`](team/team-organization-audit.md) | 团队结构审计：roster 四源漂移、角色错配、契约 owner 缺位、并行/上下文/机器强制缺口 | 审计（2026-11-20，提议） | team-architect |
+| [`team/operating-model.md`](team/operating-model.md) | 团队协作与组织模型 v0：职责拓扑、角色/写域、动态契约 owner、并行/上下文、生命周期、通信、冲突升级 | 提议 v0（待 Lead/用户裁决） | team-architect |
+| [`team/contract-owners.md`](team/contract-owners.md) | 契约 owner 登记（C-01…C-19）与动态指派/交接规则、当前偏差 | 提议 v0（临时登记） | team-architect |
+| [`team/direct-user-channel.md`](team/direct-user-channel.md) | 成员→用户直通通道硬需求、DSH 当前原样转发协议、Chorus 身份/权限/审计/预算/离线规划 | 硬需求 + 规划 | team-architect |
+| [`concepts/README.md`](concepts/README.md) | 概念模型 v0：分层/关系图/总表/命名规则/状态标记/索引 | 定义 v0（2026-11-20） | team-architect |
+| [`concepts/concept-audit.md`](concepts/concept-audit.md) | 概念现状审计：散落位置、同词异义/异词同义、无单一权威源证据 | 审计（2026-11-20） | team-architect |
+| [`concepts/event-log-audit.md`](concepts/event-log-audit.md) | Event / Log / Audit 定义与现状 | 定义 v0 | team-architect |
+| [`concepts/protocol-contract-spec.md`](concepts/protocol-contract-spec.md) | Protocol / Contract / Spec 定义与现状 | 定义 v0 | team-architect |
+| [`concepts/pipeline-workflow-trigger.md`](concepts/pipeline-workflow-trigger.md) | Pipeline / Workflow / Trigger 定义与现状 | 定义 v0 | team-architect |
+| [`concepts/skill-tool-agent-capability.md`](concepts/skill-tool-agent-capability.md) | Skill / Tool / Agent / Capability 定义与现状 | 定义 v0 | team-architect |
+| [`concepts/task-run-session-workitem.md`](concepts/task-run-session-workitem.md) | Task / Run / Session / Work Item 定义与现状 | 定义 v0 | team-architect |
+| [`concepts/intent-decision-design.md`](concepts/intent-decision-design.md) | Intent Contract / Decision / Design Doc 定义与现状 | 定义 v0 | team-architect |
+| [`concepts/concept-registry.md`](concepts/concept-registry.md) | 概念注册表 schema、准入、冲突处理、机器化路线与当前注册表 | 机制 v0 | team-architect |
+| [`intent/README.md`](intent/README.md) | Intent Contract 业务域入口：业务逻辑归属（product-architect）、边界/依赖/约束、文件索引、跨文档漂移登记 | 定义 v0 | product-architect |
+| [`intent/domain-model.md`](intent/domain-model.md) | Contract / Revision / ContractEvent / Comment / Confirm / Reject / Projection 定义、关系、领域不变量、与 Task/Design Lab 关联 | 定义 v0 | product-architect |
+| [`intent/event-schema-and-state-machine.md`](intent/event-schema-and-state-machine.md) | 事件 envelope、10 类事件、契约/revision 状态机、幂等/冲突/stale/seq/重放、错误码、建议 API 面 | 定义 v0 | product-architect |
+| [`intent/permissions-audit-storage.md`](intent/permissions-audit-storage.md) | 权限矩阵/执行层、审计层与可见层、评论治理、存储布局/哈希、保留/导出/重放、Task/Design Lab 绑定 | 定义 v0 | product-architect |
+| [`intent/open-questions.md`](intent/open-questions.md) | 待用户拍板的 7 个业务问题（选项/推荐/影响）+ 新发现待确认项 + 内部默认 | 待拍板 | product-architect |
+| [`intent/implementation-gap.md`](intent/implementation-gap.md) | 与现有实现差距、可复用先例、P0 切片（I1–I5）与验收、阻塞项、MVP 不做清单 | 差距审计 + 规划 | product-architect |
+
+## 变更记录
+
+| 日期 | 变更 |
+|---|---|
+| 2026-11-19 | 首版（slow-leader，task-46）：overview 规则与索引。 |
+| 2026-11-19 | 追加 `multi-workspace.md`、`src-module-layout-audit.md` 索引（slow-leader，task-51/81/94）。 |
+| 2026-11-20 | 追加 `team/` 索引（team-architect，task-138）；追加 `concepts/` 索引与 8 个概念文件（team-architect，task-140）；补写者分工与状态标记纪律。 |
+| 2026-11-20 | 追加 `intent/` 业务语义域索引（product-architect，task-142）；用途扩为四类文档；写者分工登记 product-architect。 |

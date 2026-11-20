@@ -2,8 +2,8 @@
 
 > **用途**：把 [`frontend-system.md`](frontend-system.md) 的体系落成**可执行清单**：每个控件/布局的 ID、层级、优先级、变体/状态、工厂 API、DOM/class/testid 契约、无障碍与验收；dev-implementer 可据此拆前端任务，visual-designer 可据此做视觉交付，design-lead 据此评审。
 > **目标读者**：dev-implementer、design-lead、visual-designer、dev-reviewer、Lead。
-> **关联文档**：[`frontend-system.md`](frontend-system.md)（体系/布局/Decisions 规范）、[`frontend-visual-handoff.md`](frontend-visual-handoff.md)（美术交付）、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)（Files 布局）、[`frontend-sessions.md`](frontend-sessions.md)（Sessions 混合会话）、[`frontend-shell-vscode.md`](frontend-shell-vscode.md)（历史 7 nav，task-106 已取代）、[`frontend-minimal-shell.md`](frontend-minimal-shell.md)（布局/内容，旧 v0.4）、[`frontend-main-state.md`](frontend-main-state.md)（**当前唯一权威 MainState v0.6/v1.0**）、[`../../../src/desktop/renderer/README.md`](../../../src/desktop/renderer/README.md)（现状与兼容约束）、[`../../../src/daemon/README.md`](../../../src/daemon/README.md)（API）。
-> **状态**：P0 定稿候选 v0.12（2026-11-20，task-63/68/75/77/80 历史；**task-128 MainState v0.6/v1.0 收口 UI-40..44；UI-35..39/v0.4 语义作废**）；随 `frontend-system.md` 评审；新增控件/变体必须先更新本清单再实现（design-lead 评审）。
+> **关联文档**：[`frontend-system.md`](frontend-system.md)（体系/布局/Decisions 规范）、[`frontend-visual-handoff.md`](frontend-visual-handoff.md)（美术交付）、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)（Files 布局）、[`frontend-sessions.md`](frontend-sessions.md)（Sessions 混合会话）、[`frontend-shell-vscode.md`](frontend-shell-vscode.md)（历史 7 nav，task-106 已取代）、[`frontend-minimal-shell.md`](frontend-minimal-shell.md)（布局/内容，旧 v0.4）、[`frontend-main-state.md`](frontend-main-state.md)（**当前权威 MainState v0.7**）、[`intent-contract-ia-v07.md`](intent-contract-ia-v07.md)（task-144/145 Intent Contract confirmed v1.0）、[`intent-alignment.md`](intent-alignment.md)（Intent 流程；业务事件由 product-architect 负责）、[`../../../artifacts/design/main-state-v07/index.html`](../../../artifacts/design/main-state-v07/index.html)（v0.7 原型）、[`../../../src/desktop/renderer/README.md`](../../../src/desktop/renderer/README.md)（现状与兼容约束）、[`../../../src/daemon/README.md`](../../../src/daemon/README.md)（API）。
+> **状态**：P0 定稿候选 v0.18（2026-11-20，task-63/68/75/77/80 历史；**task-128 MainState v0.6/v1.0；task-135/136/139/141 Intent Confirm MVP；task-144/145 MainState v0.7 IA/单 Agent/文件树 context + Intent Contract confirmed v1.0**；UI-35..39/v0.4 语义作废）；随 `frontend-system.md` 评审；新增控件/变体必须先更新本清单再实现（design-lead 评审）。
 
 ## 0. 使用方式
 
@@ -229,7 +229,23 @@
 | 27 | **UI-42** | Page active→cooling→saved→exiting→replaced；saved→restoring→active；scene 只存状态标识；恢复先拉数据/loading；archive LRU/预算；P0 内存 |
 | 28 | **UI-43** | UI 迁移：Activity 只切 sidebar；sidebar 条目走 trigger；tabs/content/file tree 从 Page 读；删 activeRegion 替换；关闭/窄窗/Dual 收敛 |
 | 29 | **UI-44** | 退场/验收：v0.4 旧触发/activeRegion/merge 删除；旧 hash/testid/README/smoke；根因回归；scene purity/内存上限；全量测试 |
+| 30 | **UI-45** | MainState v0.6 **可点击 HTML 原型**（`artifacts/design/main-state-v06/index.html`）：Empty/Single/Dual、三 Page、源保护、冷却/替换、窄窗、scene restore；**Intent Confirm MVP 效果**（左栏 IC+badge、右侧抽屉、顶栏确认/评论、确认后 badge 消失、完全拒绝事件回 draft）；作为未来 Design Lab 参照 |
+| 31 | **UI-46** | **Intent Confirm MVP（规划）**：最左 Activity 栏入口；用户仅确认/评论；仅用户本人确认；append-only+版本/hash；整版原子确认；评论可完全拒绝并由用户事件回 draft；事件溯源事实源；评论 resolved/retracted 审计可见性治理；无逐项勾选 |
+| 32 | **UI-47..51（v0.7）** | Surface/Contract 全主区；Agent 单实体+detail tabs；type+identity 导航；文件树 workspace context；v0.7 验收/退场（详见 MainState v0.7 §10.3.7） |
 
-> **交接顺序**：UI-1 → UI-2 → UI-3/UI-4 → UI-6 → UI-7/UI-8 → UI-9；Files 线：task-69 API → UI-10 → UI-11 → UI-12（可并行于 Decisions 线，依赖 UI-7）；**task-75：用户拍板 A/B/C → UI-13 → UI-14 → UI-15 →（P1）UI-16**；**task-77 Sessions：UI-17 → UI-18 → UI-19 → UI-20**（依赖 UI-4/UI-7，可与 Files 并行）；**task-80 Shell：UI-21 → UI-22 → UI-23（等 task-81）→ UI-24**；**task-127 MainState v0.5：UI-40 → UI-41 → UI-42 → UI-43 → UI-44**（UI-21..24、UI-30..34、UI-35..39 状态机语义冻结）；UI-1..4、UI-6..9 由 dev 串行承接（Lead 已排期，等 task-62 Markdown 完成后启动）；UI-5 已完成。visual（task-61）与 UI-1/2 并行；Files 图标 P0-E 见 handoff §3.6；tabs/history 图标如需另开 P0-F 增量。
+> **交接顺序**：UI-1 → UI-2 → UI-3/UI-4 → UI-6 → UI-7/UI-8 → UI-9；Files 线：task-69 API → UI-10 → UI-11 → UI-12（可并行于 Decisions 线，依赖 UI-7）；**task-75：用户拍板 A/B/C → UI-13 → UI-14 → UI-15 →（P1）UI-16**；**task-77 Sessions：UI-17 → UI-18 → UI-19 → UI-20**（依赖 UI-4/UI-7，可与 Files 并行）；**task-80 Shell：UI-21 → UI-22 → UI-23（等 task-81）→ UI-24**；**task-128 MainState v0.6：UI-40 → UI-41 → UI-42 → UI-43 → UI-44**（UI-21..24、UI-30..34、UI-35..39 状态机语义冻结）；**task-135：UI-45 设计原型（非生产）**；**task-136：UI-45 加 Intent Contract/Confirm 演示，UI-46 Intent Confirm UI 规划**；**task-139：Intent Confirm MVP（确认/评论、仅用户确认、append-only+版本/hash、最左栏入口）**；**task-141：完全拒绝用户事件回 draft、事件溯源事实源、评论 resolved/retracted 治理、左栏 badge/右侧抽屉效果**；**task-144：MainState v0.7（Contract 全主区、单 Agent 详情 tabs、文件树 workspace 跟随）**；**task-145：A1–A7 全部确认，Intent Contract v1.0 confirmed（原话“可以”，hash 见契约 §12），可派 UI-47**；UI-1..4、UI-6..9 由 dev 串行承接（Lead 已排期，等 task-62 Markdown 完成后启动）；UI-5 已完成。visual（task-61）与 UI-1/2 并行；Files 图标 P0-E 见 handoff §3.6；tabs/history 图标如需另开 P0-F 增量。
+
+## 10. Chorus 后续能力登记（规划，非已实现）
+
+| 能力 | 状态 | 说明 | 入口 |
+|---|---|---|---|
+| **Intent Contract 门禁** | **规划** | 实现前必须有用户确认的 Intent Contract（版本+hash）；未确认不派 dev/不实现；变更 diff 重确认；owner：UI/状态 design-lead、架构/需求 task-specific owner（1–2 契约）、slow-leader 仅顾问/评审 | [`intent-alignment.md`](intent-alignment.md) |
+| **复杂设计强制 HTML prototype** | **已拍板规则（当前手工）** | 多状态/空间/分屏/响应式/时序必须可点击 HTML；简单单状态可 Markdown；未机器强制 | 同上 §5/§6 |
+| **Chorus Intent Confirm UI（MVP）** | **规划（UI-46）** | 最左 Activity 栏入口 + badge；用户仅确认/评论；仅用户本人确认、Agent 只 draft/评论；append-only+版本/hash；整版原子确认；评论可完全拒绝（用户事件回 draft，不经 Agent/Lead）；事件溯源事实源；评论 resolved/retracted 审计可见性治理；当前 DSH 用会话确认，原型仅 FAKE 占位 | 同上 §6.4–§6.6；UI-45 原型入口 |
+| **Design Lab** | **规划** | 原型库、版本/评审/回放、与任务板/注释板/Intent Contract 联动；Chorus 后续能力 | 同上 §9 |
+| **原型→状态机一致性检查** | **规划** | 当前人工评审；未来机器/半自动核对 | — |
+| **MainState v0.7 原型** | **设计资产（非产品）** | UI-47..51 参照；Contract 全主区、单 Agent 详情 tabs、文件树 workspace 跟随；FAKE DATA、自包含、不接 API | [`../../../artifacts/design/main-state-v07/index.html`](../../../artifacts/design/main-state-v07/index.html) |
+
+- **已实现 vs 规划**：当前已实现的是既有 shell/状态机实现（UI-35..39/v0.4，已定稿由 UI-40..44 重写）与静态设计文档；**Intent Contract 门禁、Chorus Intent Confirm UI（UI-46）、Design Lab、HTML prototype 自动化均为规划**，不得写成“已具备”。
 
 **Definition of Done（每个 UI 任务）**：代码 ≤300 行/文件；无新依赖；`pnpm typecheck`/`pnpm test` 绿；受影响屏幕截图（1280×800、960×640）；design-lead 目视；无 DSH/外部 URL；testid 不回归。

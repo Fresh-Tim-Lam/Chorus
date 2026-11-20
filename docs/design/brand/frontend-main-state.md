@@ -1,10 +1,10 @@
-# 主页面状态机 v0.6（P0 定稿，v1.0 语义）：Empty / Single / Dual + 有向触发
+# 主页面状态机 v0.7（IA 调整）：Empty / Single / Dual + Contract 全主区 + 单 Agent 详情页签
 
 > **用途**：用户指出 v0.4 的根因是**把 Activity 按钮当成“打开到 active region 并替换其 type”**，导致 Agent 页被架构图整页顶掉。本文重新抽象唯一权威的控件状态机：`MainState = Empty | Single(Page) | Dual(left,right,activeSide)`；Page 类型 File / Agent / Architecture；页面间是有向触发，源页面永不替换，目标页冷却→保存现场→退出→被目标类型替换。**只设计，不写代码**。
-> **目标读者**：用户（已拍板）、Lead（排期/验收）、dev-implementer（UI-40..重写）、design-lead（状态机 owner）、visual-designer、slow-leader。
-> **唯一权威**：**控件状态机以本文 v0.6（P0 定稿，等同 v1.0 语义）为准**。`frontend-minimal-shell.md` v0.4 仅保留布局/内容参考；其 Activity 作为页面触发、`activeRegion` 直接替换、v0.4 region 顶层模型**作废**（§9）。
-> **关联文档**：[`frontend-minimal-shell.md`](frontend-minimal-shell.md)（布局/旧 v0.4，历史）、[`frontend-system.md`](frontend-system.md)（体系）、[`frontend-inventory.md`](frontend-inventory.md)（可执行清单）、[`frontend-annotation-triage.md`](frontend-annotation-triage.md)、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)、[`../../../src/desktop/renderer/shell/state/shell-state.js`](../../../src/desktop/renderer/shell/state/shell-state.js)、[`../../../src/desktop/renderer/shell/state/selectors.js`](../../../src/desktop/renderer/shell/state/selectors.js)、[`../../../src/desktop/renderer/shell/tabs-view.js`](../../../src/desktop/renderer/shell/tabs-view.js)、[`../../../src/desktop/renderer/shell/shell.js`](../../../src/desktop/renderer/shell/shell.js)、[`../../../AGENTS.md`](../../../AGENTS.md)（L6/L12）。
-> **状态**：**P0 定稿 v0.6 / v1.0 语义（2026-11-20，task-128）**；只写 `docs/design/brand/`，不改 src/资产、不 commit；design-lead 是控件状态机 owner；用户已拍板两个开放点（§10），dev 按 UI-40..44 重写。
+> **目标读者**：用户（拍板）、Lead（排期/验收）、dev-implementer（UI-40..重写）、design-lead（状态机 owner）、visual-designer、product-architect（Intent 业务边界）。
+> **唯一权威**：**控件状态机以本文 v0.7 为准**；§10.3 覆盖 §4/§5 中与 v0.7 冲突的旧规则；`frontend-minimal-shell.md` v0.4 仅保留布局/内容参考；v0.4 Activity 页面触发/`activeRegion` 模型**作废**（§9）。
+> **关联文档**：[`frontend-minimal-shell.md`](frontend-minimal-shell.md)（布局/旧 v0.4，历史）、[`frontend-system.md`](frontend-system.md)（体系）、[`frontend-inventory.md`](frontend-inventory.md)（可执行清单）、[`intent-contract-ia-v07.md`](intent-contract-ia-v07.md)（task-144/145 Intent Contract **confirmed v1.0**）、[`intent-alignment.md`](intent-alignment.md)（Intent 流程；业务事件由 product-architect 接管）、[`../../../artifacts/design/main-state-v07/index.html`](../../../artifacts/design/main-state-v07/index.html)（**v0.7 可点击原型**）、[`../../../artifacts/design/main-state-v06/index.html`](../../../artifacts/design/main-state-v06/index.html)（历史原型）、[`frontend-annotation-triage.md`](frontend-annotation-triage.md)、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)、[`../../../AGENTS.md`](../../../AGENTS.md)（L6/L12）。
+> **状态**：**v0.7 设计（2026-11-20，task-144/145；A1–A7 已确认，可派 UI-47）**；只写 `docs/design/brand/`，不改 src/资产、不 commit；design-lead 是控件状态机 owner；Intent Contract 业务语义（事件/权限/审计/存储）由 product-architect 负责。
 
 ## 0. 一页结论
 
@@ -402,7 +402,118 @@ identity（只存身份，不含内容）:
 - 具体 loading 骨架/冷却时长由 visual/dev 在 P0 实现时定；不得改变状态机顺序与 source 保护。
 - 若后续要跨重启恢复，需另开 P1 设计（`chorus.mainState.v1`/`chorus.pageScene.v1`），P0 不写 localStorage。
 
-## 11. Dev 重写拆分与验收（状态层重写，不做补丁）
+### 10.3 v0.7 修订（task-144，覆盖 §4/§5 冲突处）
+
+**范围**：Intent Contract 全主区、AgentPage 单 agent + 详情页签、文件树 workspace 跟随、文件树/Agent 切换/主区对应关系。**Intent Confirm 的业务事件/权限/审计/存储不在此文定义**，由 product-architect 负责。
+
+#### 10.3.1 外层 Surface
+
+```ts
+type Surface =
+  | { kind: 'pages'; main: MainState }
+  | { kind: 'contract'; returnTo: MainState; contractId: string };
+
+type MainState = Empty | Single(Page) | Dual(left,right,activeSide);
+```
+
+- 左栏 IC：`Surface.pages → Surface.contract`；Contract **占满主区**，不是 Page、不是右侧抽屉。
+- Contract 打开时 `returnTo` 保存原 MainState；关闭/返回恢复原布局与 activeSide，**不替换页面**。
+- Contract 打开时是否允许侧栏导航 / 是否自动关闭：待拍板（A6）；原型用“返回后导航”最保守。
+- Contract 的确认/评论业务由 product-architect 定义；UI 只承载入口/状态占位。
+
+#### 10.3.2 Page 与 tabs
+
+```ts
+type AgentPage = {
+  type:'agent'; agentId:string; workspaceId:string|null;
+  tabs: AgentDetailTab[]; activeTabId:string;
+  status:'active'|'background'|'cooling'|'saved'|'exiting'|'restoring';
+  scene: PageScene;
+};
+
+type AgentDetailTab = {
+  id: `agent-detail:${string}:${'overview'|'session'|'files'}`;
+  type:'agent-detail'; kind:'overview'|'session'|'files'; title:string;
+};
+```
+
+- **AgentPage 只绑定一个 agent**；tabs = 该 agent 的详情页签；**取消一个 AgentPage 内多个 agent tabs**。
+- 暂定 detail tabs：**概览 / 会话 / 文件引用**（A1 待拍板）。
+- FilePage：保留同 workspace 多文件 tabs（A4 待拍板）。
+- ArchitecturePage：建议单 workspace，不再多 workspace tabs（A5 待拍板）。
+- AgentPage 的 `identity = agent:<agentId>`；切换 detail tab 不改变 Page identity。
+
+#### 10.3.3 触发规则（按 type + identity，源永不替换）
+
+| 当前状态 | 目标 | 规则 |
+|---|---|---|
+| Empty | Agent/File/Architecture | Single(target Page) |
+| Single Page | 同 type + 同 identity | 聚焦现有页；Agent 可切到目标 detail tab；File 可加/聚焦文件 tab |
+| Single AgentPage | 同 type + **不同 agentId** | 不能加 agent tab；`canFitDual` → Dual(source, target Agent)；否则 no-op；源不替换 |
+| Single FilePage | 同 type 不同文件 | 同 workspace → 加/聚焦 FilePage tab；不同 workspace → 按不同 identity 建 Dual/no-op |
+| Single ArchitecturePage | 同 type 不同 workspace | 建议建 Dual 或 no-op；不向同 Page 加异 workspace tab（A5） |
+| Single Page | 类型不同 | 既有规则：`canFitDual` → Dual；否则 no-op；源不替换 |
+| Dual | 目标侧可承载同 identity | 聚焦/页内 detail tab；Agent 不新增 agent tab |
+| Dual | 目标侧 Agent 不同 agentId | **替换目标 AgentPage**（cooling→saved→exiting→replaced）；源侧不变 |
+| Dual | 目标类型/目标 identity 不同 | 替换目标 Page（既有 lifecycle）；源侧不变 |
+
+- **源页面始终不替换**；只有目标槽位可以替换。
+- Agent 切换不再产生“多 agent tabs”；不同 agent 必须成为另一个 Page（Dual）或替换目标 Page。
+- 同类型不同 identity 不能当作“同 type tab”；FilePage 的多文件是唯一保留的同类型多 tab 例外（A4）。
+- 冷却/保存/退出/替换、窄窗、关闭、scene restore 沿用 v0.6。
+
+#### 10.3.4 文件树 workspace 上下文
+
+```ts
+type WorkspaceContext = {
+  currentWorkspaceId: string;        // 默认 Chorus
+  activeAgentWorkspaceId: string|null; // 来自 active AgentPage
+  fileTreeWorkspaceId: string;       // 派生
+};
+
+fileTreeWorkspaceId =
+  activeAgentWorkspaceId ?? currentWorkspaceId;
+```
+
+- 默认文件树显示 **Chorus 当前工作区**。
+- 当 active/当前 Page 是 AgentPage，且该 agent 的 `workspaceId` 属于另一工作区 → 文件树切到该 workspace。
+- Agent 的 workspace 为 `null`/shared → fallback `currentWorkspaceId`（A7）。
+- 文件树点文件 → 以 `fileTreeWorkspaceId` 触发 FilePage；source=当前 active Page；按 §10.3.3 决定目标页。
+- 切到 File/Architecture 或其他 Agent 后，是否回到 currentWorkspace / 跟随最后 agent workspace：A2/A3 待拍板；原型用“active Agent 优先，离开 Agent 回 currentWorkspace”演示。
+- 手动切换 workspace 与 active Agent 异 workspace 冲突：待拍板（A3）；不得静默覆盖用户选择，需显式提示。
+
+#### 10.3.5 v0.7 不变量
+
+1. `AgentPage` 只含一个 agent；绝不出现多个 agent tabs。
+2. AgentPage tabs 全是 `agent-detail`，且都属于该 agent。
+3. Contract 打开不改 `returnTo` 页面；关闭恢复原 MainState/activeSide。
+4. 任何触发源 page 不被替换；不同 agent 只能替换目标 Page 或建 Dual/no-op。
+5. 文件树 root = active Agent workspace 优先，否则 currentWorkspace；FilePage 使用该 workspace。
+6. FilePage 多文件 tabs 仅在同 workspace；跨 workspace 不混 tab。
+7. 冷却/保存/退出/替换/窄窗/关闭/scene 规则沿用 v0.6。
+8. 原型只作 UI 输入，不定义 Intent Confirm 业务事件/权限/存储（product-architect）。
+
+#### 10.3.6 待用户拍板（A1–A7，见 Intent Contract）
+
+- A1 Agent detail tabs 集合（推荐概览/会话/文件引用）。
+- A2 active Agent 离开后文件树是否回 currentWorkspace（推荐回）。
+- A3 手动切 workspace 与 active Agent 冲突（推荐 Agent 优先，直到失活）。
+- A4 FilePage 是否保留多文件 tabs（推荐保留）。
+- A5 ArchitecturePage 是否单 workspace（推荐单 workspace）。
+- A6 Contract 打开时侧栏导航行为（推荐先返回 pages 再导航）。
+- A7 Agent 无 workspace/shared 时文件树 fallback（推荐 currentWorkspace）。
+
+#### 10.3.7 UI/验收拆分（v0.7，后续）
+
+| 任务 | 内容 | 验收 |
+|---|---|---|
+| UI-47 Surface/Contract | 外层 Surface；IC 全主区 Contract；returnTo/关闭恢复 | 打开/关闭不丢页面；全宽；无右侧抽屉 |
+| UI-48 Agent 单实体 | AgentPage 单 agent + detail tabs；移除多 agent tabs | 单 AgentPage 不出现第二 agent tab；切换 detail 不动 Page |
+| UI-49 导航 identity | Trigger 按 type+identity；不同 agent 建 Dual/替换目标；源保留 | Agent 切换目标正确；源不变；无多 agent tabs |
+| UI-50 文件树 context | 文件树 workspace 跟随 active agent；文件触发 FilePage | Atlas/Chorus 切换；文件树 root；FilePage workspace |
+| UI-51 验收/退场 | 窄窗/关闭/scene 回归；原型截图；旧多 agent tabs 删除 | 全量场景；用户点检 |
+
+## 11. Dev 重写拆分与验收（v0.6 历史任务；v0.7 用 §10.3.7）
 
 | 任务 | 内容 | 依赖 | 验收 |
 |---|---|---|---|
@@ -431,3 +542,4 @@ identity（只存身份，不含内容）:
 | 2026-11-20 | v0.3 | task-121 独立 region/跨 region | design-lead |
 | 2026-11-20 | v0.4 | task-123 单类型 region/异类型替换 | design-lead |
 | 2026-11-20 | **v0.6 / v1.0 语义** | **task-128：用户拍板 a) Page 保留同类型 tabs；b) scene 只存状态不存渲染数据，恢复先按 identity 拉数据 + loading 再套状态；archive 内存 LRU（≤8/8KB/64KB）；生命周期 saved→restoring→active；scene purity/禁止 API/HTML/DOM/命令结果/文件内容；UI-40..44 最终拆分** | design-lead |
+| 2026-11-20 | **v0.7** | **task-144：Intent Contract 全主区 Surface；AgentPage 单 agent+详情 tabs；取消多 agent tabs；文件树 workspace 跟随；按 type+identity 重抽象触发；§10.3 覆盖旧冲突；UI-47..51** | design-lead |
