@@ -62,7 +62,7 @@ describe('UI-44 retirement audit', () => {
     expect(state.mainState.left.tabs.every((tab) => tab.type === state.mainState.left.type)).toBe(true);
     expect(state.mainState.right.tabs.every((tab) => tab.type === state.mainState.right.type)).toBe(true);
     const scene = state.mainState.left.scene;
-    expect(Object.keys(scene).sort()).toEqual(['activeTabId', 'draft', 'identity', 'pageType', 'popover', 'scrollByTab', 'selectedNodeId', 'selection', 'tabIds', 'version'].sort());
+    expect(Object.keys(scene).sort()).toEqual(['activeTabId', 'draft', 'identity', 'pageType', 'popover', 'scrollByTab', 'selectedNodeId', 'selection', 'tabIds', 'detailTab', 'version'].sort());
     expect(JSON.stringify(scene)).not.toMatch(/<html|apiResponse|commandResult|content:/i);
   });
 });

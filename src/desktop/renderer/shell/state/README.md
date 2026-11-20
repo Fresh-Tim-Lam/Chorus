@@ -7,7 +7,8 @@
 - `shell-state.js`：`createShellState` 与纯 `reduceShellState`；持有 activity/sidebar/workspace/regions/activeRegion/selection/agentContext/fileTree/contextMenu，并在每次转换后维护不变量；**region 是单一类型浏览器**（`type: architecture|agent|file|null`），同 region tabs 必须同 kind；UI-40 起 `mainState` 由 [`../main-state/index.js`](../main-state/index.js) 的 `mainStateFromLegacy` 派生（只读镜像，不参与现有 UI）；
 - `tab-id.js`：`agent:<id>` / `architecture:<workspaceId>` / `file:<workspaceId>:<path>` 的构造、旧 UI-25..31 item 规范化与身份比较；
 - `actions.js`：全部可 dispatch 的 action creators（openView/activateTab/close*/navigateView/focusRegion/mergeRegions）；
-- `selectors.js`：region/activeTabFor/activeTab/visibleTabs/tabForIdentity/architectureViewFor/file tree/last workspace/canCreateRegion/canMergeRegions；UI-44 起 authoritative state 无 `activeRegion` 顶层，`activeRegion(state)` 从 `MainState.activeSide` 派生；
+- `surface`：UI-47 外层 `pages | contract`；contract 占满主区并保存 `returnTo` MainState，页面导航 action 自动先回 pages（A6）；
+- `selectors.js`：region/activeTabFor/activeTab/visibleTabs/tabForIdentity/architectureViewFor/file tree/last workspace/canCreateRegion/canMergeRegions；UI-44 起 authoritative state 无 `activeRegion` 顶层，`activeRegion(state)` 从 `MainState.activeSide` 派生；UI-47 v0.7 文件树 workspace 只跟 active Agent，离开 Agent 即回 current；
 - `store.js`：唯一 store（getState/subscribe/dispatch）；dispatch 返回 `{status,...}` 结果，视图据此提示 limit/invalid。
 - [`bridge/README.md`](bridge/README.md)：UI-43 旧 action ↔ MainState/Trigger/Lifecycle 桥；`page/enable` 后旧 UI 页面动作改由 MainState authoritative，`regions` 只是 MainState 的 DOM 派生视图。
 

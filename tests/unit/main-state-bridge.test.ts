@@ -132,6 +132,6 @@ describe('UI-43 ShellState authoritative bridge', () => {
     store.dispatch(actions.pageUpdateScene('left', { draft: 'draft', scrollByTab: { 'agent:workspace-agent': 12 } }));
     const page = store.getState().mainState.page;
     expect(page.scene.draft).toBe('draft');
-    expect(page.scene.scrollByTab['agent:workspace-agent']).toBe(12);
+    expect(page.scene.scrollByTab['agent:workspace-agent']).toEqual({ main: 12 });
   });
 });

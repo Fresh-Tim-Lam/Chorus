@@ -1,8 +1,8 @@
-# src/desktop/renderer/ — Chorus 最小壳（UI-25/124/126/40..44）+ 旧屏历史模块
+# src/desktop/renderer/ — Chorus 最小壳（UI-25/124/126/40..47）+ 旧屏历史模块
 
-> **用途**：Chorus 桌面壳前端。**当前真实 UI 已切到 MainState**：48px activity bar（Workspace / Agent Architecture，显式状态；Activity 只切 sidebar，不触发页面）、Workspace 左栏 Agent/Files、Architecture 工作区列表、Empty/Single/Dual 主区（Dual 两 Page 各有同类型 tabs + activeSide）、Agent 架构声明式占位（popover 仅详情）、File 只读内容、Agent detail；**Lead Session 展示真实 `/api/commands` 记录并可用 composer 发送 runtime 消息，其他 Agent 保留 P1 提示**；旧 `regions`（含 `activeRegion`/type replacement）只作 DOM 派生视图，旧六屏代码保留为历史（不挂载、不删除 API/数据）。
+> **用途**：Chorus 桌面壳前端。**当前真实 UI 已切到 MainState v0.7**：48px activity bar（Workspace / Agent Architecture / IC Intent Contract；Activity 只切 sidebar，不触发页面）、Workspace 左栏 Agent/Files、Architecture 工作区列表、Surface=pages|contract（Contract 全主区占位、关闭恢复 returnTo pages）、Empty/Single/Dual 主区（AgentPage 单 agent + 概览/会话/文件引用，FilePage 同 workspace 多文件 tabs，ArchitecturePage 单 workspace）、文件树按 active Agent workspace 优先；**Lead Session 展示真实 `/api/commands` 记录并可用 composer 发送 runtime 消息，其他 Agent 保留 P1 提示**；旧 `regions` 只作 DOM 派生视图，旧六屏代码保留为历史（不挂载、不删除 API/数据）。
 > **目标读者**：UI 实现者、验收者、后续维护者。
-> **状态**：UI-25 壳 + UI-26 Workspace 左栏 + UI-27 动态 tabs + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + UI-30 ShellState + UI-31 三视图 + UI-32 Activity/双模式左栏 + UI-33 pane 状态 + UI-34 旧规则退场 + UI-35 双 region + UI-124 单类型浏览器 + **UI-40 MainState 核心 + UI-41 Trigger Engine + UI-42 生命周期 + UI-43 真实 UI 接入 + UI-44 退场**（task-128..133，2026-11-20）；F12/主题 token/批注注入保留。
+> **状态**：UI-25…UI-47（task-128..146，2026-11-20）；UI-47 v0.7 Surface/Agent 单 agent/文件树上下文；F12/主题 token/批注注入保留。
 
 ## 职责
 

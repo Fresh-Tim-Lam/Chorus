@@ -169,7 +169,7 @@ describe('UI-40 MainState core', () => {
     let state = singleAgent();
     state = updatePageScene(state, null, { draft: 'unsent draft', scrollByTab: { 'agent:workspace-agent': 42 }, selectedNodeId: 'lead' }).state;
     expect(activePage(state).scene.draft).toBe('unsent draft');
-    expect(activePage(state).scene.scrollByTab['agent:workspace-agent']).toBe(42);
+    expect(activePage(state).scene.scrollByTab['agent:workspace-agent']).toEqual({ main: 42 });
     expect(activePage(state).scene.selectedNodeId).toBe('lead');
   });
 
@@ -224,7 +224,7 @@ describe('UI-40 MainState core', () => {
     expect(peekScene(archive, 'file', 'chorus:8.md')).not.toBeNull();
     const consumed = takeScene(archive, 'file', 'chorus:1.md');
     expect(consumed.status).toBe('consumed');
-    expect(consumed.scene.scrollByTab['file:chorus:1.md']).toBe(1);
+    expect(consumed.scene.scrollByTab['file:chorus:1.md']).toEqual({ main: 1 });
     expect(consumed.archive.entries).toHaveLength(7);
     expect(peekScene(consumed.archive, 'file', 'chorus:1.md')).toBeNull();
     expect(takeScene(consumed.archive, 'file', 'chorus:1.md').status).toBe('miss');

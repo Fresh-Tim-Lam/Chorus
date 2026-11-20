@@ -8,7 +8,13 @@ import {
 } from './tab-id.js';
 
 export const PAGE_STATUSES = ['active', 'background', 'cooling', 'saved', 'exiting', 'restoring'];
-export const SCENE_FIELDS = ['scrollByTab', 'selection', 'draft', 'selectedNodeId', 'popover'];
+export const AGENT_DETAIL_TABS = [
+  { kind: 'overview', title: '概览' },
+  { kind: 'session', title: '会话' },
+  { kind: 'files', title: '文件引用' },
+];
+export const AGENT_DETAIL_KINDS = AGENT_DETAIL_TABS.map((tab) => tab.kind);
+export const SCENE_FIELDS = ['scrollByTab', 'selection', 'draft', 'selectedNodeId', 'popover', 'detailTab'];
 export const MAX_SCROLL_KEYS_PER_TAB = 16;
 export const SCROLL_KEYS = [
   'main', 'content', 'file-code', 'file-content', 'agent-detail',
@@ -48,6 +54,7 @@ const sceneDefaults = () => ({
   draft: null,
   selectedNodeId: null,
   popover: null,
+  detailTab: null,
 });
 
 export function createEmptyScene() {
@@ -102,7 +109,26 @@ export function sceneFromPage(page) {
     const anchor = source.popover.anchor === 'canvas' ? 'canvas' : 'node';
     if (typeof nodeId === 'string') scene.popover = { nodeId, anchor, pinned: source.popover.pinned === true };
   }
+  if (page.type === 'agent' && AGENT_DETAIL_KINDS.includes(source.detailTab)) scene.detailTab = source.detailTab;
   return scene;
+}
+
+export function agentDetailKind(page) {
+  return page?.type === 'agent' && AGENT_DETAIL_KINDS.includes(page.scene?.detailTab) ? page.scene.detailTab : 'overview';
+}
+
+/** v0.7 identity 语义：Agent 只恢复目标 agent；File/Architecture 只恢复同 workspace tabs。 */
+export function tabsFromScene(scene, target, options = {}) {
+  const restored = (scene?.tabIds ?? [])
+    .map((id) => normalizePageTab({ id }, options.currentWorkspaceId))
+    .filter((candidate) => candidate?.type === target.type);
+  let tabs = restored.length ? restored : [target];
+  if (options.identityScoped) {
+    if (target.type === 'agent') tabs = [target];
+    else tabs = tabs.filter((candidate) => candidate.workspaceId === target.workspaceId);
+    if (!tabs.length) tabs = [target];
+  }
+  return tabs.slice(0, MAX_TABS_PER_PAGE);
 }
 
 export function syncScene(page) {
@@ -119,11 +145,23 @@ export function setScene(page, patch = {}) {
   return syncScene({ ...page, scene: nextScene });
 }
 
-export function withTab(page, tab) {
+export function pageAcceptsTab(page, tab, { identityScoped = false } = {}) {
+  if (!page || !tab || tab.type !== page.type) return false;
+  if (!identityScoped) return true;
+  const active = page.tabs[0];
+  if (page.type === 'agent') return active?.agentId === tab.agentId;
+  if (page.type === 'file') return active?.workspaceId === tab.workspaceId;
+  return active?.workspaceId === tab.workspaceId;
+}
+
+export function withTab(page, tab, options = {}) {
   if (!page) return { page: null, status: 'missing' };
   const normalized = normalizePageTab(tab);
   if (!normalized) return { page, status: 'invalid' };
   if (normalized.type !== page.type) return { page, status: 'type-mismatch' };
+  if (!pageAcceptsTab(page, normalized, options)) {
+    return { page, status: page.type === 'agent' ? 'identity-mismatch' : 'workspace-mismatch' };
+  }
   const existing = page.tabs.find((candidate) => candidate.id === normalized.id);
   if (existing) {
     return { page: syncScene({ ...page, activeTabId: existing.id }), status: 'focused', tab: existing };

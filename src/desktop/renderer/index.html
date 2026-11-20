@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="/ui/layout.css" />
     <link rel="stylesheet" href="/ui/files.css" />
     <link rel="stylesheet" href="/shell/shell.css" />
+    <link rel="stylesheet" href="/shell/surface/contract.css" />
   </head>
   <body>
     <div class="shell" data-testid="shell-root" data-mode="workspace" data-sidebar="expanded">
@@ -40,6 +41,15 @@
           title="Agent Architecture"
           aria-controls="workspace-list-host"
         ><span class="activity-icon" data-activity-icon="architecture" aria-hidden="true"></span></button>
+        <button
+          class="activity-button"
+          type="button"
+          data-surface-contract
+          data-testid="activity-contract"
+          aria-label="Intent Contract"
+          title="Intent Contract"
+          aria-pressed="false"
+        ><span class="activity-icon activity-contract-icon" aria-hidden="true">IC</span><span class="activity-badge" aria-hidden="true">!</span></button>
       </nav>
 
       <aside class="workspace-sidebar" data-testid="workspace-sidebar" aria-label="工作区侧栏">
@@ -77,6 +87,7 @@
             <section class="main-content" data-testid="right-pane-content" data-region-content="B" data-pane-content="right" aria-live="polite"></section>
           </section>
         </div>
+        <section class="contract-host" data-contract-host data-testid="contract-host" hidden></section>
       </main>
     </div>
 

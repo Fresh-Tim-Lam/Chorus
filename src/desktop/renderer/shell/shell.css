@@ -1463,3 +1463,51 @@ button.arch-node:hover {
     grid-column: 3;
   }
 }
+
+/* UI-47 AgentPage detail tabs：AgentPage 单 agent，页内概览/会话/文件引用。 */
+.agent-detail-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 0 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.agent-detail-tab {
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  color: var(--color-text-tertiary);
+  background: transparent;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.agent-detail-tab.is-active {
+  color: var(--color-highlight);
+  background: var(--color-bg-panel);
+  border-color: var(--color-border);
+  font-weight: 600;
+}
+
+.agent-files-section {
+  padding-top: 8px;
+}
+
+.file-tree-unavailable {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  line-height: 1.55;
+}
+
+.file-tree-unavailable strong {
+  color: var(--color-text-primary);
+  font-size: 12px;
+}
+
+.file-tree-unavailable span {
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+}

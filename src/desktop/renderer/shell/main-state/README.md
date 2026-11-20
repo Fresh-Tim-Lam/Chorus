@@ -1,11 +1,11 @@
 # src/desktop/renderer/shell/main-state/ — UI-40 MainState 纯状态层
 
-> **状态**：UI-40（task-129）P0 核心 + UI-41 Trigger Engine（task-130）+ UI-42 生命周期（task-131）+ UI-43 真实 UI（task-132，经 `state/bridge/` 与 `runtime/`）；按 `docs/design/brand/frontend-main-state.md` v0.6 重写。不新增后端、不写 localStorage、不 commit。
+> **状态**：UI-40（task-129）+ UI-41 + UI-42 + UI-43（task-132）+ UI-45 + **UI-47 v0.7 IA**（task-146）；按 `docs/design/brand/frontend-main-state.md` v0.7 调整：Surface=pages|contract 在 ShellState，AgentPage 单 agent + 详情页签场景，FilePage 同 workspace tabs，ArchitecturePage 单 workspace。不新增后端、不写 localStorage、不 commit。
 
 ## 职责
 
 - `tab-id.js`：PageTab 身份（agent/architecture/file）规范化、`pageIdentityOf`、`sceneKey`、旧 ViewTab 兼容转换；每 Page 最多 10 个同类型 tab。
-- `page.js`：`createPage/withTab/withoutTab`、PageScene（`chorus.pageScene.v1`）构造与 sanitize；只保留 tab 身份/active/scroll/selection/draft/selectedNode/popover；UI-45 起 `scrollByTab[tabId]` 为 `scrollKey→scrollTop` 对象（main/content/file-code/agent-session/architecture-viewport/details 等稳定 key），整页恢复保留 tabIds/order/active。
+- `page.js`：`createPage/withTab/withoutTab`、PageScene（`chorus.pageScene.v1`）构造与 sanitize；只保留 tab 身份/active/scroll/selection/draft/selectedNode/popover/detailTab；UI-45 起 `scrollByTab[tabId]` 为 `scrollKey→scrollTop` 对象；UI-47 AgentPage 只绑定一个 agent，`detailTab` 记录概览/会话/文件引用。
 - `scene.js`：内存 `Map` 语义 LRU archive（≤8 scene、单 scene ≤8KB、总 ≤64KB）；`putScene` touch/evict、`takeScene` consume、`savePageScene`、scene purity。
 - `main-state.js`：`emptyMainState`、`openPage`、`trigger`、`advanceTransition`、`closeTab/closePage`、`activateSide`、`updatePageScene`；状态形状严格为 `Empty | Single(page) | Dual(left,right,activeSide,transition)`。
 - `selectors.js`：`activePage/activeTabOfState/pageAt/pages/canFitDual/isTransitioning/otherSide`；`TWO_PAGE_MIN=900`。

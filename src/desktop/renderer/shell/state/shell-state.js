@@ -13,13 +13,15 @@ const selectionFor = (tab) => ({
 const fallbackWorkspace = (state) => state.agentContext?.workspaceId ?? state.currentWorkspaceId;
 const withFileTree = (state) => ({ ...state, fileTree: { workspaceId: fallbackWorkspace(state) } });
 
-export function createShellState({ workspaceId = 'chorus', workspaceName = 'Chorus' } = {}) {
+export function createShellState({ workspaceId = 'chorus', workspaceName = 'Chorus', workspaceList = null, uiV07 = false } = {}) {
   const regions = { A: emptyRegion('A'), B: null };
   return {
     activity: 'workspace',
     sidebar: { collapsed: false, tab: 'agent' },
     currentWorkspaceId: workspaceId,
-    workspaceList: [{ id: workspaceId, name: workspaceName, current: true }],
+    workspaceList: workspaceList ?? [{ id: workspaceId, name: workspaceName, current: true }],
+    surface: { kind: 'pages', returnTo: null },
+    uiV07,
     regions,
     mainState: mainStateFromLegacy(regions, 'A'),
     regionCount: 1,
@@ -62,7 +64,11 @@ export function normalizeShellState(state) {
   }
   let agentContext = state.agentContext;
   const agents = allAgentTabs(regions);
-  if (agents.length === 0) agentContext = null;
+  if (state.uiV07 === true) {
+    const activeTarget = regions[activeRegion];
+    const active = activeTarget?.tabs.find((tab) => tab.id === activeTarget.activeTabId);
+    agentContext = active?.kind === 'agent' ? { agentId: active.agentId, workspaceId: active.workspaceId ?? null } : null;
+  } else if (agents.length === 0) agentContext = null;
   else if (!agentContext || !agents.some(({ tab }) => tab.agentId === agentContext.agentId)) {
     const preferred = agents.find(({ regionId }) => regionId === activeRegion) ?? agents[0];
     agentContext = { agentId: preferred.tab.agentId, workspaceId: preferred.tab.workspaceId ?? null };
@@ -72,7 +78,10 @@ export function normalizeShellState(state) {
     const activeTab = regions[activeRegion]?.tabs.find((tab) => tab.id === regions[activeRegion].activeTabId);
     if (activeTab) selection = selectionFor(activeTab);
   }
-  const next = { ...state, regions, mainState, regionCount: regions.B ? 2 : 1, agentContext, selection };
+  const surface = state.surface?.kind === 'contract'
+    ? { kind: 'contract', returnTo: state.surface.returnTo ?? mainState, contractId: state.surface.contractId ?? 'mainstate-ia-v07' }
+    : { kind: 'pages', returnTo: null };
+  const next = { ...state, regions, mainState, regionCount: regions.B ? 2 : 1, agentContext, selection, surface };
   if (authoritative) delete next.activeRegion;
   else next.activeRegion = activeRegion;
   return withFileTree(next);
@@ -134,10 +143,35 @@ function closeInRegion(state, regionId, mutate) {
   return result(active ? normalizeShellState(syncActive(normalized, normalized.activeRegion, active)) : normalized, 'closed', { region: regionId });
 }
 
+function closeSurfaceState(state) {
+  if (state.surface?.kind !== 'contract') return state;
+  return normalizeShellState({
+    ...state,
+    mainState: state.surface.returnTo ?? state.mainState,
+    surface: { kind: 'pages', returnTo: null },
+  });
+}
+
 export function reduceShellState(state, action = {}) {
-  const pageOutcome = reducePageAction(state, action);
-  if (pageOutcome) return { state: pageOutcome.state === state ? state : normalizeShellState(pageOutcome.state), result: pageOutcome.result };
+  let current = state;
+  if (current.surface?.kind === 'contract' && ['page/trigger', 'view/open', 'region/navigate'].includes(action.type)) {
+    current = closeSurfaceState(current);
+  }
+  const pageOutcome = reducePageAction(current, action);
+  if (pageOutcome) return { state: pageOutcome.state === current ? current : normalizeShellState(pageOutcome.state), result: pageOutcome.result };
   switch (action.type) {
+    case 'surface/open-contract':
+      if (current.surface?.kind === 'contract') return result(current, 'contract-open');
+      return result({ ...current, surface: { kind: 'contract', returnTo: current.mainState, contractId: action.contractId ?? 'mainstate-ia-v07' } }, 'opened');
+    case 'surface/close-contract':
+      return result(closeSurfaceState(current), current.surface?.kind === 'contract' ? 'closed' : 'pages');
+    case 'workspace/select': {
+      const workspaceId = typeof action.workspaceId === 'string' ? action.workspaceId : '';
+      if (!state.workspaceList.some((workspace) => workspace.id === workspaceId)) return result(state, 'missing');
+      const agentWorkspaceId = state.agentContext?.workspaceId;
+      if (agentWorkspaceId && agentWorkspaceId !== workspaceId) return result(state, 'conflict', { workspaceId, agentWorkspaceId });
+      return result(normalizeShellState({ ...state, currentWorkspaceId: workspaceId }), 'selected', { workspaceId });
+    }
     case 'activity/select': {
       const activity = action.activity === 'architecture' ? 'architecture' : 'workspace';
       return result(activity === state.activity ? state : { ...state, activity }, 'applied');

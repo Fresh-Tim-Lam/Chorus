@@ -6,12 +6,10 @@ import { mountTabContent } from './content/content-view.js';
 import { mountTabContextMenu } from './tab-context-menu.js';
 import { createPageRuntime } from './runtime/page-runtime.js';
 import { declaredAgentName } from './agent-catalog.js';
-
 const EMPTY_TEXT = '从左侧选择 Agent 或文件';
 const EMPTY_ARCHITECTURE_TEXT = '选择工作区查看 Agent 团队架构';
 const REGION_IDS = ['A', 'B'];
 const displayTitle = (tab) => (tab.type === 'agent' ? declaredAgentName(tab.agentId) ?? tab.title : tab.title);
-
 export function mountTabManager(options) {
   const {
     regionElements,
@@ -45,9 +43,8 @@ export function mountTabManager(options) {
     refitArchitecture,
     onToast,
   });
-  const { pageForRegion, isRestoringRegion, handleContentReady, shouldRestoreTab, handleTabReady, navigationIntent, captureScene, captureTargetScene, applyScene, handleTriggerResult } = runtime;
+  const { pageForRegion, isRestoringRegion, handleContentReady, shouldRestoreTab, handleTabReady, setAgentDetail, navigationIntent, captureScene, captureTargetScene, applyScene, handleTriggerResult } = runtime;
   const restoringKeys = new Set();
-
   const contextMenu = mountTabContextMenu((action, context) => {
     if (action === 'close') close(context.regionId, context.tabId);
     else if (action === 'close-others') {
@@ -64,8 +61,9 @@ export function mountTabManager(options) {
   }, () => {
     if (getState().contextMenu) store.dispatch(actions.contextMenuClose());
   });
-
   const getContentView = (regionId, tab) => {
+    const page = pageForRegion(getState(), regionId);
+    const detail = page?.type === 'agent' ? page.scene?.detailTab ?? 'overview' : 'overview';
     const key = `${regionId}:${tab.id}`;
     let view = contentViews.get(key);
     if (!view) {
@@ -74,11 +72,14 @@ export function mountTabManager(options) {
       view = mountTabContent(tab, {
         workspace: workspaceForTab(tab),
         onOpenFile: (item) => navigateFrom(regionId, item),
+        detail,
+        onDetailChange: (kind) => setAgentDetail(regionId, kind),
         onReady: restoringPage ? () => handleContentReady(regionId, tab, true) : pendingTab ? () => handleTabReady(regionId, tab) : () => undefined,
         onError: restoringPage ? () => handleContentReady(regionId, tab, false) : () => undefined,
       });
       if (view) contentViews.set(key, view);
     }
+    if (page?.type === 'agent') view?.setDetail?.(detail);
     return view;
   };
 

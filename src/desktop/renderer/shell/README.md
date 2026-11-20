@@ -1,18 +1,19 @@
-# src/desktop/renderer/shell/ — UI-44 最小壳、MainState 双 Page 与内容
+# src/desktop/renderer/shell/ — UI-47 最小壳、Surface 与 MainState Page
 
-> **状态**：UI-25 壳 + UI-26 Agent/Files 左栏 + UI-27 动态 tabs + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + ShellState 上下文 + UI-31 三视图 + UI-32 Activity/双模式左栏 + UI-33 pane 状态 + UI-34 旧规则退场 + UI-35 region 兼容 + **UI-40 MainState 核心 + UI-41 Trigger Engine + UI-42 生命周期 + UI-43 真实 UI + UI-44 退场**（task-107..133）；旧 `activeRegion` 不存顶层、旧 type replacement/merge 不再被真实 UI 调用；旧 7 nav/固定页面不挂载。
+> **状态**：UI-25…UI-45 + **UI-47 v0.7 Surface / Agent 单 agent / 文件树上下文**（task-107..146）；Intent Contract 占满主区（不是 Page/抽屉），AgentPage 只绑定一个 agent + 详情页签（概览/会话/文件引用），FilePage 同 workspace 多文件 tabs，ArchitecturePage 单 workspace；旧 `activeRegion` 不存顶层。
 
 ## 职责
 
-- `shell.js`：activity bar 两入口（显式状态，不随 tab 自动变）、Workspace / Architecture 双模式侧栏、手动折叠、hash 重定向、ShellState store 注入与单实例；Architecture 侧栏为 P0 工作区列表（仅当前 Chorus 占位），点条目才开/聚焦 `architecture:<ws>`；workspace 列表支持 active/aria/键盘移动；
+- `shell.js`：activity bar 两入口 + IC Contract 入口（显式状态）、Workspace / Architecture 双模式侧栏、手动折叠、hash 重定向、ShellState store 注入与单实例；Architecture 侧栏为 P0 工作区列表，点条目经 Trigger；Agent/Files/工作区列表支持 aria/键盘移动；
 - `shell.css`：最小壳/左栏/工作区列表/region A-B 布局（48px activity bar、240–320 侧栏、34px tab 条、每区最小 320px）+ 右键菜单/节点 popover/agent session；
-- `agent-catalog.js`：P0 declared Agent family 静态 catalog（shared/workspace 两组，不接 `/api/team`、不伪造 live 状态）；
-- `agent-list.js`：Agent 左栏列表（组折叠、选中/键盘、loading/empty/error/retry；selection 从 ShellState getter/action 读写；点击经 Trigger 打开/聚焦 `agent:<id>` Page，不替换 source）；
+- `agent-catalog.js`：P0 declared Agent family 静态 catalog（shared/workspace 两组，含 Chorus/Atlas workspace；不接 `/api/team`、不伪造 live 状态）；
+- `agent-list.js`：Agent 左栏列表（组折叠、选中/键盘、loading/empty/error/retry；点击经 Trigger 打开/聚焦对应 AgentPage，不替换 source）；
 - `tab-model.js`：UI-27 纯页签兼容层（保留给旧单测；运行时由 [`state/README.md`](state/README.md) 的 MainState/bridge 接管）；
-- `tabs-view.js`：Empty/Single/Dual 主区 DOM、两个 Page 各自 tab 条/内容、activeSide、关闭/中键/键盘/空态、右键三项、restoring/transition overlay；只读 store/发 `page/*` action，不存 tabs；页面内导航（架构 popover→Agent、Agent 文件引用→file）经 Trigger；tab bar 溢出时 wheel deltaY 横滚、active scrollIntoView；
+- `tabs-view.js`：Empty/Single/Dual 主区 DOM、两个 Page 各自 tab 条/内容、activeSide、关闭/中键/键盘/空态、右键三项、restoring/transition overlay；AgentPage 单 agent tab + 页内详情页签（概览/会话/文件引用），FilePage 同 workspace 多文件 tabs；只读 store/发 `page/*` action；页面内导航经 Trigger；
 - `tab-context-menu.js`：UI-35 页签右键菜单（关闭/关闭其他/关闭右侧页签；Esc/外部/键盘关闭；无分屏/移动项）；
 - [`main-state/README.md`](main-state/README.md)：UI-40 MainState 纯状态层（Empty/Single/Dual、Page/PageScene/Transition、scene LRU、旧 ShellState 薄适配）；UI-41 Trigger Engine 在 [`main-state/trigger/README.md`](main-state/trigger/README.md)（有向触发图、Activity 不触发页面、archive save/restore）；UI-42 生命周期在 [`main-state/lifecycle/README.md`](main-state/lifecycle/README.md)；UI-43 通过 [`state/bridge/README.md`](state/bridge/README.md) 接真实 UI；
-- [`runtime/README.md`](runtime/README.md)：UI-43 tabs 页面运行时（scene 捕获/恢复、content ready、replacement 驱动）；
+- [`runtime/README.md`](runtime/README.md)：UI-43/45 tabs 页面运行时（scene 捕获/恢复、content ready、replacement 驱动、多 tab 逐 tab 懒恢复）；
+- [`surface/README.md`](surface/README.md)：UI-47 外层 Surface / Intent Contract 全主区占位（不是 Page/抽屉；业务未实现，不伪造确认/评论）；
 - [`state/README.md`](state/README.md)：ShellState 保留 activity/sidebar/selection/agentContext/fileTree/contextMenu 等上下文；页面状态在 MainState；`regions` 只是 MainState 的 DOM 派生，`activeRegion` 不存顶层；
 - [`architecture/README.md`](architecture/README.md)：UI-28/31 架构占位（declared 8 节点/10 边、固定分层自动适配、节点 popover 仅【详情】，无 Fit/缩放）；
 - [`content/README.md`](content/README.md)：UI-35 tab 只读内容（File / Agent detail+session；简单缓存不重复请求）；

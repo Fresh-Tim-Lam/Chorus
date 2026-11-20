@@ -10,10 +10,12 @@ import {
   createPageFromTab,
   mergeRestoredPage,
   normalizeScrollByTab,
+  pageAcceptsTab,
   pageIdentityOfPage,
   sceneFromPage,
   setScene,
   syncScene,
+  tabsFromScene,
   withTab,
   withoutTab,
 } from './page.js';
@@ -51,10 +53,7 @@ function pageFromView(view, options, status = 'active') {
       archive = consumed.archive;
     }
     if (consumed.scene) {
-      const restoredTabs = consumed.scene.tabIds
-        .map((id) => normalizePageTab({ id }, options.currentWorkspaceId))
-        .filter((candidate) => candidate?.type === tab.type);
-      const tabs = restoredTabs.length ? restoredTabs : [tab];
+      const tabs = tabsFromScene(consumed.scene, tab, options);
       const page = createPage(tab.type, tabs, consumed.scene.activeTabId, 'restoring');
       if (page) {
         page.scene = { ...consumed.scene, pageType: tab.type, identity: pageIdentityOfPage(page), tabIds: page.tabs.map((item) => item.id) };
@@ -68,14 +67,6 @@ function pageFromView(view, options, status = 'active') {
 
 function withRestoration(detail, restored) { return restored ? { ...detail, restored: true } : detail; }
 
-function setPageStatuses(sourcePage, targetPage, activeSide) {
-  return {
-    source: sourcePage ? { ...sourcePage, status: 'background' } : null,
-    target: targetPage ? { ...targetPage, status: 'active' } : null,
-    activeSide,
-  };
-}
-
 export function openPage(state, view, options = {}) {
   const target = pageFromView(view, options);
   if (!target.page) return result(state, 'invalid', { archive: target.archive });
@@ -83,9 +74,13 @@ export function openPage(state, view, options = {}) {
     return result({ kind: 'single', page: target.page }, 'opened', withRestoration({ page: target.page, archive: target.archive }, target.restored));
   }
   if (state.kind === 'single') {
-    if (target.page.type === state.page.type) {
-      const merged = target.restored ? mergeRestoredPage(state.page, target.page, target.tab.id) : withTab(state.page, target.tab);
+    if (target.page.type === state.page.type && pageAcceptsTab(state.page, target.tab, options)) {
+      const merged = target.restored ? mergeRestoredPage(state.page, target.page, target.tab.id) : withTab(state.page, target.tab, options);
       return result(merged.status === 'limit' ? state : { kind: 'single', page: merged.page }, merged.status, withRestoration({ tab: merged.tab, archive: target.archive }, merged.restored));
+    }
+    if (target.page.type === state.page.type && options.identityScoped) {
+      if (!defaultCanFit(options)) return result(state, 'cannot-fit', { archive: target.archive });
+      return result({ kind: 'dual', left: { ...state.page, status: 'background' }, right: target.page, activeSide: 'right', transition: null }, 'dual', withRestoration({ sourceSide: 'left', targetSide: 'right', archive: target.archive }, target.restored));
     }
     if (!defaultCanFit(options)) return result(state, 'cannot-fit', { archive: target.archive });
     const sourcePage = { ...state.page, status: 'background' };
@@ -113,9 +108,13 @@ export function trigger(state, payload = {}, options = {}) {
     return result({ kind: 'single', page: target.page }, 'opened', withRestoration({ targetSide: null, page: target.page, archive: target.archive }, target.restored));
   }
   if (state.kind === 'single') {
-    if (state.page.type === targetType) {
-      const merged = target.restored ? mergeRestoredPage(state.page, target.page, target.tab.id) : withTab(state.page, target.tab);
+    if (state.page.type === targetType && pageAcceptsTab(state.page, target.tab, options)) {
+      const merged = target.restored ? mergeRestoredPage(state.page, target.page, target.tab.id) : withTab(state.page, target.tab, options);
       return result(merged.status === 'limit' ? state : { kind: 'single', page: merged.page }, merged.status, withRestoration({ tab: merged.tab, archive: target.archive }, merged.restored));
+    }
+    if (state.page.type === targetType && options.identityScoped) {
+      if (!defaultCanFit(options)) return result(state, 'cannot-fit', { reason: 'cannot-fit-dual', archive: target.archive });
+      return result({ kind: 'dual', left: { ...state.page, status: 'background' }, right: target.page, activeSide: 'right', transition: null }, 'dual', withRestoration({ sourceSide: 'left', targetSide: 'right', archive: target.archive }, target.restored));
     }
     if (!defaultCanFit(options)) return result(state, 'cannot-fit', { reason: 'cannot-fit-dual', archive: target.archive });
     return result({
@@ -133,8 +132,8 @@ export function trigger(state, payload = {}, options = {}) {
   const targetSide = otherSide(sourceSide);
   const sourcePage = state[sourceSide];
   const targetPage = state[targetSide];
-  if (targetPage.type === targetType) {
-    const merged = target.restored ? mergeRestoredPage(targetPage, target.page, target.tab.id) : withTab(targetPage, target.tab);
+  if (targetPage.type === targetType && pageAcceptsTab(targetPage, target.tab, options)) {
+    const merged = target.restored ? mergeRestoredPage(targetPage, target.page, target.tab.id) : withTab(targetPage, target.tab, options);
     if (merged.status === 'limit') return result(state, 'limit', { targetSide });
     const activeTarget = { ...merged.page, status: 'active' };
     return result({

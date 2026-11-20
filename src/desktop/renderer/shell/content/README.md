@@ -1,12 +1,12 @@
-# src/desktop/renderer/shell/content/ — UI-35 tab 只读内容
+# src/desktop/renderer/shell/content/ — UI-35/47 tab 只读内容
 
-> **状态**：UI-30（task-112）+ UI-31（task-117）+ UI-35（task-122）；File / Agent detail+session 两个内容 renderer。数据只来自现有 `/api/workspace/file`、`/api/workspace/tree` 与 declared architecture catalog，不新增后端、不建 per-Agent 存储。
+> **状态**：UI-30 + UI-31 + UI-35 + **UI-47 Agent 详情页签**；File / Agent detail+session 两个内容 renderer。数据只来自现有 `/api/workspace/file`、`/api/workspace/tree` 与 declared architecture catalog，不新增后端、不建 per-Agent 存储。
 
 ## 职责
 
-- `content-view.js`：按 tab kind 选择内容模块（file/agent），透传 `onOpenFile` 跨 region 导航回调；
+- `content-view.js`：按 tab kind 选择内容模块（file/agent），透传 `onOpenFile` 跨 region 导航、Agent 详情页签 `detail`/`onDetailChange`；
 - `file-content.js`：只读文件内容、language、行数、大小，以及 loading/error/binary/too-large/403/404 状态；
-- `agent-detail-content.js`：declared 字段/入出边 + 同页 Session；Session 文件引用来自真实 workspace tree 顶层文件，点击触发 `onOpenFile`；
+- `agent-detail-content.js`：AgentPage 单 agent 的详情页签（概览/会话/文件引用）+ declared 字段/入出边 + Session composer/文件引用；文件引用来自真实 workspace tree 顶层文件，点击触发 `onOpenFile`；
 - 缓存由上层 `tabs-view` 按 `regionId:tabId` 保存，切换 tab 不重复请求。
 
 ## 边界

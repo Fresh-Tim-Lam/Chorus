@@ -1,6 +1,6 @@
 /** UI-40 PageScene archive：仅可序列化 UI 状态；内存 LRU（≤8/8KB/64KB）；restore consume。 */
 import { PAGE_TYPES, pageIdentityOf, sceneKey } from './tab-id.js';
-import { normalizeScrollByTab, sceneFromPage } from './page.js';
+import { normalizeScrollByTab, sceneFromPage, AGENT_DETAIL_KINDS } from './page.js';
 
 export const MAX_SCENES = 8;
 export const MAX_SCENE_BYTES = 8 * 1024;
@@ -52,6 +52,7 @@ export function sanitizeScene(scene) {
   const popover = safe.popover && typeof safe.popover === 'object' && typeof safe.popover.nodeId === 'string'
     ? { nodeId: safe.popover.nodeId, anchor: safe.popover.anchor === 'canvas' ? 'canvas' : 'node', pinned: safe.popover.pinned === true }
     : null;
+  const detailTab = safe.pageType === 'agent' && AGENT_DETAIL_KINDS.includes(safe.detailTab) ? safe.detailTab : null;
   return {
     version: 'chorus.pageScene.v1',
     pageType: PAGE_TYPES.includes(safe.pageType) ? safe.pageType : null,
@@ -63,6 +64,7 @@ export function sanitizeScene(scene) {
     draft: typeof safe.draft === 'string' ? safe.draft : null,
     selectedNodeId: typeof safe.selectedNodeId === 'string' ? safe.selectedNodeId : null,
     popover,
+    detailTab,
   };
 }
 

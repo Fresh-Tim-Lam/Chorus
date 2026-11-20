@@ -2,10 +2,13 @@
 import { api } from '../../api.js';
 import { escapeHtml } from '../../render-utils.js';
 import { loadFamilyCatalog } from '../architecture/architecture-catalog.js';
+import { declaredAgentCatalog } from '../agent-catalog.js';
 
 const MAX_TEXT_LENGTH = 4000;
 const POLL_MS = 1200;
 const TERMINAL = new Set(['completed', 'failed']);
+const DETAIL_TABS = [['overview', '概览'], ['session', '会话'], ['files', '文件引用']];
+const DETAIL_KINDS = new Set(DETAIL_TABS.map(([kind]) => kind));
 const STATUS_LABEL = { queued: 'queued', running: 'running', completed: 'completed', failed: 'failed', pending: 'pending' };
 
 function edgeRows(edges, nodes, direction, targetId) {
@@ -20,8 +23,12 @@ function edgeRows(edges, nodes, direction, targetId) {
 
 export function buildAgentDetail(workspace, agentId) {
   const catalog = loadFamilyCatalog(workspace);
-  const node = catalog.nodes.find((candidate) => candidate.id === agentId);
-  if (!node) return null;
+  let node = catalog.nodes.find((candidate) => candidate.id === agentId);
+  if (!node) {
+    const declared = declaredAgentCatalog(workspace).find((candidate) => candidate.id === agentId);
+    if (!declared) return null;
+    node = { ...declared, layer: 'workspace', status: 'declared', source: 'declared' };
+  }
   return {
     node,
     incoming: edgeRows(catalog.edges, catalog.nodes, 'in', agentId),
@@ -65,13 +72,13 @@ const filesMarkup = (files) => (files.length
   ? files.map((file) => `<li><button class="agent-file-link" type="button" data-agent-file-path="${escapeHtml(file)}">${escapeHtml(file)}</button></li>`).join('')
   : '<li class="agent-session-empty" data-testid="agent-session-files-empty">暂无可打开的工作区文件</li>');
 
-const sessionMarkup = (isLead) => `<section class="agent-session" data-testid="agent-session">
+const sessionMarkup = (isLead) => `<section class="agent-session" data-testid="agent-session" data-agent-detail-panel="session">
   <header class="detail-subhead"><h2>Session</h2><span class="content-note">${isLead ? 'Lead runtime · 真实记录' : 'declared · P1 未接入'}</span></header>
   <div class="agent-session-state" data-testid="agent-session-state">${isLead ? '读取 /api/commands 的 Lead 命令与结果；仅提交真实 runtime 消息，不伪造执行。' : '该 Agent 的实时 session P1 未接入；仅展示 declared 关系与 workspace 文件引用。'}</div>
   ${isLead ? '<div class="agent-command-list" data-testid="agent-session-commands"><div class="agent-session-empty">正在读取 Lead 命令记录…</div></div><form class="lead-composer" data-testid="lead-composer"><textarea data-testid="lead-composer-input" maxlength="4000" rows="3" placeholder="给 Lead 发一条消息（Ctrl/Cmd+Enter 发送，Enter 换行）"></textarea><div class="lead-composer-row"><span class="lead-composer-status" data-testid="lead-composer-status" role="status"></span><button type="submit" data-testid="lead-composer-send">发送</button></div></form>' : ''}
-  <h3>文件引用</h3>
-  <ul class="agent-file-list" data-testid="agent-session-files">${filesMarkup([])}</ul>
 </section>`;
+
+const filesSectionMarkup = () => `<section class="agent-files-section" data-agent-detail-panel="files"><header class="detail-subhead"><h2>文件引用</h2><span class="content-note">workspace files</span></header><ul class="agent-file-list" data-testid="agent-session-files">${filesMarkup([])}</ul></section>`;
 
 function mountLeadSession(element, { isDisposed }) {
   const list = element.querySelector('[data-testid="agent-session-commands"]');
@@ -173,7 +180,7 @@ function mountLeadSession(element, { isDisposed }) {
   };
 }
 
-export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () => undefined, onReady = () => undefined, onError = () => undefined } = {}) {
+export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () => undefined, onReady = () => undefined, onError = () => undefined, detail: detailKind = 'overview', onDetailChange = () => undefined } = {}) {
   const element = document.createElement('section');
   element.className = 'content-pane agent-detail-content';
   element.dataset.testid = 'agent-detail';
@@ -189,6 +196,8 @@ export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () =
   const isLead = agentId === 'lead';
   const scope = node.scope === 'workspace' ? `workspace · ${escapeHtml(node.workspaceId ?? 'current')}` : escapeHtml(node.scope ?? 'unknown');
   element.innerHTML = `<header class="content-header"><div class="content-heading"><span class="content-title">${escapeHtml(node.name)}</span><span class="content-badge">declared · 非实时</span></div><span class="content-meta">${escapeHtml(node.layer)}</span></header>
+    <div class="agent-detail-tabs" role="tablist" aria-label="Agent 详情页签" data-testid="agent-detail-tabs">${DETAIL_TABS.map(([kind, title]) => `<button class="agent-detail-tab${kind === detailKind ? ' is-active' : ''}" type="button" role="tab" aria-selected="${kind === detailKind}" data-agent-detail="${kind}">${title}</button>`).join('')}</div>
+    <div data-agent-detail-panel="overview">
     <div class="detail-fields" data-testid="agent-detail-fields">
       <div><span>id</span><strong>${escapeHtml(node.id)}</strong></div>
       <div><span>role</span><strong>${escapeHtml(node.role ?? '未知')}</strong></div>
@@ -201,7 +210,26 @@ export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () =
       <section><h2>入边 ${incoming.length}</h2><ul data-testid="agent-incoming-edges">${incoming.length ? incoming.join('') : '<li class="detail-edge detail-edge--empty">无</li>'}</ul></section>
       <section><h2>出边 ${outgoing.length}</h2><ul data-testid="agent-outgoing-edges">${outgoing.length ? outgoing.join('') : '<li class="detail-edge detail-edge--empty">无</li>'}</ul></section>
     </div>
-    ${sessionMarkup(isLead)}`;
+    </div>
+    ${sessionMarkup(isLead)}
+    ${filesSectionMarkup()}`;
+  let currentDetail = DETAIL_KINDS.has(detailKind) ? detailKind : 'overview';
+  const setDetail = (kind, notify = true) => {
+    if (!DETAIL_KINDS.has(kind)) return;
+    currentDetail = kind;
+    element.querySelectorAll('[data-agent-detail]').forEach((button) => {
+      const active = button.dataset.agentDetail === kind;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-selected', String(active));
+    });
+    element.querySelectorAll('[data-agent-detail-panel]').forEach((panel) => { panel.hidden = panel.dataset.agentDetailPanel !== kind; });
+    if (notify) onDetailChange(kind);
+  };
+  element.querySelector('[data-testid="agent-detail-tabs"]')?.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('[data-agent-detail]') : null;
+    if (button) setDetail(button.dataset.agentDetail);
+  });
+  setDetail(currentDetail, false);
   if (isLead) stopSession = mountLeadSession(element, { isDisposed: () => disposed });
   const fileList = element.querySelector('[data-testid="agent-session-files"]');
   fileList?.addEventListener('click', (event) => {
@@ -223,6 +251,7 @@ export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () =
   });
   return {
     element,
+    setDetail: (kind) => setDetail(kind, false),
     destroy: () => {
       disposed = true;
       stopSession?.();

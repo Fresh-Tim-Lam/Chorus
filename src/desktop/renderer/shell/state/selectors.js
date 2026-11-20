@@ -7,6 +7,10 @@ export function activeRegion(state) {
   return 'A';
 }
 
+export function surface(state) {
+  return state.surface?.kind === 'contract' ? state.surface : { kind: 'pages', returnTo: null };
+}
+
 export function region(state, regionId = activeRegion(state)) {
   return regionId === 'B' ? state.regions.B : state.regions.A;
 }

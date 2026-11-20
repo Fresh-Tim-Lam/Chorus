@@ -12,13 +12,14 @@ const SHARED_AGENTS = [
 const WORKSPACE_AGENTS = [
   { id: 'workspace-agent', name: 'Workspace Agent', role: 'workspace coordinator', scope: 'workspace', layer: 'workspace' },
   { id: 'worker-1', name: 'Worker 1', role: 'worker', scope: 'workspace', layer: 'workspace' },
+  { id: 'atlas-agent', name: 'Atlas Agent', role: 'atlas workspace coordinator', scope: 'workspace', layer: 'workspace', workspaceId: 'atlas' },
 ];
 
 export function declaredAgentCatalog(workspace = {}) {
   const workspaceId = workspace.id ?? 'chorus';
   return [...SHARED_AGENTS, ...WORKSPACE_AGENTS].map((agent) => ({
     ...agent,
-    workspaceId: agent.scope === 'workspace' ? workspaceId : null,
+    workspaceId: agent.scope === 'workspace' ? (agent.workspaceId ?? workspaceId) : null,
     status: 'declared',
     source: AGENT_SOURCE,
   }));

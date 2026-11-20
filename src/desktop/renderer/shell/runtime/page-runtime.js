@@ -96,6 +96,9 @@ export function createPageRuntime({ store, contentElements, getTabElement = () =
     applyScene(regionId, tab);
     pendingSceneTabs.delete(tabKey(regionId, tab.id));
   };
+  const setAgentDetail = (regionId, kind) => {
+    store.dispatch(actions.pageUpdateScene(sideForRegion(regionId), { detailTab: kind }));
+  };
   const handleContentReady = (regionId, tab, ok) => {
     if (isRestoringRegion(getState(), regionId)) {
       const result = store.dispatch(actions.pageFinishRestore(sideForRegion(regionId), { ok, now: Date.now() }));
@@ -150,6 +153,7 @@ export function createPageRuntime({ store, contentElements, getTabElement = () =
     applyScene,
     handleContentReady,
     handleTabReady,
+    setAgentDetail,
     handleTriggerResult,
     navigationIntent,
     driveTransition,

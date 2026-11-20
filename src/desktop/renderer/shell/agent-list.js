@@ -9,7 +9,7 @@ export function mountAgentList(container, { workspace = {}, onOpen = () => undef
   const workspaceName = workspace.name ?? workspace.id ?? 'Chorus';
   const state = { status: 'loading', agents: [], error: '', focusedId: '', collapsed: new Set() };
 
-  const badge = (agent) => (agent.scope === 'shared' ? 'shared' : `ws:${workspaceName}`);
+  const badge = (agent) => (agent.scope === 'shared' ? 'shared' : `ws:${agent.workspaceId ?? workspaceName}`);
 
   const rowMarkup = (agent) => {
     const selected = agent.id === selectedId();

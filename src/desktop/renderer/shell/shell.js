@@ -7,6 +7,7 @@ import { escapeHtml } from '../render-utils.js';
 import { mountFileTree } from '../ui/files-tree.js';
 import { mountAgentList } from './agent-list.js';
 import { mountTabManager } from './tabs-view.js';
+import { mountSurfaceController } from './surface/surface-controller.js';
 import { actions, activeTab, createShellStore } from './state/index.js';
 
 const ARCHITECTURE_ICON = '<svg class="c-icon c-icon--20" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3.2v3.1M4.8 16.8v-3.1M15.2 16.8v-3.1M10 6.3 4.8 13.7M10 6.3l5.2 7.4" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="2.7" r="1.6" stroke="currentColor" stroke-width="1.3"/><circle cx="4.8" cy="17.3" r="1.6" stroke="currentColor" stroke-width="1.3"/><circle cx="15.2" cy="17.3" r="1.6" stroke="currentColor" stroke-width="1.3"/></svg>';
@@ -27,7 +28,7 @@ const tabListElements = { A: document.querySelector('[data-region-tabs="A"]'), B
 const contentElements = { A: document.querySelector('[data-region-content="A"]'), B: document.querySelector('[data-region-content="B"]') };
 const appState = window.__CHORUS_STATE__ ?? {};
 const workspace = { id: appState.workspaceId ?? 'chorus', name: appState.workspaceName ?? appState.workspaceId ?? 'Chorus' };
-const store = createShellStore({ workspaceId: workspace.id, workspaceName: workspace.name });
+const store = createShellStore({ workspaceId: workspace.id, workspaceName: workspace.name, workspaceList: [{ id: workspace.id, name: workspace.name, current: true }, { id: 'atlas', name: 'Atlas', current: false }], uiV07: true });
 store.dispatch(actions.pageEnable());
 const getState = () => store.getState();
 const NARROW = '(max-width: 960px)';
@@ -39,10 +40,8 @@ let agentList = null;
 let fileTreeWorkspaceId = null;
 let fileTreeAgentContextId = null;
 const initialHash = window.location.hash;
-
 function isNarrow() { return typeof window.matchMedia === 'function' && window.matchMedia(NARROW).matches; }
 function isSplitNarrow() { return typeof window.matchMedia === 'function' && window.matchMedia(`(max-width: ${SPLIT_MIN}px)`).matches; }
-
 function renderActivity() {
   const activity = getState().activity;
   for (const button of activityButtons) {
@@ -53,7 +52,6 @@ function renderActivity() {
   }
   if (shell) shell.dataset.mode = activity;
 }
-
 function workspaceFor(workspaceId = getState().currentWorkspaceId) { return getState().workspaceList.find((workspace) => workspace.id === workspaceId) ?? { id: workspaceId, name: workspaceId, current: true }; }
 
 function renderWorkspaceList() {
@@ -153,27 +151,32 @@ function exposeShellApi() {
     layout: getState,
     state: getState,
     dispatch: (action) => store.dispatch(action),
+    switchWorkspace: (workspaceId) => { const result = store.dispatch(actions.workspaceSelect(workspaceId)); if (result.status === 'conflict') showToast('active Agent 的 workspace 优先；请先离开 Agent 再切换工作区'); return result; },
   };
 }
-
 function ensureFileTree() {
   if (!fileHost) return;
   const state = getState();
   const workspace = workspaceFor(state.fileTree.workspaceId);
   const agentContextId = state.agentContext?.agentId ?? null;
-  if (fileTree && fileTreeWorkspaceId === workspace.id && fileTreeAgentContextId === agentContextId) return;
+  if (fileTreeWorkspaceId === workspace.id && fileTreeAgentContextId === agentContextId) return;
   fileTree?.destroy?.();
+  fileTree = null;
   fileHost.innerHTML = '';
-  fileTree = mountFileTree(fileHost, {
-    rootName: workspace.name,
-    onFileSelect: (filePath) => openItem({ kind: 'file', path: filePath, workspaceId: getState().fileTree.workspaceId, title: filePath.split('/').pop() || filePath }),
-  });
+  const available = workspace.id === state.currentWorkspaceId;
+  if (!available) {
+    fileHost.innerHTML = `<div class="file-tree-state file-tree-unavailable" data-testid="file-tree-workspace-unavailable"><strong>${escapeHtml(workspace.name)} 文件树未接入</strong><span>当前 Agent 来自 ${escapeHtml(workspace.id)} workspace；后端仅提供当前 workspace 文件树，不伪造文件。离开该 Agent 后回到 ${escapeHtml(state.currentWorkspaceId)}。</span></div>`;
+  } else {
+    fileTree = mountFileTree(fileHost, {
+      rootName: workspace.name,
+      onFileSelect: (filePath) => openItem({ kind: 'file', path: filePath, workspaceId: getState().fileTree.workspaceId, title: filePath.split('/').pop() || filePath }),
+    });
+  }
   fileTreeWorkspaceId = workspace.id;
   fileTreeAgentContextId = agentContextId;
 }
 
 function refreshFileTreeContext() {
-  if (!fileTree) return;
   const state = getState();
   const workspace = workspaceFor(state.fileTree.workspaceId);
   const agentContextId = state.agentContext?.agentId ?? null;
@@ -210,6 +213,7 @@ const tabs = mountTabManager({
   isNarrow: isSplitNarrow,
   onToast: showToast,
 });
+mountSurfaceController({ store, mainPanes: document.querySelector('[data-main-panes]'), contractHost: document.querySelector('[data-contract-host]') });
 agentList = mountAgentList(agentHost, {
   workspace: workspaceFor(),
   onOpen: openItem,
