@@ -1,4 +1,4 @@
-/** UI-35/43 ShellState actions：旧 action 名在 page mode 下由 bridge 路由到 MainState。 */
+/** UI-43/44 ShellState actions：真实 UI 使用 page/*；旧 action 仅 legacy 单测/兼容桥。 */
 export const actions = {
   activitySelect: (activity) => ({ type: 'activity/select', activity }),
   sidebarTabSelect: (tab) => ({ type: 'sidebar/tab', tab }),
@@ -6,6 +6,11 @@ export const actions = {
   selectAgent: (agentId) => ({ type: 'selection/agent', agentId }),
   pageEnable: () => ({ type: 'page/enable' }),
   pageTrigger: (payload, options = {}) => ({ type: 'page/trigger', payload, options }),
+  pageActivateTab: (regionId, tabId) => ({ type: 'page/activate-tab', regionId, tabId }),
+  pageCloseTab: (regionId, tabId) => ({ type: 'page/close-tab', regionId, tabId }),
+  pageCloseOtherTabs: (regionId, tabId) => ({ type: 'page/close-others', regionId, tabId }),
+  pageCloseRightTabs: (regionId, tabId) => ({ type: 'page/close-right-tabs', regionId, tabId }),
+  pageFocusSide: (regionId) => ({ type: 'page/focus', regionId }),
   pageAdvance: (toPhase, now) => ({ type: 'page/advance', toPhase, now }),
   pageMarkRestore: (side, now) => ({ type: 'page/mark-restore', side, now }),
   pageFinishRestore: (side, options = {}) => ({ type: 'page/finish-restore', side, ...options }),

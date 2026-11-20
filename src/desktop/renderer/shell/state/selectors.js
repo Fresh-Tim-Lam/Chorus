@@ -1,25 +1,27 @@
-/** UI-35 ShellState selectors：region 内派生；不跨 region 判重。 */
+/** UI-35/44 ShellState selectors：region 内派生；UI-44 起 activeRegion 由 MainState.activeSide 派生。 */
 import { MAX_TABS_PER_REGION, REGION_IDS, tabIdentity } from './tab-id.js';
 
-export function region(state, regionId = state.activeRegion) {
+export function activeRegion(state) {
+  if (state.activeRegion === 'A' || state.activeRegion === 'B') return state.activeRegion;
+  if (state.mainState?.kind === 'dual') return state.mainState.activeSide === 'right' ? 'B' : 'A';
+  return 'A';
+}
+
+export function region(state, regionId = activeRegion(state)) {
   return regionId === 'B' ? state.regions.B : state.regions.A;
 }
 
-export function regionType(state, regionId = state.activeRegion) {
+export function regionType(state, regionId = activeRegion(state)) {
   return region(state, regionId)?.type ?? null;
 }
 
-export function activeRegion(state) {
-  return state.activeRegion;
-}
-
-export function activeTabFor(state, regionId = state.activeRegion) {
+export function activeTabFor(state, regionId = activeRegion(state)) {
   const target = region(state, regionId);
   return target?.tabs.find((tab) => tab.id === target.activeTabId) ?? null;
 }
 
 export function activeTab(state) {
-  return activeTabFor(state, state.activeRegion);
+  return activeTabFor(state, activeRegion(state));
 }
 
 export function currentWorkspace(state) {
@@ -41,7 +43,7 @@ export function tabForIdentity(state, regionId, identity) {
   return region(state, regionId)?.tabs.find((tab) => tabIdentity(tab) === identity) ?? null;
 }
 
-export function architectureViewFor(state, workspaceId, regionId = state.activeRegion) {
+export function architectureViewFor(state, workspaceId, regionId = activeRegion(state)) {
   return region(state, regionId)?.tabs.find((tab) => tab.kind === 'architecture' && tab.workspaceId === workspaceId) ?? null;
 }
 

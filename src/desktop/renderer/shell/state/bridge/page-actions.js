@@ -16,7 +16,8 @@ import {
 } from '../../main-state/index.js';
 
 const PAGE_ACTION_TYPES = new Set([
-  'page/enable', 'page/trigger', 'page/advance', 'page/mark-restore', 'page/finish-restore',
+  'page/enable', 'page/trigger', 'page/activate-tab', 'page/close-tab', 'page/close-others',
+  'page/close-right-tabs', 'page/focus', 'page/advance', 'page/mark-restore', 'page/finish-restore',
   'page/update-scene', 'page/collapse',
   'view/open', 'view/activate', 'view/close', 'view/close-others', 'view/close-right-tabs',
   'region/navigate', 'region/focus', 'region/merge',
@@ -32,13 +33,14 @@ function archiveOf(state) {
 
 function shellWith(state, mainState, archive, extra = {}) {
   const legacy = legacyFromMainState(mainState);
+  const { activeRegion: legacyActiveRegion, ...rest } = state;
+  void legacyActiveRegion;
   return {
-    ...state,
+    ...rest,
     ...extra,
     mainState,
     mainStateAuthoritative: true,
     regions: legacy.regions,
-    activeRegion: legacy.activeRegion,
     sceneArchive: archive,
   };
 }
@@ -168,18 +170,18 @@ export function reducePageAction(state, action = {}) {
     else if (source?.type === 'agent' && targetType === 'file') intent = 'agent-to-file';
     return triggerAction(state, { intent, targetView: action.view, sourceSide }, { canFitDual: action.narrow !== true });
   }
-  if (action.type === 'view/activate') {
+  if (action.type === 'view/activate' || action.type === 'page/activate-tab') {
     const updated = updateActiveTab(state, action.regionId, action.tabId);
     if (!updated) return outcome(state, mainOf(state), archiveOf(state), 'missing');
     return outcome(state, updated.mainState, archiveOf(state), 'activated', { region: action.regionId, tab: updated.page.tabs.find((tab) => tab.id === action.tabId) });
   }
-  if (action.type === 'view/close') {
+  if (action.type === 'view/close' || action.type === 'page/close-tab') {
     const closed = closeOne(state, mainOf(state), action.tabId, sideOf(action.regionId));
     return outcome(state, closed.mainState, closed.archive, 'closed', { region: action.regionId });
   }
-  if (action.type === 'view/close-others') return closeTabs(state, action, 'others');
-  if (action.type === 'view/close-right-tabs') return closeTabs(state, action, 'right');
-  if (action.type === 'region/focus') {
+  if (action.type === 'view/close-others' || action.type === 'page/close-others') return closeTabs(state, action, 'others');
+  if (action.type === 'view/close-right-tabs' || action.type === 'page/close-right-tabs') return closeTabs(state, action, 'right');
+  if (action.type === 'region/focus' || action.type === 'page/focus') {
     const side = sideOf(action.regionId);
     const mainState = mainOf(state);
     if (mainState.kind === 'dual') {

@@ -1,14 +1,15 @@
 # src/desktop/renderer/shell/state/ — UI-124 ShellState（UI-40 薄适配）
 
-> **状态**：UI-30 纯状态层（task-116）；UI-31..34 扩展 activity/sidebar/三视图/旧规则退场；UI-35 改为 region A/B；task-124 region 为单一类型浏览器，异类型整区替换；**task-129 UI-40 起额外维护 `mainState` 只读镜像，等 UI-41/43 迁移，旧 UI 行为不变**。
+> **状态**：UI-30 纯状态层（task-116）；UI-31..34 扩展 activity/sidebar/三视图/旧规则退场；UI-35 改为 region A/B；task-124 region 为单一类型浏览器；**task-129 起维护 `mainState`；task-132 UI-43 起真实 UI 启动即 `page/enable`，页面动作经 `bridge/` 走 MainState authoritative，`regions/activeRegion` 仅作 DOM 派生视图；未 enable 的旧单测保持旧语义**。
 
 ## 职责
 
 - `shell-state.js`：`createShellState` 与纯 `reduceShellState`；持有 activity/sidebar/workspace/regions/activeRegion/selection/agentContext/fileTree/contextMenu，并在每次转换后维护不变量；**region 是单一类型浏览器**（`type: architecture|agent|file|null`），同 region tabs 必须同 kind；UI-40 起 `mainState` 由 [`../main-state/index.js`](../main-state/index.js) 的 `mainStateFromLegacy` 派生（只读镜像，不参与现有 UI）；
 - `tab-id.js`：`agent:<id>` / `architecture:<workspaceId>` / `file:<workspaceId>:<path>` 的构造、旧 UI-25..31 item 规范化与身份比较；
 - `actions.js`：全部可 dispatch 的 action creators（openView/activateTab/close*/navigateView/focusRegion/mergeRegions）；
-- `selectors.js`：region/activeTabFor/activeTab/visibleTabs/tabForIdentity/architectureViewFor/file tree/last workspace/canCreateRegion/canMergeRegions；
+- `selectors.js`：region/activeTabFor/activeTab/visibleTabs/tabForIdentity/architectureViewFor/file tree/last workspace/canCreateRegion/canMergeRegions；UI-44 起 authoritative state 无 `activeRegion` 顶层，`activeRegion(state)` 从 `MainState.activeSide` 派生；
 - `store.js`：唯一 store（getState/subscribe/dispatch）；dispatch 返回 `{status,...}` 结果，视图据此提示 limit/invalid。
+- [`bridge/README.md`](bridge/README.md)：UI-43 旧 action ↔ MainState/Trigger/Lifecycle 桥；`page/enable` 后旧 UI 页面动作改由 MainState authoritative，`regions` 只是 MainState 的 DOM 派生视图。
 
 ## 边界
 
@@ -24,10 +25,12 @@
 
 ## 设计取舍
 
+> 以下 region/openInRegion 语义仅适用于 **未启用 page mode 的 legacy reducer/单测**；真实 UI 启动即 authoritative，页面动作全部由 MainState/Trigger 决定。
+
 - **单一可变 store + 纯 reducer**：视图每次从 `getState()` 取快照，dispatch 后重新渲染；避免 views 各自维护 tabs/active；
 - **per-region 身份**：agent/file 用 canonical id，architecture 用 `architecture:<workspaceId>`；**同 region 唯一、跨 region 可重复**；打开/聚焦只在目标 region 查找；
-- **region A/B**：A 必有，B 由视图内导航创建；B 空折叠；regionCount 由 B 存在派生；activeRegion 指向焦点 region；
-- **单一类型**：open/activate 只在同 kind 内加/聚焦；异 kind 非上下文入口替换整个 activeRegion（type/tabs 重置单页）；视图内导航异 kind 替换目标 region（源不变）；绝不 append 异类 tab——示例 A architecture→B agent→A file 后 A 只有 file；
+- **legacy region A/B**：仅在非 authoritative 旧测试模式；真实 UI 无 `activeRegion` 顶层，`regions` 由 MainState 派生；
+- **legacy 单一类型**：旧 `openInRegion` 的异 kind 替换只保留为 backstop；真实 UI 的 type 替换走 Trigger 的 source/target 保护；
 - **视图内导航**：`region/navigate` 从 sourceRegion 到另一 region；只有 A 时创建 B；目标已有聚焦；目标满 10 返回 limit 且状态不变；源 region active 保留；<900px 返回 degraded 并在 source region 开启/替换；
 - **非上下文入口**：`view/open` 只写 activeRegion，异 kind 整区替换；
 - **merge**：同 type 把 B tabs append 回 A，B active 成为 A active；异 type 按 activeRegion 保留一侧（activeRegion=B 时 B 替换 A，否则丢弃 B），返回 replaced；同 type 总数>10 返回 limit 且保留 B；

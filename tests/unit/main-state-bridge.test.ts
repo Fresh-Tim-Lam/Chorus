@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actions, createShellStore } from '../../src/desktop/renderer/shell/state/index.js';
+import { actions, activeRegion, createShellStore } from '../../src/desktop/renderer/shell/state/index.js';
 
 const agent = (agentId = 'workspace-agent') => ({ kind: 'agent', agentId, workspaceId: 'chorus', title: agentId });
 const architecture = () => ({ kind: 'architecture', workspaceId: 'chorus', title: 'Agent Architecture' });
@@ -48,7 +48,8 @@ describe('UI-43 ShellState authoritative bridge', () => {
     expect(state.mainState.right.type).toBe('architecture');
     expect(state.regions.A.type).toBe('agent');
     expect(state.regions.B.type).toBe('architecture');
-    expect(state.activeRegion).toBe('B');
+    expect(activeRegion(state)).toBe('B');
+    expect('activeRegion' in state).toBe(false);
   });
 
   it('does not replace AgentPage under narrow workspace Architecture; result narrow', () => {
@@ -121,7 +122,8 @@ describe('UI-43 ShellState authoritative bridge', () => {
     expect(state.mainState.transition).toBeNull();
     expect(state.mainState.left.type).toBe('agent');
     expect(state.mainState.right.type).toBe('file');
-    expect(state.activeRegion).toBe('B');
+    expect(activeRegion(state)).toBe('B');
+    expect('activeRegion' in state).toBe(false);
   });
 
   it('updates and saves scene state through bridge actions', () => {

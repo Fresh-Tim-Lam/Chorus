@@ -72,7 +72,10 @@ export function normalizeShellState(state) {
     const activeTab = regions[activeRegion]?.tabs.find((tab) => tab.id === regions[activeRegion].activeTabId);
     if (activeTab) selection = selectionFor(activeTab);
   }
-  return withFileTree({ ...state, regions, mainState, regionCount: regions.B ? 2 : 1, activeRegion, agentContext, selection });
+  const next = { ...state, regions, mainState, regionCount: regions.B ? 2 : 1, agentContext, selection };
+  if (authoritative) delete next.activeRegion;
+  else next.activeRegion = activeRegion;
+  return withFileTree(next);
 }
 
 function result(state, status, detail = {}) {

@@ -1,6 +1,6 @@
-/** UI-124 region 单一类型浏览器：同类型加/聚焦，异类型整区替换；视图内导航跨 region。 */
+/** UI-43/44 tabs 渲染：MainState Single/Dual Page tabs；旧 activeRegion 只做 DOM 派生。 */
 import { escapeHtml } from '../render-utils.js';
-import { actions, activeTab, activeTabFor, currentWorkspace, region as regionOf } from './state/index.js';
+import { actions, activeRegion, activeTab, activeTabFor, currentWorkspace, region as regionOf } from './state/index.js';
 import { mountArchitecturePage } from './architecture/architecture-page.js';
 import { mountTabContent } from './content/content-view.js';
 import { mountTabContextMenu } from './tab-context-menu.js';
@@ -42,11 +42,11 @@ export function mountTabManager(options) {
   const contextMenu = mountTabContextMenu((action, context) => {
     if (action === 'close') close(context.regionId, context.tabId);
     else if (action === 'close-others') {
-      store.dispatch(actions.closeOtherTabs(context.regionId, context.tabId));
+      store.dispatch(actions.pageCloseOtherTabs(context.regionId, context.tabId));
       render();
       refitArchitecture();
     } else if (action === 'close-right-tabs') {
-      store.dispatch(actions.closeTabsToRight(context.regionId, context.tabId));
+      store.dispatch(actions.pageCloseRightTabs(context.regionId, context.tabId));
       render();
       refitArchitecture();
     }
@@ -94,7 +94,7 @@ export function mountTabManager(options) {
       const content = contentElements[regionId];
       if (!regionEl || !tabList || !content) continue;
       regionEl.hidden = !target;
-      regionEl.classList.toggle('is-active', state.activeRegion === regionId);
+      regionEl.classList.toggle('is-active', activeRegion(state) === regionId);
       if (!target) {
         tabList.innerHTML = '';
         content.innerHTML = contentMarkup(null);
@@ -166,9 +166,18 @@ export function mountTabManager(options) {
     }
   };
 
+  const navigationIntent = (sourceRegion, item) => {
+    const main = getState().mainState;
+    const source = main?.kind === 'dual' ? pageForRegion({ mainState: main }, sourceRegion) : main?.kind === 'single' ? main.page : null;
+    const targetType = item?.kind;
+    if (source?.type === 'architecture' && targetType === 'agent') return 'architecture-to-agent';
+    if (source?.type === 'agent' && targetType === 'file') return 'agent-to-file';
+    return null;
+  };
+
   const open = (item) => {
     captureTargetScene();
-    const result = store.dispatch(actions.openView(item, { canFitDual: !isNarrow() }));
+    const result = store.dispatch(actions.pageTrigger({ intent: 'sidebar-to-page', targetView: item }, { canFitDual: !isNarrow() }));
     handleTriggerResult(result);
     render();
     fitArchitecture();
@@ -176,8 +185,18 @@ export function mountTabManager(options) {
   };
 
   const navigateFrom = (sourceRegion, item) => {
+    const intent = navigationIntent(sourceRegion, item);
+    if (!intent) {
+      onToast('无法打开该页签');
+      render();
+      refitArchitecture();
+      return { status: 'no-op', reason: 'unsupported-navigation' };
+    }
     captureTargetScene();
-    const result = store.dispatch(actions.navigateView(sourceRegion, item, { narrow: isNarrow() }));
+    const result = store.dispatch(actions.pageTrigger(
+      { intent, targetView: item, sourceSide: sourceRegion === 'B' ? 'right' : 'left' },
+      { canFitDual: !isNarrow() },
+    ));
     handleTriggerResult(result);
     render();
     refitArchitecture();
@@ -185,7 +204,7 @@ export function mountTabManager(options) {
   };
 
   const activate = (regionId, id) => {
-    const result = store.dispatch(actions.activateTab(regionId, id));
+    const result = store.dispatch(actions.pageActivateTab(regionId, id));
     if (result.status !== 'activated') return;
     focusRequest = { region: regionId, id };
     render();
@@ -193,13 +212,11 @@ export function mountTabManager(options) {
 
   const close = (regionId, id) => {
     captureScene(regionId);
-    const result = store.dispatch(actions.closeTab(regionId, id));
+    const result = store.dispatch(actions.pageCloseTab(regionId, id));
     render();
     refitArchitecture();
     return result;
   };
-
-  const openArchitecture = () => open({ kind: 'architecture' });
 
   const resize = () => {
     const state = getState();
@@ -223,7 +240,7 @@ export function mountTabManager(options) {
       if (!getState().regions[regionId]) return;
       const interactive = event.target instanceof Element ? event.target.closest('button, a, [data-tab-id]') : null;
       if (interactive) return;
-      store.dispatch(actions.focusRegion(regionId));
+      store.dispatch(actions.pageFocusSide(regionId));
       render();
     });
     tabList.addEventListener('wheel', (event) => {
@@ -274,5 +291,5 @@ export function mountTabManager(options) {
     });
   }
 
-  return { render, open, openArchitecture, navigateFrom, close, activate, resize, fitArchitecture, state: getState, activeTab: () => activeTab(getState()) };
+  return { render, open, navigateFrom, close, activate, resize, fitArchitecture, state: getState, activeTab: () => activeTab(getState()) };
 }

@@ -1,6 +1,6 @@
 # src/desktop/renderer/shell/main-state/ — UI-40 MainState 纯状态层
 
-> **状态**：UI-40（task-129）P0 核心 + UI-41 Trigger Engine（task-130）+ UI-42 生命周期（task-131）；按 `docs/design/brand/frontend-main-state.md` v0.6 重写。当前提供纯状态、旧 ShellState 薄适配、trigger engine 与 lifecycle/restore；UI-43 再接渲染迁移。不新增后端、不写 localStorage、不 commit。
+> **状态**：UI-40（task-129）P0 核心 + UI-41 Trigger Engine（task-130）+ UI-42 生命周期（task-131）+ UI-43 真实 UI（task-132，经 `state/bridge/` 与 `runtime/`）；按 `docs/design/brand/frontend-main-state.md` v0.6 重写。不新增后端、不写 localStorage、不 commit。
 
 ## 职责
 
@@ -9,9 +9,10 @@
 - `scene.js`：内存 `Map` 语义 LRU archive（≤8 scene、单 scene ≤8KB、总 ≤64KB）；`putScene` touch/evict、`takeScene` consume、`savePageScene`、scene purity。
 - `main-state.js`：`emptyMainState`、`openPage`、`trigger`、`advanceTransition`、`closeTab/closePage`、`activateSide`、`updatePageScene`；状态形状严格为 `Empty | Single(page) | Dual(left,right,activeSide,transition)`。
 - `selectors.js`：`activePage/activeTabOfState/pageAt/pages/canFitDual/isTransitioning/otherSide`；`TWO_PAGE_MIN=900`。
-- `index.js`：公共纯 API 出口；同时包含 `mainStateFromLegacy` / `legacyFromMainState` 旧 ShellState 薄适配（旧 ShellState 读取 `regions` 继续工作，同时维护只读 `mainState` 镜像）；不 import DOM、API、渲染模块。
+- `index.js`：公共纯 API 出口；同时包含 `mainStateFromLegacy` / `legacyFromMainState` 旧 ShellState 薄适配（未启用 page mode 的 legacy 测试/兼容 backstop 使用；真实 UI 由 `state/bridge/` 把 old action 路由到 Trigger/Lifecycle）；不 import DOM、API、渲染模块。
 - [`trigger/README.md`](trigger/README.md)：UI-41 Trigger Engine（有向触发图、Activity 不触发页面、source 保护、archive save/restore）。
 - [`lifecycle/README.md`](lifecycle/README.md)：UI-42 生命周期（cooling→saved→exiting→replaced 幂等推进、restoring→active、失败/超时丢 scene）。
+- UI-44：真实 UI 状态不保留 `activeRegion` 顶层，`activeRegion` 仅是 selector 从 `activeSide` 派生；`regions` 只作 DOM 派生；旧 `view/open|navigate|close|focus|merge` 不再被 tabs-view dispatch（由 `state/bridge/` 兼容 backstop）。
 
 ## 边界
 
@@ -36,7 +37,7 @@
 - **同类型 tab 在 Page 内**：`withTab` 同 identity 聚焦、异 type 直接 `type-mismatch`，不 append。
 - **transition 串行**：cooling→saved→exiting→replaced；期间 `trigger/closeTab/activateSide` 一律 no-op，避免 P0 队列。
 - **scene 先 sanitize 再入 archive**：超过单 scene/总预算拒绝；LRU 淘汰最久未用；`takeScene` 原子 consume，避免恢复后重复套旧状态。
-- **adapter 镜像而非接管**：保证 task-129 不破坏现有 UI，UI-43 再删除旧 activeRegion 替换路径。
+- **adapter/legacy 仅兼容**：task-129 的镜像 adapter 保留给未启用 page mode 的旧单测与 backstop；task-132/133 真实 UI 已由 `page/*` + bridge 接管，production state 不存 `activeRegion` 顶层，不再走 type replacement/merge。
 
 ## 约束
 

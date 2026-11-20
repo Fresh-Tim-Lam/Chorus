@@ -57,8 +57,8 @@ describe('UI-25 minimal shell', () => {
     expect(shellJs).toContain('data-sidebar-tab');
     expect(tabsViewJs).toContain('data-tab-close');
     expect(tabsViewJs).toContain('mountTabContextMenu');
-    expect(tabsViewJs).toContain('closeOtherTabs');
-    expect(tabsViewJs).toContain('closeTabsToRight');
+    expect(tabsViewJs).toContain('pageCloseOtherTabs');
+    expect(tabsViewJs).toContain('pageCloseRightTabs');
     expect(tabModelJs).toContain('MAX_TABS_PER_PANE = 10');
     expect(tabModelJs).toContain('ARCHITECTURE_ID');
     expect(shellJs).toContain('history.replaceState');
