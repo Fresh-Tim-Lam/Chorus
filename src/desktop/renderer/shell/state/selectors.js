@@ -5,6 +5,10 @@ export function region(state, regionId = state.activeRegion) {
   return regionId === 'B' ? state.regions.B : state.regions.A;
 }
 
+export function regionType(state, regionId = state.activeRegion) {
+  return region(state, regionId)?.type ?? null;
+}
+
 export function activeRegion(state) {
   return state.activeRegion;
 }
@@ -71,7 +75,9 @@ export function canCreateRegion(state, { narrow = false } = {}) {
 }
 
 export function canMergeRegions(state) {
-  return Boolean(state.regions.B) && state.regions.A.tabs.length + state.regions.B.tabs.length <= MAX_TABS_PER_REGION;
+  if (!state.regions.B) return false;
+  if (state.regions.A.type !== state.regions.B.type) return true;
+  return state.regions.A.tabs.length + state.regions.B.tabs.length <= MAX_TABS_PER_REGION;
 }
 
 export { MAX_TABS_PER_REGION, REGION_IDS };

@@ -1,4 +1,4 @@
-/** UI-35 region A/B 独立 tabs：视图内导航跨 region，非上下文入口 activeRegion。 */
+/** UI-124 region 单一类型浏览器：同类型加/聚焦，异类型整区替换；视图内导航跨 region。 */
 import { escapeHtml } from '../render-utils.js';
 import { actions, activeTab, activeTabFor, currentWorkspace, region as regionOf } from './state/index.js';
 import { mountArchitecturePage } from './architecture/architecture-page.js';
@@ -8,6 +8,8 @@ import { mountTabContextMenu } from './tab-context-menu.js';
 const EMPTY_TEXT = '从左侧选择 Agent 或文件';
 const EMPTY_ARCHITECTURE_TEXT = '选择工作区查看 Agent 团队架构';
 const REGION_IDS = ['A', 'B'];
+const TYPE_LABEL = { architecture: 'Architecture', agent: 'Agent', file: 'File' };
+const typeLabel = (type) => TYPE_LABEL[type] ?? '同类型';
 
 export function mountTabManager(options) {
   const {
@@ -122,6 +124,7 @@ export function mountTabManager(options) {
     const result = store.dispatch(actions.openView(item));
     if (result.status === 'limit') onToast('每个分区最多 10 个页签，请先关闭页签');
     else if (result.status === 'invalid') onToast('无法打开该页签');
+    else if (result.status === 'replaced') onToast(`当前分区仅显示一种类型，已替换为 ${typeLabel(result.tab?.kind)}`);
     render();
     fitArchitecture();
     return result;
@@ -130,7 +133,8 @@ export function mountTabManager(options) {
   const navigateFrom = (sourceRegion, item) => {
     const result = store.dispatch(actions.navigateView(sourceRegion, item, { narrow: isNarrow() }));
     if (result.status === 'limit') onToast('目标分区最多 10 个页签，请先关闭页签');
-    else if (result.status === 'degraded') onToast('窗口过窄，未开第二分区');
+    else if (result.status === 'degraded') onToast('窗口过窄，未开第二分区；已在当前分区打开');
+    else if (result.status === 'replaced') onToast(`目标分区仅显示一种类型，已替换为 ${typeLabel(result.tab?.kind)}`);
     render();
     refitArchitecture();
     return result;
@@ -155,8 +159,10 @@ export function mountTabManager(options) {
   const resize = () => {
     const state = getState();
     if (isNarrow() && state.regions.B) {
+      const keptType = state.regions.A.type === state.regions.B.type ? state.regions.A.type : state.activeRegion === 'B' ? state.regions.B.type : state.regions.A.type;
       const result = store.dispatch(actions.mergeRegions());
       if (result.status === 'limit') onToast('窄窗且合并超过 10 个页签，请先关闭部分页签');
+      else if (result.status === 'replaced') onToast(`窄窗不能并排不同类型，已保留当前区域（${typeLabel(keptType)}）`);
     }
     render();
     refitArchitecture();

@@ -33,7 +33,7 @@ describe('UI-35 ShellState regions', () => {
     expect(ids(shell, 'A')).toHaveLength(1);
   });
 
-  it('navigates AÃ¢â€ â€™B by creating B, keeps A source active tab, then BÃ¢â€ â€™A opens in A', () => {
+  it('navigates A to B, keeps A source active tab, then B to A replaces A with file', () => {
     const shell = store();
     shell.dispatch(actions.openView(agent('lead')));
     const created = shell.dispatch(actions.navigateView('A', arch('chorus')));
@@ -45,7 +45,9 @@ describe('UI-35 ShellState regions', () => {
     expect(ids(shell, 'B')).toEqual(['architecture:chorus']);
     const back = shell.dispatch(actions.navigateView('B', file('README.md')));
     expect(back.targetRegion).toBe('A');
-    expect(ids(shell, 'A')).toEqual(['agent:lead', 'file:chorus:README.md']);
+    expect(back.status).toBe('replaced');
+    expect(back.replacedType).toBe('agent');
+    expect(ids(shell, 'A')).toEqual(['file:chorus:README.md']);
     expect(ids(shell, 'B')).toEqual(['architecture:chorus']);
     expect(activeRegion(shell.getState())).toBe('A');
   });
@@ -61,13 +63,15 @@ describe('UI-35 ShellState regions', () => {
     expect(activeRegion(shell.getState())).toBe('A');
   });
 
-  it('degrades navigation to same region in a narrow window and does not create B', () => {
+  it('replaces the source region when narrow navigation has a different type', () => {
     const shell = store();
     shell.dispatch(actions.openView(agent('lead')));
     const result = shell.dispatch(actions.navigateView('A', arch('chorus'), { narrow: true }));
     expect(result.status).toBe('degraded');
+    expect(result.replacedType).toBe('agent');
     expect(shell.getState().regions.B).toBeNull();
-    expect(ids(shell, 'A')).toEqual(['agent:lead', 'architecture:chorus']);
+    expect(ids(shell, 'A')).toEqual(['architecture:chorus']);
+    expect(shell.getState().regions.A.type).toBe('architecture');
   });
 
   it('rejects navigation to a full target region without changing activeRegion or tabs', () => {
@@ -85,22 +89,26 @@ describe('UI-35 ShellState regions', () => {
     expect(regionTabCount(shell.getState(), 'B')).toBe(10);
   });
 
-  it('merges B into A when capacity allows and folds B after closing its last tab', () => {
+  it('merges same-type B into A; different-type merge keeps the active region', () => {
     const shell = store();
     shell.dispatch(actions.openView(file('a.txt')));
-    shell.dispatch(actions.navigateView('A', agent('worker')));
-    expect(canMergeRegions(shell.getState())).toBe(true);
+    shell.dispatch(actions.navigateView('A', file('b.txt')));
+    expect(shell.getState().regions.A.type).toBe('file');
+    expect(shell.getState().regions.B.type).toBe('file');
     expect(shell.dispatch(actions.mergeRegions()).status).toBe('merged');
     expect(shell.getState().regions.B).toBeNull();
     expect(shell.getState().activeRegion).toBe('A');
-    expect(ids(shell, 'A')).toEqual(['file:chorus:a.txt', 'agent:worker']);
+    expect(ids(shell, 'A')).toEqual(['file:chorus:a.txt', 'file:chorus:b.txt']);
 
     const other = store();
     other.dispatch(actions.openView(file('a.txt')));
     other.dispatch(actions.navigateView('A', agent('worker')));
-    other.dispatch(actions.closeTab('B', 'agent:worker'));
+    const merged = other.dispatch(actions.mergeRegions());
+    expect(merged.status).toBe('replaced');
+    expect(merged.kept).toBe('B');
     expect(other.getState().regions.B).toBeNull();
-    expect(other.getState().activeRegion).toBe('A');
+    expect(other.getState().regions.A.type).toBe('agent');
+    expect(ids(other, 'A')).toEqual(['agent:worker']);
   });
 
   it('close active selects right neighbour then previous, and closing A last activates B', () => {
@@ -125,7 +133,7 @@ describe('UI-35 ShellState regions', () => {
     const shell = store();
     shell.dispatch(actions.openView(agent('worker', 'ws-worker')));
     expect(fileTreeWorkspace(shell.getState())).toBe('ws-worker');
-    shell.dispatch(actions.openView(arch('chorus')));
+    shell.dispatch(actions.navigateView('A', arch('chorus')));
     expect(shell.getState().agentContext).toEqual({ agentId: 'worker', workspaceId: 'ws-worker' });
     shell.dispatch(actions.navigateView('A', file('README.md', 'ws-worker')));
     expect(shell.getState().agentContext).toEqual({ agentId: 'worker', workspaceId: 'ws-worker' });
@@ -148,21 +156,23 @@ describe('UI-35 ShellState regions', () => {
 });
 
 describe('UI-35 region extras', () => {
-  it('opens non-context views in activeRegion B without touching A', () => {
+  it('replaces activeRegion B when a non-context entry has a different type', () => {
     const shell = store();
     shell.dispatch(actions.openView(agent('source')));
     shell.dispatch(actions.navigateView('A', arch('chorus')));
     expect(activeRegion(shell.getState())).toBe('B');
-    shell.dispatch(actions.openView(file('from-tree.txt')));
+    const result = shell.dispatch(actions.openView(file('from-tree.txt')));
+    expect(result.status).toBe('replaced');
     expect(ids(shell, 'A')).toEqual(['agent:source']);
-    expect(ids(shell, 'B')).toEqual(['architecture:chorus', 'file:chorus:from-tree.txt']);
+    expect(ids(shell, 'B')).toEqual(['file:chorus:from-tree.txt']);
+    expect(shell.getState().regions.B.type).toBe('file');
     expect(activeRegion(shell.getState())).toBe('B');
   });
 
-  it('rejects merge when A+B exceeds capacity and keeps B', () => {
+  it('rejects merge when same-type A+B exceeds capacity and keeps B', () => {
     const shell = store();
     for (let index = 0; index < MAX_TABS_PER_REGION; index += 1) shell.dispatch(actions.openView(file(`a${index}.txt`)));
-    shell.dispatch(actions.navigateView('A', agent('worker')));
+    shell.dispatch(actions.navigateView('A', file('b.txt')));
     expect(shell.getState().regions.B).not.toBeNull();
     expect(shell.dispatch(actions.mergeRegions()).status).toBe('limit');
     expect(shell.getState().regions.B?.tabs).toHaveLength(1);
@@ -173,8 +183,8 @@ describe('UI-35 region extras', () => {
     const shell = store();
     shell.dispatch(actions.openView(file('a.txt')));
     shell.dispatch(actions.navigateView('A', agent('worker')));
-    shell.dispatch(actions.openView(file('b.txt')));
-    shell.dispatch(actions.openView(file('c.txt')));
+    shell.dispatch(actions.openView(agent('b')));
+    shell.dispatch(actions.openView(agent('c')));
     shell.dispatch(actions.closeOtherTabs('B', 'agent:worker'));
     expect(ids(shell, 'B')).toEqual(['agent:worker']);
     shell.dispatch(actions.closeTab('B', 'agent:worker'));
@@ -227,5 +237,52 @@ describe('UI-35 region extras', () => {
     shell.dispatch(actions.closeTab('B', 'agent:other'));
     expect(shell.getState().regions.B).toBeNull();
     expect(fileTreeWorkspace(shell.getState())).toBe('ws-worker');
+  });
+});
+
+describe('UI-124 homogeneous region browser', () => {
+  it('replaces A architecture with file while B agent stays agent', () => {
+    const shell = store();
+    shell.dispatch(actions.openView(arch('chorus')));
+    shell.dispatch(actions.navigateView('A', agent('worker')));
+    expect(shell.getState().regions.A.type).toBe('architecture');
+    expect(shell.getState().regions.B.type).toBe('agent');
+    shell.dispatch(actions.navigateView('B', file('README.md')));
+    const state = shell.getState();
+    expect(state.regions.A.type).toBe('file');
+    expect(ids(shell, 'A')).toEqual(['file:chorus:README.md']);
+    expect(state.regions.B.type).toBe('agent');
+    expect(ids(shell, 'B')).toEqual(['agent:worker']);
+    expect(state.activeRegion).toBe('A');
+  });
+
+  it('keeps same-type multiple tabs when adding or focusing', () => {
+    const shell = store();
+    shell.dispatch(actions.openView(agent('a')));
+    shell.dispatch(actions.openView(agent('b')));
+    expect(ids(shell, 'A')).toEqual(['agent:a', 'agent:b']);
+    expect(shell.getState().regions.A.type).toBe('agent');
+    shell.dispatch(actions.openView(file('x.txt')));
+    expect(shell.getState().regions.A.type).toBe('file');
+    expect(ids(shell, 'A')).toEqual(['file:chorus:x.txt']);
+    shell.dispatch(actions.openView(agent('a')));
+    expect(ids(shell, 'A')).toEqual(['agent:a']);
+  });
+
+  it('narrow merge is deterministic: same type merges, different type keeps active region', () => {
+    const same = store();
+    same.dispatch(actions.openView(file('a.txt')));
+    same.dispatch(actions.navigateView('A', file('b.txt')));
+    expect(same.dispatch(actions.mergeRegions()).status).toBe('merged');
+    expect(ids(same, 'A')).toEqual(['file:chorus:a.txt', 'file:chorus:b.txt']);
+
+    const diff = store();
+    diff.dispatch(actions.openView(arch('chorus')));
+    diff.dispatch(actions.navigateView('A', agent('worker')));
+    const replaced = diff.dispatch(actions.mergeRegions());
+    expect(replaced.status).toBe('replaced');
+    expect(replaced.kept).toBe('B');
+    expect(diff.getState().regions.A.type).toBe('agent');
+    expect(ids(diff, 'A')).toEqual(['agent:worker']);
   });
 });

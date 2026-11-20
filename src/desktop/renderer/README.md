@@ -1,8 +1,8 @@
-# src/desktop/renderer/ — Chorus 最小壳（UI-25/35）+ 旧屏历史模块
+# src/desktop/renderer/ — Chorus 最小壳（UI-25/124）+ 旧屏历史模块
 
-> **用途**：Chorus 桌面壳前端。**UI-25/35 当前只挂载最小壳**：48px activity bar（Workspace / Agent Architecture，显式状态）、Workspace 左栏 Agent/Files 页签（UI-26 列表/树）、Architecture 左栏工作区列表（P0 仅 Chorus）、可手动折叠双模式侧栏、双独立 region A/B（各自 tabs/activeTab，视图内导航跨 region）、Agent 架构声明式占位（节点 popover 仅详情）、File/Agent detail+session 只读内容；旧六屏代码保留为历史（不挂载、不删除 API/数据），旧 hash 只做重定向/一次性提示。
+> **用途**：Chorus 桌面壳前端。**UI-25/124 当前只挂载最小壳**：48px activity bar（Workspace / Agent Architecture，显式状态）、Workspace 左栏 Agent/Files 页签（UI-26 列表/树）、Architecture 左栏工作区列表（P0 仅 Chorus）、可手动折叠双模式侧栏、双独立 region A/B（每个是单一类型浏览器：architecture/agent/file；视图内导航跨 region）、Agent 架构声明式占位（节点 popover 仅详情）、File/Agent detail+session 只读内容；旧六屏代码保留为历史（不挂载、不删除 API/数据），旧 hash 只做重定向/一次性提示。
 > **目标读者**：UI 实现者、验收者、后续维护者。
-> **状态**：UI-25 壳 + UI-26 Workspace 左栏 + UI-27 动态 tabs + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + **UI-30 ShellState 单源状态** + UI-31 三视图/workspace 绑定 + **UI-32 Activity/双模式左栏** + UI-33 pane 状态 + **UI-34 旧规则退场** + **UI-35 双独立 region**（task-107..122，2026-11-20）；旧 7 nav/fixed pages 已退场；F12/主题 token/批注注入保留。
+> **状态**：UI-25 壳 + UI-26 Workspace 左栏 + UI-27 动态 tabs + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + **UI-30 ShellState 单源状态** + UI-31 三视图/workspace 绑定 + **UI-32 Activity/双模式左栏** + UI-33 pane 状态 + **UI-34 旧规则退场** + UI-35 双独立 region + **UI-124 单类型 region 浏览器**（task-107..124，2026-11-20）；旧 7 nav/fixed pages 已退场；F12/主题 token/批注注入保留。
 
 ## 职责
 
@@ -30,7 +30,7 @@
 - UI-25/35 做壳/左栏/双 region tabs/架构占位 + File/Agent detail+session 只读内容；tab/active/activeRegion/selection/workspace/agentContext 只有 ShellState 一份，tabs-view/agent-list 只 dispatch/渲染；无全局 split；节点 popover 入口跨 region；非上下文入口 activeRegion；P0 无 conversation view；
 - UI-34/35 已断挂旧路径：全局 architecture singleton、activity 随 tab 自动变、Agent→conversation、无 workspace 的 `file:<path>`、全局 splitMove/activePane；旧 hash 仍只做重定向；
 - Agent 是 P0 declared catalog（不接 `/api/team`、不伪造 live 状态）；Files 复用现有 `ui/files-tree.js`/API；
-- 动态 tab 每 region≤10、同 region 唯一（跨 region 可重复）、architecture 每 region 每 ws singleton、file tree workspace 跟随 agentContext；P0 不持久化、不做自由停靠/同步滚动；
+- 动态 tab 每 region≤10、**每 region 单一 kind（异 kind 整区替换）**、跨 region 可重复、architecture 每 region 每 ws singleton、file tree workspace 跟随 agentContext；P0 不持久化、不做自由停靠/同步滚动；
 - 无底部 status/footer、无默认 dashboard、无旧 7 nav；旧 hash 只做重定向/瞬态提示；
 - 旧屏代码（views/decisions/files/sessions 等）保留为历史，不 import/不渲染（P1 再处理）；
 - 不引入框架/打包器/新依赖；不出现外部 harness 品牌；
@@ -44,13 +44,13 @@
 ## 设计取舍
 
 - 最小壳 hash：`#/workspace` 与 `#/architecture` 两个模式；旧 `#/decisions|team|tasks|timeline|sessions|command|files` 只映射到 Workspace/侧栏并给瞬态提示，不挂载旧 UI；
-- 主区无默认 tab：Workspace 空态一行“从左侧选择 Agent 或文件”，Architecture 空态一行“选择工作区查看 Agent 团队架构”；Architecture 侧栏 P0 仅工作区列表，点 Chorus 才开/聚焦 `architecture:chorus`（source=declared，无 Fit/缩放）；activity 显式、不随 tab 自动变；无全局 split；region A/B 各自 tabs；架构节点先开 popover，仅【详情】入口跨 region 开 agent tab；
+- 主区无默认 tab：Workspace 空态一行“从左侧选择 Agent 或文件”，Architecture 空态一行“选择工作区查看 Agent 团队架构”；Architecture 侧栏 P0 仅工作区列表，点 Chorus 才开/聚焦 `architecture:chorus`（source=declared，无 Fit/缩放）；activity 显式、不随 tab 自动变；无全局 split；region A/B 各自单一类型 tabs；架构节点先开 popover，仅【详情】入口跨 region 开 agent tab；
 - 原生 ES module，无构建链；壳文件放 `shell/` 子目录，避免 renderer 根直接源码增长；
 - 旧屏模块作为历史代码保留但不 import；主题 token `ui/tokens.css`/`ui/base.css` 继续加载，F12 由 main 保持。
 
 ## 约束
 
 - 新文件源码 ≤300 行；壳选择器：`[data-activity]` 2 个、`[data-sidebar-tab]` 2 个、`[data-testid="empty-state"]`、`[data-testid="screen-root"]`；不再有 `[data-nav]`/`[data-testid="shell-footer"]`；
-- 分屏/region：最多 2 region（A 必有，B 空折叠）、每 region≤10、同 region 唯一/跨 region 可重复；没有全局 splitMove；非上下文入口 activeRegion，视图内导航跨另一 region；<900px 禁建 B/降级同区，缩窄 merge≤10 否则保留；无可见 split 按钮；
+- 分屏/region：最多 2 region（A 必有，B 空折叠）、每 region≤10、**每 region 单一类型，绝不混排**；没有全局 splitMove；非上下文入口 activeRegion，视图内导航跨另一 region；<900px 禁建 B/降级同区，缩窄同 type merge≤10 否则保留、异 type 保留 active 侧；无可见 split 按钮；
 - 页面无外部 harness 名称/图标/字样；F12/devtools、主题 token、批注注入不回归；
 - 已知限制：UI-28 架构图是静态 declared 占位（8 节点/10 边，非真实注册表/消息流；无 Fit/缩放）；File 为只读（binary/too-large 状态）；Agent detail/session 为 declared，无 live；P0 无 conversation view、无多工作区切换（Architecture 列表仅 Chorus 占位）；无持久化/自由停靠/同步滚动；旧屏代码保留但不挂载，P1 再处理；真实视觉与截图验收交 Lead/用户。

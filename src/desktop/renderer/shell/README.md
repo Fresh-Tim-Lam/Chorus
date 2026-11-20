@@ -1,6 +1,6 @@
-# src/desktop/renderer/shell/ — UI-25/35 最小壳、左栏、双 region 与内容
+# src/desktop/renderer/shell/ — UI-124 最小壳、左栏、单类型 region 与内容
 
-> **状态**：UI-25 壳 + UI-26 Agent/Files 左栏 + UI-27 动态 tabs + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + ShellState 单源 + UI-31 三视图/workspace 绑定 + UI-32 Activity/双模式左栏 + UI-33 pane 状态 + UI-34 旧规则退场 + **UI-35 双独立 region**（task-107..122）；旧 7 nav/固定页面不挂载，旧代码保留但不加载（P1 再处理）。
+> **状态**：UI-25 壳 + UI-26 Agent/Files 左栏 + UI-27 动态 tabs + UI-28 架构占位 + UI-29 旧页面退场 + UI-30 tab 内容 + ShellState 单源 + UI-31 三视图/workspace 绑定 + UI-32 Activity/双模式左栏 + UI-33 pane 状态 + UI-34 旧规则退场 + UI-35 双独立 region + **UI-124 每 region 单一类型浏览器**（task-107..124）；旧 7 nav/固定页面不挂载，旧代码保留但不加载（P1 再处理）。
 
 ## 职责
 
@@ -32,10 +32,10 @@
 
 - 用 48px activity bar + 单层 Workspace 侧栏替代旧 7 nav；主区无默认 tab，避免“打开即有 dashboard”；无可见分屏按钮；
 - 页签/active/activeRegion/selection/agentContext 统一放 ShellState；tabs-view 只 dispatch/渲染；旧 `tab-model` 仅兼容旧单测；
-- 三种 tab 身份：`agent:<id>` / `architecture:<ws>` / `file:<ws>:<path>`；**同 region 唯一、跨 region 可重复**；architecture 每 region 每 ws singleton；
+- 三种 tab 身份：`agent:<id>` / `architecture:<ws>` / `file:<ws>:<path>`；**region 是单一类型浏览器**：同 type 加/聚焦，异 type 整区替换；同 type 多 tab 保留；跨 region 可重复；
 - region A 必有，B 由视图内导航创建；B 空自动折叠；每 region≤10；关闭 active 取右邻居再左邻居；关闭 B 最后自动折叠；
-- 非上下文入口（左栏 Agent/Files、架构侧栏工作区）→ activeRegion；视图内导航（架构节点 popover→Agent、Agent session 文件引用→file）→ **另一半 region**；只有 A 时创建 B；目标已开聚焦；目标满 10 toast 且状态不变；源 region 原 active 保留；
-- <900px 禁创建 B，视图内导航降级 source region；已有两区缩窄自动尝试 merge（B tabs append 回 A，B active 成为 A active；总数>10 保留并 toast，不丢 tabs）；窗口变宽不自动建 B；
+- 非上下文入口（左栏 Agent/Files、架构侧栏工作区）→ activeRegion；同 type 加/聚焦，异 type 替换 activeRegion；视图内导航（架构节点 popover→Agent、Agent session 文件引用→file）→ **另一半 region**；只有 A 时创建 B；B 同 type 加/聚焦、异 type 整个替换；目标已开聚焦；目标满 10 toast 且状态不变；源 region 原 active 保留；
+- <900px 禁创建 B，视图内导航降级 source region（异 type 替换、同 type 添加）；已有两区缩窄自动 merge：同 type 合并（≤10，否则保留两区+toast），异 type 按 activeRegion 保留一侧并 toast；窗口变宽不自动建 B；
 - 主区没有全局 tab 栏；每个 region 一条 tab 条；activeRegion 视觉由 tab 激活/点击区分；
 - 右键菜单为 ShellState contextMenu 单开，仅关闭/关闭其他/关闭右侧；Esc、外部 pointerdown、resize 关闭；↑↓/Home/End 移动菜单焦点；
 - activity 只由 activity bar 显式改变，tab 激活不改 activity/sidebar；Architecture 只切侧栏、不自动开图、不自动收；点工作区条目才开/聚焦；侧栏可手动折叠；
@@ -47,6 +47,6 @@
 ## 约束
 
 - 新文件源码 ≤300 行；无默认装饰/底部 status/footer；空态只一行；
-- region A 必有，B 空折叠，最多 2；每 region≤10；同 region 唯一、跨 region 重复；关闭 active 取右邻居再左邻居；窄窗禁 B/降级、缩窄 merge≤10 否则保留；P0 不持久化；
+- region A 必有，B 空折叠，最多 2；每 region≤10；**每 region 单一 type，绝不混排**；关闭 active 取右邻居再左邻居；窄窗禁 B/降级、缩窄同 type merge≤10 否则保留、异 type 保留 active 侧并 toast；P0 不持久化；
 - Agent 点击事件 detail 为 `{kind:'agent', id:'agent:<id>', agentId, title, scope, workspaceId}`；文件为 `{kind:'file', workspaceId, path, title}`；architecture 为 `{kind:'architecture', workspaceId, title}`；
 - 不打印 secret；F12/主题/批注不回归；旧页面已退场（旧代码保留但不挂载，P1 再处理）。

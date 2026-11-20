@@ -1,8 +1,8 @@
-/** UI-35 ShellState：region A/B 各自 tabs/activeTab；无全局 tabs/split/activePane。 */
+/** UI-124 ShellState：region 是单一类型浏览器；同 region tabs 必须同 kind。 */
 import { MAX_TABS_PER_REGION, REGION_IDS, normalizeTab, tabIdentity } from './tab-id.js';
 
-const emptyRegion = (id) => ({ id, tabs: [], activeTabId: null });
-const cloneRegion = (region) => ({ id: region.id, tabs: [...region.tabs], activeTabId: region.activeTabId });
+const emptyRegion = (id) => ({ id, type: null, tabs: [], activeTabId: null });
+const cloneRegion = (region) => ({ id: region.id, type: region.type ?? region.tabs[0]?.kind ?? null, tabs: [...region.tabs], activeTabId: region.activeTabId });
 const selectionFor = (tab) => ({
   agentId: tab?.kind === 'agent' ? tab.agentId : null,
   filePath: tab?.kind === 'file' ? tab.path : null,
@@ -38,6 +38,8 @@ export function normalizeShellState(state) {
   for (const regionId of REGION_IDS) {
     const target = regions[regionId];
     if (!target) continue;
+    target.type = target.tabs[0]?.kind ?? null;
+    if (target.type) target.tabs = target.tabs.filter((tab) => tab.kind === target.type);
     if (!target.tabs.some((tab) => tab.id === target.activeTabId)) target.activeTabId = target.tabs[0]?.id ?? null;
   }
   let activeRegion = state.activeRegion === 'B' && regions.B ? 'B' : 'A';
@@ -80,15 +82,21 @@ function openInRegion(state, regionId, view, { focus = true, status = 'opened' }
   if (!tab) return result(state, 'invalid');
   const target = state.regions[regionId];
   if (!target) return result(state, 'missing');
-  const existing = target.tabs.find((candidate) => tabIdentity(candidate) === tabIdentity(tab));
-  if (existing) {
-    const activated = activateState(state, regionId, existing.id);
-    return result(activated.state, 'focused', { region: regionId, tab: existing });
+  const sameType = target.type === tab.kind;
+  if (sameType) {
+    const existing = target.tabs.find((candidate) => tabIdentity(candidate) === tabIdentity(tab));
+    if (existing) {
+      const activated = activateState(state, regionId, existing.id);
+      return result(activated.state, 'focused', { region: regionId, tab: existing });
+    }
+    if (target.tabs.length >= MAX_TABS_PER_REGION) return result(state, 'limit', { region: regionId, tab });
   }
-  if (target.tabs.length >= MAX_TABS_PER_REGION) return result(state, 'limit', { region: regionId, tab });
-  const nextTarget = { ...target, tabs: [...target.tabs, tab], activeTabId: focus ? tab.id : target.activeTabId };
+  const replacedType = target.type && !sameType ? target.type : null;
+  const nextTarget = sameType
+    ? { ...target, tabs: [...target.tabs, tab], activeTabId: focus ? tab.id : target.activeTabId }
+    : { ...emptyRegion(regionId), type: tab.kind, tabs: [tab], activeTabId: focus ? tab.id : null };
   const next = normalizeShellState({ ...state, regions: { ...state.regions, [regionId]: nextTarget }, activeRegion: regionId });
-  return result(focus ? syncActive(next, regionId, tab) : next, status, { region: regionId, tab });
+  return result(focus ? syncActive(next, regionId, tab) : next, replacedType ? 'replaced' : status, { region: regionId, tab, replacedType });
 }
 
 function closeInRegion(state, regionId, mutate) {
@@ -153,9 +161,10 @@ export function reduceShellState(state, action = {}) {
       if (!state.regions.B) {
         if (action.narrow) {
           const degraded = openInRegion(state, sourceRegion, view, { status: 'degraded' });
-          return result(degraded.state, 'degraded', { sourceRegion, targetRegion: sourceRegion });
+          if (degraded.result.status === 'limit') return degraded;
+          return result(degraded.state, 'degraded', { sourceRegion, targetRegion: sourceRegion, replacedType: degraded.result.replacedType });
         }
-        const target = { ...emptyRegion('B'), tabs: [view], activeTabId: view.id };
+        const target = { ...emptyRegion('B'), type: view.kind, tabs: [view], activeTabId: view.id };
         const next = normalizeShellState({ ...state, regions: { ...state.regions, B: target }, activeRegion: 'B' });
         return result(syncActive(next, 'B', view), 'opened', { sourceRegion, targetRegion: 'B', tab: view });
       }
@@ -170,17 +179,32 @@ export function reduceShellState(state, action = {}) {
     }
     case 'region/merge': {
       if (!state.regions.B) return result(state, 'no-second-region');
-      const total = state.regions.A.tabs.length + state.regions.B.tabs.length;
-      if (total > MAX_TABS_PER_REGION) return result(state, 'limit');
-      const tabs = [...state.regions.A.tabs, ...state.regions.B.tabs];
-      const activeTabId = state.regions.B.activeTabId ?? state.regions.A.activeTabId ?? tabs[0]?.id ?? null;
+      const sameType = state.regions.A.type === state.regions.B.type;
+      if (sameType) {
+        const total = state.regions.A.tabs.length + state.regions.B.tabs.length;
+        if (total > MAX_TABS_PER_REGION) return result(state, 'limit');
+        const tabs = [...state.regions.A.tabs, ...state.regions.B.tabs];
+        const activeTabId = state.regions.B.activeTabId ?? state.regions.A.activeTabId ?? tabs[0]?.id ?? null;
+        const next = normalizeShellState({
+          ...state,
+          regions: { A: { ...state.regions.A, tabs, activeTabId }, B: null },
+          activeRegion: 'A',
+        });
+        const active = next.regions.A.tabs.find((tab) => tab.id === activeTabId);
+        return result(active ? normalizeShellState(syncActive(next, 'A', active)) : next, 'merged', { region: 'A' });
+      }
+      const keepB = state.activeRegion === 'B';
+      const kept = keepB ? state.regions.B : state.regions.A;
       const next = normalizeShellState({
         ...state,
-        regions: { A: { ...state.regions.A, tabs, activeTabId }, B: null },
+        regions: {
+          A: keepB ? { ...emptyRegion('A'), type: kept.type, tabs: [...kept.tabs], activeTabId: kept.activeTabId } : state.regions.A,
+          B: null,
+        },
         activeRegion: 'A',
       });
-      const active = next.regions.A.tabs.find((tab) => tab.id === activeTabId);
-      return result(active ? normalizeShellState(syncActive(next, 'A', active)) : next, 'merged', { region: 'A' });
+      const active = next.regions.A.tabs.find((tab) => tab.id === next.regions.A.activeTabId);
+      return result(active ? normalizeShellState(syncActive(next, 'A', active)) : next, 'replaced', { region: 'A', kept: keepB ? 'B' : 'A' });
     }
     case 'context-menu/open':
       return result({ ...state, contextMenu: { open: true, ...action.context } }, 'opened');

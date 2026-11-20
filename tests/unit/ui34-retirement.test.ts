@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,7 +28,7 @@ describe('UI-34 old rules retirement', () => {
     expect(shell).toContain('LEGACY_RETIRED');
     const store = createShellStore({ workspaceId: 'chorus', workspaceName: 'Chorus' });
     store.dispatch(actions.openView({ kind: 'architecture', workspaceId: 'chorus', title: 'Agent Architecture' }));
-    store.dispatch(actions.openView({ kind: 'file', workspaceId: 'chorus', path: 'README.md', title: 'README.md' }));
+    store.dispatch(actions.navigateView('A', { kind: 'file', workspaceId: 'chorus', path: 'README.md', title: 'README.md' }));
     const tabs = visibleTabs(store.getState()).map(({ tab }) => tab.id);
     expect(tabs).toEqual(['architecture:chorus', 'file:chorus:README.md']);
   });
@@ -36,11 +36,12 @@ describe('UI-34 old rules retirement', () => {
   it('keeps the full ShellState invariant surface after retirement', () => {
     const store = createShellStore({ workspaceId: 'chorus', workspaceName: 'Chorus' });
     for (const name of ['README.md', 'AGENTS.md']) store.dispatch(actions.openView({ kind: 'file', workspaceId: 'chorus', path: name, title: name }));
-    const navigated = store.dispatch(actions.navigateView('A', { kind: 'agent', id: 'agent:worker', agentId: 'worker', title: 'Worker', workspaceId: 'chorus' }));
+    const navigated = store.dispatch(actions.navigateView('A', { kind: 'file', workspaceId: 'chorus', path: 'extra.txt', title: 'extra.txt' }));
     expect(navigated.targetRegion).toBe('B');
     expect(store.getState().regionCount).toBe(2);
     expect(store.dispatch(actions.mergeRegions()).status).toBe('merged');
     expect(store.getState().regions.B).toBeNull();
     expect(store.getState().activeRegion).toBe('A');
+    expect(store.getState().regions.A.tabs).toHaveLength(3);
   });
 });
