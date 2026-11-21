@@ -172,6 +172,7 @@ function ensureFileTree() {
   } else {
     fileTree = mountFileTree(fileHost, {
       rootName: workspace.name,
+      hideRoot: true,
       onFileSelect: (filePath) => openItem({ kind: 'file', path: filePath, workspaceId: getState().fileTree.workspaceId, title: filePath.split('/').pop() || filePath }),
     });
   }
@@ -218,7 +219,7 @@ const tabs = mountTabManager({
 });
 mountSurfaceController({ store, mainPanes: document.querySelector('[data-main-panes]'), contractHost: document.querySelector('[data-contract-host]') });
 agentList = mountAgentList(agentHost, {
-  workspace: workspaceFor(),
+  workspace: workspaceFor(), workspaceList: getState().workspaceList,
   onOpen: openItem,
   onSelect: (agent) => store.dispatch(actions.selectAgent(agent.id)),
   selectedId: () => getState().selection.agentId,

@@ -9,7 +9,7 @@ import { buildVisibleRows, fileIconName, mapTreeError, sortEntries } from './fil
 
 const MAX_DEPTH = 8;
 
-export function mountFileTree(container, { rootName = 'workspace', onFileSelect = () => undefined, onStatus = () => undefined } = {}) {
+export function mountFileTree(container, { rootName = 'workspace', hideRoot = false, onFileSelect = () => undefined, onStatus = () => undefined } = {}) {
   if (!container) return null;
   const root = { name: rootName || 'workspace', path: '', type: 'dir' };
   const children = new Map();
@@ -62,8 +62,9 @@ export function mountFileTree(container, { rootName = 'workspace', onFileSelect 
       tree.innerHTML = '<div class="file-tree-state" data-testid="file-tree-loading"><span class="c-spinner c-spinner--sm" aria-hidden="true"></span> 正在加载文件树…</div>';
       return;
     }
-    const rows = buildVisibleRows(children, expanded, root);
-    tree.innerHTML = rows.map((row) => `${rowMarkup(row)}${row.type === 'dir' ? inlineState(row.path) : ''}`).join('');
+    const rows = buildVisibleRows(children, expanded, root, { hideRoot });
+    if (hideRoot && (focused === '' || !rows.some((row) => row.path === focused))) focused = rows[0]?.path ?? '';
+    tree.innerHTML = `${hideRoot ? inlineState('') : ''}${rows.map((row) => `${rowMarkup(row)}${row.type === 'dir' ? inlineState(row.path) : ''}`).join('')}`;
     const active = tree.querySelector(`[data-path="${CSS.escape(focused)}"]`);
     if (hadFocus && active) active.focus({ preventScroll: true });
   };
@@ -118,10 +119,7 @@ export function mountFileTree(container, { rootName = 'workspace', onFileSelect 
     onFileSelect(row.path);
   };
 
-  const visibleRows = () => {
-    const rows = buildVisibleRows(children, expanded, root);
-    return rows.filter((row) => row.path !== '' || children.has(''));
-  };
+  const visibleRows = () => buildVisibleRows(children, expanded, root, { hideRoot });
 
   const focusAt = (index) => {
     const rows = visibleRows();
@@ -177,7 +175,7 @@ export function mountFileTree(container, { rootName = 'workspace', onFileSelect 
       if (record.type === 'dir' && expanded.has(path)) select(record);
       else if (path !== '') {
         const parent = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
-        focusAt(visibleRows().findIndex((entry) => entry.path === parent));
+        focusAt(hideRoot && parent === '' ? currentIndex() : visibleRows().findIndex((entry) => entry.path === parent));
       }
     } else if (event.key === 'Enter' || event.key === ' ') select(record);
     else return;

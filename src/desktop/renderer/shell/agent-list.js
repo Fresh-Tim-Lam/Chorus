@@ -1,10 +1,11 @@
 /** UI-26 Workspace Agent 左栏列表：declared catalog、两组、选中/键盘/加载/空/错误。 */
+import { icon } from '../ui/primitives.js';
 import { escapeHtml } from '../render-utils.js';
 import { groupAgents, loadDeclaredAgentCatalog } from './agent-catalog.js';
 
 const STATUS_LABEL = 'declared（声明式，非实时）';
 
-export function mountAgentList(container, { workspace = {}, onOpen = () => undefined, onStatus = () => undefined, onSelect = () => undefined, selectedId = () => '' } = {}) {
+export function mountAgentList(container, { workspace = {}, workspaceList = [], onOpen = () => undefined, onStatus = () => undefined, onSelect = () => undefined, selectedId = () => '' } = {}) {
   if (!container) return null;
   const workspaceName = workspace.name ?? workspace.id ?? 'Chorus';
   const state = { status: 'loading', agents: [], error: '', focusedId: '', collapsed: new Set() };
@@ -21,14 +22,14 @@ export function mountAgentList(container, { workspace = {}, onOpen = () => undef
     </button>`;
   };
 
-  const groupsMarkup = () => groupAgents(state.agents, workspaceName).map((group) => {
+  const groupsMarkup = () => groupAgents(state.agents, workspaceName, { workspaceList, currentWorkspaceId: workspace.id }).map((group) => {
     const collapsed = state.collapsed.has(group.id);
     const rows = group.items.length > 0
       ? `<div class="agent-rows" role="group">${group.items.map(rowMarkup).join('')}</div>`
       : `<div class="agent-group-empty" data-testid="agent-group-empty">${escapeHtml(group.empty)}</div>`;
-    return `<section class="agent-group" data-agent-group="${escapeHtml(group.id)}">
+    return `<section class="agent-group" data-agent-group="${escapeHtml(group.id)}" data-agent-group-workspace="${escapeHtml(group.workspaceId ?? '')}">
       <button class="agent-group-toggle" type="button" data-agent-group-toggle="${escapeHtml(group.id)}" aria-expanded="${!collapsed}">
-        <span class="agent-group-chevron" aria-hidden="true">${collapsed ? '›' : '⌄'}</span>
+        <span class="agent-group-folder" aria-hidden="true">${icon(collapsed ? 'folder' : 'folder-open', 16)}</span>
         <span class="agent-group-title">${escapeHtml(group.title)}</span>
       </button>
       ${collapsed ? '' : rows}
@@ -93,6 +94,7 @@ export function mountAgentList(container, { workspace = {}, onOpen = () => undef
       if (state.collapsed.has(id)) state.collapsed.delete(id);
       else state.collapsed.add(id);
       render();
+      container.querySelector(`[data-agent-group-toggle="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
       return;
     }
     const row = target.closest('[data-agent-id]');

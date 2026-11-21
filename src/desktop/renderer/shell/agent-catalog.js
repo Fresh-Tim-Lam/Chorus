@@ -30,10 +30,35 @@ export function declaredAgentName(agentId) {
   return [...SHARED_AGENTS, ...WORKSPACE_AGENTS].find((agent) => agent.id === agentId)?.name ?? null;
 }
 
-export function groupAgents(agents, workspaceName) {
+const titleCase = (value) => String(value ?? '').replace(/(^|[-_ ])([a-z])/g, (_match, separator, letter) => `${separator}${letter.toUpperCase()}`) || 'workspace';
+
+/** 按 agent.workspaceId 分组：shared 独立；每个 workspace 一组，当前工作区排第一。 */
+export function groupAgents(agents, workspaceName, options = {}) {
+  const items = Array.isArray(agents) ? agents : [];
+  const workspaceList = Array.isArray(options.workspaceList) ? options.workspaceList : [];
+  const workspaceAgents = items.filter((agent) => agent.scope === 'workspace');
+  const ids = [...new Set(workspaceAgents.map((agent) => agent.workspaceId).filter(Boolean))];
+  const currentId = options.currentWorkspaceId
+    ?? workspaceList.find((workspace) => workspace.name === workspaceName)?.id
+    ?? ids.find((id) => id.toLowerCase() === String(workspaceName).toLowerCase())
+    ?? ids[0]
+    ?? 'workspace';
+  if (!ids.includes(currentId)) ids.unshift(currentId);
+  const orderedIds = [currentId, ...ids.filter((id) => id !== currentId).sort((left, right) => left.localeCompare(right, 'en'))];
+  const displayName = (id) => workspaceList.find((workspace) => workspace.id === id)?.name ?? (id === currentId ? workspaceName : titleCase(id));
   return [
-    { id: 'shared', title: '上层共享 Agent · 全族', empty: '暂无共享 Agent', items: agents.filter((agent) => agent.scope === 'shared') },
-    { id: 'workspace', title: `当前工作区 · ${workspaceName}`, empty: '当前工作区暂无 Agent', items: agents.filter((agent) => agent.scope === 'workspace') },
+    { id: 'shared', title: '上层共享 Agent · 全族', empty: '暂无共享 Agent', items: items.filter((agent) => agent.scope === 'shared') },
+    ...orderedIds.map((id) => {
+      const current = id === currentId;
+      const name = displayName(id);
+      return {
+        id: current ? 'workspace' : id,
+        workspaceId: id,
+        title: current ? `当前工作区 · ${name}` : `工作区 · ${name}`,
+        empty: current ? '当前工作区暂无 Agent' : `${name} 暂无 Agent`,
+        items: workspaceAgents.filter((agent) => (agent.workspaceId ?? currentId) === id),
+      };
+    }),
   ];
 }
 
