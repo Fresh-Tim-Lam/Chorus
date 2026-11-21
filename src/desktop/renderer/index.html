@@ -62,6 +62,7 @@
         <button
           class="activity-button"
           type="button"
+          data-activity="intent"
           data-surface-contract
           data-testid="activity-contract"
           aria-label="Intent Contract"
@@ -90,6 +91,10 @@
             <span class="sidebar-placeholder-note">当前没有模型 API；不展示统计。</span>
           </div>
         </div>
+        <div class="sidebar-placeholder" id="sidebar-intent" data-sidebar-intent data-testid="sidebar-intent" hidden>
+          <div class="sidebar-heading" role="heading" aria-level="2">契约</div>
+          <div class="sidebar-intent-list" data-intent-list data-testid="intent-list"></div>
+        </div>
         <div class="sidebar-tabs" id="workspace-sidebar-tabs" role="tablist" aria-label="工作区侧栏">
           <button class="sidebar-tab is-active" type="button" role="tab" id="sidebar-tab-agent" data-sidebar-tab="agent" data-testid="sidebar-tab-agent" aria-selected="true" aria-controls="sidebar-panel-agent">Agent</button>
           <button class="sidebar-tab" type="button" role="tab" id="sidebar-tab-files" data-sidebar-tab="files" data-testid="sidebar-tab-files" aria-selected="false" aria-controls="sidebar-panel-files">Files</button>
@@ -108,7 +113,6 @@
         <div class="main-panes" data-main-panes>
           <section class="main-pane" data-region="A" data-pane="left">
             <div class="pane-tabbar" data-testid="tab-bar">
-              <button class="main-sidebar-toggle" type="button" data-sidebar-toggle data-testid="sidebar-toggle" aria-expanded="true" aria-label="折叠侧栏" title="折叠侧栏"><span data-sidebar-toggle-icon aria-hidden="true"></span></button>
               <div class="main-tabs" role="tablist" aria-label="Region A 打开页" data-testid="main-tablist" data-region-tabs="A" data-pane-tabs="left"></div>
             </div>
             <section id="screen-root" class="main-content" data-testid="screen-root" data-region-content="A" data-pane-content="left" data-active-screen="workspace" aria-live="polite"></section>

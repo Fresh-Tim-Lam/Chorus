@@ -26,7 +26,7 @@ function shell() {
 
 describe('UI-53 Activity 数据/模型占位', () => {
   it('keeps Activity order WS | AR | data | model | IC', () => {
-    expect(activityOrder).toEqual(['workspace', 'architecture', 'data', 'model']);
+    expect(activityOrder).toEqual(['workspace', 'architecture', 'data', 'model', 'intent']);
     const contractIndex = indexHtml.indexOf('data-surface-contract');
     const modelIndex = indexHtml.indexOf('data-activity="model"');
     expect(contractIndex).toBeGreaterThan(modelIndex);
@@ -51,7 +51,7 @@ describe('UI-53 Activity 数据/模型占位', () => {
   });
 
   it('does not show always-on text labels in Activity buttons', () => {
-    const buttons = [...indexHtml.matchAll(/<button[\s\S]*?<\/button>/g)].map((match) => match[0]).filter((markup) => markup.includes('data-activity='));
+    const buttons = [...indexHtml.matchAll(/<button[\s\S]*?<\/button>/g)].map((match) => match[0]).filter((markup) => markup.includes('data-activity=') && !markup.includes('data-surface-contract'));
     expect(buttons).toHaveLength(4);
     for (const button of buttons) expect(button).not.toMatch(/>\s*(Workspace|Agent Architecture|数据|模型)\s*</);
     expect(indexHtml).toContain('aria-label="数据"');
@@ -84,8 +84,9 @@ describe('UI-53 Activity 数据/模型占位', () => {
   });
 
   it('smoke expects four Activity icons and data/model labels', () => {
-    expect(startupCheckTs).toContain('activityCount: probe.activityLabels.length === 4');
+    expect(startupCheckTs).toContain('activityCount: probe.activityLabels.length === 5');
     expect(startupCheckTs).toContain("probe.activityLabels.includes('数据')");
     expect(startupCheckTs).toContain("probe.activityLabels.includes('模型')");
+    expect(startupCheckTs).toContain("probe.activityLabels.includes('Intent Contract')");
   });
 });

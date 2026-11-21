@@ -28,7 +28,7 @@ input, textarea { width: 100%; padding: 6px; border: 1px solid var(--color-borde
 textarea { min-height: 58px; }
 .row { display: flex; justify-content: flex-end; gap: 7px; margin-top: 8px; }
 .hint { margin-top: 6px; color: var(--color-text-tertiary, #8b949e); font-size: 10.5px; }
-.list { max-height: 220px; margin-top: 8px; overflow: auto; border-top: 1px solid var(--color-border, #30363d); }
+.list { max-height: 46vh; margin-top: 8px; overflow: auto; border-top: 1px solid var(--color-border, #30363d); }
 .item { padding: 6px 0; border-bottom: 1px solid var(--color-border, #30363d); font-size: 11px; }
 .item .k { color: var(--color-highlight, #d2a8ff); word-break: break-all; }
 .item .n { margin-top: 2px; color: var(--color-text-secondary, #adbac7); }

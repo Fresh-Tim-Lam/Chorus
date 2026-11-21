@@ -121,7 +121,8 @@ describe('screen content and three states', () => {
     expect(indexHtml).toContain('/shell/shell.css');
     expect(shellCss).toContain('.activity-bar');
     expect(shellCss).toContain('.workspace-sidebar');
-    expect(indexHtml).toContain('data-sidebar-toggle');
+    expect(indexHtml).not.toContain('data-sidebar-toggle');
+    expect(indexHtml).not.toContain('main-sidebar-toggle');
     expect(indexHtml).not.toContain('data-testid="split-toggle"');
     expect(indexHtml).not.toContain('data-resizer="sidebar"');
     expect(indexHtml).not.toContain('data-layout-reset');

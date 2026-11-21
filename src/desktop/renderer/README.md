@@ -1,12 +1,12 @@
-# src/desktop/renderer/ — Chorus 最小壳（UI-25/124/126/40..47）+ 旧屏历史模块
+# src/desktop/renderer/ — Chorus 最小壳（UI-25/124/126/40..57）+ 旧屏历史模块
 
-> **用途**：Chorus 桌面壳前端。**当前真实 UI 已切到 MainState v0.7**：48px activity bar（Workspace / Agent Architecture / IC Intent Contract；Activity 只切 sidebar，不触发页面）、Workspace 左栏 Agent/Files、Architecture 工作区列表、Surface=pages|contract（Contract 全主区占位、关闭恢复 returnTo pages）、Empty/Single/Dual 主区（AgentPage 单 agent + 概览/会话/文件引用，FilePage 同 workspace 多文件 tabs，ArchitecturePage 单 workspace）、文件树按 active Agent workspace 优先；**Lead Session 展示真实 `/api/commands` 记录并可用 composer 发送 runtime 消息，其他 Agent 保留 P1 提示**；旧 `regions` 只作 DOM 派生视图，旧六屏代码保留为历史（不挂载、不删除 API/数据）。
+> **用途**：Chorus 桌面壳前端。**当前真实 UI 已切到 MainState v0.9 Activity/Sidebar 所有权**：48px activity bar（Workspace / Agent Architecture / 数据 / 模型 / IC Intent Contract；每个 Activity 独占左栏 view，Activity 只切 sidebar，不触发页面；IC 同步 Contract surface 与专属契约列表/空态）、Workspace 左栏 Agent/Files、Architecture 工作区列表、Surface=pages|contract（Contract 全主区占位、关闭恢复 previous Activity/sidebar/returnTo）、Empty/Single/Dual 主区（每类 Page singleton；AgentPage 单 agent + 概览/会话/文件引用，FilePage 多文件 tabs，ArchitecturePage 单 workspace）、文件树按 active Agent workspace 优先；**Lead Session 展示真实 `/api/commands` 记录并可用 composer 发送 runtime 消息，其他 Agent 保留 P1 提示**；旧 `regions` 只作 DOM 派生视图，旧六屏代码保留为历史（不挂载、不删除 API/数据）。
 > **目标读者**：UI 实现者、验收者、后续维护者。
-> **状态**：UI-25…UI-47（task-128..146，2026-11-20）；UI-47 v0.7 Surface/Agent 单 agent/文件树上下文；F12/主题 token/批注注入保留。
+> **状态**：UI-25…UI-57（task-128..154，2026-11-21）；UI-47 v0.7 Surface/Agent 单 agent/文件树上下文；UI-52 v0.8 singleton；UI-53 Activity 数据/模型占位；UI-57 v0.9 Activity/Sidebar 所有权、IC 契约左栏、A6/返回恢复、移除 pane toggle；F12/主题 token/批注注入保留。
 
 ## 职责
 
-- [`index.html`](index.html)：UI-25/35 最小壳 DOM——activity bar 两入口、Workspace 侧栏 Agent/Files、Architecture 工作区列表、region A/B tab 条 + 空态；无旧 nav/footer/brand 侧栏、无可见 split 按钮；
+- [`index.html`](index.html)：UI-25/53 最小壳 DOM——activity bar 四入口（Workspace / Agent Architecture / 数据 / 模型）+ IC Contract、Workspace 侧栏 Agent/Files、Architecture 工作区列表、数据/模型空态、region A/B tab 条 + 空态；无旧 nav/footer/brand 侧栏、无可见 split 按钮；
 - [`app.js`](app.js)：只 import [`shell/shell.js`](shell/shell.js)；旧屏编排不再加载；
 - [`shell/README.md`](shell/README.md)：**UI-25/35/124/126/40..44 最小壳/左栏/MainState 真实 UI**（activity bar/侧栏折叠/Agent 两组列表/Files 树/MainState/trusted bridge/tabs-view/runtime/architecture/content）；文件 `shell.js`、`shell.css`、`agent-catalog.js`、`agent-list.js`、`tab-model.js`（兼容层，不挂载）、`tabs-view.js`、`tab-context-menu.js`、`state/`、`main-state/`、`architecture/`、`content/`、`runtime/`；
 - [`api.js`](api.js)：同源 `/api/*` fetch 封装（超时/错误归一化）；含 `getWorkspaceTree` / `getWorkspaceFile` / `postRuntimeMessage` / `getRuntimeQueue` / `getDecisions` / `resolveDecision`；

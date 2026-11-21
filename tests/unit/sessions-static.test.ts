@@ -22,7 +22,7 @@ const startupCheckTs = readFileSync(path.join(repoRoot, 'src', 'desktop', 'app',
 describe('Sessions UI-17..20 static contracts', () => {
   it('migrates legacy nav/route to the UI-25 minimal shell with command compatibility', () => {
     const activities = [...indexHtml.matchAll(/data-activity="([a-z]+)"/g)].map((match) => match[1]);
-    expect(activities).toEqual(['workspace', 'architecture', 'data', 'model']);
+    expect(activities).toEqual(['workspace', 'architecture', 'data', 'model', 'intent']);
     expect([...indexHtml.matchAll(/data-nav="([a-z]+)"/g)]).toEqual([]);
     expect(indexHtml).toContain('data-testid="activity-workspace"');
     expect(indexHtml).toContain('data-testid="activity-architecture"');

@@ -2,6 +2,8 @@
 import { MAX_TABS_PER_REGION, REGION_IDS, normalizeTab, tabIdentity } from './tab-id.js';
 import { legacyFromMainState, mainStateFromLegacy, normalizeMainState } from '../main-state/index.js';
 import { reducePageAction } from './bridge/page-actions.js';
+import { activityId, createSidebarState, normalizeSidebar, setSidebarTab } from './sidebar/owner.js';
+import { closeContractState, openContractState, reduceActivityState } from './sidebar/transitions.js';
 const emptyRegion = (id) => ({ id, type: null, tabs: [], activeTabId: null });
 const cloneRegion = (region) => ({ id: region.id, type: region.type ?? region.tabs[0]?.kind ?? null, tabs: [...region.tabs], activeTabId: region.activeTabId });
 const selectionFor = (tab) => ({
@@ -12,15 +14,16 @@ const selectionFor = (tab) => ({
 const fallbackWorkspace = (state) => state.agentContext?.workspaceId ?? state.currentWorkspaceId;
 const withFileTree = (state) => ({ ...state, fileTree: { workspaceId: fallbackWorkspace(state) } });
 
-export function createShellState({ workspaceId = 'chorus', workspaceName = 'Chorus', workspaceList = null, uiV07 = false, singletonPages = false } = {}) {
+export function createShellState({ workspaceId = 'chorus', workspaceName = 'Chorus', workspaceList = null, uiV07 = false, uiV09 = false, singletonPages = false } = {}) {
   const regions = { A: emptyRegion('A'), B: null };
   return {
     activity: 'workspace',
-    sidebar: { collapsed: false, tab: 'agent' },
+    sidebar: createSidebarState(),
     currentWorkspaceId: workspaceId,
     workspaceList: workspaceList ?? [{ id: workspaceId, name: workspaceName, current: true }],
     surface: { kind: 'pages', returnTo: null },
     uiV07,
+    uiV09,
     singletonPages,
     regions,
     mainState: mainStateFromLegacy(regions, 'A'),
@@ -81,7 +84,9 @@ export function normalizeShellState(state) {
   const surface = state.surface?.kind === 'contract'
     ? { kind: 'contract', returnTo: state.surface.returnTo ?? mainState, contractId: state.surface.contractId ?? 'mainstate-ia-v07' }
     : { kind: 'pages', returnTo: null };
-  const next = { ...state, regions, mainState, regionCount: regions.B ? 2 : 1, agentContext, selection, surface };
+  const effectiveActivity = state.uiV09 === true ? (surface.kind === 'contract' ? 'intent' : activityId(state.activity)) : state.activity;
+  const sidebar = state.uiV09 === true ? normalizeSidebar(state.sidebar, effectiveActivity) : state.sidebar;
+  const next = { ...state, activity: effectiveActivity, sidebar, regions, mainState, regionCount: regions.B ? 2 : 1, agentContext, selection, surface };
   if (authoritative) delete next.activeRegion;
   else next.activeRegion = activeRegion;
   return withFileTree(next);
@@ -144,7 +149,9 @@ function closeInRegion(state, regionId, mutate) {
 }
 
 function closeSurfaceState(state) {
-  if (state.surface?.kind !== 'contract') return state;
+  if (state.surface?.kind !== 'contract' && state.activity !== 'intent') return state;
+  const closed = state.uiV09 === true ? closeContractState(state) : null;
+  if (closed) return normalizeShellState(closed);
   return normalizeShellState({
     ...state,
     mainState: state.surface.returnTo ?? state.mainState,
@@ -160,11 +167,14 @@ export function reduceShellState(state, action = {}) {
   const pageOutcome = reducePageAction(current, action);
   if (pageOutcome) return { state: pageOutcome.state === current ? current : normalizeShellState(pageOutcome.state), result: pageOutcome.result };
   switch (action.type) {
-    case 'surface/open-contract':
+    case 'surface/open-contract': {
       if (current.surface?.kind === 'contract') return result(current, 'contract-open');
-      return result({ ...current, surface: { kind: 'contract', returnTo: current.mainState, contractId: action.contractId ?? 'mainstate-ia-v07' } }, 'opened');
+      const opened = current.uiV09 === true ? openContractState(current, action.contractId) : null;
+      const next = opened ?? { ...current, surface: { kind: 'contract', returnTo: current.mainState, contractId: action.contractId ?? 'mainstate-ia-v07' } };
+      return result(current.uiV09 === true ? normalizeShellState(next) : next, 'opened');
+    }
     case 'surface/close-contract':
-      return result(closeSurfaceState(current), current.surface?.kind === 'contract' ? 'closed' : 'pages');
+      return result(closeSurfaceState(current), current.surface?.kind === 'contract' || current.activity === 'intent' ? 'closed' : 'pages');
     case 'workspace/select': {
       const workspaceId = typeof action.workspaceId === 'string' ? action.workspaceId : '';
       if (!state.workspaceList.some((workspace) => workspace.id === workspaceId)) return result(state, 'missing');
@@ -173,11 +183,14 @@ export function reduceShellState(state, action = {}) {
       return result(normalizeShellState({ ...state, currentWorkspaceId: workspaceId }), 'selected', { workspaceId });
     }
     case 'activity/select': {
+      const v09 = reduceActivityState(current, action);
+      if (v09) return result(normalizeShellState(v09.state), v09.status);
       const activity = ['architecture', 'data', 'model'].includes(action.activity) ? action.activity : 'workspace';
       return result(activity === state.activity ? state : { ...state, activity }, 'applied');
     }
     case 'sidebar/tab': {
       const tab = action.tab === 'files' ? 'files' : 'agent';
+      if (state.uiV09 === true) return result({ ...state, sidebar: normalizeSidebar(setSidebarTab(state.sidebar, tab), state.activity) }, 'applied');
       return result(tab === state.sidebar.tab ? state : { ...state, sidebar: { ...state.sidebar, tab } }, 'applied');
     }
     case 'sidebar/toggle':

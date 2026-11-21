@@ -2,7 +2,6 @@
  * Chorus dev-only 点选批注板（task-78）：shadow DOM overlay，自动保存到工作区。
  * 仅由 dev shell 注入；无导出按钮。失败时 localStorage outbox 暂存并自动重试。
  */
-import { escapeHtml } from './render-utils.js';
 import { ANNOTATOR_STYLE } from './ui/dev-annotator-style.js';
 import { ANNOTATOR_TEMPLATE } from './ui/dev-annotator-template.js';
 import { enableBoardDrag } from './ui/dev-annotator-drag.js';
@@ -24,7 +23,7 @@ function mount() {
   const bar = $('[data-drag]');
   const panel = $('[data-panel]');
   const outline = $('[data-outline]');
-  const list = $('[data-list]');
+  let traceController = null;
   const markers = $('[data-markers]');
   let markerRaf = 0;
   const storage = window.localStorage;
@@ -70,18 +69,7 @@ function mount() {
   const scheduleMarkers = () => {
     if (!markerRaf) markerRaf = requestAnimationFrame(renderMarkers);
   };
-  const renderList = () => {
-    if (!list) return;
-    list.innerHTML = state.annotations.length === 0
-      ? '<div class="hint">还没有批注。Alt+Shift+A 开始点选。</div>'
-      : state.annotations.map((annotation, index) => `<div class="item${annotation.status === 'resolved' ? ' is-resolved' : ''}" data-annotation-id="${escapeHtml(annotation.id)}">
-          <div class="k">#${index + 1} ${escapeHtml(annotation.selector).slice(0, 90)}</div>
-          <div class="n">${escapeHtml(annotation.note || annotation.text || '').slice(0, 160)} ${annotation.status === 'resolved' ? '· resolved' : ''}${annotation.bugPoint ? '· BUG' : ''}${annotation.traceId ? `· trace ${escapeHtml(annotation.traceId).slice(0, 32)}${annotation.stepId ? `#${escapeHtml(annotation.stepId)}` : ''}` : ''}${isLocalId(annotation.id) ? ' · 未同步' : ''}</div>
-          <div class="ops"><button type="button" data-act="edit" data-id="${escapeHtml(annotation.id)}">编辑</button><button type="button" data-act="resolve" data-id="${escapeHtml(annotation.id)}">Resolve</button><button class="danger" type="button" data-act="delete" data-id="${escapeHtml(annotation.id)}">删除</button></div>
-        </div>`).join('');
-    scheduleMarkers();
-    syncStatus();
-  };
+  const renderList = () => { traceController?.refresh(); scheduleMarkers(); syncStatus(); };
   const showOutline = (element) => {
     if (!outline) return;
     if (!element || element === host || host.contains(element)) { outline.style.display = 'none'; return; }
@@ -121,7 +109,7 @@ function mount() {
     state.editingId = null;
     showOutline(null);
   };
-  createTraceController({ root, host, storage, setStatus, openPanel, onAnnotateStep: (trace, step) => { state.editingId = null; state.pending = { ...(step.target || {}), selector: step.target?.selector || 'body', route: step.route || '', traceId: trace.id, stepId: step.id }; state.pending.target = state.pending; fillEditor(state.pending, null); setActive(false); } });
+  traceController = createTraceController({ root, host, storage, setStatus, openPanel, annotations: () => state.annotations, onAnnotateStep: (trace, step) => { state.editingId = null; state.pending = { ...(step.target || {}), selector: step.target?.selector || 'body', route: step.route || '', traceId: trace.id, stepId: step.id }; state.pending.target = state.pending; fillEditor(state.pending, null); setActive(false); } });
   const editItem = (id) => {
     const annotation = state.annotations.find((item) => item.id === id);
     if (!annotation) return;

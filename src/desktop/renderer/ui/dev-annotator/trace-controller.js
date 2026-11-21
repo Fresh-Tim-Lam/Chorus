@@ -1,5 +1,4 @@
 /** UI-48 dev-only 轨迹录制控制器：点击/导航/主状态快照、停止后 durable trace、步骤时间线批注。 */
-import { escapeHtml } from '../../render-utils.js';
 import {
   MAX_TRACE_STEPS,
   TRACES_API,
@@ -15,34 +14,19 @@ import {
   toTraceCreateBody,
   traceFingerprint,
   traceState,
-  traceStepSummary,
   traceTargetOf,
   writeTraceCache,
   writeTraceOutbox,
 } from './trace-model.js';
+import { renderFeed } from './feed-view.js';
 
-const timeText = (iso) => {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleTimeString('zh-CN', { hour12: false });
-};
-
-export function createTraceController({ root, host, storage, setStatus, openPanel = () => undefined, onAnnotateStep = () => undefined }) {
+export function createTraceController({ root, host, storage, setStatus, openPanel = () => undefined, onAnnotateStep = () => undefined, annotations = () => [] }) {
   const traceButton = root.querySelector('[data-action="trace"]');
   const liveStatus = root.querySelector('[data-trace-live]');
-  let traceBox = root.querySelector('[data-trace-box]');
-  if (!traceBox) {
-    traceBox = document.createElement('div');
-    traceBox.className = 'trace-box';
-    traceBox.dataset.traceBox = '';
-    traceBox.hidden = true;
-    traceBox.innerHTML = '<div class="trace-head"><b>轨迹</b><span class="trace-hint">停止后可在步骤上加批注</span></div><div class="trace-list" data-trace-list></div><div class="trace-steps" data-trace-steps></div>';
-    root.querySelector('[data-panel]')?.insertBefore(traceBox, root.querySelector('[data-list]'));
-  }
-  const listHost = traceBox?.querySelector('[data-trace-list]') ?? null;
-  const stepsHost = traceBox?.querySelector('[data-trace-steps]') ?? null;
+  const listHost = root.querySelector('[data-list]');
   let traces = readTraceCache(storage);
   let outbox = readTraceOutbox(storage);
-  let selectedTraceId = null;
+  let expandedTraceIds = new Set();
   let recording = false;
   let draft = null;
   let lastFingerprint = '';
@@ -67,34 +51,10 @@ export function createTraceController({ root, host, storage, setStatus, openPane
     if (traceButton) traceButton.textContent = recording ? '停止' : '轨迹';
   };
   const renderList = () => {
-    if (!traceBox || !listHost) return;
-    traceBox.hidden = !recording && traces.length === 0;
-    listHost.innerHTML = traces.length === 0
-      ? '<div class="hint">点击“轨迹”开始记录复现步骤；停止后在这里查看。</div>'
-      : traces.map((trace) => `<button class="trace-item${trace.id === selectedTraceId ? ' is-active' : ''}" type="button" data-trace-select="${escapeHtml(trace.id)}">
-          <span class="trace-item-main">${escapeHtml(timeText(trace.startedAt))} · ${trace.steps.length} 步${trace.truncated ? ' · 已截断' : ''}</span>
-          <span class="trace-item-meta">${escapeHtml(trace.id)}</span>
-        </button>`).join('');
+    if (!listHost) return;
+    listHost.innerHTML = renderFeed({ annotations: annotations(), traces, expandedTraceIds, recording, draftSteps: draft?.steps.length ?? 0 });
   };
-  const stateLine = (step) => {
-    if (!step?.state) return '';
-    const pages = step.state.pages.map((page) => `${page.type ?? '?'}:${page.identity || '-'}`).join(' | ');
-    return `${escapeHtml(step.state.mainKind)}${step.state.activeSide ? ` · ${escapeHtml(step.state.activeSide)}` : ''}${pages ? ` · ${escapeHtml(pages)}` : ''}`;
-  };
-  const renderSteps = () => {
-    if (!stepsHost) return;
-    const trace = traceById(selectedTraceId);
-    if (!trace) { stepsHost.innerHTML = ''; return; }
-    stepsHost.innerHTML = `<div class="trace-steps-head">${escapeHtml(trace.id)} · ${trace.steps.length} 步</div>
-      ${trace.steps.slice(0, 200).map((step) => `<div class="trace-step" data-step-id="${escapeHtml(step.id)}">
-        <div class="trace-step-head"><span class="trace-seq">#${step.seq}</span><span class="trace-kind">${escapeHtml(step.kind)}</span><span class="trace-time">${escapeHtml(timeText(step.ts))}</span></div>
-        <div class="trace-step-target">${escapeHtml(step.target?.testid || step.target?.text || step.target?.selector || traceStepSummary(step))}</div>
-        <div class="trace-step-state">${stateLine(step)}</div>
-        <div class="trace-step-route">${escapeHtml(step.route || '')}</div>
-        <button class="trace-annotate" type="button" data-step-annotate="${escapeHtml(step.id)}" data-trace-id="${escapeHtml(trace.id)}">在此步加批注</button>
-      </div>`).join('')}`;
-  };
-  const render = () => { setLive(); renderList(); renderSteps(); };
+  const render = () => { setLive(); renderList(); };
 
   const addStep = (kind, target = null, state = null) => {
     if (!recording || !draft) return;
@@ -161,7 +121,7 @@ export function createTraceController({ root, host, storage, setStatus, openPane
     draft = null;
     if (!trace) return;
     traces = [trace, ...traces.filter((candidate) => candidate.id !== trace.id)];
-    selectedTraceId = trace.id;
+    expandedTraceIds.add(trace.id);
     persist();
     render();
     openPanel(true);
@@ -184,7 +144,7 @@ export function createTraceController({ root, host, storage, setStatus, openPane
       const body = await response.json();
       const server = Array.isArray(body?.traces) ? body.traces : [];
       traces = mergeTraces(server, traces, outbox);
-      selectedTraceId = selectedTraceId ?? traces[0]?.id ?? null;
+      if (expandedTraceIds.size === 0 && traces[0]) expandedTraceIds = new Set([traces[0].id]);
       persist();
       render();
       void flush();
@@ -221,8 +181,14 @@ export function createTraceController({ root, host, storage, setStatus, openPane
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
     if (target.closest('[data-action="trace"]')) { if (recording) stop(); else start(); return; }
-    const select = target.closest('[data-trace-select]');
-    if (select) { selectedTraceId = select.getAttribute('data-trace-select'); renderSteps(); renderList(); return; }
+    const select = target.closest('[data-trace-toggle]');
+    if (select) {
+      const traceId = select.getAttribute('data-trace-toggle');
+      if (expandedTraceIds.has(traceId)) expandedTraceIds.delete(traceId);
+      else expandedTraceIds.add(traceId);
+      renderList();
+      return;
+    }
     const annotate = target.closest('[data-step-annotate]');
     if (annotate) annotateStep(annotate.getAttribute('data-trace-id'), annotate.getAttribute('data-step-annotate'));
   };
@@ -234,10 +200,11 @@ export function createTraceController({ root, host, storage, setStatus, openPane
     stop,
     load,
     flush,
+    refresh: renderList,
     traces: () => traces.slice(),
     recording: () => recording,
   };
   render();
   void load();
-  return { start, stop, load, flush };
+  return { start, stop, load, flush, refresh: renderList };
 }

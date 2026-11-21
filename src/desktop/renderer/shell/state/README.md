@@ -1,6 +1,6 @@
 # src/desktop/renderer/shell/state/ — UI-124 ShellState（UI-40 薄适配）
 
-> **状态**：UI-30 纯状态层（task-116）；UI-31..34 扩展 activity/sidebar/三视图/旧规则退场；UI-35 改为 region A/B；task-124 region 为单一类型浏览器；**task-129 起维护 `mainState`；task-132 UI-43 起真实 UI 启动即 `page/enable`，页面动作经 `bridge/` 走 MainState authoritative，`regions/activeRegion` 仅作 DOM 派生视图；未 enable 的旧单测保持旧语义**。
+> **状态**：UI-30 纯状态层（task-116）；UI-31..34 扩展 activity/sidebar/三视图/旧规则退场；UI-35 改为 region A/B；task-124 region 为单一类型浏览器；**task-129 起维护 `mainState`；task-132 UI-43 起真实 UI 启动即 `page/enable`，页面动作经 `bridge/` 走 MainState authoritative，`regions/activeRegion` 仅作 DOM 派生视图；未 enable 的旧单测保持旧语义；task-154 UI-57 起 `uiV09` 模式维护 Activity/Sidebar ownership（owner==activity、每 Activity view、Contract previous 恢复/A6）**。
 
 ## 职责
 
@@ -11,6 +11,7 @@
 - `selectors.js`：region/activeTabFor/activeTab/visibleTabs/tabForIdentity/architectureViewFor/file tree/last workspace/canCreateRegion/canMergeRegions；UI-44 起 authoritative state 无 `activeRegion` 顶层，`activeRegion(state)` 从 `MainState.activeSide` 派生；UI-47 v0.7 文件树 workspace 只跟 active Agent，离开 Agent 即回 current；
 - `store.js`：唯一 store（getState/subscribe/dispatch）；dispatch 返回 `{status,...}` 结果，视图据此提示 limit/invalid。
 - [`bridge/README.md`](bridge/README.md)：UI-43 旧 action ↔ MainState/Trigger/Lifecycle 桥；`page/enable` 后旧 UI 页面动作改由 MainState authoritative，`regions` 只是 MainState 的 DOM 派生视图。
+- [`sidebar/README.md`](sidebar/README.md)：UI-57 v0.9 Activity/Sidebar 所有权（每 Activity 独立 view、owner==activity、切换保存/恢复）。
 
 ## 边界
 

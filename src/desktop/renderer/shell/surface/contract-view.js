@@ -17,7 +17,7 @@ export function mountContractSurface(host, { store } = {}) {
       <div>
         <span class="contract-eyebrow">Intent Contract · ${escapeHtml(CONTRACT_ID)}</span>
         <h1>Intent Contract</h1>
-        <p class="contract-lede">当前只接入 v0.7 外壳：这张表面占满主区，关闭后返回之前的 pages。确认、评论、权限、审计与存储由 Intent 业务定义，尚未接入。</p>
+        <p class="contract-lede">当前只接入 v0.9 外壳：这张表面占满主区，关闭后恢复打开前的 Activity/侧栏与 pages。确认、评论、权限、审计与存储由 Intent 业务定义，尚未接入。</p>
       </div>
       <button class="c-button c-button--secondary" type="button" data-contract-close data-testid="contract-close">返回 pages</button>
     </header>
