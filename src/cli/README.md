@@ -33,3 +33,7 @@
 - 退出码语义稳定：0 成功、1 业务拒绝（未知任务/重复认领/完成被拒）、2 用法或参数错误；脚本可依赖；
 - 不把敏感信息写进 stdout / 日志；
 - 命令帮助必须写明当前能力状态（off / measure / shadow / active）。
+
+
+- [pre-read/README.md](pre-read/README.md): owner-only summary CLI (A3).
+- [args/README.md](args/README.md): bench/report flags parser.

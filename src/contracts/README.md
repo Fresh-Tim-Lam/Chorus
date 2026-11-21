@@ -30,3 +30,5 @@
 ## 子文件夹
 
 - [`decision/README.md`](decision/README.md)
+
+- [pre-read/README.md](pre-read/README.md): ProtocolSummaryRef schema/validation + stale decision (A1).

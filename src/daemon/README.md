@@ -191,3 +191,5 @@ B4 已按审计目标树纯移动；`src/daemon/main.ts` 与 `dist/daemon/main.j
 - [`commands/`](commands/README.md)：runtime 入队入口（command-store 已归 runtime/dispatch）。
 - [`decisions/`](decisions/README.md)：decision store；协议/校验去 contracts。
 - [`annotations/`](annotations/README.md)：dev 批注存储；路由去 http。
+
+- [pre-read/summary-store.ts](pre-read/summary-store.ts): Pre-Read append-only summary store (A2) under .chorus/agents/pre-read/summaries/; see [pre-read/README.md](pre-read/README.md).
