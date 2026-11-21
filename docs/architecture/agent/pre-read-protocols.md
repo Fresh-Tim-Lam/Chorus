@@ -1,9 +1,9 @@
-# Pre-Read 协议类型、摘要策略、触发矩阵与团队行为组合 v0.3
+# Pre-Read 协议类型、摘要策略、触发矩阵与团队行为组合 v0.4
 
-> **用途**：把用户 task-168/171 的设计输入落成**可讨论的语义模型**：MVP 统一 Protocol（协议）上位词（规范类 + CP/EP/LP 子类型）；给出“通信前/事件前/转换前读什么”的触发矩阵；定义多 agent 通信/事件网络组合模式；定义 **hash + 关键条款摘要（版本化）** 的规范层策略、skill/经验判断、上下文防篡改边界与例子判定规则；并合并到既有 Pre-Read 设计（五层、Q1 bytes、Q4/P3、runtime injection、gate 点、Intent/Task 边界）。
+> **用途**：把用户 task-168/171/173 的设计输入落成**可讨论的语义模型**：MVP 统一 Protocol（协议）上位词（规范类 + CP/EP/LP 子类型）；给出“通信前/事件前/转换前读什么”的**多维判定矩阵**；定义多 agent 通信/事件网络组合模式；定义 **hash + 关键条款摘要（版本化）** 的规范层策略、skill/经验判断、上下文防篡改边界、启动事件与唤醒/压缩判定规则；并合并到既有 Pre-Read 设计（五层、Q1 bytes、Q4/P3、runtime injection、gate 点、Intent/Task 边界）。
 > **目标读者**：Lead（主持/收敛）、用户（拍板）、dev-implementer（后续实现）、dev-reviewer、team-architect（网络/组织语义对接）、design-lead（P1 UI）。
 > **关联文档**：[`pre-read-gate.md`](pre-read-gate.md)、[`pre-read-schema.md`](pre-read-schema.md)、[`pre-read-options.md`](pre-read-options.md)、[`pre-read-glossary.md`](pre-read-glossary.md)（MVP 最小术语）、[`pre-read-disable-request.md`](pre-read-disable-request.md)（Q4 修正 + Decision 映射）、[`pre-read-seminar-brief.md`](pre-read-seminar-brief.md)、[`../concepts/protocol-contract-spec.md`](../concepts/protocol-contract-spec.md)（Protocol/Contract/Spec 定义权威）、[`../concepts/event-log-audit.md`](../concepts/event-log-audit.md)、[`../concepts/pipeline-workflow-trigger.md`](../concepts/pipeline-workflow-trigger.md)、[`../team/operating-model.md`](../team/operating-model.md)（通信拓扑）、[`../team/direct-user-channel.md`](../team/direct-user-channel.md)（人面通道）。
-> **状态**：设计模型 v0.3（2026-11-21，product-architect，task-168/170/171）；**P1 修正（MVP 统一 Protocol、收敛 Norm）与 P3（默认必读、审核式关闭）已拍板**；**task-171 已定：方案2 摘要策略、skill/经验 MVP 建议、上下文边界、例子规则**；P2/P4–P8 待拍板；Q1/Q4（修正）已拍板、Q2/Q3 研讨中。与概念目录的 Spec/Contract/Protocol 定义**不冲突**：MVP 的 Protocol 上位词包含“规范类”（≈ Spec）与“交互类”（CP/EP/LP）。
+> **状态**：设计模型 v0.4（2026-11-21，product-architect，task-168/170/171/173）；**P1 修正（MVP 统一 Protocol、收敛 Norm）与 P3（默认必读、审核式关闭）已拍板**；**task-171 已定：方案2 摘要、skill/经验不拆层（task-172）、上下文边界、例子规则**；**task-173 已定：多维协议判定、启动事件定义、唤醒/压缩规则**；P2/P4–P8 待拍板；Q1/Q4（修正）已拍板、Q2/Q3 研讨中。与概念目录的 Spec/Contract/Protocol 定义**不冲突**：MVP 的 Protocol 上位词包含“规范类”（≈ Spec）与“交互类”（CP/EP/LP）。
 
 ## 0. 用户原话（task-168，逐字，未改写）
 
@@ -244,22 +244,39 @@ Protocol 权威内容（源文件/文档，owner 维护）
 4. P0 本地无认证是事实：直接改 `.chorus/**` 文件在物理上可能，但**语义上禁止**；append-only/锁/hash/revision 校验会暴露不一致并 fail closed；P1 用认证/UI 收紧。
 5. 用户/Lead 也不能绕过事件直接改 evidence/摘要；人类权限走 P1 lock/审批流程，而不是静默编辑。
 
-### 4.11 判定规则与两个例子（task-171）
+### 4.11 多维判定：协议类型、启动事件、唤醒/压缩（task-171/173）
 
-**判定规则（优先级从上到下）**：
-- R1 **看动作主性质**：发/收消息（信封、寻址、ack、格式）→ **CP**；产生/消费类型化事件（payload/schema/幂等）→ **EP**；状态转换 → **LP**。
-- R2 **同一动作两者都涉及 → Reading Set 取并集**，不得只读其一；证据记录两个 protocol id。
-- R3 **“启动”只指新的工作单元/run/生命周期转换**（claim/start/run/transition）；通知、唤醒本身不自动等于启动。
-- R4 任何事件若实际导致通信/事件/转换，仍按 R1 触发对应协议，**不因“不算启动”而跳过**。
-- R5 定时唤醒只有**开启新 run/工作回合**时才进入 LP/start 门点；记忆压缩是**上下文生命周期事件**，永不等于启动，但会触发重投/刷新。
+> **核心原则（task-173）**：协议分类是**多维向量，不是互斥桶**。一个动作可同时是“通信行为 + 事件 + 生命周期阶段 + 规范类内容需求”；**Reading Set 取并集，不能二选一**。
 
-| 例子 | 判定 | 读什么/何时 | 说明 |
-|---|---|---|---|
-| **Agent 间发任务消息前** | **CP +（若消息承载/触发类型化任务事件）EP；不是二选一** | 发送前：CP 管消息信封；若消息产生 `task.assigned` 等 EP 事件，emit 前读 EP；同一动作并集 | 纯文本通知无 typed event → 仅 CP；只发事件无消息 → 仅 EP；任务消息通常两者都有 |
-| **定时唤醒** | **触发事件（rhythmic），不一定算启动** | 若唤醒打开新 run/work turn → LP/start（G2）并读相关协议；否则只按 `on_event` 刷新，不产生 start | “唤醒”是调度器事件；是否启动看是否开始新工作 |
-| **记忆压缩后** | **上下文生命周期事件，不算启动事件** | 不产生 claim/start；下一次工作动作前触发重投/刷新（reason=`memory_compaction`），读当前 Reading Set | 压缩可能丢内容；必须重读，但不应伪造新的 run_start/claim |
+**判定维度（D1–D6）**：
+- **D1 CP（通信）**：是否在两个及以上主体间**交换消息**（信封/寻址/顺序/ack/格式）？是 → CP。用户说的“发消息协议”就是 CP。
+- **D2 EP（事件）**：是否**产生/消费类型化事件**（已登记的 kind/schema/幂等/消费契约）？是 → EP。**“发消息是一个动作”不自动等于 EP**；只有该发送动作本身有类型化事件契约（如已登记 `message.sent`）或载荷是类型化事件时，才加 EP。
+- **D3 LP/start（生命周期）**：是否**创建/进入新的 run/session/工作回合**？是 → LP（并标记 Start Event）。
+- **D4 内容需求**：所选维度对应的 Protocol（规范类/CP/EP/LP）是否要求必读？是 → 进入 Reading Set。
+- **D5 并集**：Reading Set = 所有适用维度所需 Protocol 的**并集**（按 protocol_id+version+hash 去重，保留维度标签）；证据记录全部维度/protocol id。
+- **D6 读 ≠ 事件**：**读协议是 gate 的结果/动作，不是一种事件类型**；Start Event 是触发 gate 的生命周期对象，不是“读规范事件”。
 
-> 结论：**CP 管交互信封，EP 管事件载荷；任务消息两者可能同时需要**。**唤醒若启动 run 才进 LP/start；压缩是上下文生命周期事件 ≠ 启动**，但都不得跳过重读。
+**Start Event（启动事件）定义**：
+> 生命周期状态转换中，**创建或进入新的 run/session/工作回合**的那一类转换（如 claim 后开始工作、run_start、进入新 work turn、恢复后继续工作）；它触发 LP/start 门点与对应 Reading Set。**不是**“读规范事件”，也**不等于所有生命周期转换**（complete/retire/handoff 是 LP 转换但不是 start）；通知/唤醒/压缩本身不是 start。
+
+| 动作（示例） | CP? | EP? | LP/start? | Reading Set（并集） | 门点/结论 |
+|---|---|---|---|---|---|
+| Agent 间纯文本通知 | ✅ | ❌（无 typed event） | ❌ | CP（“发消息协议”） | `on_send`；只读 CP |
+| Agent 间发任务消息，载荷是类型化事件（如 `task.assigned`） | ✅ | ✅（载荷事件） | ❌（除非同时开启新工作回合） | CP + EP | `on_send` + `on_emit`；**并集，不是二选一** |
+| 只发类型化事件、无消息 | ❌ | ✅ | ❌ | EP | `on_emit`；只读 EP |
+| claim 后开始工作 / run_start / 进入新 work turn | 视情况 | 视情况 | ✅ **Start** | LP + 适用的 CP/EP + 规范类 | G1/G2 或 LP/start；start 触发 gate |
+| complete / retire / handoff | 视情况 | 视情况 | ❌（非 start，仍是 LP） | LP + 适用协议 | G3/`on_transition`；不是 start |
+| 定时唤醒：只唤醒/检查/通知 | ❌ | ❌（除非发事件） | ❌ | **不读 start 协议**；若发消息/事件则对应 CP/EP | 不产生 start；不做 Reading Set |
+| 定时唤醒：开启新工作回合 | 视情况 | 视情况 | ✅ **Start** | LP/start + 对应 Reading Set | G2/LP/start；不得跳过 |
+| 上下文压缩 | ❌ | ❌（上下文生命周期事件，非 typed 业务事件） | ❌（不是 start） | 下一次工作动作前**重读/刷新当前 Reading Set**（reason=`memory_compaction`） | 旧 Read Evidence stale；不得跳过 |
+
+**例子结论**：
+1. **Agent 间发任务消息**：**CP +（若载荷/契约是类型化事件）EP**；“发消息协议”（CP）与事件协议（EP，如适用）都要读，Reading Set 取并集。纯文本仅 CP；只发事件仅 EP。
+2. **启动事件**：是**创建/进入新 run/session/工作回合的生命周期转换**，不是“读规范事件”；读协议是 gate 的结果。claim/run_start/进入新 work turn 可触发 start；complete/retire 不是 start。
+3. **定时唤醒**：不能一刀切。**只唤醒/检查/通知**（不启动工作回合）→ 不读 start 协议；**唤醒后开启新工作回合** → 必须走 LP/start 与对应 Reading Set。
+4. **上下文压缩**：**不是启动事件**；但下一次工作动作前必须**重读/刷新当前 Reading Set**（reason=`memory_compaction`），旧 evidence `stale`；**不得跳过**。
+
+> 与 runtime injection 的关系：上述“读”均由 gate 执行（运行时投递+证据），不是事件本身；动作维度只决定“要不要读、读哪些”，不决定“读什么内容”（内容仍来自 Protocol/摘要）。
 
 ## 5. 当前实现状态与差距（诚实）
 
@@ -303,3 +320,4 @@ Protocol 权威内容（源文件/文档，owner 维护）
 | 2026-11-21 | v0 | 首版（task-168）：用户原话保留、Norm/CP/EP/LP 类型表、协议触发矩阵、团队行为组合模型、与五层/Q1/Q4/injection/gate/Intent/Task 合并、频率↔长度候选表、现状差距、P1–P8 待拍板 | product-architect |
 | 2026-11-21 | v0.2 | task-170：P1/P3 标已拍板；§4.3 改为 Q4 修正；§6 状态表；链接术语表/Disable Request | product-architect |
 | 2026-11-21 | v0.3 | task-171：MVP 统一 Protocol（收敛 Norm）；新增 §4.8 摘要策略（hash+关键条款摘要/版本/审批/证据/失效）、§4.9 skill vs 经验判断与 MVP 建议、§4.10 上下文边界与防篡改、§4.11 两个例子判定规则；P1 修正为统一上位词；changelog | product-architect |
+| 2026-11-21 | v0.4 | task-173：§4.11 重写为**多维协议判定矩阵**（CP/EP/LP/start 并集）；新增 Start Event 定义（生命周期转换≠读规范事件）；定时唤醒分“纯唤醒/启动工作回合”；上下文压缩=非启动但必须下一次工作前重读（reason=memory_compaction，旧 evidence stale）；changelog | product-architect |

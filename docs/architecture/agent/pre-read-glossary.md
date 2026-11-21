@@ -1,9 +1,9 @@
-# Pre-Read 最小术语表（MVP v1.2）
+# Pre-Read 最小术语表（MVP v1.3）
 
-> **用途**：固定 Chorus Agent Pre-Read 在 MVP 使用的**最小术语集（5 个）**；按用户 task-171 拍板：**“规范和协议统称为协议”**，不再把 Norm 作为独立名词；只保留必要子类型（通信/事件/生命周期）。已拍板 **skill/经验不拆独立层（task-172）**。每项给**唯一推荐名称**与**禁用同义词**，并划清与 Decision / Intent Contract / Contract 的边界。
+> **用途**：固定 Chorus Agent Pre-Read 在 MVP 使用的**最小术语集（5 个）**；按用户 task-171 拍板：**“规范和协议统称为协议”**，不再把 Norm 作为独立名词；只保留必要子类型（通信/事件/生命周期）。已拍板 **skill/经验不拆独立层（task-172）**；**协议分类为多维、启动事件/触发事件定义见 task-173**。每项给**唯一推荐名称**与**禁用同义词**，并划清与 Decision / Intent Contract / Contract 的边界。
 > **目标读者**：Lead、用户、dev-implementer、dev-reviewer、design-lead（UI 文案）、team-architect、所有写文档的人。
-> **关联文档**：[`README.md`](README.md)、[`pre-read-gate.md`](pre-read-gate.md)、[`pre-read-protocols.md`](pre-read-protocols.md)（Protocol 定义/摘要/skill、例子）、[`pre-read-disable-request.md`](pre-read-disable-request.md)、[`../concepts/protocol-contract-spec.md`](../concepts/protocol-contract-spec.md)（Spec/Contract/Protocol 权威定义）。
-> **状态**：术语表 v1.2（2026-11-21，product-architect，task-171/172）；**已拍板**（task-170 固定最小名词 + task-171 统一“协议”、收敛 Norm + task-172 不拆 skill/经验层）。新增/改名需用户/Lead 拍板并更新本表与索引。
+> **关联文档**：[`README.md`](README.md)、[`pre-read-gate.md`](pre-read-gate.md)、[`pre-read-protocols.md`](pre-read-protocols.md)（Protocol 定义/摘要/多维判定/例子）、[`pre-read-disable-request.md`](pre-read-disable-request.md)、[`../concepts/protocol-contract-spec.md`](../concepts/protocol-contract-spec.md)（Spec/Contract/Protocol 权威定义）。
+> **状态**：术语表 v1.3（2026-11-21，product-architect，task-171/172/173）；**已拍板**（task-170 固定最小名词 + task-171 统一“协议”、收敛 Norm + task-172 不拆 skill/经验层；task-173 多维判定/启动事件定义）。新增/改名需用户/Lead 拍板并更新本表与索引。
 
 ## 1. 五个 MVP 术语（唯一推荐 + 禁用同义词）
 
@@ -35,6 +35,8 @@
 | **Decisions 屏 / 拍板看板** | 现有 UI；**不是新 board**；Disable Request 显示在同一看板 | 写 `Decisions 屏`；禁止新造 “Disable Board / 关闭看板” |
 | **Read/读取** | 只表示“内容被投递进上下文”；不表示“理解/掌握” | 写 `Read Evidence` 或“读取（投递）”；不得写“已学会/已确认理解” |
 | **Skill / 经验（非术语）** | **已拍板（task-172）：MVP 不拆独立层**；必需流程知识写 `Protocol（规范类）`；经验只作 L2 提示，不进 Reading Set、不能替代协议；skill 保持宿主/团队外部能力，P1 有证据再拆 | 不把 skill/经验列为 Protocol 子类或 Reading Set 成员；需要时写“Protocol（规范类）/经验提示（非必读）” |
+| **Start Event（启动事件，解释性非术语）** | 生命周期转换中**创建/进入新 run/session/工作回合**的那一类（claim 后开始工作、run_start、新 work turn、恢复后继续工作）；触发 LP/start；**不是“读规范事件”**，也不等于所有生命周期转换（complete/retire/handoff 不是 start） | 写 `Start Event` 或“启动转换”；禁止“读规范事件/开始读事件/启动读事件” |
+| **Trigger Event（触发事件，解释性非术语）** | 任何导致 gate attempt 的条件（唤醒/压缩/通信/状态转换等）；它触发读，但**读不是事件类型**；trigger 不等于 start | 写 `Trigger Event`；禁止把“触发”与“开始”混用 |
 
 ## 3. 正误对照
 
@@ -54,3 +56,4 @@
 | 2026-11-21 | v1.0 | 首版（task-170）：6 个 MVP 术语（含 Norm） | product-architect |
 | 2026-11-21 | v1.1 | task-171：按用户拍板“规范和协议统称协议”，收敛 Norm 独立名词；术语收敛为 5 个（Pre-Read Gate/Reading Set/Protocol/Read Evidence/Disable Request）；Protocol 定义含规范类+CP/EP/LP；更新边界/正误/禁用词 | product-architect |
 | 2026-11-21 | v1.2 | task-172：新增“Skill/经验（非术语）”边界行——**MVP 不拆独立层已拍板**：流程知识写 Protocol（规范类）、经验只作 L2 提示不进 Reading Set、skill 外部能力 P1 再拆 | product-architect |
+| 2026-11-21 | v1.3 | task-173：新增“Start Event（启动事件）”“Trigger Event（触发事件）”解释性边界行——启动=生命周期转换（创建/进入新 run/session/工作回合），不是“读规范事件”；触发≠开始；协议分类为多维，Reading Set 取并集 | product-architect |

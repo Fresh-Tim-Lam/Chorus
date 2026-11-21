@@ -3,7 +3,7 @@
 > **用途**：定义 Chorus 运行时 **Agent**（不是 DSH 过渡期开发团队成员）的执行前语义，当前首篇为 **Agent Pre-Read Gate（预读门）**：每个 agent 自设“干活前必读什么 + 内容长度上限”，运行时在 claim/start/complete 门点强制并留下可审计 read evidence。也回答“读过 ≠ 理解/确认”，以及与 Task / Intent Contract / AGENTS / 记忆卡的边界。
 > **目标读者**：Lead、用户、dev-implementer（后续实现）、dev-reviewer（评审）、design-lead（后续人类 UI）、team-architect（与团队上下文规则对接）、slow-leader（overview 引用）。
 > **关联文档**：[`pre-read-gate.md`](pre-read-gate.md)（语义/门点/状态机/摘要/上下文/边界）、[`pre-read-schema.md`](pre-read-schema.md)（配置/证据/事件/协议/摘要 schema）、[`pre-read-options.md`](pre-read-options.md)（决策记录：Q1/Q4/P1（修正）/P3 已拍板、Q2/Q3 研讨中、P2/P4–P8 待拍板）、[`pre-read-protocols.md`](pre-read-protocols.md)（Protocol/摘要策略/skill/上下文/例子/用户原话）、[`pre-read-glossary.md`](pre-read-glossary.md)（MVP 最小术语 5 个 + 禁用同义词）、[`pre-read-disable-request.md`](pre-read-disable-request.md)（Q4 修正：Disable Request ↔ Decisions 映射）、[`pre-read-seminar-brief.md`](pre-read-seminar-brief.md)（Q2 内容分层/Q3 触发事件研讨素材与实验草案）；概念 [`../concepts/skill-tool-agent-capability.md`](../concepts/skill-tool-agent-capability.md)、[`../concepts/task-run-session-workitem.md`](../concepts/task-run-session-workitem.md)、[`../concepts/protocol-contract-spec.md`](../concepts/protocol-contract-spec.md)；上游事实 [`../../../src/runtime/README.md`](../../../src/runtime/README.md)、[`../../../src/daemon/workspace/workspace-brief.ts`](../../../src/daemon/workspace/workspace-brief.ts)、[`../../../.chorus/tasks/README.md`](../../../.chorus/tasks/README.md)、[`../../../.chorus/metrics/README.md`](../../../.chorus/metrics/README.md)、[`../../../AGENTS.md`](../../../AGENTS.md)、[`../../../team/memory/README.md`](../../../team/memory/README.md)、[`../team/operating-model.md`](../team/operating-model.md)、[`../intent/README.md`](../intent/README.md)。
-> **状态**：语义定义 v0.4（2026-11-21，product-architect，task-164/165/168/170/171）；**先文档、未实现**。Q1（bytes 权威 / tokens P1 辅助）已拍板；**Q4 修正（P3）**：默认必读、关闭只能发 Disable Request（复用 `/api/decisions`）、pending 仍强制、用户 approve 才关闭、reject 保持；**P1 修正**：MVP 统一 Protocol（规范类+CP/EP/LP），Norm 收敛；**task-171 已定**：方案2 摘要（hash+关键条款摘要/版本化）、skill/经验建议、上下文边界、例子规则；P2/P4–P8 待拍板；Q2/Q3 研讨中；MVP 术语 5 个。
+> **状态**：语义定义 v0.5（2026-11-21，product-architect，task-164/165/168/170/171/172/173）；**先文档、未实现**。Q1（bytes 权威）已拍板；**Q4 修正（P3）**：默认必读、关闭只能发 Disable Request、pending 仍强制、用户 approve 才关闭；**P1 修正**：MVP 统一 Protocol（规范类+CP/EP/LP）；**task-171/172/173 已定**：方案2 摘要、skill/经验不拆层、上下文边界、多维协议/启动事件/唤醒压缩判定；P2/P4–P8 待拍板；Q2/Q3 研讨中；MVP 术语 5 个。
 
 ## 职责
 
@@ -56,11 +56,11 @@
 
 | 文件 | 内容 | 状态 |
 |---|---|---|
-| [`pre-read-gate.md`](pre-read-gate.md) | Pre-Read Gate 定义表、门点（含 CP/EP/LP）、状态机、超限/触发/频率、摘要策略、上下文边界、例子判定、Disable Request、边界、实现落点 | 语义 v0.4 |
+| [`pre-read-gate.md`](pre-read-gate.md) | Pre-Read Gate 定义表、门点（含 CP/EP/LP）、状态机、超限/触发/频率、摘要策略、上下文边界、**多维判定矩阵（启动事件/唤醒/压缩）**、Disable Request、边界、实现落点 | 语义 v0.5 |
 | [`pre-read-schema.md`](pre-read-schema.md) | 配置/证据/事件 schema、存储、校验/版本/失效、Protocol（规范类+CP/EP/LP）+ 版本化摘要字段、Disable Request 状态 | schema v0.4 |
-| [`pre-read-options.md`](pre-read-options.md) | 决策记录：Q1/Q4（修正）/P1（修正）/P3/task-171 已定；Q2/Q3 研讨中；P2/P4–P8 待拍板；Q5–Q8 待确认；内部默认 | 已拍板 + 研讨中 + 待拍板 |
-| [`pre-read-protocols.md`](pre-read-protocols.md) | 用户 task-168 原话（逐字）、Protocol（规范类+CP/EP/LP）类型表、摘要策略（hash+关键条款摘要/版本）、触发矩阵、团队行为组合、skill/经验判断、上下文边界、两个例子、P1/P3 已拍板、P2/P4–P8 待拍板 | 设计模型 v0.3 |
-| [`pre-read-glossary.md`](pre-read-glossary.md) | **MVP 最小术语表（5 个）**：Pre-Read Gate / Reading Set / Protocol（含 CP/EP/LP） / Read Evidence / Disable Request；唯一推荐名 + 禁用同义词 + 与 Decision/Intent/Contract 边界 | 已拍板 v1.1 |
+| [`pre-read-options.md`](pre-read-options.md) | 决策记录：Q1/Q4（修正）/P1（修正）/P3/task-171/172/173 已定；Q2/Q3 研讨中；P2/P4–P8 待拍板；Q5–Q8 待确认；§2.3 待定清单/§2.4 多维判定 | 已拍板 + 研讨中 + 待拍板 |
+| [`pre-read-protocols.md`](pre-read-protocols.md) | 用户原话、Protocol（规范类+CP/EP/LP）类型表、摘要策略、触发矩阵、团队组合、skill/经验、上下文边界、**多维判定矩阵+启动事件/唤醒/压缩结论**；P1/P3 已拍板、P2/P4–P8 待拍板 | 设计模型 v0.4 |
+| [`pre-read-glossary.md`](pre-read-glossary.md) | **MVP 最小术语表（5 个）**：Pre-Read Gate / Reading Set / Protocol（含 CP/EP/LP） / Read Evidence / Disable Request；含 Start Event/Trigger Event 解释性边界 | 已拍板 v1.3 |
 | [`pre-read-disable-request.md`](pre-read-disable-request.md) | Q4 修正语义：默认必读、只能发 Disable Request（复用 `/api/decisions`/Decisions 屏）、pending 仍强制、approve 才关闭、reject 保持；Decision kind/字段/发起/审批/幂等/审计/metrics kind 映射 | 已拍板 v1 |
 | [`pre-read-seminar-brief.md`](pre-read-seminar-brief.md) | 研讨素材：目标/必答问题、五层内容分层、Protocol/摘要/skill/上下文/例子、E1–E6 触发事件、边界、Q2/Q3/协议实验、议程、Top 14 分歧 | 研讨素材 v0.3 |
 
@@ -73,3 +73,4 @@
 | 2026-11-21 | v0.2 | task-168：新增 `pre-read-protocols.md`（Norm/CP/EP/LP、触发矩阵、团队行为组合、用户原话）；gate/schema/options/seminar-brief 同步协议扩展与 P1–P8 待拍板；索引/状态更新 | product-architect |
 | 2026-11-21 | v0.3 | task-170：新增 `pre-read-glossary.md`（6 术语）与 `pre-read-disable-request.md`（Q4 修正/Decision 映射）；P1/P3 标已拍板；gate/schema/options/protocols/seminar-brief 同步；索引/状态更新 | product-architect |
 | 2026-11-21 | v0.4 | task-171：MVP 统一 Protocol（Norm 收敛）；新增摘要策略/skill 判断/上下文边界/例子；术语 v1.1（5 个）；gate v0.4/schema v0.4/options v0.4/protocols v0.3/seminar v0.3；索引/状态更新 | product-architect |
+| 2026-11-21 | v0.5 | task-173：多维协议判定、Start Event 定义、唤醒/压缩规则；gate v0.5/protocols v0.4/glossary v1.3/options v0.6；索引/状态更新 | product-architect |

@@ -3,7 +3,7 @@
 > **用途**：记录 Pre-Read Gate 的**已拍板决定**（Q1/Q4/P1/P3/task-171）、**研讨中**问题（Q2 内容设计、Q3 触发时机），以及 task-168/171 引出的协议类型、摘要策略、skill/经验、上下文边界、触发矩阵与待拍板项；同时保留待确认项与内部默认。本文是**议题素材**，不是替用户拍板；Q2/Q3 由 Lead 直接主持研讨、用户拍板。
 > **目标读者**：用户、Lead（研讨主持/门禁）、dev-implementer（实现前确认）、design-lead（P1 UI）、dev-reviewer、team-architect（网络/组织语义）、研讨参与者。
 > **关联文档**：[`README.md`](README.md)、[`pre-read-gate.md`](pre-read-gate.md)、[`pre-read-schema.md`](pre-read-schema.md)、[`pre-read-protocols.md`](pre-read-protocols.md)（Protocol/摘要/skill/上下文/例子 + 用户原话）、[`pre-read-glossary.md`](pre-read-glossary.md)（MVP 最小术语）、[`pre-read-disable-request.md`](pre-read-disable-request.md)（Q4 修正语义 + Decision 映射）、[`pre-read-seminar-brief.md`](pre-read-seminar-brief.md)（研讨素材）。
-> **状态**：v0.5（2026-11-21，product-architect，task-164/165/168/170/171/172）；**Q1/Q4（修正）已拍板**；**P1 修正/P3 已拍板**；**task-171 已定（摘要方案2、术语统一、上下文边界、例子）；task-172 已拍板：MVP 不拆 skill/经验层**；**Q2/Q3 研讨中**；**P2/P4–P8 待拍板**；Q5–Q8 待确认；详见 §2.3 待定清单。
+> **状态**：v0.6（2026-11-21，product-architect，task-164/165/168/170/171/172/173）；**Q1/Q4（修正）已拍板**；**P1 修正/P3 已拍板**；**task-171 已定（摘要方案2、术语统一、上下文边界）；task-172 已拍板：MVP 不拆 skill/经验层；task-173 已定：多维协议/启动事件/唤醒压缩**；**Q2/Q3 研讨中**；**P2/P4–P8 待拍板**；Q5–Q8 待确认；详见 §2.3/§2.4。
 
 ## 0. 使用方式
 
@@ -107,6 +107,18 @@
 | **摘要细节** | 关键条款选取粒度/维护者；摘要审批 UI/流程（P1）；何条件下允许回退全文；摘要存储路径/保留 |
 | **Disable Request 细节** | 审批时 config revision 变化的 stale 处理；re-enable 权限（是否 P1 限人类）；局部关闭（按 source/network）是否做；Decision 是否加 category 字段；4 个 metrics kind 登记 |
 
+### 2.4 task-173 已定：多维协议、启动事件、唤醒/压缩
+
+> 用户对“发消息/启动事件/定时唤醒/上下文压缩”的语义补充已并入；**分类是多维而非互斥桶**，详细矩阵见 [`pre-read-protocols.md`](pre-read-protocols.md) §4.11、[`pre-read-gate.md`](pre-read-gate.md) §5.1。
+
+| # | 状态 | 结论 | 说明 |
+|---|---|---|---|
+| T6 | **已定（task-173）** | 动作可同时是 CP/EP/LP，Reading Set 取**并集**，不二选一；证据保留维度标签 | D1 消息交换→CP；D2 类型化事件→EP；D3 新 run/session/工作回合→LP/start |
+| T7 | **已定** | 发任务消息通常 **CP +（若载荷是类型化事件）EP**；纯文本仅 CP；只发事件仅 EP；“发消息协议”=CP，事件协议按需 | 不是“发消息就一定 EP”；只有 typed event 契约/载荷才加 EP |
+| T8 | **已定** | **Start Event** = 创建/进入新 run/session/工作回合的生命周期转换；**不是“读规范事件”**；读是 gate 结果；complete/retire/handoff 不是 start | 定义见 glossary v1.3 |
+| T9 | **已定** | 定时唤醒：只唤醒/检查/通知（不启动工作回合）→ **不读 start 协议**；开启新工作回合 → 必须走 LP/start + Reading Set；不能一刀切 | 纯唤醒不产生 start，但若发消息/事件仍按 CP/EP |
+| T10 | **已定** | 上下文压缩：**不是启动事件**；下一次工作动作前必须重读/刷新 Reading Set（reason=`memory_compaction`），旧 evidence `stale`；不得跳过 | 压缩是上下文生命周期事件，不等于新 start |
+
 
 
 ## 3. 待确认（Q5–Q8，未进入本次研讨）
@@ -155,3 +167,4 @@
 | 2026-11-21 | v0.3 | task-170：P1（Norm+CP/EP/LP 四类）与 P3（默认必读、审核式自关/复用 Decision Board）标已拍板；Q4 修正为 Disable Request 语义（pending 仍强制、approve 才关闭、reject 保持）；P2/P4–P8 仍待拍板；新增术语表/Disable Request/映射链接与 D12 | product-architect |
 | 2026-11-21 | v0.4 | task-171：P1 修正为统一 Protocol（Norm 收敛）；新增 §2.2 task-171 已定/建议（摘要方案2、术语、skill/经验、上下文、例子）；状态/链接同步 | product-architect |
 | 2026-11-21 | v0.5 | task-172：skill/经验“不拆层”由建议改为**已拍板**；新增 §2.3 仍待拍板/待定汇总（P2/P4–P8、Q2/Q3、Q5–Q8、摘要/Disable Request 细节）；状态/changelog 同步 | product-architect |
+| 2026-11-21 | v0.6 | task-173：新增 §2.4 已定（多维协议并集、发消息 CP/EP、Start Event 定义、定时唤醒分纯唤醒/启动工作回合、压缩非启动但下一次工作前重读）；状态/changelog 同步 | product-architect |

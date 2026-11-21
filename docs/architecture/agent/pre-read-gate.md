@@ -1,9 +1,9 @@
-# Agent Pre-Read Gate（预读门）语义 v0.4
+# Agent Pre-Read Gate（预读门）语义 v0.5
 
 > **用途**：定义 Chorus 运行时 Agent 的“干活前必读”能力：per-agent 配置、Reading Set、内容长度上限（可调）、超限策略、触发时机、claim/start/complete 与通信/事件/生命周期门点、可审计 Read Evidence、Protocol hash+摘要策略、上下文防篡改边界、Disable Request；说明它与 Task / Intent Contract / AGENTS / 记忆卡 / DSH 过渡期 / Decision 的边界。
 > **目标读者**：Lead、用户、dev-implementer、dev-reviewer、design-lead（P1 UI）、team-architect（与上下文规则/网络对接）。
 > **关联文档**：[`README.md`](README.md)、[`pre-read-schema.md`](pre-read-schema.md)（配置/证据/事件/协议 schema）、[`pre-read-options.md`](pre-read-options.md)（决策记录：Q1/Q4/P1（修正）/P3 已拍板、Q2/Q3 研讨中、P2/P4–P8 待拍板）、[`pre-read-protocols.md`](pre-read-protocols.md)（Protocol/摘要/触发矩阵/skill/上下文/例子）、[`pre-read-glossary.md`](pre-read-glossary.md)（MVP 最小术语）、[`pre-read-disable-request.md`](pre-read-disable-request.md)（Q4 修正 + Decision 映射）、[`pre-read-seminar-brief.md`](pre-read-seminar-brief.md)（Q2/Q3 研讨素材）；上游 [`../../../src/runtime/README.md`](../../../src/runtime/README.md)、[`../../../src/daemon/workspace/workspace-brief.ts`](../../../src/daemon/workspace/workspace-brief.ts)、[`../../../.chorus/tasks/README.md`](../../../.chorus/tasks/README.md)、[`../intent/README.md`](../intent/README.md)。
-> **状态**：语义 v0.4（2026-11-21，product-architect，task-164/165/168/170/171）；**规划，未实现**。P0 = agent 自设 + 无人类 UI；**P1 修正：MVP 统一 Protocol（规范类+CP/EP/LP），Norm 收敛**；**P3：默认必读/审核式关闭**；**task-171：方案2 摘要、skill/经验建议、上下文边界、例子规则**；P2/P4–P8 待拍板；Q2/Q3 研讨中。
+> **状态**：语义 v0.5（2026-11-21，product-architect，task-164/165/168/170/171/173）；**规划，未实现**。P0 = agent 自设 + 无人类 UI；**P1 修正：MVP 统一 Protocol（规范类+CP/EP/LP），Norm 收敛**；**P3：默认必读/审核式关闭**；**task-171：方案2 摘要、上下文边界**；**task-172：skill/经验不拆层**；**task-173：多维协议/启动事件/唤醒压缩判定**；P2/P4–P8 待拍板；Q2/Q3 研讨中。
 
 ## 0. 一句话
 
@@ -133,19 +133,32 @@ error（内部错误）──▶ blocked（fail closed，不静默降级）
 
 - Q3 还需回答：用户触发 / Agent 间通信 / 节律唤醒 / 记忆压缩后 / 源-config 变更分别是否触发、事件→门点映射、去重与压缩后重读规则（见 [`pre-read-seminar-brief.md`](pre-read-seminar-brief.md) §3）。
 
-### 5.1 判定规则与两个例子（task-171 定义）
+### 5.1 多维判定：协议类型、启动事件、唤醒/压缩（task-171/173）
 
-- **R1 动作主性质**：发/收消息（信封/寻址/ack/格式）→ **CP**；产生/消费类型化事件（payload/schema/幂等）→ **EP**；状态转换 → **LP**。
-- **R2 两者都涉及 → Reading Set 取并集**，不得只读其一；证据记两个 protocol id。
-- **R3 “启动”只指新工作单元/run/生命周期转换**（claim/start/run/transition）；唤醒/通知本身不自动等于启动。
-- **R4 实际导致通信/事件/转换的事件仍按 R1 触发**，不因“不算启动”跳过。
-- **R5 唤醒若打开新 run/work turn → LP/start（G2）；记忆压缩是上下文生命周期事件，永不等于启动，但触发重投/刷新。**
+> **分类是多维向量，不是互斥桶**：一个动作可同时是通信（CP）+ 事件（EP）+ 生命周期（LP/start）+ 规范类内容需求；**Reading Set 取并集**，不能二选一。完整矩阵/理由见 [`pre-read-protocols.md`](pre-read-protocols.md) §4.11。
 
-| 例子 | 判定 | 说明 |
-|---|---|---|
-| Agent 间发任务消息前 | **CP +（若承载/触发类型化任务事件）EP；不是二选一** | CP 管消息信封；EP 管 `task.assigned` 等事件载荷；同一动作并集 |
-| 定时唤醒 | **触发事件；只有开启新 run 才算启动** | 否则仅 `on_event` 刷新，不产生 start |
-| 记忆压缩后 | **上下文生命周期事件，不算启动** | 下一次工作动作前重投/刷新（reason=`memory_compaction`） |
+**判定维度**：
+- **D1 CP**：两个及以上主体间**交换消息**（信封/寻址/顺序/ack/格式）→ 读 CP（“发消息协议”）。
+- **D2 EP**：**产生/消费类型化事件**（已登记 kind/schema/幂等）→ 读 EP；“发消息动作”不自动等于 EP，只有发送动作有 typed 事件契约或载荷是 typed event 才加 EP。
+- **D3 LP/start**：**创建/进入新 run/session/工作回合** → 读 LP（标记 Start Event）。
+- **D4 内容需求**：对应维度要求的 Protocol（含摘要）进入 Reading Set。
+- **D5 并集**：`Reading Set = ∪(适用维度)`；按 protocol_id+version+hash 去重，证据保留维度标签。
+- **D6 读 ≠ 事件**：读协议是 gate 的结果/动作；Start Event 是触发 gate 的生命周期对象，不是“读规范事件”。
+
+**Start Event（启动事件）**：生命周期转换中**创建或进入新的 run/session/工作回合**的那一类（claim 后开始工作、run_start、进入新 work turn、恢复后继续工作）→ 触发 LP/start + Reading Set。**不是**“读规范事件”；**不等于所有生命周期转换**（complete/retire/handoff 不是 start）；通知/唤醒/压缩本身不是 start。
+
+| 动作（示例） | CP | EP | LP/start | Reading Set/结论 |
+|---|---|---|---|---|
+| Agent 间纯文本通知 | ✅ | ❌ | ❌ | 仅 CP（“发消息协议”） |
+| Agent 间发任务消息（载荷是 typed event） | ✅ | ✅ | ❌（除非同时开新工作回合） | **CP + EP 并集，不是二选一** |
+| 只发 typed event、无消息 | ❌ | ✅ | ❌ | 仅 EP |
+| claim 后开始工作 / run_start / 新 work turn | 视情况 | 视情况 | ✅ Start | LP + 适用 CP/EP + 规范类；Start 触发 gate |
+| complete / retire / handoff | 视情况 | 视情况 | ❌（非 start，仍是 LP） | LP + 适用协议；不是 start |
+| 定时唤醒：只唤醒/检查/通知 | ❌ | ❌（除非发事件） | ❌ | **不读 start 协议**；发消息/事件则对应 CP/EP |
+| 定时唤醒：开启新工作回合 | 视情况 | 视情况 | ✅ Start | LP/start + Reading Set，不得跳过 |
+| 上下文压缩 | ❌ | ❌ | ❌（不是 start） | 下一次工作动作前**重读/刷新 Reading Set**（reason=`memory_compaction`）；旧 evidence stale |
+
+**例子结论**：① 任务消息=CP+（若载荷 typed event）EP，读“发消息协议”与事件协议；纯文本仅 CP、纯事件仅 EP。② 启动事件=生命周期转换，不是“读规范事件”；读是 gate 结果。③ 定时唤醒不能一刀切：纯唤醒/检查不读 start 协议，开启新工作回合才走 LP/start。④ 压缩不是启动，但下一次工作前必须重读/刷新（reason=memory_compaction），旧 evidence stale，不得跳过。
 
 ## 6. 长度上限与超限策略（概览；Q1 已拍板，Q2 研讨中）
 
@@ -275,3 +288,4 @@ error（内部错误）──▶ blocked（fail closed，不静默降级）
 | 2026-11-21 | v0.2 | task-168：新增 Norm/CP/EP/LP 类型定义行、G-send/G-emit/G-consume/G-transition 协议门点、§6.1 频率↔长度候选、边界与 MVP 表更新；链接 `pre-read-protocols.md`（待拍板模型） | product-architect |
 | 2026-11-21 | v0.3 | task-170：P1（四类）与 P3（审核式关闭）落地；启用默认改为“已有配置默认 enabled=true、不能直接 false、只能 Disable Request”；§9 增关闭/审批行；§10 增 Decision 边界；链接术语表/Disable Request | product-architect |
 | 2026-11-21 | v0.4 | task-171：统一 Protocol（Norm 收敛为规范类）；§5.1 例子判定；§6.2 摘要策略（方案2）；§8.1 上下文边界；定义表/边界/MVP 表更新；术语/协议/摘要/例子同步 | product-architect |
+| 2026-11-21 | v0.5 | task-173：§5.1 改为**多维判定矩阵**（CP/EP/LP/start 并集）；Start Event 定义；定时唤醒分纯唤醒/启动工作回合；压缩非启动但下一次工作前重读（reason=memory_compaction，旧 evidence stale）；changelog | product-architect |
