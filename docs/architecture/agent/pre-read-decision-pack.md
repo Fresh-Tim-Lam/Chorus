@@ -335,8 +335,22 @@
 - **D3** 是否支持局部关闭（source/network）
 - **D4** Decision 是否增加 category 字段
 
+## 4. 工作区筛选/跨区拍板（用户 task-181/182/185 批注）
+
+用户指出拍板左栏应多一栏表示不同工作区；task-182 明确横向列出所有名字；**task-185 纠正：不是只读名单，要能看所有工作区 decisions 并在线拍板**。契约独立于本数据包 22 条 Decision，设计见 [`decision-workspace-scope.md`](decision-workspace-scope.md)。
+
+- **P0（已定方向）**：控制面/Electron main 枚举所有已注册 workspace root，读取各自 `.chorus/decisions.jsonl`，按 `(workspaceId,id)` 包装合并给 renderer；工作区条显示所有名字 + 真实计数 + 两轴筛选；**在线 daemon 可 resolve，离线可看不可拍、提交禁用并提示**。
+- **不改 DecisionRecord schema、不重写 journal、历史 22 条无需字段**：workspaceId 由控制面读取时包装（来自 `workspace.json`，缺失则目录名+inferred）；旧记录惰性归属当前 root。
+- **resolve 路由**：renderer → 控制面 IPC → 所属 workspace 的 daemon `/api/decisions/:id/resolve`（user-only）；离线/未运行不写文件、不伪造成功；409/410 按原 API 透传。
+- **禁止**：renderer 直接写 `.chorus/decisions.jsonl`；服务端跨 root `all` 聚合；重复 workspaceId 静默合并。
+- 跨区 ID 用 `(workspaceId,id)` 限定；离线/不可读计数 `—`/degraded，不冒充 0；横向滚动不换行；“瀑布”若指 masonry 待确认。
+- **仍待确认**：W5 unreadable/缓存细节、W6 样式/瀑布、QW10 P0 根列表来源、QW11 离线是否 P1 支持启动重试、QW12 可见性/权限。
+
 ## 变更记录
 
 | 日期 | 版本 | 变更 | 作者 |
 |---|---|---|---|
 | 2026-11-21 | v0 | 首版（task-174）：22 条 Decision payload + 人读明细；13 阻塞/9 可后置 | product-architect |
+| 2026-11-21 | v0.1 | task-181：新增 §4 工作区筛选契约，链接 `decision-workspace-scope.md`；数据包条目不变 | product-architect |
+| 2026-11-21 | v0.2 | task-182：§4 按用户拍板修订——列出所有已注册/可见工作区名字、横向滚动不换行、不显示“当前”单项；“瀑布”待确认；P0 需最小名单 | product-architect |
+| 2026-11-21 | v0.3 | task-185：§4 纠正“只读名单”——控制面枚举所有 root、读各自 decisions.jsonl、按 (workspaceId,id) 包装合并；P0 看所有工作区 + 在线拍、离线仅看；不改 schema/不重写 journal/renderer 不写 JSONL | product-architect |

@@ -1,7 +1,7 @@
-﻿# 拍板看板 MVP：UI 设计与交互草案（v0.1）
+# 拍板看板 MVP：UI 设计与交互草案（v0.1）
 
-> **任务**：task-176 / task-179。目标是把 22 条 pending decision（D-0001..D-0022，13 阻塞 / 9 可后置）变成用户可审阅、**选项 + 自由文本 + 单提交**的**拍板看板**，不再淹没在会话里。
-> **状态**：**task-179 已更新**：删除独立 action 按钮，改为选项 + 自由文本 + 单提交；task-177 已按 v0.11 收编为 DecisionPage（普通 PageType）。本文的列表/详情/API/键盘/aria 设计继续有效；位置/页面归属以 [`frontend-main-state.md`](frontend-main-state.md) §10.7 和 [`frontend-layout-unified-v11.md`](frontend-layout-unified-v11.md) 为准。本文只写设计，不写 `src/`，不 commit。
+> **任务**：task-176 / task-179 / task-180。目标是把 22 条 pending decision（D-0001..D-0022，13 阻塞 / 9 可后置）变成用户可审阅、**选项 + 自由文本 + 单提交**的**拍板看板**，不再淹没在会话里。
+> **状态**：**task-179/180 已更新**：task-179 删除独立 action 按钮改单提交；task-180 进一步改为 A/B/C + 自由填写同一 radio group（选选项时 textarea 禁用、不再 option+note），并加工作区第二维筛选；task-177 已按 v0.11 收编为 DecisionPage（普通 PageType）。本文的列表/详情/API/键盘/aria 设计继续有效；位置/页面归属以 [`frontend-main-state.md`](frontend-main-state.md) §10.7 和 [`frontend-layout-unified-v11.md`](frontend-layout-unified-v11.md) 为准。本文只写设计，不写 `src/`，不 commit。
 > **读取源**（设计判断依据，非 Lead 转述）：
 > 1. `.chorus/decisions.jsonl` 当前 22 条 pending 真数据（字段、blocking/options/recommendation/risk/evidence 实测）。
 > 2. `src/daemon/http/decision-routes.ts`、`src/contracts/decision/validation.ts`、`src/daemon/decisions/decision-store.ts`：API/状态/校验。
@@ -105,6 +105,7 @@
 - 标题：`拍板看板` / `Decision Inbox` 小 eyebrow；副标题 `22 个待决 · 13 个阻塞`。
 - 统计：两张 stat 卡（13 阻塞 / 9 可后置），阻塞用危险色，可后置用中性。
 - 筛选（`role=group`，按钮 `aria-pressed`）：`全部 22` / `阻塞 13` / `可后置 9` / `已决 0`。筛选只改列表，不改主区当前详情；若当前项被筛掉，自动选该筛选第一条。
+- **工作区第二维筛选（task-180/184）**：状态筛选**上方**加一行 `工作区  [全部已注册/可见工作区名字]`，横向滚动、不换行；**不显示“当前工作区”单项**；当前 active 高亮；P0 只当前 daemon 有真实计数，其他 `—`/离线；`DecisionRecord` 无 `workspaceId`，多工作区切换/计数待 API 扩展（见 `decisions-workspace-strip.md`、`decisions-page-ui-fix.md` §6）。
 - 分组标题：`阻塞实现 13`（红色）→ 行；`可后置 9`（中性）→ 行。行内顺序按 ID 升序（当前 D-0001..D-0022；P1 可按风险/更新时间）。
 - 行：`D-0001` + `选择` + `阻塞` + 标题 + `风险 high · product-architect`；选中行琥珀描边；标题单行省略，避免撑破 308px。
 - 空筛选：`当前筛选没有决策。`；真正空：列表空 + 主区空态。
@@ -146,39 +147,44 @@
 - `下一条 J` / `J`：在同一筛选列表中前进；到末尾停在末尾（不循环，避免误拍板）；到末尾时提示“已到最后一条”。
 - 选择后不自动提交；用户可在同一 composer 中改选项/文本，再按唯一 `提交`。
 
-### 3.3 单提交 composer（task-179）
+### 3.3 单提交 composer（task-179 / task-180）
 
 ```text
 ┌ DecisionPage · D-0001 ─────────────────────────────────────────────┐
 │ summary / recommendation / risk / evidence                          │
-│ 选项（单选，可取消选择？P0：选中后点同项不取消；默认不预选）         │
+│ 选项（一个 fieldset / 一个 radio name）                              │
 │  ( ) A · 最小可审计      ( ) B · front-matter      ( ) C · config   │
-│ 自由文本（拒绝 / 要求修改 / 部分接受 / 补充条件）                    │
+│  ( ) 自由填写（拒绝 / 要求修改 / 部分接受 / 补充条件）                 │
+│ 自由文本（仅选“自由填写”时启用；选 A/B/C 时 disabled）              │
 │ ┌─────────────────────────────────────────────────────────────────┐ │
 │ │ 例：拒绝 B；A 可接受但需补 ...                                    │ │
 │ └─────────────────────────────────────────────────────────────────┘ │
-│ 映射：未选选项 + 文本 → request_changes(note)                       │
-│ [ 提交 ]（无选项且空文本时 disabled）                                │
+│ 映射：A/B/C → choose/approve；自由填写+文本 → request_changes       │
+│ [ 提交 ]（未选/自由填写空文本时 disabled）                          │
 └────────────────────────────────────────────────────────────────────┘
 ```
 
 - **没有**“确认选择 / 拒绝 / 要求修改”三个并列按钮；只有 `提交`。
-- 默认**不预选**推荐项；推荐块只提示，用户必须明确选择或写文本。
+- 默认**不预选**推荐项；推荐块只提示，用户必须明确选择 A/B/C 或“自由填写”。
+- **自由填写本身是一个 radio 选项**，与 A/B/C 同一个 radio group，只能选一个；不是与选项并列的备注框。
+- A/B/C 选中时自由文本 disabled，**不发送 note**；自由填写选中时文本启用且必填；空文本不能提交。
 - 自由文本是用户意图 note，不是 action selector；可写“拒绝/要求修改/部分接受/补充条件”。UI 不根据关键词猜 action。
-- 提交前实时显示**当前映射**（aria-live polite），例如“已选 A → choose”“未选选项 + 文本 → request_changes”“请选择选项或填写文本”。
+- 提交前实时显示**当前映射**（aria-live polite）。
 - 提交后**直接执行一次** resolve；不弹二次确认（用户明确“单提交”）；错误保留 composer 内容，允许重试。
 
 ### 3.4 action 映射（用户不选 action，系统映射）
 
 | 用户输入 | kind=choose | kind=approve/confirm/escalate |
 |---|---|---|
-| 选中一个 option + 文本（可空） | `action:'choose', optionId, note=文本` | `action:'approve', note=文本`（选项只表示“批准”；不发送 optionId） |
-| 未选 option + 文本非空 | `action:'request_changes', note=文本` | `action:'request_changes', note=文本` |
-| 未选 option + 文本空 | **不可提交（disabled）** | **不可提交（disabled）** |
+| 选中 A/B/C 中的一个 | `{ action:'choose', optionId }`；**无 note** | `{ action:'approve' }`；**无 optionId、无 note** |
+| 选中“自由填写” + 文本非空 | `{ action:'request_changes', note:文本 }` | `{ action:'request_changes', note:文本 }` |
+| 选中“自由填写” + 文本空 | **不可提交（disabled）** | **不可提交（disabled）** |
+| 未选任何 radio | **不可提交（disabled）** | **不可提交（disabled）** |
 
-- 对当前 22 条（全部 choose）：选 A/B/C → `choose`；不选且写文本 → `request_changes`；不选不写 → 不能提交。
+- 对当前 22 条（全部 choose）：选 A/B/C → `choose`；自由填写 + 文本 → `request_changes`；未选/空文本 → 不能提交。
+- **不再允许“选中 option + note”**；A/B/C 选中时 note 不进入 payload。
 - **自由文本表达“拒绝”时仍记 request_changes + note**，不调用 `reject`，不伪造 reject；将来若需要真 reject 语义，另立设计/API 决策。
-- `approve/confirm/escalate` 的 composer 渲染一个“批准”控制作为 option（不发送 optionId）；未选“批准”且写文本 → request_changes；未选且空 → disabled。
+- `approve/confirm/escalate` 的“批准”与“自由填写”同一 radio group；批准选中时文本禁用；未选/空文本 disabled。
 - 任何文本都不参与选择 option；`choose` 必须 optionId，`request_changes` 必须 note（API 校验）。
 
 ### 3.5 事实源边界（resolve 后的程序化写入）
@@ -262,8 +268,8 @@ POST /api/decisions/D-0003/resolve
 ```
 
 - 不发送 `reject`：自由文本拒绝也记 `request_changes` + note；真 reject 另立设计。
-- `approve/confirm/escalate` 的“批准” option 选中 → `{action:'approve', actor:'user', note?}`，不发送 optionId。
-- 未选 option 且文本空 → 提交按钮 disabled；不发送空 request_changes。
+- `approve/confirm/escalate` 的“批准” radio 选中 → `{action:'approve', actor:'user'}`，不发送 optionId/note。
+- 未选 radio 且自由填写文本空 → 提交按钮 disabled；不发送空 request_changes。
 - `actor` 固定 `user`；agent 不能拍板。
 - `choose` 必须 optionId；`request_changes` 必须 note（API 校验）；`approve` note 可选。
 - 成功才把本地记录置 resolved；失败按 400/403/404/409/410 展示；不伪造 revision。
@@ -319,9 +325,9 @@ POST /api/decisions/D-0003/resolve
 | Q1 | 位置：新增 Activity `拍板`（第 2 位） vs 复用 Workspace 卡片？ | 新增 Activity；v0.11 已确认只切左栏/DecisionPage |
 | Q2 | Activity `拍板` 只切左栏、列表点击才开 DecisionPage；是否确认？ | v0.11 按 v0.8 规则确认；文档 §10.7 |
 | Q3 | badge 显示 `22` 还是 `13`（阻塞）？ | 显示 pending 总数 22；aria 同时说 13 阻塞；sidebar stat 显示 13 |
-| Q4 | 选中 option 后文本是否可为空？ | 可空：option → choose/approve；文本仅作 note |
+| Q4 | 自由填写是否必须文本？ | 是；A/B/C 选中时 textarea disabled 且不发 note |
 | Q5 | 自由文本写“拒绝”是否要真 reject？ | **不**；MVP 一律 request_changes + note；真 reject 另立设计 |
-| Q6 | 是否允许取消已选 option？ | P0 不允许点同项取消；重新加载/清空按钮 P1；当前按“选中即映射” |
+| Q6 | 是否允许取消已选 radio？ | P0 不允许点同项取消；重新加载/清空 P1；当前按“选中即映射” |
 | Q7 | 历史入口：sidebar 筛选 `已决` 是否足够？ | 足够；不单独做 History 页面 |
 | Q8 | 22 条是否合并成“批量推荐接受”？ | MVP 不做；批量拍板需要单独风险设计 |
 | Q9 | 是否需要 resolve 后立即显示 materializer 状态？ | MVP 不显示；P1 可在已决记录上展示“程序化写入成功/失败/未执行” |
@@ -347,5 +353,9 @@ POST /api/decisions/D-0003/resolve
 - [ ] 事实源边界文案可见；API 成功才更新；失败保留文本可重试。
 - [ ] 空/加载/错误/已决只读；键盘/aria 可用。
 - [ ] 未改 src/权威文档/AGENTS；未 commit。
+
+
+
+
 
 

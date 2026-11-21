@@ -114,7 +114,7 @@ Activity 拍板点击 ──▶ 只切 sidebar owner=decisions，MainState 不�
 1. 用户在 Activity 点 **拍板**：只看到左栏列表，主区仍是当前 Page（保留）。
 2. 左栏默认 `全部`，按阻塞/可后置分组；badge 22，stat 13/9；筛选/搜索/键盘上下移动。
 3. 点击 `D-0001`（或 Enter）：若已有 DecisionPage → 聚焦 D-0001 tab；否则按 §2.2 打开/新建。
-4. DecisionPage 内：summary/options/recommendation/risk/evidence；**选项 + 自由文本 + 单提交**（task-179，无独立 action 按钮）。选 option → choose/approve；未选 + 文本 → request_changes(note)；未选 + 空 → disabled；文本拒绝不伪造 reject；actor=user；失败不伪造。
+4. DecisionPage 内：summary/options/recommendation/risk/evidence；**选项（A/B/C + 自由填写同一 radio group）+ 单提交**（task-179/180，无独立 action 按钮）。A/B/C → choose/approve（不带 note）；自由填写 + 文本 → request_changes(note)；未选/空 → disabled；文本拒绝不伪造 reject；actor=user；失败不伪造。
 5. 拍板成功：badge/列表更新；当前 tab 变只读已决，**不自动关闭**；用户可点下一条，或关闭 tab。
 6. 关闭最后一个 decision tab：Page 消失，回 Single/Empty；左栏列表/筛选保留。
 7. 刷新/重进：P0 页面/scene 仅内存，列表重新拉；不假装保持。
@@ -199,4 +199,5 @@ Activity 拍板点击 ──▶ 只切 sidebar owner=decisions，MainState 不�
 | Q6 | 是否把 dockview 整栏拖拽列入 P1/P2 产品规划？ | 目前只作样例，不进 P0；需另行立项评估与 MainState 的冲突 |
 | Q7 | Activity badge 显示 22 总数、sidebar 显示 13/9；是否确认？ | 确认 |
 | Q8 | 是否保留 `拍板` 左栏的历史筛选，不单独做 History 页面？ | 保留筛选 |
+
 

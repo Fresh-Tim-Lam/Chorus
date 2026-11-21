@@ -3,7 +3,7 @@
 > **用途**：定义 Chorus 运行时 **Agent**（不是 DSH 过渡期开发团队成员）的执行前语义，当前首篇为 **Agent Pre-Read Gate（预读门）**：每个 agent 自设“干活前必读什么 + 内容长度上限”，运行时在 claim/start/complete 门点强制并留下可审计 read evidence。也回答“读过 ≠ 理解/确认”，以及与 Task / Intent Contract / AGENTS / 记忆卡的边界。
 > **目标读者**：Lead、用户、dev-implementer（后续实现）、dev-reviewer（评审）、design-lead（后续人类 UI）、team-architect（与团队上下文规则对接）、slow-leader（overview 引用）。
 > **关联文档**：[`pre-read-gate.md`](pre-read-gate.md)（语义/门点/状态机/摘要/上下文/边界）、[`pre-read-schema.md`](pre-read-schema.md)（配置/证据/事件/协议/摘要 schema）、[`pre-read-options.md`](pre-read-options.md)（决策记录：Q1/Q4/P1（修正）/P3 已拍板、Q2/Q3 研讨中、P2/P4–P8 待拍板）、[`pre-read-protocols.md`](pre-read-protocols.md)（Protocol/摘要策略/skill/上下文/例子/用户原话）、[`pre-read-glossary.md`](pre-read-glossary.md)（MVP 最小术语 5 个 + 禁用同义词）、[`pre-read-disable-request.md`](pre-read-disable-request.md)（Q4 修正：Disable Request ↔ Decisions 映射）、[`pre-read-seminar-brief.md`](pre-read-seminar-brief.md)（Q2 内容分层/Q3 触发事件研讨素材与实验草案）；概念 [`../concepts/skill-tool-agent-capability.md`](../concepts/skill-tool-agent-capability.md)、[`../concepts/task-run-session-workitem.md`](../concepts/task-run-session-workitem.md)、[`../concepts/protocol-contract-spec.md`](../concepts/protocol-contract-spec.md)；上游事实 [`../../../src/runtime/README.md`](../../../src/runtime/README.md)、[`../../../src/daemon/workspace/workspace-brief.ts`](../../../src/daemon/workspace/workspace-brief.ts)、[`../../../.chorus/tasks/README.md`](../../../.chorus/tasks/README.md)、[`../../../.chorus/metrics/README.md`](../../../.chorus/metrics/README.md)、[`../../../AGENTS.md`](../../../AGENTS.md)、[`../../../team/memory/README.md`](../../../team/memory/README.md)、[`../team/operating-model.md`](../team/operating-model.md)、[`../intent/README.md`](../intent/README.md)。
-> **状态**：语义定义 v0.6（2026-11-21，product-architect，task-164/165/168/170/171/172/173/174）；**先文档、未实现**。Q1（bytes 权威）已拍板；**Q4 修正（P3）**：默认必读、关闭只能发 Disable Request、pending 仍强制、用户 approve 才关闭；**P1 修正**：MVP 统一 Protocol（规范类+CP/EP/LP）；**task-171/172/173 已定**：方案2 摘要、skill/经验不拆层、上下文边界、多维协议/启动事件/唤醒压缩判定；**task-174：拍板数据包 22 条（13 阻塞/9 后置）+ 摘要工件审批流程**；P2/P4–P8 待拍板；Q2/Q3 研讨中；MVP 术语 5 个。
+> **状态**：语义定义 v0.9（2026-11-21，product-architect，task-164/165/168/170/171/172/173/174/181/182/185）；**先文档、未实现**。Q1（bytes 权威）已拍板；**Q4 修正（P3）**；**P1 修正**：MVP 统一 Protocol；**task-171/172/173 已定**：摘要/skill 不拆层/上下文边界/多维判定；**task-174**：22 条 Decision 数据包 + 摘要流程；**task-181/182/185：跨工作区拍板契约（所有工作区名字/真实计数/在线拍、离线仅看；控制面读取合并；W2/W4/W8 已定，细节待确认）**；P2/P4–P8 待拍板；Q2/Q3 研讨中。
 
 ## 职责
 
@@ -63,7 +63,8 @@
 | [`pre-read-glossary.md`](pre-read-glossary.md) | **MVP 最小术语表（5 个）**：Pre-Read Gate / Reading Set / Protocol（含 CP/EP/LP） / Read Evidence / Disable Request；含 Start Event/Trigger Event 解释性边界 | 已拍板 v1.3 |
 | [`pre-read-disable-request.md`](pre-read-disable-request.md) | Q4 修正语义：默认必读、只能发 Disable Request（复用 `/api/decisions`/Decisions 屏）、pending 仍强制、approve 才关闭、reject 保持；Decision kind/字段/发起/审批/幂等/审计/metrics kind 映射 | 已拍板 v1 |
 | [`pre-read-summary-lifecycle.md`](pre-read-summary-lifecycle.md) | ProtocolSummaryRef 创建/审批/版本/失效/存储/回退全文/证据绑定；owner vs Lead vs user 边界；MVP 6 步流程 + P1 UI/API 预留 | 设计 v0 |
-| [`pre-read-decision-pack.md`](pre-read-decision-pack.md) + [`.json`](pre-read-decision-pack.json) | **拍板数据包**：22 条待定项 → Runtime Decision Request payload（A/B/C+推荐）；13 阻塞/9 可后置；机读 JSON 可直接 `POST /api/decisions` | 数据包 v0（未拍板） |
+| [`pre-read-decision-pack.md`](pre-read-decision-pack.md) + [`.json`](pre-read-decision-pack.json) | **拍板数据包**：22 条待定项 → Runtime Decision Request payload（A/B/C+推荐）；13 阻塞/9 可后置；机读 JSON 可直接 `POST /api/decisions` | 数据包 v0.1（未拍板） |
+| [`decision-workspace-scope.md`](decision-workspace-scope.md) | 跨工作区拍板契约（task-181/182/185）：**控制面枚举 root、读各自 decisions.jsonl、按 (workspaceId,id) 包装合并**；所有工作区名字/真实计数/筛选；在线 resolve、离线仅看；不改 schema/journal、renderer 不写 JSONL | 契约 v2 |
 | [`pre-read-seminar-brief.md`](pre-read-seminar-brief.md) | 研讨素材：目标/必答问题、五层内容分层、Protocol/摘要/skill/上下文/例子、E1–E6 触发事件、边界、Q2/Q3/协议实验、议程、Top 14 分歧 | 研讨素材 v0.3 |
 
 ## 变更记录
@@ -77,3 +78,6 @@
 | 2026-11-21 | v0.4 | task-171：MVP 统一 Protocol（Norm 收敛）；新增摘要策略/skill 判断/上下文边界/例子；术语 v1.1（5 个）；gate v0.4/schema v0.4/options v0.4/protocols v0.3/seminar v0.3；索引/状态更新 | product-architect |
 | 2026-11-21 | v0.5 | task-173：多维协议判定、Start Event 定义、唤醒/压缩规则；gate v0.5/protocols v0.4/glossary v1.3/options v0.6；索引/状态更新 | product-architect |
 | 2026-11-21 | v0.6 | task-174：新增 `pre-read-summary-lifecycle.md`（协议摘要工件/审批/失效/存储/回退/API 预留）与 `pre-read-decision-pack.md/.json`（22 条 Decision payload，13 阻塞/9 后置）；索引/状态更新 | product-architect |
+| 2026-11-21 | v0.7 | task-181：新增 `decision-workspace-scope.md`（workspaceId 归属/API/UI 筛选/回填/P0-P1/回滚；W1–W8 待拍板）；decision pack 增工作区筛选说明；索引/状态更新 | product-architect |
+| 2026-11-21 | v0.8 | task-182：按用户否决修订——W4 已定“列出所有已注册/可见工作区名字、横向滚动不换行、不显示当前单项”；补数据来源/瀑布待确认/降级风险；decision pack §4 同步 | product-architect |
+| 2026-11-21 | v0.9 | task-185：纠正“只读名单”——控制面枚举所有 root、读各自 decisions.jsonl、按 (workspaceId,id) 合并；P0 看所有工作区+在线拍、离线仅看；resolve 路由所属 daemon；不改 schema/journal/renderer 不写 JSONL；索引/状态更新 | product-architect |
