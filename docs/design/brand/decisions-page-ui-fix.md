@@ -1,6 +1,6 @@
-﻿# DecisionPage UI 修复审计（task-180）
+﻿# DecisionPage UI 修复审计（task-180 / task-189）
 
-> **状态**：设计/审计，**未改 src、未 resolve 批注**。本文件是给 dev-implementer 的唯一修复方案；用户 5 条批注保留在 app 里，关闭/回复由 Lead 处理。
+> **状态**：设计/审计，**未改 src、未 resolve 批注**。本文件是给 dev-implementer 的唯一修复方案；用户 6 条批注保留在 app 里，关闭/回复由 Lead 处理。
 > **读取源**（实际实现，不是转述）：
 > - `src/desktop/renderer/shell/decisions/decision-page.js`：`composerMarkup` / `optionMarkup` / `composerMapping` / `mountDecisionPage`。
 > - `src/desktop/renderer/decisions-view.js`：`renderDecisionDetail` / `optionRows` / `.decision-options`。
@@ -9,8 +9,8 @@
 > - 设计依据：`frontend-system.md` §3.3 圆角/焦点、`frontend-main-state.md` §10.7、`decisions-board-mvp.md`、`docs/architecture/multi-workspace.md`。
 > **证据**：
 > - 实际 app 现场截图（用户批注所在页，1280×800）：[`actual-before.png`](../../../artifacts/design/decisions-page-ui-fix/actual-before.png)。
-> - 修复后审计原型：[`after-choice.png`](../../../artifacts/design/decisions-page-ui-fix/after-choice.png)（选 A，自由文本禁用）、[`after-freeform.png`](../../../artifacts/design/decisions-page-ui-fix/after-freeform.png)（自由填写，文本启用）。
-> - 可交互审计原型：[`index.html`](../../../artifacts/design/decisions-page-ui-fix/index.html)（**FAKE**，`?state=choice|freeform|before`；非 app）。
+> - 修复后审计原型：[`after-choice.png`](../../../artifacts/design/decisions-page-ui-fix/after-choice.png)（选 A，自由填写 card 收起、无 textarea）、[`after-freeform.png`](../../../artifacts/design/decisions-page-ui-fix/after-freeform.png)（自由填写 card 内嵌展开 textarea）、[`after-none.png`](../../../artifacts/design/decisions-page-ui-fix/after-none.png)（未选，提交 disabled）。
+> - 可交互审计原型：[`index.html`](../../../artifacts/design/decisions-page-ui-fix/index.html)（**FAKE**，`?state=choice|freeform|none|before`；非 app）。
 > - 审计原型不是产品截图；实际 app 截图只作为 before 证据，不声称已修复。
 
 ---
@@ -22,7 +22,8 @@
 | 1 | textarea“不要圆角的框，完全是原始样式” | `composerMarkup` 直接输出裸 `<textarea data-decision-note>`：没有 `.c-textarea`，`.c-field` 不负责 textarea 外观，`.decision-compose-note textarea` 只有 `min-height`；实际落到浏览器 UA 的白底/圆角/内阴影。 | 加 `.c-textarea` 品牌 field 类；多行 field 用方角 `--radius-square:0` + token 背景/描边/焦点/禁用/无效；见 §2。 |
 | 2 | radio“纯白的点，没改样式” | `optionMarkup` 只输出原生 `<input type="radio">`；CSS 只有 `margin-top:2px`，没有 `appearance` / 选中 dot / focus / disabled。 | 新增可复用 `.c-radio`（`appearance:none`，品牌 ring/dot，琥珀选中、焦点环、禁用）；见 §3。 |
 | 3 | `.decision-options`“为什么有重复的选项区域” | `renderDecisionDetail(decision,{actions:false})` 仍然无条件渲染 `.decision-options`；`composerMarkup` 又渲染 `.decision-composer-options`。pending 页因此有两个选项区域。 | pending 只保留 composer fieldset；`renderDecisionDetail` 增加 `showOptions`，有 composer 时传 `false`；已决/历史才显示只读 `.decision-options`；见 §4。 |
-| 4 | “选项里面是单选，自由文本是单独一个选项，只能选一个” | 当前 composer 把 options 与 textarea 并列，允许“选中 A + note”；不是同一 radio group。 | A/B/C + `自由填写` 同一 `<fieldset>`/radio group；选 A/B/C 时 textarea 禁用且不发送 note；选自由填写才启用且必填；见 §5。 |
+| 4 | “选项里面是单选，自由文本是单独一个选项，只能选一个” | 当前 composer 把 options 与 textarea 并列，允许“选中 A + note”；不是同一 radio group。 | A/B/C + `自由填写` 同一 `<fieldset>`/radio group；选 A/B/C 时自由填写 card 收起、textarea 不存在；自由填写 card 内嵌展开；见 §5。 |
+| 6 | “自由填写 UI 应与文本区域直接合并，像 DSH 一样” | 自由填写 card 与 textarea 仍是两个视觉/结构块；textarea 在 fieldset 下方独立 c-field。 | textarea **内嵌在自由填写 card 内部**展开；未选中 card 收起（无 textarea）；选中 A/B/C 时移除；见 §5.1。 |
 | 5 | 左栏筛选应有工作区一栏 | 当前筛选只有状态维度（全部/阻塞/可后置/已决）；`DecisionRecord` 没有 `workspaceId`，P0 数据源是当前 daemon workspace。 | 增加“工作区”**第二维横向名字条**：列出所有工作区名字 + 每个真实 pending 计数；点选筛该区、全部视图跨区合并；在线可拍、离线可看不可拍；不伪造；见 §6 与 `decisions-workspace-strip.md`。 |
 
 ---
@@ -171,36 +172,61 @@ pending DecisionPage：
 
 ---
 
-## 5. Composer 唯一 radio group（批注 4）
+## 5. Composer 唯一 radio group（批注 4 + task-189）
 
-### 5.1 交互图
+### 5.1 交互图（自由填写与 textarea 一体化）
 
 ```text
 DecisionPage pending
-┌ 选项（一个 fieldset / 一个 radio name） ──────────────────────┐
-│ ( ) A · 推荐                                                 │
-│ ( ) B                                                       │
-│ ( ) C                                                       │
-│ ( ) 自由填写（拒绝 / 要求修改 / 部分接受 / 补充条件）         │
-│      └─ 仅选中此项时启用 ↓                                   │
-│ [ 自由文本 textarea ]   ← 选 A/B/C 时 disabled               │
+┌ 选项（一个 fieldset / 一个 radio name）─────────────────────────┐
+│ ┌ card A ───────────────────────────────────────────────────┐ │
+│ │ ( ) A · 推荐                                               │ │
+│ │     描述 / 后果                                            │ │
+│ └───────────────────────────────────────────────────────────┘ │
+│ ┌ card B ───────────────────────────────────────────────────┐ │
+│ │ ( ) B                                                     │ │
+│ └───────────────────────────────────────────────────────────┘ │
+│ ┌ card 自由填写（未选中：收起）─────────────────────────────┐ │
+│ │ ( ) 自由填写（拒绝 / 要求修改 / 部分接受 / 补充条件）      │ │
+│ │     选中后在此卡片内展开输入…                              │ │
+│ └───────────────────────────────────────────────────────────┘ │
 │ 映射提示：A/B/C → choose/approve；自由填写+文本 → request_changes │
 │ [ 提交 ]  ← 未选/自由填写空文本 disabled                     │
 └─────────────────────────────────────────────────────────────┘
 ```
 
+选中“自由填写”时，**同一个 card 内部展开**：
+
+```text
+┌ card 自由填写（选中：展开）───────────────────────────────────┐
+│ ( ) 自由填写（拒绝 / 要求修改 / 部分接受 / 补充条件）          │
+│ ┌ textarea（方角，直接嵌在 card 内；autofocus）─────────────┐ │
+│ │ 例：拒绝 B；A 可接受，但需要补充一致性检查与回滚说明。      │ │
+│ └───────────────────────────────────────────────────────────┘ │
+└───────────────────────────────────────────────────────────────┘
+```
+
+- 不是“选项区 + 下方独立 c-field”；textarea 是自由填写 card 的内容。
+- A/B/C 选中时自由填写 card 收起，**textarea 不存在**（不是仅视觉隐藏/disabled）。
+- 未选：所有 card 默认收起；textarea 不存在；提交 disabled。
+- 自由填写选中：card 展开；textarea 自动 focus；空文本提交 disabled；非空 request_changes(note)。
+- 卡片选中态：琥珀边框 + 极浅琥珀背景；内部自绘 radio；卡片 header 可点击选择。
+- textarea 方角（`--radius-square:0`），token 背景/描边/focus；不得浏览器 UA 白底/圆角。
+- 唯一提交按钮；A/B/C → choose/approve **不发送 note**；自由填写 → request_changes(note)；从不发送 reject。
+
 ### 5.2 状态机
 
 | 当前状态 | 切到 A/B/C | 切到自由填写 |
 |---|---|---|
-| 未选 | textarea disabled；清空/保留草稿但不发送；提交 enabled（选项已选） | textarea enabled + focus；空文本时提交 disabled；非空 enabled |
-| A/B/C | 仍 disabled；提交 enabled | textarea enabled + focus；空文本 disabled |
-| 自由填写 | textarea disabled；提交 enabled（选项） | 保持 enabled；空文本 disabled |
+| 未选 | 该 card 选中；自由填写 card 收起；textarea 不存在；提交 enabled | 自由填写 card 选中+展开；textarea 插入+focus；空文本 disabled，非空 enabled |
+| A/B/C | 切换选中 card；自由填写 card 收起；textarea 不存在；提交 enabled | 自由填写 card 展开；原草稿可恢复；textarea focus；空文本 disabled |
+| 自由填写 | 自由填写 card 收起；textarea 移除；A/B/C card 选中；提交 enabled | 保持展开；空文本 disabled；非空 enabled |
 
-- 单选组保证“只能选一个”；自由填写本身也是 radio 选项，不是第二个独立控件。
-- A/B/C 时 **不发送 note**（即使之前草稿存在）；切回自由填写可恢复草稿（UI 可保留，不进入 payload）。
-- 自由填写选中后 textarea 是必填；空文本不能提交（不是“空 request_changes”）。
-- 无选项且无自由填写：提交 disabled。
+- 单选保证只能选一个；自由填写是同一 radio group 的选项，不是第二个独立控件。
+- A/B/C 时 textarea 从 DOM 移除（或至少 disabled + 不渲染）；**不发送 note**。
+- 自由填写时 textarea 必填；空文本不能提交。
+- 卡片选中/展开是两个视觉信号：选中=radio；展开=textarea 可见；自由填写同时拥有两者。
+- 草稿策略：切走时保留内存草稿（不发送）；切回自由填写可恢复；不写入 DecisionRecord。
 
 ### 5.3 映射（覆盖旧 task-179 的 option+note）
 
@@ -211,38 +237,44 @@ DecisionPage pending
 | 自由填写 + 文本空 | disabled | disabled |
 | 未选 | disabled | disabled |
 
-- **不再允许“选中 A + note”**；旧 `composerMapping(decision, 'A', 'some note')` 必须返回 choose 且不带 note（或 UI 根本不让输入）。
+- **不再允许“选中 A + note”**；旧 `composerMapping(decision, 'A', 'some note')` 必须返回 choose 且不带 note。
 - 文本中的“拒绝”仍是 request_changes + note，不发送 reject。
-- `approve` kind 的“批准”选项与“自由填写”同一 radio group；批准选中时自由文本禁用。
+- `approve` kind 的“批准”选项与“自由填写”同一 radio group；批准选中时自由填写 card 收起。
 - 纯自由文本不能“批准”任何东西；不能伪造 approve。
 
 ### 5.4 代码修改点
 
 - `decision-page.js` `optionMarkup`：
-  - 所有 radio 共用同一个 `name="decision-option-<id>"`；
-  - A/B/C 的每个 option 之后追加“自由填写”radio：`value="__freeform__"`，label 说明 reject/modify/partial；
-  - `<fieldset>` 的 legend 视觉 `.sr-only` 或 `选择或自由填写`；
-  - 不再把 textarea 放在 fieldset 外的“独立备注框”，但 DOM 上 textarea 可紧跟 fieldset；由状态控制启用。
-- `composerMarkup`：textarea `disabled`（默认）+ `required`（仅自由填写时可由 JS 设置）；`aria-describedby` 同时指向 mapping/error。
-- `composerMapping`：
-  ```js
-  if (!option) return { action:null };
-  if (option === '__freeform__') {
-    return note.trim()
-      ? { action:'request_changes', note:note.trim() }
-      : { action:null };
-  }
-  return decision.kind === 'choose'
-    ? { action:'choose', optionId:option }
-    : { action:'approve' };
-  ```
-  **不要**把 note 加到 choose/approve。
-- `mountDecisionPage`：
-  - radio change 时：非 freeform → textarea `disabled=true`, `required=false`，不发 note；
-  - freeform → `disabled=false`, focus textarea, `required=true`；
-  - input 时只更新 mapping/submit disabled，不触发整页重渲染（保留滚动/焦点）。
-- `updateComposerState` 当前用 `selectedOption()?.value`；保留，但 mapping 以新规则为准。
-- `renderDecisionDetail` 见 §4。
+  - A/B/C 每个是 `<label class="decision-compose-option">`（card），radio 同 name。
+  - 最后一个自由填写 card：`<div class="decision-compose-option decision-compose-freeform" data-decision-freeform-card role="group" aria-expanded="false">`，header 内 radio `value="__freeform__"`；**仅选中时**在 card 内插入 `<div class="decision-compose-freeform-body"><textarea ...></textarea></div>`；未选中只显示一行 hint。
+  - textarea 直接作为 card 子节点；不要放在 fieldset 外的独立 `<label class="c-field">`。
+- `composerMarkup`：
+  - 移除下方独立 `.decision-compose-note`/textarea。
+  - 自由填写选中时渲染 textarea（`class="c-textarea decision-compose-textarea"`、`autofocus`、`required`、`aria-describedby` mapping/error）。
+  - `aria-expanded` 同步 true/false；radio 可用 `aria-controls` 指向 textarea id。
+- JS 状态：
+  - 选择 A/B/C：移除/隐藏 freeform body，清空 draft 发送值，submit enabled；
+  - 选择自由填写：插入 textarea、`requestAnimationFrame(() => textarea.focus())`、空文本 submit disabled；
+  - 切走：保留 draft 到 state（不发送），移除 textarea；切回恢复；
+  - input 只更新 mapping/submit disabled，不整页重渲染。
+- CSS（`shell.css`）：
+  - `.decision-compose-option` 改为 card 容器（选中 border/highlight 背景）；
+  - `.decision-compose-freeform` 展开态 `background/border`；
+  - `.decision-compose-freeform-body` margin-left 22（radio 对齐），textarea 100% 方角；
+  - `.decision-compose-freeform-hint` 一行省略；未选中不占大块。
+- `composerMapping` 规则不变（§5.3）。
+- 测试：
+  - A/B/C -> `.decision-compose-freeform-body` 不存在；submit enabled；payload 无 note。
+  - 自由填写 -> body 存在、textarea `autofocus`、空文本 disabled、非空 request_changes。
+  - 未选 -> 无 body、submit disabled；radio 同 name；卡片 checked 边框。
+  - aria-expanded/focus/键盘：Space 选择；Tab 从 radio 到 textarea（仅展开时）；文本输入不改变选择。
+
+### 5.5 截图对照
+
+- `after-choice.png`：A 选中；A card 边框；自由填写 card 收起，**无 textarea**；提交 enabled。
+- `after-freeform.png`：自由填写 card 展开；textarea 嵌在 card 内（方角、focus 环）；A/B/C card 收起；
+- `after-none.png`：未选；所有 card 收起；无 textarea；提交 disabled。
+- `actual-before.png`：用户批注现场（独立下方 textarea/原生 radio），保留 open。
 
 ---
 
@@ -275,7 +307,7 @@ DecisionPage pending
 
 - 控制面/Electron main：workspace root registry；枚举读 `workspace.json` + `decisions.jsonl`；包装/合并 `(workspaceId,id)`；在线探测；resolve IPC 路由到所属 daemon；不写 journal。
 - `shell/decisions/decisions-sidebar.js`：`FILTERS` 保持状态维度；新增 `renderWorkspaceStrip()` 在状态筛选上方；全部+workspace；真实 counts；selected/active；offline/unreadable；`aria-pressed`/roving；点击筛选；点击 workspace 只换数据源。
-- `shell/shell.css`：`.sidebar-decision-workspaces` / `.decision-workspace*`；`flex-wrap:nowrap`、横向滚动条 8px、长名 ellipsis、active/online/offline/unreadable/selected。
+- `shell/shell.css`：`.sidebar-decision-workspaces` / `.decision-workspace*`；`flex-wrap:nowrap`、横向滚动条 10px（与全局一致）、长名 ellipsis、active/online/offline/unreadable/selected。
 - `shell/decisions/decision-page.js`：提交携带 workspaceId；离线/不可读禁用提交；resolve 只发控制面 IPC；不直接读写 JSONL。
 - 测试：包含所有名单项；计数真实；8+ 项溢出；无“当前工作区”文案/伪项；离线可看不拍；unreadable `—`；两轴正交；resolve 路由/409/410；不新增 `workspaceId` 到 record。
 
@@ -285,11 +317,11 @@ DecisionPage pending
 
 | 文件/函数 | 修改 |
 |---|---|
-| `shell/decisions/decision-page.js` `composerMarkup` | textarea `class="c-textarea decision-compose-textarea"`；默认 disabled；freeform radio；aria-describedby |
-| 同上 `optionMarkup` | 所有 radio `class="c-radio"`；追加 `__freeform__`；同一 name/fieldset |
+| `shell/decisions/decision-page.js` `composerMarkup` | 移除下方独立 textarea；自由填写 card 内嵌 textarea；`class="c-textarea decision-compose-textarea"`；aria-describedby |
+| 同上 `optionMarkup` | A/B/C card；自由填写 card 同一 radio group；选中时才插入 card 内 textarea；`aria-expanded` |
 | 同上 `composerMapping` | 自由填写→request_changes；A/B/C→choose/approve **不带 note**；未选/空文本→null |
 | 同上 `mountDecisionPage` render | pending 调 `renderDecisionDetail(decision,{actions:false, showOptions:false})`；resolved 传 `showOptions:true` |
-| 同上 change/input | 非 freeform 禁用 textarea；freeform 启用/focus/required；不重渲染丢焦点 |
+| 同上 change/input | 非 freeform 移除 textarea；freeform 插入/focus/required；不整页重渲染 |
 | `decisions-view.js` `renderDecisionDetail` | 新增 `showOptions=true` 参数；条件渲染 `.decision-options` |
 | `ui/tokens.css` | 增 `--radius-square:0px` |
 | `ui/controls.css` `.c-textarea` | token 背景/描边/方角/focus/disabled/invalid/placeholder |
@@ -307,7 +339,7 @@ DecisionPage pending
 - pending：`.decision-options` 0；`.decision-composer-options` 1；`[name^="decision-option-"]` 数量 = options + 1（freeform）；提交默认 disabled。
 - 选中 A/B/C：textarea `disabled`；提交 enabled；payload 无 note、无 freeform。
 - 选中自由填写：textarea enabled + focused + required；空文本提交 disabled；非空 request_changes(note)。
-- 未选：textarea disabled；提交 disabled。
+- 未选：所有 card 收起；textarea 不存在；提交 disabled。
 - 已决：`.decision-options` 1；无 composer；无提交。
 
 **Computed style**
@@ -325,7 +357,11 @@ DecisionPage pending
 - 工作区条：显示所有工作区名字（不显示“当前工作区”单项）+ 真实 pending 计数；点选筛选；在线可拍、离线可看不可拍；unreadable `—`；不伪造/不直接写 JSONL。
 
 **未解决批注**
-- `ann-mwqh3gln-1609e592`（textarea）、`ann-mwqh4cmn-1b8ca8e2`（radio）、`ann-mwqh5bos-332a3605`（重复 options）、`ann-mwqh93j3-e4e7f71b`（freeform 单选）、`ann-mwqhb1ff-4ceb403c`（workspace 筛选）**保持 unresolved**；本设计不关闭、不回复。
+- `ann-mwqh3gln-1609e592`（textarea）、`ann-mwqh4cmn-1b8ca8e2`（radio）、`ann-mwqh5bos-332a3605`（重复 options）、`ann-mwqh93j3-e4e7f71b`（freeform 单选）、`ann-mwqhb1ff-4ceb403c`（workspace 筛选）、`ann-mwqk9i1w-abf0b28a`（freeform 与文本一体化）**保持 unresolved**；本设计不关闭、不回复。
+
+
+
+
 
 
 

@@ -811,7 +811,7 @@ type DecisionPageTab = {
 #### 10.7.5 DecisionPage 内容与动作
 
 - 页面内容沿用 `decisions-board-mvp.md` 的详情：summary/options/recommendation/risk/evidence；页签标题 `D-0001`（+ 标题 tooltip 走 PRI-14，不原生 title）。
-- 动作（task-179/180 单提交）：A/B/C 与“自由填写”同一 radio group；仅“自由填写”启用 textarea。映射：A/B/C → choose（approve kind → approve），**不带 note**；自由填写 + 文本 → request_changes(note)；未选/自由填写空 → disabled；文本拒绝不伪造 reject。actor 必须 `user`；提交后 tab 状态改 `已决` 只读、badge 更新；失败 409/410/403 不伪造状态。
+- 动作（task-179/180/189 单提交）：A/B/C 与“自由填写”同一 radio group；自由填写是 card，选中时 textarea **内嵌在 card 内展开**（不是下方独立 c-field）；A/B/C 选中时 card 收起、textarea 不存在。映射：A/B/C → choose（approve kind → approve），**不带 note**；自由填写 + 文本 → request_changes(note)；未选/自由填写空 → disabled；文本拒绝不伪造 reject。actor 必须 `user`；提交后 tab 状态改 `已决` 只读、badge 更新；失败 409/410/403 不伪造状态。
 - 事实源：`POST /api/decisions/:id/resolve` 只写用户 resolution 事实，不需要 AI；确定性 materializer 可幂等写 config/journal，但不得解析自由文本；语义变更必须新 proposal/Decision。
 - 已决/过期/取消的 tab 只读；不提供取消/重开；历史筛选在左栏，不在页面里复制历史列表。
 - 页面级状态：`active/background/cooling/saved/exiting/restoring` 沿用 Page；DecisionPage scene 额外允许 `selectedOptionByTab: Record<tabId, optionId>`、`scrollByTab`、`activeTabId`；禁止保存 DecisionRecord 全文/渲染内容；恢复先 `GET /api/decisions/:id` 再套 UI 状态。
@@ -875,6 +875,7 @@ type DecisionPageTab = {
 | 2026-11-21 | **v0.9** | **task-152：Activity/Sidebar 所有权不变量；IC 专属契约列表/空态左栏；Contract surface 与 IC sidebar 同步；返回 pages 恢复 previous Activity/sidebar；移除 `main-sidebar-toggle`；原型行为一致性机制；UI-57..60** | design-lead |
 | 2026-11-21 | **v0.10 / UI chrome v1.0** | **task-159：Activity bar 顶部左栏展缩按钮（位置/icon/aria/tooltip/折叠后切换/窄窗/Contract）；PRI-14 Tooltip 统一与原生 title 禁令；hover 允许/禁止清单；UI-61..62；用户确认默认全部接受、按钮改顶部** | design-lead |
 | 2026-11-21 | **v0.11** | **task-177：新增 Activity `拍板`（只切左栏）+ `decision` PageType/DecisionPage；列表点击触发、singleton DecisionPage + 多 D-xxxx tabs（≤10）；移除 `surface=decisions`；Dual/关闭/恢复/窄窗/Intent-Contract 边界；§10.7；UI-63..65。task-179：DecisionPage 提交改为选项+自由文本+单提交；action 映射（choose/approve/request_changes；不发 reject）；事实源/materializer 边界** | design-lead |
+
 
 
 

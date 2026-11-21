@@ -23,7 +23,7 @@
 | [`frontend-main-state.md`](frontend-main-state.md) | **主页面状态机 v0.11（task-177，当前权威草案）**：v0.9 Activity/Sidebar + v0.10 顶部展缩/Tooltip 保留；新增 Activity `拍板` + `decision` PageType/DecisionPage；Activity 只切左栏、列表点击触发、singleton DecisionPage 多 D tabs；取消 `surface=decisions` | v0.11 草案 2026-11-21（待用户拍板 DecisionPage tabs/位置；UI-63..65） |
 | [`frontend-layout-unified-v11.md`](frontend-layout-unified-v11.md) | **统一修正版布局 v0.11（task-177）**：IA/状态机总览（v0.8 singleton + v0.9 Activity 左栏 + v0.10 顶部展缩/Tooltip + 拍板 Activity/DecisionPage）；明确 dockview v2 左右栏拖拽仅样例、未进产品 | 设计草案 2026-11-21（待拍板/未实现） |
 | [`decisions-board-mvp.md`](decisions-board-mvp.md) | **拍板看板 MVP（task-176/179/180）**：22 pending 列表/详情、A/B/C + 自由填写同一 radio group、单提交、action 映射、事实源边界、API 对齐、键盘/aria、空/错误态；v0.11 为 DecisionPage 内容 | 设计草案 2026-11-21（待拍板/未实现） |
-| [`decisions-page-ui-fix.md`](decisions-page-ui-fix.md) | **DecisionPage UI 修复审计（task-180）**：5 条用户批注根因（textarea/radio/重复 options/freeform 单选组/工作区筛选）；token/类/函数级修法；before/after 截图；未 resolve | 审计 2026-11-21（待 dev 实现） |
+| [`decisions-page-ui-fix.md`](decisions-page-ui-fix.md) | **DecisionPage UI 修复审计（task-180/189）**：6 条用户批注根因（textarea/radio/重复 options/freeform 单选组/工作区筛选/freeform 与 textarea 一体化）；token/类/函数级修法；before/after 截图；未 resolve | 审计 2026-11-21（待 dev 实现） |
 | [`decisions-workspace-strip.md`](decisions-workspace-strip.md) | **跨工作区拍板横向条（task-184/185）**：所有工作区名字 + 真实 pending 计数；点选筛该区、全部合并；在线拍/离线可看不可拍；不换行横向滚动/10px 品牌滚动条；键盘/aria；两轴正交；不伪造 | 设计草案 2026-11-21（待拍板/未实现；瀑布待确认） |
 | [`scrollbar-and-wheel-policy.md`](scrollbar-and-wheel-policy.md) | **全局滚轮/滚动条规范（task-187）**：滚动区域审计；横向 deltaY→scrollLeft/无溢出/边界不劫持；纵向 overscroll contain；10px token/FF+WebKit/禁原生；chorus-lab 澄清 | 规范草案 2026-11-21（待 dev 实现） |
 | [`frontend-tooltip-hover-v1.md`](frontend-tooltip-hover-v1.md) | **UI Chrome v1.0（task-159，confirmed）**：PRI-14 唯一 tooltip；原生 `title=` 存量审计；hover 允许/禁止清单；Activity/tab/truncated/icon 迁移 | v1.0 已确认 2026-11-21 |
@@ -80,6 +80,7 @@
 - 图标需能在 16/32/48/64/128/256/512px 使用；Windows 需 `.ico`；
 - 必须与 DSH 图标/名称明显不同；产品窗口不显示 DSH 品牌；
 - 文件命名：`brief.md`、`concepts/`、`exports/`；不覆盖用户已选版本，新版本加日期/编号。
+
 
 
 
