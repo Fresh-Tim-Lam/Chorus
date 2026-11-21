@@ -1,7 +1,7 @@
-# 拍板看板 MVP：UI 设计与交互草案（v0.1）
+﻿# 拍板看板 MVP：UI 设计与交互草案（v0.1）
 
-> **任务**：task-176。目标是把 22 条 pending decision（D-0001..D-0022，13 阻塞 / 9 可后置）变成用户可审阅、choose / approve / reject 的**拍板看板**，不再淹没在会话里。
-> **状态**：**task-176 草案；task-177 用户纠正后已按 v0.11 收编**：拍板不是 surface，Activity `拍板` 只切左栏，列表点击打开 `DecisionPage`（普通 PageType）。本文的列表/详情/API/键盘/aria 设计继续有效；位置/页面归属以 [`frontend-main-state.md`](frontend-main-state.md) §10.7 和 [`frontend-layout-unified-v11.md`](frontend-layout-unified-v11.md) 为准。本文只写设计，不写 `src/`，不 commit。
+> **任务**：task-176 / task-179。目标是把 22 条 pending decision（D-0001..D-0022，13 阻塞 / 9 可后置）变成用户可审阅、**选项 + 自由文本 + 单提交**的**拍板看板**，不再淹没在会话里。
+> **状态**：**task-179 已更新**：删除独立 action 按钮，改为选项 + 自由文本 + 单提交；task-177 已按 v0.11 收编为 DecisionPage（普通 PageType）。本文的列表/详情/API/键盘/aria 设计继续有效；位置/页面归属以 [`frontend-main-state.md`](frontend-main-state.md) §10.7 和 [`frontend-layout-unified-v11.md`](frontend-layout-unified-v11.md) 为准。本文只写设计，不写 `src/`，不 commit。
 > **读取源**（设计判断依据，非 Lead 转述）：
 > 1. `.chorus/decisions.jsonl` 当前 22 条 pending 真数据（字段、blocking/options/recommendation/risk/evidence 实测）。
 > 2. `src/daemon/http/decision-routes.ts`、`src/contracts/decision/validation.ts`、`src/daemon/decisions/decision-store.ts`：API/状态/校验。
@@ -59,7 +59,7 @@
 |---|---|---|
 | 列表 | `GET /api/decisions?status=pending` | 返回 `{ decisions, pending }`；`pending` 是数量；没有 blocking 聚合字段 |
 | 详情 | `GET /api/decisions/:id` | 单条 `DecisionRecord` |
-| 拍板 | `POST /api/decisions/:id/resolve` | body `{ action:'choose'|'approve'|'reject'|'request_changes', optionId?, note?, actor:'user' }`；`actor` 必须 `user`，agent 403 |
+| 拍板 | `POST /api/decisions/:id/resolve` | body `{ action:'choose'|'approve'|'reject'|'request_changes', optionId?, note?, actor:'user' }`；UI 只映射 choose/approve/request_changes，不发送 reject；`actor` 必须 `user`，agent 403 |
 | 取消 | `POST /api/decisions/:id/cancel` | **agent 发起**；UI 只读，不提供用户 cancel |
 | 长轮询 | `GET /api/decisions/:id/wait?timeoutMs=` | 可选；MVP 不做实时流，用显式刷新/重进 |
 
@@ -91,7 +91,7 @@
 │    │ ─ 阻塞实现 13 │ │ 元信息 / 推荐 / 选项 / 风险 / 证据         │ │
 │    │   D-0001 ...  │ │                                           │ │
 │    │ ─ 可后置 9    │ ├───────────────────────────────────────────┤ │
-│    │               │ │ [确认选择] [拒绝] [要求修改]  快捷键提示   │ │
+│    │               │ │ 选项 + 自由文本 + [提交]  映射提示          │ │
 │    └───────────────┴───────────────────────────────────────────────┘
 ```
 
@@ -118,8 +118,8 @@
 - 选项：单选卡（label/description/consequence），推荐项加 `推荐` 小徽章；选中项琥珀描边；选项是 `fieldset/legend` 或 `group`，radio 必须可键盘操作。
 - 风险块：level/reversible/impact/notes；不可逆用危险色 + 文字，不只颜色。
 - 证据：label + path + excerpt；path 只作为可审计线索，原型点击只 toast，不打开 app 文件；真实实现由宿主决定是否打开文件/新 tab。
-- 操作栏固定在主区底部（不因长 summary 被推走）：`确认选择`（choose）/`批准`（approve/confirm）/`拒绝`/`要求修改`；备注在确认对话框中填写（不把长 form 塞进详情）。
-- 已决/过期/取消：只读摘要，无操作按钮；历史区列出 resolution/cancellation + 时间/revision。
+- **Composer（单提交）**：选项卡片 + 选项下方自由文本 + 一个 `提交` 按钮；**不提供**“确认选择/拒绝/要求修改”三个独立 action 按钮。文本可表达拒绝、要求修改、部分接受、补充条件；按钮是否可用由映射规则决定。
+- 已决/过期/取消：只读摘要，无 composer；历史区列出 resolution/cancellation + 时间/revision。
 
 ### 2.4 加载/错误/空态
 
@@ -144,26 +144,65 @@
 
 - 点击行 / `↑↓` 移动 + `Enter` 选中；主区更新详情；不跳路由、不丢左侧滚动位置。
 - `下一条 J` / `J`：在同一筛选列表中前进；到末尾停在末尾（不循环，避免误拍板）；到末尾时提示“已到最后一条”。
-- 选择后不自动提交；必须点主按钮打开确认。
+- 选择后不自动提交；用户可在同一 composer 中改选项/文本，再按唯一 `提交`。
 
-### 3.3 choose
+### 3.3 单提交 composer（task-179）
 
-1. 选中一条 `kind=choose`，在选项卡选择一个 option（默认推荐项仅预选，但用户必须确认）。
-2. 点 `确认选择` → 确认对话框：`确认选择 A · D-0001`；显示所选 label；备注可选。
-3. 确认 → `POST /api/decisions/D-0001/resolve` `{action:'choose', optionId:'A', actor:'user', note?}`。
-4. 200 → 更新 badge/列表，自动跳到下一条 blocking（不自动打开下一条确认框）；toast `D-0001 已选择 A；下一条 D-0003`。
-5. 失败 → 对话框保留；按错误类型提示；不把卡片先标已决。
+```text
+┌ DecisionPage · D-0001 ─────────────────────────────────────────────┐
+│ summary / recommendation / risk / evidence                          │
+│ 选项（单选，可取消选择？P0：选中后点同项不取消；默认不预选）         │
+│  ( ) A · 最小可审计      ( ) B · front-matter      ( ) C · config   │
+│ 自由文本（拒绝 / 要求修改 / 部分接受 / 补充条件）                    │
+│ ┌─────────────────────────────────────────────────────────────────┐ │
+│ │ 例：拒绝 B；A 可接受但需补 ...                                    │ │
+│ └─────────────────────────────────────────────────────────────────┘ │
+│ 映射：未选选项 + 文本 → request_changes(note)                       │
+│ [ 提交 ]（无选项且空文本时 disabled）                                │
+└────────────────────────────────────────────────────────────────────┘
+```
 
-### 3.4 approve / reject
+- **没有**“确认选择 / 拒绝 / 要求修改”三个并列按钮；只有 `提交`。
+- 默认**不预选**推荐项；推荐块只提示，用户必须明确选择或写文本。
+- 自由文本是用户意图 note，不是 action selector；可写“拒绝/要求修改/部分接受/补充条件”。UI 不根据关键词猜 action。
+- 提交前实时显示**当前映射**（aria-live polite），例如“已选 A → choose”“未选选项 + 文本 → request_changes”“请选择选项或填写文本”。
+- 提交后**直接执行一次** resolve；不弹二次确认（用户明确“单提交”）；错误保留 composer 内容，允许重试。
 
-- `kind=approve/confirm/escalate`：主按钮 `批准` → 确认对话框（不可逆时显示 `不可逆` 与风险摘要）；`reject` → 确认对话框，备注可选但鼓励填写。
-- 当前 22 条都是 choose，所以首屏主按钮是 `确认选择`；approve 按钮在非 choose 类型出现，原型用通用渲染支持。
-- 拒绝不填备注是允许的（API 允许），但设计**鼓励**；只有 `request_changes` 强制 note。
+### 3.4 action 映射（用户不选 action，系统映射）
 
-### 3.5 要求修改（可选）
+| 用户输入 | kind=choose | kind=approve/confirm/escalate |
+|---|---|---|
+| 选中一个 option + 文本（可空） | `action:'choose', optionId, note=文本` | `action:'approve', note=文本`（选项只表示“批准”；不发送 optionId） |
+| 未选 option + 文本非空 | `action:'request_changes', note=文本` | `action:'request_changes', note=文本` |
+| 未选 option + 文本空 | **不可提交（disabled）** | **不可提交（disabled）** |
 
-- 仅在 decide 前可用；`要求修改` 打开对话框，备注必填；映射 `request_changes`。
-- 这不等于 reject；卡片离开 pending，进入已决/历史，显示 `要求修改` + note。
+- 对当前 22 条（全部 choose）：选 A/B/C → `choose`；不选且写文本 → `request_changes`；不选不写 → 不能提交。
+- **自由文本表达“拒绝”时仍记 request_changes + note**，不调用 `reject`，不伪造 reject；将来若需要真 reject 语义，另立设计/API 决策。
+- `approve/confirm/escalate` 的 composer 渲染一个“批准”控制作为 option（不发送 optionId）；未选“批准”且写文本 → request_changes；未选且空 → disabled。
+- 任何文本都不参与选择 option；`choose` 必须 optionId，`request_changes` 必须 note（API 校验）。
+
+### 3.5 事实源边界（resolve 后的程序化写入）
+
+```text
+用户 composer ──submit──▶ POST /api/decisions/:id/resolve
+                              │ 只写 DecisionRecord.resolution（事实）
+                              ▼
+                     append-only decisions.jsonl
+                              │
+              确定性 materializer（无需 AI，幂等、审计）
+                              │ 仅对 approved/choose 的既定结果按固定映射
+                              ▼
+                     config / journal（事实源）
+```
+
+- `POST /api/decisions/:id/resolve` **只记录用户决议事实**：action/optionId/note/actor=user/at/revision；不需要 AI 参与，也不调用 AI 决定。
+- **确定性 materializer** 可以对 approved/choose 的结果做程序化写入（config/journal）；必须：
+  - 只处理已 resolved 的合法结果，按固定映射，不解析自由文本；
+  - 幂等键用 `decisionId + revision`，重复调用 no-op；写审计记录；
+  - 写失败可见、可重试；不得把“写入成功”伪装成用户拍板。
+- **自由文本不是自动指令**：note 只是用户决议的一部分；materializer 不得把“拒绝/要求修改/部分接受”的文本解析成配置变更。
+- **语义变更必须新 proposal/decision**：若用户文本要求改变方案含义，必须由 agent 生成新的 DecisionRequest（或 proposal）再拍板；AI 不得静默修改 config/journal/事实源。
+- 当前 22 条 pending 是 pre-read 决策；MVP 不做 materializer，原型只演示 composer 与事实边界。
 
 ### 3.6 历史/已决
 
@@ -181,17 +220,17 @@
 
 | 交互 | 键 | 规则 |
 |---|---|---|
-| 列表移动 | `↑`/`↓` 或 `J`/`K` | 不在输入框/对话框时生效；更新 `aria-activedescendant` |
+| 列表移动 | `↑`/`↓` 或 `J`/`K` | 不在输入框/提交中时生效；更新 `aria-activedescendant` |
 | 打开/选中 | `Enter` | 聚焦行后选中并渲染详情；不提交 |
 | 筛选 | `Tab` 到筛选按钮 + `Enter/Space` | `aria-pressed` 同步 |
 | 下一条 | `J` / 按钮 | 到末尾停留 |
-| 拍板动作 | `A`（approve）/`R`（reject）/`C`（choose） | 不直接提交；必须打开确认对话框；输入框内禁用 |
-| 关闭确认 | `Esc` | 关闭 dialog，不提交；焦点返回触发按钮 |
+| 提交 | `Ctrl/Cmd + Enter` 或 `提交` 按钮 | composer 聚焦时也可用；只触发一次；无选项且空文本时不提交并提示 |
+| 改选项 | `↑/↓`/`Tab` + `Space` | radio 原生键盘；不再有独立 action 快捷键 |
 | 历史 | 按钮 | 无隐含快捷键，避免误触 |
 
 - 列表：`role=listbox` + `role=option` + `aria-selected`；分组标题 `role=presentation`，不抢占 option 语义。
 - 详情：`role=region aria-labelledby`（标题 id）；区块用 `h2/h3`；推荐/风险/证据皆有文字标签。
-- 对话框：原生 `<dialog>` + `role=alertdialog`（`aria-modal=true` 自动）；标题/描述绑定 `aria-labelledby/aria-describedby`；打开时焦点进入备注；关闭后焦点回触发按钮。
+- Composer：`fieldset/legend`（选项）+ `textarea`（label/aria-describedby 绑定映射提示）+ `button` 提交；映射提示 `role=status aria-live=polite`；`disabled` 时 `aria-disabled=true` 且有文本说明。
 - 动态消息：toast `role=status aria-live=polite`；错误 `role=alert`；不要把整屏都设为 live。
 - 状态色对比：朱砂/琥珀/湖水青/危险红均按 frontend-system token 校验；状态同时有文字标签。
 
@@ -210,21 +249,23 @@ GET /api/decisions?status=pending
 - badge 用 `pending`；13/9 用本地 filter；如果 API 未来返回 `blockingPending`，可作为 additive 优化，但 MVP 不要求。
 - 详情从列表记录直接渲染（列表已含完整字段），无需每条 `GET /:id`；刷新/深链时再 `GET /:id`（MVP 不做 URL 深链，保持简单）。
 
-### 5.2 写
+### 5.2 写（单提交的映射结果）
 
 ```http
+# 选了选项
 POST /api/decisions/D-0001/resolve
-{ "action":"choose", "optionId":"A", "actor":"user", "note":"..." }
+{ "action":"choose", "optionId":"A", "actor":"user", "note":"可选自由文本" }
 
+# 未选选项、文本非空（即使文本写“拒绝”）
 POST /api/decisions/D-0003/resolve
-{ "action":"reject", "actor":"user", "note":"..." }
-
-POST /api/decisions/D-0001/resolve
-{ "action":"request_changes", "actor":"user", "note":"请补充..." }
+{ "action":"request_changes", "actor":"user", "note":"拒绝 B；A 可接受但需补 ..." }
 ```
 
+- 不发送 `reject`：自由文本拒绝也记 `request_changes` + note；真 reject 另立设计。
+- `approve/confirm/escalate` 的“批准” option 选中 → `{action:'approve', actor:'user', note?}`，不发送 optionId。
+- 未选 option 且文本空 → 提交按钮 disabled；不发送空 request_changes。
 - `actor` 固定 `user`；agent 不能拍板。
-- `choose` 必须 optionId；`request_changes` 必须 note；`approve/reject` note 可选。
+- `choose` 必须 optionId；`request_changes` 必须 note（API 校验）；`approve` note 可选。
 - 成功才把本地记录置 resolved；失败按 400/403/404/409/410 展示；不伪造 revision。
 - `cancel` 是 agent 侧动作，UI 只读展示，不提供用户 cancel。
 - `wait` 长轮询只用于 agent 侧等待；看板 MVP 不做，避免多请求与状态合并复杂。
@@ -242,16 +283,29 @@ POST /api/decisions/D-0001/resolve
 | 403 user-only | 提示只有用户可以拍板（UI bug/代理调用） |
 | 404 | 从列表移除/提示不存在 |
 
+### 5.4 事实源边界（resolve 之后）
+
+- `POST /api/decisions/:id/resolve` **只写用户决议事实**：`resolution.action/optionId/note/actor='user'/at/revision`，append-only；不需要 AI 参与，也不调用 AI 决定。
+- 确定性 **materializer** 可以把 approved/choose 的既定结果程序化写入 config/journal：
+  - 只按固定映射处理，不解析自由文本；
+  - 幂等键用 `decisionId + revision`；重复调用 no-op；写审计记录；
+  - 写失败可见/可重试，不把“已写”伪装成用户拍板。
+- **自由文本不是自动指令**：note 只是用户决议的一部分；materializer 不得把“拒绝/要求修改/部分接受”的文本解析成配置变更。
+- **语义变更必须新 proposal/decision**：若文本要求改变方案含义，agent 必须提交新的 DecisionRequest/proposal 再拍板；AI 不得静默修改 config/journal/事实源。
+- 当前 22 条 pending 是 pre-read 决策；MVP 不做 materializer，原型只演示 composer 与事实边界。
+
 ---
 
 ## 6. MVP 范围 / 非目标
 
 **MVP**
-- Activity `拍板` + badge；sidebar 筛选/分组；列表+详情；choose/approve/reject/request_changes；确认对话框；空/加载/错误/已决；键盘/aria；与现有 API 对齐。
+- Activity `拍板` + badge；sidebar 筛选/分组；列表+详情；**选项 + 自由文本 + 单提交 composer**；action 映射；空/加载/错误/已决；键盘/aria；与现有 API 对齐。
+- 不提供独立 approve/reject/request_changes 按钮；不发送 `reject`。
 
 **非目标**
 - 不新增后端字段/路由/存储；不改 `DecisionStore`。
-- 不做 22 条的批量 approve（高风险，需单独设计）。
+- 不做 materializer 实现（仅设计边界）。
+- 不做 22 条批量 approve（高风险，需单独设计）。
 - 不做实时推送/多人协同；不做移动端；不做 deep link。
 - 不做旧 `#/decisions` 全屏屏复活；不恢复 7 nav。
 - 不在本任务实现 app；原型只证明视觉/交互意图。
@@ -262,14 +316,15 @@ POST /api/decisions/D-0001/resolve
 
 | # | 问题 | 设计倾向 |
 |---|---|---|
-| Q1 | 位置：新增 Activity `拍板`（第 2 位） vs 复用 Workspace 卡片？ | 新增 Activity；v0.11 已确认只切左栏/DecisionPage，不再需要 surface 例外 |
+| Q1 | 位置：新增 Activity `拍板`（第 2 位） vs 复用 Workspace 卡片？ | 新增 Activity；v0.11 已确认只切左栏/DecisionPage |
 | Q2 | Activity `拍板` 只切左栏、列表点击才开 DecisionPage；是否确认？ | v0.11 按 v0.8 规则确认；文档 §10.7 |
-| Q3 | badge 显示 `22` 还是 `13`（阻塞）？ | 显示 pending 总数 22；aria 里同时说 13 阻塞；sidebar stat 显示 13 |
-| Q4 | 当前 22 条全是 choose；approve 类型是否 MVP 同期支持（无真数据）？ | UI 支持 kind 分支，但截图/验收以 choose 为主 |
-| Q5 | reject 是否强制备注？ | API 不强制；UI 鼓励，不强制（避免假成功/摩擦） |
-| Q6 | `要求修改` 是否进 MVP？ | 进 MVP（已有 action；否则只能拒绝） |
+| Q3 | badge 显示 `22` 还是 `13`（阻塞）？ | 显示 pending 总数 22；aria 同时说 13 阻塞；sidebar stat 显示 13 |
+| Q4 | 选中 option 后文本是否可为空？ | 可空：option → choose/approve；文本仅作 note |
+| Q5 | 自由文本写“拒绝”是否要真 reject？ | **不**；MVP 一律 request_changes + note；真 reject 另立设计 |
+| Q6 | 是否允许取消已选 option？ | P0 不允许点同项取消；重新加载/清空按钮 P1；当前按“选中即映射” |
 | Q7 | 历史入口：sidebar 筛选 `已决` 是否足够？ | 足够；不单独做 History 页面 |
 | Q8 | 22 条是否合并成“批量推荐接受”？ | MVP 不做；批量拍板需要单独风险设计 |
+| Q9 | 是否需要 resolve 后立即显示 materializer 状态？ | MVP 不显示；P1 可在已决记录上展示“程序化写入成功/失败/未执行” |
 
 ---
 
@@ -277,15 +332,20 @@ POST /api/decisions/D-0001/resolve
 
 - 原型：[`artifacts/design/decisions-board-mvp/index.html`](../../../artifacts/design/decisions-board-mvp/index.html)（FAKE；内嵌当前 22 条 actual 数据；file:// 可打开，无网络）。
 - 截图：
-  - `prototype-board.png`：默认看板 D-0001，22 pending/13 blocking，左侧阻塞分组，右侧详情/选项/确认选择；
-  - `prototype-confirm.png`：choose 确认对话框（显示选项 A、备注、取消/确认）；
+  - `prototype-board.png`：默认 D-0001，22 pending/13 blocking；选项 + 自由文本 + 单提交（未选/空文本时 disabled）；
+  - `prototype-request.png`：无选项 + 文本“拒绝 B；A 可接受但需补…” → 映射 request_changes；
+  - `prototype-choose.png`：选 A + 文本 → 映射 choose；
   - `prototype-empty.png`：空态。
-- 原型操作：`J/K` 或 ↑↓ 切换、`C/A/R` 打开确认、`Esc` 关闭；确认后本地 FAKE 状态更新、badge/列表减少；不调用 API。
+- 原型操作：`J/K` 或 ↑↓ 切换；选择 radio / 输入 textarea；`Ctrl/Cmd+Enter` 或 `提交`；提交后本地 FAKE 状态更新、badge/列表减少；不调用 API。
+- 原型中独立 action 按钮已删除；旧 `prototype-confirm.png` 只保留为历史版本，不代表当前形态。
 
 **验收 checklist**
 - [ ] 22 pending 全可见、13/9 分组正确；badge 与列表一致。
-- [ ] D-xxxx 在列表、详情、确认对话框三处都清楚可见。
-- [ ] choose 必须选 option 才能确认；reject/request_changes/approve 的 note 规则与 API 一致。
-- [ ] 操作成功后列表/badge 更新，失败不伪造 resolved。
+- [ ] **只有一个提交按钮**；无 choose/approve/reject/request_changes 按钮。
+- [ ] 选 option（文本可空）→ choose/approve；未选 + 文本 → request_changes(note)；未选 + 空 → disabled。
+- [ ] 文本“拒绝”不产生 reject；不伪造状态。
+- [ ] 事实源边界文案可见；API 成功才更新；失败保留文本可重试。
 - [ ] 空/加载/错误/已决只读；键盘/aria 可用。
 - [ ] 未改 src/权威文档/AGENTS；未 commit。
+
+

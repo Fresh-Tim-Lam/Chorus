@@ -811,7 +811,8 @@ type DecisionPageTab = {
 #### 10.7.5 DecisionPage 内容与动作
 
 - 页面内容沿用 `decisions-board-mvp.md` 的详情：summary/options/recommendation/risk/evidence；页签标题 `D-0001`（+ 标题 tooltip 走 PRI-14，不原生 title）。
-- 动作：`choose`（必须 optionId）、`approve`、`reject`、`request_changes`（note 必填）；actor 必须 `user`；确认弹窗；成功后 tab 状态改 `已决` 只读、badge 更新；失败显示 409/410/403，不伪造状态。
+- 动作（task-179 单提交）：选项 + 自由文本 + 一个 `提交`；无独立 choose/approve/reject/request_changes 按钮。映射：选中 option → choose（approve kind → approve）+ note；未选 + 文本 → request_changes（note）；未选 + 空 → disabled；文本拒绝不伪造 reject。actor 必须 `user`；提交后 tab 状态改 `已决` 只读、badge 更新；失败 409/410/403 不伪造状态。
+- 事实源：`POST /api/decisions/:id/resolve` 只写用户 resolution 事实，不需要 AI；确定性 materializer 可幂等写 config/journal，但不得解析自由文本；语义变更必须新 proposal/Decision。
 - 已决/过期/取消的 tab 只读；不提供取消/重开；历史筛选在左栏，不在页面里复制历史列表。
 - 页面级状态：`active/background/cooling/saved/exiting/restoring` 沿用 Page；DecisionPage scene 额外允许 `selectedOptionByTab: Record<tabId, optionId>`、`scrollByTab`、`activeTabId`；禁止保存 DecisionRecord 全文/渲染内容；恢复先 `GET /api/decisions/:id` 再套 UI 状态。
 
@@ -835,7 +836,7 @@ type DecisionPageTab = {
 2. **列表触发**：Empty→Single；Single(DecisionPage)→加/聚焦 tab；Single(other)+宽→Dual；窄→no-op；源 Page 永不替换。
 3. **singleton**：任何路径最多一个 DecisionPage；不会出现两个 decision Page。
 4. **tab 规则**：同 D 聚焦不重复；≤10；关闭最后 tab 收敛正确。
-5. **动作**：choose 必须 option；request_changes note 必填；actor=user；失败不伪造 resolved；badge 更新。
+5. **动作/事实源**：选中 option → choose/approve；未选 + 文本 → request_changes(note)；未选 + 空 → disabled；文本拒绝不生成 reject；resolve 只写用户事实，materializer 幂等且不解析自由文本；失败不伪造 resolved；badge 更新。
 6. **Contract 边界**：Contract 打开不改 DecisionPage；关闭恢复；A6 后只切拍板左栏。
 7. **窄窗/展缩**：forced collapse 不影响 MainState；DecisionPage 单页可读。
 8. **scene purity**：不存 DecisionRecord 全文/HTML/API 响应；恢复先拉数据。
@@ -873,7 +874,10 @@ type DecisionPageTab = {
 | 2026-11-21 | **v0.8** | **task-147：每种 PageType singleton；Dual 必须双类型；FilePage 多文件 tabs；Agent in-place 更新；交错回归 R1–R4；§10.4 覆盖旧冲突；UI-52..55；Intent Contract v1.1 confirmed。task-149：Activity 数据/模型占位只切侧栏；UI-56** | design-lead |
 | 2026-11-21 | **v0.9** | **task-152：Activity/Sidebar 所有权不变量；IC 专属契约列表/空态左栏；Contract surface 与 IC sidebar 同步；返回 pages 恢复 previous Activity/sidebar；移除 `main-sidebar-toggle`；原型行为一致性机制；UI-57..60** | design-lead |
 | 2026-11-21 | **v0.10 / UI chrome v1.0** | **task-159：Activity bar 顶部左栏展缩按钮（位置/icon/aria/tooltip/折叠后切换/窄窗/Contract）；PRI-14 Tooltip 统一与原生 title 禁令；hover 允许/禁止清单；UI-61..62；用户确认默认全部接受、按钮改顶部** | design-lead |
-| 2026-11-21 | **v0.11** | **task-177：新增 Activity `拍板`（只切左栏）+ `decision` PageType/DecisionPage；列表点击触发、singleton DecisionPage + 多 D-xxxx tabs（≤10）；移除 `surface=decisions`；Dual/关闭/恢复/窄窗/Intent-Contract 边界；§10.7；UI-63..65；待用户拍板 tabs/位置** | design-lead |
+| 2026-11-21 | **v0.11** | **task-177：新增 Activity `拍板`（只切左栏）+ `decision` PageType/DecisionPage；列表点击触发、singleton DecisionPage + 多 D-xxxx tabs（≤10）；移除 `surface=decisions`；Dual/关闭/恢复/窄窗/Intent-Contract 边界；§10.7；UI-63..65。task-179：DecisionPage 提交改为选项+自由文本+单提交；action 映射（choose/approve/request_changes；不发 reject）；事实源/materializer 边界** | design-lead |
+
+
+
 
 
 
