@@ -1,4 +1,4 @@
-# DecisionPage UI 修复审计（task-180）
+﻿# DecisionPage UI 修复审计（task-180）
 
 > **状态**：设计/审计，**未改 src、未 resolve 批注**。本文件是给 dev-implementer 的唯一修复方案；用户 5 条批注保留在 app 里，关闭/回复由 Lead 处理。
 > **读取源**（实际实现，不是转述）：
@@ -23,7 +23,7 @@
 | 2 | radio“纯白的点，没改样式” | `optionMarkup` 只输出原生 `<input type="radio">`；CSS 只有 `margin-top:2px`，没有 `appearance` / 选中 dot / focus / disabled。 | 新增可复用 `.c-radio`（`appearance:none`，品牌 ring/dot，琥珀选中、焦点环、禁用）；见 §3。 |
 | 3 | `.decision-options`“为什么有重复的选项区域” | `renderDecisionDetail(decision,{actions:false})` 仍然无条件渲染 `.decision-options`；`composerMarkup` 又渲染 `.decision-composer-options`。pending 页因此有两个选项区域。 | pending 只保留 composer fieldset；`renderDecisionDetail` 增加 `showOptions`，有 composer 时传 `false`；已决/历史才显示只读 `.decision-options`；见 §4。 |
 | 4 | “选项里面是单选，自由文本是单独一个选项，只能选一个” | 当前 composer 把 options 与 textarea 并列，允许“选中 A + note”；不是同一 radio group。 | A/B/C + `自由填写` 同一 `<fieldset>`/radio group；选 A/B/C 时 textarea 禁用且不发送 note；选自由填写才启用且必填；见 §5。 |
-| 5 | 左栏筛选应有工作区一栏 | 当前筛选只有状态维度（全部/阻塞/可后置/已决）；`DecisionRecord` 没有 `workspaceId`，P0 数据源是当前 daemon workspace。 | 增加“工作区”**第二维横向名字条**：列出所有已注册/可见工作区名字（不显示“当前工作区”单项），当前 active 高亮；P0 只当前区有真实计数，其他 `—`/离线；见 §6 与 `decisions-workspace-strip.md`。 |
+| 5 | 左栏筛选应有工作区一栏 | 当前筛选只有状态维度（全部/阻塞/可后置/已决）；`DecisionRecord` 没有 `workspaceId`，P0 数据源是当前 daemon workspace。 | 增加“工作区”**第二维横向名字条**：列出所有工作区名字 + 每个真实 pending 计数；点选筛该区、全部视图跨区合并；在线可拍、离线可看不可拍；不伪造；见 §6 与 `decisions-workspace-strip.md`。 |
 
 ---
 
@@ -259,30 +259,25 @@ DecisionPage pending
 左栏在状态筛选**上方**增加**工作区名字横条**（不是第五个状态筛选）：
 
 ```text
-工作区  [chorus 22] [chorus-mobile —] [research-lab — 离线] → 横向滚动
-状态    [全部 22] [阻塞 13] [可后置 9] [已决 0]
+工作区  [全部 34] [chorus 8 active] [chorus-mobile 6 online] [research-lab 4 离线] → 横向滚动
+状态    [全部 34] [阻塞 18] [可后置 16] [已决 5]
 ```
 
-- **不显示**“当前工作区”单项/标签；直接列出**所有已注册/可见工作区名字**；单工作区仍显示该名字一项。
-- 横向滚动、不换行；长名省略 + `title`；当前 active 高亮；离线/未连接名字仍显示；键盘/触摸可到最后一个。
+- **不显示**“当前工作区”单项/标签；直接列出**所有已注册/可见工作区名字**；单工作区仍显示该名字一项；“全部”是视图项。
+- 横向滚动、不换行；长名省略 + `title`；active 标记 + selected 高亮；离线/不可读名字仍显示；键盘/触摸可到最后一个。
 - 工作区与状态是**两轴正交**：切工作区保留状态；切状态保留工作区。
-- P0 数据：控制面最小只读名单（id/name/status）+ 当前 daemon 的 decisions；其他工作区计数 `—`/unavailable，**不合成数据**；点击其他工作区只提示 P1，不假装切换。
-- 名单不可用降级：只显示当前已知名字（作为列表项，不标“当前”）+ “暂无其他已注册工作区”；不伪造。
-- 详细规范：[`decisions-workspace-strip.md`](decisions-workspace-strip.md)（滚动条、aria、状态、P0/P1、验收）。
+- P0 数据（task-185 v2）：控制面枚举所有已注册 root，读各自 `.chorus/decisions.jsonl`，按 `(workspaceId,id)` 包装合并；**每个工作区真实 pending 计数**；点选筛选该区；全部视图跨区合并。
+- 在线工作区可拍；离线可看不可拍（提交禁用 + 原因）；unreadable `—`/无数据；不伪造、不直接写 JSONL。
+- 名单不可用降级：只显示已知 root（不标“当前”）+ 错误说明；不编造。
+- 详细规范：[`decisions-workspace-strip.md`](decisions-workspace-strip.md)（数据流、滚动条、aria、离线、验收）。
 
-### 6.3 P1/API 扩展后的样子（不在本任务实现）
+### 6.3 代码修改点（供 dev）
 
-- 应用级 registry + 控制面路由；每个 online workspace 的 daemon 返回自己的 decisions；前端按 `(workspaceId,id)` 聚合。
-- 其他工作区计数：online 实时或 `—`；offline 名字仍显示，计数 `—`/last-known + stale（W5 待拍板）。
-- 不做服务端 `allWorkspaces`；不合并离线/未知数据。
-- 行/详情可显示 workspace badge；`workspaceId` additive，旧记录惰性 inferred。
-
-### 6.4 代码修改点（供 dev）
-
-- `shell/decisions/decisions-sidebar.js`：`FILTERS` 保持状态维度；新增 `renderWorkspaceStrip()` 在状态筛选上方；工作区名单来自控制面只读 IPC；`data-decision-workspace`、`aria-pressed`、roving tabindex；P0 非 active 只提示不请求。
-- `shell/shell.css`：`.sidebar-decision-workspaces` / `.decision-workspace*`；`flex-wrap:nowrap`、横向滚动条 8px、长名 ellipsis、active/online/offline/unconnected。
-- `shell/decisions/decision-page.js`：不按 workspace 猜数据；P0 只消费当前 daemon 的 decision。
-- 测试：`workspace` 条包含所有名单项；8+ 项溢出；无“当前工作区”文案/伪项；其他工作区 `—`；状态筛选两轴保持；不新增 `workspaceId` 到 record。
+- 控制面/Electron main：workspace root registry；枚举读 `workspace.json` + `decisions.jsonl`；包装/合并 `(workspaceId,id)`；在线探测；resolve IPC 路由到所属 daemon；不写 journal。
+- `shell/decisions/decisions-sidebar.js`：`FILTERS` 保持状态维度；新增 `renderWorkspaceStrip()` 在状态筛选上方；全部+workspace；真实 counts；selected/active；offline/unreadable；`aria-pressed`/roving；点击筛选；点击 workspace 只换数据源。
+- `shell/shell.css`：`.sidebar-decision-workspaces` / `.decision-workspace*`；`flex-wrap:nowrap`、横向滚动条 8px、长名 ellipsis、active/online/offline/unreadable/selected。
+- `shell/decisions/decision-page.js`：提交携带 workspaceId；离线/不可读禁用提交；resolve 只发控制面 IPC；不直接读写 JSONL。
+- 测试：包含所有名单项；计数真实；8+ 项溢出；无“当前工作区”文案/伪项；离线可看不拍；unreadable `—`；两轴正交；resolve 路由/409/410；不新增 `workspaceId` 到 record。
 
 ---
 
@@ -300,7 +295,7 @@ DecisionPage pending
 | `ui/controls.css` `.c-textarea` | token 背景/描边/方角/focus/disabled/invalid/placeholder |
 | `ui/controls.css` | 新增 `.c-radio` 全套状态 |
 | `shell/shell.css` `.decision-compose-*` | 删除裸 radio/text area 的 UA 依赖；保留布局；checked card 边框；推荐文本 |
-| `shell/decisions/decisions-sidebar.js` | 工作区第二维横向名字条（全部名单；P0 当前计数，其他 `—`，不伪造） |
+| `shell/decisions/decisions-sidebar.js` | 工作区第二维横向名字条（全部名单；真实计数；离线可看不可拍） |
 | `tests/unit/task178-decisions.test.ts` | 更新 composerMapping 断言；加 pending `.decision-options` 0 / `.decision-composer-options` 1；radio 同一 name；freeform 状态 |
 | 新增/更新测试 | textarea `class`/computed style 断言；radio `appearance:none`/checked 样式；freeform 禁用/必填；无 option+note |
 
@@ -327,7 +322,9 @@ DecisionPage pending
 **回归**
 - `composerMapping` 旧 option+note 用例必须改；`request_changes`/`reject` 语义不变。
 - 其他 `.c-textarea` 页面（Sessions/lead composer）截图不回归；若全局方角影响不可接受，改用 `.c-textarea--square` 明确 opt-in，并在此文档记录例外。
-- 工作区条：P0 显示所有名单名字（不显示“当前工作区”单项）；只有 active 真实计数，其他 `—`/离线；无伪造 `workspaceId`；多工作区切换/计数留待 API 扩展。
+- 工作区条：显示所有工作区名字（不显示“当前工作区”单项）+ 真实 pending 计数；点选筛选；在线可拍、离线可看不可拍；unreadable `—`；不伪造/不直接写 JSONL。
 
 **未解决批注**
 - `ann-mwqh3gln-1609e592`（textarea）、`ann-mwqh4cmn-1b8ca8e2`（radio）、`ann-mwqh5bos-332a3605`（重复 options）、`ann-mwqh93j3-e4e7f71b`（freeform 单选）、`ann-mwqhb1ff-4ceb403c`（workspace 筛选）**保持 unresolved**；本设计不关闭、不回复。
+
+

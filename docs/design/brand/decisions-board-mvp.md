@@ -1,4 +1,4 @@
-# 拍板看板 MVP：UI 设计与交互草案（v0.1）
+﻿# 拍板看板 MVP：UI 设计与交互草案（v0.1）
 
 > **任务**：task-176 / task-179 / task-180。目标是把 22 条 pending decision（D-0001..D-0022，13 阻塞 / 9 可后置）变成用户可审阅、**选项 + 自由文本 + 单提交**的**拍板看板**，不再淹没在会话里。
 > **状态**：**task-179/180 已更新**：task-179 删除独立 action 按钮改单提交；task-180 进一步改为 A/B/C + 自由填写同一 radio group（选选项时 textarea 禁用、不再 option+note），并加工作区第二维筛选；task-177 已按 v0.11 收编为 DecisionPage（普通 PageType）。本文的列表/详情/API/键盘/aria 设计继续有效；位置/页面归属以 [`frontend-main-state.md`](frontend-main-state.md) §10.7 和 [`frontend-layout-unified-v11.md`](frontend-layout-unified-v11.md) 为准。本文只写设计，不写 `src/`，不 commit。
@@ -105,7 +105,7 @@
 - 标题：`拍板看板` / `Decision Inbox` 小 eyebrow；副标题 `22 个待决 · 13 个阻塞`。
 - 统计：两张 stat 卡（13 阻塞 / 9 可后置），阻塞用危险色，可后置用中性。
 - 筛选（`role=group`，按钮 `aria-pressed`）：`全部 22` / `阻塞 13` / `可后置 9` / `已决 0`。筛选只改列表，不改主区当前详情；若当前项被筛掉，自动选该筛选第一条。
-- **工作区第二维筛选（task-180/184）**：状态筛选**上方**加一行 `工作区  [全部已注册/可见工作区名字]`，横向滚动、不换行；**不显示“当前工作区”单项**；当前 active 高亮；P0 只当前 daemon 有真实计数，其他 `—`/离线；`DecisionRecord` 无 `workspaceId`，多工作区切换/计数待 API 扩展（见 `decisions-workspace-strip.md`、`decisions-page-ui-fix.md` §6）。
+- **工作区第二维筛选（task-180/184/185）**：状态筛选**上方**加一行 `工作区 [全部 34] [chorus 8] [chorus-mobile 6] ...`，横向滚动、不换行；**不显示“当前工作区”单项**；每项真实 pending 计数来自控制面跨工作区合并；点选筛选该区，在线可拍、离线可看不可拍；`(workspaceId,id)` 限定，不伪造/不直接写 JSONL（见 `decisions-workspace-strip.md`、`decisions-page-ui-fix.md` §6）。
 - 分组标题：`阻塞实现 13`（红色）→ 行；`可后置 9`（中性）→ 行。行内顺序按 ID 升序（当前 D-0001..D-0022；P1 可按风险/更新时间）。
 - 行：`D-0001` + `选择` + `阻塞` + 标题 + `风险 high · product-architect`；选中行琥珀描边；标题单行省略，避免撑破 308px。
 - 空筛选：`当前筛选没有决策。`；真正空：列表空 + 主区空态。
@@ -353,6 +353,7 @@ POST /api/decisions/D-0003/resolve
 - [ ] 事实源边界文案可见；API 成功才更新；失败保留文本可重试。
 - [ ] 空/加载/错误/已决只读；键盘/aria 可用。
 - [ ] 未改 src/权威文档/AGENTS；未 commit。
+
 
 
 
