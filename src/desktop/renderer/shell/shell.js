@@ -9,14 +9,13 @@ import { mountAgentList } from './agent-list.js';
 import { mountTabManager } from './tabs-view.js';
 import { mountSurfaceController } from './surface/surface-controller.js';
 import { actions, activeTab, createShellStore } from './state/index.js';
-
 const ARCHITECTURE_ICON = '<svg class="c-icon c-icon--20" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3.2v3.1M4.8 16.8v-3.1M15.2 16.8v-3.1M10 6.3 4.8 13.7M10 6.3l5.2 7.4" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="2.7" r="1.6" stroke="currentColor" stroke-width="1.3"/><circle cx="4.8" cy="17.3" r="1.6" stroke="currentColor" stroke-width="1.3"/><circle cx="15.2" cy="17.3" r="1.6" stroke="currentColor" stroke-width="1.3"/></svg>';
 const shell = document.querySelector('.shell');
 const activityButtons = Array.from(document.querySelectorAll('[data-activity]'));
 const sidebarTabs = Array.from(document.querySelectorAll('[data-sidebar-tab]'));
 const sidebarTabsBar = document.querySelector('.sidebar-tabs');
 const sidebarPanels = Array.from(document.querySelectorAll('[data-sidebar-panel]'));
-const architecturePanel = document.querySelector('[data-sidebar-architecture]');
+const architecturePanel = document.querySelector('[data-sidebar-architecture]'); const dataPanel = document.querySelector('[data-sidebar-data]'); const modelPanel = document.querySelector('[data-sidebar-model]');
 const workspaceSidebar = document.querySelector('.workspace-sidebar');
 const workspaceListHost = document.querySelector('[data-workspace-list-host]');
 const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
@@ -53,7 +52,6 @@ function renderActivity() {
   if (shell) shell.dataset.mode = activity;
 }
 function workspaceFor(workspaceId = getState().currentWorkspaceId) { return getState().workspaceList.find((workspace) => workspace.id === workspaceId) ?? { id: workspaceId, name: workspaceId, current: true }; }
-
 function renderWorkspaceList() {
   if (!workspaceListHost) return;
   const focused = workspaceListHost.contains(document.activeElement) ? document.activeElement.closest('[data-workspace-id]')?.getAttribute('data-workspace-id') : null;
@@ -68,22 +66,25 @@ function renderWorkspaceList() {
   }).join('') || '<div class="workspace-empty" data-testid="workspace-list-empty">暂无工作区</div>';
   if (focused) workspaceListHost.querySelector(`[data-workspace-id="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 }
-
 function renderSidebar() {
   const state = getState();
   const sidebar = state.sidebar;
-  const architecture = state.activity === 'architecture';
-  if (sidebarTabsBar) sidebarTabsBar.hidden = architecture;
+  const activity = state.activity;
+  const architecture = activity === 'architecture';
+  const browsing = activity !== 'workspace';
+  if (sidebarTabsBar) sidebarTabsBar.hidden = browsing;
   if (architecturePanel) architecturePanel.hidden = !architecture;
+  if (dataPanel) dataPanel.hidden = activity !== 'data';
+  if (modelPanel) modelPanel.hidden = activity !== 'model';
   for (const button of sidebarTabs) {
     const active = button.dataset.sidebarTab === sidebar.tab;
     button.classList.toggle('is-active', active);
     button.setAttribute('aria-selected', String(active));
     button.tabIndex = active ? 0 : -1;
   }
-  for (const panel of sidebarPanels) panel.hidden = architecture || panel.dataset.sidebarPanel !== sidebar.tab;
+  for (const panel of sidebarPanels) panel.hidden = browsing || panel.dataset.sidebarPanel !== sidebar.tab;
   if (architecture) renderWorkspaceList();
-  workspaceSidebar?.setAttribute('aria-label', architecture ? 'Agent Architecture 工作区' : '工作区侧栏');
+  workspaceSidebar?.setAttribute('aria-label', ({ architecture: 'Agent Architecture 工作区', data: '数据侧栏', model: '模型侧栏' })[activity] ?? '工作区侧栏');
   if (!shell || !sidebarToggle) return;
   shell.dataset.sidebar = sidebar.collapsed ? 'collapsed' : 'expanded';
   sidebarToggle.setAttribute('aria-expanded', String(!sidebar.collapsed));
@@ -91,7 +92,6 @@ function renderSidebar() {
   sidebarToggle.title = sidebar.collapsed ? '展开侧栏' : '折叠侧栏';
   if (sidebarToggleIcon) sidebarToggleIcon.textContent = sidebar.collapsed ? '›' : '‹';
 }
-
 function focusActiveSidebar() {
   const state = getState();
   if (state.sidebar.collapsed || !workspaceSidebar) return;
@@ -99,9 +99,9 @@ function focusActiveSidebar() {
     workspaceListHost?.querySelector('.workspace-row.is-active, .workspace-row[aria-current="true"], .workspace-row')?.focus();
     return;
   }
+  if (state.activity !== 'workspace') return;
   sidebarTabs.find((button) => button.dataset.sidebarTab === state.sidebar.tab)?.focus();
 }
-
 function setActivity(mode) {
   const focusInSidebar = Boolean(document.activeElement && workspaceSidebar?.contains(document.activeElement));
   store.dispatch(actions.activitySelect(mode));
@@ -223,14 +223,14 @@ agentList = mountAgentList(agentHost, {
 let lastRenderedActivity = getState().activity;
 store.subscribe(() => {
   const activity = getState().activity;
-  if (activity !== lastRenderedActivity) { lastRenderedActivity = activity; tabs.render(); }
+  if (activity !== lastRenderedActivity && activity !== 'data' && activity !== 'model') { lastRenderedActivity = activity; tabs.render(); }
   renderActivity(); renderSidebar(); agentList?.refresh?.(); refreshFileTreeContext();
 });
 exposeShellApi();
 
 for (const button of activityButtons) {
   button.addEventListener('click', () => {
-    setActivity(button.dataset.activity === 'architecture' ? 'architecture' : 'workspace');
+    setActivity(button.dataset.activity);
   });
   button.addEventListener('keydown', (event) => {
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;

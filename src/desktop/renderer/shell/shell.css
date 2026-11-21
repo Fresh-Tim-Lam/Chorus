@@ -158,6 +158,40 @@ body {
   font-size: var(--fs-xs);
 }
 
+.sidebar-placeholder {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 8px;
+}
+
+.sidebar-placeholder[hidden] {
+  display: none;
+}
+
+.sidebar-placeholder-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 14px 12px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-tertiary);
+  font-size: var(--fs-sm);
+}
+
+.sidebar-placeholder-empty strong {
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+.sidebar-placeholder-note {
+  color: var(--color-text-tertiary);
+  font-size: var(--fs-xs);
+}
+
 .workspace-row .workspace-badge {
   color: var(--color-highlight);
   font-size: 9px;

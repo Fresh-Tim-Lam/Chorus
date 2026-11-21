@@ -20,10 +20,10 @@ const agentListJs = read('shell/agent-list.js');
 const startupCheckTs = readFileSync(path.join(repoRoot, 'src', 'desktop', 'app', 'startup-check.ts'), 'utf8');
 
 describe('UI-25 minimal shell', () => {
-  it('keeps two activity entries, Agent/Files sidebar tabs and no legacy nav/footer', () => {
+  it('keeps four activity entries, Agent/Files sidebar tabs and no legacy nav/footer', () => {
     expect(indexHtml).toContain('<title>Chorus</title>');
     const activities = [...indexHtml.matchAll(/data-activity="([a-z]+)"/g)].map((match) => match[1]);
-    expect(activities).toEqual(['workspace', 'architecture']);
+    expect(activities).toEqual(['workspace', 'architecture', 'data', 'model']);
     expect(indexHtml).toContain('aria-label="Workspace"');
     expect(indexHtml).toContain('aria-label="Agent Architecture"');
     expect(indexHtml).toContain('data-sidebar-tab="agent"');
@@ -45,11 +45,13 @@ describe('UI-25 minimal shell', () => {
 
   it('uses the minimal shell smoke checks and keeps shell-ready state', () => {
     expect([...indexHtml.matchAll(/data-nav="([a-z]+)"/g)]).toEqual([]);
-    expect([...indexHtml.matchAll(/data-activity="([a-z]+)"/g)]).toHaveLength(2);
+    expect([...indexHtml.matchAll(/data-activity="([a-z]+)"/g)]).toHaveLength(4);
     expect(indexHtml).not.toContain('data-nav-icon');
     expect(indexHtml).toContain('data-testid="activity-workspace"');
     expect(indexHtml).toContain('data-testid="activity-architecture"');
-    expect(startupCheckTs).toContain('activityCount: probe.activityLabels.length === 2');
+    expect(indexHtml).toContain('data-testid="activity-data"');
+    expect(indexHtml).toContain('data-testid="activity-model"');
+    expect(startupCheckTs).toContain('activityCount: probe.activityLabels.length === 4');
     expect(startupCheckTs).toContain('noLegacyNav: probe.legacyNavCount === 0');
     expect(startupCheckTs).not.toContain('navCount:');
     expect(shellJs).toContain('window.__CHORUS_RENDERER_READY__ = true');

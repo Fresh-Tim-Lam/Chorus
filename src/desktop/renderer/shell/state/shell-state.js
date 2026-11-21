@@ -173,7 +173,7 @@ export function reduceShellState(state, action = {}) {
       return result(normalizeShellState({ ...state, currentWorkspaceId: workspaceId }), 'selected', { workspaceId });
     }
     case 'activity/select': {
-      const activity = action.activity === 'architecture' ? 'architecture' : 'workspace';
+      const activity = ['architecture', 'data', 'model'].includes(action.activity) ? action.activity : 'workspace';
       return result(activity === state.activity ? state : { ...state, activity }, 'applied');
     }
     case 'sidebar/tab': {

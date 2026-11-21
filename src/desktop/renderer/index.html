@@ -44,6 +44,24 @@
         <button
           class="activity-button"
           type="button"
+          data-activity="data"
+          data-testid="activity-data"
+          aria-label="数据"
+          title="数据"
+          aria-controls="sidebar-data"
+        ><span class="activity-icon" data-activity-icon="data" aria-hidden="true"><svg class="c-icon c-icon--20" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.2 16.3h13.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><rect x="4.5" y="10.2" width="2.7" height="4.4" rx=".6" stroke="currentColor" stroke-width="1.3"/><rect x="8.65" y="6.6" width="2.7" height="8" rx=".6" stroke="currentColor" stroke-width="1.3"/><rect x="12.8" y="8.6" width="2.7" height="6" rx=".6" stroke="currentColor" stroke-width="1.3"/></svg></span></button>
+        <button
+          class="activity-button"
+          type="button"
+          data-activity="model"
+          data-testid="activity-model"
+          aria-label="模型"
+          title="模型"
+          aria-controls="sidebar-model"
+        ><span class="activity-icon" data-activity-icon="model" aria-hidden="true"><svg class="c-icon c-icon--20" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M8 2.8v2.2M12 2.8v2.2M8 15v2.2M12 15v2.2M2.8 8H5M2.8 12H5M15 8h2.2M15 12h2.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><rect x="8.2" y="8.2" width="3.6" height="3.6" rx=".8" stroke="currentColor" stroke-width="1.2"/></svg></span></button>
+        <button
+          class="activity-button"
+          type="button"
           data-surface-contract
           data-testid="activity-contract"
           aria-label="Intent Contract"
@@ -56,6 +74,21 @@
         <div class="sidebar-architecture" data-sidebar-architecture hidden>
           <div class="sidebar-heading" role="heading" aria-level="2">Workspaces</div>
           <div class="workspace-list" data-workspace-list-host data-testid="workspace-list" aria-label="工作区"></div>
+        </div>
+        <div class="sidebar-placeholder" id="sidebar-data" data-sidebar-data data-testid="sidebar-data" hidden>
+          <div class="sidebar-heading" role="heading" aria-level="2">数据</div>
+          <div class="sidebar-placeholder-empty" data-testid="sidebar-data-empty">
+            <strong>暂无内容</strong>
+            <span>未规划</span>
+          </div>
+        </div>
+        <div class="sidebar-placeholder" id="sidebar-model" data-sidebar-model data-testid="sidebar-model" hidden>
+          <div class="sidebar-heading" role="heading" aria-level="2">模型</div>
+          <div class="sidebar-placeholder-empty" data-testid="sidebar-model-empty">
+            <strong>未接入</strong>
+            <span>设置模型 / 统计 token</span>
+            <span class="sidebar-placeholder-note">当前没有模型 API；不展示统计。</span>
+          </div>
         </div>
         <div class="sidebar-tabs" id="workspace-sidebar-tabs" role="tablist" aria-label="工作区侧栏">
           <button class="sidebar-tab is-active" type="button" role="tab" id="sidebar-tab-agent" data-sidebar-tab="agent" data-testid="sidebar-tab-agent" aria-selected="true" aria-controls="sidebar-panel-agent">Agent</button>

@@ -4,7 +4,7 @@
 
 ## 职责
 
-- `shell.js`：activity bar 两入口 + IC Contract 入口（显式状态）、Workspace / Architecture 双模式侧栏、手动折叠、hash 重定向、ShellState store 注入与单实例；Architecture 侧栏为 P0 工作区列表，点条目经 Trigger；Agent/Files/工作区列表支持 aria/键盘移动；
+- `shell.js`：activity bar 四入口（Workspace / Agent Architecture / 数据 / 模型）+ IC Contract 入口（显式状态）、Workspace / Architecture / 数据空态 / 模型占位四种侧栏模式、手动折叠、hash 重定向、ShellState store 注入与单实例；Architecture 侧栏为 P0 工作区列表，点条目经 Trigger；Agent/Files/工作区列表支持 aria/键盘移动；Activity 只切 sidebar，数据/模型无主区 Page/API；
 - `shell.css`：最小壳/左栏/工作区列表/region A-B 布局（48px activity bar、240–320 侧栏、34px tab 条、每区最小 320px）+ 右键菜单/节点 popover/agent session；
 - `agent-catalog.js`：P0 declared Agent family 静态 catalog（shared/workspace 两组，含 Chorus/Atlas workspace；不接 `/api/team`、不伪造 live 状态）；
 - `agent-list.js`：Agent 左栏列表（组折叠、选中/键盘、loading/empty/error/retry；点击经 Trigger 打开/聚焦对应 AgentPage，不替换 source）；
@@ -37,7 +37,7 @@
 - MainState 是页面布局/替换唯一状态；ShellState 只保留 activity/sidebar/selection/agentContext/fileTree/contextMenu 等上下文；tabs-view 只 dispatch `page/*`/渲染；旧 `tab-model` 仅兼容旧单测；
 - 三种 PageTab 身份：`agent:<id>` / `architecture:<ws>` / `file:<ws>:<path>`；**每个 Page 单一类型**：同 type 加/聚焦，异 type 只能通过 Trigger 到另一 Page/新建；同 type 多 tab 保留；Page 间可重复；
 - Empty→Single→Dual；Dual 两个 Page 各自≤10 tabs、各自 activeTab；关闭 active tab 取右邻居再左邻居；关闭最后 tab：Dual→Single→Empty；
-- Activity 只切 sidebar，不触发页面；Workspace/Architecture 侧栏条目、Agent/Files、架构 popover→Agent、Agent 文件引用→File 全部走 Trigger；source=active Page，target=另一侧/新建；source 永不替换；同 type 目标加/聚焦，target 另一侧异 type 走 cooling/saved/exiting/replaced；
+- Activity 只切 sidebar，不触发页面；Workspace/Architecture 侧栏条目、Agent/Files、架构 popover→Agent、Agent 文件引用→File 全部走 Trigger；source=active Page，target=另一侧/新建；source 永不替换；同 type 目标加/聚焦，target 另一侧异 type 走 cooling/saved/exiting/replaced；数据/模型只换左栏空态，不产生 Page；
 - <900px canFitDual=false：no-op+toast，不替换 source；已有 Dual 缩窄 collapse 到 active Page（保存另一侧 scene）；
 - 主区没有全局 tab 栏；每个 Page 一条 tab 条；activeSide 视觉由 tab 激活/点击区分；tab bar 溢出时 wheel deltaY 横滚且不滚页面/不切 active，active scrollIntoView；横向滚动条仅 tab bar、2px；
 - 右键菜单为 ShellState contextMenu 单开，仅关闭/关闭其他/关闭右侧；Esc、外部 pointerdown、resize 关闭；↑↓/Home/End 移动菜单焦点；
