@@ -3,7 +3,7 @@ import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'n
 import os from 'node:os';
 import path from 'node:path';
 import { createDaemonApi } from '../../src/daemon/http/api';
-import { DevTraceStore, MAX_TRACE_STEPS } from '../../src/daemon/annotations/dev-trace-store';
+import { DEV_TRACE_TOMBSTONE_SCHEMA, DevTraceNotFoundError, DevTraceStore, MAX_TRACE_STEPS } from '../../src/daemon/annotations/dev-trace-store';
 import { toCreateBody } from '../../src/desktop/renderer/ui/dev-annotator-model.js';
 import {
   appendTraceStep,
@@ -118,6 +118,23 @@ describe('dev trace store', () => {
     const tooMany = { ...traceBody('trace-bad-3'), steps: Array.from({ length: MAX_TRACE_STEPS + 1 }, (_, index) => ({ id: `step-${index + 1}`, seq: index + 1, ts: '2026-11-21T04:00:00.000Z', kind: 'state' })) };
     expect(() => store.create(tooMany as never)).toThrow(/steps too large/);
   });
+
+  it('appends a tombstone on delete, filters it from reads, and never physically removes the trace', () => {
+    const root = newRoot();
+    const store = new DevTraceStore({ rootDir: root, now: () => 1_700_000_000_000 });
+    store.create(traceBody('trace-delete-1') as never);
+    const deleted = store.delete('trace-delete-1');
+    expect(deleted).toMatchObject({ traceId: 'trace-delete-1', alreadyDeleted: false });
+    expect(store.read().traces).toHaveLength(0);
+    expect(store.read().deletedTraceIds).toEqual(['trace-delete-1']);
+    expect(() => store.create(traceBody('trace-delete-1') as never)).toThrow(/already exists/);
+    expect(store.delete('trace-delete-1')).toMatchObject({ alreadyDeleted: true });
+    expect(() => store.delete('trace-missing')).toThrow(DevTraceNotFoundError);
+    const raw = readFileSync(path.join(root, '.chorus', 'dev-traces.jsonl'), 'utf8');
+    expect(raw).toContain('"schema":"chorus/dev-trace/v1"');
+    expect(raw).toContain(`"schema":"${DEV_TRACE_TOMBSTONE_SCHEMA}"`);
+    expect(raw).toContain('"traceId":"trace-delete-1"');
+  });
 });
 
 describe('dev trace pure model', () => {
@@ -188,6 +205,36 @@ describe('dev trace API and annotation link', () => {
   it('sends trace link fields through annotation outbox bodies', () => {
     const body = toCreateBody({ selector: 'button', tag: 'button', testid: 'agent-lead', text: 'Lead', route: '#/workspace', traceId: 'trace-1', stepId: 'step-1' }, { note: 'x' });
     expect(body).toMatchObject({ traceId: 'trace-1', stepId: 'step-1', note: 'x' });
+  });
+
+  it('DELETE trace tombstones it and cascades linked annotations without touching ordinary annotations', async () => {
+    const root = newRoot();
+    const base = await startApi(root);
+    const traceId = 'trace-api-delete-1';
+    expect((await request(base, 'POST', '/api/dev/traces', traceBody(traceId))).status).toBe(201);
+    const linked = await request(base, 'POST', '/api/dev/annotations', { selector: 'button.step', traceId, stepId: 'step-2', note: 'step bug' });
+    const ordinary = await request(base, 'POST', '/api/dev/annotations', { selector: 'button.normal', note: 'keep me' });
+    expect(linked.status).toBe(201);
+    expect(ordinary.status).toBe(201);
+    const deleted = await request(base, 'DELETE', `/api/dev/traces/${encodeURIComponent(traceId)}`);
+    expect(deleted.status).toBe(200);
+    expect((deleted.body.deletedAnnotationIds as string[])).toEqual([String((linked.body as Record<string, unknown>).id)]);
+    expect((deleted.body as Record<string, unknown>).alreadyDeleted).toBe(false);
+
+    const traces = await request(base, 'GET', '/api/dev/traces');
+    expect(traces.body.traces).toHaveLength(0);
+    expect(traces.body.deletedTraceIds).toEqual([traceId]);
+    const annotations = await request(base, 'GET', '/api/dev/annotations');
+    expect((annotations.body as { annotations: Array<{ id: string }> }).annotations.map((item) => item.id)).toEqual([String((ordinary.body as Record<string, unknown>).id)]);
+    const raw = readFileSync(path.join(root, '.chorus', 'dev-traces.jsonl'), 'utf8');
+    expect(raw).toContain(`"schema":"chorus/dev-trace/v1"`);
+    expect(raw).toContain(`"schema":"${DEV_TRACE_TOMBSTONE_SCHEMA}"`);
+
+    const again = await request(base, 'DELETE', `/api/dev/traces/${encodeURIComponent(traceId)}`);
+    expect(again.status).toBe(200);
+    expect((again.body as Record<string, unknown>).alreadyDeleted).toBe(true);
+    expect((await request(base, 'DELETE', '/api/dev/traces/trace-missing')).status).toBe(404);
+    expect((await request(base, 'POST', '/api/dev/traces', traceBody(traceId))).status).toBe(400);
   });
 
   it('wires the trace UI and never listens to typing/input values', () => {

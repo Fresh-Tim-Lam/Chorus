@@ -18,8 +18,13 @@ export const TRACE_STYLE = `
 .feed-ops { display: flex; gap: 5px; margin-top: 4px; }
 .feed-ops button { padding: 1px 5px; font-size: 10.5px; }
 .feed-annotation.is-child { margin: 5px 0 1px 10px; padding: 5px 6px; border-left: 2px solid var(--color-highlight, #58a6ff); background: var(--color-bg-raised, #161b22); }
-.feed-trace-head { all: unset; display: flex; gap: 6px; align-items: baseline; width: 100%; cursor: pointer; }
-.feed-trace-head:hover { color: var(--color-text-primary, #e6edf3); }
+.feed-trace-head { display: flex; gap: 6px; align-items: baseline; width: 100%; }
+.feed-trace-toggle { all: unset; display: flex; gap: 6px; align-items: baseline; flex: 1; min-width: 0; cursor: pointer; }
+.feed-trace-toggle:hover { color: var(--color-text-primary, #e6edf3); }
+.feed-trace-delete { flex: 0 0 auto; padding: 0 4px; border: 1px solid transparent; border-radius: 3px; font-size: 9.5px; line-height: 1.4; cursor: pointer; }
+.feed-trace-delete:hover { border-color: var(--color-danger, #ff7b72); }
+.feed-trace-actions { margin-top: 5px; }
+.feed-trace-actions button { padding: 2px 6px; font-size: 10px; }
 .feed-chevron { margin-left: auto; color: var(--color-text-tertiary, #8b949e); }
 .feed-sub { margin-top: 2px; color: var(--color-text-tertiary, #8b949e); font: 10px/1.4 system-ui, sans-serif; word-break: break-all; }
 .feed-steps { margin: 5px 0 0 8px; padding-left: 8px; border-left: 1px solid var(--color-border, #30363d); }

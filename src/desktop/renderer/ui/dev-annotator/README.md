@@ -6,14 +6,14 @@
 
 - `trace-model.js`：纯函数——隐私安全点击目标、主区状态快照、步序/上限、trace cache/outbox；
 - `feed-view.js`：统一 `DevItem` 视图——annotations + traces 合并按时间排序，trace 行可展开步骤，step annotations 作为子项；
-- `trace-controller.js`：shadow DOM 内轨迹入口/录制、停止后 durable trace、统一 Feed 刷新、步骤批注回调；
+- `trace-controller.js`：shadow DOM 内轨迹入口/录制、停止后 durable trace、统一 Feed 刷新、步骤批注回调、整条轨迹删除（确认后 DELETE + 本地级联清理）；
 - `trace-style.js`：统一批注/轨迹列表与 shadow DOM 自定义 3px 滚动条；不污染产品 CSS。
 
 ## 边界
 
 - 只由根层 `dev-annotator.js` 在 dev flag 下挂载；不读写产品 MainState、不发产品命令；
 - 不记录输入值/文件内容/渲染数据；只读 `window.__CHORUS_SHELL__.state()` 做快照；
-- 统一 Feed 在客户端合并 `/api/dev/annotations` 与 `/api/dev/traces`；不新增后端、不改 annotation/trace schema；
+- 统一 Feed 在客户端合并 `/api/dev/annotations` 与 `/api/dev/traces`；不新增后端业务；轨迹删除走 daemon tombstone + 批注级联软删；
 - 普通批注与轨迹步骤批注共用 edit/resolve/delete；滚动条全部在 shadow DOM 内定义，不继承主 UI 默认样式。
 
 ## 依赖

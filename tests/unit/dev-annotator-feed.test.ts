@@ -44,6 +44,7 @@ describe('task-153 unified dev feed', () => {
     expect(collapsed).toContain('data-kind="annotation"');
     expect(collapsed).toContain('data-kind="trace"');
     expect(collapsed).toContain('data-trace-toggle="trace-1"');
+    expect(collapsed).toContain('data-trace-delete="trace-1"');
     expect(collapsed).not.toContain('data-step-id="step-2"');
     const expanded = renderFeed({ annotations, traces, expandedTraceIds: new Set(['trace-1']) });
     expect(expanded).toContain('data-step-id="step-2"');
@@ -55,6 +56,8 @@ describe('task-153 unified dev feed', () => {
     expect(expanded).toContain('data-act="resolve"');
     expect(expanded).toContain('data-act="delete"');
     expect(expanded).toContain('在此步加批注');
+    expect(expanded).toContain('data-trace-delete="trace-1"');
+    expect(expanded).toContain('删除整条轨迹及其关联批注');
   });
 
   it('renders a live recording trace row and never shows two separate list sections', () => {

@@ -625,52 +625,6 @@ body {
   overflow: auto;
 }
 
-.content-header {
-  display: flex;
-  flex: 0 0 38px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 14px;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.content-heading {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 8px;
-}
-
-.content-title {
-  overflow: hidden;
-  color: var(--color-text-primary);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.content-title--file {
-  font-family: var(--font-mono);
-}
-
-.content-badge {
-  flex: 0 0 auto;
-  padding: 1px 6px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xs);
-  color: var(--color-text-tertiary);
-  font-size: 9px;
-}
-
-.content-meta {
-  flex: 0 0 auto;
-  color: var(--color-text-disabled);
-  font-size: 10px;
-  white-space: nowrap;
-}
-
 .content-submeta {
   display: flex;
   flex: 0 0 24px;

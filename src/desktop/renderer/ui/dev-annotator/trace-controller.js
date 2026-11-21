@@ -20,7 +20,7 @@ import {
 } from './trace-model.js';
 import { renderFeed } from './feed-view.js';
 
-export function createTraceController({ root, host, storage, setStatus, openPanel = () => undefined, onAnnotateStep = () => undefined, annotations = () => [] }) {
+export function createTraceController({ root, host, storage, setStatus, openPanel = () => undefined, onAnnotateStep = () => undefined, annotations = () => [], onTraceDeleted = () => undefined }) {
   const traceButton = root.querySelector('[data-action="trace"]');
   const liveStatus = root.querySelector('[data-trace-live]');
   const listHost = root.querySelector('[data-list]');
@@ -177,10 +177,32 @@ export function createTraceController({ root, host, storage, setStatus, openPane
     if (!trace || !step) return;
     onAnnotateStep(trace, step);
   };
+  const deleteTrace = async (traceId) => {
+    const trace = traceById(traceId);
+    if (!trace) return;
+    if (!window.confirm('删除整条轨迹及其关联批注？工作区日志保留 tombstone，刷新后不再显示。')) return;
+    setStatus('正在删除轨迹…', 'warn');
+    try {
+      const response = await fetch(`${TRACES_API}/${encodeURIComponent(traceId)}`, { method: 'DELETE' });
+      if (!response.ok) throw new Error(`trace delete failed: ${response.status}`);
+      const body = await response.json().catch(() => ({}));
+      traces = traces.filter((candidate) => candidate.id !== traceId);
+      expandedTraceIds.delete(traceId);
+      outbox = removeTraceOutbox(outbox, traceId);
+      persist();
+      onTraceDeleted(traceId, Array.isArray(body?.deletedAnnotationIds) ? body.deletedAnnotationIds : []);
+      render();
+      setStatus('轨迹及关联批注已删除', 'ok');
+    } catch (error) {
+      setStatus(`删除轨迹失败：${error instanceof Error ? error.message : String(error)}`, 'error');
+    }
+  };
   const onRootClick = (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
     if (target.closest('[data-action="trace"]')) { if (recording) stop(); else start(); return; }
+    const removeTrace = target.closest('[data-trace-delete]');
+    if (removeTrace) { void deleteTrace(removeTrace.getAttribute('data-trace-delete') ?? ''); return; }
     const select = target.closest('[data-trace-toggle]');
     if (select) {
       const traceId = select.getAttribute('data-trace-toggle');
@@ -203,8 +225,9 @@ export function createTraceController({ root, host, storage, setStatus, openPane
     refresh: renderList,
     traces: () => traces.slice(),
     recording: () => recording,
+    deleteTrace,
   };
   render();
   void load();
-  return { start, stop, load, flush, refresh: renderList };
+  return { start, stop, load, flush, refresh: renderList, deleteTrace };
 }

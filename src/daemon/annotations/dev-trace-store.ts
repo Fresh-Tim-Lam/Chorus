@@ -5,6 +5,7 @@ import { withBoardLock } from '../../tasks/board-lock.js';
 import { readJsonlTolerant } from '../../runtime/dispatch/jsonl.js';
 
 export const DEV_TRACE_SCHEMA = 'chorus/dev-trace/v1';
+export const DEV_TRACE_TOMBSTONE_SCHEMA = 'chorus/dev-trace-tombstone/v1';
 export const TRACE_ID_PATTERN = /^trace-[a-z0-9-]+$/;
 export const STEP_KINDS = ['start', 'click', 'navigate', 'state'] as const;
 export const MAX_TRACE_STEPS = 500;
@@ -70,15 +71,31 @@ export interface DevTraceCreateInput {
 
 export interface DevTraceStoreOptions {
   rootDir: string;
+  now?: () => number;
   lockTimeoutMs?: number;
   idFactory?: (nowMs: number) => string;
+}
+
+export interface DevTraceTombstone {
+  schema: typeof DEV_TRACE_TOMBSTONE_SCHEMA;
+  traceId: string;
+  deletedAt: string;
+}
+
+export interface DevTraceDeleteResult {
+  traceId: string;
+  deletedAt: string | null;
+  alreadyDeleted: boolean;
 }
 
 export interface DevTraceReadResult {
   traces: DevTraceRecord[];
   skippedLines: number;
   missing: boolean;
+  deletedTraceIds: string[];
 }
+
+export class DevTraceNotFoundError extends Error {}
 
 export class DevTraceValidationError extends Error {
   constructor(message: string) {
@@ -155,28 +172,45 @@ function isValidRecord(value: unknown): value is DevTraceRecord {
   return value.steps.every((step) => isRecord(step) && typeof step.id === 'string' && Number.isInteger(step.seq) && STEP_KINDS.includes(step.kind as StepKind));
 }
 
+function isTombstone(value: unknown): value is DevTraceTombstone {
+  return isRecord(value)
+    && value.schema === DEV_TRACE_TOMBSTONE_SCHEMA
+    && typeof value.traceId === 'string'
+    && TRACE_ID_PATTERN.test(value.traceId)
+    && typeof value.deletedAt === 'string';
+}
+
 export class DevTraceStore {
   readonly tracesFile: string;
   readonly lockFile: string;
+  private readonly now: () => number;
   private readonly lockTimeoutMs: number | undefined;
 
   constructor(options: DevTraceStoreOptions) {
     const root = path.resolve(options.rootDir);
     this.tracesFile = path.join(root, '.chorus', 'dev-traces.jsonl');
     this.lockFile = path.join(root, '.chorus', 'dev-traces.lock');
+    this.now = options.now ?? Date.now;
     this.lockTimeoutMs = options.lockTimeoutMs;
   }
 
   read(): DevTraceReadResult {
     const result = readJsonlTolerant<unknown>(this.tracesFile);
     const traces: DevTraceRecord[] = [];
+    const deletedTraceIds = new Set<string>();
     let skippedLines = result.skippedLines;
     for (const record of result.records) {
       if (isValidRecord(record)) traces.push(record);
+      else if (isTombstone(record)) deletedTraceIds.add(record.traceId);
       else skippedLines += 1;
     }
-    traces.sort((left, right) => right.startedAt.localeCompare(left.startedAt) || right.id.localeCompare(left.id));
-    return { traces, skippedLines, missing: result.missing };
+    const deleted = [...deletedTraceIds];
+    return {
+      traces: traces.filter((trace) => !deletedTraceIds.has(trace.id)).sort((left, right) => right.startedAt.localeCompare(left.startedAt) || right.id.localeCompare(left.id)),
+      skippedLines,
+      missing: result.missing,
+      deletedTraceIds: deleted,
+    };
   }
 
   list(): DevTraceRecord[] {
@@ -196,11 +230,27 @@ export class DevTraceStore {
       steps: parseSteps(input.steps),
     };
     return withBoardLock({ path: this.lockFile, timeoutMs: this.lockTimeoutMs }, () => {
-      const existing = this.read().traces.find((trace) => trace.id === record.id);
-      if (existing) throw new DevTraceValidationError(`trace id already exists: ${record.id}`);
+      const existing = this.read();
+      if (existing.traces.some((trace) => trace.id === record.id) || existing.deletedTraceIds.includes(record.id)) throw new DevTraceValidationError(`trace id already exists: ${record.id}`);
       mkdirSync(path.dirname(this.tracesFile), { recursive: true });
       appendFileSync(this.tracesFile, `${JSON.stringify(record)}\n`);
       return record;
+    });
+  }
+
+  /** append-only tombstone：不物理删除用户数据；重复删除幂等。 */
+  delete(id: string): DevTraceDeleteResult {
+    if (typeof id !== 'string' || !TRACE_ID_PATTERN.test(id)) throw new DevTraceValidationError('invalid trace id');
+    return withBoardLock({ path: this.lockFile, timeoutMs: this.lockTimeoutMs }, () => {
+      const current = this.read();
+      const exists = current.traces.some((trace) => trace.id === id);
+      const alreadyDeleted = current.deletedTraceIds.includes(id);
+      if (!exists && !alreadyDeleted) throw new DevTraceNotFoundError('trace not found');
+      if (alreadyDeleted) return { traceId: id, deletedAt: null, alreadyDeleted: true };
+      const tombstone: DevTraceTombstone = { schema: DEV_TRACE_TOMBSTONE_SCHEMA, traceId: id, deletedAt: new Date(this.now()).toISOString() };
+      mkdirSync(path.dirname(this.tracesFile), { recursive: true });
+      appendFileSync(this.tracesFile, `${JSON.stringify(tombstone)}\n`);
+      return { traceId: id, deletedAt: tombstone.deletedAt, alreadyDeleted: false };
     });
   }
 }

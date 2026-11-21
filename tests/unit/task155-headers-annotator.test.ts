@@ -21,9 +21,12 @@ describe('task-155 页面 header 与 architecture 点选', () => {
     expect(agentDetail.indexOf('agent-detail-tabs')).toBeLessThan(agentDetail.indexOf('detail-fields'));
   });
 
-  it('File page 的 content-header 仍保留（只移除 Agent 页）', () => {
-    expect(fileContent).toContain('content-header');
-    expect(fileContent).toContain('content-title--file');
+  it('File page 也移除 content-header；页签显示完整标题的页面不再有主内容标题头', () => {
+    expect(fileContent).not.toContain('content-header');
+    expect(fileContent).not.toContain('content-title--file');
+    expect(fileContent).toContain('data-testid="file-code"');
+    expect(agentDetail).not.toContain('content-header');
+    expect(architecture).not.toContain('architecture-header');
   });
 
   it('Architecture 页移除 architecture-header，画布/legend/popover 保留且 viewport 直接填充', () => {

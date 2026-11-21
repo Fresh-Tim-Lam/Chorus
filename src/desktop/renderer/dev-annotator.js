@@ -109,7 +109,17 @@ function mount() {
     state.editingId = null;
     showOutline(null);
   };
-  traceController = createTraceController({ root, host, storage, setStatus, openPanel, annotations: () => state.annotations, onAnnotateStep: (trace, step) => { state.editingId = null; state.pending = { ...(step.target || {}), selector: step.target?.selector || 'body', route: step.route || '', traceId: trace.id, stepId: step.id }; state.pending.target = state.pending; fillEditor(state.pending, null); setActive(false); } });
+  const clearDeletedTrace = (traceId, deletedIds = []) => {
+    const removed = new Set(deletedIds);
+    for (const annotation of state.annotations) if (annotation.traceId === traceId) removed.add(annotation.id);
+    state.annotations = state.annotations.filter((annotation) => annotation.traceId !== traceId && !removed.has(annotation.id));
+    state.outbox = state.outbox.filter((operation) => operation.body?.traceId !== traceId && !removed.has(operation.id) && !removed.has(operation.localId));
+    if (state.pending?.traceId === traceId) closeEditor();
+    persist();
+    scheduleMarkers();
+    syncStatus();
+  };
+  traceController = createTraceController({ root, host, storage, setStatus, openPanel, annotations: () => state.annotations, onTraceDeleted: clearDeletedTrace, onAnnotateStep: (trace, step) => { state.editingId = null; state.pending = { ...(step.target || {}), selector: step.target?.selector || 'body', route: step.route || '', traceId: trace.id, stepId: step.id }; state.pending.target = state.pending; fillEditor(state.pending, null); setActive(false); } });
   const editItem = (id) => {
     const annotation = state.annotations.find((item) => item.id === id);
     if (!annotation) return;

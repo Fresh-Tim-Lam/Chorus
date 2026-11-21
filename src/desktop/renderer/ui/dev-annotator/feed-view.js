@@ -90,12 +90,16 @@ function traceRow(trace, annotations, annotationIndex, expanded) {
   const steps = trace.steps.slice(0, 200);
   const stepAnnotations = steps.reduce((count, step) => count + (groups.byStep.get(step.id)?.length ?? 0), 0);
   return `<div class="feed-item feed-trace${expanded ? ' is-open' : ''}" data-feed-item data-kind="trace" data-trace-id="${escapeHtml(trace.id)}">
-    <button class="feed-trace-head" type="button" data-trace-toggle="${escapeHtml(trace.id)}" aria-expanded="${expanded}">
-      <span class="feed-kind">轨迹</span>
-      <span class="feed-title">${escapeHtml(feedTime(trace.startedAt))} · ${trace.steps.length} 步${trace.truncated ? ' · 已截断' : ''}${related.length ? ` · ${related.length} 条批注` : ''}</span>
-      <span class="feed-chevron" aria-hidden="true">${expanded ? '▾' : '▸'}</span>
-    </button>
+    <div class="feed-trace-head">
+      <button class="feed-trace-toggle" type="button" data-trace-toggle="${escapeHtml(trace.id)}" aria-expanded="${expanded}">
+        <span class="feed-kind">轨迹</span>
+        <span class="feed-title">${escapeHtml(feedTime(trace.startedAt))} · ${trace.steps.length} 步${trace.truncated ? ' · 已截断' : ''}${related.length ? ` · ${related.length} 条批注` : ''}</span>
+        <span class="feed-chevron" aria-hidden="true">${expanded ? '▾' : '▸'}</span>
+      </button>
+      <button class="danger feed-trace-delete" type="button" data-trace-delete="${escapeHtml(trace.id)}" title="删除整条轨迹及其关联批注">删除轨迹</button>
+    </div>
     <div class="feed-sub">${escapeHtml(trace.id)}${stepAnnotations ? ` · 步骤批注 ${stepAnnotations}` : ''}</div>
+    ${expanded ? `<div class="feed-trace-actions"><button class="danger" type="button" data-trace-delete="${escapeHtml(trace.id)}">删除整条轨迹及其关联批注</button></div>` : ''}
     ${expanded ? `<div class="feed-steps">
       ${steps.map((step) => stepRow(step, trace, annotations, annotationIndex)).join('')}
       ${groups.unlinked.length ? `<div class="feed-trace-orphans"><div class="feed-step-head">轨迹级批注</div>${groups.unlinked.map((annotation) => annotationRow(annotation, { child: true, index: annotationIndex.get(annotation.id) ?? 0, traceKnown: true })).join('')}</div>` : ''}
