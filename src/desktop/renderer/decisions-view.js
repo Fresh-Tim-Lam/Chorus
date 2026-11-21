@@ -117,7 +117,7 @@ export function renderDecisionCard(decision, selected = false) {
   return listCard(decision, selected);
 }
 
-export function renderDecisionDetail(decision, { actions = true } = {}) {
+export function renderDecisionDetail(decision, { actions = true, showOptions = true } = {}) {
   if (!decision) return emptyState('选择一个决策', '从左侧列表选择待决/历史决策查看详情。');
   return `<section class="c-panel decision-detail" data-testid="decision-detail" data-decision-id="${escapeHtml(decision.id)}">
     <header class="decision-detail__head">
@@ -133,7 +133,7 @@ export function renderDecisionDetail(decision, { actions = true } = {}) {
     ])}
     ${recommendationBlock(decision)}
     ${riskBlock(decision.risk)}
-    ${(decision.options ?? []).length > 0 ? `<div class="decision-options"><strong>选项</strong><ul>${optionRows(decision)}</ul></div>` : ''}
+    ${showOptions && (decision.options ?? []).length > 0 ? `<div class="decision-options"><strong>选项</strong><ul>${optionRows(decision)}</ul></div>` : ''}
     <div class="decision-evidence-wrap"><strong>证据</strong>${evidenceBlock(decision.evidence)}</div>
     ${resolutionBlock(decision)}
     ${actions ? actionRows(decision) : ''}

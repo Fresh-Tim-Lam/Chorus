@@ -14,7 +14,7 @@ import {
   trigger,
 } from '../../src/desktop/renderer/shell/main-state/index.js';
 import { renderDecisionDetail } from '../../src/desktop/renderer/decisions-view.js';
-import { composerMapping, errorCopy } from '../../src/desktop/renderer/shell/decisions/decision-page.js';
+import { composerMapping, composerOptionValues, errorCopy } from '../../src/desktop/renderer/shell/decisions/decision-page.js';
 
 const testDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(testDir, '..', '..');
@@ -22,6 +22,9 @@ const read = (file) => readFileSync(path.join(repoRoot, 'src', 'desktop', 'rende
 const index = read('index.html');
 const page = read('shell/decisions/decision-page.js');
 const sidebar = read('shell/decisions/decisions-sidebar.js');
+const controlsCss = read('ui/controls.css');
+const tokensCss = read('ui/tokens.css');
+const shellCss = read('shell/shell.css');
 const decision = (decisionId = 'D-0001') => ({ type: 'decision', workspaceId: 'chorus', decisionId, title: `${decisionId} · test` });
 const agent = (agentId = 'lead') => ({ type: 'agent', agentId, workspaceId: 'chorus', title: agentId });
 const file = (filePath = 'README.md') => ({ type: 'file', workspaceId: 'chorus', path: filePath, title: filePath });
@@ -82,7 +85,7 @@ describe('task-178 UI-64 拍板看板与 DecisionPage', () => {
     expect(closed.state.kind === 'empty' || closed.status === 'closed').toBe(true);
   });
 
-  it('单提交 composer：无独立 action 按钮，三态映射与 disabled', () => {
+  it('单提交 composer：无独立 action 按钮，单一 radio group、textarea class 与 disabled 初态', () => {
     expect(page).toContain('data-decision-composer');
     expect(page.match(/data-testid="decision-submit"/g)?.length).toBe(1);
     expect(page).not.toContain('data-decision-action');
@@ -91,29 +94,31 @@ describe('task-178 UI-64 拍板看板与 DecisionPage', () => {
     expect(page).toContain("action: 'approve'");
     expect(page).toContain("action: 'request_changes'");
     expect(page).not.toContain("action: 'reject'");
-    expect(page).toContain('request_changes（不会发送 reject）');
+    expect(page).toContain('request_changes(note)');
     expect(page).toContain('disabled aria-disabled="true"');
     expect(page).toContain('Ctrl/Cmd+Enter');
     expect(page).toContain('decision-compose-error');
     expect(page).not.toContain('showModal');
     expect(page).not.toContain('decision-confirm-dialog');
-    expect(page).not.toContain('确认选择');
-    expect(page).toContain('selectedOption');
-    expect(page).toContain('__approve__');
-    expect(page).toContain('optionId');
+    expect(page).toContain('class="c-textarea decision-compose-textarea"');
+    expect(page).toContain('class="c-radio"');
+    expect(page).toContain('__freeform__');
+    expect(page).toContain('renderDecisionDetail(decision, { actions: false, showOptions: !pending })');
     expect(sidebar).toContain('最多打开 10 个 D-xxxx 页签');
-    expect(sidebar).toContain('request_changes');
   });
 
-  it('v0.12 composer 三态映射：选项→choose/approve，文本→request_changes，空→disabled', () => {
+  it('v0.13 composer 单一 radio group：A/B/C → choose/approve 无 note；自由填写 → request_changes(note)', () => {
     const choose = { kind: 'choose', options: [{ id: 'A', label: '方案 A' }, { id: 'B', label: '方案 B' }] };
+    expect(composerOptionValues(choose)).toEqual(['A', 'B', '__freeform__']);
+    expect(composerOptionValues({ kind: 'approve' })).toEqual(['__approve__', '__freeform__']);
     expect(composerMapping(choose, '', '')).toMatchObject({ action: null });
-    expect(composerMapping(choose, '', '  拒绝 B，需补证据  ')).toMatchObject({ action: 'request_changes', note: '拒绝 B，需补证据' });
+    expect(composerMapping(choose, '__freeform__', '')).toMatchObject({ action: null });
+    expect(composerMapping(choose, '__freeform__', '  拒绝 B，需补证据  ')).toMatchObject({ action: 'request_changes', note: '拒绝 B，需补证据' });
     expect(composerMapping(choose, 'A', '')).toMatchObject({ action: 'choose', optionId: 'A' });
-    expect(composerMapping({ kind: 'approve' }, '__approve__', '同意')).toMatchObject({ action: 'approve', note: '同意' });
-    expect(composerMapping({ kind: 'approve' }, '__approve__', '')).not.toHaveProperty('optionId');
-    expect(composerMapping(choose, 'B', '拒绝其它').action).toBe('choose');
-    expect(composerMapping(choose, '', '拒绝').action).toBe('request_changes');
+    expect(composerMapping(choose, 'A', '不应发送的 note')).not.toHaveProperty('note');
+    expect(composerMapping({ kind: 'approve' }, '__approve__', '同意')).not.toHaveProperty('optionId');
+    expect(composerMapping({ kind: 'approve' }, '__approve__', '同意')).not.toHaveProperty('note');
+    expect(composerMapping(choose, 'B', '拒绝其它')).not.toHaveProperty('note');
   });
 
   it('失败映射 409/410/403 明确提示，不伪造 resolved', () => {
@@ -123,10 +128,28 @@ describe('task-178 UI-64 拍板看板与 DecisionPage', () => {
     expect(errorCopy({ status: 500, message: 'boom' })).toContain('拍板失败');
   });
 
-  it('legacy detail 渲染可关闭旧 action 行，DecisionPage 使用 actions:false', () => {
+  it('品牌 field：textarea 方角 token、c-textarea 类、c-radio 自绘 appearance none', () => {
+    expect(tokensCss).toContain('--radius-square: 0px');
+    expect(controlsCss).toContain('.c-textarea');
+    expect(controlsCss).toContain('border-radius: var(--radius-square)');
+    expect(controlsCss).toContain('.c-radio');
+    expect(controlsCss).toContain('appearance: none');
+    expect(controlsCss).toContain('width: 14px');
+    expect(controlsCss).toContain('.c-radio:checked::after');
+    expect(controlsCss).toContain('.c-radio:focus-visible');
+    expect(shellCss).toContain('.decision-compose-option:has(input:checked)');
+    expect(shellCss).toContain('.decision-compose-textarea');
+  });
+
+  it('pending 不渲染只读 options；已决才保留只读选项', () => {
     const fake = { id: 'D-0001', title: 'x', summary: 's', kind: 'choose', status: 'pending', blocking: false, revision: 1, options: [{ id: 'A', label: 'A' }] };
-    expect(renderDecisionDetail(fake)).toContain('data-decision-action');
-    expect(renderDecisionDetail(fake, { actions: false })).not.toContain('data-decision-action');
-    expect(page).toContain('renderDecisionDetail(decision, { actions: false })');
+    const pendingMarkup = renderDecisionDetail(fake, { actions: false, showOptions: false });
+    expect(pendingMarkup).not.toContain('class="decision-options"');
+    expect(pendingMarkup).not.toContain('data-decision-action');
+    const resolvedMarkup = renderDecisionDetail({ ...fake, status: 'resolved' }, { actions: false, showOptions: true });
+    expect(resolvedMarkup).toContain('class="decision-options"');
+    expect(resolvedMarkup).not.toContain('data-decision-action');
+    expect(page).toContain('showOptions: !pending');
+    expect(page).not.toContain("action: 'reject'");
   });
 });

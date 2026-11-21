@@ -1,6 +1,6 @@
 # src/desktop/renderer/shell/ — UI-57 最小壳、Surface 与 Activity/Sidebar 所有权
 
-> **状态**：UI-25…UI-52 + **UI-57 v0.9 Activity/Sidebar 所有权** + **task-155 去 Agent/Architecture 页头与点选修复** + **task-156 文件树隐藏根行 / Agent 按 workspace 分组 / folder 图标** + **task-178 UI-64 Activity 拍板 + DecisionPage + 单提交 composer**（task-107..178）；Intent Contract 占满主区（不是 Page/抽屉），IC 有专属契约列表/空态左栏并与 Contract surface 同步；每个 Activity 独立 sidebar view；Contract 返回恢复 previous Activity/sidebar/MainState；A6 打开 Contract 时点其他 Activity 先回 pages 再切换；pane tabbar 无 `main-sidebar-toggle`；AgentPage 全局一个 agent + 详情页签（概览/会话/文件引用），FilePage 全局一个页 + 多文件 tabs，ArchitecturePage 全局一个页；双页只能两个不同类型，第三类型替换对侧；旧 `activeRegion` 不存顶层。
+> **状态**：UI-25…UI-52 + **UI-57 v0.9 Activity/Sidebar 所有权** + **task-155 去 Agent/Architecture 页头与点选修复** + **task-156 文件树隐藏根行 / Agent 按 workspace 分组 / folder 图标** + **task-178 UI-64 Activity 拍板 + DecisionPage + task-183 UI-64b 单选/自由填写 composer**（task-107..178）；Intent Contract 占满主区（不是 Page/抽屉），IC 有专属契约列表/空态左栏并与 Contract surface 同步；每个 Activity 独立 sidebar view；Contract 返回恢复 previous Activity/sidebar/MainState；A6 打开 Contract 时点其他 Activity 先回 pages 再切换；pane tabbar 无 `main-sidebar-toggle`；AgentPage 全局一个 agent + 详情页签（概览/会话/文件引用），FilePage 全局一个页 + 多文件 tabs，ArchitecturePage 全局一个页；双页只能两个不同类型，第三类型替换对侧；旧 `activeRegion` 不存顶层。
 
 ## 职责
 

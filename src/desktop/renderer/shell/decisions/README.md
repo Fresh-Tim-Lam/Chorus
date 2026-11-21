@@ -20,7 +20,7 @@
 
 - DecisionPage 是普通 Page：复用 singleton/multi-tab/Dual/archive/close 状态机，不恢复 `surface='decisions'` 全主区例外。
 - 列表仍只读展示；用户拍板后才更新 badge/列表。提交只发送一次 resolve，不弹二次确认。
-- composer 三态映射：选中 option → `choose`（approve/confirm/escalate 的批准 control → `approve`，不发 optionId）；未选 + 文本非空 → `request_changes(note)`；未选 + 空 → 提交按钮 disabled。
+- composer（v0.13 UI-64b）：A/B/C + `自由填写` 是**同一个 radio group**；选 A/B/C（或批准 control）→ `choose`/`approve`，textarea disabled、payload 无 note；选自由填写 → textarea 启用且 required，非空才提交，映射 `request_changes(note)`；未选/自由填写空 → submit disabled。`renderDecisionDetail` pending 传 `showOptions:false`，已决才显示只读 `.decision-options`。
 - 失败保留文本与选项，允许重试；409/410/403 只提示，不伪造 resolved。
 
 ## 约束
@@ -28,3 +28,9 @@
 - 单 DecisionPage ≤10 个 D tabs；满额不淘汰旧 tab，只 toast。
 - 已决/过期/取消只读，不自动关闭当前 tab；关闭最后 tab 由 MainState 收口到 Single/Empty。
 - 行/页 ARIA：listbox/option、`aria-selected`、composer fieldset/legend、映射提示 `aria-live=polite`、错误 `role=alert`。
+
+## task-183 追加（UI-64b）
+
+- pending DecisionPage 不渲染只读 `.decision-options`，唯一选项区域是 `.decision-composer-options`；已决/历史才显示只读选项。
+- 复用 `.c-textarea`：多行 field 方角 `--radius-square:0`，token 背景/描边/placeholder/focus/danger/disabled；`.c-radio` 自绘 14px ring/dot、amber 选中、focus/disabled。
+- composer 的 A/B/C（或批准）+ 自由填写共用同一 fieldset/name；选项态 textarea disabled 且 payload 不含 note，自由填写态 required、非空 request_changes(note)。
