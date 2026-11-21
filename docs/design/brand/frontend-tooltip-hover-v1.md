@@ -1,6 +1,6 @@
 # UI Chrome v1.0：PRI-14 Tooltip / Hover 规则与审计（task-159）
 
-> **状态**：设计规则 v1.0（2026-11-21）；只写 `docs/design/brand/`，不改 src/业务文档、不 commit。
+> **状态**：**UI Chrome v1.0 confirmed（2026-11-21，task-159；用户确认 UI chrome/Tooltip v1.0）**；只写 `docs/design/brand/`，不改 src/业务文档、不 commit。
 > **关联**：[`frontend-main-state.md`](frontend-main-state.md) §10.6、[`frontend-inventory.md`](frontend-inventory.md)（PRI-14）、[`frontend-system.md`](frontend-system.md)（基础件/组合件/状态）、[`intent-alignment.md`](intent-alignment.md) §6.7（原型≠app 行为）。
 > **目标**：拦掉所有原生 `title=` 系统 tooltip 和未走设计系统的 hover 显示，统一采用 **PRI-14 Tooltip** 与既有 hover token/状态；Activity 图标、tab close、truncated text、icon button 全部纳入。
 

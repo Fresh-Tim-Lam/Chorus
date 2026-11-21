@@ -20,8 +20,8 @@
 | [`frontend-sessions.md`](frontend-sessions.md) | **Sessions（task-77）**：Command→Sessions（6 nav）、混合会话流/五状态/context/composer/Advanced、UI-17..、待拍板 | P0 设计草案 2026-11-19（待 Lead/dev） |
 | [`frontend-shell-vscode.md`](frontend-shell-vscode.md) | **历史 7 nav Shell（task-80）**：Files 顶级/多工作区/UI-21..；**task-106 已取代，仅历史参考** | 已被取代（2026-11-19） |
 | [`frontend-minimal-shell.md`](frontend-minimal-shell.md) | **最小前端壳 v0.4（历史，task-106/115/121/123）**：布局/内容/旧 v0.4 参考；**控件状态机已被 `frontend-main-state.md` v0.6/v1.0 取代** | 历史布局参考（2026-11-20） |
-| [`frontend-main-state.md`](frontend-main-state.md) | **主页面状态机 v0.10 / UI chrome v1.0（task-159，当前权威）**：v0.9 Activity/Sidebar ownership 保留；Activity bar 左栏展缩按钮；Contract/IC/窄窗；PRI-14 tooltip；原生 title 清零；hover 允许/禁止 | v0.10 设计草案 2026-11-21（待确认，UI-61..62） |
-| [`frontend-tooltip-hover-v1.md`](frontend-tooltip-hover-v1.md) | **UI Chrome v1.0（task-159）**：PRI-14 唯一 tooltip；原生 `title=` 存量审计；hover 允许/禁止清单；Activity/tab/truncated/icon 迁移 | v1.0 设计规则 2026-11-21 |
+| [`frontend-main-state.md`](frontend-main-state.md) | **主页面状态机 v0.10 / UI chrome v1.0（task-159，当前权威）**：v0.9 Activity/Sidebar ownership 保留；Activity bar 顶部左栏展缩按钮；Contract/IC/窄窗；PRI-14 tooltip；原生 title 清零；hover 允许/禁止 | v0.10 已确认 2026-11-21（可派 UI-61..62） |
+| [`frontend-tooltip-hover-v1.md`](frontend-tooltip-hover-v1.md) | **UI Chrome v1.0（task-159，confirmed）**：PRI-14 唯一 tooltip；原生 `title=` 存量审计；hover 允许/禁止清单；Activity/tab/truncated/icon 迁移 | v1.0 已确认 2026-11-21 |
 | [`intent-contract-ia-v08.md`](intent-contract-ia-v08.md) | **Intent Contract v1.1（task-147，confirmed）**：A1–A7 继承；主区双页、每种 PageType 唯一、Dual 双类型、File tabs、Agent 原地更新；B1–B5 为必然结果；user quote“双页可存在，Agent 类型最多一个”；hash 见 §12 | 已确认 2026-11-21（Page 规则） |
 | [`intent-contract-ia-v07.md`](intent-contract-ia-v07.md) | **Intent Contract v1.0（task-144/145，confirmed）**：主区 Contract、单 Agent、文件树 context、A1–A7；作为 v1.1 的 confirmed 基线 | 已确认 2026-11-20（历史基线） |
 | [`intent-alignment.md`](intent-alignment.md) | **Intent Alignment Protocol v1.4（task-135/136/139/141/152）**：Intent Contract/HTML 规则；**§6.7 原型行为一致性：手写 HTML 只做视觉/布局，行为必须在真实 app/同一 state 回放；README 必须列差异**；Intent Confirm 业务归 product-architect | 协议规范 2026-11-21（规划） |

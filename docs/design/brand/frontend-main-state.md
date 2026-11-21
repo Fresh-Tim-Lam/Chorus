@@ -4,7 +4,7 @@
 > **目标读者**：用户（拍板）、Lead（排期/验收）、dev-implementer（UI-61..）、design-lead（状态机 owner/tooltip owner）、visual-designer、product-architect（Intent 业务边界）。
 > **唯一权威**：**控件状态机以本文 v0.10 为准**；§10.6 新增 Activity bar 展缩与 UI chrome v1.0；§10.5 的 Activity/Sidebar 所有权继续有效；Intent Contract v1.1 confirmed 仍约束 Page 类型；Intent Confirm 业务不由此文定义。
 > **关联文档**：[`frontend-tooltip-hover-v1.md`](frontend-tooltip-hover-v1.md)（UI chrome v1.0/PRI-14/hover 清单）、[`intent-contract-ia-v08.md`](intent-contract-ia-v08.md)、[`frontend-inventory.md`](frontend-inventory.md)、[`intent-alignment.md`](intent-alignment.md)（§6.7）、[`../../../artifacts/design/main-state-v10/index.html`](../../../artifacts/design/main-state-v10/index.html)（v0.10 原型）、[`../../../artifacts/design/main-state-v09/index.html`](../../../artifacts/design/main-state-v09/index.html)（v0.9 历史）、[`../../../AGENTS.md`](../../../AGENTS.md)（L6/L12）。
-> **状态**：**v0.10 / UI chrome v1.0 设计草案（2026-11-21，task-159）**；只写 `docs/design/brand/`，不改 src/资产、不 commit；design-lead 是控件状态机 owner；Intent Confirm 业务语义仍归 product-architect；待用户确认后派 UI-61..62。
+> **状态**：**v0.10 / UI chrome v1.0 confirmed（2026-11-21，task-159；用户确认默认全部接受，仅将 Activity 展缩按钮改为顶部）**；只写 `docs/design/brand/`，不改 src/资产、不 commit；design-lead 是控件状态机 owner；Intent Confirm 业务语义仍归 product-architect；可派 UI-61..62。
 
 ## 0. 一页结论
 
@@ -692,7 +692,7 @@ type AppState = {
 
 #### 10.6.1 Activity bar 左栏展缩按钮
 
-- **位置**：Activity bar 底部，与 Activity 图标之间用 1px divider 分隔；不进入主区、不进入 pane tabbar。
+- **位置**：Activity bar **顶部**，位于 WS 图标之前；按钮下方用 1px divider 与 Activity 组分隔；不进入主区、不进入 pane tabbar。用户已确认顶部方案，底部方案废弃。
 - **形状**：36×36 图标按钮；展开态用 chevron-left（指向左，表示可收起），折叠态用 chevron-right（指向右，表示可展开）；同一按钮切换，不新增第二个按钮。
 - **状态**：`sidebar.collapsed: boolean`；默认展开；展开/折叠只改左栏可见性，不改 `activity`、`sidebar.owner`、`MainState`、Contract surface。
 - **tooltip/aria**：
@@ -721,13 +721,14 @@ type AppState = {
 5. Activity bar 展缩按钮是唯一 chrome 展缩入口；pane tabbar 无 `main-sidebar-toggle`。
 6. 原生 `title` 0 容忍；PRI-14 是唯一 tooltip 实现。
 
-#### 10.6.4 待拍板
+#### 10.6.4 已确认与默认
 
-- 折叠按钮位置（底部 vs 顶部）与 icon 方向：推荐底部 + chevron；本原型按此。
-- 折叠后点 Activity 默认保持折叠（推荐）vs 自动展开；本原型保持折叠。
-- `<900` forced 折叠是否允许按钮临时展开（overlay）：推荐不展开，保持简单；后续可另立。
-- 展缩状态是否持久化到 `chorus.layout.v1`：P0 推荐内存，后续再定。
-- hover 审计中 src 的迁移由 dev UI-61/62 实施；本次不改 src。
+- **按钮位置：顶部（用户已确认）**；位于 WS 前，底部方案废弃。
+- 折叠后点 Activity：**保持折叠**（用户确认），不自动展开。
+- 窄窗 `<900`：**forced collapse，按钮 disabled，无 overlay**（用户确认）。
+- 折叠状态：**P0 仅内存**，不写 localStorage/layout（用户确认）。
+- `main-sidebar-toggle` 在真实 app 的删除由 dev 实施；设计已移除，src 未改。
+- 原生 title 清零与 PRI-14 迁移由 dev UI-62 实施；本次不改 src。
 
 #### 10.6.5 UI 拆分（v0.10 / UI chrome v1.0）
 
@@ -768,4 +769,4 @@ type AppState = {
 | 2026-11-20 | **v0.7** | **task-144：Intent Contract 全主区 Surface；AgentPage 单 agent+详情 tabs；取消多 agent tabs；文件树 workspace 跟随；按 type+identity 重抽象触发；§10.3 覆盖旧冲突；UI-47..51** | design-lead |
 | 2026-11-21 | **v0.8** | **task-147：每种 PageType singleton；Dual 必须双类型；FilePage 多文件 tabs；Agent in-place 更新；交错回归 R1–R4；§10.4 覆盖旧冲突；UI-52..55；Intent Contract v1.1 confirmed。task-149：Activity 数据/模型占位只切侧栏；UI-56** | design-lead |
 | 2026-11-21 | **v0.9** | **task-152：Activity/Sidebar 所有权不变量；IC 专属契约列表/空态左栏；Contract surface 与 IC sidebar 同步；返回 pages 恢复 previous Activity/sidebar；移除 `main-sidebar-toggle`；原型行为一致性机制；UI-57..60** | design-lead |
-| 2026-11-21 | **v0.10 / UI chrome v1.0** | **task-159：Activity bar 左栏展缩按钮（位置/icon/aria/tooltip/折叠后切换/窄窗/Contract）；PRI-14 Tooltip 统一与原生 title 禁令；hover 允许/禁止清单；UI-61..62** | design-lead |
+| 2026-11-21 | **v0.10 / UI chrome v1.0** | **task-159：Activity bar 顶部左栏展缩按钮（位置/icon/aria/tooltip/折叠后切换/窄窗/Contract）；PRI-14 Tooltip 统一与原生 title 禁令；hover 允许/禁止清单；UI-61..62；用户确认默认全部接受、按钮改顶部** | design-lead |
