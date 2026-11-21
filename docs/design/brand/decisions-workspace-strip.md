@@ -1,4 +1,4 @@
-# 跨工作区拍板：左栏工作区横向条（task-184 / task-185）
+﻿# 跨工作区拍板：左栏工作区横向条（task-184 / task-185）
 
 > **状态**：设计草案，未改 src、未 commit；数据能力依赖 product task-185 v2 契约（控制面跨 root 聚合 + resolve 路由），尚未实现。
 > **用户已定**：工作区条不是只读名字——要**看所有工作区的 pending decisions 并在在线工作区拍板**；列出所有工作区名字；横向滚动、不换行；active 高亮；“瀑布”若指 masonry 布局**待确认**，本设计不实现。
@@ -8,7 +8,7 @@
 > - `docs/design/brand/decisions-page-ui-fix.md`（DecisionPage/composer/工作区第 5 批注的既有 UI 裁决）。
 > - `src/desktop/renderer/shell/decisions/decisions-sidebar.js` 与 `shell.css` 的 `.sidebar-decision-*`/`.decision-filter`、`ui/base.css` 滚动条基线。
 > **原型/截图**（FAKE，10 个工作区）：
-> - [`index.html`](../../../artifacts/design/decisions-workspace-strip/index.html)（`?view=all|chorus|research-lab|...`、`?scroll=end`、`?status=blocking`）。
+> - [`index.html`](../../../artifacts/design/decisions-workspace-strip/index.html)（`?view=all|chorus|chorus-lab|research-lab|ops`、`?scroll=end`、`?status=blocking`）。
 > - [`workspace-strip.png`](../../../artifacts/design/decisions-workspace-strip/workspace-strip.png)（全部视图，真实计数，横向溢出）。
 > - [`workspace-strip-1280.png`](../../../artifacts/design/decisions-workspace-strip/workspace-strip-1280.png)（1280×800）。
 > - [`workspace-strip-end.png`](../../../artifacts/design/decisions-workspace-strip/workspace-strip-end.png)（滚到末尾）。
@@ -22,7 +22,7 @@
 
 ```text
 工作区条（全部名字；真实 pending 计数；不换行；横向滚动）
-[全部 34] [chorus 8 active] [chorus-mobile 6 online] [research-lab 4 离线] → ...
+[全部 34] [chorus 8 active] [chorus-lab 6 online] [research-lab 4 离线] → ...
 状态筛选（现有四项，不变）  [全部 34] [阻塞 18] [可后置 16] [已决 5]
 决策列表（纵向；每项带 workspace 标签）
   全部视图：跨区合并；在线项可拍，离线项仅查看
@@ -114,7 +114,7 @@ renderer 选择 A/B/C 或自由填写 → IPC resolveDecision({workspaceId, deci
 
 ```css
 .sidebar-decision-workspaces {
-  --ws-scroll-thumb: rgba(246, 237, 225, .32);
+  --ws-scroll-thumb: rgba(246, 237, 225, .22);
   display: flex;
   flex-wrap: nowrap;
   gap: 5px;
@@ -122,14 +122,14 @@ renderer 选择 A/B/C 或自由填写 → IPC resolveDecision({workspaceId, deci
   overflow-y: hidden;
   padding: 6px 12px 9px;
   scrollbar-width: thin;
-  scrollbar-color: var(--ws-scroll-thumb) rgba(246, 237, 225, .04);
+  scrollbar-color: var(--ws-scroll-thumb) transparent;
 }
-.sidebar-decision-workspaces::-webkit-scrollbar { height: 8px; }
+.sidebar-decision-workspaces::-webkit-scrollbar { height: 10px; }
 .sidebar-decision-workspaces::-webkit-scrollbar-track {
-  background: rgba(246, 237, 225, .04); border-radius: 999px;
+  background: transparent;
 }
 .sidebar-decision-workspaces::-webkit-scrollbar-thumb {
-  min-width: 36px; border: 2px solid transparent; border-radius: 999px;
+  min-width: 36px; border: 3px solid transparent; border-radius: 999px;
   background: var(--ws-scroll-thumb); background-clip: padding-box;
 }
 .sidebar-decision-workspaces::-webkit-scrollbar-thumb:hover {
@@ -137,14 +137,14 @@ renderer 选择 A/B/C 或自由填写 → IPC resolveDecision({workspaceId, deci
 }
 ```
 
-- 8px 高；透明/极浅轨道；圆角 thumb；hover 琥珀；不隐藏滚动能力。
+- 10px 高；透明/极浅轨道；圆角 thumb；hover 琥珀；不隐藏滚动能力。
 - 边缘渐隐仅提示，不遮挡可点击区域。
-- 不改变全局 `ui/base.css` 的 10px 滚动条；工作区条局部覆盖。
+- 与全局 `ui/base.css` 的 10px 品牌滚动条一致；不单独覆盖尺寸。
 
 ### 2.3 溢出/滚动
 
 - 初始选中“全部”→ 滚动位置 0；选中 workspace 时 `scrollIntoView({inline:'nearest'})`。
-- 键盘/触控板/Shift+Wheel/触摸滑动均可横向滚；最后一项完整可见。
+- 普通 wheel `deltaY` → `scrollLeft`（有溢出且未到边界时 preventDefault；无溢出/到边界/shift/deltaX 原生不劫持）；键盘/触控板/Shift+Wheel/触摸滑动均可横向滚；最后一项完整可见。
 - 滚动条本身可拖动（桌面）；不设置 `touch-action:none`。
 
 ---
@@ -241,7 +241,7 @@ renderer 选择 A/B/C 或自由填写 → IPC resolveDecision({workspaceId, deci
 | 控制面（desktop main/IPC） | registry root 列表；枚举读 workspace.json/decisions.jsonl；wrap/merge `(workspaceId,id)`；resolve 路由到所属 daemon；IPC 暴露 list/merge/resolve；不写 journal。 |
 | `shell/decisions/decisions-sidebar.js` | 状态筛选上方 `renderWorkspaceStrip()`；全部+所有 workspace；真实 counts；选中/active；offline/unreadable；点击筛选；键盘/aria；`scrollIntoView`。 |
 | 同上 数据/事件 | 接收控制面 workspace items；按 `(workspaceId,id)` 合并；状态轴计算 counts；resolve 只发 IPC；离线禁用提交。 |
-| `shell/shell.css` | `.sidebar-decision-workspaces`/`.decision-workspace*`；横向 8px 滚动条；长名 ellipsis；active/online/offline/unreadable；selected/all；focus/aria-disabled。 |
+| `shell/shell.css` | `.sidebar-decision-workspaces`/`.decision-workspace*`；横向 10px 滚动条；长名 ellipsis；active/online/offline/unreadable；selected/all；focus/aria-disabled。 |
 | `shell/decisions/decision-page.js` | 拍板提交携带 workspaceId；离线/不可读禁用；成功只更新对应 workspace item。 |
 | 测试 | 全部名字/计数、8+ 溢出、不换行、横向滚动、键盘/aria、两轴正交、离线可看不拍、unreadable `—`、resolve 路由/409/410、重复 ID 冲突。 |
 | 截图 | 1440/1280 全部视图、滚到末尾、在线可拍、离线禁用、unreadable；无“当前工作区”单项。 |
@@ -257,7 +257,7 @@ renderer 选择 A/B/C 或自由填写 → IPC resolveDecision({workspaceId, deci
 - 历史 22 条归当前 workspace；不改 schema/journal。
 
 **视觉/交互**
-- 横向单行、不换行、8px 品牌滚动条；长名 ellipsis+title；所有名字可滚到。
+- 横向单行、不换行、10px 品牌滚动条；长名 ellipsis+title；所有名字可滚到。
 - active 标记与 selected 区分；无“当前工作区”单项；全部是视图项，不冒充 workspace。
 - 状态筛选四项不变，两轴正交。
 - 离线名字/列表可看，提交禁用并说明；unreadable 无假数据。
@@ -279,3 +279,8 @@ renderer 选择 A/B/C 或自由填写 → IPC resolveDecision({workspaceId, deci
 | Q4 | 工作区条放状态筛选上方还是下方？ | 上方（当前） |
 | Q5 | 长名上限 190px 是否合适？ | 是，title/aria 全文 |
 | Q6 | 窄侧栏 <280px 是否仍单行滚动？ | 是 |
+
+
+
+
+

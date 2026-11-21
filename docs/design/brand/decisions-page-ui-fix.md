@@ -252,14 +252,14 @@ DecisionPage pending
 
 - 当前 `DecisionRecord` **没有 `workspaceId`**；P0 decisions 数据源 = **当前 daemon workspace**，不合并跨工作区（见 `docs/architecture/multi-workspace.md`）。
 - 因此 P0 **不能**按记录分配/显示不同 workspace，也不能 mock 多工作区值。
-- 数据来源：控制面最小只读工作区名单（id/name/status；task-182 P0）+ 当前 daemon 的 `/api/decisions`；当前 workspace 的真实计数来自当前 daemon，其他工作区名字可见但计数 `—`/离线，不合成数据。
+- 数据来源：控制面枚举 workspace root、读各自 `.chorus/decisions.jsonl` 并按 `(workspaceId,id)` 包装合并（task-185 v2）；每个工作区真实 pending 计数；离线可看不可拍；不合成/不直接写 JSONL。
 
 ### 6.2 UI 方案（task-184 修订，覆盖“仅当前”）
 
 左栏在状态筛选**上方**增加**工作区名字横条**（不是第五个状态筛选）：
 
 ```text
-工作区  [全部 34] [chorus 8 active] [chorus-mobile 6 online] [research-lab 4 离线] → 横向滚动
+工作区  [全部 34] [chorus 8 active] [chorus-lab 6 online] [research-lab 4 离线] → 横向滚动
 状态    [全部 34] [阻塞 18] [可后置 16] [已决 5]
 ```
 
@@ -326,5 +326,7 @@ DecisionPage pending
 
 **未解决批注**
 - `ann-mwqh3gln-1609e592`（textarea）、`ann-mwqh4cmn-1b8ca8e2`（radio）、`ann-mwqh5bos-332a3605`（重复 options）、`ann-mwqh93j3-e4e7f71b`（freeform 单选）、`ann-mwqhb1ff-4ceb403c`（workspace 筛选）**保持 unresolved**；本设计不关闭、不回复。
+
+
 
 
