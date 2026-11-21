@@ -705,7 +705,7 @@ type AppState = {
 - **tooltip/aria**：
   - `aria-expanded="true|false"`；`aria-controls="workspace-sidebar"`；`aria-label="折叠左栏"` / `"展开左栏"`；`data-tooltip` 同文案；必须走 PRI-14（`.c-tooltip`/`role=tooltip`，hover + 键盘 focus 显示），**禁止原生 `title`**。
   - 按钮本身有可见图标 + aria-label；tooltip 不承载唯一信息。
-- **折叠后 Activity 切换**：Activity 点击仍切换 `activity` 与 `sidebar.owner`；**默认保持折叠状态，不自动展开**；展开后显示当前选中 Activity 的专属左栏（IC 时显示契约列表）。不把上一 Activity 的左栏内容带入。
+- **折叠后 Activity 切换**：**task-193 覆盖**——collapsed 时点击任意 Activity（含当前项）应**自动展开左栏并切换 owner**；expanded 时只切 owner；窄窗 forced 时不可展开；展开后显示当前选中 Activity 的专属左栏（IC 时显示契约列表）。拍板 Activity 只切左栏，不打开 DecisionPage，不把上一 Activity 的左栏内容带入。
 - **Contract/IC**：`surface=contract` 时左栏 owner=intent，展缩按钮同样适用；折叠只隐藏 IC 左栏，Contract 主区仍全宽；展开恢复 IC 契约列表/空态；返回 pages 保留当前折叠状态。
 - **窄窗**：`<900` 自动折叠（forced），按钮仍显示但 `aria-disabled=true`，tooltip/aria 文案“窄窗自动折叠”；窗口恢复后回退到用户手动折叠状态，不把 forced 写成用户偏好。
 - **持久化**：P0 仅内存（刷新重置），不写 localStorage；后续持久化需另立。
@@ -722,7 +722,7 @@ type AppState = {
 #### 10.6.3 不变量
 
 1. `sidebar.collapsed` 与 `activity/sidebar.owner/surface` 正交；展缩不改 Activity/MainState。
-2. 折叠时 Activity 切换保持折叠；展开显示当前 owner 的左栏。
+2. 折叠时点击 Activity 自动展开并切 owner（task-193 覆盖 v0.10 的“保持折叠”）；expanded 时只切 owner。
 3. Contract 打开时折叠只影响 IC 左栏，不影响 Contract surface；返回 pages 保留折叠。
 4. 窄窗 forced collapse 与用户偏好分离；恢复窗口回退用户状态。
 5. Activity bar 展缩按钮是唯一 chrome 展缩入口；pane tabbar 无 `main-sidebar-toggle`。
@@ -731,7 +731,7 @@ type AppState = {
 #### 10.6.4 已确认与默认
 
 - **按钮位置：顶部（用户已确认）**；位于 WS 前，底部方案废弃。
-- 折叠后点 Activity：**保持折叠**（用户确认），不自动展开。
+- 折叠后点 Activity：**task-193 用户改口：自动展开并切 owner**（覆盖 v0.10 “保持折叠”）；窄窗 forced 优先。
 - 窄窗 `<900`：**forced collapse，按钮 disabled，无 overlay**（用户确认）。
 - 折叠状态：**P0 仅内存**，不写 localStorage/layout（用户确认）。
 - `main-sidebar-toggle` 在真实 app 的删除由 dev 实施；设计已移除，src 未改。
@@ -875,6 +875,7 @@ type DecisionPageTab = {
 | 2026-11-21 | **v0.9** | **task-152：Activity/Sidebar 所有权不变量；IC 专属契约列表/空态左栏；Contract surface 与 IC sidebar 同步；返回 pages 恢复 previous Activity/sidebar；移除 `main-sidebar-toggle`；原型行为一致性机制；UI-57..60** | design-lead |
 | 2026-11-21 | **v0.10 / UI chrome v1.0** | **task-159：Activity bar 顶部左栏展缩按钮（位置/icon/aria/tooltip/折叠后切换/窄窗/Contract）；PRI-14 Tooltip 统一与原生 title 禁令；hover 允许/禁止清单；UI-61..62；用户确认默认全部接受、按钮改顶部** | design-lead |
 | 2026-11-21 | **v0.11** | **task-177：新增 Activity `拍板`（只切左栏）+ `decision` PageType/DecisionPage；列表点击触发、singleton DecisionPage + 多 D-xxxx tabs（≤10）；移除 `surface=decisions`；Dual/关闭/恢复/窄窗/Intent-Contract 边界；§10.7；UI-63..65。task-179：DecisionPage 提交改为选项+自由文本+单提交；action 映射（choose/approve/request_changes；不发 reject）；事实源/materializer 边界** | design-lead |
+
 
 
 

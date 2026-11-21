@@ -26,6 +26,8 @@
 | [`decisions-page-ui-fix.md`](decisions-page-ui-fix.md) | **DecisionPage UI 修复审计（task-180/189）**：6 条用户批注根因（textarea/radio/重复 options/freeform 单选组/工作区筛选/freeform 与 textarea 一体化）；token/类/函数级修法；before/after 截图；未 resolve | 审计 2026-11-21（待 dev 实现） |
 | [`decisions-workspace-strip.md`](decisions-workspace-strip.md) | **跨工作区拍板横向条（task-184/185）**：所有工作区名字 + 真实 pending 计数；点选筛该区、全部合并；在线拍/离线可看不可拍；不换行横向滚动/10px 品牌滚动条；键盘/aria；两轴正交；不伪造 | 设计草案 2026-11-21（待拍板/未实现；瀑布待确认） |
 | [`scrollbar-and-wheel-policy.md`](scrollbar-and-wheel-policy.md) | **全局滚轮/滚动条规范（task-187）**：滚动区域审计；横向 deltaY→scrollLeft/无溢出/边界不劫持；纵向 overscroll contain；10px token/FF+WebKit/禁原生；chorus-lab 澄清 | 规范草案 2026-11-21（待 dev 实现） |
+| [`sidebar-toggle-and-evidence-link-fix.md`](sidebar-toggle-and-evidence-link-fix.md) | **Activity 展缩 + 证据链接（task-191）**：顶部 36px toggle/DOM/aria/窄窗 forced/Activity 保持折叠；DecisionPage 证据复用 `.agent-file-list/.agent-file-link` + 文件图标/截断/tooltip | 设计审计 2026-11-21（待 dev 实现；批注 open） |
+| [`activity-expand-and-hover-fix.md`](activity-expand-and-hover-fix.md) | **Activity 点击展开 + hover（task-193）**：collapsed 点 Activity 自动展开+owner；expanded 只切；窄窗 forced 不展开；hover/focus/selected/disabled/badge 状态 token；PRI-14 | 设计审计 2026-11-22（待 dev 实现；批注 open） |
 | [`frontend-tooltip-hover-v1.md`](frontend-tooltip-hover-v1.md) | **UI Chrome v1.0（task-159，confirmed）**：PRI-14 唯一 tooltip；原生 `title=` 存量审计；hover 允许/禁止清单；Activity/tab/truncated/icon 迁移 | v1.0 已确认 2026-11-21 |
 | [`intent-contract-ia-v08.md`](intent-contract-ia-v08.md) | **Intent Contract v1.1（task-147，confirmed）**：A1–A7 继承；主区双页、每种 PageType 唯一、Dual 双类型、File tabs、Agent 原地更新；B1–B5 为必然结果；user quote“双页可存在，Agent 类型最多一个”；hash 见 §12 | 已确认 2026-11-21（Page 规则） |
 | [`intent-contract-ia-v07.md`](intent-contract-ia-v07.md) | **Intent Contract v1.0（task-144/145，confirmed）**：主区 Contract、单 Agent、文件树 context、A1–A7；作为 v1.1 的 confirmed 基线 | 已确认 2026-11-20（历史基线） |
@@ -80,6 +82,13 @@
 - 图标需能在 16/32/48/64/128/256/512px 使用；Windows 需 `.ico`；
 - 必须与 DSH 图标/名称明显不同；产品窗口不显示 DSH 品牌；
 - 文件命名：`brief.md`、`concepts/`、`exports/`；不覆盖用户已选版本，新版本加日期/编号。
+
+
+
+
+
+
+
 
 
 

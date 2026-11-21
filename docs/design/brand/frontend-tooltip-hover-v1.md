@@ -1,4 +1,4 @@
-# UI Chrome v1.0：PRI-14 Tooltip / Hover 规则与审计（task-159）
+﻿# UI Chrome v1.0：PRI-14 Tooltip / Hover 规则与审计（task-159）
 
 > **状态**：**UI Chrome v1.0 confirmed（2026-11-21，task-159；用户确认 UI chrome/Tooltip v1.0）**；只写 `docs/design/brand/`，不改 src/业务文档、不 commit。
 > **关联**：[`frontend-main-state.md`](frontend-main-state.md) §10.6、[`frontend-inventory.md`](frontend-inventory.md)（PRI-14）、[`frontend-system.md`](frontend-system.md)（基础件/组合件/状态）、[`intent-alignment.md`](intent-alignment.md) §6.7（原型≠app 行为）。
@@ -66,7 +66,7 @@
 1. 全量 `title=` 扫描：本 UI chrome v1.0 范围内为 0；存量迁移有清单、无信息丢失。
 2. PRI-14：hover + focus 都显示；Esc 关闭；`role=tooltip`/`aria-describedby`；无唯一信息。
 3. Hover：仅 token/状态；无布局位移、无 hover-only 内容/动作；键盘可达等价。
-4. Activity bar 展缩按钮：`aria-expanded`/aria-label/PRI-14；折叠后 Activity 切换保持折叠；Contract/IC 左栏适用；窄窗 forced。
+4. Activity bar 展缩按钮：`aria-expanded`/aria-label/PRI-14；折叠时点击 Activity 自动展开并切 owner（task-193 覆盖“保持折叠”）；Contract/IC 左栏适用；窄窗 forced。
 5. 原型 README 列“与 app 已知差异/未实现”；不得以原型行为代替 app 行为验收（intent-alignment §6.7）。
 
 ## 5. 变更记录
@@ -74,3 +74,4 @@
 | 版本 | 日期 | 变更 | 作者 |
 |---|---|---|---|
 | v1.0 | 2026-11-21 | task-159：PRI-14 唯一 tooltip、原生 title 审计、hover 允许/禁止清单、Activity chrome 要求 | design-lead |
+
