@@ -20,6 +20,7 @@ import type { EnsuredDaemon } from '../daemon/lifecycle/daemon-control.js';
 import { createDaemonWatchdog, createDesktopAppOptions, logShellCloseDaemonState, startDesktopDaemon, type DaemonWatchdog, type DesktopAppOptions } from './daemon/daemon-session.js';
 import { bootstrapDesktopAppLifecycle } from './app/app-bootstrap.js';
 import { captureAndVerifyStartup } from './app/startup-check.js';
+import { installDecisionsControlPlane } from './control-plane/install.js';
 
 const APP_NAME = 'Chorus';
 const APP_ID = 'ai.chorus.desktop';
@@ -30,11 +31,9 @@ const WINDOW_HEIGHT = 800;
 const WORKSPACE_ID = 'chorus';
 const STARTUP_TIMEOUT_MS = 30_000;
 
-/** dist/desktop/main.js 所在目录（构建产物） */
+/** dist/desktop/main.js 与 app root（构建产物上溯两级） */
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
-/** app root = 代码/构建产物/资源根（dist/desktop 上溯两级） */
 const APP_ROOT = path.resolve(moduleDir, '..', '..');
-/** task-83：当前仓库仍是初始 workspace 数据根；后续切换由 task-85 接管。 */
 const INITIAL_WORKSPACE_ROOT = APP_ROOT;
 const argFlags = new Set(process.argv.filter((argument) => argument.startsWith('--')));
 const smokeMode = argFlags.has('--smoke');
@@ -112,13 +111,14 @@ async function run(): Promise<void> {
   await app.whenReady();
   if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
 
-  const appRoot = APP_ROOT;
-  const workspaceRoot = INITIAL_WORKSPACE_ROOT;
+  const appRoot = APP_ROOT, workspaceRoot = INITIAL_WORKSPACE_ROOT;
   const assetsDir = path.join(appRoot, 'src', 'desktop', 'assets');
   const rendererDir = path.join(appRoot, 'src', 'desktop', 'renderer');
   const iconPath = path.join(assetsDir, 'chorus-app.ico');
   const preloadPath = preparePreload();
   if (!existsSync(iconPath)) fail(`brand icon missing: ${iconPath}`);
+  // UI-65：跨工作区拍板控制面；renderer 只经 IPC 消费，不直接读 JSONL。
+  installDecisionsControlPlane({ appDataDir: lifecycle.appDataDir, current: { id: WORKSPACE_ID, name: APP_NAME, root: workspaceRoot }, env: process.env, log: (message) => console.log(message) });
   const startupTimer = setTimeout(() => {
     console.error(`[chorus-desktop] FAILED: startup timeout after ${STARTUP_TIMEOUT_MS}ms`);
     app.exit(1);

@@ -1,12 +1,15 @@
-/** UI-64 v0.13 DecisionPage：单一选项 radio group（A/B/C + 自由填写）+ 单提交；已决只读。 */
-import { api } from '../../api.js';
+/** UI-65 DecisionPage：单一选项 radio group + 控制面 IPC 拍板；离线只读、成功只读保留 tab。 */
 import { escapeHtml } from '../../render-utils.js';
 import { renderDecisionDetail } from '../../decisions-view.js';
+import { decisionsClient } from './decisions-client.js';
 
 const APPROVE_KINDS = new Set(['approve', 'confirm', 'escalate']);
 const FREEFORM = '__freeform__';
 
 export function errorCopy(error) {
+  if (error?.code === 'workspace-offline' || error?.status === 503) return '该工作区 daemon 离线，无法拍板；可查看，但不会写入或伪造成功。';
+  if (error?.code === 'workspace-unreadable') return '该工作区不可读，无法拍板。';
+  if (error?.code === 'workspace-conflict') return '该工作区 workspaceId 冲突，不合并、不可拍板。';
   if (error?.status === 409) return '该决策已处理（可能已在其他窗口拍板），无法重复操作。';
   if (error?.status === 410) return '该决策已过期，无法拍板。';
   if (error?.status === 403) return '只有用户可以拍板，agent 请求被拒绝。';
@@ -36,24 +39,26 @@ export function composerOptionValues(decision) {
   return values;
 }
 
-function optionMarkup(decision, id) {
+function optionMarkup(decision, id, disabled) {
   const choice = decision.kind === 'choose' ? (decision.options ?? []) : [];
+  const lock = disabled ? ' disabled' : '';
   const rows = composerOptionValues(decision).map((value) => {
-    if (value === FREEFORM) return `<label class="decision-compose-option decision-compose-freeform"><input class="c-radio" type="radio" name="decision-option-${escapeHtml(id)}" value="${FREEFORM}" data-decision-option /><span><strong>自由填写</strong><span class="decision-compose-option-desc">拒绝 / 要求修改 / 部分接受 / 补充条件</span></span></label>`;
-    if (value === '__approve__') return `<label class="decision-compose-option"><input class="c-radio" type="radio" name="decision-option-${escapeHtml(id)}" value="__approve__" data-decision-option /><span><strong>批准</strong><span class="decision-compose-option-desc">选中后提交 approve（不发送 optionId）</span></span></label>`;
+    if (value === FREEFORM) return `<label class="decision-compose-option decision-compose-freeform"><input class="c-radio" type="radio" name="decision-option-${escapeHtml(id)}" value="${FREEFORM}" data-decision-option${lock} /><span><strong>自由填写</strong><span class="decision-compose-option-desc">拒绝 / 要求修改 / 部分接受 / 补充条件</span></span></label>`;
+    if (value === '__approve__') return `<label class="decision-compose-option"><input class="c-radio" type="radio" name="decision-option-${escapeHtml(id)}" value="__approve__" data-decision-option${lock} /><span><strong>批准</strong><span class="decision-compose-option-desc">选中后提交 approve（不发送 optionId）</span></span></label>`;
     const option = choice.find((item) => item.id === value);
-    return `<label class="decision-compose-option"><input class="c-radio" type="radio" name="decision-option-${escapeHtml(id)}" value="${escapeHtml(value)}" data-decision-option /><span><strong>${escapeHtml(option?.label ?? value)}</strong>${option?.description ? `<span class="decision-compose-option-desc">${escapeHtml(option.description)}</span>` : ''}${decision.recommendation?.optionId === value ? '<span class="decision-compose-recommend">推荐</span>' : ''}</span></label>`;
+    return `<label class="decision-compose-option"><input class="c-radio" type="radio" name="decision-option-${escapeHtml(id)}" value="${escapeHtml(value)}" data-decision-option${lock} /><span><strong>${escapeHtml(option?.label ?? value)}</strong>${option?.description ? `<span class="decision-compose-option-desc">${escapeHtml(option.description)}</span>` : ''}${decision.recommendation?.optionId === value ? '<span class="decision-compose-recommend">推荐</span>' : ''}</span></label>`;
   });
   return `<fieldset class="decision-composer-options" data-decision-composer-options><legend>选择或自由填写</legend>${rows.join('')}</fieldset>`;
 }
 
-function composerMarkup(decision) {
+function composerMarkup(decision, { offline = false } = {}) {
   const id = decision.id;
   return `<form class="decision-composer" data-decision-composer data-testid="decision-composer" novalidate>
-    ${optionMarkup(decision, id)}
+    ${optionMarkup(decision, id, offline)}
     <label class="c-field decision-compose-note"><span>自由文本（仅选中“自由填写”时可编辑）</span><textarea class="c-textarea decision-compose-textarea" data-decision-note rows="3" maxlength="2000" disabled aria-describedby="decision-mapping-${escapeHtml(id)} decision-compose-error-${escapeHtml(id)}"></textarea></label>
     <p class="decision-compose-mapping" id="decision-mapping-${escapeHtml(id)}" data-decision-mapping role="status" aria-live="polite">请选择选项或自由填写</p>
     <p class="decision-compose-error" id="decision-compose-error-${escapeHtml(id)}" data-decision-compose-error role="alert"></p>
+    ${offline ? '<p class="decision-compose-offline" data-decision-offline role="status">工作区离线，可查看但不可拍板；启动/连接 daemon 后可操作。</p>' : ''}
     <div class="decision-compose-actions"><button class="c-button c-button--primary" type="submit" data-decision-submit data-testid="decision-submit" disabled aria-disabled="true">提交</button><span class="muted">Ctrl/Cmd+Enter 提交；不发送 reject</span></div>
   </form>`;
 }
@@ -63,10 +68,13 @@ export function mountDecisionPage(tab, { onReady = () => undefined, onError = ()
   element.className = 'content-pane decision-page';
   element.dataset.testid = 'decision-page';
   element.dataset.decisionId = tab.decisionId ?? '';
+  element.dataset.workspaceId = tab.workspaceId ?? '';
   element.tabIndex = -1;
   let decision = null;
+  let workspace = null;
   let submitting = false;
   let destroyed = false;
+  const online = () => workspace?.online === true;
   const setMessage = (text, tone = '') => {
     const node = element.querySelector('[data-decision-page-message]');
     if (!node) return;
@@ -78,17 +86,20 @@ export function mountDecisionPage(tab, { onReady = () => undefined, onError = ()
     if (!decision) return;
     element.dataset.status = decision.status;
     const pending = decision.status === 'pending';
-    element.innerHTML = `<div class="decision-page-shell" data-decision-page-body>${renderDecisionDetail(decision, { actions: false, showOptions: !pending })}${pending ? composerMarkup(decision) : ''}<p class="decision-page-message" data-decision-page-message role="status" aria-live="polite">${escapeHtml(message)}</p></div>`;
+    const context = workspace ? `<div class="decision-page-workspace" data-decision-page-workspace><strong>${escapeHtml(workspace.workspaceName)}</strong><span class="decision-workspace-state is-${workspace.daemonStatus}">${workspace.online ? '在线' : '离线 · 可看不可拍'}</span></div>` : '';
+    element.innerHTML = `<div class="decision-page-shell" data-decision-page-body>${context}${renderDecisionDetail(decision, { actions: false, showOptions: !pending })}${pending ? composerMarkup(decision, { offline: !online() }) : ''}<p class="decision-page-message" data-decision-page-message role="status" aria-live="polite">${escapeHtml(message)}</p></div>`;
     if (pending) element.setAttribute('data-decision-pending', 'true');
     else element.removeAttribute('data-decision-pending');
     if (pending) updateComposerState();
   };
   const load = async () => {
     try {
-      const data = await api.getDecisions();
-      const found = (data?.decisions ?? []).find((item) => item.id === tab.decisionId) ?? null;
-      if (!found) throw new Error(`未找到决策 ${tab.decisionId}`);
-      if (!destroyed) { render(found); onReady(found); }
+      const data = await decisionsClient.listAll();
+      const found = (data?.items ?? []).find((item) => item.workspaceId === tab.workspaceId && item.decision?.id === tab.decisionId) ?? null;
+      if (!found) throw new Error(`未找到决策 ${tab.decisionId}（工作区 ${tab.workspaceId}）`);
+      workspace = (data?.workspaces ?? []).find((item) => item.workspaceId === tab.workspaceId && !item.conflict) ?? null;
+      if (!workspace) throw new Error(`未找到工作区 ${tab.workspaceId}`);
+      if (!destroyed) { render(found.decision, workspace.online ? '' : '工作区离线，可查看但不可拍板。', workspace.online ? '' : 'warn'); onReady(found.decision); }
     } catch (error) {
       if (destroyed) return;
       element.innerHTML = `<div class="content-state content-state--error" data-testid="decision-page-error" role="alert"><strong>决策加载失败</strong><span>${escapeHtml(error instanceof Error ? error.message : String(error))}</span></div>`;
@@ -108,16 +119,19 @@ export function mountDecisionPage(tab, { onReady = () => undefined, onError = ()
     const current = mapping();
     const freeform = isFreeform();
     const submit = form.querySelector('[data-decision-submit]');
-    const disabled = current.action === null || submitting;
+    const disabled = current.action === null || submitting || !online();
     if (submit instanceof HTMLButtonElement) {
       submit.disabled = disabled;
       submit.setAttribute('aria-disabled', String(disabled));
     }
     const note = form.querySelector('[data-decision-note]');
     if (note instanceof HTMLTextAreaElement) {
-      note.disabled = !freeform || submitting;
+      note.disabled = !freeform || submitting || !online();
       note.required = freeform;
       if (!freeform || current.action !== null) note.removeAttribute('aria-invalid');
+    }
+    for (const radio of form.querySelectorAll('input[data-decision-option]')) {
+      if (radio instanceof HTMLInputElement) radio.disabled = !online() || submitting;
     }
     const hint = form.querySelector('[data-decision-mapping]');
     if (hint) hint.textContent = current.hint;
@@ -129,6 +143,7 @@ export function mountDecisionPage(tab, { onReady = () => undefined, onError = ()
   };
   const execute = async () => {
     if (!decision || decision.status !== 'pending' || submitting) return;
+    if (!online()) { setMessage('工作区离线，无法拍板；可查看，但不会写入或伪造成功。', 'error'); return; }
     const current = mapping();
     if (current.action === null) {
       setMessage('请选择选项或自由填写后再提交。', 'error');
@@ -141,12 +156,15 @@ export function mountDecisionPage(tab, { onReady = () => undefined, onError = ()
     setMessage('正在提交决议…', 'warn');
     element.querySelector('[data-decision-composer]')?.setAttribute('aria-busy', 'true');
     try {
-      const body = { action: current.action, actor: 'user', ...(current.optionId ? { optionId: current.optionId } : {}), ...(current.action === 'request_changes' ? { note: current.note } : {}) };
-      const data = await api.resolveDecision(decision.id, body);
+      const result = await decisionsClient.resolve({ workspaceId: tab.workspaceId, decisionId: decision.id, action: current.action, ...(current.optionId ? { optionId: current.optionId } : {}), ...(current.action === 'request_changes' ? { note: current.note } : {}) });
       submitting = false;
-      const next = data?.decision ?? { ...decision, status: 'resolved', resolution: { action: current.action, note: current.note, actor: 'user' } };
+      if (!result?.ok) {
+        const failure = Object.assign(new Error(result?.detail ?? '拍板失败'), { status: result?.status, code: result?.code });
+        throw failure;
+      }
+      const next = result.decision;
       render(next, '拍板成功：当前页签保留为只读，不会自动关闭。', 'ok');
-      window.dispatchEvent(new CustomEvent('chorus:decision-resolved', { detail: next }));
+      window.dispatchEvent(new CustomEvent('chorus:decision-resolved', { detail: { workspaceId: tab.workspaceId, workspaceName: workspace?.workspaceName ?? '', decision: next } }));
       element.focus({ preventScroll: true });
     } catch (error) {
       submitting = false;

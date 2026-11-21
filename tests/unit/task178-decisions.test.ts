@@ -125,6 +125,8 @@ describe('task-178 UI-64 拍板看板与 DecisionPage', () => {
     expect(errorCopy({ status: 409 })).toContain('已处理');
     expect(errorCopy({ status: 410 })).toContain('已过期');
     expect(errorCopy({ status: 403 })).toContain('只有用户');
+    expect(errorCopy({ code: 'workspace-offline', status: 503 })).toContain('离线');
+    expect(errorCopy({ code: 'workspace-conflict' })).toContain('冲突');
     expect(errorCopy({ status: 500, message: 'boom' })).toContain('拍板失败');
   });
 

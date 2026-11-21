@@ -2,7 +2,7 @@
 
 > **用途**：Chorus 自己的桌面壳（S1 dev 态）：品牌窗口 + daemon 客户端（启动 ensure/看护/重连）；HTTP 层已归 `../daemon/http/`（B4）；不做业务屏（S2 接入 daemon）。
 > **目标读者**：桌面壳 owner、前端/daemon 接入者、验收者。
-> **状态**：S3-3b-3c（2026-11-19）：启动 daemon 重试、运行期 watchdog、离线可见、chorusd.log 启动证据；**task-83 应用级 userData/单实例/app-workspace root 分离**；仍是 dev 壳，不是发布态。
+> **状态**：S3-3b-3c（2026-11-19）：启动 daemon 重试、运行期 watchdog、离线可见、chorusd.log 启动证据；**task-83 应用级 userData/单实例/app-workspace root 分离**；**task-186 UI-65 跨工作区拍板控制面**（最小 registry + decisions 聚合 IPC + online resolve 路由）；仍是 dev 壳，不是发布态。
 
 ## 职责
 
@@ -13,8 +13,9 @@
 - [`app-data.ts`](app/app-data.ts)：应用数据目录解析与旧 profile 迁移纯 helper；
 - [`single-instance.ts`](app/single-instance.ts)：单实例锁纯 helper（`CHORUS_DISABLE_SINGLE_INSTANCE=1` 仅测试/脚本旁路）；
 - [`daemon-session.ts`](daemon/daemon-session.ts)：**S3-3b-3c daemon 客户端会话**——启动 `ensureDaemonWithRetry`（3 次/短退避，每次日志+事件，失败含脱敏 chorusd.log 尾部）；窗口 watchdog 每 2.5s `detectDaemon`，死亡/不健康时页面注入离线 banner 并 ensure 重启/重连（失败指数退避）；关壳时 detect 后如实写 alive/dead；daemon 数据/事件使用实际 workspaceRoot；
-- [`preload.ts`](preload.ts)：最小 contextBridge，向渲染层暴露只读 `window.chorus.desktop`（版本/平台），不暴露 Node API；
+- [`preload.ts`](preload.ts)：最小 contextBridge，向渲染层暴露只读 `window.chorus.desktop`（版本/平台）与白名单 `window.chorus.decisions`（listAll/resolve IPC），不暴露 Node API/任意 IPC；
 - [`renderer/`](renderer/)：UI-25/34 最小壳（`index.html` / `app.js` / `shell/`）；activity bar 2 入口（显式状态）+ Workspace 侧栏 Agent 两组列表/Files 树 + Architecture 工作区列表（P0 Chorus 占位）+ 可手动折叠双模式侧栏 + 动态页签/左右双 pane（split 仅右键菜单、移动 active tab）+ Agent 架构 declared 占位/节点 popover + File/Agent detail 只读内容；`shell/state/` 为单一 ShellState；旧六屏代码保留但不挂载/不删除 API；
+- [`control-plane/`](control-plane/README.md)：**UI-65 跨工作区拍板控制面**——应用级 workspace registry、按 `(workspaceId,id)` 聚合各 root decisions、daemon online/offline/unreadable、resolve IPC 路由；renderer 不直接读写 JSONL；
 - [`shell/devtools.ts`](shell/devtools.ts)：DevTools 快捷键/启动开关（动态 import 自 main）；
 - [`assets/`](assets/)：品牌资产副本（含 `assets/README.md`，来源见 §资产来源，设计源只读不改）。
 
@@ -112,3 +113,4 @@ B5 已按审计目标树纯移动；`main.ts`/`preload.ts` 入口与 package mai
 - [`app/`](app/README.md)：应用生命周期（userData/迁移/单实例/启动自检）。
 - [`shell/`](shell/README.md)：壳内工具（DevTools；preload 入口保持根）。
 - [`daemon/`](daemon/README.md)：壳侧 daemon 客户端（启动/看护/关壳探测）。
+- [`control-plane/`](control-plane/README.md)：UI-65 跨工作区拍板控制面（registry/聚合/IPC）。

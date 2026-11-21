@@ -34,3 +34,9 @@
 - pending DecisionPage 不渲染只读 `.decision-options`，唯一选项区域是 `.decision-composer-options`；已决/历史才显示只读选项。
 - 复用 `.c-textarea`：多行 field 方角 `--radius-square:0`，token 背景/描边/placeholder/focus/danger/disabled；`.c-radio` 自绘 14px ring/dot、amber 选中、focus/disabled。
 - composer 的 A/B/C（或批准）+ 自由填写共用同一 fieldset/name；选项态 textarea disabled 且 payload 不含 note，自由填写态 required、非空 request_changes(note)。
+
+## task-186 追加（UI-65 跨工作区）
+
+- 数据来自控制面 IPC `window.chorus.decisions.listAll()`，renderer 不直接读 `.chorus/decisions.jsonl`；items 包装 `workspaceId/workspaceName/workspaceOnline/workspaceKey`。
+- 工作区条：全部 + 所有 workspace 名称；真实 pending 计数（按状态轴）；active 标记与 selected 分开；单行横向滚动/8px 品牌滚动条/长名 ellipsis/title；toolbar + aria-pressed + roving tabindex + ←→/Home/End/Enter/Space；unreadable/conflict 计数 `—`、不可拍。
+- 列表项 workspace 标签；tab id 使用 `(workspaceId,id)`；同一 D id 跨 workspace 不碰撞。离线页可看不可拍；resolve 走 `window.chorus.decisions.resolve({workspaceId,...})` 控制面→所属 daemon。

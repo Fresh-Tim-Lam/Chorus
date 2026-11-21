@@ -1,0 +1,18 @@
+/** UI-65 decisions IPC：主进程把 listAll/resolve 暴露给 preload，renderer 不直接 fs/JSONL。 */
+import type { IpcMain } from 'electron';
+import type { DecisionsAggregator, DecisionsSnapshot, ResolveResult } from './decisions-aggregate.js';
+import { DECISIONS_LIST_ALL_CHANNEL, DECISIONS_RESOLVE_CHANNEL } from './decisions-channels.js';
+
+export interface DecisionsIpcMainLike {
+  handle(channel: string, listener: (event: unknown, payload?: unknown) => unknown): void;
+}
+
+export interface RegisterDecisionsIpcOptions {
+  ipcMain: Pick<IpcMain, 'handle'> & DecisionsIpcMainLike;
+  aggregator: Pick<DecisionsAggregator, 'listAll' | 'resolve'>;
+}
+
+export function registerDecisionsIpc(options: RegisterDecisionsIpcOptions): void {
+  options.ipcMain.handle(DECISIONS_LIST_ALL_CHANNEL, async (): Promise<DecisionsSnapshot> => options.aggregator.listAll());
+  options.ipcMain.handle(DECISIONS_RESOLVE_CHANNEL, async (_event, payload): Promise<ResolveResult> => options.aggregator.resolve(payload));
+}
