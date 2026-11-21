@@ -78,8 +78,11 @@
 | [`agent/pre-read-glossary.md`](agent/pre-read-glossary.md) | **MVP 最小术语表（5 个）**：Pre-Read Gate / Reading Set / Protocol（含 CP/EP/LP） / Read Evidence / Disable Request；含 Start Event/Trigger Event 解释性边界 | 已拍板 v1.3 | product-architect |
 | [`agent/pre-read-disable-request.md`](agent/pre-read-disable-request.md) | Q4 修正：默认必读、只能发 Disable Request（复用 `/api/decisions`/Decisions 屏）、pending 仍强制、approve 才关闭、reject 保持；Decision 映射（kind/字段/发起/审批/幂等/审计/metrics kind） | 已拍板 v1 | product-architect |
 | [`agent/pre-read-summary-lifecycle.md`](agent/pre-read-summary-lifecycle.md) | ProtocolSummaryRef 创建/审批/版本/失效/存储/回退全文/证据绑定；owner vs Lead vs user 边界；MVP 6 步流程 + P1 UI/API 预留 | 设计 v0 | product-architect |
-| [`agent/pre-read-decision-pack.md`](agent/pre-read-decision-pack.md) / [`.json`](agent/pre-read-decision-pack.json) | **拍板数据包**：22 条待定项 → Runtime Decision Request payload（A/B/C+推荐）；13 阻塞/9 可后置；JSON 可直接 POST `/api/decisions` | 数据包 v0（未拍板） | product-architect |
+| [`agent/pre-read-decision-pack.md`](agent/pre-read-decision-pack.md) / [`.json`](agent/pre-read-decision-pack.json) | **拍板数据包**：22 条待定项 → Runtime Decision Request payload（A/B/C+推荐）；13 阻塞/9 可后置；JSON 可直接 POST `/api/decisions` | 数据包 v0.1（未拍板） | product-architect |
+| [`agent/decision-workspace-scope.md`](agent/decision-workspace-scope.md) | 跨工作区拍板契约：**控制面枚举 root、读各自 decisions.jsonl、按 (workspaceId,id) 包装合并**；所有工作区名字/真实计数/筛选；在线 resolve、离线仅看；不改 schema/journal、renderer 不写 JSONL；W1–W8 | 契约 v2 | product-architect |
 | [`agent/pre-read-seminar-brief.md`](agent/pre-read-seminar-brief.md) | 研讨素材：目标/必答问题、五层、Protocol/摘要/skill/上下文/例子、E1–E6 触发、边界、Q2/Q3/协议实验、议程、Top 14 分歧 | 研讨素材 v0.3 | product-architect |
+| [`memoria-markdown/README.md`](memoria-markdown/README.md) | Memoria Markdown 阅读迁移方案入口：内核已完成与阅读缺口、最小切片、风险/待拍板 | 方案 v0.1（2026-11-22，未实现，待拍板） | markdown-porter |
+| [`memoria-markdown/migration-plan.md`](memoria-markdown/migration-plan.md) | Memoria v0.4.18 内核/阅读栈盘点、Chorus `src/document` 基线、差距矩阵、选项、slice 计划、许可/性能/测试/集成点、风险与待拍板 | 方案 v0.1（2026-11-22，未实现） | markdown-porter |
 
 ## 变更记录
 
@@ -96,3 +99,7 @@
 | 2026-11-21 | `agent/` task-171 同步：MVP 统一 Protocol（Norm 收敛，glossary 5 术语）、摘要方案2、skill/经验建议、上下文边界、例子规则；gate v0.4/schema v0.4/options v0.4/protocols v0.3/seminar v0.3（product-architect，task-171）。 |
 | 2026-11-21 | `agent/` task-172/173 同步：skill/经验不拆层已拍板；多维协议判定、Start Event 定义、唤醒/压缩规则；gate v0.5/protocols v0.4/glossary v1.3/options v0.6（product-architect，task-172/173）。 |
 | 2026-11-21 | `agent/` 新增 `pre-read-summary-lifecycle.md` 与 `pre-read-decision-pack.md/.json` 索引（22 条 Decision payload，13 阻塞/9 后置）（product-architect，task-174）。 |
+| 2026-11-21 | `agent/` 新增 `decision-workspace-scope.md` 索引（Decision 工作区归属/筛选契约 W1–W8，待拍板）；decision pack 增工作区筛选说明（product-architect，task-181）。 |
+| 2026-11-21 | `agent/` task-182 修订：工作区左栏改为列出所有已注册/可见名字、横向滚动不换行（W4 已定）；补数据来源/瀑布待确认/降级；索引状态更新（product-architect，task-182）。 |
+| 2026-11-21 | `agent/` task-185 修订：纠正“只读名单”——控制面枚举所有 root、读各自 decisions.jsonl、按 `(workspaceId,id)` 包装合并；P0 看所有工作区 + 在线拍、离线仅看；resolve 路由所属 daemon；索引状态更新（product-architect，task-185）。 |
+| 2026-11-22 | 新增 `memoria-markdown/` 索引（Markdown 阅读迁移方案：内核已移植、阅读缺口、S1a/S1b/S2/S3 切片、8 项待拍板；**方案未实现**，作为实现迁移方案类，不改变本目录五类现状事实职责）（markdown-porter，task-175）。 |
