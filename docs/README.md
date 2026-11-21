@@ -74,7 +74,7 @@
 | [`architecture/overview.md`](architecture/overview.md) | 项目 overview：运行态事实、角色、状态与漂移（慢 leader 维护） |
 | [`architecture/multi-workspace.md`](architecture/multi-workspace.md) | 多工作区架构方案（task-81）：应用级注册表、daemon 停旧启新、切换语义、IPC/API 边界、P0/P1 |
 | [`architecture/intent/README.md`](architecture/intent/README.md) | Intent Contract 业务域（product-architect）：事件源/状态机/权限/审计/存储定义与归属纠正（task-142）；含 domain-model、event-schema-and-state-machine、permissions-audit-storage、open-questions、implementation-gap |
-| [`architecture/agent/README.md`](architecture/agent/README.md) | Chorus Agent 运行时语义域（product-architect）：Agent Pre-Read Gate 必读/长度上限/门点/Read Evidence/边界（task-164）；Q1/Q4（修正）/P1（修正）/P3/task-171/172/173 已拍板或已定、Q2/Q3 研讨中；含 pre-read-gate（多维判定/启动事件/唤醒压缩）、pre-read-schema、pre-read-options、pre-read-protocols（Protocol 含 CP/EP/LP/摘要）、pre-read-glossary（5 术语）、pre-read-disable-request、pre-read-seminar-brief |
+| [`architecture/agent/README.md`](architecture/agent/README.md) | Chorus Agent 运行时语义域（product-architect）：Agent Pre-Read Gate 必读/长度上限/门点/Read Evidence/边界（task-164）；Q1/Q4（修正）/P1（修正）/P3/task-171/172/173/174 已拍板或已定、Q2/Q3 研讨中；含 pre-read-gate（多维判定/启动事件/唤醒压缩）、pre-read-schema、pre-read-options、pre-read-protocols（Protocol 含 CP/EP/LP/摘要）、pre-read-glossary（5 术语）、pre-read-disable-request、pre-read-summary-lifecycle（摘要审批流程）、pre-read-decision-pack（22 条 Decision payload）、pre-read-seminar-brief |
 | [`design/brand/README.md`](design/brand/README.md) | 品牌与视觉设计小组：职责、边界、产出与验收 |
 | [`design/brand/frontend-system.md`](design/brand/frontend-system.md) | 前端设计体系（P0 草案）：token/控件工厂/布局系统/Decisions 交互/迁移策略 |
 | [`design/brand/frontend-inventory.md`](design/brand/frontend-inventory.md) | 前端控件/布局清单（可执行）：ID/状态/API/testid/验收/迁移映射 |

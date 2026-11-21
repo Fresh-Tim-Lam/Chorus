@@ -73,10 +73,12 @@
 | [`agent/README.md`](agent/README.md) | Chorus Agent 运行时语义域入口：Pre-Read Gate 归属/边界/依赖/约束、文件索引 | 定义 v0 | product-architect |
 | [`agent/pre-read-gate.md`](agent/pre-read-gate.md) | Agent Pre-Read Gate 语义：定义表、门点、状态机、摘要策略、上下文边界、**多维判定（启动事件/唤醒/压缩）**、Disable Request、边界、实现落点 | 语义 v0.5（未实现） | product-architect |
 | [`agent/pre-read-schema.md`](agent/pre-read-schema.md) | 配置/证据/事件 schema、校验、metrics kind、存储、投影、版本迁移；Protocol（规范类+CP/EP/LP）+ 版本化摘要字段 + Disable Request 状态 | schema v0.4 | product-architect |
-| [`agent/pre-read-options.md`](agent/pre-read-options.md) | 决策记录：Q1/Q4（修正）/P1（修正）/P3 已拍板、task-171/172/173 已定；Q2/Q3 研讨中；P2/P4–P8 待拍板；Q5–Q8 待确认 | 已拍板 + 研讨中 + 待拍板 | product-architect |
+| [`agent/pre-read-options.md`](agent/pre-read-options.md) | 决策记录：Q1/Q4（修正）/P1（修正）/P3 已拍板、task-171/172/173/174 已定；Q2/Q3 研讨中；P2/P4–P8 待拍板；Q5–Q8 待确认 | 已拍板 + 研讨中 + 待拍板 | product-architect |
 | [`agent/pre-read-protocols.md`](agent/pre-read-protocols.md) | 用户原话、Protocol（规范类+CP/EP/LP）类型表、摘要策略、触发矩阵、团队组合、skill/经验、上下文边界、**多维判定矩阵+启动事件/唤醒/压缩**；P1/P3 已拍板、P2/P4–P8 待拍板 | 设计模型 v0.4 | product-architect |
 | [`agent/pre-read-glossary.md`](agent/pre-read-glossary.md) | **MVP 最小术语表（5 个）**：Pre-Read Gate / Reading Set / Protocol（含 CP/EP/LP） / Read Evidence / Disable Request；含 Start Event/Trigger Event 解释性边界 | 已拍板 v1.3 | product-architect |
 | [`agent/pre-read-disable-request.md`](agent/pre-read-disable-request.md) | Q4 修正：默认必读、只能发 Disable Request（复用 `/api/decisions`/Decisions 屏）、pending 仍强制、approve 才关闭、reject 保持；Decision 映射（kind/字段/发起/审批/幂等/审计/metrics kind） | 已拍板 v1 | product-architect |
+| [`agent/pre-read-summary-lifecycle.md`](agent/pre-read-summary-lifecycle.md) | ProtocolSummaryRef 创建/审批/版本/失效/存储/回退全文/证据绑定；owner vs Lead vs user 边界；MVP 6 步流程 + P1 UI/API 预留 | 设计 v0 | product-architect |
+| [`agent/pre-read-decision-pack.md`](agent/pre-read-decision-pack.md) / [`.json`](agent/pre-read-decision-pack.json) | **拍板数据包**：22 条待定项 → Runtime Decision Request payload（A/B/C+推荐）；13 阻塞/9 可后置；JSON 可直接 POST `/api/decisions` | 数据包 v0（未拍板） | product-architect |
 | [`agent/pre-read-seminar-brief.md`](agent/pre-read-seminar-brief.md) | 研讨素材：目标/必答问题、五层、Protocol/摘要/skill/上下文/例子、E1–E6 触发、边界、Q2/Q3/协议实验、议程、Top 14 分歧 | 研讨素材 v0.3 | product-architect |
 
 ## 变更记录
@@ -93,3 +95,4 @@
 | 2026-11-21 | `agent/` 追加 `pre-read-glossary.md`（6 术语）与 `pre-read-disable-request.md`（Q4 修正/Decision 映射）索引；P1/P3 标已拍板、gate/schema/options/protocols/seminar-brief 同步（product-architect，task-170）。 |
 | 2026-11-21 | `agent/` task-171 同步：MVP 统一 Protocol（Norm 收敛，glossary 5 术语）、摘要方案2、skill/经验建议、上下文边界、例子规则；gate v0.4/schema v0.4/options v0.4/protocols v0.3/seminar v0.3（product-architect，task-171）。 |
 | 2026-11-21 | `agent/` task-172/173 同步：skill/经验不拆层已拍板；多维协议判定、Start Event 定义、唤醒/压缩规则；gate v0.5/protocols v0.4/glossary v1.3/options v0.6（product-architect，task-172/173）。 |
+| 2026-11-21 | `agent/` 新增 `pre-read-summary-lifecycle.md` 与 `pre-read-decision-pack.md/.json` 索引（22 条 Decision payload，13 阻塞/9 后置）（product-architect，task-174）。 |

@@ -3,7 +3,7 @@
 > **用途**：记录 Pre-Read Gate 的**已拍板决定**（Q1/Q4/P1/P3/task-171）、**研讨中**问题（Q2 内容设计、Q3 触发时机），以及 task-168/171 引出的协议类型、摘要策略、skill/经验、上下文边界、触发矩阵与待拍板项；同时保留待确认项与内部默认。本文是**议题素材**，不是替用户拍板；Q2/Q3 由 Lead 直接主持研讨、用户拍板。
 > **目标读者**：用户、Lead（研讨主持/门禁）、dev-implementer（实现前确认）、design-lead（P1 UI）、dev-reviewer、team-architect（网络/组织语义）、研讨参与者。
 > **关联文档**：[`README.md`](README.md)、[`pre-read-gate.md`](pre-read-gate.md)、[`pre-read-schema.md`](pre-read-schema.md)、[`pre-read-protocols.md`](pre-read-protocols.md)（Protocol/摘要/skill/上下文/例子 + 用户原话）、[`pre-read-glossary.md`](pre-read-glossary.md)（MVP 最小术语）、[`pre-read-disable-request.md`](pre-read-disable-request.md)（Q4 修正语义 + Decision 映射）、[`pre-read-seminar-brief.md`](pre-read-seminar-brief.md)（研讨素材）。
-> **状态**：v0.6（2026-11-21，product-architect，task-164/165/168/170/171/172/173）；**Q1/Q4（修正）已拍板**；**P1 修正/P3 已拍板**；**task-171 已定（摘要方案2、术语统一、上下文边界）；task-172 已拍板：MVP 不拆 skill/经验层；task-173 已定：多维协议/启动事件/唤醒压缩**；**Q2/Q3 研讨中**；**P2/P4–P8 待拍板**；Q5–Q8 待确认；详见 §2.3/§2.4。
+> **状态**：v0.7（2026-11-21，product-architect，task-164/165/168/170/171/172/173/174）；**Q1/Q4（修正）已拍板**；**P1 修正/P3 已拍板**；**task-171 已定（摘要方案2、术语统一、上下文边界）；task-172 已拍板：MVP 不拆 skill/经验层；task-173 已定：多维协议/启动事件/唤醒压缩；task-174：全部待定项已转 Decision 数据包（22 条）**；**Q2/Q3 研讨中**；**P2/P4–P8 待拍板**；Q5–Q8 待确认；详见 §2.3/§2.4 与拍板数据包。
 
 ## 0. 使用方式
 
@@ -119,6 +119,8 @@
 | T9 | **已定** | 定时唤醒：只唤醒/检查/通知（不启动工作回合）→ **不读 start 协议**；开启新工作回合 → 必须走 LP/start + Reading Set；不能一刀切 | 纯唤醒不产生 start，但若发消息/事件仍按 CP/EP |
 | T10 | **已定** | 上下文压缩：**不是启动事件**；下一次工作动作前必须重读/刷新 Reading Set（reason=`memory_compaction`），旧 evidence `stale`；不得跳过 | 压缩是上下文生命周期事件，不等于新 start |
 
+> **拍板数据包（task-174）**：以上 P2/P4–P8、Q2/Q3、Q5–Q8、摘要 S1–S5、Disable 细节 D1–D5 已逐条转为 Runtime Decision Request payload，见 [`pre-read-decision-pack.md`](pre-read-decision-pack.md) / [`.json`](pre-read-decision-pack.json)；摘要工件流程见 [`pre-read-summary-lifecycle.md`](pre-read-summary-lifecycle.md)。
+
 
 
 ## 3. 待确认（Q5–Q8，未进入本次研讨）
@@ -168,3 +170,4 @@
 | 2026-11-21 | v0.4 | task-171：P1 修正为统一 Protocol（Norm 收敛）；新增 §2.2 task-171 已定/建议（摘要方案2、术语、skill/经验、上下文、例子）；状态/链接同步 | product-architect |
 | 2026-11-21 | v0.5 | task-172：skill/经验“不拆层”由建议改为**已拍板**；新增 §2.3 仍待拍板/待定汇总（P2/P4–P8、Q2/Q3、Q5–Q8、摘要/Disable Request 细节）；状态/changelog 同步 | product-architect |
 | 2026-11-21 | v0.6 | task-173：新增 §2.4 已定（多维协议并集、发消息 CP/EP、Start Event 定义、定时唤醒分纯唤醒/启动工作回合、压缩非启动但下一次工作前重读）；状态/changelog 同步 | product-architect |
+| 2026-11-21 | v0.7 | task-174：待定项已转 Decision 数据包（22 条，13 阻塞/9 后置）；链接 `pre-read-decision-pack.md/.json` 与 `pre-read-summary-lifecycle.md`；状态/changelog 同步 | product-architect |

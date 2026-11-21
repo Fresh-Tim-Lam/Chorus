@@ -189,7 +189,7 @@ error（内部错误）──▶ blocked（fail closed，不静默降级）
 - **摘要由 Protocol owner 编写/审批**（consumer agent 不得自写/自改）；draft/deprecated 不可用；缺失/未审批 → **fail closed**（不静默回退全文）。
 - **证据**：Read Evidence 记 `protocol_hash + summary_version + summary_hash + summary_bytes`；任一变化 → stale 重投。
 - 摘要计入 bytes 预算；关键条款用 `clause_refs` 指回原文；摘要不是事实源，冲突以原文+hash 为准。
-- 详细字段/失效/审批见 [`pre-read-protocols.md`](pre-read-protocols.md) §4.8 与 [`pre-read-schema.md`](pre-read-schema.md) §2。
+- 详细字段/失效/审批见 [`pre-read-protocols.md`](pre-read-protocols.md) §4.8、[`pre-read-summary-lifecycle.md`](pre-read-summary-lifecycle.md) 与 [`pre-read-schema.md`](pre-read-schema.md) §2。
 
 ## 7. 审计与证据（概览）
 

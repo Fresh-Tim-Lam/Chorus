@@ -205,6 +205,8 @@ Protocol 权威内容（源文件/文档，owner 维护）
 
 **边界**：摘要不是新事实源；冲突时以权威 Protocol 原文 + hash 为准；摘要“关键条款”选取规则由 protocol owner 维护，pre-read 不裁决条款正确性。
 
+> **完整生命周期**（创建/审批/version/stale/存储/回退全文/API 预留）见 [`pre-read-summary-lifecycle.md`](pre-read-summary-lifecycle.md)。
+
 ### 4.9 skill 层 vs 经验层：判断与 MVP 建议
 
 | 维度 | Skill 层（能力/流程包） | 经验层（记忆/经验） |
