@@ -42,3 +42,9 @@
 - 每个子文件夹必须有五段 README（职责/边界/依赖/设计取舍/约束）；
 - 能力矩阵是唯一声明源：新增 supported 语法必须补 parser + source-gen round-trip 边界测试；degraded 必须补「内容不丢」测试；
 - 移植/借鉴 Memoria 代码必须保留 [`UPSTREAM.md`](UPSTREAM.md) 的来源与 AGPL-3.0 许可说明。
+
+## S1a 阅读骨架（task-196，2026-11-22）
+- Markdown 阅读新增 GFM 表格、嵌套列表、task list、frontmatter、标题锚点/TOC、代码复制按钮、内部相对链接标记；`compileDocument` 返回 additive `toc`，HTML 结构增加 heading id / `data-doc-link` / `data-copy-code`。
+- FilePage 对 Markdown 默认走阅读渲染；`sourcePath` 用于相对链接解析；>256 KiB 只显示降级提示 + 完整源码，不阻塞打开（D7 默认）。
+- S1b（数学/Mermaid/图片/高亮）与 S3 编辑同步未做，等待拍板。
+- 子文件夹索引：[`reading/README.md`](reading/README.md)。

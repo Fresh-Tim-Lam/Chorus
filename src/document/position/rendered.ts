@@ -1,11 +1,3 @@
-/**
- * rendered 坐标（预览纯文本偏移）↔ source 坐标。
- *
- * 口径见 `rendered-text.ts`。边界：越界 offset、结构非法（见 `structure.ts`）、
- * codeBlock/thematicBreak 的行内映射一律返回 `undefined`（不 clamp、不伪造）。
- * 注意：本模块不接收 source，因此**不能**发现「range 与源码字节不一致」的篡改；
- * 该检查由 `validateDocumentRanges(ast, source)` 负责。
- */
 import type { BlockNode, InlineNode, ListItem } from '../ast/types.js';
 import { rawOffsetForValueOffset, valueOffsetForRawOffset } from '../ast/text.js';
 import {
@@ -15,10 +7,6 @@ import {
   renderedTextForItem,
 } from './rendered-text.js';
 import { isValidContainer } from './structure.js';
-
-// ── rendered → source ──
-
-/** inlineCode 的 raw 中「值偏移 → raw 偏移」：CRLF 归一为一个字符。 */
 function codeRawOffsetForValueOffset(raw: string, valueOffset: number): number {
   let value = 0;
   let index = 0;
@@ -29,7 +17,6 @@ function codeRawOffsetForValueOffset(raw: string, valueOffset: number): number {
   }
   return index;
 }
-
 function mapInlineRenderedToSource(node: InlineNode, local: number): number | undefined {
   const range = node.range;
   if (!range) return undefined;
@@ -67,7 +54,6 @@ function mapInlineRenderedToSource(node: InlineNode, local: number): number | un
     }
   }
 }
-
 function mapNodesRenderedToSource(nodes: InlineNode[], renderedOffset: number): number | undefined {
   let cursor = 0;
   for (let index = 0; index < nodes.length; index += 1) {
@@ -83,7 +69,6 @@ function mapNodesRenderedToSource(nodes: InlineNode[], renderedOffset: number): 
   }
   return undefined;
 }
-
 function mapBlocksRenderedToSource(blocks: BlockNode[], renderedOffset: number): number | undefined {
   let cursor = 0;
   for (const block of blocks) {
@@ -96,7 +81,6 @@ function mapBlocksRenderedToSource(blocks: BlockNode[], renderedOffset: number):
   }
   return undefined;
 }
-
 function mapItemsRenderedToSource(items: ListItem[], renderedOffset: number): number | undefined {
   let cursor = 0;
   const lastIndex = items.length - 1;
@@ -113,7 +97,6 @@ function mapItemsRenderedToSource(items: ListItem[], renderedOffset: number): nu
   }
   return undefined;
 }
-
 function mapBlockRenderedToSource(block: BlockNode, renderedOffset: number): number | undefined {
   switch (block.type) {
     case 'heading':
@@ -125,25 +108,22 @@ function mapBlockRenderedToSource(block: BlockNode, renderedOffset: number): num
       return mapItemsRenderedToSource(block.items, renderedOffset);
     case 'codeBlock':
     case 'thematicBreak':
+    case 'frontmatter':
+    case 'table':
       return undefined;
   }
 }
-
-/** 容器（block 或 list item）rendered 偏移 → 源码绝对 offset；越界/结构非法返回 undefined。 */
 export function renderedToSourceOffset(container: BlockNode | ListItem, renderedOffset: number): number | undefined {
   if (!isValidContainer(container)) return undefined;
   if (!Number.isFinite(renderedOffset) || renderedOffset < 0) return undefined;
   const length = renderedTextForContainer(container).length;
   if (renderedOffset > length) return undefined;
   if ('type' in container) {
-    if (container.type === 'codeBlock' || container.type === 'thematicBreak') return undefined;
+    if (container.type === 'codeBlock' || container.type === 'thematicBreak' || container.type === 'frontmatter' || container.type === 'table') return undefined;
     return mapBlockRenderedToSource(container, renderedOffset);
   }
   return mapBlocksRenderedToSource(container.children, renderedOffset);
 }
-
-// ── source → rendered ──
-
 function mapInlineSourceToRendered(node: InlineNode, sourceOffset: number, renderedLength: number): number | undefined {
   const range = node.range;
   if (!range) return undefined;
@@ -152,7 +132,6 @@ function mapInlineSourceToRendered(node: InlineNode, sourceOffset: number, rende
   switch (node.type) {
     case 'text': {
       const raw = node.raw ?? node.value;
-      // source→rendered：入参是 raw 偏移，需换算成 value 偏移（转义对折成 1 个 rendered 字符）。
       return Math.min(valueOffsetForRawOffset(raw, sourceOffset - range.startOffset), node.value.length);
     }
     case 'inlineCode': {
@@ -160,7 +139,6 @@ function mapInlineSourceToRendered(node: InlineNode, sourceOffset: number, rende
       const raw = node.raw;
       if (raw !== undefined) {
         const normalized = raw.slice(delimiterLength, raw.length - delimiterLength);
-        // 反向：raw 偏移 → 值偏移（CRLF 归一）。
         let value = 0;
         let index = 0;
         const target = sourceOffset - range.startOffset - delimiterLength;
@@ -178,7 +156,6 @@ function mapInlineSourceToRendered(node: InlineNode, sourceOffset: number, rende
       return mapNodesSourceToRendered(node.children, sourceOffset) ?? renderedLength;
   }
 }
-
 function mapNodesSourceToRendered(nodes: InlineNode[], sourceOffset: number): number | undefined {
   let cursor = 0;
   for (const node of nodes) {
@@ -197,7 +174,6 @@ function mapNodesSourceToRendered(nodes: InlineNode[], sourceOffset: number): nu
   }
   return cursor;
 }
-
 function mapBlocksSourceToRendered(blocks: BlockNode[], sourceOffset: number): number | undefined {
   let cursor = 0;
   for (const block of blocks) {
@@ -211,7 +187,6 @@ function mapBlocksSourceToRendered(blocks: BlockNode[], sourceOffset: number): n
   }
   return undefined;
 }
-
 function mapItemsSourceToRendered(items: ListItem[], sourceOffset: number): number | undefined {
   let cursor = 0;
   for (const item of items) {
@@ -225,7 +200,6 @@ function mapItemsSourceToRendered(items: ListItem[], sourceOffset: number): numb
   }
   return undefined;
 }
-
 function mapBlockSourceToRendered(block: BlockNode, sourceOffset: number): number | undefined {
   switch (block.type) {
     case 'heading':
@@ -237,17 +211,17 @@ function mapBlockSourceToRendered(block: BlockNode, sourceOffset: number): numbe
       return mapItemsSourceToRendered(block.items, sourceOffset);
     case 'codeBlock':
     case 'thematicBreak':
+    case 'frontmatter':
+    case 'table':
       return undefined;
   }
 }
-
-/** 容器（block 或 list item）源码绝对 offset → rendered 偏移；越界/结构非法返回 undefined。 */
 export function sourceToRenderedOffset(container: BlockNode | ListItem, sourceOffset: number): number | undefined {
   if (!isValidContainer(container)) return undefined;
   if (!Number.isFinite(sourceOffset)) return undefined;
   if (sourceOffset < container.range.startOffset || sourceOffset > container.range.endOffset) return undefined;
   if ('type' in container) {
-    if (container.type === 'codeBlock' || container.type === 'thematicBreak') return undefined;
+    if (container.type === 'codeBlock' || container.type === 'thematicBreak' || container.type === 'frontmatter' || container.type === 'table') return undefined;
     return mapBlockSourceToRendered(container, sourceOffset);
   }
   return mapBlocksSourceToRendered(container.children, sourceOffset);

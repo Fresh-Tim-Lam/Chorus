@@ -5,7 +5,7 @@ import { mountDecisionPage } from '../decisions/decision-page.js';
 
 export function mountTabContent(tab, { workspace = {}, onOpenFile = () => undefined, onReady = () => undefined, onError = () => undefined, detail = 'overview', onDetailChange = () => undefined } = {}) {
   if (!tab) return null;
-  if (tab.kind === 'file') return mountFileContent(tab, { onReady, onError });
+  if (tab.kind === 'file') return mountFileContent(tab, { workspace, onOpenFile, onReady, onError });
   if (tab.kind === 'agent') return mountAgentDetailContent(tab, { workspace, onOpenFile, onReady, onError, detail, onDetailChange });
   if (tab.kind === 'decision') return mountDecisionPage(tab, { workspace, onOpenFile, onReady, onError });
   return null;

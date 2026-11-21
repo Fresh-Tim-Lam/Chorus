@@ -174,6 +174,7 @@ export function reducePageAction(state, action = {}) {
     let intent = 'sidebar-to-page';
     if (source?.type === 'architecture' && targetType === 'agent') intent = 'architecture-to-agent';
     else if (source?.type === 'agent' && targetType === 'file') intent = 'agent-to-file';
+    else if (source?.type === 'file' && targetType === 'file') intent = 'file-to-file';
     return triggerAction(state, { intent, targetView: action.view, sourceSide }, { canFitDual: action.narrow !== true });
   }
   if (action.type === 'view/activate' || action.type === 'page/activate-tab') {

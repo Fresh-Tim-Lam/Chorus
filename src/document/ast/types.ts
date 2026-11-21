@@ -2,11 +2,10 @@
  * 与格式无关的 AST 节点契约。
  *
  * 位置：parser 为每个 block 与 inline 节点填充 `range`（源码绝对偏移）；
- *       手写/编辑后的 AST 允许缺省，`position/` 将其视为不可映射。
- * 保真：`raw`/`delimiter`/`marker` 等可选字段由 parser 填充，source-gen 优先按它们
  *       逐字节还原；缺省时输出规范 Markdown。字段只增不改名（外部契约）。
  */
 import type { SourceRange } from '../contract/range.js';
+import type { ReadingBlock } from './reading-types.js';
 
 export interface InlineBase {
   /** parser 填充的源码范围；手写 AST 可缺省。 */
@@ -167,4 +166,5 @@ export type BlockNode =
   | CodeBlock
   | BlockquoteBlock
   | ListBlock
-  | ThematicBreakBlock;
+  | ThematicBreakBlock
+  | ReadingBlock;

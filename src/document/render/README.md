@@ -29,3 +29,8 @@
 - 文件 ≤300 行（L12），本目录每文件目标 ≤100 行；
 - 任何新 HTML 输出必须经 `escapeHtml`/`sanitizeHref`，测试需含 XSS 变体（现有 `document-render.test.ts` 为回归基线）；
 - 不 import DOM/Node 内置；不同步修改桌面 DOM 代码（跨域由 Lead 协调）。
+
+## 阅读增强（task-196 S1a）
+- `table.ts`：安全 table/thead/tbody 渲染（cell 内联复用 inline renderer，保留 cell offset 锚点）。
+- `toc.ts`：标题 slug（Unicode、重复标题 `-2`）、TOC 数据与 `<nav class="doc-toc">` HTML；`renderReadingDocument()` 返回同源 ids 的 HTML + toc。
+- `reading.ts`（旧 `block.ts` 委托）：heading id/anchor、代码复制按钮（`data-copy-code`）、task checkbox、frontmatter 隐藏、相对链接 `data-doc-link`；raw HTML 仍全部转义。

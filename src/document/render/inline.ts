@@ -1,18 +1,10 @@
-/**
- * 行内节点 → 安全 HTML（所有文本/属性转义；不渲染 raw HTML）。
- *
- * 默认不输出行内锚点以保持既有精确 HTML 断言；`inlineAnchors: true` 时给
- * strong/em/del/code/a 追加 `data-src-start-offset`/`data-src-end-offset`，
- * 供编辑↔预览同步使用（DOM 侧按偏移取 textContent 后调用 position 映射）。
- */
 import type { InlineNode } from '../ast/types.js';
 import { sanitizeHref } from './sanitize.js';
-
 export interface RenderOptions {
-  /** 是否为行内元素输出源码 offset 锚点；默认 false。 */
   inlineAnchors?: boolean;
+  headingIds?: Map<string, string>;
+  sourcePath?: string;
 }
-
 export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -21,16 +13,13 @@ export function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
-
 function anchorAttrs(node: InlineNode, options: RenderOptions): string {
   if (!options.inlineAnchors || !node.range) return '';
   return ` data-src-start-offset="${node.range.startOffset}" data-src-end-offset="${node.range.endOffset}"`;
 }
-
 export function renderInlineNodes(nodes: InlineNode[], options: RenderOptions = {}): string {
   return nodes.map((node) => renderInline(node, options)).join('');
 }
-
 export function renderInline(node: InlineNode, options: RenderOptions = {}): string {
   switch (node.type) {
     case 'text':
@@ -53,7 +42,9 @@ export function renderInline(node: InlineNode, options: RenderOptions = {}): str
       if (href === null) return children;
       const external = /^https?:\/\//i.test(href);
       const rel = external ? ' target="_blank" rel="noreferrer noopener"' : '';
-      return `<a href="${escapeHtml(href)}"${rel}${anchorAttrs(node, options)}>${children}</a>`;
+      const internal = !external && !/^(?:mailto:|#)/i.test(href);
+      const docAttrs = internal ? ` data-doc-link="${escapeHtml(href)}"` : '';
+      return `<a href="${escapeHtml(href)}"${rel}${docAttrs}${anchorAttrs(node, options)}>${children}</a>`;
     }
   }
 }

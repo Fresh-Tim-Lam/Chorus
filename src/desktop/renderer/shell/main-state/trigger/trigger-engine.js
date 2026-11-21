@@ -7,6 +7,7 @@ export const TRIGGER_INTENTS = Object.freeze({
   'architecture-to-agent': { sourceType: 'architecture', targetType: 'agent' },
   'agent-to-file': { sourceType: 'agent', targetType: 'file' },
   'decision-to-file': { sourceType: 'decision', targetType: 'file' },
+  'file-to-file': { sourceType: 'file', targetType: 'file' },
   'sidebar-to-page': { sourceType: null, targetType: null },
 });
 const ALIASES = {
@@ -15,6 +16,9 @@ const ALIASES = {
   'architecture->agent': 'architecture-to-agent',
   'architecture→agent': 'architecture-to-agent',
   'agent-file': 'agent-to-file',
+  'file-file': 'file-to-file',
+  'file->file': 'file-to-file',
+  'file→file': 'file-to-file',
   'agent->file': 'agent-to-file',
   'agent→file': 'agent-to-file',
   sidebar: 'sidebar-to-page',

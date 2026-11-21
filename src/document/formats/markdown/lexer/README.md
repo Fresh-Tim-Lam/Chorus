@@ -32,3 +32,8 @@
 - 文件 ≤300 行（L12），本目录单文件目标 ≤200 行；
 - 所有 offset 均为**原始 source 的 UTF-16 绝对偏移**；CRLF 的 `\r` 计入行尾、不计入内容；
 - 新增词法结构必须同步 `capabilities/`、`source-gen/`，并补 round-trip 测试（含 CRLF/空行变体）。
+
+## 阅读增强（task-196 S1a）
+- [`reading-scanners.ts`](reading-scanners.ts)：识别文件头 YAML frontmatter 与 GFM 表格；table 只产出原始 cell 文本/offset 与对齐，不构造 AST。
+- frontmatter 仅在文件第一行 `---` 且存在闭合 `---`/`...` 时生效；未闭合时按原文普通块保留（不静默吞内容）。
+- 表格数据行遇到空行/无管道行即结束；单元格内联仍交给 parser。

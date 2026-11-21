@@ -44,7 +44,7 @@ describe('document safe HTML rendering (XSS)', () => {
 
   it('keeps structural tags and block source anchors, with no inline event handlers', () => {
     const result = compileDocument('## 标题\n\n**粗**\n\n```html\n<script>x</script>\n```');
-    expect(result.html).toContain('<h2>标题</h2>');
+    expect(result.html).toContain('<h2 id="标题">标题');
     expect(result.html).toContain('<pre><code class="language-html">&lt;script&gt;x&lt;/script&gt;</code></pre>');
     expect(result.html).toContain('data-block-id="b1"');
     expect(result.html).toContain('data-src-start="1" data-src-end="1"');

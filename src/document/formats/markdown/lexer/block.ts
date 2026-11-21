@@ -1,24 +1,15 @@
-/**
- * 块级扫描编排：空行 gap 累计 → 按行首形态分派 → 产出 `RawBlock[]`。
- *
- * 产出供 parser/block/ 使用；本文件只做「块边界与原始切片」，不构造 AST。
- * 空行与文件尾只做**原始字节**保真：gapText / trailingText 保存含空白字符的行，
- * 由 source-gen 逐字节还原（数量另存 gapBefore / trailingNewlines）。
- */
 import type { LineEnding } from '../../../ast/document.js';
 import { countLineEndings, detectLineEnding, isBlankLine, rangeOfLines, splitSourceLines, type SourceLine } from './lines.js';
 import type { LexedDocument, RawBlock, RawHeading, RawParagraph, RawSegment } from './raw-types.js';
 import { FENCE_RE, HEADING_RE, HR_RE, LIST_RE, QUOTE_RE, scanFence, scanList, scanQuote, startsBlock } from './block-scanners.js';
-
+import { isTableStart, scanReadingBlock } from './reading-scanners.js';
 interface GapState {
   lines: string[];
 }
-
 function applyGap(block: RawBlock, gap: GapState): void {
   block.gapBefore = gap.lines.length;
   if (gap.lines.some((line) => line !== '')) block.gapText = [...gap.lines];
 }
-
 function makeHeading(match: RegExpExecArray, line: SourceLine, lines: SourceLine[], index: number): RawHeading {
   const indent = match[1] ?? '';
   const hashes = match[2] ?? '#';
@@ -44,7 +35,6 @@ function makeHeading(match: RegExpExecArray, line: SourceLine, lines: SourceLine
     gapBefore: 0,
   };
 }
-
 function paragraphSegments(lines: SourceLine[], start: number, end: number): RawSegment[] {
   const segments: RawSegment[] = [];
   for (let i = start; i <= end; i += 1) {
@@ -53,8 +43,6 @@ function paragraphSegments(lines: SourceLine[], start: number, end: number): Raw
   }
   return segments;
 }
-
-/** 扫描 Markdown 为带源码范围与保真字段的 RawBlock 列表。 */
 export function lexMarkdown(source: string): LexedDocument {
   const lines = splitSourceLines(source);
   const blocks: RawBlock[] = [];
@@ -68,6 +56,15 @@ export function lexMarkdown(source: string): LexedDocument {
       index += 1;
       continue;
     }
+    const reading = scanReadingBlock(lines, index);
+    if (reading) {
+      applyGap(reading.block, gap);
+      gap.lines = [];
+      blocks.push(reading.block);
+      index = reading.next;
+      continue;
+    }
+
     const fence = FENCE_RE.exec(line.text);
     if (fence) {
       const scanned = scanFence(lines, index);
@@ -119,7 +116,7 @@ export function lexMarkdown(source: string): LexedDocument {
     while (index < lines.length) {
       const current = lines[index];
       if (!current || isBlankLine(current)) break;
-      if (index > paragraphStart && startsBlock(current)) break;
+      if (index > paragraphStart && (startsBlock(current) || isTableStart(lines, index))) break;
       index += 1;
     }
     const block: RawParagraph = {
@@ -133,8 +130,6 @@ export function lexMarkdown(source: string): LexedDocument {
     blocks.push(block);
   }
   const lastBlock = blocks[blocks.length - 1];
-  // 尾部字节从最后一个 block 的 range 结束处起算：若最后一个块吸收了后续行（未闭合围栏），
-  // range.endOffset 已是文末，trailingText 为空；空白空行由这里的 slice 原样承载。
   const trailingText = lastBlock ? source.slice(lastBlock.range.endOffset) : source;
   const lineEnding: LineEnding = detectLineEnding(source);
   return {

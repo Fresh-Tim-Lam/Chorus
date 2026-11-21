@@ -144,7 +144,6 @@ describe('能力矩阵 ↔ 实现一致性（防「文档说支持、实现没�
   it('degraded/unsupported 不静默丢内容（降级为 text 原文）', () => {
     const cases: Array<[string, string]> = [
       ['image', '![alt](https://e.test/a.png)'],
-      ['table', '| a | b |\n| --- | --- |'],
       ['raw-html', '<script>alert(1)</script>'],
       ['math', '$a^2$'],
       ['wiki-link', '[[target]]'],

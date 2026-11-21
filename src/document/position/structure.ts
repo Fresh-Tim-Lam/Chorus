@@ -1,17 +1,9 @@
-/**
- * AST 结构合法性（**不需要源码**）：位置映射的前置守卫，`validate/` 复用。
- *
- * 检查范围：range 存在且有序、父子内容包含、兄弟不重叠、raw/range 长度一致。
- * 「range 与源码字节是否一致」需要 source，属 `validate/` 的职责——本文件不声称能检测篡改。
- */
 import type { BlockNode, HeadingBlock, InlineNode, ListItem } from '../ast/types.js';
 import type { SourceRange } from '../contract/range.js';
-
 export interface Bounds {
   start: number;
   end: number;
 }
-
 export function isRangeWellFormed(range: SourceRange | undefined): range is SourceRange {
   return (
     range !== undefined &&
@@ -25,7 +17,6 @@ export function isRangeWellFormed(range: SourceRange | undefined): range is Sour
     range.endOffset >= range.startOffset
   );
 }
-
 function inlineDelimiterLengths(node: InlineNode): { open: number; close: number } {
   switch (node.type) {
     case 'strong':
@@ -42,19 +33,15 @@ function inlineDelimiterLengths(node: InlineNode): { open: number; close: number
       return { open: 0, close: 0 };
   }
 }
-
 export function headingContentBounds(block: HeadingBlock): Bounds {
   const open = (block.indent?.length ?? 0) + block.level + (block.separator?.length ?? 1);
   const close = block.closingHashes?.length ?? 0;
   return { start: block.range.startOffset + open, end: Math.max(block.range.startOffset + open, block.range.endOffset - close) };
 }
-
-/** inline 容器的「内容区」：children 必须落在其中（定界符之外）。 */
 export function inlineContentBounds(node: InlineNode): Bounds {
   const { open, close } = inlineDelimiterLengths(node);
   return { start: node.range ? node.range.startOffset + open : 0, end: node.range ? node.range.endOffset - close : 0 };
 }
-
 export function expectedLengthOfLeaf(node: InlineNode): number | undefined {
   switch (node.type) {
     case 'text':
@@ -73,8 +60,6 @@ export function expectedLengthOfLeaf(node: InlineNode): number | undefined {
       return undefined;
   }
 }
-
-/** 一组同级 inline 节点的结构合法性（含递归子节点）。 */
 export function isValidInlineSequence(nodes: InlineNode[]): boolean {
   let previousEnd = -1;
   for (const node of nodes) {
@@ -97,7 +82,6 @@ export function isValidInlineSequence(nodes: InlineNode[]): boolean {
   }
   return true;
 }
-
 function areBlocksOrdered(blocks: BlockNode[]): boolean {
   let previousEnd = -1;
   for (const block of blocks) {
@@ -107,8 +91,6 @@ function areBlocksOrdered(blocks: BlockNode[]): boolean {
   }
   return true;
 }
-
-/** 单个 block 的结构合法性（含嵌套 block / list item）。 */
 export function isValidBlockStructure(block: BlockNode): boolean {
   if (!isRangeWellFormed(block.range) || block.id === '') return false;
   switch (block.type) {
@@ -132,6 +114,12 @@ export function isValidBlockStructure(block: BlockNode): boolean {
       return true;
     case 'thematicBreak':
       return true;
+    case 'frontmatter':
+      return true;
+    case 'table': {
+      const rows = [block.header, ...block.rows];
+      return rows.every((row) => row.cells.every((cell) => isRangeWellFormed(cell.range) && cell.range.startOffset >= block.range.startOffset && cell.range.endOffset <= block.range.endOffset && isValidInlineSequence(cell.children)));
+    }
     case 'blockquote': {
       if (!areBlocksOrdered(block.children)) return false;
       return block.children.every((child) => {
@@ -153,8 +141,6 @@ export function isValidBlockStructure(block: BlockNode): boolean {
     }
   }
 }
-
-/** list item 的结构合法性：children 必须落在 item range 内。 */
 export function isValidItemStructure(item: ListItem): boolean {
   if (!isRangeWellFormed(item.range) || item.id === '') return false;
   let previousEnd = -1;
@@ -167,14 +153,10 @@ export function isValidItemStructure(item: ListItem): boolean {
   }
   return true;
 }
-
-/** 容器（block 或 list item）结构是否可用于位置映射。 */
 export function isValidContainer(container: BlockNode | ListItem): boolean {
   if ('type' in container) return isValidBlockStructure(container);
   return isValidItemStructure(container);
 }
-
-/** 顶层 block 序列结构（文档级）。 */
 export function isValidBlockSequence(blocks: BlockNode[]): boolean {
   return areBlocksOrdered(blocks) && blocks.every(isValidBlockStructure);
 }

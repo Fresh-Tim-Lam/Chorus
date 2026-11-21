@@ -66,7 +66,7 @@ describe('Markdown compiler MVP', () => {
 
   it('renders safe HTML with block source attributes', () => {
     const result = compileDocument(SAMPLE);
-    expect(result.html).toContain('<h1>标题</h1>');
+    expect(result.html).toContain('<h1 id="标题">标题');
     expect(result.html).toContain('<strong>粗体</strong>');
     expect(result.html).toContain('<em>斜体</em>');
     expect(result.html).toContain('<code>code</code>');

@@ -28,3 +28,8 @@
 - 文件 ≤300 行（L12），本目录每文件目标 ≤60 行；
 - 每个块必须填 `id`、`range`、`gapBefore`（parser 产出不变量）；
 - 新增块类型必须同步 `capabilities/`、`source-gen/block.ts`、`render/block.ts`、`source-map` 测试。
+
+## 阅读增强（task-196 S1a）
+- `../../../../reading/table-block.ts`：GFM 表格 → `table` block（header/rows/alignments + 保留原文 `raw`）；cell 内联由统一 inline parser 解析。
+- `../../../../reading/frontmatter-block.ts`：YAML frontmatter → `frontmatter` block（只保留原文，阅读层隐藏）。
+- `list.ts`（委托 `../../../../reading/list-block.ts`）：按缩进构造嵌套 list/listItem；`- [ ]` / `- [x]` 解析为 item.task；item id 全局唯一。

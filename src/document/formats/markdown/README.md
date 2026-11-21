@@ -31,3 +31,8 @@
 - 文件 ≤300 行（L12），本目录源码文件目标 ≤160 行；
 - 新语法必须四件套：lexer 识别 + parser 建节点 + source-gen 生成 + capabilities/测试登记；
 - 不支持语法必须降级为 text（内容不丢），不得静默丢弃。
+
+## 阅读增强（task-196 S1a）
+- supported 新增：GFM table、嵌套列表、task list、YAML frontmatter；对应 AST 节点/字段为 `table`、`frontmatter`、listItem `task`。
+- 渲染层新增标题锚点/TOC、代码复制按钮、内部相对链接标记；阅读入口见 `src/desktop/renderer/shell/content/file-content.js`。
+- 仍不支持（S1b 待拍板）：数学、Mermaid、图片、语法高亮、raw HTML 执行。

@@ -141,6 +141,7 @@ export function createPageRuntime({ store, contentElements, getTabElement = () =
     const targetType = item?.kind;
     if (source?.type === 'architecture' && targetType === 'agent') return 'architecture-to-agent';
     if (source?.type === 'agent' && targetType === 'file') return 'agent-to-file';
+    if (source?.type === 'file' && targetType === 'file') return 'file-to-file';
     if (source?.type === 'decision' && targetType === 'file') return 'decision-to-file';
     return null;
   };

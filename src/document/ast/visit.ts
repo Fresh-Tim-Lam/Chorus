@@ -1,20 +1,7 @@
-/**
- * AST 遍历与文本提取（纯函数，无格式知识）。
- *
- * `path` 语义：从 document 根出发的子节点下标序列——
- *   [blockIndex, ...] 用于 block；block 内 children/items 继续追加下标。
- * 该路径与 `position/` 返回的 nodePath 一致，便于把「位置」稳定地指回节点。
- *
- * 注意：`ListItem` 没有 `type` 字段（保持既有外部契约），遍历时用 `'type' in node`
- * 判定是否为带 kind 的节点，绝不把 listItem 误当 document/block/inline。
- */
 import type { DocumentAst } from './document.js';
 import type { BlockNode, InlineNode, ListItem } from './types.js';
-
 export type AstNode = DocumentAst | BlockNode | InlineNode | ListItem;
-
 export type NodeVisitor = (node: AstNode, path: number[], parent: AstNode | null) => boolean | void;
-
 function childNodesOf(node: AstNode): AstNode[] {
   if (!('type' in node)) return node.children;
   switch (node.type) {
@@ -28,8 +15,6 @@ function childNodesOf(node: AstNode): AstNode[] {
       return 'children' in node ? (node.children as AstNode[]) : [];
   }
 }
-
-/** 深度优先遍历 document/block/inline/listItem；visitor 返回 false 时剪枝。 */
 export function walkAst(root: DocumentAst, visitor: NodeVisitor): void {
   const visit = (node: AstNode, path: number[], parent: AstNode | null): void => {
     if (visitor(node, path, parent) === false) return;
@@ -41,7 +26,6 @@ export function walkAst(root: DocumentAst, visitor: NodeVisitor): void {
   };
   visit(root, [], null);
 }
-
 export function isBlockNode(node: AstNode): node is BlockNode {
   if (!('type' in node)) return false;
   return (
@@ -50,10 +34,11 @@ export function isBlockNode(node: AstNode): node is BlockNode {
     node.type === 'codeBlock' ||
     node.type === 'blockquote' ||
     node.type === 'list' ||
-    node.type === 'thematicBreak'
+    node.type === 'thematicBreak' ||
+    node.type === 'frontmatter' ||
+    node.type === 'table'
   );
 }
-
 export function isInlineNode(node: AstNode): node is InlineNode {
   if (!('type' in node)) return false;
   return (
@@ -67,8 +52,6 @@ export function isInlineNode(node: AstNode): node is InlineNode {
     node.type === 'lineBreak'
   );
 }
-
-/** 按 path 取节点；越界返回 undefined（不猜）。 */
 export function getNodeAtPath(root: DocumentAst, path: readonly number[]): AstNode | undefined {
   let current: AstNode = root;
   for (const index of path) {
@@ -78,8 +61,6 @@ export function getNodeAtPath(root: DocumentAst, path: readonly number[]): AstNo
   }
   return current;
 }
-
-/** 提取节点纯文本（用于预览 DOM textContent 对齐）；不包含 Markdown 标记。 */
 export function getNodeText(node: AstNode): string {
   if (!('type' in node)) return node.children.map(getNodeText).join('');
   switch (node.type) {
@@ -92,6 +73,10 @@ export function getNodeText(node: AstNode): string {
       return '\n';
     case 'thematicBreak':
       return '';
+    case 'frontmatter':
+      return '';
+    case 'table':
+      return [node.header, ...node.rows].flatMap((row) => row.cells).map((cell) => cell.children.map(getNodeText).join('')).join(' ');
     case 'link':
     case 'strong':
     case 'emphasis':
@@ -107,8 +92,6 @@ export function getNodeText(node: AstNode): string {
       return node.blocks.map(getNodeText).join('\n');
   }
 }
-
-/** 收集 block 内全部 inline 节点（文档顺序），供 source↔rendered 映射遍历。 */
 export function collectInlineNodes(block: BlockNode): InlineNode[] {
   const out: InlineNode[] = [];
   const walk = (nodes: InlineNode[]): void => {
@@ -118,6 +101,7 @@ export function collectInlineNodes(block: BlockNode): InlineNode[] {
     }
   };
   if (block.type === 'heading' || block.type === 'paragraph') walk(block.children);
+  else if (block.type === 'table') for (const cell of [block.header, ...block.rows].flatMap((row) => row.cells)) walk(cell.children);
   else if (block.type === 'blockquote') for (const child of block.children) out.push(...collectInlineNodes(child));
   else if (block.type === 'list') for (const item of block.items) for (const child of item.children) out.push(...collectInlineNodes(child));
   return out;

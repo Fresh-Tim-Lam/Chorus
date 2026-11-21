@@ -29,3 +29,7 @@
 - 文件 ≤300 行（L12），本目录每文件目标 ≤120 行；
 - 新语法必须同时补 `parser/` 与 round-trip/canonical 测试；生成失败/丢内容必须让测试红，不静默返回空串；
 - 不得引入依赖；不 import DOM/Node 内置。
+
+## 阅读增强（task-196 S1a）
+- table/frontmatter 有 `raw` 时逐字节还原原文；编辑后无 raw 时按结构化 cell 生成 canonical 表格。
+- nested list 按 item.children 递归生成；task list 在 marker 后补 `[ ] ` / `[x] `。
