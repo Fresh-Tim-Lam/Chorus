@@ -7,7 +7,8 @@ import { ANNOTATOR_STYLE } from './ui/dev-annotator-style.js';
 import { ANNOTATOR_TEMPLATE } from './ui/dev-annotator-template.js';
 import { enableBoardDrag } from './ui/dev-annotator-drag.js';
 import { ANNOTATIONS_API, applyPatch, collectTarget, createLocalId, enqueueOutbox, formatSyncState, isLocalId, mergeAnnotations, readCache, readOutbox, removeOutbox, toCreateBody, writeCache, writeOutbox } from './ui/dev-annotator-model.js';
-
+import { createTraceController } from './ui/dev-annotator/trace-controller.js';
+import { TRACE_STYLE } from './ui/dev-annotator/trace-style.js';
 const state = { active: false, pending: null, editingId: null, annotations: [], outbox: [], panelOpen: false, flushing: false, degraded: false };
 
 function mount() {
@@ -16,7 +17,7 @@ function mount() {
   host.id = '__chorus_annotator_host__';
   Object.assign(host.style, { all: 'initial', position: 'fixed', top: '0', left: '0', width: '100%', height: '100%', zIndex: '2147483000', pointerEvents: 'none' });
   const root = host.attachShadow({ mode: 'open' });
-  root.innerHTML = `<style>${ANNOTATOR_STYLE}</style>${ANNOTATOR_TEMPLATE}`;
+  root.innerHTML = `<style>${ANNOTATOR_STYLE}${TRACE_STYLE}</style>${ANNOTATOR_TEMPLATE}`;
   (document.body || document.documentElement).appendChild(host);
   const $ = (selector) => root.querySelector(selector);
   const wrap = $('[data-wrap]');
@@ -26,12 +27,10 @@ function mount() {
   const list = $('[data-list]');
   const markers = $('[data-markers]');
   let markerRaf = 0;
-
   const storage = window.localStorage;
   state.annotations = readCache(storage);
   state.outbox = readOutbox(storage);
   enableBoardDrag({ wrap, bar, storage });
-
   const setStatus = (text, tone = 'neutral') => {
     const node = $('[data-status]');
     if (node) { node.textContent = text; node.dataset.tone = tone; }
@@ -77,7 +76,7 @@ function mount() {
       ? '<div class="hint">还没有批注。Alt+Shift+A 开始点选。</div>'
       : state.annotations.map((annotation, index) => `<div class="item${annotation.status === 'resolved' ? ' is-resolved' : ''}" data-annotation-id="${escapeHtml(annotation.id)}">
           <div class="k">#${index + 1} ${escapeHtml(annotation.selector).slice(0, 90)}</div>
-          <div class="n">${escapeHtml(annotation.note || annotation.text || '').slice(0, 160)} ${annotation.status === 'resolved' ? '· resolved' : ''}${isLocalId(annotation.id) ? ' · 未同步' : ''}</div>
+          <div class="n">${escapeHtml(annotation.note || annotation.text || '').slice(0, 160)} ${annotation.status === 'resolved' ? '· resolved' : ''}${annotation.bugPoint ? '· BUG' : ''}${annotation.traceId ? `· trace ${escapeHtml(annotation.traceId).slice(0, 32)}${annotation.stepId ? `#${escapeHtml(annotation.stepId)}` : ''}` : ''}${isLocalId(annotation.id) ? ' · 未同步' : ''}</div>
           <div class="ops"><button type="button" data-act="edit" data-id="${escapeHtml(annotation.id)}">编辑</button><button type="button" data-act="resolve" data-id="${escapeHtml(annotation.id)}">Resolve</button><button class="danger" type="button" data-act="delete" data-id="${escapeHtml(annotation.id)}">删除</button></div>
         </div>`).join('');
     scheduleMarkers();
@@ -104,10 +103,12 @@ function mount() {
     if (open) scheduleMarkers();
   };
   const fillEditor = (pending, annotation = null) => {
-    $('[data-meta]').textContent = `${pending.selector}\n${pending.route || ''}`;
+    $('[data-meta]').textContent = `${pending.selector}\n${pending.route || ''}${pending.traceId ? `\n轨迹 ${pending.traceId} · ${pending.stepId}` : ''}`;
     $('[data-field="selector"]').value = annotation?.selector ?? pending.selector ?? '';
     $('[data-field="text"]').value = annotation?.text ?? pending.text ?? '';
     $('[data-field="note"]').value = annotation?.note ?? '';
+    const bug = $('[data-field="bug"]');
+    if (bug) { bug.checked = Boolean(annotation?.bugPoint ?? pending.bugPoint); bug.closest('.bug-point').hidden = !pending.traceId; }
     const resolve = $('[data-action="resolve"]');
     if (resolve) resolve.hidden = !annotation;
     const remove = $('[data-action="delete"]');
@@ -120,11 +121,12 @@ function mount() {
     state.editingId = null;
     showOutline(null);
   };
+  createTraceController({ root, host, storage, setStatus, openPanel, onAnnotateStep: (trace, step) => { state.editingId = null; state.pending = { ...(step.target || {}), selector: step.target?.selector || 'body', route: step.route || '', traceId: trace.id, stepId: step.id }; state.pending.target = state.pending; fillEditor(state.pending, null); setActive(false); } });
   const editItem = (id) => {
     const annotation = state.annotations.find((item) => item.id === id);
     if (!annotation) return;
     state.editingId = id;
-    state.pending = { el: targetOf(annotation), selector: annotation.selector, text: annotation.text, note: annotation.note, route: annotation.route };
+    state.pending = { el: targetOf(annotation), selector: annotation.selector, text: annotation.text, note: annotation.note, route: annotation.route, traceId: annotation.traceId, stepId: annotation.stepId, bugPoint: annotation.bugPoint === true };
     setActive(false);
     fillEditor(state.pending, annotation);
   };
@@ -193,20 +195,21 @@ function mount() {
     const selector = $('[data-field="selector"]').value.trim() || state.pending.selector;
     const text = $('[data-field="text"]').value.trim();
     const note = $('[data-field="note"]').value.trim();
+    const bugPoint = Boolean($('[data-field="bug"]').checked);
     if (selector === '') { setStatus('selector 不能为空', 'error'); return; }
     const existing = state.editingId ? state.annotations.find((item) => item.id === state.editingId) : null;
     if (existing && isLocalId(existing.id)) {
-      state.annotations = state.annotations.map((item) => (item.id === existing.id ? applyPatch(item, { selector, text, note }) : item));
+      state.annotations = state.annotations.map((item) => (item.id === existing.id ? applyPatch(item, { selector, text, note, bugPoint }) : item));
       const operation = state.outbox.find((item) => item.method === 'POST' && item.localId === existing.id);
-      if (operation) operation.body = { ...operation.body, selector, text, note };
+      if (operation) operation.body = { ...operation.body, selector, text, note, bugPoint };
     } else if (existing) {
-      state.annotations = state.annotations.map((item) => (item.id === existing.id ? applyPatch(item, { selector, text, note }) : item));
-      state.outbox = enqueueOutbox(state.outbox, { method: 'PATCH', id: existing.id, body: { selector, text, note } });
+      state.annotations = state.annotations.map((item) => (item.id === existing.id ? applyPatch(item, { selector, text, note, bugPoint }) : item));
+      state.outbox = enqueueOutbox(state.outbox, { method: 'PATCH', id: existing.id, body: { selector, text, note, bugPoint } });
     } else {
       const localId = createLocalId();
       const now = new Date().toISOString();
-      state.annotations.push({ ...state.pending.target, id: localId, revision: 0, createdAt: now, updatedAt: now, selector, text, note, status: 'open' });
-      state.outbox = enqueueOutbox(state.outbox, { method: 'POST', localId, body: toCreateBody(state.pending.target, { selector, text, note }) });
+      state.annotations.push({ ...state.pending.target, id: localId, revision: 0, createdAt: now, updatedAt: now, selector, text, note, status: 'open', bugPoint });
+      state.outbox = enqueueOutbox(state.outbox, { method: 'POST', localId, body: toCreateBody(state.pending.target, { selector, text, note, bugPoint }) });
     }
     persist();
     closeEditor();
@@ -245,7 +248,6 @@ function mount() {
     try { await navigator.clipboard.writeText(target.selector); setStatus('selector 已复制', 'ok'); }
     catch { setStatus('复制 selector 失败', 'error'); }
   };
-
   document.addEventListener('mousemove', (event) => { if (state.active) showOutline(event.target); }, true);
   document.addEventListener('click', (event) => {
     if (!state.active) return;
@@ -265,7 +267,6 @@ function mount() {
   window.addEventListener('resize', () => scheduleMarkers());
   window.addEventListener('online', () => { state.degraded = false; void loadServer(); });
   setInterval(() => { if (state.outbox.length > 0) void doFlush(); else if (state.degraded) void loadServer(); }, 5000);
-
   root.addEventListener('click', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
@@ -284,7 +285,6 @@ function mount() {
       else if (button.getAttribute('data-act') === 'delete') remove(id);
     }
   });
-
   renderList();
   setActive(false);
   void loadServer();

@@ -1,5 +1,5 @@
 /**
- * Dev 批注 HTTP 路由（task-78）：`/api/dev/annotations` GET/POST/PATCH。
+ * Dev 批注/复现轨迹 HTTP 路由（task-78/148）：`/api/dev/annotations` GET/POST/PATCH；`/api/dev/traces` GET/POST。
  * 只由 loopback daemon 挂载；返回 400/404/405/409 明确语义，不做硬删除。
  */
 import type { IncomingMessage } from 'node:http';
@@ -12,12 +12,11 @@ import {
   type DevAnnotationCreateInput,
   type DevAnnotationPatch,
 } from '../annotations/dev-annotation-store.js';
-
+import { handleDevTraceRoutes } from '../annotations/dev-trace-routes.js';
 export interface DevAnnotationRouteResult {
   status: number;
   body: unknown;
 }
-
 export interface DevAnnotationRouteOptions {
   pathname: string;
   method: string;
@@ -26,7 +25,6 @@ export interface DevAnnotationRouteOptions {
   now?: () => number;
   lockTimeoutMs?: number;
 }
-
 function error(status: number, code: string, detail?: string): DevAnnotationRouteResult {
   return { status, body: detail === undefined ? { error: code } : { error: code, detail } };
 }
@@ -60,6 +58,8 @@ function mapStoreError(storeError: unknown): DevAnnotationRouteResult | null {
 }
 
 export async function handleDevAnnotationRoutes(options: DevAnnotationRouteOptions): Promise<DevAnnotationRouteResult | null> {
+  const traceRoute = await handleDevTraceRoutes(options);
+  if (traceRoute) return traceRoute;
   if (options.pathname !== '/api/dev/annotations' && !options.pathname.startsWith('/api/dev/annotations/')) return null;
   const store = new DevAnnotationStore({ rootDir: options.repoRoot, now: options.now, lockTimeoutMs: options.lockTimeoutMs });
 

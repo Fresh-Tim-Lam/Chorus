@@ -1,6 +1,6 @@
 # src/daemon/http/
 
-> **状态**：B4 已迁入（task-99）；server.ts 从 desktop/dev-server 移入。
+> **状态**：B4 已迁入（task-99）+ UI-48 dev 复现轨迹路由（task-148）；server.ts 从 desktop/dev-server 移入。
 
 ## 职责
 
@@ -27,5 +27,5 @@ daemon/workspace、decisions、annotations、commands；contracts DTO；runtime 
 - `api.ts`：`/api/*` 路由与 JSON 语义（← 原 daemon/api.ts）
 - `api-http.ts`：JSON 响应/错误/请求体读取（← 原 daemon/api-http.ts）
 - `read-routes.ts` / `read-routes-impl.ts`：只读 workspace/tasks/team/timeline 路由
-- `runtime-routes.ts` / `decision-routes.ts` / `dev-routes.ts`：runtime/decision/dev 批注路由
+- `runtime-routes.ts` / `decision-routes.ts` / `dev-routes.ts`：runtime/decision/dev 批注与复现轨迹路由
 - `server.ts`：loopback HTTP server（← 原 desktop/dev-server.ts）

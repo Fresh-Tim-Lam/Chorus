@@ -14,7 +14,6 @@ export function escapeSelector(value) {
   if (typeof cssEscape === 'function') return cssEscape(text);
   return text.replace(/[^a-zA-Z0-9_-]/g, (char) => `\\${char}`);
 }
-
 export function buildSelector(element) {
   if (!element || typeof element !== 'object' || element.nodeType !== 1) return '';
   if (element.id) return `#${escapeSelector(element.id)}`;
@@ -36,7 +35,6 @@ export function buildSelector(element) {
   }
   return parts.join(' > ');
 }
-
 function rectOf(element) {
   const rect = element.getBoundingClientRect?.() ?? {};
   return {
@@ -46,7 +44,6 @@ function rectOf(element) {
     height: Number(rect.height) || 0,
   };
 }
-
 /** 采集点击目标：selector/tag/attrs/text/rect/viewport/route/url；不执行目标内容。 */
 export function collectTarget(element, env = {}) {
   if (!element || typeof element !== 'object') return null;
@@ -65,7 +62,6 @@ export function collectTarget(element, env = {}) {
     url: String(env.url ?? ''),
   };
 }
-
 export function createLocalId(now = Date.now(), random = Math.random) {
   return `local-${now.toString(36)}-${Math.floor(random() * 1e9).toString(36)}`;
 }
@@ -121,6 +117,7 @@ export function applyPatch(annotation, patch) {
   if (!patch || typeof patch !== 'object') return annotation;
   const next = { ...annotation };
   for (const key of ['selector', 'text', 'note', 'status']) if (typeof patch[key] === 'string') next[key] = patch[key];
+  if (typeof patch.bugPoint === 'boolean') next.bugPoint = patch.bugPoint;
   return next;
 }
 
@@ -144,7 +141,7 @@ export function mergeAnnotations(serverAnnotations, cachedAnnotations, outbox) {
   return merged.filter((annotation) => annotation.status !== 'deleted').sort((left, right) => String(left.createdAt).localeCompare(String(right.createdAt)) || String(left.id).localeCompare(String(right.id)));
 }
 
-export function toCreateBody(target, { note = '', selector = null, text = null } = {}) {
+export function toCreateBody(target, { note = '', selector = null, text = null, bugPoint = false } = {}) {
   return {
     selector: selector ?? target?.selector ?? '',
     tag: target?.tag ?? '',
@@ -157,6 +154,9 @@ export function toCreateBody(target, { note = '', selector = null, text = null }
     viewport: target?.viewport ?? null,
     route: target?.route ?? '',
     url: target?.url ?? '',
+    traceId: target?.traceId ?? null,
+    stepId: target?.stepId ?? null,
+    bugPoint,
   };
 }
 

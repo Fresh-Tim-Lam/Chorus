@@ -15,8 +15,9 @@
 - [`api-http.ts`](http/api-http.ts)：`api.ts` 抽出的 JSON 响应/错误体/受限请求体读取（S3-3c 为 api.ts 减行、避免棘轮膨胀）；
 - [`runtime-routes.ts`](http/runtime-routes.ts)：`POST /api/runtime/messages` 与 `GET /api/runtime/queue` 的路由处理（S3-3c 从 api.ts 抽出；draining 503、body 400）；
 - [`read-routes.ts`](http/read-routes.ts)：workspace/tasks/task detail/team/timeline 只读路由（S3-3d 从 api.ts 抽出，保持原 200/400/404/405 语义）；
-- [`dev-annotation-store.ts`](annotations/dev-annotation-store.ts)：**dev 点选批注存储（task-78）**——append-only `.chorus/dev-annotations.jsonl`（schema `chorus/dev-annotation/v1`），按 id last-write-wins、revision 递增；坏行容错、`.chorus/dev-annotations.lock` 串行写；不硬删除，`open|resolved`；
-- [`dev-annotation-routes.ts`](http/dev-routes.ts)：**dev 批注 HTTP 路由**——`GET/POST /api/dev/annotations`、`PATCH /api/dev/annotations/:id`；400/404/405/409；loopback 由 api.ts 统一校验；注释内容不执行/不注入 DOM；
+- [`dev-annotation-store.ts`](annotations/dev-annotation-store.ts)：**dev 点选批注存储（task-78）**——append-only `.chorus/dev-annotations.jsonl`（schema `chorus/dev-annotation/v1`），按 id last-write-wins、revision 递增；坏行容错、`.chorus/dev-annotations.lock` 串行写；不硬删除，`open|resolved`；可选 `traceId`/`stepId` 关联；
+- [`dev-trace-store.ts`](annotations/dev-trace-store.ts)：**UI-48 dev 复现轨迹存储**——append-only `.chorus/dev-traces.jsonl`（schema `chorus/dev-trace/v1`），每条 trace 含步骤序号/时间戳/点击目标/主区状态快照；最多 500 步，只保留 white-list 字段，不存输入值/文件内容；`.chorus/dev-traces.lock` 串行写；
+- [`dev-annotation-routes.ts`](http/dev-routes.ts)：**dev 批注/轨迹 HTTP 路由**——`GET/POST /api/dev/annotations`、`PATCH /api/dev/annotations/:id`、`GET/POST /api/dev/traces`；400/404/405/409；loopback 由 api.ts 统一校验；内容不执行/不注入 DOM；
 - [`decision-store.ts`](decisions/decision-store.ts)：**S3-3d 持久决策存储**——append-only `.chorus/decisions.jsonl` + `.chorus/decisions.lock`，按 id last-write-wins；idempotencyKey 幂等、pending→resolved/cancelled revision+1、expired 按 expiresAt 计算；重启恢复 pending；不自动执行 defaultAction；协议/校验来自 [`../contracts/decision/`](../contracts/decision/README.md)；
 - [`decision-routes.ts`](http/decision-routes.ts)：**S3-3d 决策 HTTP 路由**——创建/列表/详情/resolve/cancel/wait 长轮询；resolve 仅 actor=user（agent 403）；写操作 draining 503；
 - [`api.ts`](http/api.ts)：`/api/*` 路由与 JSON 语义（200/201/202/400/404/405/409/500），含请求体解析与 loopback 校验；S3-3a 增加 `POST /api/commands/:id/dispatch`（委托 `src/runtime/dispatch/command-dispatcher`）与 `GET /api/commands` 结果合并；S3-3b-2 增加内部 `POST /api/daemon/drain`（跨进程优雅停止）并在 draining 期间对写路由返回 503；由 `src/daemon/http/server.ts` 挂载；
@@ -120,7 +121,9 @@ scripts/chorusd-supervisor.mjs ──spawn──► dist/daemon/main.js --foregr
 | `GET /api/decisions/:id/wait?timeoutMs=` | 有界长轮询（0..30000ms，默认 10000）：返回 `{decision,timedOut,waitedMs}`；超时仍 pending，绝不表示批准 | 200 / 400 / 404 |
 | `GET /api/dev/annotations` | **task-78 dev 批注列表**：折叠后的最新快照 `{annotations,skippedLines,missing}`；坏行只计数不抛错 | 200 |
 | `POST /api/dev/annotations` | 创建批注 body `{selector,tag?,testid?,dataPath?,dataNav?,text?,note?,rect?,viewport?,route?,url?}`；返回 revision=1、status=open 的 `chorus/dev-annotation/v1` | **201** / 400 |
-| `PATCH /api/dev/annotations/:id` | 更新 `{note?,selector?,text?,status?:open\|resolved,expectedRevision?}`；revision+1、last-write-wins；expectedRevision 不匹配 409；不做硬删除 | 200 / 400 / 404 / 409 |
+| `PATCH /api/dev/annotations/:id` | 更新 `{note?,selector?,text?,status?:open\|resolved,expectedRevision?}`；revision+1、last-write-wins；expectedRevision 不匹配 409；不做硬删除；可选 `traceId`/`stepId` 创建时关联 | 200 / 400 / 404 / 409 |
+| `GET /api/dev/traces` | **UI-48 dev 轨迹列表**：按 startedAt 倒序 `{traces,skippedLines,missing}`；坏行只计数；每步只含安全 target/state | 200 |
+| `POST /api/dev/traces` | 创建一条完整复现轨迹 body `{id,startedAt,endedAt,durationMs,truncated,steps}`；步骤 ≤500；返回 `chorus/dev-trace/v1` | **201** / 400 |
 
 S1 的 `GET /health` / `GET /api/state` 仍由 `src/daemon/http/server.ts` 提供、行为不变。
 所有响应 `content-type: application/json; charset=utf-8`；错误体为 `{ error, detail? }`。

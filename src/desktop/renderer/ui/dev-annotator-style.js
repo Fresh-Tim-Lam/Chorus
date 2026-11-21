@@ -5,7 +5,7 @@
 export const ANNOTATOR_STYLE = `
 :host, * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-.wrap { position: fixed; right: 18px; bottom: 18px; z-index: 2147483000; pointer-events: auto; font: 12px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--color-text-primary, #e6edf3); }
+.wrap { position: fixed; right: 18px; bottom: 18px; z-index: 2147483000; max-width: calc(100vw - 36px); pointer-events: auto; font: 12px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--color-text-primary, #e6edf3); }
 .wrap.is-dragging, .wrap.is-dragging * { user-select: none; }
 .bar { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 7px 10px; background: var(--color-bg-panel, #0d1117); border: 1px solid var(--color-border, #30363d); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.45); cursor: grab; touch-action: none; user-select: none; pointer-events: auto; }
 .wrap.is-dragging .bar { cursor: grabbing; }
@@ -19,7 +19,7 @@ button.tiny { padding: 2px 6px; font-size: 11px; }
 .status { margin-left: auto; max-width: 190px; overflow: hidden; color: var(--color-text-tertiary, #8b949e); font-size: 10.5px; text-overflow: ellipsis; white-space: nowrap; }
 .status[data-tone="ok"] { color: var(--color-success, #3fb950); }
 .status[data-tone="error"], .status[data-tone="warn"] { color: var(--color-danger, #ff7b72); }
-.panel { display: none; width: 390px; max-width: calc(100vw - 36px); margin-top: 8px; padding: 11px; background: var(--color-bg-panel, #0d1117); border: 1px solid var(--color-border, #30363d); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.45); pointer-events: auto; }
+.panel { display: none; width: 390px; max-width: calc(100vw - 36px); max-height: calc(100vh - 120px); margin-top: 8px; padding: 11px; overflow-x: hidden; overflow-y: auto; background: var(--color-bg-panel, #0d1117); border: 1px solid var(--color-border, #30363d); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.45); pointer-events: auto; }
 .bar, .panel { background: rgba(10, 23, 20, 0.97); backdrop-filter: blur(8px); }
 .panel.open { display: block; }
 .meta { margin-bottom: 7px; color: var(--color-text-tertiary, #8b949e); font-size: 10.5px; word-break: break-all; }
