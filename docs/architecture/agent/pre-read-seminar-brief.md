@@ -3,7 +3,7 @@
 > **用途**：为 Pre-Read Gate 的 Q2（必读内容设计）与 Q3（触发时机）研讨提供**议题素材**：内容分层、触发事件清单、与既有概念边界、实验问题草案、一页议程与关键分歧。**本文不替用户拍板、不预设答案**；由 **Lead 直接做头** 主持，用户拍板。决策记录与状态以 [`pre-read-options.md`](pre-read-options.md) 为准。
 > **目标读者**：Lead（主持/收敛）、用户（拍板）、研讨参与者（product-architect/team-architect/slow-leader/dev-reviewer 等）、后续实现者。
 > **关联文档**：[`pre-read-options.md`](pre-read-options.md)（状态/已拍板/研讨中/待拍板）、[`pre-read-gate.md`](pre-read-gate.md)（现有门点/状态机）、[`pre-read-schema.md`](pre-read-schema.md)（配置/证据 schema）、[`pre-read-protocols.md`](pre-read-protocols.md)（Protocol/摘要策略/skill/上下文/例子/用户原话）、[`pre-read-glossary.md`](pre-read-glossary.md)（MVP 最小术语）、[`pre-read-disable-request.md`](pre-read-disable-request.md)（Q4 修正 + Decision 映射）、[`../intent/README.md`](../intent/README.md)、[`../team/operating-model.md`](../team/operating-model.md)、[`../../../AGENTS.md`](../../../AGENTS.md)、[`../../../team/memory/README.md`](../../../team/memory/README.md)、[`../../../todo/plan.md`](../../../todo/plan.md)、[`../../experiments/experiment-log.md`](../../experiments/experiment-log.md)、[`../../../.chorus/metrics.yaml`](../../../.chorus/metrics.yaml)。
-> **状态**：研讨素材 v0.3（2026-11-21，product-architect，task-165/168/170/171）；**未达成结论**。Q1/Q4（修正）/P1（修正）/P3 已拍板；task-171 摘要方案2、术语统一、上下文边界、例子规则已定；Q2/Q3 研讨中；P2/P4–P8 待拍板。
+> **状态**：研讨素材 v0.4（2026-11-21，product-architect，task-165/168/170/171/172）；**未达成结论**。Q1/Q4（修正）/P1（修正）/P3 已拍板；task-171 摘要方案2、术语统一、上下文边界、例子规则已定；**task-172 skill/经验不拆层已拍板**；Q2/Q3 研讨中；P2/P4–P8 待拍板。
 
 ## 0. 使用方式
 
@@ -67,7 +67,7 @@ Q2 目前按内容分层；task-168 提示还要按**触发类型**组织：同�
 |---|---|---|---|
 | 规范层摘要 | **已拍板（用户）** | 方案2：protocol_hash + 关键条款摘要；摘要版本化/owner 审批；缺失/stale fail closed；默认不投全文 | protocols §4.8、schema |
 | 术语 | **已拍板（用户）** | 统称 Protocol；Norm 收敛；保留 CP/EP/LP | glossary v1.1 |
-| skill vs 经验 | **product-architect 建议，可被用户否决** | 不重复但独立成层会重复功能；MVP 不新增独立 skill/经验层；流程知识写 Protocol（规范类），经验留 L2 提示、不进 Reading Set | protocols §4.9 |
+| skill vs 经验 | **[已拍板 2026-11-21，task-172]** | **MVP 不拆层**：不新增独立 skill/经验层；必须遵守的流程知识写 Protocol（规范类）走 hash+摘要；经验只留 L2 提示、不进 Reading Set、不能替代协议；skill 保持宿主/团队外部能力，P1 有证据再拆 | protocols §4.9 |
 | 上下文边界 | **product-architect 定义（实现约束）** | 只可改 sources/limits/config/re-enable；关闭走 Disable Request；不能改已注入上下文/证据/摘要；版本+hash+事件；不得静默篡改 | protocols §4.10、gate §8.1 |
 | 例子判定 | **product-architect 定义** | 任务消息前 = CP +（若承载/触发类型化事件）EP；唤醒启动 run 才进 LP/start；压缩≠启动但触发重读 | protocols §4.11、gate §5.1 |
 
@@ -173,7 +173,7 @@ Q2 目前按内容分层；task-168 提示还要按**触发类型**组织：同�
 10. **网络/参与方归属**：多个 agent 通信/事件网络由谁声明（team-architect 组织模型 vs agent 自设 vs 混合）？重叠网络的必读是并集还是优先级？→ P4。
 11. **MVP 强制必读 vs Q4 自关**：**已拍板（P3）**：默认必读；关闭只能发 Disable Request（复用 Runtime Decision Request / Decisions 屏），pending 仍强制，用户 approve 才关闭，reject 保持；剩余分歧是“审批 stale/局部关闭/re-enable 权限”等细节（见 disable-request §5）。
 12. **强制边界可行性**：当前无多 agent 消息/事件总线；MVP 只能在运行时可控边界强制。通信前/事件前门点是先设计等实现，还是先做可控切片？→ 与 D28/消息总线排期联动。
-13. **skill 层 vs 经验层**：**task-171 判断**：概念不重复，但独立成层会与 Protocol（规范类）功能重叠；MVP 建议不新增独立层（流程知识写 Protocol；经验留提示）→ P1 有证据再拆。
+13. **skill 层 vs 经验层**：**已拍板（task-172）**：MVP 不拆层——不新增独立 skill/经验层；流程知识写 Protocol（规范类）走 hash+摘要；经验只留 L2 提示、不进 Reading Set、不能替代协议；skill 保持宿主/团队外部能力，P1 有证据再拆。剩余待拍板为 P2/P4–P8 与摘要/Disable Request 细节。
 14. **上下文可否手动篡改**：**task-171 定义**：只能改输入（sources/limits/config/re-enable）；不能改已注入上下文/证据/摘要；关闭走 Disable Request；版本+hash+事件，不得静默篡改；P0 本地信任限制如实标注。
 
 ## 8. 本文不做什么 / 会后需落地的产物
@@ -191,3 +191,4 @@ Q2 目前按内容分层；task-168 提示还要按**触发类型**组织：同�
 | 2026-11-21 | v0.1 | task-168：新增 §2.6 规范/协议类型（Norm/CP/EP/LP）、§2.7 触发维度、§3 协议触发映射、§5.4 协议/网络实验候选、议程 60→70 分钟与 P1–P8 收敛、关键分歧扩到 Top 12、会后产物补充协议/网络切片 | product-architect |
 | 2026-11-21 | v0.2 | task-170：P1/P3 标已拍板；§5.4 G0 臂限制；§7 分歧 9/11 改为已决+剩余细节；§8 输出更新；状态/链接同步 | product-architect |
 | 2026-11-21 | v0.3 | task-171：MVP 统一 Protocol（Norm 收敛）；§2.6 重写；新增 §2.8 摘要/skill/上下文/例子；§7 分歧 2/9/14 与新增 13；议程/状态/输出同步 | product-architect |
+| 2026-11-21 | v0.4 | task-172：skill/经验“不拆层”标已拍板（§2.8/§7-13）；状态/changelog 同步 | product-architect |

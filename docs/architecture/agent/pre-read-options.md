@@ -3,7 +3,7 @@
 > **用途**：记录 Pre-Read Gate 的**已拍板决定**（Q1/Q4/P1/P3/task-171）、**研讨中**问题（Q2 内容设计、Q3 触发时机），以及 task-168/171 引出的协议类型、摘要策略、skill/经验、上下文边界、触发矩阵与待拍板项；同时保留待确认项与内部默认。本文是**议题素材**，不是替用户拍板；Q2/Q3 由 Lead 直接主持研讨、用户拍板。
 > **目标读者**：用户、Lead（研讨主持/门禁）、dev-implementer（实现前确认）、design-lead（P1 UI）、dev-reviewer、team-architect（网络/组织语义）、研讨参与者。
 > **关联文档**：[`README.md`](README.md)、[`pre-read-gate.md`](pre-read-gate.md)、[`pre-read-schema.md`](pre-read-schema.md)、[`pre-read-protocols.md`](pre-read-protocols.md)（Protocol/摘要/skill/上下文/例子 + 用户原话）、[`pre-read-glossary.md`](pre-read-glossary.md)（MVP 最小术语）、[`pre-read-disable-request.md`](pre-read-disable-request.md)（Q4 修正语义 + Decision 映射）、[`pre-read-seminar-brief.md`](pre-read-seminar-brief.md)（研讨素材）。
-> **状态**：v0.4（2026-11-21，product-architect，task-164/165/168/170/171）；**Q1/Q4（修正）已拍板**；**P1 修正/P3 已拍板**（统一 Protocol、审核式关闭）；**task-171 已定**（摘要方案2、术语统一、上下文边界、例子规则；skill/经验为建议）；**Q2/Q3 研讨中**；**P2/P4–P8 待拍板**；Q5–Q8 待确认；Q2/Q3 相关内部默认暂缓生效。
+> **状态**：v0.5（2026-11-21，product-architect，task-164/165/168/170/171/172）；**Q1/Q4（修正）已拍板**；**P1 修正/P3 已拍板**；**task-171 已定（摘要方案2、术语统一、上下文边界、例子）；task-172 已拍板：MVP 不拆 skill/经验层**；**Q2/Q3 研讨中**；**P2/P4–P8 待拍板**；Q5–Q8 待确认；详见 §2.3 待定清单。
 
 ## 0. 使用方式
 
@@ -93,9 +93,19 @@
 |---|---|---|---|
 | T1 | **已拍板（用户）** | 规范/协议层采用**方案 2**：`protocol_hash` + **关键条款摘要**，摘要必须版本化（summary_version/hash/status/审批） | 不再要求全文注入；摘要由 Protocol owner 审批；缺失/未审批/stale → fail closed；见 protocols §4.8/schema |
 | T2 | **已拍板（用户）** | MVP 术语统一：规范和协议统称 **Protocol**；Norm 不再是独立名词；保留 CP/EP/LP 子类型 | 见 glossary v1.1 |
-| T3 | **product-architect 判断/MVP 建议**（用户可否决） | skill 层与经验层**不重复但作为独立 pre-read 层会重复功能**；MVP **不新增独立 skill/经验层**：必需流程知识写 Protocol（规范类），经验留 L2 提示、不进 Reading Set、不能替代协议 | 见 protocols §4.9；P1 有证据再拆层 |
+| T3 | **[已拍板 2026-11-21，task-172]** | **MVP 不拆 skill/经验层**（用户确认）：不新增独立 skill/经验层；必须遵守的流程知识写 Protocol（规范类）走 hash+摘要；经验只留 L2 提示、不进 Reading Set、不能替代协议；skill 保持宿主/团队外部能力，P1 有证据再拆 | 见 protocols §4.9 |
 | T4 | **product-architect 定义**（实现约束） | 上下文只可改输入（sources/limits/config/re-enable）；关闭走 Disable Request；不能改已注入上下文/Read Evidence/摘要；版本+hash+事件；不得静默篡改；P0 本地信任限制如实标注 | 见 protocols §4.10 / gate §8.1 |
 | T5 | **product-architect 定义**（判定规则） | 任务消息前 = CP +（若承载/触发类型化事件）EP，不是二选一；唤醒启动新 run 才进 LP/start；记忆压缩是上下文生命周期事件≠启动但触发重读 | 见 protocols §4.11 / gate §5.1 |
+
+### 2.3 仍待拍板/待定清单（task-172 汇总）
+
+| 类别 | 项目 |
+|---|---|
+| **P2/P4–P8** | P2 协议权威/注册表；P4 网络/参与方归属；P5 触发条件表达力；P6 频率↔预算；P7 协议版本失效；P8 证据粒度 |
+| **Q2/Q3** | Q2 内容分层/摘要粒度/场景；Q3 触发事件与时机（含唤醒/压缩/通信）——研讨中 |
+| **Q5–Q8** | Q5 未配置 agent 默认；Q6 投递模式；Q7 源类型；Q8 agent 自设机制 |
+| **摘要细节** | 关键条款选取粒度/维护者；摘要审批 UI/流程（P1）；何条件下允许回退全文；摘要存储路径/保留 |
+| **Disable Request 细节** | 审批时 config revision 变化的 stale 处理；re-enable 权限（是否 P1 限人类）；局部关闭（按 source/network）是否做；Decision 是否加 category 字段；4 个 metrics kind 登记 |
 
 
 
@@ -144,3 +154,4 @@
 | 2026-11-21 | v0.2 | task-168：新增 §2.1 协议/规范类型、触发矩阵、团队行为组合的 P1–P8 待拍板（含 MVP 强制必读 vs Q4 自关冲突 P3）；链接 `pre-read-protocols.md`；状态/落地/changelog 同步 | product-architect |
 | 2026-11-21 | v0.3 | task-170：P1（Norm+CP/EP/LP 四类）与 P3（默认必读、审核式自关/复用 Decision Board）标已拍板；Q4 修正为 Disable Request 语义（pending 仍强制、approve 才关闭、reject 保持）；P2/P4–P8 仍待拍板；新增术语表/Disable Request/映射链接与 D12 | product-architect |
 | 2026-11-21 | v0.4 | task-171：P1 修正为统一 Protocol（Norm 收敛）；新增 §2.2 task-171 已定/建议（摘要方案2、术语、skill/经验、上下文、例子）；状态/链接同步 | product-architect |
+| 2026-11-21 | v0.5 | task-172：skill/经验“不拆层”由建议改为**已拍板**；新增 §2.3 仍待拍板/待定汇总（P2/P4–P8、Q2/Q3、Q5–Q8、摘要/Disable Request 细节）；状态/changelog 同步 | product-architect |
