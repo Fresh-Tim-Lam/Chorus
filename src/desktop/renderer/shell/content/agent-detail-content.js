@@ -3,7 +3,7 @@ import { api } from '../../api.js';
 import { escapeHtml } from '../../render-utils.js';
 import { loadFamilyCatalog } from '../architecture/architecture-catalog.js';
 import { declaredAgentCatalog } from '../agent-catalog.js';
-
+import { icon } from '../../ui/primitives.js';
 const MAX_TEXT_LENGTH = 4000;
 const POLL_MS = 1200;
 const TERMINAL = new Set(['completed', 'failed']);
@@ -69,7 +69,7 @@ function commandMarkup(command) {
 }
 
 const filesMarkup = (files) => (files.length
-  ? files.map((file) => `<li><button class="agent-file-link" type="button" data-agent-file-path="${escapeHtml(file)}">${escapeHtml(file)}</button></li>`).join('')
+  ? files.map((file) => `<li><button class="agent-file-link" type="button" data-agent-file-path="${escapeHtml(file)}" data-tooltip="${escapeHtml(file)}"><span class="agent-file-link-icon" aria-hidden="true">${icon('evidence-file', 16)}</span><span class="agent-file-link-text">${escapeHtml(file)}</span></button></li>`).join('')
   : '<li class="agent-session-empty" data-testid="agent-session-files-empty">暂无可打开的工作区文件</li>');
 
 const sessionMarkup = (isLead) => `<section class="agent-session" data-testid="agent-session" data-agent-detail-panel="session">

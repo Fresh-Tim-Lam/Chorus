@@ -54,3 +54,8 @@
 - Empty/Single/Dual；Dual 两 Page 各自≤10 tabs、各自单一类型；关闭 active 取右邻居再左邻居；窄窗 canFitDual=false no-op+toast，Dual 缩窄 collapse 到 active Page；P0 不持久化；
 - Agent 点击事件 detail 为 `{kind:'agent', id:'agent:<id>', agentId, title, scope, workspaceId}`；文件为 `{kind:'file', workspaceId, path, title}`；architecture 为 `{kind:'architecture', workspaceId, title}`；
 - 不打印 secret；F12/主题/批注不回归；旧页面已退场（旧代码保留但不挂载，P1 再处理）。
+
+## task-192 追加（UI-68）
+
+- [sidebar-toggle.js](sidebar-toggle.js)：Activity bar 顶部唯一左栏展缩按钮；用户偏好只进 ShellState，窄窗 (<900) forced 只派生 DOM。
+- 自定义 tooltip 在 [../ui/tooltip/](../ui/tooltip/README.md)，data-tooltip 统一 hover/focus 展示，禁止原生 title。

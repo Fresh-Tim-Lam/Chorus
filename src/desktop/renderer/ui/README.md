@@ -41,3 +41,5 @@
 ## 子文件夹
 
 - [scroll/README.md](scroll/README.md)：横向-only wheel 映射工具（UI-66）；token/全局滚动条规则仍在 	okens.css/ase.css。
+
+- [	ooltip/README.md](tooltip/README.md)：共享自定义 tooltip（data-tooltip，无原生 title）。

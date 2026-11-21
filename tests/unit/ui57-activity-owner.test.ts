@@ -121,12 +121,13 @@ describe('UI-57 IC sidebar / toggle removal', () => {
     expect(indexHtml).not.toMatch(/新建契约|新建\s*Intent/i);
   });
 
-  it('真实 app pane tabbar 不再有 main-sidebar-toggle / data-sidebar-toggle', () => {
+  it('真实 app pane tabbar 不再有 main-sidebar-toggle；Activity 顶部展缩入口存在', () => {
     expect(indexHtml).not.toContain('main-sidebar-toggle');
     expect(indexHtml).not.toContain('data-sidebar-toggle');
-    expect(shellJs).not.toContain('sidebarToggle');
+    expect(shellJs).toContain('mountSidebarToggle');
+    expect(shellJs).not.toContain('main-sidebar-toggle');
     expect(shellCss).not.toContain('.main-sidebar-toggle');
-    expect(shellJs).toContain("shell.dataset.sidebar = sidebar.collapsed ? 'collapsed' : 'expanded'");
+    expect(read('shell/sidebar-toggle.js')).toContain("shell.dataset.sidebar = value.collapsed ? 'collapsed' : 'expanded'");
   });
 
   it('IC surface 按钮仍保留并作为 intent 入口', () => {

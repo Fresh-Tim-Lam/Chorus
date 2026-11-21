@@ -40,10 +40,10 @@ describe('UI-32 explicit activity and dual-mode sidebar', () => {
 
   it('keeps architecture sidebar visible while expanded and collapses only manually', () => {
     const css = read('shell/shell.css');
-    const shell = read('shell/shell.js');
+    const toggle = read('shell/sidebar-toggle.js');
     expect(css).toContain('grid-template-columns: 48px 260px minmax(0, 1fr);');
     expect(css).toContain('grid-template-columns: 48px 0 minmax(0, 1fr);');
-    expect(shell).toContain("shell.dataset.sidebar = sidebar.collapsed ? 'collapsed' : 'expanded'");
+    expect(toggle).toContain("shell.dataset.sidebar = value.collapsed ? 'collapsed' : 'expanded'");
     const store = createShellStore({ workspaceId: 'chorus', workspaceName: 'Chorus' });
     store.dispatch(actions.activitySelect('architecture'));
     store.dispatch(actions.openView({ kind: 'architecture', workspaceId: 'chorus', title: 'Agent Architecture' }));

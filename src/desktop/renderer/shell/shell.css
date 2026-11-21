@@ -49,6 +49,18 @@ body {
   cursor: pointer;
 }
 
+.activity-sidebar-toggle {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.activity-sidebar-toggle-icon { display: grid; place-items: center; width: 20px; height: 20px; transition: transform var(--dur-fast) var(--ease-standard); }
+.activity-sidebar-toggle-icon .c-icon { width: 20px; height: 20px; }
+.activity-sidebar-toggle.is-collapsed .activity-sidebar-toggle-icon { transform: rotate(180deg); }
+.activity-sidebar-toggle[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.activity-sidebar-toggle:focus-visible { outline: 2px solid var(--color-highlight); outline-offset: 2px; }
+.activity-divider { width: 20px; height: 1px; margin: 2px 0 4px; flex: none; background: var(--color-border); }
+
 .activity-button:hover {
   color: var(--color-text-primary);
   background: var(--color-bg-panel);
@@ -887,6 +899,11 @@ body {
 }
 
 .agent-file-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-width: 0;
   padding: 4px 8px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
@@ -894,14 +911,21 @@ body {
   background: transparent;
   font: inherit;
   font-size: var(--fs-xs);
+  text-align: left;
   cursor: pointer;
 }
+
+.agent-file-link-icon { display: inline-grid; place-items: center; width: 14px; height: 14px; flex: none; color: var(--color-text-tertiary); }
+.agent-file-link-icon .c-icon { width: 14px; height: 14px; }
+.agent-file-link-text { min-width: 0; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .agent-file-link:hover,
 .agent-file-link:focus-visible {
   color: var(--color-text-primary);
   border-color: var(--color-highlight);
 }
+.agent-file-link:hover .agent-file-link-icon,
+.agent-file-link:focus-visible .agent-file-link-icon { color: var(--color-highlight); }
 
 .agent-session-empty,
 .agent-session-error {
@@ -1364,6 +1388,23 @@ button.arch-node:hover {
 }
 
 /* 旧 hash/未知页只给瞬态提示，不占布局。 */
+.c-tooltip {
+  position: fixed;
+  z-index: calc(var(--z-toast) + 1);
+  max-width: min(480px, calc(100vw - 16px));
+  padding: 4px 7px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  background: var(--color-bg-raised);
+  box-shadow: var(--shadow-2);
+  font-size: var(--fs-2xs);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.c-tooltip[hidden] { display: none; }
+
 .shell-toast {
   position: fixed;
   right: 20px;

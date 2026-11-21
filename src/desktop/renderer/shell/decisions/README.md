@@ -45,3 +45,7 @@
 
 - 自由填写是同一 radio group 的最后一张 card；仅选中时在 card 内插入 .c-textarea（方角、required、autofocus），A/B/C/未选时 textarea 不存在；空文本不可提交，非空映射 request_changes(note)。
 - 证据 path 在 DecisionPage 渲染为带 data-decision-evidence-path/workspace 的 anchor；点击 preventDefault 后经 evidenceOpenIntent 走 onOpenFile({kind:'file'...}) 打开现有 FilePage。跨 workspace/离线/不安全路径只显示可见提示，不开浏览器。
+
+## task-192 追加（UI-68）
+
+- 证据文件链接复用 AgentPage .agent-file-list / .agent-file-link（icon + text + data-tooltip 全路径），无 href/原生 title/旧 .decision-evidence a；点击仍由 DecisionPage 打开 FilePage。

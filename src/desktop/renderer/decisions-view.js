@@ -4,7 +4,7 @@
  * 备注写入 resolution.note；cancelled 只读，不提供用户 cancel。
  */
 import { escapeHtml, formatTime } from './render-utils.js';
-import { button } from './ui/primitives.js';
+import { button, icon } from './ui/primitives.js';
 import { emptyState, illustration } from './ui/feedback.js';
 import { kvList, panel, splitPane } from './ui/panels.js';
 import { decisionStatusBadge } from './ui/status.js';
@@ -70,12 +70,11 @@ function recommendationBlock(decision) {
 function evidenceBlock(evidence, workspaceId = '') {
   const items = Array.isArray(evidence) ? evidence : [];
   if (items.length === 0) return '<p class="muted">暂无证据。</p>';
-  return `<ul class="decision-evidence">${items.map((item) => {
+  return `<ul class="agent-file-list decision-evidence-files">${items.map((item) => {
     const path = normalizeEvidencePath(item.path);
     const label = escapeHtml(item.label ?? item.path ?? '证据');
-    const pathAttrs = path ? ` data-decision-evidence-path="${escapeHtml(path)}" data-decision-evidence-workspace="${escapeHtml(workspaceId)}"` : '';
-    const anchor = path && workspaceId ? `<a href="${escapeHtml(path)}" title="${escapeHtml(path)}"${pathAttrs}>${label}${path !== String(item.label ?? '') ? `<span class="decision-evidence-path">${escapeHtml(path)}</span>` : ''}</a>` : label;
-    return `<li>${anchor}${item.excerpt ? `<p class="muted">${escapeHtml(item.excerpt)}</p>` : ''}</li>`;
+    const content = path && workspaceId ? `<button class="agent-file-link" type="button" data-decision-evidence-path="${escapeHtml(path)}" data-decision-evidence-workspace="${escapeHtml(workspaceId)}" data-tooltip="${escapeHtml(path)}"><span class="agent-file-link-icon" aria-hidden="true">${icon('evidence-file', 16)}</span><span class="agent-file-link-text">${label}</span></button>` : label;
+    return `<li>${content}${item.excerpt ? `<p class="muted">${escapeHtml(item.excerpt)}</p>` : ''}</li>`;
   }).join('')}</ul>`;
 }
 

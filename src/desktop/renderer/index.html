@@ -24,6 +24,17 @@
     <div class="shell" data-testid="shell-root" data-mode="workspace" data-sidebar="expanded">
       <nav class="activity-bar" aria-label="全局入口">
         <button
+          class="activity-button activity-sidebar-toggle"
+          type="button"
+          data-activity-sidebar-toggle
+          data-testid="activity-sidebar-toggle"
+          aria-controls="workspace-sidebar"
+          aria-expanded="true"
+          aria-label="折叠左栏"
+          data-tooltip="折叠左栏"
+        ><span class="activity-icon activity-sidebar-toggle-icon" data-activity-icon="sidebar-toggle" aria-hidden="true"></span></button>
+        <div class="activity-divider" role="separator" aria-hidden="true"></div>
+        <button
           class="activity-button is-active"
           type="button"
           data-activity="workspace"
@@ -80,7 +91,7 @@
         ><span class="activity-icon activity-contract-icon" aria-hidden="true">IC</span><span class="activity-badge" aria-hidden="true">!</span></button>
       </nav>
 
-      <aside class="workspace-sidebar" data-testid="workspace-sidebar" aria-label="工作区侧栏">
+      <aside class="workspace-sidebar" id="workspace-sidebar" data-testid="workspace-sidebar" aria-label="工作区侧栏">
         <div class="sidebar-decisions" id="sidebar-decisions" data-sidebar-decisions data-testid="sidebar-decisions" hidden></div>
         <div class="sidebar-architecture" data-sidebar-architecture hidden>
           <div class="sidebar-heading" role="heading" aria-level="2">Workspaces</div>

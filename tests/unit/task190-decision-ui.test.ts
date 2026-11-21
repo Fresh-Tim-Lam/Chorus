@@ -13,7 +13,6 @@ const read = (file) => readFileSync(path.join(repoRoot, 'src', 'desktop', 'rende
 const page = read('shell/decisions/decision-page.js');
 const decisionsView = read('decisions-view.js');
 const contentView = read('shell/content/content-view.js');
-const decisionsCss = read('ui/decisions.css');
 const decision = {
   id: 'D-0001',
   title: '证据打开',
@@ -43,13 +42,15 @@ describe('task-190 UI-67 证据文件页内打开 + 自由填写卡片', () => {
     expect(normalizeEvidencePath('')).toBeNull();
   });
 
-  it('证据 anchor 带稳定 data path/workspace；外部 URL/无 path 不劫持；不 target=_blank', () => {
+  it('证据按钮带稳定 data path/workspace/tooltip；外部 URL/无 path 不劫持；无原生 title', () => {
     const html = renderDecisionDetail(decision, { actions: false, showOptions: true, workspaceId: 'chorus' });
     expect(html).toContain('data-decision-evidence-path="docs/architecture/agent/pre-read-options.md"');
     expect(html).toContain('data-decision-evidence-workspace="chorus"');
-    expect(html).toContain('href="docs/architecture/agent/pre-read-options.md"');
-    expect(html).toContain('decision-evidence-path');
-    expect(decisionsCss).toContain('.decision-evidence-path');
+    expect(html).toContain('data-tooltip="docs/architecture/agent/pre-read-options.md"');
+    expect(html).toContain('class="agent-file-list decision-evidence-files"');
+    expect(html).toContain('class="agent-file-link"');
+    expect(html).toContain('agent-file-link-icon');
+    expect(html).not.toContain('title="docs/architecture/agent/pre-read-options.md"');
     expect(html).not.toContain('target="_blank"');
     expect(html).not.toContain('href="https://example.com/x"');
     expect(html).not.toContain('data-decision-evidence-path="https://example.com/x"');
