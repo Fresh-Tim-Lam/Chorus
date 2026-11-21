@@ -40,3 +40,8 @@
 - 数据来自控制面 IPC `window.chorus.decisions.listAll()`，renderer 不直接读 `.chorus/decisions.jsonl`；items 包装 `workspaceId/workspaceName/workspaceOnline/workspaceKey`。
 - 工作区条：全部 + 所有 workspace 名称；真实 pending 计数（按状态轴）；active 标记与 selected 分开；单行横向滚动/8px 品牌滚动条/长名 ellipsis/title；toolbar + aria-pressed + roving tabindex + ←→/Home/End/Enter/Space；unreadable/conflict 计数 `—`、不可拍。
 - 列表项 workspace 标签；tab id 使用 `(workspaceId,id)`；同一 D id 跨 workspace 不碰撞。离线页可看不可拍；resolve 走 `window.chorus.decisions.resolve({workspaceId,...})` 控制面→所属 daemon。
+
+## task-190 追加（UI-67）
+
+- 自由填写是同一 radio group 的最后一张 card；仅选中时在 card 内插入 .c-textarea（方角、required、autofocus），A/B/C/未选时 textarea 不存在；空文本不可提交，非空映射 request_changes(note)。
+- 证据 path 在 DecisionPage 渲染为带 data-decision-evidence-path/workspace 的 anchor；点击 preventDefault 后经 evidenceOpenIntent 走 onOpenFile({kind:'file'...}) 打开现有 FilePage。跨 workspace/离线/不安全路径只显示可见提示，不开浏览器。

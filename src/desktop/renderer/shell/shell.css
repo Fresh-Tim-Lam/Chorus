@@ -1630,8 +1630,7 @@ button.arch-node:hover {
   border: 0;
 }
 
-.decision-composer-options legend,
-.decision-compose-note > span {
+.decision-composer-options legend {
   margin-bottom: 5px;
   color: var(--color-text-secondary);
   font-size: 10.5px;
@@ -1652,11 +1651,16 @@ button.arch-node:hover {
   background: var(--color-bg-panel);
 }
 
-.decision-compose-option span { display: flex; flex-direction: column; gap: 1px; font-size: 11px; }
+.decision-compose-option-main { display: flex; gap: 7px; align-items: flex-start; cursor: pointer; }
+.decision-compose-freeform { display: block; cursor: default; }
+.decision-compose-option-label { display: flex; flex-direction: column; gap: 1px; font-size: 11px; }
 .decision-compose-option-desc { color: var(--color-text-tertiary); font-size: 10px; }
 .decision-compose-recommend { color: var(--color-highlight); font-size: 9.5px; }
-.decision-compose-note { display: flex; flex-direction: column; }
-.decision-compose-textarea { min-height: 64px; }
+.decision-compose-freeform-hint { margin: 2px 0 0 21px; color: var(--color-text-tertiary); font-size: 10px; }
+.decision-compose-freeform[aria-expanded="true"] .decision-compose-freeform-hint { display: none; }
+.decision-compose-freeform-body { margin: 6px 0 0 21px; }
+.decision-compose-freeform-body .c-field { gap: 4px; }
+.decision-compose-textarea { width: 100%; min-height: 64px; }
 .decision-compose-mapping { margin: 6px 0 0; color: var(--color-text-secondary); font-size: 10.5px; }
 .decision-compose-error { min-height: 16px; margin: 2px 0; color: var(--color-danger); font-size: 10.5px; }
 .decision-compose-actions { display: flex; gap: 10px; align-items: center; margin-top: 4px; }

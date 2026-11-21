@@ -6,6 +6,7 @@ import { savePageScene, peekSceneForTab } from '../scene.js';
 export const TRIGGER_INTENTS = Object.freeze({
   'architecture-to-agent': { sourceType: 'architecture', targetType: 'agent' },
   'agent-to-file': { sourceType: 'agent', targetType: 'file' },
+  'decision-to-file': { sourceType: 'decision', targetType: 'file' },
   'sidebar-to-page': { sourceType: null, targetType: null },
 });
 const ALIASES = {

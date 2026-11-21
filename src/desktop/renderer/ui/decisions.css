@@ -49,6 +49,7 @@
 .decision-option p { margin: var(--space-1) 0 0; color: var(--color-text-tertiary); font-size: var(--fs-xs); }
 .decision-evidence { margin: var(--space-2) 0; padding-left: var(--space-6); color: var(--color-text-tertiary); }
 .decision-evidence a { color: var(--color-highlight); }
+.decision-evidence-path { display: block; color: var(--color-text-tertiary); font-size: 10px; overflow-wrap: anywhere; }
 .decision-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin-top: var(--space-5); }
 .decision-choose-list { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; }
 .c-checkbox { display: inline-flex; gap: var(--space-2); align-items: center; font-size: var(--fs-sm); }

@@ -103,7 +103,8 @@ describe('task-178 UI-64 拍板看板与 DecisionPage', () => {
     expect(page).toContain('class="c-textarea decision-compose-textarea"');
     expect(page).toContain('class="c-radio"');
     expect(page).toContain('__freeform__');
-    expect(page).toContain('renderDecisionDetail(decision, { actions: false, showOptions: !pending })');
+    expect(page).toContain('showOptions: !pending');
+    expect(page).toContain('workspaceId: tab.workspaceId');
     expect(sidebar).toContain('最多打开 10 个 D-xxxx 页签');
   });
 

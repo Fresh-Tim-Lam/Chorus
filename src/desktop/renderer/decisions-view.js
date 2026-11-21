@@ -8,7 +8,7 @@ import { button } from './ui/primitives.js';
 import { emptyState, illustration } from './ui/feedback.js';
 import { kvList, panel, splitPane } from './ui/panels.js';
 import { decisionStatusBadge } from './ui/status.js';
-
+import { normalizeEvidencePath } from './shell/decisions/evidence-path.js';
 const ACTION_LABELS = { approve: '批准', reject: '拒绝', choose: '选择', request_changes: '要求修改' };
 const KIND_LABELS = { approve: '批准', choose: '选择', confirm: '确认', escalate: '上报' };
 const STATUS_LABELS = { pending: '待决', resolved: '已决', expired: '已过期', cancelled: '已取消' };
@@ -67,16 +67,16 @@ function recommendationBlock(decision) {
   return `<div class="decision-recommendation"><strong>推荐：${escapeHtml(option?.label ?? decision.recommendation.optionId)}</strong><p>${escapeHtml(decision.recommendation.why)}</p></div>`;
 }
 
-function evidenceBlock(evidence) {
+function evidenceBlock(evidence, workspaceId = '') {
   const items = Array.isArray(evidence) ? evidence : [];
   if (items.length === 0) return '<p class="muted">暂无证据。</p>';
-  return `<ul class="decision-evidence">${items
-    .map((item) => {
-      const path = typeof item.path === 'string' && /^(\/|\.\/|\.\.\/)/.test(item.path) ? item.path : null;
-      const label = escapeHtml(item.label);
-      return `<li>${path ? `<a href="${escapeHtml(path)}" target="_blank" rel="noreferrer">${label}</a>` : label}${item.excerpt ? `<p class="muted">${escapeHtml(item.excerpt)}</p>` : ''}</li>`;
-    })
-    .join('')}</ul>`;
+  return `<ul class="decision-evidence">${items.map((item) => {
+    const path = normalizeEvidencePath(item.path);
+    const label = escapeHtml(item.label ?? item.path ?? '证据');
+    const pathAttrs = path ? ` data-decision-evidence-path="${escapeHtml(path)}" data-decision-evidence-workspace="${escapeHtml(workspaceId)}"` : '';
+    const anchor = path && workspaceId ? `<a href="${escapeHtml(path)}" title="${escapeHtml(path)}"${pathAttrs}>${label}${path !== String(item.label ?? '') ? `<span class="decision-evidence-path">${escapeHtml(path)}</span>` : ''}</a>` : label;
+    return `<li>${anchor}${item.excerpt ? `<p class="muted">${escapeHtml(item.excerpt)}</p>` : ''}</li>`;
+  }).join('')}</ul>`;
 }
 
 function resolutionBlock(decision) {
@@ -117,7 +117,7 @@ export function renderDecisionCard(decision, selected = false) {
   return listCard(decision, selected);
 }
 
-export function renderDecisionDetail(decision, { actions = true, showOptions = true } = {}) {
+export function renderDecisionDetail(decision, { actions = true, showOptions = true, workspaceId = '' } = {}) {
   if (!decision) return emptyState('选择一个决策', '从左侧列表选择待决/历史决策查看详情。');
   return `<section class="c-panel decision-detail" data-testid="decision-detail" data-decision-id="${escapeHtml(decision.id)}">
     <header class="decision-detail__head">
@@ -134,7 +134,7 @@ export function renderDecisionDetail(decision, { actions = true, showOptions = t
     ${recommendationBlock(decision)}
     ${riskBlock(decision.risk)}
     ${showOptions && (decision.options ?? []).length > 0 ? `<div class="decision-options"><strong>选项</strong><ul>${optionRows(decision)}</ul></div>` : ''}
-    <div class="decision-evidence-wrap"><strong>证据</strong>${evidenceBlock(decision.evidence)}</div>
+    <div class="decision-evidence-wrap"><strong>证据</strong>${evidenceBlock(decision.evidence, workspaceId)}</div>
     ${resolutionBlock(decision)}
     ${actions ? actionRows(decision) : ''}
   </section>`;
