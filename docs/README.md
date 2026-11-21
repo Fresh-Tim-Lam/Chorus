@@ -23,6 +23,7 @@
 | `prompts/` | 可复用提示词模板 | [`prompts/README.md`](prompts/README.md) |
 | `refs/` | 开发参考资料摘录 | [`refs/README.md`](refs/README.md) |
 | `migration/` | DSH 过渡团队/工作区迁移冻结包与 parity 记录 | [`migration/README.md`](migration/README.md) |
+| `research/` | 开源调研：外部项目机制、术语与实现方案映射 | [`research/README.md`](research/README.md) |
 
 ## 决策表（新文档放哪）
 
@@ -88,6 +89,7 @@
 | [`experiments/experiment-log.md`](experiments/experiment-log.md) | 机制实验日志（EXP-001 N1 baseline 预注册） |
 | [`experiments/n1-experiment-protocol.md`](experiments/n1-experiment-protocol.md) | N1 实验协议：环境、资源档位、基准集、复现性与判定 |
 | [`refs/dsh-capability-notes.md`](refs/dsh-capability-notes.md) | DSH 插件能力静态核对（C1–C10） |
+| [`research/vscode-layout-dnd/report.md`](research/vscode-layout-dnd/report.md) | VS Code 布局拖拽/停靠术语、源码机制与 Chorus 实现方案调研（task-158） |
 | [`sessions/2026-11-16-initialization.md`](sessions/2026-11-16-initialization.md) | 2026-11-16 初始化会话记录 |
 
 ## 纪律
