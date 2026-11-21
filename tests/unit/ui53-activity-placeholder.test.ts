@@ -26,7 +26,7 @@ function shell() {
 
 describe('UI-53 Activity 数据/模型占位', () => {
   it('keeps Activity order WS | AR | data | model | IC', () => {
-    expect(activityOrder).toEqual(['workspace', 'architecture', 'data', 'model', 'intent']);
+    expect(activityOrder).toEqual(['workspace', 'decisions', 'architecture', 'data', 'model', 'intent']);
     const contractIndex = indexHtml.indexOf('data-surface-contract');
     const modelIndex = indexHtml.indexOf('data-activity="model"');
     expect(contractIndex).toBeGreaterThan(modelIndex);
@@ -52,7 +52,7 @@ describe('UI-53 Activity 数据/模型占位', () => {
 
   it('does not show always-on text labels in Activity buttons', () => {
     const buttons = [...indexHtml.matchAll(/<button[\s\S]*?<\/button>/g)].map((match) => match[0]).filter((markup) => markup.includes('data-activity=') && !markup.includes('data-surface-contract'));
-    expect(buttons).toHaveLength(4);
+    expect(buttons).toHaveLength(5);
     for (const button of buttons) expect(button).not.toMatch(/>\s*(Workspace|Agent Architecture|数据|模型)\s*</);
     expect(indexHtml).toContain('aria-label="数据"');
     expect(indexHtml).toContain('aria-label="模型"');
@@ -83,10 +83,12 @@ describe('UI-53 Activity 数据/模型占位', () => {
     expect(shellCss).toContain('.sidebar-placeholder-empty');
   });
 
-  it('smoke expects four Activity icons and data/model labels', () => {
-    expect(startupCheckTs).toContain('activityCount: probe.activityLabels.length === 5');
-    expect(startupCheckTs).toContain("probe.activityLabels.includes('数据')");
-    expect(startupCheckTs).toContain("probe.activityLabels.includes('模型')");
-    expect(startupCheckTs).toContain("probe.activityLabels.includes('Intent Contract')");
+  it('smoke expects six Activity icons and data/model labels', () => {
+    expect(startupCheckTs).toContain('activityCount: probe.activityLabels.length === 6');
+    expect(startupCheckTs).toContain(".every((label) => probe.activityLabels.includes(label))");
+    expect(startupCheckTs).toContain("probe.activityLabels.some((label) => label.startsWith('\\u62cd\\u677f'))");
+    expect(startupCheckTs).toContain("'\\u6570\\u636e'");
+    expect(startupCheckTs).toContain("'\\u6a21\\u578b'");
+    expect(startupCheckTs).toContain("'Intent Contract'");
   });
 });

@@ -6,6 +6,7 @@ import { icon } from '../ui/primitives.js';
 import { escapeHtml } from '../render-utils.js';
 import { mountFileTree } from '../ui/files-tree.js';
 import { mountAgentList } from './agent-list.js';
+import { mountDecisionsSidebar } from './decisions/decisions-sidebar.js';
 import { mountTabManager } from './tabs-view.js';
 import { mountSurfaceController } from './surface/surface-controller.js';
 import { actions, activeTab, createShellStore } from './state/index.js';
@@ -28,12 +29,10 @@ const workspace = { id: appState.workspaceId ?? 'chorus', name: appState.workspa
 const store = createShellStore({ workspaceId: workspace.id, workspaceName: workspace.name, workspaceList: [{ id: workspace.id, name: workspace.name, current: true }, { id: 'atlas', name: 'Atlas', current: false }], uiV07: true, uiV09: true, singletonPages: true });
 store.dispatch(actions.pageEnable());
 const getState = () => store.getState();
-const NARROW = '(max-width: 960px)';
-const SPLIT_MIN = 900;
-const LEGACY_RETIRED = new Set(['decisions', 'tasks', 'team', 'timeline']);
+const NARROW = '(max-width: 960px)'; const SPLIT_MIN = 900;
+const LEGACY_RETIRED = new Set(['tasks', 'team', 'timeline']);
 let toastTimer = 0;
-let fileTree = null;
-let agentList = null;
+let fileTree = null; let agentList = null;
 let fileTreeWorkspaceId = null;
 let fileTreeAgentContextId = null;
 const initialHash = window.location.hash;
@@ -230,6 +229,7 @@ store.subscribe(() => {
   if (activity !== lastRenderedActivity && activity !== 'data' && activity !== 'model') { lastRenderedActivity = activity; tabs.render(); }
   renderActivity(); renderSidebar(); agentList?.refresh?.(); refreshFileTreeContext();
 });
+mountDecisionsSidebar({ store, openDecision: (decision) => openItem(decision), onToast: showToast });
 exposeShellApi();
 
 for (const button of activityButtons) {

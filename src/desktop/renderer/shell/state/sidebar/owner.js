@@ -1,7 +1,8 @@
 /** UI-57 v0.9 Activity/Sidebar 所有权纯函数：每个 Activity 一份可序列化 view，不共享、不串台。 */
-export const ACTIVITY_IDS = Object.freeze(['workspace', 'architecture', 'data', 'model', 'intent']);
+export const ACTIVITY_IDS = Object.freeze(['workspace', 'decisions', 'architecture', 'data', 'model', 'intent']);
 const DEFAULT_VIEWS = Object.freeze({
   workspace: { tab: 'agent' },
+  decisions: { filter: 'all', selectedId: '', scrollTop: 0 },
   architecture: {},
   data: {},
   model: {},

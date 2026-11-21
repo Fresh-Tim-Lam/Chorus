@@ -4,14 +4,16 @@ export const REGION_IDS = ['A', 'B'];
 
 export const agentTabId = (agentId) => `agent:${agentId}`;
 export const architectureTabId = (workspaceId) => `architecture:${workspaceId}`;
+export const decisionTabId = (workspaceId, decisionId) => `decision:${workspaceId}:${decisionId}`;
 export const fileTabId = (workspaceId, path) => `file:${workspaceId}:${path}`;
 
 export function kindOf(tab) {
   if (!tab) return 'unknown';
-  if (['agent', 'architecture', 'file'].includes(tab.kind)) return tab.kind;
+  if (['agent', 'architecture', 'decision', 'file'].includes(tab.kind)) return tab.kind;
   const id = typeof tab.id === 'string' ? tab.id : '';
   if (id === 'architecture') return 'architecture';
   if (id.startsWith('architecture:')) return 'architecture';
+  if (id.startsWith('decision:')) return 'decision';
   if (id.startsWith('agent:') || id.startsWith('file:')) return id.slice(0, id.indexOf(':'));
   return 'unknown';
 }
@@ -46,6 +48,12 @@ export function normalizeTab(input, currentWorkspaceId) {
     if (!agentId) return null;
     return { ...input, id: agentTabId(agentId), kind, agentId, title: input.title ?? agentId, workspaceId: input.workspaceId ?? null };
   }
+  if (kind === 'decision') {
+    const workspaceId = String(input.workspaceId ?? currentWorkspaceId ?? '');
+    const decisionId = String(input.decisionId ?? (typeof input.id === 'string' ? input.id.split(':').slice(2).join(':') : ''));
+    if (!workspaceId || !decisionId) return null;
+    return { ...input, id: decisionTabId(workspaceId, decisionId), kind, workspaceId, decisionId, title: input.title ?? decisionId };
+  }
   if (kind === 'file') {
     const path = pathOf(input);
     if (!path) return null;
@@ -60,5 +68,6 @@ export function normalizeTab(input, currentWorkspaceId) {
 export function tabIdentity(tab) {
   if (!tab) return '';
   if (tab.kind === 'architecture') return `architecture:${tab.workspaceId ?? ''}`;
+  if (tab.kind === 'decision') return tab.id;
   return tab.id;
 }

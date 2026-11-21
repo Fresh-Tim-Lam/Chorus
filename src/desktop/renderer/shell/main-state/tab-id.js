@@ -1,11 +1,12 @@
 /** UI-40 MainState 纯身份：PageTab 类型/身份生成；不依赖旧 ShellState。 */
-export const PAGE_TYPES = ['file', 'agent', 'architecture'];
+export const PAGE_TYPES = ['file', 'agent', 'architecture', 'decision'];
 export const MAX_TABS_PER_PAGE = 10;
 export const PAGE_SCENE_VERSION = 'chorus.pageScene.v1';
 
 export const pageTabId = {
   agent: (agentId) => `agent:${agentId}`,
   architecture: (workspaceId) => `architecture:${workspaceId}`,
+  decision: (workspaceId, decisionId) => `decision:${workspaceId}:${decisionId}`,
   file: (workspaceId, path) => `file:${workspaceId}:${path}`,
 };
 
@@ -15,6 +16,7 @@ export function pageTypeOf(input) {
   if (PAGE_TYPES.includes(input.kind)) return input.kind;
   const id = typeof input.id === 'string' ? input.id : '';
   if (id.startsWith('architecture:')) return 'architecture';
+  if (id.startsWith('decision:')) return 'decision';
   if (id.startsWith('agent:')) return 'agent';
   if (id.startsWith('file:')) return 'file';
   return null;
@@ -59,6 +61,14 @@ export function normalizePageTab(input, currentWorkspaceId) {
     if (!workspaceId) return null;
     return { id: pageTabId.architecture(workspaceId), type, workspaceId, title: input.title ?? 'Agent Architecture' };
   }
+  if (type === 'decision') {
+    const fromId = tailOf(input.id, 'decision:');
+    const separator = fromId.indexOf(':');
+    const workspaceId = cleanWorkspace(input.workspaceId) || (separator > 0 ? fromId.slice(0, separator) : '') || cleanWorkspace(currentWorkspaceId);
+    const decisionId = typeof input.decisionId === 'string' && input.decisionId ? input.decisionId : separator >= 0 ? fromId.slice(separator + 1) : '';
+    if (!workspaceId || !decisionId) return null;
+    return { id: pageTabId.decision(workspaceId, decisionId), type, workspaceId, decisionId, title: input.title ?? decisionId };
+  }
   const parts = fileParts(typeof input.id === 'string' ? input.id : '', input.workspaceId);
   const workspaceId = cleanWorkspace(input.workspaceId) || parts?.workspaceId || cleanWorkspace(currentWorkspaceId);
   const path = typeof input.path === 'string' && input.path ? input.path : parts?.path ?? '';
@@ -76,6 +86,7 @@ export function pageIdentityOf(tab) {
   if (!tab) return '';
   if (tab.type === 'agent') return tab.agentId ?? '';
   if (tab.type === 'architecture') return tab.workspaceId ?? '';
+  if (tab.type === 'decision') return tab.workspaceId ?? '';
   if (tab.type === 'file') return `${tab.workspaceId ?? ''}:${tab.path ?? ''}`;
   return '';
 }

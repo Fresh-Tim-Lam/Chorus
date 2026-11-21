@@ -61,7 +61,7 @@ describe('six-screen hash routing and API usage', () => {
     expect(shellJs).toContain("'#/architecture'");
     expect(shellJs).toContain("first === 'sessions'");
     expect(shellJs).toContain("first === 'command'");
-    expect(shellJs).toContain("LEGACY_RETIRED = new Set(['decisions', 'tasks', 'team', 'timeline'])");
+    expect(shellJs).toContain("LEGACY_RETIRED = new Set(['tasks', 'team', 'timeline'])");
     expect(shellJs).toContain('history.replaceState');
     expect(shellJs).toContain("addEventListener('hashchange'");
     expect(indexHtml).toContain('data-testid="screen-root"');

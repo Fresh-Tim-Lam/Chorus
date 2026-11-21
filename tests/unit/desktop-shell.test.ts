@@ -20,10 +20,10 @@ const agentListJs = read('shell/agent-list.js');
 const startupCheckTs = readFileSync(path.join(repoRoot, 'src', 'desktop', 'app', 'startup-check.ts'), 'utf8');
 
 describe('UI-25 minimal shell', () => {
-  it('keeps five activity entries, Agent/Files sidebar tabs and no legacy nav/footer', () => {
+  it('keeps six activity entries, Agent/Files sidebar tabs and no legacy nav/footer', () => {
     expect(indexHtml).toContain('<title>Chorus</title>');
     const activities = [...indexHtml.matchAll(/data-activity="([a-z]+)"/g)].map((match) => match[1]);
-    expect(activities).toEqual(['workspace', 'architecture', 'data', 'model', 'intent']);
+    expect(activities).toEqual(['workspace', 'decisions', 'architecture', 'data', 'model', 'intent']);
     expect(indexHtml).toContain('aria-label="Workspace"');
     expect(indexHtml).toContain('aria-label="Agent Architecture"');
     expect(indexHtml).toContain('data-sidebar-tab="agent"');
@@ -45,13 +45,14 @@ describe('UI-25 minimal shell', () => {
 
   it('uses the minimal shell smoke checks and keeps shell-ready state', () => {
     expect([...indexHtml.matchAll(/data-nav="([a-z]+)"/g)]).toEqual([]);
-    expect([...indexHtml.matchAll(/data-activity="([a-z]+)"/g)]).toHaveLength(5);
+    expect([...indexHtml.matchAll(/data-activity="([a-z]+)"/g)]).toHaveLength(6);
     expect(indexHtml).not.toContain('data-nav-icon');
     expect(indexHtml).toContain('data-testid="activity-workspace"');
+    expect(indexHtml).toContain('data-testid="activity-decisions"');
     expect(indexHtml).toContain('data-testid="activity-architecture"');
     expect(indexHtml).toContain('data-testid="activity-data"');
     expect(indexHtml).toContain('data-testid="activity-model"');
-    expect(startupCheckTs).toContain('activityCount: probe.activityLabels.length === 5');
+    expect(startupCheckTs).toContain('activityCount: probe.activityLabels.length === 6');
     expect(startupCheckTs).toContain('noLegacyNav: probe.legacyNavCount === 0');
     expect(startupCheckTs).not.toContain('navCount:');
     expect(shellJs).toContain('window.__CHORUS_RENDERER_READY__ = true');
@@ -104,7 +105,7 @@ describe('UI-25 minimal shell', () => {
     expect(shellJs).toContain("split(/[?#]/)[0]");
     expect(shellJs).toContain("first === 'files' || (first === 'workspace' && second === 'files')");
     expect(shellJs).toContain("first === 'sessions' || first === 'command'");
-    expect(shellJs).toContain("LEGACY_RETIRED = new Set(['decisions', 'tasks', 'team', 'timeline'])");
+    expect(shellJs).toContain("LEGACY_RETIRED = new Set(['tasks', 'team', 'timeline'])");
     expect(shellJs).toContain("first === 'architecture'");
     expect(shellJs).toContain('sidebarTab: getState().sidebar.tab');
     expect(shellJs).toContain("showToast('旧页面已下线（P1 重新接入）')");
@@ -112,7 +113,7 @@ describe('UI-25 minimal shell', () => {
     expect(indexHtml).not.toContain('data-screen=');
     expect(indexHtml).not.toContain('data-nav=');
     expect(indexHtml).not.toContain('data-testid="shell-footer"');
-    expect(indexHtml).not.toContain('/ui/decisions.css');
+    expect(indexHtml).toContain('/ui/decisions.css');
     expect(indexHtml).not.toContain('/ui/sessions.css');
   });
 });

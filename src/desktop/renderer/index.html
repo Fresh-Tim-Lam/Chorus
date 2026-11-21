@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="/ui/panels.css" />
     <link rel="stylesheet" href="/ui/layout.css" />
     <link rel="stylesheet" href="/ui/files.css" />
+    <link rel="stylesheet" href="/ui/decisions.css" />
     <link rel="stylesheet" href="/shell/shell.css" />
     <link rel="stylesheet" href="/shell/surface/contract.css" />
   </head>
@@ -32,6 +33,14 @@
           aria-controls="workspace-sidebar-tabs"
           aria-current="page"
         ><span class="activity-icon" data-activity-icon="workspace" aria-hidden="true"></span></button>
+        <button
+          class="activity-button"
+          type="button"
+          data-activity="decisions"
+          data-testid="activity-decisions"
+          aria-label="拍板"
+          aria-controls="sidebar-decisions"
+        ><span class="activity-icon" data-activity-icon="decisions" aria-hidden="true">✓</span><span class="activity-badge" data-decisions-badge data-testid="activity-decisions-badge" hidden>22</span></button>
         <button
           class="activity-button"
           type="button"
@@ -72,6 +81,7 @@
       </nav>
 
       <aside class="workspace-sidebar" data-testid="workspace-sidebar" aria-label="工作区侧栏">
+        <div class="sidebar-decisions" id="sidebar-decisions" data-sidebar-decisions data-testid="sidebar-decisions" hidden></div>
         <div class="sidebar-architecture" data-sidebar-architecture hidden>
           <div class="sidebar-heading" role="heading" aria-level="2">Workspaces</div>
           <div class="workspace-list" data-workspace-list-host data-testid="workspace-list" aria-label="工作区"></div>

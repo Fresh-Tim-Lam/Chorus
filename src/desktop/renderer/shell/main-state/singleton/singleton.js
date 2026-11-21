@@ -42,7 +42,8 @@ function saveOldScene(entry, archive) {
 
 function existingPage(state, entry, target, options) {
   const type = target.tab.type;
-  if (type === 'file') {
+  const multiTab = type === 'file' || type === 'decision';
+  if (multiTab) {
     const merged = target.restored
       ? mergeRestoredPage(entry.page, target.page, target.tab.id)
       : withTab(entry.page, target.tab, { ...options, identityScoped: false });
@@ -123,7 +124,7 @@ export function normalizeSingletonMainState(state) {
   const keepSide = state.activeSide === 'right' ? 'right' : 'left';
   const keep = state[keepSide];
   const drop = state[keepSide === 'left' ? 'right' : 'left'];
-  if (keep.type === 'file') {
+  if (keep.type === 'file' || keep.type === 'decision') {
     const tabs = [];
     for (const tab of [...keep.tabs, ...drop.tabs]) if (!tabs.some((item) => item.id === tab.id) && tabs.length < MAX_TABS_PER_PAGE) tabs.push(tab);
     const activeTabId = tabs.some((tab) => tab.id === keep.activeTabId) ? keep.activeTabId : tabs[0]?.id ?? null;
