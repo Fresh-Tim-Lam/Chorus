@@ -1,10 +1,10 @@
-# 主页面状态机 v0.8（单例页面）：Empty / Single / Dual（双类型）+ Contract 全主区 + 单 Agent 详情页签
+# 主页面状态机 v0.9（Activity/Sidebar 所有权）：Empty / Single / Dual + Contract + 单 Agent 详情页签
 
-> **用途**：用户报 v0.7 状态机 bug：AgentPage 可开多个；任意顺序点 Agent/文件后主区两侧都变 FilePage，文件同时加到两边且删除不同步。本文在 v0.7 上增加**每种 Page 类型最多一个（File/Agent/Architecture 各自 singleton）**、**Dual 只能两个不同类型**、**FilePage 内多文件 tabs**、**Agent 不同 identity in-place 替换**。**只设计，不写代码**。
-> **目标读者**：用户（拍板）、Lead（排期/验收）、dev-implementer（UI-52..重写）、design-lead（状态机 owner）、visual-designer、product-architect（Intent 业务边界）。
-> **唯一权威**：**控件状态机以本文 v0.8 为准**；§10.4 覆盖 v0.7 及更早中与 singleton/Dual 双类型冲突的规则；Intent Contract 见 [`intent-contract-ia-v08.md`](intent-contract-ia-v08.md) v1.1 confirmed。
-> **关联文档**：[`intent-contract-ia-v08.md`](intent-contract-ia-v08.md)（task-147 v1.1 confirmed）、[`frontend-inventory.md`](frontend-inventory.md)、[`intent-contract-ia-v07.md`](intent-contract-ia-v07.md)（v1.0 confirmed，历史）、[`intent-alignment.md`](intent-alignment.md)（Intent 流程；业务事件由 product-architect 负责）、[`../../../artifacts/design/main-state-v08/index.html`](../../../artifacts/design/main-state-v08/index.html)（v0.8 原型）、[`../../../artifacts/design/main-state-v07/index.html`](../../../artifacts/design/main-state-v07/index.html)（v0.7 历史）、[`../../../AGENTS.md`](../../../AGENTS.md)（L6/L12）。
-> **状态**：**v0.8 已确认（2026-11-21，task-147；用户确认主区双页、Agent 类型最多一个）**；只写 `docs/design/brand/`，不改 src/资产、不 commit；design-lead 是控件状态机 owner；Intent Confirm 业务语义仍归 product-architect；可派 UI-52。
+> **用途**：v0.8 解决 Page 类型 singleton；v0.9 修复 **IC 仍看到其他 Activity 左栏、UI 状态串台**：每个 Activity 拥有自己的左栏，IC/Contract 也有专属契约列表左栏；Contract surface 与 IC 左栏同步；返回 pages 恢复原 Activity/sidebar；移除 pane tabbar 的 `main-sidebar-toggle`。同时把**原型行为一致性**写进机制：手写 HTML 只做视觉/布局讨论，行为验收必须在真实 app 或同一 state/trigger 回放。**只设计，不写代码**。
+> **目标读者**：用户（拍板）、Lead（排期/验收）、dev-implementer（UI-52../UI-57..）、design-lead（状态机 owner）、visual-designer、product-architect（Intent 业务边界）。
+> **唯一权威**：**控件状态机以本文 v0.9 为准**；§10.5 覆盖 v0.8 及更早中与 Activity/Sidebar 所有权冲突的规则；Intent Contract v1.1 confirmed 仍约束 Page 类型；Intent Confirm 业务不由此文定义。
+> **关联文档**：[`intent-contract-ia-v08.md`](intent-contract-ia-v08.md)（v1.1 confirmed）、[`frontend-inventory.md`](frontend-inventory.md)、[`intent-alignment.md`](intent-alignment.md)（§6.7 原型行为一致性；业务事件由 product-architect 负责）、[`../../../artifacts/design/main-state-v09/index.html`](../../../artifacts/design/main-state-v09/index.html)（v0.9 原型）、[`../../../artifacts/design/main-state-v08/index.html`](../../../artifacts/design/main-state-v08/index.html)（v0.8 历史）、[`../../../AGENTS.md`](../../../AGENTS.md)（L6/L12）。
+> **状态**：**v0.9 已确认（2026-11-21，task-152；A6 按 confirmed 修正、IC 专属左栏/ownership/移除 toggle 保留）**；只写 `docs/design/brand/`，不改 src/资产、不 commit；design-lead 是控件状态机 owner；Intent Confirm 业务语义仍归 product-architect；可派 UI-57..60。
 
 ## 0. 一页结论
 
@@ -418,7 +418,7 @@ type MainState = Empty | Single(Page) | Dual(left,right,activeSide);
 
 - 左栏 IC：`Surface.pages → Surface.contract`；Contract **占满主区**，不是 Page、不是右侧抽屉。
 - Contract 打开时 `returnTo` 保存原 MainState；关闭/返回恢复原布局与 activeSide，**不替换页面**。
-- Contract 打开时是否允许侧栏导航 / 是否自动关闭：待拍板（A6）；原型用“返回后导航”最保守。
+- Contract 打开时是否允许侧栏导航：**A6 已确认**——点其他 Activity 先关闭 Contract/恢复 pages，再切到该 Activity；不是 no-op。
 - Contract 的确认/评论业务由 product-architect 定义；UI 只承载入口/状态占位。
 
 #### 10.3.2 Page 与 tabs
@@ -600,7 +600,95 @@ else:
 | UI-54 交错回归 | R1–R4/任意顺序；File 删除同步；Agent scene | 无两 FilePage/AgentPage；删除只影响唯一页 |
 | UI-55 验收/退场 | 全量截图/L6；旧 v0.7 多 agent/双 File 路径删除 | 用户点检 |
 
-## 11. Dev 重写拆分与验收（v0.6 历史任务；v0.7/v0.8 用 §10.3.7/§10.4.7）
+### 10.5 v0.9 Activity/Sidebar 所有权（task-152）
+
+**问题**：IC 打开 Contract 后仍能看到前一 Activity 的左栏，UI 状态串台；每个 Activity 没有自己的 sidebar owner；pane tabbar 的 `main-sidebar-toggle` 让左栏展缩与 Activity 所有权混淆。
+
+#### 10.5.1 模型
+
+```ts
+type ActivityId = 'workspace' | 'architecture' | 'data' | 'model' | 'intent';
+
+type SidebarOwner =
+  | 'workspace'      // Agents/Files tabs
+  | 'architecture'   // workspace list
+  | 'data'           // 空态：暂无内容/未规划
+  | 'model'          // 空态：未接入；设置模型/token 边界
+  | 'intent';        // Contract list / empty
+
+type SidebarState = {
+  owner: SidebarOwner;       // 必须等于 activity（contract 时 intent）
+  view: Record<string, unknown>; // 各 Activity 自己的 tab/scroll/filter/selected
+};
+
+type AppState = {
+  surface: 'pages' | 'contract';
+  main: MainState;
+  activity: ActivityId;
+  sidebar: SidebarState;
+  previousActivity?: ActivityId;     // 打开 Contract 前
+  previousSidebar?: SidebarState;    // 打开 Contract 前
+  returnTo?: MainState;              // 打开 Contract 前的 pages
+};
+```
+
+#### 10.5.2 不变量
+
+1. **`sidebar.owner === activity`**；除了 `surface=contract` 时强制 `activity=intent`、`sidebar.owner=intent`。
+2. **每个 Activity 只渲染自己的左栏**；切换 Activity 时替换整个左栏内容，不保留/不串入上一 Activity 的 DOM/数据/滚动。
+3. **Contract ⇔ Intent Activity**：打开 Contract 同时设置 `surface=contract`、`activity=intent`、`sidebar.owner=intent`；IC 左栏显示契约列表或空态。
+4. **返回恢复**：关闭 Contract 恢复 `previousActivity` + `previousSidebar`（tab/scroll/filter/selected）+ `returnTo` MainState；不得重置为默认 Activity。
+5. **Contract 打开期间，其他 Activity 点击按 A6 处理**：先关闭 Contract、恢复 pages/MainState，再切到被点击的 Activity 及其专属左栏；不得出现 Contract 主区 + 非 IC 左栏，也不是 no-op。
+6. **IC 左栏空态**：契约列表为空时显示“暂无契约/空态”，不显示其他 Activity 内容；空态仅展示，**不提供“新建契约”入口（用户未要求）**；列表有契约时选中项与 Contract surface 同步。
+7. **移除 `main-sidebar-toggle`**：pane tabbar 只保留 tabs/页面操作，不再承载“展缩左栏”；左栏归属由 Activity 决定，不再由 pane 按钮控制。
+8. **Sidebar view 默认保留粒度**：同一 Activity 内保留可序列化 view（workspace tab、architecture filter/scroll、data/model 无需、intent selected/scroll）；切换到另一 Activity 用该 Activity 自己的 view；无保存则用默认（workspace Agents、architecture list、data/model 空态、intent 首项/空态）。不把上一 Activity 的 view 带入新 Activity；P0 仅内存，不跨重启。
+
+#### 10.5.3 Activity 与左栏映射
+
+| Activity | 左栏 owner | 内容 | 主区 |
+|---|---|---|---|
+| workspace | workspace | Agents/Files tabs | pages |
+| architecture | architecture | workspace list | pages |
+| data | data | 空态“暂无内容/未规划” | pages（不变） |
+| model | model | 空态“未接入；设置模型/统计 token” | pages（不变） |
+| intent | intent | 契约列表/空态；选中项与 Contract 同步 | contract（全主区） |
+
+- Activity 点击：普通切换仅改 `activity` + `sidebar`，不触发/替换 MainState；IC 是唯一同时切 Surface 的 Activity。
+- **Contract 打开时点其他 Activity（A6）**：先 `closeContract` 恢复 pages/MainState（不恢复 previous Activity 作为最终选中），再切到被点击的 Activity 及其 sidebar；不是 no-op。
+- Contract 返回按钮：`closeContract` → pages + previous activity/sidebar + returnTo MainState。
+- 打开 Contract 前必须保存 previous；重复打开 IC（已 contract）no-op。
+
+#### 10.5.4 与 v0.8 的关系
+
+- v0.8 的 PageType singleton、Dual 双类型、FilePage tabs、Agent in-place、Contract 全主区、文件树跟随全部保留。
+- v0.9 只新增 Activity/Sidebar 所有权与 Contract/IC sidebar 同步；不改 v0.8 的 page 触发规则。
+- 删除 `main-sidebar-toggle` 不得影响 tabs/关闭/窄窗/scene。
+
+#### 10.5.5 原型行为一致性（task-152 追加）
+
+- **手写 HTML 原型只做视觉/布局/交互意图讨论，不能作为行为验收。**
+- 涉及交互行为（Activity/Sidebar、Contract、trigger、scene 等）必须在**真实 app** 或**使用同一 state/trigger 模型的回放/测试 harness** 验证；原型截图只是视觉证据。
+- 原型 README 必须列“与 app 的已知行为差异/未实现项”；不得把原型行为当 app 行为，也不得声称 parity。
+- 当前 task-152 批注（IC 看到其他 Activity 左栏、pane toggle）就是原型/验收传递损失的证据；后续行为验收不得只依赖手写 HTML。
+
+#### 10.5.6 已确认与默认
+
+- **A6 已确认**：Contract 打开时点其他 Activity = 先关闭 Contract/恢复 pages，再切到该 Activity 及其专属左栏；**不是 no-op**。
+- **IC 空态**：只显示“暂无契约/空态”，**不提供“新建契约”入口**（用户未要求）。
+- **Sidebar view 默认保留**：同 Activity 内保留可序列化 view；切换到其他 Activity 用其自己的 view；无保存用默认；不把上一 Activity view 带入。P0 仅内存，不跨重启。
+- `main-sidebar-toggle` 在真实 app 的删除由 dev 实施；设计已移除，src 未改。
+- 真实 app 行为回放/验收方案何时接入（UI-60 之后）。
+
+#### 10.5.7 UI 拆分（v0.9）
+
+| 任务 | 内容 | 验收 |
+|---|---|---|
+| UI-57 Sidebar ownership | `activity/sidebar.owner` 状态、按 Activity 渲染、禁止串台 | 切 Activity 左栏完全替换；Contract 时只有 IC 左栏 |
+| UI-58 IC sidebar + contract sync | IC 契约列表/空态；选中项与 Contract surface 同步 | 列表/空态；打开 Contract 同步；返回恢复 |
+| UI-59 返回恢复 | previousActivity/previousSidebar/returnTo | 打开前 Activity/tab/scroll 恢复 |
+| UI-60 移除 toggle/验收 | 删除 `main-sidebar-toggle`；行为回放/README 差异 | pane tabbar 无 toggle；真实 app 回放通过 |
+
+## 11. Dev 重写拆分与验收（v0.6 历史任务；v0.7/v0.8 用 §10.3.7/§10.4.7；v0.9 用 §10.5.7）
 
 | 任务 | 内容 | 依赖 | 验收 |
 |---|---|---|---|
@@ -631,3 +719,4 @@ else:
 | 2026-11-20 | **v0.6 / v1.0 语义** | **task-128：用户拍板 a) Page 保留同类型 tabs；b) scene 只存状态不存渲染数据，恢复先按 identity 拉数据 + loading 再套状态；archive 内存 LRU（≤8/8KB/64KB）；生命周期 saved→restoring→active；scene purity/禁止 API/HTML/DOM/命令结果/文件内容；UI-40..44 最终拆分** | design-lead |
 | 2026-11-20 | **v0.7** | **task-144：Intent Contract 全主区 Surface；AgentPage 单 agent+详情 tabs；取消多 agent tabs；文件树 workspace 跟随；按 type+identity 重抽象触发；§10.3 覆盖旧冲突；UI-47..51** | design-lead |
 | 2026-11-21 | **v0.8** | **task-147：每种 PageType singleton；Dual 必须双类型；FilePage 多文件 tabs；Agent in-place 更新；交错回归 R1–R4；§10.4 覆盖旧冲突；UI-52..55；Intent Contract v1.1 confirmed。task-149：Activity 数据/模型占位只切侧栏；UI-56** | design-lead |
+| 2026-11-21 | **v0.9** | **task-152：Activity/Sidebar 所有权不变量；IC 专属契约列表/空态左栏；Contract surface 与 IC sidebar 同步；返回 pages 恢复 previous Activity/sidebar；移除 `main-sidebar-toggle`；原型行为一致性机制；UI-57..60** | design-lead |

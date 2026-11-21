@@ -165,6 +165,8 @@ type ViewTab =
 > - **模型**：左栏空态“未接入”；边界为“设置模型 / 统计 token”；当前无模型配置/token API，不显示统计、不伪造数据。
 > - 选中态/窄窗/键盘与现有 Activity 一致；图标为最小线框占位，具体内容后续另开需求。**不改变 Intent/Agent/File/Architecture 状态机。**
 
+> **v0.9 增量（task-152）**：**每个 Activity 拥有自己的左栏**；IC 打开 Contract 时强制 `activity=intent`、左栏为契约列表/空态；Contract 返回恢复 previous Activity/sidebar；`main-sidebar-toggle` 移除。详见 [`frontend-main-state.md`](frontend-main-state.md) §10.5。
+
 ### 3.2 Sidebar
 
 - Workspace：tabs Agent/Files；`sidebar.tab` 只切列表，不开 tab。

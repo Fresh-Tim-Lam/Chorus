@@ -1,9 +1,9 @@
-# Intent Alignment Protocol v1.3（task-135/136/139/141）
+# Intent Alignment Protocol v1.4（task-135/136/139/141/152）
 
 > **用途**：解决团队“意图分析/颗粒度对齐差、Markdown 表达不了复杂设计”的问题。任何实现前先产出 **Intent Contract（意图契约）**，用原话矩阵、目标/非目标、术语、歧义、颗粒度、状态机、验收、失败/空态和明确不做把“用户到底要什么”固定下来；用户确认后才允许实现。复杂/空间/多状态设计默认生成**可点击 HTML prototype** 讨论，而不是继续堆 Markdown。本文同时登记 **Design Lab / Intent Contract / Chorus Intent Confirm UI 为 Chorus 后续能力**（规划中，非当前已实现）。
 > **目标读者**：用户（最终拍板/L6）、Lead（派发/门禁/验收，不做语义解释）、design-lead（UI/状态契约 + 控件状态机 owner）、task-specific owner（架构/需求按领域动态指定）、slow-leader（低频架构/需求顾问/评审，不做默认 owner）、dev-implementer（实现）、visual-designer（视觉资产）、dev-reviewer（独立评审）。
-> **关联文档**：[`frontend-main-state.md`](frontend-main-state.md)（MainState v0.6 状态机）、[`frontend-inventory.md`](frontend-inventory.md)（能力登记）、[`README.md`](README.md)（索引）、[`../../../AGENTS.md`](../../../AGENTS.md)（L6/L10/L12）、[`../../../docs/conventions/review-protocol.md`](../../../docs/conventions/review-protocol.md)（评审）、[`../../../artifacts/design/main-state-v06/index.html`](../../../artifacts/design/main-state-v06/index.html)（含 Intent Contract/Confirm 演示区的可点击原型）。
-> **状态**：**v1.3 设计规范（2026-11-20，task-141）**；只写 `docs/design/brand/` 与 `artifacts/design/`，不改 src/资产、不 commit；**总决定 + Intent Confirm MVP + 评论拒绝/治理已由用户拍板（§10）**；协议/Intent Confirm UI 仍是规划能力，当前 DSH 用会话确认。
+> **关联文档**：[`frontend-main-state.md`](frontend-main-state.md)（MainState v0.9 Activity/Sidebar + Page 状态机）、[`frontend-inventory.md`](frontend-inventory.md)（能力登记）、[`README.md`](README.md)（索引）、[`../../../AGENTS.md`](../../../AGENTS.md)（L6/L10/L12）、[`../../../docs/conventions/review-protocol.md`](../../../docs/conventions/review-protocol.md)（评审）、[`../../../artifacts/design/main-state-v09/index.html`](../../../artifacts/design/main-state-v09/index.html)（v0.9 可点击原型）。
+> **状态**：**v1.4 设计规范（2026-11-21，task-152）**；只写 `docs/design/brand/` 与 `artifacts/design/`，不改 src/资产、不 commit；**新增 §6.7 原型行为一致性机制：手写 HTML 只做视觉/布局讨论，行为验收必须在真实 app/同一 state 模型回放；原型 README 必须列与 app 差异**；Intent Confirm 业务仍归 product-architect。
 
 
 ## 0. 一页结论
@@ -326,6 +326,29 @@ comment.added / comment.resolved / comment.retracted：不改变契约状态
 - **与确认/拒绝的关系**：评论/治理事件不改契约状态；`review.rejected` 是唯一由“完全拒绝”驱动的状态事件（带理由，可投影为一条评论）。
 - **badge**：由 projection 派生“是否有待用户确认的 in-review 契约”；确认/拒绝后 badge 消失，直到 owner 提交新 revision。
 
+### 6.7 原型行为一致性（task-152，强制机制）
+
+**问题**：用户指出“agent 给我预检查的 HTML，前端行为本身和 app 不一致，有传递损失”。手写 HTML 可以演示视觉/布局/交互意图，但**不能证明 app 行为**；原型与 app 的差异不得被当作 app 已实现/已验收。
+
+**规则**：
+
+1. **手写 HTML 只用于视觉/布局/交互意图讨论**，不能作为行为验收依据，也不能替代真实 app 点击/L6。
+2. **涉及交互行为**（Activity/Sidebar、Contract、trigger、状态切换、scene、关闭/窄窗等）必须在以下之一验证：
+   - **真实 app**（Electron/DSH 实际运行）逐步操作 + 日志/截图；
+   - **使用同一 state/trigger 模型的回放/测试 harness**（同一 reducer/trigger 代码，而非另写一份行为）。
+3. **原型 README 必须列“与 app 的已知行为差异/未实现项”**；没有列全时，不得声称 parity。
+4. 原型截图/录屏只能作为视觉证据；报告必须区分“原型观察到”与“app 观察到”。
+5. 发现原型行为与 app 不一致时，作为**机制缺陷/传递损失**记录，不要求用户替 Agent 调试原型；优先在 app/同一状态模型上复现。
+6. 当前 task-152（IC 左栏串台、pane tabbar `main-sidebar-toggle`）就是该损失的证据；v0.9 设计不得再以“原型能点”作为行为验收。
+
+**检查**：
+
+- 原型 README 是否存在“已知差异/未实现”章节；是否列出 Activity/Sidebar、Contract、toggle、持久化/API/Timing 等差异。
+- 报告是否把原型观察写成 app 行为；是否缺少 app/同一 state 模型证据。
+- 行为类 task 的验收是否只凭 HTML 截图。
+
+
+
 ## 7. 变更 diff 与重确认
 
 ### 7.1 变更分类
@@ -475,3 +498,4 @@ comment.added / comment.resolved / comment.retracted：不改变契约状态
 | 2026-11-20 | v1.1 | task-136：四项总决定（门禁范围/强制 HTML/DSH 会话确认 vs Chorus Intent Confirm UI/owner 动态 task-specific）；新增上下文治理与 Confirm UI 规划 | design-lead |
 | 2026-11-20 | v1.2 | task-139：Intent Confirm MVP（确认/评论、仅用户确认、append-only+版本/hash、整版原子确认、最左栏入口）；原型同步 | design-lead |
 | 2026-11-20 | **v1.3** | **task-141：评论可记录意见/用户可“完全拒绝”；契约回 draft 仅由 append-only 用户事件驱动（不经 Agent/Lead）；新增 §6.5 事件溯源事实模型/幂等/状态转换，§6.6 评论审计与 resolved/retracted 可见性治理（不硬删/软删除方案）；v1.2 MVP 其余不变** | design-lead |
+| 2026-11-21 | **v1.4** | **task-152：新增 §6.7 原型行为一致性机制——手写 HTML 只做视觉/布局，不能作为行为验收；行为必须在真实 app 或同一 state/trigger 模型回放验证；README 必须列与 app 已知差异/未实现；当前 IC/sidebar 串台批注作为损失证据** | design-lead |
