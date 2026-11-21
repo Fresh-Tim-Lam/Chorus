@@ -28,7 +28,7 @@ const tabListElements = { A: document.querySelector('[data-region-tabs="A"]'), B
 const contentElements = { A: document.querySelector('[data-region-content="A"]'), B: document.querySelector('[data-region-content="B"]') };
 const appState = window.__CHORUS_STATE__ ?? {};
 const workspace = { id: appState.workspaceId ?? 'chorus', name: appState.workspaceName ?? appState.workspaceId ?? 'Chorus' };
-const store = createShellStore({ workspaceId: workspace.id, workspaceName: workspace.name, workspaceList: [{ id: workspace.id, name: workspace.name, current: true }, { id: 'atlas', name: 'Atlas', current: false }], uiV07: true });
+const store = createShellStore({ workspaceId: workspace.id, workspaceName: workspace.name, workspaceList: [{ id: workspace.id, name: workspace.name, current: true }, { id: 'atlas', name: 'Atlas', current: false }], uiV07: true, singletonPages: true });
 store.dispatch(actions.pageEnable());
 const getState = () => store.getState();
 const NARROW = '(max-width: 960px)';

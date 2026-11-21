@@ -21,17 +21,14 @@ import {
 } from './page.js';
 import { savePageScene, sceneKeyFor, takeScene, takeSceneForTab } from './scene.js';
 import { canFitDual, isTransitioning, otherSide } from './selectors.js';
-
+import { normalizeSingletonMainState, triggerSingleton } from './singleton/singleton.js';
 export const TWO_PAGE_MIN = 900;
 export { MAX_TABS_PER_PAGE } from './tab-id.js';
-
 export function emptyMainState() {
   return { kind: 'empty' };
 }
-
 /** 兼容命名：统一入口工厂/动作别名，语义与 openPage/closeTab 相同。 */
 export const createMainState = emptyMainState;
-
 function result(state, status, detail = {}) {
   return { state, status, ...detail };
 }
@@ -68,6 +65,7 @@ function pageFromView(view, options, status = 'active') {
 function withRestoration(detail, restored) { return restored ? { ...detail, restored: true } : detail; }
 
 export function openPage(state, view, options = {}) {
+  if (options.singletonPages) return triggerSingleton(state, { targetView: view }, options, pageFromView);
   const target = pageFromView(view, options);
   if (!target.page) return result(state, 'invalid', { archive: target.archive });
   if (state.kind === 'empty') {
@@ -100,6 +98,7 @@ export function openPage(state, view, options = {}) {
 }
 
 export function trigger(state, payload = {}, options = {}) {
+  if (options.singletonPages) return triggerSingleton(state, payload, options, pageFromView);
   const targetView = payload.targetView ?? payload.target;
   const target = pageFromView(targetView, options);
   if (!target.tab) return result(state, 'invalid', { archive: target.archive });
@@ -288,7 +287,8 @@ export function activeTabOfState(state) {
   return activeTabOf(activePageOf(state));
 }
 
-export function normalizeMainState(state) {
+export function normalizeMainState(state, options = {}) {
+  if (options.singletonPages) state = normalizeSingletonMainState(state);
   if (!state || typeof state !== 'object') return emptyMainState();
   if (state.kind === 'single' && state.page) return { kind: 'single', page: syncScene(state.page) };
   if (state.kind === 'dual' && state.left && state.right) {

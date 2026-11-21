@@ -74,7 +74,7 @@ function triggerAction(state, payload, options = {}) {
   const canFitDual = typeof options.canFitDual === 'boolean'
     ? options.canFitDual
     : options.narrow === true ? false : true;
-  const result = applyTrigger(mainState, payload, { ...options, archive, canFitDual, identityScoped: state.uiV07 === true });
+  const result = applyTrigger(mainState, payload, { ...options, archive, canFitDual, identityScoped: state.uiV07 === true, singletonPages: state.singletonPages === true });
   if (result.archive !== undefined) archive = result.archive;
   const detail = { ...result, state: undefined, archive: undefined };
   if (result.state === mainState && archive === state.sceneArchive) return { state, result: { status: result.status, ...detail } };

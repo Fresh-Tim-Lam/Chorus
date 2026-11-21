@@ -133,7 +133,7 @@ export function createPageRuntime({ store, contentElements, getTabElement = () =
     if (result.status === 'blocked') onToast(result.reason === 'limit' ? '每个分页面最多 10 个页签，请先关闭页签' : '当前正在切换分页面，请稍候');
     else if (result.status === 'narrow') onToast('窗口过窄，无法再开一个分页面');
     else if (result.status === 'invalid' || result.status === 'no-op') onToast('无法打开该页签');
-    else if (result.status === 'replaced') { onToast('正在切换分页面…'); driveTransition(); }
+    else if (result.status === 'replaced') { if (store.getState().mainState?.transition) { onToast('正在切换分页面…'); driveTransition(); } }
   };
   const navigationIntent = (sourceRegion, item) => {
     const main = getState().mainState;

@@ -3,13 +3,11 @@ import { activePage, isTransitioning, otherSide } from '../selectors.js';
 import { normalizePageTab, PAGE_TYPES } from '../tab-id.js';
 import { trigger } from '../main-state.js';
 import { savePageScene, peekSceneForTab } from '../scene.js';
-
 export const TRIGGER_INTENTS = Object.freeze({
   'architecture-to-agent': { sourceType: 'architecture', targetType: 'agent' },
   'agent-to-file': { sourceType: 'agent', targetType: 'file' },
   'sidebar-to-page': { sourceType: null, targetType: null },
 });
-
 const ALIASES = {
   architecture: 'architecture-to-agent',
   'architecture-node': 'architecture-to-agent',
@@ -61,6 +59,8 @@ function mapMainResult(mainResult, intent, extra = {}) {
       return result(mainResult.state, 'replaced', base);
     case 'cannot-fit':
       return result(mainResult.state, 'narrow', { ...base, reason: 'cannot-fit-dual' });
+    case 'replaced':
+      return result(mainResult.state, 'replaced', base);
     case 'limit':
       return result(mainResult.state, 'blocked', { ...base, reason: 'limit' });
     case 'transitioning':
@@ -116,7 +116,7 @@ export function applyTrigger(state, payload, options = {}) {
   if (state.kind === 'single') {
     if (state.page.type === target.type) {
       const restoreArchive = archiveForSameType(archive, target, state.page);
-      const main = trigger(state, { targetView: target }, { ...options, archive: restoreArchive });
+      const main = trigger(state, { targetView: target }, { ...options, archive: options.singletonPages ? archive : restoreArchive });
       return mapMainResult(main, intent, { archive: main.archive ?? archive, sourceSide: null, targetSide: null });
     }
     const main = trigger(state, { targetView: target }, branchOptions);
@@ -133,15 +133,15 @@ export function applyTrigger(state, payload, options = {}) {
   const targetPage = state[targetSide];
   if (targetPage.type === target.type) {
     const restoreArchive = archiveForSameType(archive, target, targetPage);
-    const main = trigger(state, { targetView: target }, { ...options, archive: restoreArchive });
+    const main = trigger(state, { targetView: target }, { ...options, archive: options.singletonPages ? archive : restoreArchive });
     return mapMainResult(main, intent, { archive: main.archive ?? archive, sourceSide, targetSide });
   }
-  if (archive) {
+  if (archive && !options.singletonPages) {
     const saved = savePageScene(archive, targetPage);
     archive = saved.archive;
     return mapReplace(trigger(state, { targetView: target }, { ...options, archive: undefined }), intent, archive, sourceSide, targetSide, saved.status);
   }
-  return mapReplace(trigger(state, { targetView: target }, { ...options, archive: undefined }), intent, archive, sourceSide, targetSide, null);
+  return mapReplace(trigger(state, { targetView: target, sourceSide }, { ...options, archive: options.singletonPages ? archive : undefined }), intent, archive, sourceSide, targetSide, null);
 }
 
 function mapReplace(main, intent, archive, sourceSide, targetSide, savedStatus) {

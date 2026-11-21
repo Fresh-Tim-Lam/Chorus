@@ -1,6 +1,6 @@
-# src/desktop/renderer/shell/ — UI-47 最小壳、Surface 与 MainState Page
+# src/desktop/renderer/shell/ — UI-52 最小壳、Surface 与 MainState Page
 
-> **状态**：UI-25…UI-45 + **UI-47 v0.7 Surface / Agent 单 agent / 文件树上下文**（task-107..146）；Intent Contract 占满主区（不是 Page/抽屉），AgentPage 只绑定一个 agent + 详情页签（概览/会话/文件引用），FilePage 同 workspace 多文件 tabs，ArchitecturePage 单 workspace；旧 `activeRegion` 不存顶层。
+> **状态**：UI-25…UI-47 + **UI-52 v0.8 每类 Page 唯一**（task-107..150）；Intent Contract 占满主区（不是 Page/抽屉），AgentPage 全局一个 agent + 详情页签（概览/会话/文件引用），FilePage 全局一个页 + 多文件 tabs，ArchitecturePage 全局一个页；双页只能两个不同类型，第三类型替换对侧；旧 `activeRegion` 不存顶层。
 
 ## 职责
 

@@ -6,7 +6,6 @@ import {
   PAGE_SCENE_VERSION,
   PAGE_TYPES,
 } from './tab-id.js';
-
 export const PAGE_STATUSES = ['active', 'background', 'cooling', 'saved', 'exiting', 'restoring'];
 export const AGENT_DETAIL_TABS = [
   { kind: 'overview', title: '概览' },
@@ -123,6 +122,7 @@ export function tabsFromScene(scene, target, options = {}) {
     .map((id) => normalizePageTab({ id }, options.currentWorkspaceId))
     .filter((candidate) => candidate?.type === target.type);
   let tabs = restored.length ? restored : [target];
+  if (options.singletonPages && target.type === 'file') return tabs.slice(0, MAX_TABS_PER_PAGE);
   if (options.identityScoped) {
     if (target.type === 'agent') tabs = [target];
     else tabs = tabs.filter((candidate) => candidate.workspaceId === target.workspaceId);

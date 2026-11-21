@@ -1,6 +1,6 @@
 # src/desktop/renderer/shell/main-state/ — UI-40 MainState 纯状态层
 
-> **状态**：UI-40（task-129）+ UI-41 + UI-42 + UI-43（task-132）+ UI-45 + **UI-47 v0.7 IA**（task-146）；按 `docs/design/brand/frontend-main-state.md` v0.7 调整：Surface=pages|contract 在 ShellState，AgentPage 单 agent + 详情页签场景，FilePage 同 workspace tabs，ArchitecturePage 单 workspace。不新增后端、不写 localStorage、不 commit。
+> **状态**：UI-40（task-129）+ UI-41 + UI-42 + UI-43（task-132）+ UI-45 + UI-47 v0.7 IA + **UI-52 v0.8 singleton Page**（task-146/150）；Surface=pages|contract 在 ShellState，AgentPage 全局唯一 + 详情页签场景，FilePage 全局唯一多文件 tabs，ArchitecturePage 全局唯一；双页两个不同类型，第三类型替换对侧。不新增后端、不写 localStorage、不 commit。
 
 ## 职责
 
@@ -12,6 +12,7 @@
 - `index.js`：公共纯 API 出口；同时包含 `mainStateFromLegacy` / `legacyFromMainState` 旧 ShellState 薄适配（未启用 page mode 的 legacy 测试/兼容 backstop 使用；真实 UI 由 `state/bridge/` 把 old action 路由到 Trigger/Lifecycle）；不 import DOM、API、渲染模块。
 - [`trigger/README.md`](trigger/README.md)：UI-41 Trigger Engine（有向触发图、Activity 不触发页面、source 保护、archive save/restore）。
 - [`lifecycle/README.md`](lifecycle/README.md)：UI-42 生命周期（cooling→saved→exiting→replaced 幂等推进、restoring→active、失败/超时丢 scene）。
+- [`singleton/README.md`](singleton/README.md)：UI-52 v0.8 每类 Page 全局唯一（Agent 替换 identity、File 唯一页多 tabs、Architecture 单页、第三类型替换对侧、旧同类型 Dual 收敛）。
 - UI-44：真实 UI 状态不保留 `activeRegion` 顶层，`activeRegion` 仅是 selector 从 `activeSide` 派生；`regions` 只作 DOM 派生；旧 `view/open|navigate|close|focus|merge` 不再被 tabs-view dispatch（由 `state/bridge/` 兼容 backstop）。
 
 ## 边界

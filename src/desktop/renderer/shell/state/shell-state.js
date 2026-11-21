@@ -2,7 +2,6 @@
 import { MAX_TABS_PER_REGION, REGION_IDS, normalizeTab, tabIdentity } from './tab-id.js';
 import { legacyFromMainState, mainStateFromLegacy, normalizeMainState } from '../main-state/index.js';
 import { reducePageAction } from './bridge/page-actions.js';
-
 const emptyRegion = (id) => ({ id, type: null, tabs: [], activeTabId: null });
 const cloneRegion = (region) => ({ id: region.id, type: region.type ?? region.tabs[0]?.kind ?? null, tabs: [...region.tabs], activeTabId: region.activeTabId });
 const selectionFor = (tab) => ({
@@ -13,7 +12,7 @@ const selectionFor = (tab) => ({
 const fallbackWorkspace = (state) => state.agentContext?.workspaceId ?? state.currentWorkspaceId;
 const withFileTree = (state) => ({ ...state, fileTree: { workspaceId: fallbackWorkspace(state) } });
 
-export function createShellState({ workspaceId = 'chorus', workspaceName = 'Chorus', workspaceList = null, uiV07 = false } = {}) {
+export function createShellState({ workspaceId = 'chorus', workspaceName = 'Chorus', workspaceList = null, uiV07 = false, singletonPages = false } = {}) {
   const regions = { A: emptyRegion('A'), B: null };
   return {
     activity: 'workspace',
@@ -22,6 +21,7 @@ export function createShellState({ workspaceId = 'chorus', workspaceName = 'Chor
     workspaceList: workspaceList ?? [{ id: workspaceId, name: workspaceName, current: true }],
     surface: { kind: 'pages', returnTo: null },
     uiV07,
+    singletonPages,
     regions,
     mainState: mainStateFromLegacy(regions, 'A'),
     regionCount: 1,
@@ -44,7 +44,7 @@ export function normalizeShellState(state) {
   let activeRegion;
   let mainState;
   if (authoritative) {
-    mainState = normalizeMainState(state.mainState);
+    mainState = normalizeMainState(state.mainState, { singletonPages: state.singletonPages === true });
     const legacy = legacyFromMainState(mainState);
     regions = { A: cloneRegion(legacy.regions.A), B: legacy.regions.B ? cloneRegion(legacy.regions.B) : null };
     activeRegion = legacy.activeRegion === 'B' && regions.B ? 'B' : 'A';
