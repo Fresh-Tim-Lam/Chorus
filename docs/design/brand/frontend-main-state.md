@@ -1,17 +1,18 @@
-# 主页面状态机 v0.10 + UI Chrome v1.0：Activity 左栏展缩 + Tooltip/Hover 规则
+﻿# 主页面状态机 v0.11：Activity 左栏 + DecisionPage + UI Chrome v1.0
 
-> **用途**：v0.9 建立 Activity/Sidebar 所有权；v0.10 在 **Activity bar** 增加左栏展缩按钮（不是 pane tabbar `main-sidebar-toggle`），并把 UI chrome 的 **PRI-14 Tooltip / hover 允许禁止**收为 v1.0 规则。手写 HTML 仅视觉/交互意图，行为验收仍需真实 app/同一 state 回放。**只设计，不写代码**。
-> **目标读者**：用户（拍板）、Lead（排期/验收）、dev-implementer（UI-61..）、design-lead（状态机 owner/tooltip owner）、visual-designer、product-architect（Intent 业务边界）。
-> **唯一权威**：**控件状态机以本文 v0.10 为准**；§10.6 新增 Activity bar 展缩与 UI chrome v1.0；§10.5 的 Activity/Sidebar 所有权继续有效；Intent Contract v1.1 confirmed 仍约束 Page 类型；Intent Confirm 业务不由此文定义。
-> **关联文档**：[`frontend-tooltip-hover-v1.md`](frontend-tooltip-hover-v1.md)（UI chrome v1.0/PRI-14/hover 清单）、[`intent-contract-ia-v08.md`](intent-contract-ia-v08.md)、[`frontend-inventory.md`](frontend-inventory.md)、[`intent-alignment.md`](intent-alignment.md)（§6.7）、[`../../../artifacts/design/main-state-v10/index.html`](../../../artifacts/design/main-state-v10/index.html)（v0.10 原型）、[`../../../artifacts/design/main-state-v09/index.html`](../../../artifacts/design/main-state-v09/index.html)（v0.9 历史）、[`../../../AGENTS.md`](../../../AGENTS.md)（L6/L12）。
-> **状态**：**v0.10 / UI chrome v1.0 confirmed（2026-11-21，task-159；用户确认默认全部接受，仅将 Activity 展缩按钮改为顶部）**；只写 `docs/design/brand/`，不改 src/资产、不 commit；design-lead 是控件状态机 owner；Intent Confirm 业务语义仍归 product-architect；可派 UI-61..62。
+> **用途**：v0.9 建立 Activity/Sidebar 所有权；v0.10 在 **Activity bar** 增加左栏展缩按钮与 UI chrome v1.0；v0.11 增加 **Activity `拍板` + `decision` PageType（DecisionPage）**，明确 Activity 只切左栏、列表点击才打开页面，并取消 `surface='decisions'` 全主区例外。手写 HTML 仅视觉/交互意图，行为验收仍需真实 app/同一 state 回放。**只设计，不写代码**。
+> **目标读者**：用户（拍板）、Lead（排期/验收）、dev-implementer（UI-63..）、design-lead（状态机 owner/tooltip owner）、visual-designer、product-architect（Intent 业务边界）。
+> **唯一权威**：**控件状态机以本文 v0.11 为准**；§10.7 覆盖 Activity `拍板`/DecisionPage/触发规则；§10.6 的顶部展缩与 UI chrome v1.0 继续有效；§10.5 的 Activity/Sidebar 所有权继续有效；Intent Contract v1.1 confirmed 仍约束 Page 类型；Intent Confirm 业务不由此文定义。
+> **关联文档**：[`frontend-layout-unified-v11.md`](frontend-layout-unified-v11.md)（统一布局/IA 总览）、[`frontend-tooltip-hover-v1.md`](frontend-tooltip-hover-v1.md)（UI chrome v1.0/PRI-14/hover 清单）、[`decisions-board-mvp.md`](decisions-board-mvp.md)（拍板看板视觉/API）、[`intent-contract-ia-v08.md`](intent-contract-ia-v08.md)、[`frontend-inventory.md`](frontend-inventory.md)、[`intent-alignment.md`](intent-alignment.md)（§6.7）、[`../../../AGENTS.md`](../../../AGENTS.md)（L6/L12）。
+> **状态**：**v0.11 草案（2026-11-21，task-177；用户已纠正为 DecisionPage 普通 Page；待确认多 tabs 上限与 Dual 目标替换策略）**；只写 `docs/design/brand/`，不改 src/资产、不 commit；design-lead 是控件状态机 owner；Intent Confirm 业务语义仍归 product-architect；可派 UI-63..65。
 
 ## 0. 一页结论
 
 - **根因裁决**：`Activity` 点击被实现为“在 activeRegion 打开页面”；`openInRegion` 遇到不同 type 直接替换 activeRegion，等价于**替换源页面**。Activity 应是**侧栏上下文切换**，不是页面触发。侧栏条目/页面内导航才是触发；触发源页面永不替换，目标永远是**另一个分页面槽位**。
 - **MainState**：`Empty | Single(Page) | Dual(left,right,activeSide)`；Dual 是复合状态（两侧 Page + activeSide + 可选 transition）。
-- **Page**：`type ∈ file|agent|architecture`；**已拍板保留同类型 tabs**；Page 有自现场（scroll/selection/draft/selectedNode/popover，仅状态）。
+- **Page**：`type ∈ file|agent|architecture|decision`；**已拍板保留同类型 tabs**；Page 有自现场（scroll/selection/draft/selectedNode/popover，仅状态）。
 - **有向触发**：`architecture→agent`、`agent→file`、`activity/sidebar→page`；源页面不替换；Single 下目标类型不同时，若主区可承载两页则创建另一页，否则 **no-op**（绝不替换源）。
+- **Activity 只切 sidebar**：`拍板` Activity 的左栏列出 D-xxxx/筛选/阻塞；点击列表项才触发 `decision` 页面；Activity 点击本身绝不打开/替换主区页面。
 - **目标页替换**：目标 Page `active/background → cooling → saved → exiting → 新 Page(type=target)`；源页保持；替换完成后 activeSide=目标。冷却期间阻塞新触发。
 - **P0**：现场/主状态**不跨重启持久化**（默认内存）；两个开放点：a) 每 Page 是否保留同类型 tabs；b) 被替换 Page 现场是否在同会话恢复。
 - **验收核心**：打开 Agent 页后点 Agent Architecture（activity 或工作区条目），**Agent 页不得被架构替换**；只能新开另一分页面/加同类型 tab/no-op。
@@ -49,7 +50,7 @@
 
 ```ts
 type Side = 'left' | 'right';
-type PageType = 'file' | 'agent' | 'architecture';
+type PageType = 'file' | 'agent' | 'architecture' | 'decision';
 
 type MainState =
   | { kind: 'empty' }
@@ -68,7 +69,8 @@ type Page = {
 type PageTab =
   | { id: `agent:${string}`; type:'agent'; agentId:string; workspaceId:string|null; title:string }
   | { id: `architecture:${string}`; type:'architecture'; workspaceId:string; title:string }
-  | { id: `file:${string}:${string}`; type:'file'; workspaceId:string; path:string; title:string };
+  | { id: `file:${string}:${string}`; type:'file'; workspaceId:string; path:string; title:string }
+  | { id: `decision:${string}:${string}`; type:'decision'; workspaceId:string; decisionId:string; title:string };
 
 type Transition = {
   sourceSide: Side;              // 触发源所在侧；Empty/Single 时为 null 处理
@@ -163,8 +165,9 @@ type PagePopover = { nodeId:string; anchor:'node'|'canvas'; pinned:boolean };
 | FilePage | `file` | 文件编辑/显示 | `file:<workspaceId>:<path>` | 同 workspace 其他文件（同类型 tabs） |
 | AgentPage | `agent` | Agent 详情 + 该 Agent session 同页 | `agent:<agentId>` | 其他 Agent 详情（同类型 tabs） |
 | ArchitecturePage | `architecture` | 某工作区 Agent 团队架构（declared 占位） | `architecture:<workspaceId>` | 其他工作区架构（同类型 tabs） |
+| DecisionPage | `decision` | 拍板列表触发的单条 DecisionRequest 页面（D-xxxx；summary/options/evidence/actions） | `decision:<workspaceId>` | 其他 D-xxxx（同类型 tabs，≤10；见 §10.7） |
 
-- **不同类页签绝不能同栏**：File/Agent/Architecture 永不混排；跨类型只能通过**目标 Page 替换**。
+- **不同类页签绝不能同栏**：File/Agent/Architecture/Decision 永不混排；跨类型只能通过**目标 Page 替换**。
 - 同一 Page 内 tabs 必须同 type；每 Page 的 activeTab 唯一；每 Page tabs ≤10。
 - **用户已拍板：Page 保留同类型 tabs**：不是全局 tab，只是该 Page 内的同类型页；File 可多文件、Agent 可多 Agent、Architecture 可多 workspace；仍严格同类型，不混栏。
 - 同类型 tab 命中：同 identity 聚焦现有 tab；否则追加；每 Page ≤10。
@@ -607,10 +610,11 @@ else:
 #### 10.5.1 模型
 
 ```ts
-type ActivityId = 'workspace' | 'architecture' | 'data' | 'model' | 'intent';
+type ActivityId = 'workspace' | 'decisions' | 'architecture' | 'data' | 'model' | 'intent';
 
 type SidebarOwner =
   | 'workspace'      // Agents/Files tabs
+  | 'decisions'      // 拍板列表：D-xxxx/阻塞分组/筛选
   | 'architecture'   // workspace list
   | 'data'           // 空态：暂无内容/未规划
   | 'model'          // 空态：未接入；设置模型/token 边界
@@ -622,6 +626,7 @@ type SidebarState = {
 };
 
 type AppState = {
+  // v0.11：只有 pages / contract 两个 surface；拍板不是 surface，DecisionPage 属于 main pages
   surface: 'pages' | 'contract';
   main: MainState;
   activity: ActivityId;
@@ -648,12 +653,14 @@ type AppState = {
 | Activity | 左栏 owner | 内容 | 主区 |
 |---|---|---|---|
 | workspace | workspace | Agents/Files tabs | pages |
+| decisions | decisions | 拍板列表（D-xxxx、阻塞/可后置、筛选、badge 22/13） | pages（不触发；点列表项才开 DecisionPage） |
 | architecture | architecture | workspace list | pages |
 | data | data | 空态“暂无内容/未规划” | pages（不变） |
 | model | model | 空态“未接入；设置模型/统计 token” | pages（不变） |
 | intent | intent | 契约列表/空态；选中项与 Contract 同步 | contract（全主区） |
 
-- Activity 点击：普通切换仅改 `activity` + `sidebar`，不触发/替换 MainState；IC 是唯一同时切 Surface 的 Activity。
+- Activity 点击：普通切换仅改 `activity` + `sidebar`，不触发/替换 MainState；**拍板 Activity 也一样只切左栏**；IC 是唯一同时切 Surface 的 Activity。
+- **v0.11 取消 `surface='decisions'`**：DecisionPage 是普通 Page，进入 `main: Empty|Single|Dual`；不存在“拍板全主区 surface”。
 - **Contract 打开时点其他 Activity（A6）**：先 `closeContract` 恢复 pages/MainState（不恢复 previous Activity 作为最终选中），再切到被点击的 Activity 及其 sidebar；不是 no-op。
 - Contract 返回按钮：`closeContract` → pages + previous activity/sidebar + returnTo MainState。
 - 打开 Contract 前必须保存 previous；重复打开 IC（已 contract）no-op。
@@ -737,7 +744,103 @@ type AppState = {
 | UI-61 Activity bar 展缩 | 按钮位置/图标/aria/tooltip/state/窄窗/Contract/Activity 切换 | 折叠/展开不串 Activity；Contract 可折叠；窄窗 forced |
 | UI-62 Tooltip/Hover chrome | 移除所有原生 title；PRI-14 统一；hover 允许/禁止清单 | 原生 title=0；键盘 focus 显示；hover 无内容/布局突变 |
 
-## 11. Dev 重写拆分与验收（v0.6 历史任务；v0.7/v0.8 用 §10.3.7/§10.4.7；v0.9 用 §10.5.7；v0.10 用 §10.6.5）
+### 10.7 v0.11：Activity `拍板` + DecisionPage（task-177）
+
+#### 10.7.1 核心裁决
+
+- **拍板不是 surface**：不存在 `surface='decisions'`；`surface` 仍只有 `pages|contract`。
+- **Activity `拍板` 只切左栏**：`activity='decisions'`、`sidebar.owner='decisions'`、`surface='pages'`；`main` 完全不变。点击 Activity **不打开/聚焦/替换任何页面**。
+- **列表项才是触发源**：左栏 D-xxxx 行点击/Enter 是 `openDecision` 有向触发，targetType=`decision`，targetView=`decision:<workspaceId>:<decisionId>`；按 §3 的 Single/Dual 规则打开或聚焦 DecisionPage。
+- **DecisionPage 是普通 Page**：与 File/Agent/Architecture 一样参与 `Empty|Single|Dual`、Dual 双类型、冷却/替换、关闭/窄窗/恢复；不再是“全主区例外”。
+
+#### 10.7.2 类型
+
+```ts
+type DecisionPageTab = {
+  id: `decision:${workspaceId}:${decisionId}`; // tab 身份
+  type: 'decision';
+  workspaceId: string;
+  decisionId: string;   // D-0001
+  title: string;        // `D-0001 · 标题`
+};
+
+// Page.identity = `decision:<workspaceId>`；Page.type='decision'
+// Page.tabs 为 DecisionPageTab[]（≤10，全部同 type）
+```
+
+- **每种 PageType 仍 singleton**：一个 MainState 中最多一个 DecisionPage；**DecisionPage 内允许多个 D-xxxx tabs**（不是多个 DecisionPage）。
+- **设计裁决：为什么多 tabs 而不是单 D 单页**：
+  1. 用户需要横向比较 D-0001/D-0003/D-0005 的推荐/风险，单 D 页面会每次跨类型替换、丢失现场；
+  2. v0.8 已拍板“同类型 Page 内保留同类型 tabs”，decision 与 file/agent 同构，复用同一规则与测试；
+  3. 左栏列表仍是唯一入口/筛选源；页面 tabs 只表示“已打开/最近查看的 D-xxxx”，不复制完整 22 条列表。
+- 同 identity tab 命中：聚焦已有 tab，不重复添加；新 D 追加；Page ≤10；满 10 toast。
+- 关闭最后一个 decision tab → DecisionPage 消失；Dual 收敛 Single/Empty（§7）。
+
+#### 10.7.3 打开/聚焦状态机
+
+| 当前 MainState | 事件（列表项 D） | 条件 | 结果 | 说明 |
+|---|---|---|---|---|
+| Empty | `openDecision(D)` | — | Single(DecisionPage[tabs:[D]]) | 新页面 |
+| Single(DecisionPage) | `openDecision(D2)` | 已存在 D2 tab | 聚焦 D2 tab；页面不变 | 不新建页 |
+| Single(DecisionPage) | `openDecision(D2)` | 新 D2 | 加 tab（≤10）并聚焦；页面不变 | 同类型 tabs |
+| Single(P≠decision) | `openDecision(D)` | `canFitDual` | Dual(left=P,right=DecisionPage,active=right) | 源 P 不替换 |
+| Single(P≠decision) | `openDecision(D)` | `!canFitDual` | no-op + toast | **绝不替换 P** |
+| Dual(一侧 DecisionPage) | `openDecision(D2)` | — | 聚焦该侧 + 加/聚焦 tab；activeSide=该侧 | 不新建第二 DecisionPage |
+| Dual(两侧均非 decision) | `openDecision(D)` | transition=null | 目标=active 的对侧；目标 `cooling→saved→exiting` → DecisionPage；activeSide=目标 | 源 active Page 不替换；对侧旧页进 archive |
+| Dual | `openDecision(D)` | transition!=null | no-op | 不排队/不叠加 |
+| Dual/Single | Activity `拍板` 点击 | — | 只切 sidebar；main 不变 | **不是页面触发** |
+| Dual | 关闭 DecisionPage 最后 tab | — | DecisionPage 移除；Single(另一 Page) | 另一页保留 |
+| Single(DecisionPage) | 关闭最后 tab | — | Empty | — |
+| Dual | 宽高 <900（canFitDual=false） | — | Single(activePage)；另一页冷却/exit | 不混排；已开 DecisionPage 若是 active 保留 |
+| Single | 窄窗下点 D | `!canFitDual` 且无 DecisionPage | no-op + toast | 不替换 source |
+
+- **已有 DecisionPage 时任何侧都优先聚焦它**，不再创建第二个；这保持 PageType singleton。
+- **触发只由用户动作产生**：Activity 点击、数据刷新、badge 更新、后台新 D 出现都不得自动打开/切换 DecisionPage。
+- **target 对侧的替换**遵循 v0.8：目标页 cooling→saved→exiting，旧 Page scene 进 archive；源 active Page 永不替换。
+- `canFitDual` 与 §3.3 相同（主区 ≥900px，每页 ≥320px）；不看 sidebar 宽度；左栏折叠/展开不改变 MainState（§10.6）。
+
+#### 10.7.4 列表 → 页面交互
+
+- 左栏 `sidebar.view.decisions` 保留：`filter`（all/blocking/later/history）、`selectedId`、`scrollTop`；P0 仅内存。
+- 行显示 `D-xxxx · title · blocking/可后置 · kind · risk`；点击行即 `openDecision`；键盘 `↑/↓/J/K` 只移动列表选中，`Enter` 才触发；`Enter` 与点击等价。
+- 已有 DecisionPage 且当前 tab 是该 D：点击行只聚焦页面/tab，不重复开 tab。
+- 列表与页面不双向强制：关闭 DecisionPage 不清空列表筛选/选中；拍板成功后列表行移出 pending（若 filter=pending），但已打开的 tab 保留为只读已决，**不自动关闭**；用户可手动关闭 tab。
+- 若当前选中行被 filter 隐藏，列表自动选该 filter 第一条 pending；页面 tab 保持。
+- **page tab 上限 10**：第 11 个 D 触发 toast“最多打开 10 个 D-xxxx 页签，请先关闭一个”，不淘汰旧 tab。
+
+#### 10.7.5 DecisionPage 内容与动作
+
+- 页面内容沿用 `decisions-board-mvp.md` 的详情：summary/options/recommendation/risk/evidence；页签标题 `D-0001`（+ 标题 tooltip 走 PRI-14，不原生 title）。
+- 动作：`choose`（必须 optionId）、`approve`、`reject`、`request_changes`（note 必填）；actor 必须 `user`；确认弹窗；成功后 tab 状态改 `已决` 只读、badge 更新；失败显示 409/410/403，不伪造状态。
+- 已决/过期/取消的 tab 只读；不提供取消/重开；历史筛选在左栏，不在页面里复制历史列表。
+- 页面级状态：`active/background/cooling/saved/exiting/restoring` 沿用 Page；DecisionPage scene 额外允许 `selectedOptionByTab: Record<tabId, optionId>`、`scrollByTab`、`activeTabId`；禁止保存 DecisionRecord 全文/渲染内容；恢复先 `GET /api/decisions/:id` 再套 UI 状态。
+
+#### 10.7.6 关闭/恢复/窄窗
+
+- 关闭单个 D tab：同 Page 邻居 active；MainState 不变；关闭最后 D tab → Page 移除 → Single/Empty（§7）。
+- 关闭 DecisionPage 后再次打开同一 D：按 identity 从内存 archive 恢复 scene（若存在），先 loading 拉 `/api/decisions/:id`，ready 后才套 option/scroll；若已 resolved/expired，恢复为只读。
+- 窄窗：Activity 左栏仍可 forced collapse；DecisionPage 在 Single 下全宽；`<900` 不开第二页；已有 Dual 收敛到 Single(active Page)；已开 DecisionPage 若是 active 保留。
+- `surface=contract`：Intent/Contract 仍是唯一全主区 surface；Contract 打开会隐去 pages 但**保留 MainState/DecisionPage**；关闭 Contract 恢复原 DecisionPage 与页面 tabs；Contract 打开时点拍板 Activity 按 A6 先关 Contract、恢复 pages，再只切左栏，**不自动打开 DecisionPage**。
+
+#### 10.7.7 与 Intent/Contract 的边界
+
+- `decision` PageType 仅承载 `/api/decisions` 的 DecisionRecord 审阅/拍板；**不是 Intent Contract**。
+- Intent Contract 仍是 `surface='contract'` 全主区，IC sidebar=契约列表；Contract 内的 Intent Confirm 业务由 product-architect 定义；若 Confirm 产生 DecisionRecord，只通过 `/api/decisions` 进入拍板列表/DecisionPage，不在 Contract 内复制 DecisionPage。
+- 拍板左栏 owner=decisions；Contract 左栏 owner=intent；两者不共享列表/DOM/filter；切换时按 §10.5 替换整个左栏。
+- DecisionPage 不获得 Contract 的 action bar/返回按钮；它使用普通 Page 的关闭/tab 规则。
+
+#### 10.7.8 Invalidation / 验收
+
+1. **Activity 点击不触发页面**：有 DecisionPage 时点拍板左栏/其他 Activity，MainState 不变（只改 sidebar）。
+2. **列表触发**：Empty→Single；Single(DecisionPage)→加/聚焦 tab；Single(other)+宽→Dual；窄→no-op；源 Page 永不替换。
+3. **singleton**：任何路径最多一个 DecisionPage；不会出现两个 decision Page。
+4. **tab 规则**：同 D 聚焦不重复；≤10；关闭最后 tab 收敛正确。
+5. **动作**：choose 必须 option；request_changes note 必填；actor=user；失败不伪造 resolved；badge 更新。
+6. **Contract 边界**：Contract 打开不改 DecisionPage；关闭恢复；A6 后只切拍板左栏。
+7. **窄窗/展缩**：forced collapse 不影响 MainState；DecisionPage 单页可读。
+8. **scene purity**：不存 DecisionRecord 全文/HTML/API 响应；恢复先拉数据。
+
+
 
 | 任务 | 内容 | 依赖 | 验收 |
 |---|---|---|---|
@@ -770,3 +873,8 @@ type AppState = {
 | 2026-11-21 | **v0.8** | **task-147：每种 PageType singleton；Dual 必须双类型；FilePage 多文件 tabs；Agent in-place 更新；交错回归 R1–R4；§10.4 覆盖旧冲突；UI-52..55；Intent Contract v1.1 confirmed。task-149：Activity 数据/模型占位只切侧栏；UI-56** | design-lead |
 | 2026-11-21 | **v0.9** | **task-152：Activity/Sidebar 所有权不变量；IC 专属契约列表/空态左栏；Contract surface 与 IC sidebar 同步；返回 pages 恢复 previous Activity/sidebar；移除 `main-sidebar-toggle`；原型行为一致性机制；UI-57..60** | design-lead |
 | 2026-11-21 | **v0.10 / UI chrome v1.0** | **task-159：Activity bar 顶部左栏展缩按钮（位置/icon/aria/tooltip/折叠后切换/窄窗/Contract）；PRI-14 Tooltip 统一与原生 title 禁令；hover 允许/禁止清单；UI-61..62；用户确认默认全部接受、按钮改顶部** | design-lead |
+| 2026-11-21 | **v0.11** | **task-177：新增 Activity `拍板`（只切左栏）+ `decision` PageType/DecisionPage；列表点击触发、singleton DecisionPage + 多 D-xxxx tabs（≤10）；移除 `surface=decisions`；Dual/关闭/恢复/窄窗/Intent-Contract 边界；§10.7；UI-63..65；待用户拍板 tabs/位置** | design-lead |
+
+
+
+
