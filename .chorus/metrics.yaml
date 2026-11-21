@@ -10,12 +10,36 @@
 schema_version: chorus-meta-spec/metrics/v1
 project: "Chorus"
 metrics_owner: "指标官（support 轮值）"
-metrics_version: 2
+metrics_version: 3
 
 paths:
   events_log: ".chorus/metrics/events.jsonl"   # 每行 {ts, kind, task, owner, class, note}
   traces_dir: ".chorus/traces"                 # 痕迹 JSONL，schema 见 trace-entry.schema.json
   experiments: "docs/experiments/experiment-log.md"
+
+# 事件 kind 登记（D-0022 / pre-read Disable Request；append-only 语义见 .chorus/decisions.jsonl）
+# grade=experimental：只用于观测，不进门禁、不触发冻结/放行。
+event_kinds:
+  agent.pre_read.disable_requested:
+    owner: "lead"
+    definition: "agent 发起 Pre-Read Gate 关闭请求（Disable Request）"
+    source: [".chorus/decisions.jsonl", "decisions API"]
+    grade: "experimental"
+  agent.pre_read.disable_approved:
+    owner: "lead"
+    definition: "用户批准 Disable Request；确定性 materializer 可据此写 config/journal"
+    source: [".chorus/decisions.jsonl", "decisions API"]
+    grade: "experimental"
+  agent.pre_read.disable_rejected:
+    owner: "lead"
+    definition: "用户拒绝或要求修改 Disable Request；gate 保持启用"
+    source: [".chorus/decisions.jsonl", "decisions API"]
+    grade: "experimental"
+  agent.pre_read.re_enabled:
+    owner: "lead"
+    definition: "agent 或用户重新启用 Pre-Read Gate（安全方向）"
+    source: [".chorus/agents/pre-read/config.jsonl"]
+    grade: "experimental"
 
 # 任务类：统计与灰度都按它分层；先定义后统计，不允许临时新造
 task_classes:
