@@ -1,15 +1,17 @@
-# docs/architecture/ — 项目运行态 overview、团队组织模型与概念体系
+# docs/architecture/ — 项目运行态 overview、团队组织模型、概念体系、业务语义与 Agent 运行时语义
 
-> **用途**：存放四类架构级文档：① **运行态 overview**（[`overview.md`](overview.md)，slow-leader 维护）——当前阶段、运行时架构、能力、缺口、角色、文档漂移；② **团队组织模型**（[`team/`](team/README.md)，team-architect 维护）——角色/写域/契约 owner/通信/上下文治理/直通用户通道；③ **概念体系**（[`concepts/`](concepts/README.md)，team-architect 维护）——Event/Log/Audit、Protocol/Contract/Spec 等概念的可执行定义与注册机制；④ **业务语义域**（[`intent/`](intent/README.md)，product-architect 维护）——Intent Contract 的事件源、状态机、权限、审计与存储等产品业务逻辑。四者都是“人和 Agent 进入项目时的当前事实/定义导航”，不是新的产品契约。
+> **用途**：存放五类架构级文档：① **运行态 overview**（[`overview.md`](overview.md)，slow-leader 维护）——当前阶段、运行时架构、能力、缺口、角色、文档漂移；② **团队组织模型**（[`team/`](team/README.md)，team-architect 维护）——角色/写域/契约 owner/通信/上下文治理/直通用户通道；③ **概念体系**（[`concepts/`](concepts/README.md)，team-architect 维护）——Event/Log/Audit、Protocol/Contract/Spec 等概念的可执行定义与注册机制；④ **业务语义域**（[`intent/`](intent/README.md)，product-architect 维护）——Intent Contract 的事件源、状态机、权限、审计与存储等产品业务逻辑；⑤ **Agent 运行时语义域**（[`agent/`](agent/README.md)，product-architect 维护）——Agent Pre-Read Gate 等运行时执行前语义、配置/证据/门禁。五者都是“人和 Agent 进入项目时的当前事实/定义导航”，不是新的产品契约。
 > **目标读者**：Lead、用户、新加入成员、需要判断“现在到底有什么 / 谁负责什么 / 某个词是什么意思”的 Agent。
 > **关联**：[`../design/0018-fast-slow-leadership-and-requirement-triage.md`](../design/0018-fast-slow-leadership-and-requirement-triage.md)（慢 leader 职责与文档体系）、[`../design/0019-human-facing-communication-skill.md`](../design/0019-human-facing-communication-skill.md)、[`../design/0021-dialectical-review-and-feedback.md`](../design/0021-dialectical-review-and-feedback.md)、[`../../arch/README.md`](../../arch/README.md)（Covenant 图示契约）、[`../reference/architecture.md`](../reference/architecture.md)（架构草案 v0）、[`../README.md`](../README.md)（docs 总索引）、[`../../AGENTS.md`](../../AGENTS.md)。
 
 ## 职责
 
-- 维护三类“当前事实/当前定义”：
+- 维护五类“当前事实/当前定义”：
   1. 运行态 overview：阶段、架构、能力、缺口、角色、漂移（每节来源 + 最后核验时间）；
   2. 团队组织模型：拓扑、角色/写域、契约 owner、并行/上下文规则、直通用户通道（提案/裁决状态显式）；
-  3. 概念体系：概念定义、边界、关系、状态与证据、注册/准入/冲突机制。
+  3. 概念体系：概念定义、边界、关系、状态与证据、注册/准入/冲突机制；
+  4. 业务语义域：Intent Contract 的事件源/状态机/权限/审计/存储等产品业务定义；
+  5. Agent 运行时语义域：Agent Pre-Read Gate 等执行前语义、配置/证据/门禁与边界。
 - 发现文档与代码/任务板/chronicle 冲突时，登记漂移并交 Lead 处理；不自行改他域事实源。
 
 ## 边界
@@ -18,7 +20,7 @@
 - **不**维护活跃计划（在 `todo/plan.md`）、不维护决策正文（在 `todo/decisions.md`）、不维护指标口径（在 `.chorus/metrics.yaml`）；
 - **不**复制用户原话或长篇设计正文，只做摘要 + 指针；原话唯一档案在 `docs/chronicle/`；
 - **不**把提案写成现状：overview 用 `last_verified_at`；team/concepts 用 `已实现 / 仅文档约定 / 规划中` 标记与证据；
-- 写者分工：`overview.md`/`multi-workspace.md`/`src-module-layout-audit.md` = slow-leader；`team/**` 与 `concepts/**` = team-architect；`intent/**` = product-architect（业务语义，不是 UI/视觉设计）；`README.md` 索引由 team-architect 在索引变更时同步（待 Lead 在 `module-owners.md` 登记后生效；`intent/` 索引由 product-architect 登记，见变更记录）。
+- 写者分工：`overview.md`/`multi-workspace.md`/`src-module-layout-audit.md` = slow-leader；`team/**` 与 `concepts/**` = team-architect；`intent/**`、`agent/**` = product-architect（业务/运行时语义，不是 UI/视觉设计）；`README.md` 索引由 team-architect 在索引变更时同步（待 Lead 在 `module-owners.md` 登记后生效；`intent/`、`agent/` 索引由 product-architect 登记，见变更记录）。
 
 ## 依赖
 
@@ -68,6 +70,14 @@
 | [`intent/permissions-audit-storage.md`](intent/permissions-audit-storage.md) | 权限矩阵/执行层、审计层与可见层、评论治理、存储布局/哈希、保留/导出/重放、Task/Design Lab 绑定 | 定义 v0 | product-architect |
 | [`intent/open-questions.md`](intent/open-questions.md) | 待用户拍板的 7 个业务问题（选项/推荐/影响）+ 新发现待确认项 + 内部默认 | 待拍板 | product-architect |
 | [`intent/implementation-gap.md`](intent/implementation-gap.md) | 与现有实现差距、可复用先例、P0 切片（I1–I5）与验收、阻塞项、MVP 不做清单 | 差距审计 + 规划 | product-architect |
+| [`agent/README.md`](agent/README.md) | Chorus Agent 运行时语义域入口：Pre-Read Gate 归属/边界/依赖/约束、文件索引 | 定义 v0 | product-architect |
+| [`agent/pre-read-gate.md`](agent/pre-read-gate.md) | Agent Pre-Read Gate 语义：定义表、门点、状态机、触发/超限/频率、摘要策略、上下文边界、例子判定、Disable Request、边界、实现落点 | 语义 v0.4（未实现） | product-architect |
+| [`agent/pre-read-schema.md`](agent/pre-read-schema.md) | 配置/证据/事件 schema、校验、metrics kind、存储、投影、版本迁移；Protocol（规范类+CP/EP/LP）+ 版本化摘要字段 + Disable Request 状态 | schema v0.4 | product-architect |
+| [`agent/pre-read-options.md`](agent/pre-read-options.md) | 决策记录：Q1/Q4（修正）/P1（修正）/P3 已拍板、task-171 已定；Q2/Q3 研讨中；P2/P4–P8 待拍板；Q5–Q8 待确认 | 已拍板 + 研讨中 + 待拍板 | product-architect |
+| [`agent/pre-read-protocols.md`](agent/pre-read-protocols.md) | 用户原话（逐字）、Protocol（规范类+CP/EP/LP）类型表、摘要策略（hash+关键条款摘要/版本）、触发矩阵、团队组合、skill/经验判断、上下文边界、例子；P1/P3 已拍板、P2/P4–P8 待拍板 | 设计模型 v0.3 | product-architect |
+| [`agent/pre-read-glossary.md`](agent/pre-read-glossary.md) | **MVP 最小术语表（5 个）**：Pre-Read Gate / Reading Set / Protocol（含 CP/EP/LP） / Read Evidence / Disable Request；唯一推荐名 + 禁用同义词 + 概念边界 | 已拍板 v1.1 | product-architect |
+| [`agent/pre-read-disable-request.md`](agent/pre-read-disable-request.md) | Q4 修正：默认必读、只能发 Disable Request（复用 `/api/decisions`/Decisions 屏）、pending 仍强制、approve 才关闭、reject 保持；Decision 映射（kind/字段/发起/审批/幂等/审计/metrics kind） | 已拍板 v1 | product-architect |
+| [`agent/pre-read-seminar-brief.md`](agent/pre-read-seminar-brief.md) | 研讨素材：目标/必答问题、五层、Protocol/摘要/skill/上下文/例子、E1–E6 触发、边界、Q2/Q3/协议实验、议程、Top 14 分歧 | 研讨素材 v0.3 | product-architect |
 
 ## 变更记录
 
@@ -77,3 +87,8 @@
 | 2026-11-19 | 追加 `multi-workspace.md`、`src-module-layout-audit.md` 索引（slow-leader，task-51/81/94）。 |
 | 2026-11-20 | 追加 `team/` 索引（team-architect，task-138）；追加 `concepts/` 索引与 8 个概念文件（team-architect，task-140）；补写者分工与状态标记纪律。 |
 | 2026-11-20 | 追加 `intent/` 业务语义域索引（product-architect，task-142）；用途扩为四类文档；写者分工登记 product-architect。 |
+| 2026-11-21 | 追加 `agent/` Agent 运行时语义域索引与 4 个文件（product-architect，task-164）；用途扩为五类文档；写者分工登记 `agent/**`。 |
+| 2026-11-21 | `agent/` 追加 `pre-read-seminar-brief.md` 索引；`pre-read-options` 状态更新为“已拍板 Q1/Q4 + 研讨中 Q2/Q3”（product-architect，task-165）。 |
+| 2026-11-21 | `agent/` 追加 `pre-read-protocols.md` 索引；gate/schema/options/seminar-brief 同步 task-168 协议类型、触发矩阵、团队行为组合与 P1–P8 待拍板（product-architect，task-168）。 |
+| 2026-11-21 | `agent/` 追加 `pre-read-glossary.md`（6 术语）与 `pre-read-disable-request.md`（Q4 修正/Decision 映射）索引；P1/P3 标已拍板、gate/schema/options/protocols/seminar-brief 同步（product-architect，task-170）。 |
+| 2026-11-21 | `agent/` task-171 同步：MVP 统一 Protocol（Norm 收敛，glossary 5 术语）、摘要方案2、skill/经验建议、上下文边界、例子规则；gate v0.4/schema v0.4/options v0.4/protocols v0.3/seminar v0.3（product-architect，task-171）。 |
