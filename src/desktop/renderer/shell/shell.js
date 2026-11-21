@@ -108,18 +108,17 @@ function focusActiveSidebar() {
   if (state.activity !== 'workspace') return;
   sidebarTabs.find((button) => button.dataset.sidebarTab === state.sidebar.tab)?.focus();
 }
-function setActivity(mode) {
-  const focusInSidebar = Boolean(document.activeElement && workspaceSidebar?.contains(document.activeElement));
+function setActivity(mode, { fromClick = false } = {}) {
+  const focusInSidebar = Boolean(document.activeElement && workspaceSidebar?.contains(document.activeElement)), wasCollapsed = sidebarToggle?.isCollapsed() ?? getState().sidebar.collapsed, forced = sidebarToggle?.isForced() ?? false;
   store.dispatch(actions.activitySelect(mode));
+  if (fromClick && wasCollapsed) forced ? showToast('窄窗自动折叠；放大窗口后可展开左栏') : store.dispatch(actions.sidebarToggle());
   if (focusInSidebar) focusActiveSidebar();
 }
-
 function setSidebarTab(tab) {
   store.dispatch(actions.sidebarTabSelect(tab));
   renderSidebar();
   if (getState().activity === 'workspace' && getState().sidebar.tab === 'files') ensureFileTree();
 }
-
 function showToast(message) {
   document.querySelector('[data-testid="shell-toast"]')?.remove();
   const toast = document.createElement('div');
@@ -132,18 +131,15 @@ function showToast(message) {
   toastTimer = window.setTimeout(() => toast.remove(), 3200);
 }
 const sidebarToggle = mountSidebarToggle({ toggle: document.querySelector('[data-activity-sidebar-toggle]'), shell, getCollapsed: () => getState().sidebar.collapsed, onToggle: () => store.dispatch(actions.sidebarToggle()), onExpandFocus: () => focusActiveSidebar(), onToast: showToast });
-
 function setHash(mode) {
   const target = mode === 'architecture' ? '#/architecture' : '#/workspace';
   if (window.location.hash !== target) window.history.replaceState(null, '', target);
 }
-
 function openItem(item) {
   const result = tabs.open(item);
   window.dispatchEvent(new CustomEvent('chorus:open-tab', { detail: item }));
   return result;
 }
-
 function exposeShellApi() {
   window.__CHORUS_SHELL__ = {
     open: openItem,
@@ -232,10 +228,14 @@ mountDecisionsSidebar({ store, openDecision: (decision) => openItem(decision), o
 exposeShellApi();
 
 for (const button of activityButtons) {
-  button.addEventListener('click', () => {
-    if (button.hasAttribute('data-surface-contract')) return;
-    setActivity(button.dataset.activity);
-  });
+  if (button.hasAttribute('data-surface-contract')) {
+    button.addEventListener('click', () => {
+      if (!sidebarToggle?.isCollapsed()) return;
+      sidebarToggle.isForced() ? showToast('窄窗自动折叠；放大窗口后可展开左栏') : store.dispatch(actions.sidebarToggle());
+    }, { capture: true });
+  } else {
+    button.addEventListener('click', () => setActivity(button.dataset.activity, { fromClick: true }));
+  }
   button.addEventListener('keydown', (event) => {
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();

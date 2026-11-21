@@ -46,7 +46,37 @@ body {
   border-radius: var(--radius-md);
   color: var(--color-text-tertiary);
   background: transparent;
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
   cursor: pointer;
+}
+
+.activity-button:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.activity-button:active:not([aria-disabled="true"]):not(:disabled) {
+  background: var(--state-active-bg);
+}
+
+@media (hover: hover) {
+  .activity-button:hover:not([aria-disabled="true"]):not(:disabled):not(.is-active) {
+    color: var(--state-hover-fg);
+    background: var(--state-hover-bg);
+  }
+}
+
+.activity-button.is-active {
+  color: var(--state-selected-fg);
+  background: var(--state-selected-bg);
+}
+
+.activity-button[aria-disabled="true"],
+.activity-button:disabled {
+  color: var(--color-text-disabled);
+  background: transparent;
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
 }
 
 .activity-sidebar-toggle {
@@ -57,19 +87,7 @@ body {
 .activity-sidebar-toggle-icon { display: grid; place-items: center; width: 20px; height: 20px; transition: transform var(--dur-fast) var(--ease-standard); }
 .activity-sidebar-toggle-icon .c-icon { width: 20px; height: 20px; }
 .activity-sidebar-toggle.is-collapsed .activity-sidebar-toggle-icon { transform: rotate(180deg); }
-.activity-sidebar-toggle[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
-.activity-sidebar-toggle:focus-visible { outline: 2px solid var(--color-highlight); outline-offset: 2px; }
 .activity-divider { width: 20px; height: 1px; margin: 2px 0 4px; flex: none; background: var(--color-border); }
-
-.activity-button:hover {
-  color: var(--color-text-primary);
-  background: var(--color-bg-panel);
-}
-
-.activity-button.is-active {
-  color: var(--color-highlight);
-  background: var(--color-bg-panel);
-}
 
 .activity-button.is-active::before {
   content: "";
@@ -79,7 +97,7 @@ body {
   bottom: 9px;
   width: 2px;
   border-radius: 2px;
-  background: var(--color-highlight);
+  background: var(--state-selected-indicator);
 }
 
 .activity-icon,
@@ -1713,12 +1731,15 @@ button.arch-node:hover {
   right: 2px;
   min-width: 14px;
   padding: 0 3px;
-  border-radius: 999px;
-  background: var(--color-danger);
-  color: #fff;
-  font-size: 9px;
-  line-height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--activity-badge-bg);
+  color: var(--activity-badge-fg);
+  font: 9px/14px var(--font-mono, ui-monospace, Consolas, monospace);
   text-align: center;
 }
+
+.activity-button.is-active .activity-badge { box-shadow: 0 0 0 2px var(--color-bg-deep); }
+.activity-button[aria-disabled="true"] .activity-badge,
+.activity-button:disabled .activity-badge { opacity: .6; }
 
 .activity-badge[hidden] { display: none; }

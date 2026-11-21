@@ -76,7 +76,7 @@ describe('UI-53 Activity 数据/模型占位', () => {
   });
 
   it('wires only Activity state and sidebar visibility, never a Page trigger', () => {
-    expect(shellJs).toContain('setActivity(button.dataset.activity)');
+    expect(shellJs).toContain('setActivity(button.dataset.activity, { fromClick: true })');
     expect(shellJs).toContain("if (dataPanel) dataPanel.hidden = activity !== 'data'");
     expect(shellJs).toContain("if (modelPanel) modelPanel.hidden = activity !== 'model'");
     expect(shellJs).not.toContain("setActivity(button.dataset.activity === 'architecture'");

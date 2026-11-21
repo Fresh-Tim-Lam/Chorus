@@ -54,6 +54,16 @@
   --radius-xl: 12px;
   --radius-2xl: 14px;
   --radius-pill: 999px;
+  /* Activity 状态：hover < selected < active；颜色只来自 token */
+  --state-hover-bg: rgba(246, 237, 225, 0.10);
+  --state-hover-fg: var(--color-text-primary);
+  --state-active-bg: rgba(246, 237, 225, 0.14);
+  --state-selected-bg: rgba(242, 169, 59, 0.14);
+  --state-selected-fg: var(--color-highlight);
+  --state-selected-indicator: var(--color-highlight);
+  --state-disabled-opacity: 0.45;
+  --activity-badge-bg: var(--color-danger);
+  --activity-badge-fg: var(--color-on-action);
   /* 滚动条：横向/纵向唯一尺寸与配色；见 ui/base.css 全局规则 */
   --scrollbar-size: 10px;
   --scrollbar-track: transparent;
