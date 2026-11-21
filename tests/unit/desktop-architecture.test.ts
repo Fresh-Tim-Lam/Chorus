@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ARCHITECTURE_EMPTY, ARCHITECTURE_SOURCE, ARCHITECTURE_SOURCE_NOTE, loadFamilyCatalog } from '../../src/desktop/renderer/shell/architecture/architecture-catalog.js';
+import { ARCHITECTURE_EMPTY, ARCHITECTURE_SOURCE, loadFamilyCatalog } from '../../src/desktop/renderer/shell/architecture/architecture-catalog.js';
 
 const testDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(testDir, '..', '..');
@@ -33,10 +33,11 @@ describe('UI-28 declared Agent family architecture', () => {
     expect(pageSource).toContain('data-testid="architecture-empty"');
   });
 
-  it('labels source as declared/non-live and exposes only the node detail entry', () => {
-    expect(pageSource).toContain('source: ${ARCHITECTURE_SOURCE} · ${ARCHITECTURE_SOURCE_NOTE}');
-    expect(ARCHITECTURE_SOURCE_NOTE).toContain('示意，未接真实注册表');
-    expect(pageSource).toContain('ARCHITECTURE_SOURCE_NOTE');
+  it('labels source as declared/non-live, has no header, and exposes only the node detail entry', () => {
+    expect(pageSource).toContain('data-source="${ARCHITECTURE_SOURCE}"');
+    expect(pageSource).toContain('declared · 非实时');
+    expect(pageSource).not.toContain('architecture-header');
+    expect(pageSource).not.toContain('ARCHITECTURE_SOURCE_NOTE');
     expect(pageSource).not.toContain('data-testid="architecture-fit"');
     expect(pageSource).not.toContain('data-testid="architecture-100"');
     expect(pageSource).toContain('data-testid="architecture-scaler"');

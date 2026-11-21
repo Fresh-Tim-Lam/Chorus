@@ -1,6 +1,6 @@
 /** UI-28/31 Agent family 架构占位页：declared catalog、固定分层自动适配、节点悬浮入口。 */
 import { escapeHtml } from '../../render-utils.js';
-import { ARCHITECTURE_EMPTY, ARCHITECTURE_SOURCE, ARCHITECTURE_SOURCE_NOTE, loadFamilyCatalog } from './architecture-catalog.js';
+import { ARCHITECTURE_EMPTY, ARCHITECTURE_SOURCE, loadFamilyCatalog } from './architecture-catalog.js';
 
 const BASE_WIDTH = 960;
 const BASE_HEIGHT = 470;
@@ -41,9 +41,6 @@ export function mountArchitecturePage(container, {
   };
   const layerLabels = AGENT_LAYER_ORDER.map((layer) => `<span class="arch-layer-label" data-layer="${layer}">${escapeHtml(layer)}</span>`).join('');
   container.innerHTML = `<div class="architecture-page" data-testid="architecture-page" data-source="${ARCHITECTURE_SOURCE}">
-    <header class="architecture-header">
-      <div class="architecture-heading"><span class="architecture-title">Agent Architecture · ${escapeHtml(workspace.name ?? workspace.id ?? 'workspace')}</span><span class="architecture-source" data-testid="architecture-source">source: ${ARCHITECTURE_SOURCE} · ${ARCHITECTURE_SOURCE_NOTE}</span></div>
-    </header>
     <div class="architecture-viewport" data-testid="architecture-viewport">
       <div class="architecture-scaler" data-testid="architecture-scaler">
         <div class="architecture-canvas" data-testid="architecture-canvas">

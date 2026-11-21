@@ -1,6 +1,6 @@
 # src/desktop/renderer/shell/content/ — UI-35/47 tab 只读内容
 
-> **状态**：UI-30 + UI-31 + UI-35 + **UI-47 Agent 详情页签**；File / Agent detail+session 两个内容 renderer。数据只来自现有 `/api/workspace/file`、`/api/workspace/tree` 与 declared architecture catalog，不新增后端、不建 per-Agent 存储。
+> **状态**：UI-30 + UI-31 + UI-35 + **UI-47 Agent 详情页签** + **task-155 移除 Agent 页 content-header（页签栏起首）**；File / Agent detail+session 两个内容 renderer。数据只来自现有 `/api/workspace/file`、`/api/workspace/tree` 与 declared architecture catalog，不新增后端、不建 per-Agent 存储。
 
 ## 职责
 

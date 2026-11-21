@@ -1,6 +1,6 @@
 # src/desktop/renderer/shell/architecture/ — UI-28/31 Agent family 架构占位
 
-> **状态**：UI-28 P0 占位页 + UI-31 节点详情入口（task-110/117）；declared 静态 catalog，真实注册表/数据管道未接入，P1。
+> **状态**：UI-28 P0 占位页 + UI-31 节点详情入口（task-110/117）+ **task-155 移除 architecture-header，canvas/legend/popover 保留**；declared 静态 catalog，真实注册表/数据管道未接入，P1。
 
 ## 职责
 

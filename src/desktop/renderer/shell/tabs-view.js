@@ -242,7 +242,7 @@ export function mountTabManager(options) {
     const tabList = tabListElements[regionId];
     if (!regionEl || !tabList) continue;
     regionEl.addEventListener('pointerdown', (event) => {
-      if (!getState().regions[regionId]) return;
+      if (!getState().regions[regionId] || activeRegion(getState()) === regionId) return;
       const interactive = event.target instanceof Element ? event.target.closest('button, a, [data-tab-id]') : null;
       if (interactive) return;
       store.dispatch(actions.pageFocusSide(regionId));

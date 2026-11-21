@@ -195,8 +195,7 @@ export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () =
   const { node, incoming, outgoing } = detail;
   const isLead = agentId === 'lead';
   const scope = node.scope === 'workspace' ? `workspace · ${escapeHtml(node.workspaceId ?? 'current')}` : escapeHtml(node.scope ?? 'unknown');
-  element.innerHTML = `<header class="content-header"><div class="content-heading"><span class="content-title">${escapeHtml(node.name)}</span><span class="content-badge">declared · 非实时</span></div><span class="content-meta">${escapeHtml(node.layer)}</span></header>
-    <div class="agent-detail-tabs" role="tablist" aria-label="Agent 详情页签" data-testid="agent-detail-tabs">${DETAIL_TABS.map(([kind, title]) => `<button class="agent-detail-tab${kind === detailKind ? ' is-active' : ''}" type="button" role="tab" aria-selected="${kind === detailKind}" data-agent-detail="${kind}">${title}</button>`).join('')}</div>
+  element.innerHTML = `<div class="agent-detail-tabs" role="tablist" aria-label="Agent 详情页签" data-testid="agent-detail-tabs">${DETAIL_TABS.map(([kind, title]) => `<button class="agent-detail-tab${kind === detailKind ? ' is-active' : ''}" type="button" role="tab" aria-selected="${kind === detailKind}" data-agent-detail="${kind}">${title}</button>`).join('')}</div>
     <div data-agent-detail-panel="overview">
     <div class="detail-fields" data-testid="agent-detail-fields">
       <div><span>id</span><strong>${escapeHtml(node.id)}</strong></div>
