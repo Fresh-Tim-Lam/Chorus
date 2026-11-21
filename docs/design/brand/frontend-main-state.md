@@ -1,10 +1,10 @@
-# 主页面状态机 v0.7（IA 调整）：Empty / Single / Dual + Contract 全主区 + 单 Agent 详情页签
+# 主页面状态机 v0.8（单例页面）：Empty / Single / Dual（双类型）+ Contract 全主区 + 单 Agent 详情页签
 
-> **用途**：用户指出 v0.4 的根因是**把 Activity 按钮当成“打开到 active region 并替换其 type”**，导致 Agent 页被架构图整页顶掉。本文重新抽象唯一权威的控件状态机：`MainState = Empty | Single(Page) | Dual(left,right,activeSide)`；Page 类型 File / Agent / Architecture；页面间是有向触发，源页面永不替换，目标页冷却→保存现场→退出→被目标类型替换。**只设计，不写代码**。
-> **目标读者**：用户（拍板）、Lead（排期/验收）、dev-implementer（UI-40..重写）、design-lead（状态机 owner）、visual-designer、product-architect（Intent 业务边界）。
-> **唯一权威**：**控件状态机以本文 v0.7 为准**；§10.3 覆盖 §4/§5 中与 v0.7 冲突的旧规则；`frontend-minimal-shell.md` v0.4 仅保留布局/内容参考；v0.4 Activity 页面触发/`activeRegion` 模型**作废**（§9）。
-> **关联文档**：[`frontend-minimal-shell.md`](frontend-minimal-shell.md)（布局/旧 v0.4，历史）、[`frontend-system.md`](frontend-system.md)（体系）、[`frontend-inventory.md`](frontend-inventory.md)（可执行清单）、[`intent-contract-ia-v07.md`](intent-contract-ia-v07.md)（task-144/145 Intent Contract **confirmed v1.0**）、[`intent-alignment.md`](intent-alignment.md)（Intent 流程；业务事件由 product-architect 接管）、[`../../../artifacts/design/main-state-v07/index.html`](../../../artifacts/design/main-state-v07/index.html)（**v0.7 可点击原型**）、[`../../../artifacts/design/main-state-v06/index.html`](../../../artifacts/design/main-state-v06/index.html)（历史原型）、[`frontend-annotation-triage.md`](frontend-annotation-triage.md)、[`frontend-files-layout-options.md`](frontend-files-layout-options.md)、[`../../../AGENTS.md`](../../../AGENTS.md)（L6/L12）。
-> **状态**：**v0.7 设计（2026-11-20，task-144/145；A1–A7 已确认，可派 UI-47）**；只写 `docs/design/brand/`，不改 src/资产、不 commit；design-lead 是控件状态机 owner；Intent Contract 业务语义（事件/权限/审计/存储）由 product-architect 负责。
+> **用途**：用户报 v0.7 状态机 bug：AgentPage 可开多个；任意顺序点 Agent/文件后主区两侧都变 FilePage，文件同时加到两边且删除不同步。本文在 v0.7 上增加**每种 Page 类型最多一个（File/Agent/Architecture 各自 singleton）**、**Dual 只能两个不同类型**、**FilePage 内多文件 tabs**、**Agent 不同 identity in-place 替换**。**只设计，不写代码**。
+> **目标读者**：用户（拍板）、Lead（排期/验收）、dev-implementer（UI-52..重写）、design-lead（状态机 owner）、visual-designer、product-architect（Intent 业务边界）。
+> **唯一权威**：**控件状态机以本文 v0.8 为准**；§10.4 覆盖 v0.7 及更早中与 singleton/Dual 双类型冲突的规则；Intent Contract 见 [`intent-contract-ia-v08.md`](intent-contract-ia-v08.md) v1.1 confirmed。
+> **关联文档**：[`intent-contract-ia-v08.md`](intent-contract-ia-v08.md)（task-147 v1.1 confirmed）、[`frontend-inventory.md`](frontend-inventory.md)、[`intent-contract-ia-v07.md`](intent-contract-ia-v07.md)（v1.0 confirmed，历史）、[`intent-alignment.md`](intent-alignment.md)（Intent 流程；业务事件由 product-architect 负责）、[`../../../artifacts/design/main-state-v08/index.html`](../../../artifacts/design/main-state-v08/index.html)（v0.8 原型）、[`../../../artifacts/design/main-state-v07/index.html`](../../../artifacts/design/main-state-v07/index.html)（v0.7 历史）、[`../../../AGENTS.md`](../../../AGENTS.md)（L6/L12）。
+> **状态**：**v0.8 已确认（2026-11-21，task-147；用户确认主区双页、Agent 类型最多一个）**；只写 `docs/design/brand/`，不改 src/资产、不 commit；design-lead 是控件状态机 owner；Intent Confirm 业务语义仍归 product-architect；可派 UI-52。
 
 ## 0. 一页结论
 
@@ -513,7 +513,94 @@ fileTreeWorkspaceId =
 | UI-50 文件树 context | 文件树 workspace 跟随 active agent；文件触发 FilePage | Atlas/Chorus 切换；文件树 root；FilePage workspace |
 | UI-51 验收/退场 | 窄窗/关闭/scene 回归；原型截图；旧多 agent tabs 删除 | 全量场景；用户点检 |
 
-## 11. Dev 重写拆分与验收（v0.6 历史任务；v0.7 用 §10.3.7）
+### 10.4 v0.8 单例页面（task-147，覆盖旧触发/多 tabs 冲突）
+
+**根因**：v0.7 触发按 type+identity 决定“加 tab / 建 Dual / 替换目标”，但没有全局类型唯一性；同类型不同 identity 仍可能建第二个同类型 Page，交错点击会把文件加到错误侧。v0.8 把**每种 PageType 最多一个**提升为顶层不变量。
+
+#### 10.4.1 唯一性不变量
+
+```text
+countPagesOfType(File) <= 1
+countPagesOfType(Agent) <= 1
+countPagesOfType(Architecture) <= 1
+Dual: left.type != right.type
+Dual: 两个 Page 类型不同；activeSide 指向存在的一侧
+```
+
+- FilePage 唯一；多个文件 = 该页 tabs，不是多个 FilePage。
+- AgentPage 唯一；不同 agent identity = in-place 替换该页（或替换它在 other side 的位置），不新增第二个。
+- ArchitecturePage 唯一；不同 workspace = in-place 替换该页。
+- 任何触发后不得出现同类型 Dual、两 FilePage、两 AgentPage、两 ArchitecturePage。
+
+#### 10.4.2 触发算法（目标类型存在 / 不存在）
+
+```text
+findPageByType(T)
+if exists:
+  existing = 唯一 T Page; side = sideOf(existing)
+  File:          add/focus file tab in existing FilePage; activeSide = side
+  Agent:         same identity ? focus/detail : replace existing.agent in place (archive old scene)
+  Architecture:  same workspace ? focus : replace existing.workspace in place
+  return                      // 不新建第二页
+else:
+  Empty  -> Single(target)
+  Single -> canFitDual && target.type != source.type ? Dual(source, target) : no-op
+  Dual   -> replace OTHER side with target; source 不变
+```
+
+- **目标类型已存在**：无论它在 source side 还是 other side，只更新/聚焦那唯一 Page；不新建、不加第二个同类型 Page。
+- **目标类型不存在**：Empty 建 Single；Single 可承载建 Dual；Dual 只能替换**对侧**（不能三页）。
+- **FilePage**：目标类型 File 已存在 → 加/聚焦 file tab；绝不新建第二个 FilePage。
+- **AgentPage**：不同 agent → in-place 替换唯一 AgentPage（保存旧 agent scene）；不新增 agent tab，也不新增第二个 AgentPage。
+- **ArchitecturePage**：不同 workspace → in-place 替换唯一 ArchitecturePage。
+- **源保护**：跨类型目标不替换 source；目标类型已存在时更新既有 Page；Agent in-place 替换是 singleton 语义，不是“新建目标页替换 source”。
+
+#### 10.4.3 交错点击回归（必须）
+
+| 场景 | 期望 |
+|---|---|
+| Agent A → Agent B | 唯一 AgentPage in-place 变 Agent B；仍 1 个 AgentPage |
+| Agent A → File 1 → File 2 | Dual(Agent, File)；FilePage 只有 1 个，File 2 加 tab；A 保留 |
+| File 1 → File 2 → Agent A → File 3 | 唯一 FilePage tabs（1,2,3）+ 唯一 AgentPage；无第二 FilePage |
+| Agent → File → Agent B → File 2 | AgentPage in-place 变 B；FilePage 保留并加 tab；仍各 1 |
+| Dual(File,Agent) → Architecture | 目标类型不存在 → 替换对侧；结果双类型，source 保留 |
+| 任意顺序 | `count(file)<=1, count(agent)<=1, count(architecture)<=1`；Dual types distinct |
+
+#### 10.4.4 关闭/窄窗/scene
+
+- 关闭唯一 Page 最后 tab → Page 移除；Dual→Single/Empty；不会生成同类型双页。
+- 窄窗 Dual→Single(active)；不自动重建第二页。
+- Agent in-place 替换：旧 agent scene archive，新 agent 用自身 scene；FilePage scene 含全部 file tabs/active/scroll。
+- Contract 全主区、文件树跟随 active Agent workspace、Agent detail tabs、A1–A7 全部沿用 v0.7。
+
+#### 10.4.5 已确认规则（B1–B5 为 singleton 必然结果）
+
+- **主区最多两页；Agent 类型最多一个**。source 保护 = 不另开目标 Page 替换 source。
+- B1 唯一 AgentPage 是 source 时，打开另一个 Agent 必须原地更新该 AgentPage；这是 singleton 自身更新，不是“源页面不替换”的例外。
+- B2 目标类型已存在但位于 other side 时，更新它并 activeSide=该 side。
+- B3 Agent/Architecture identity 更新走 cooling/saved→替换；File tab 即时。
+- B4 旧 agent scene archive，新 agent 独立恢复。
+- B5 Dual 第三类型一定替换对侧，不允许三页/同类型双页。
+
+#### 10.4.6 Activity 栏“数据/模型”占位（task-149）
+
+- Activity 顺序：`Workspace | Architecture | 数据 | 模型 | Intent(IC)`；图标为最小线框占位，label 用 `数据`/`模型`（图标按钮 tooltip/aria，侧栏标题可见）。
+- **数据**：点击只切左侧栏；空态“暂无内容 / 未规划”；不新增主区 Page、不触发/替换 MainState、不伪造数据/卡片。
+- **模型**：点击只切左侧栏；空态“未接入”；边界为“设置模型 / 统计 token”；当前无 API，不显示统计、不伪造数据。
+- 选中态、窄窗、键盘行为沿用最小 Activity；Activity 仍不是页面触发（§7.4/§10.3）。
+- 不改变 Intent/Agent/File/Architecture 状态机、A1–A7、Contract 全主区、文件树跟随、scene。
+- 待用户拍板：最终图标形状/是否常显文字 label；当前用线框图标 + tooltip/侧栏标题。
+
+#### 10.4.7 UI 拆分（v0.8）
+
+| 任务 | 内容 | 验收 |
+|---|---|---|
+| UI-52 Singleton 状态层 | countPagesOfType/唯一性校验；Dual 双类型断言；FilePage tabs | 任意序列类型计数 ≤1；Dual 不同类 |
+| UI-53 Trigger v0.8 | 目标类型存在→in-place/加 tab；不存在→Single/Dual/替换对侧 | Agent 替换；File tabs；第三类型替换对侧 |
+| UI-54 交错回归 | R1–R4/任意顺序；File 删除同步；Agent scene | 无两 FilePage/AgentPage；删除只影响唯一页 |
+| UI-55 验收/退场 | 全量截图/L6；旧 v0.7 多 agent/双 File 路径删除 | 用户点检 |
+
+## 11. Dev 重写拆分与验收（v0.6 历史任务；v0.7/v0.8 用 §10.3.7/§10.4.7）
 
 | 任务 | 内容 | 依赖 | 验收 |
 |---|---|---|---|
@@ -543,3 +630,4 @@ fileTreeWorkspaceId =
 | 2026-11-20 | v0.4 | task-123 单类型 region/异类型替换 | design-lead |
 | 2026-11-20 | **v0.6 / v1.0 语义** | **task-128：用户拍板 a) Page 保留同类型 tabs；b) scene 只存状态不存渲染数据，恢复先按 identity 拉数据 + loading 再套状态；archive 内存 LRU（≤8/8KB/64KB）；生命周期 saved→restoring→active；scene purity/禁止 API/HTML/DOM/命令结果/文件内容；UI-40..44 最终拆分** | design-lead |
 | 2026-11-20 | **v0.7** | **task-144：Intent Contract 全主区 Surface；AgentPage 单 agent+详情 tabs；取消多 agent tabs；文件树 workspace 跟随；按 type+identity 重抽象触发；§10.3 覆盖旧冲突；UI-47..51** | design-lead |
+| 2026-11-21 | **v0.8** | **task-147：每种 PageType singleton；Dual 必须双类型；FilePage 多文件 tabs；Agent in-place 更新；交错回归 R1–R4；§10.4 覆盖旧冲突；UI-52..55；Intent Contract v1.1 confirmed。task-149：Activity 数据/模型占位只切侧栏；UI-56** | design-lead |

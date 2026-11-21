@@ -160,6 +160,11 @@ type ViewTab =
 - Activity `aria-current` 表示 activity；不强制等于 active tab 类型。
 - 键盘 ↑↓/Home/End + Enter/Space。
 
+> **v0.8 增量（task-149）**：Activity 栏新增 **数据 / 模型** 两个图标占位，顺序 `Workspace / Architecture / 数据 / 模型 / Intent(IC)`；二者只切左侧栏，**不触发/替换主区**，不改 MainState：
+> - **数据**：左栏空态“暂无内容 / 未规划”，不新增主区页面、不伪造数据、不加卡片。
+> - **模型**：左栏空态“未接入”；边界为“设置模型 / 统计 token”；当前无模型配置/token API，不显示统计、不伪造数据。
+> - 选中态/窄窗/键盘与现有 Activity 一致；图标为最小线框占位，具体内容后续另开需求。**不改变 Intent/Agent/File/Architecture 状态机。**
+
 ### 3.2 Sidebar
 
 - Workspace：tabs Agent/Files；`sidebar.tab` 只切列表，不开 tab。
