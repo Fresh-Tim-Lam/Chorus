@@ -47,9 +47,9 @@ export function sortEntries(entries) {
   });
 }
 
-/** 按 expanded 集合生成可见行；root 行由调用方提供。 */
-export function buildVisibleRows(childrenByPath, expandedPaths, root = { path: '', name: 'workspace', type: 'dir' }) {
-  const rows = [root];
+/** 按 expanded 集合生成可见行；root 行由调用方提供；hideRoot 只隐藏展示行，加载仍以 root.path='' 为锚。 */
+export function buildVisibleRows(childrenByPath, expandedPaths, root = { path: '', name: 'workspace', type: 'dir' }, { hideRoot = false } = {}) {
+  const rows = hideRoot ? [] : [root];
   const expanded = expandedPaths instanceof Set ? expandedPaths : new Set(expandedPaths ?? []);
   const visit = (path, depth) => {
     if (!expanded.has(path)) return;
@@ -58,7 +58,7 @@ export function buildVisibleRows(childrenByPath, expandedPaths, root = { path: '
       if (entry.type === 'dir' && expanded.has(entry.path)) visit(entry.path, depth + 1);
     }
   };
-  visit(root.path, 1);
+  visit(root.path, hideRoot ? 0 : 1);
   return rows;
 }
 

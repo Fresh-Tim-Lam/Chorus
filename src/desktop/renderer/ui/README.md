@@ -16,7 +16,7 @@
 
 - `html.js` 是唯一转义/属性工具；L1 `primitives.js` 依赖 html、`icons.js`；L2 `feedback.js`/`panels.js` 依赖 L1；
 - `status.js` 是 DTF-01 状态映射唯一入口；`layout.js` 是纯布局状态/恢复，`layout-ui.js` 只做 DOM 绑定；
-- Files：`files-navigation.js`/`files-model.js` 纯函数，`files-tree.js`/`files-viewer.js` 只读 DOM+API；根层 `files-workbench.js` 编排 tabs/breadcrumb/history/editor；`files.css` 为 Files 布局；
+- Files：`files-navigation.js`/`files-model.js` 纯函数，`files-tree.js`/`files-viewer.js` 只读 DOM+API；根层 `files-workbench.js` 编排 tabs/breadcrumb/history/editor；`files.css` 为 Files 布局；shell 侧栏文件树传 `hideRoot: true`，加载/键盘/ARIA 仍以 root path='' 为内部锚；
 - Sessions：`sessions.css` 为全高 list/main/context/composer 布局；根层 `sessions-model.js`/`sessions-view.js`/`sessions-ui.js` 拆纯数据/纯 HTML/交互+轮询；`layout.js`/`layout-ui.js` 扩展 sessions 宽度/折叠/selected 与 resizer；
 - Dev annotator：`dev-annotator-model.js` 纯函数（selector/outbox/cache），[`dev-annotator/`](dev-annotator/README.md) 轨迹子模块（隐私安全点击/状态快照、trace 缓存/outbox、录制/列表/步骤批注、样式），`dev-annotator-style.js`/`dev-annotator-template.js`/`dev-annotator-drag.js` 为 shadow DOM 表现；根层 `dev-annotator.js` 只在 dev flag 下注入；
 - CSS：`tokens.css` → `base.css`，`controls.css`/`panels.css`/`layout.css`/`decisions.css`/`files.css`/`sessions.css` 在旧 `styles.css` 后加载。

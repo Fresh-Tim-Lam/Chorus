@@ -311,8 +311,9 @@ body {
   color: var(--color-text-primary);
 }
 
-.agent-group-chevron {
-  width: 12px;
+.agent-group-folder {
+  display: flex;
+  width: 16px;
   color: var(--color-text-tertiary);
 }
 
