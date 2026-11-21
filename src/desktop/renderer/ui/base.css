@@ -2,9 +2,9 @@
  * Chorus base layer（FND-02）：焦点、滚动条、选择、字体、动效降级。
  * 只放全局基线；颜色只引用 ui/tokens.css 的语义 token，不硬编码品牌色。
  */
-html {
+* {
   scrollbar-width: thin;
-  scrollbar-color: rgba(246, 237, 225, 0.22) transparent;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 ::selection {
@@ -22,26 +22,70 @@ html {
   cursor: not-allowed;
 }
 
+/* UI-66：唯一全局滚动条来源（WebKit 尺寸与 token 一致；Firefox 走 scrollbar-*）。 */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
+  min-width: 36px;
   min-height: 36px;
-  border: 3px solid transparent;
-  border-radius: var(--radius-pill);
-  background: rgba(246, 237, 225, 0.18);
+  border: var(--scrollbar-thumb-border) solid transparent;
+  border-radius: var(--scrollbar-radius);
+  background: var(--scrollbar-thumb);
   background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(242, 169, 59, 0.55);
+  background: var(--scrollbar-thumb-hover);
   background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: var(--scrollbar-thumb-active);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* UI-66：纵向滚动容器到边界不带动外层；横向-only 条不在此列（边界需放行父级）。 */
+.screen-host,
+.workspace-sidebar,
+.sidebar-decision-list,
+.decision-page,
+.file-tree,
+.c-files-editor-body,
+.c-files-ranges,
+.c-sessions-list__body,
+.c-sessions-advanced__body,
+.c-sessions-advanced .command-list,
+.c-session-flow,
+.c-session-context__body,
+.c-session-user-text,
+.c-session-answer-text,
+.c-session-error-text,
+.contract-surface,
+.c-panel__body,
+.c-dialog__body,
+.arch-popover,
+.tab-context-menu,
+textarea,
+.file-text,
+.file-markdown pre {
+  overscroll-behavior: contain;
 }
 
 .c-spinner {

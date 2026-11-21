@@ -51,7 +51,7 @@ export function workspaceStripMarkup({ workspaces = [], items = [], filter = 'al
     const label = `${workspace.workspaceName}，${active ? '当前工作区，' : ''}${state}，${count === null ? '计数不可用' : `${count} 条`}`;
     return `<button class="decision-workspace is-${workspace.daemonStatus}${selected ? ' is-selected' : ''}${active ? ' is-active' : ''}" type="button" data-decision-workspace="${escapeHtml(workspace.workspaceKey)}" data-workspace-id="${escapeHtml(workspace.workspaceId)}" data-status="${workspace.daemonStatus}" data-testid="decision-workspace-${escapeHtml(workspace.workspaceKey)}" aria-pressed="${selected}" aria-disabled="${disabled}" tabindex="${selected ? '0' : '-1'}" aria-label="${escapeHtml(label)}" title="${escapeHtml(workspace.workspaceName)}"><span class="decision-workspace-dot" aria-hidden="true"></span><span class="decision-workspace-name">${escapeHtml(workspace.workspaceName)}</span><span class="decision-workspace-count" aria-hidden="true">${countLabel(count)}</span>${active ? '<span class="decision-workspace-active" aria-hidden="true">active</span>' : ''}</button>`;
   }).join('');
-  return `<div class="sidebar-decision-workspaces" data-decision-workspaces role="toolbar" aria-orientation="horizontal" aria-label="工作区筛选">${allButton}${buttons}</div><p class="decision-workspace-message" data-decision-workspace-message role="status" aria-live="polite"></p>`;
+  return `<div class="sidebar-decision-workspaces" data-decision-workspaces data-wheel-x role="toolbar" aria-orientation="horizontal" aria-label="工作区筛选">${allButton}${buttons}</div><p class="decision-workspace-message" data-decision-workspace-message role="status" aria-live="polite"></p>`;
 }
 
 export function workspaceStatusMessage(workspace) {

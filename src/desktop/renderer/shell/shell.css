@@ -480,34 +480,6 @@ body {
   min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
-  scrollbar-width: auto;
-  scrollbar-color: auto;
-}
-
-.main-tabs::-webkit-scrollbar {
-  width: 2px;
-  height: 2px;
-}
-
-.main-tabs::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.main-tabs::-webkit-scrollbar-thumb {
-  min-height: 24px;
-  border-radius: 1px;
-  background: var(--color-border-strong, var(--color-border));
-}
-
-.main-tabs::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-tertiary);
-}
-
-.main-tabs::-webkit-scrollbar-button,
-.main-tabs::-webkit-scrollbar-corner {
-  display: none;
-  width: 0;
-  height: 0;
 }
 
 .main-tab {
@@ -1509,7 +1481,6 @@ button.arch-node:hover {
 }
 
 .sidebar-decision-workspaces {
-  --ws-scroll-thumb: rgba(246, 237, 225, 0.32);
   flex: 0 0 auto;
   min-height: 43px;
   display: flex;
@@ -1518,20 +1489,7 @@ button.arch-node:hover {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 6px 12px 9px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--ws-scroll-thumb) rgba(246, 237, 225, 0.04);
 }
-
-.sidebar-decision-workspaces::-webkit-scrollbar { height: 8px; }
-.sidebar-decision-workspaces::-webkit-scrollbar-track { background: rgba(246, 237, 225, 0.04); border-radius: 999px; }
-.sidebar-decision-workspaces::-webkit-scrollbar-thumb {
-  min-width: 36px;
-  border: 2px solid transparent;
-  border-radius: 999px;
-  background: var(--ws-scroll-thumb);
-  background-clip: padding-box;
-}
-.sidebar-decision-workspaces::-webkit-scrollbar-thumb:hover { background: rgba(242, 169, 59, 0.55); background-clip: padding-box; }
 
 .decision-workspace {
   flex: 0 0 auto;

@@ -54,6 +54,14 @@
   --radius-xl: 12px;
   --radius-2xl: 14px;
   --radius-pill: 999px;
+  /* 滚动条：横向/纵向唯一尺寸与配色；见 ui/base.css 全局规则 */
+  --scrollbar-size: 10px;
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: rgba(246, 237, 225, 0.22);
+  --scrollbar-thumb-hover: rgba(242, 169, 59, 0.55);
+  --scrollbar-thumb-active: rgba(228, 87, 46, 0.72);
+  --scrollbar-radius: 999px;
+  --scrollbar-thumb-border: 3px;
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.35);
   --dur-fast: 120ms;

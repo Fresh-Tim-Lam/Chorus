@@ -6,6 +6,7 @@ import { mountTabContent } from './content/content-view.js';
 import { mountTabContextMenu } from './tab-context-menu.js';
 import { createPageRuntime } from './runtime/page-runtime.js';
 import { declaredAgentName } from './agent-catalog.js';
+import { attachHorizontalWheel } from '../ui/scroll/horizontal-wheel.js';
 const EMPTY_TEXT = '从左侧选择 Agent 或文件';
 const EMPTY_ARCHITECTURE_TEXT = '选择工作区查看 Agent 团队架构';
 const REGION_IDS = ['A', 'B'];
@@ -248,13 +249,7 @@ export function mountTabManager(options) {
       store.dispatch(actions.pageFocusSide(regionId));
       render();
     });
-    tabList.addEventListener('wheel', (event) => {
-      if (tabList.scrollWidth <= tabList.clientWidth) return;
-      const delta = event.deltaY !== 0 ? event.deltaY : event.deltaX;
-      if (!delta) return;
-      event.preventDefault();
-      tabList.scrollLeft += delta;
-    }, { passive: false });
+    attachHorizontalWheel(tabList);
     tabList.addEventListener('click', (event) => {
       const target = event.target instanceof Element ? event.target.closest('[data-tab-id]') : null;
       if (!target) return;

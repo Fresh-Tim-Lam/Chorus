@@ -7,6 +7,7 @@ import { icon } from './ui/primitives.js';
 import { getLayout, setFilesExplorerCollapsed, updateLayout } from './ui/layout-ui.js';
 import { mountFileTree } from './ui/files-tree.js';
 import { mountFileViewer } from './ui/files-viewer.js';
+import { attachHorizontalWheel } from './ui/scroll/horizontal-wheel.js';
 import {
   breadcrumbSegments,
   canGoBack,
@@ -25,10 +26,10 @@ export function renderFileWorkbenchShell(workspaceName = 'workspace') {
   const name = escapeHtml(workspaceName || 'workspace');
   return `<div class="c-files-workbench" data-testid="files-workbench">
     <div class="c-files-tabs-row">
-      <div class="c-files-tabs" data-testid="file-tabs" data-file-tabs role="tablist" aria-label="已打开文件"><span class="c-files-tabs-empty" data-testid="file-tabs-empty">尚未打开文件</span></div>
+      <div class="c-files-tabs" data-testid="file-tabs" data-file-tabs data-wheel-x role="tablist" aria-label="已打开文件"><span class="c-files-tabs-empty" data-testid="file-tabs-empty">尚未打开文件</span></div>
     </div>
     <div class="c-files-breadcrumb-row">
-      <nav class="c-files-breadcrumb" data-testid="file-breadcrumb" aria-label="文件路径"><span>workspace</span></nav>
+      <nav class="c-files-breadcrumb" data-testid="file-breadcrumb" data-wheel-x aria-label="文件路径"><span>workspace</span></nav>
       <div class="c-files-history" role="group" aria-label="文件历史">
         <button class="c-icon-button c-files-history-btn" type="button" data-testid="file-history-back" aria-label="后退（Alt+←）" title="后退（Alt+←）" disabled>←</button>
         <button class="c-icon-button c-files-history-btn" type="button" data-testid="file-history-forward" aria-label="前进（Alt+→）" title="前进（Alt+→）" disabled>→</button>
@@ -85,7 +86,7 @@ export function mountFileWorkbench(container, { workspaceName = 'workspace' } = 
   const historyBack = container.querySelector('[data-testid="file-history-back"]');
   const historyForward = container.querySelector('[data-testid="file-history-forward"]');
   const headerPath = container.querySelector('[data-files-current-label]');
-
+  attachHorizontalWheel(tabsRoot); attachHorizontalWheel(breadcrumb);
   const persist = () => updateLayout({ filesTabs: tabs, filesActiveTab: active, filesEditorMode: mode });
   const setStatus = (text, tone = 'neutral') => {
     const node = container.querySelector('[data-files-status]');
@@ -94,7 +95,6 @@ export function mountFileWorkbench(container, { workspaceName = 'workspace' } = 
   const setHeaderPath = () => {
     if (headerPath) headerPath.textContent = active ?? '未打开文件';
   };
-
   const renderTabs = () => {
     if (!tabsRoot) return;
     tabsRoot.innerHTML = tabs.length === 0
@@ -211,11 +211,11 @@ export function mountFileWorkbench(container, { workspaceName = 'workspace' } = 
   });
 
   tabsRoot?.addEventListener('keydown', (event) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     const index = tabs.indexOf(active ?? '');
     if (index === -1) return;
     event.preventDefault();
-    const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs[tabs.length - 1] : tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
     if (next) activatePath(next);
   });
 

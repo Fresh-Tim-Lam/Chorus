@@ -37,3 +37,7 @@
 - 新文件 ≤300 行（L12）；工厂纯函数必须有单测；
 - 保留 testid：`loading-state`/`error-state`/`empty-state`/`task-list`/`task-detail` 等；
 - 新控件/变体先更新 `frontend-inventory.md` 并经 design-lead 评审。
+
+## 子文件夹
+
+- [scroll/README.md](scroll/README.md)：横向-only wheel 映射工具（UI-66）；token/全局滚动条规则仍在 	okens.css/ase.css。

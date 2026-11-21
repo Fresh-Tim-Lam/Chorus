@@ -1,5 +1,6 @@
 /** UI-65 拍板左栏：跨工作区聚合数据 + 工作区条/状态筛选两轴 + D 列表/键盘/DecisionPage。 */
 import { escapeHtml } from '../../render-utils.js';
+import { attachHorizontalWheel } from '../../ui/scroll/horizontal-wheel.js';
 import { decisionsClient } from './decisions-client.js';
 import { ALL_WORKSPACES, matchesStatus, workspaceStatusMessage, workspaceStripMarkup } from './workspace-strip.js';
 
@@ -41,6 +42,7 @@ export function mountDecisionsSidebar({ store, openDecision, onToast = () => und
   let selectedKey = '';
   let loading = false;
   let error = '';
+  let detachWorkspaceWheel = () => undefined;
   const pendingItems = () => items.filter((item) => item.decision.status === 'pending');
   const blockingItems = () => pendingItems().filter((item) => item.decision.blocking === true);
   const workspaceFor = (key) => workspaces.find((workspace) => workspace.workspaceKey === key) ?? null;
@@ -96,6 +98,8 @@ export function mountDecisionsSidebar({ store, openDecision, onToast = () => und
     panel.innerHTML = `<div class="sidebar-decision-head"><div><div class="sidebar-heading" role="heading" aria-level="2">拍板</div><p class="sidebar-decision-stats" data-decision-stats>${statsPending} 待决 · ${statsBlocking} 阻塞</p></div><button class="sidebar-decision-refresh" type="button" data-decision-refresh aria-label="刷新拍板列表" title="刷新拍板列表">↻</button></div>${workspaceStrip}<div class="sidebar-decision-filters" data-decision-filters role="group" aria-label="拍板筛选">${filterMarkup}</div><div class="sidebar-decision-list" data-decision-list role="listbox" aria-label="决策列表">${body}</div><p class="decision-message" data-decision-sidebar-message role="status" aria-live="polite"></p>`;
     syncBadge();
     syncPanel();
+    detachWorkspaceWheel();
+    detachWorkspaceWheel = attachHorizontalWheel(panel.querySelector('[data-decision-workspaces]'));
     if (selectedWorkspace !== ALL_WORKSPACES) announce(workspaceStatusMessage(selectedMeta));
   };
   const load = async () => {

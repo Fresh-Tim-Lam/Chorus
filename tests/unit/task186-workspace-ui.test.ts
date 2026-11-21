@@ -59,7 +59,7 @@ describe('task-186 UI-65 工作区条 / 跨区 tab / IPC', () => {
     expect(markup).not.toContain('当前工作区单项');
   });
 
-  it('工作区条与状态筛选正交；CSS 横向不换行 + 8px 品牌滚动条 + 长名 ellipsis', () => {
+  it('工作区条与状态筛选正交；CSS 横向不换行 + 全局 10px 品牌滚动条 + 长名 ellipsis', () => {
     const blockingMarkup = workspaceStripMarkup({ workspaces, items, filter: 'blocking', selectedKey: 'all', activeWorkspaceId: 'chorus' });
     expect(blockingMarkup).toContain('全部工作区，2 条');
     expect(blockingMarkup).toContain('aria-label="research-lab，离线，1 条"');
@@ -68,10 +68,11 @@ describe('task-186 UI-65 工作区条 / 跨区 tab / IPC', () => {
     expect(css).toContain('flex: 0 0 auto');
     expect(css).toContain('min-height: 43px');
     expect(css).toContain('overflow-x: auto');
-    expect(css).toContain('::-webkit-scrollbar { height: 8px; }');
+    expect(css).not.toContain('height: 8px');
     expect(css).toContain('text-overflow: ellipsis');
     expect(css).toContain('max-width: 190px');
     expect(strip).toContain('data-decision-workspaces');
+    expect(strip).toContain('data-wheel-x');
   });
 
   it('同一 D id 不同 workspace 生成不同 tab id 且同一 DecisionPage 多 tabs 不碰撞', () => {
