@@ -20,12 +20,13 @@
 | `config/` | 本机配置样例 | 真实配置 gitignore |
 | `packaging/` | 打包发布脚本与配置 | 唯一入口待建 |
 | `benchmarks/` | 基线与基准数据 | 指标基线原件与计算结果 |
-| `artifacts/` | 全仓唯一临时区 | 必须 gitignore |
+| `artifacts/` | 全仓唯一临时区（生成/可重建工作文件） | 必须 gitignore |
+| `evidence/` | 正式证据根：实验/验收/决策绑定、持久、可复核、append-only | 可 commit；修正走 `amendments/` |
 | `logs/` | 调试日志 | 必须 gitignore |
 
 ## 2. 根目录白名单
 
-根目录只允许：`README.md`、`README.en.md`、`AGENT.md`、`AGENTS.md`、`package.json`、`tsconfig.json`、`vitest.config.ts`、`pnpm-workspace.yaml`、`.gitignore`、`.gitattributes`、`.editorconfig`、`.env` / `.env.example`（本地密钥，`.env` gitignore）、LICENSE（待定）、CI 配置目录、以及 §1 的顶层目录（含 `research/`）。其他文件一律归位到对应子目录。
+根目录只允许：`README.md`、`README.en.md`、`AGENT.md`、`AGENTS.md`、`package.json`、`tsconfig.json`、`vitest.config.ts`、`pnpm-workspace.yaml`、`.gitignore`、`.gitattributes`、`.editorconfig`、`.env` / `.env.example`（本地密钥，`.env` gitignore）、LICENSE（待定）、CI 配置目录、以及 §1 的顶层目录（含 `research/`、`evidence/`）。其他文件一律归位到对应子目录。
 
 ## 3. 临时文件铁律
 
