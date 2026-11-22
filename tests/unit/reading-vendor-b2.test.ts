@@ -63,6 +63,59 @@ describe('EXP-002 B2 math 保护/归一化', () => {
     expect(html).toContain('math-inline');
   });
 
+  it('反引号整体包裹的 $...$/$$...$$ 按项目方言转公式，转义与 fence 不处理', () => {
+    const source = [
+      '行内 code math：`$x^2$` 与 `$$y$$`。',
+      '不是整体：`x $z$`；字面美元：`\\$5`；转义优先：`$a\\$b$`。',
+      '',
+      '```js',
+      'const literal = `$not-math$`;',
+      '```',
+    ].join('\n');
+    const protectedDoc = protectMath(source);
+    expect(protectedDoc.blocks.length).toBe(3);
+    expect(protectedDoc.markdown).toContain('\uE000MI0');
+    expect(protectedDoc.markdown).toContain('MEMORIA_MATH_BLOCK_1');
+    expect(protectedDoc.markdown).toContain('\uE000MI2');
+    expect(protectedDoc.markdown).toContain('`x $z$`');
+    expect(protectedDoc.markdown).toContain('`\\$5`');
+    expect(protectedDoc.markdown).toContain('`$not-math$`');
+    const html = restoreMath(protectedDoc.markdown, protectedDoc.blocks);
+    expect(html).toContain('\\(x^2\\)');
+    expect(html).toContain('\\[y\\]');
+    expect(html).toContain('a\\$b');
+    expect(html).toContain('`$not-math$`');
+  });
+
+  it('v0.7 方言负例：fence/缩进代码不处理、货币 code 不误转、奇偶反斜杠转义优先', () => {
+    const source = [
+      '```md',
+      '`$fenced$` 与 $bare$',
+      '```',
+      '',
+      '    `$indented$` 与 $bare-indented$',
+      '',
+      '`price $5.00` 与 `$5` 与 `\\$5`',
+      '正常裸公式 $x$。',
+      '单个反斜杠 \\$y$。',
+      '两个反斜杠 \\\\$z$。',
+    ].join('\n');
+    const protectedDoc = protectMath(source);
+    expect(protectedDoc.markdown).toContain('`$fenced$`');
+    expect(protectedDoc.markdown).toContain('$bare$');
+    expect(protectedDoc.markdown).toContain('`$indented$`');
+    expect(protectedDoc.markdown).toContain('`price $5.00`');
+    expect(protectedDoc.markdown).toContain('`$5`');
+    expect(protectedDoc.blocks.length).toBe(2);
+    const html = restoreMath(protectedDoc.markdown, protectedDoc.blocks);
+    expect(html).toContain('\\(x\\)');
+    expect(html).toContain('\\(z\\)');
+    expect(html).toContain('\\$y$');
+    const commented = protectMath('<!-- $hidden$ -->\n\n`$visible$`');
+    expect(commented.markdown).toContain('<!-- $hidden$ -->');
+    expect(commented.blocks.length).toBe(1);
+  });
+
   it('复合公式保护/恢复不破坏 frac、嵌套根号、sum/int、cases、aligned、矩阵、left-right、tag', () => {
     const tex = '\\frac{a}{b}+\\sqrt{1+\\sqrt{x}}+\\sum_{i=1}^{n}i+\\int_0^1 f(x)\\,dx';
     const cases = '\\begin{cases}x+y=1,&x>0\\\\x-y=0,&x\\le0\\end{cases}';
@@ -186,5 +239,17 @@ describe('EXP-002 B2 CSP / 按需加载', () => {
     expect(loader).toContain('hasMathMarkup');
     expect(loader).toContain('pre.mermaid');
     expect(loader).not.toContain('eval(');
+    expect(loader).toContain('__CHORUS_MATHJAX_META__');
+  });
+
+  it('v0.7 C0-math 仅实验 flag 开启，不加载 vendor preview/缓存', () => {
+    const source = read('src/desktop/renderer/reading/s1a-math-baseline.js');
+    expect(source.split('\n').length - 1).toBeLessThanOrEqual(300);
+    expect(source).toContain('chorus.reading.mathBaseline');
+    expect(source).toContain("'s1a-math'");
+    expect(source).toContain('mathJaxConfigSha');
+    expect(source).toContain("DIALECT_VERSION = 'v0.7'");
+    expect(source).not.toContain('renderMemoriaPreview');
+    expect(source).not.toContain('setCachedPreview');
   });
 });

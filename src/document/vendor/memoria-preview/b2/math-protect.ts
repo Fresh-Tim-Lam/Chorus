@@ -25,14 +25,25 @@ export function protectMath(body: string): ProtectedMath {
   const lines = String(body ?? '').replace(/\r\n/g, '\n').split('\n');
   const out: string[] = [];
   let inFence = false;
+  let inIndented = false;
+  let inComment = false;
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i] ?? '';
+    if (inComment) { out.push(line); if (line.includes('-->')) inComment = false; continue; }
+    if (line.includes('<!--')) { out.push(line); if (!line.includes('-->')) inComment = true; continue; }
     if (/^\s*(```|~~~)/.test(line)) {
       inFence = !inFence;
       out.push(line);
       continue;
     }
     if (inFence) { out.push(line); continue; }
+    if (inIndented && line.trim() === '') { out.push(line); continue; }
+    inIndented = false;
+    if (/^( {4}|\t)/.test(line) && (i === 0 || (lines[i - 1] ?? '').trim() === '')) {
+      inIndented = true;
+      out.push(line);
+      continue;
+    }
     if (line.trim() === '$$') {
       let j = i + 1;
       while (j < lines.length && lines[j]?.trim() !== '$$') j += 1;
@@ -49,15 +60,57 @@ export function protectMath(body: string): ProtectedMath {
   return { markdown: out.join('\n'), blocks };
 }
 
+function isEscaped(text: string, index: number): boolean {
+  let count = 0;
+  for (let cursor = index - 1; cursor >= 0 && text[cursor] === '\\'; cursor -= 1) count += 1;
+  return count % 2 === 1;
+}
+
+function findClose(text: string, start: number, token: string): number {
+  for (let index = start; index <= text.length - token.length; index += 1) {
+    if (text.startsWith(token, index) && !isEscaped(text, index)) return index;
+  }
+  return -1;
+}
+
+/** 裸 $...$/$$...$$ 扫描：转义优先（奇数反斜杠），code span 已先保护。 */
+function scanDollarMath(text: string, blocks: MathBlock[]): string {
+  let out = '';
+  let index = 0;
+  while (index < text.length) {
+    if (text[index] !== '$' || isEscaped(text, index)) { out += text[index]; index += 1; continue; }
+    const doubled = text[index + 1] === '$';
+    const token = doubled ? '$$' : '$';
+    const end = findClose(text, index + token.length, token);
+    if (end < 0) { out += text[index]; index += 1; continue; }
+    const body = text.slice(index + token.length, end);
+    if (!body || (doubled && body.includes('$'))) { out += text[index]; index += 1; continue; }
+    out += doubled ? stashBlock(blocks, body) : stashInline(blocks, body);
+    index = end + token.length;
+  }
+  return out;
+}
+
+function protectCodeSpan(part: string, blocks: MathBlock[]): string {
+  const inner = part.slice(1, -1).trim();
+  const doubled = inner.startsWith('$$');
+  if (!inner || (!doubled && !inner.startsWith('$'))) return part;
+  const token = doubled ? '$$' : '$';
+  if (!inner.endsWith(token) || inner.length <= token.length * 2) return part;
+  const body = inner.slice(token.length, -token.length);
+  for (let index = 0; index < body.length; index += 1) {
+    if (body[index] === '$' && !isEscaped(body, index)) return part;
+  }
+  return doubled ? stashBlock(blocks, body) : stashInline(blocks, body);
+}
+
 function protectLine(line: string, blocks: MathBlock[]): string {
   return line.split(/(`[^`]*`)/).map((part) => {
-    if (part.startsWith('`') && part.endsWith('`')) return part;
+    if (part.startsWith('`') && part.endsWith('`')) return protectCodeSpan(part, blocks);
     let text = part;
     text = text.replace(/\\\[([\s\S]+?)\\\]/g, (_, tex: string) => stashBlock(blocks, tex));
     text = text.replace(/\\\(([\s\S]+?)\\\)/g, (_, tex: string) => stashInline(blocks, tex));
-    text = text.replace(/\$\$([^$\n]+)\$\$/g, (_, tex: string) => stashBlock(blocks, tex));
-    text = text.replace(/(^|[^\\$])\$([^$\n]+?)\$(?!\$)/g, (_, prefix: string, tex: string) => `${prefix}${stashInline(blocks, tex)}`);
-    return text;
+    return scanDollarMath(text, blocks);
   }).join('');
 }
 

@@ -20,6 +20,12 @@ export function isAllowedReadingAsset(url) {
   return ALLOWED_PREFIXES.some((prefix) => url.startsWith(prefix));
 }
 
+function hashText(value) {
+  let hash = 5381;
+  for (let index = 0; index < value.length; index += 1) hash = ((hash << 5) + hash + value.charCodeAt(index)) >>> 0;
+  return hash.toString(36);
+}
+
 function loadScript(url, doc = document) {
   if (!isAllowedReadingAsset(url)) return Promise.reject(new Error(`reading asset not allowed: ${url}`));
   const existing = doc.querySelector(`script[data-reading-asset="${url}"]`);
@@ -78,6 +84,7 @@ export async function loadMathJax() {
       const mathjax = globalThis.MathJax;
       if (!mathjax) throw new Error('MathJax unavailable after load');
       if (mathjax.startup?.promise) await mathjax.startup.promise;
+      globalThis.__CHORUS_MATHJAX_META__ = { version: String(mathjax.version ?? '3.2.2'), configSha: hashText(JSON.stringify(b2.mathjaxConfig())), dialectVersion: 'v0.7' };
       return mathjax;
     })().catch((error) => { mathJaxPromise = null; throw error; });
   }

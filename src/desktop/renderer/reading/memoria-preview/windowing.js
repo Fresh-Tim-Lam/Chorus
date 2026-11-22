@@ -187,9 +187,9 @@ export function createWindowedPreview(article, options = {}) {
   blockElements.length = 0;
 
   const update = () => {
-    if (destroyed || !article.isConnected) return;
     scheduled = false;
-    const stable = viewportBounds(scrollParent);
+    if (destroyed || !article.isConnected) return;
+    const stable = viewportBounds(findScrollParent(article) ?? scrollParent);
     if (!stable.height) return;
     const margin = stable.height * overscanScreens;
     const expanded = { top: stable.top - margin, bottom: stable.bottom + margin };
