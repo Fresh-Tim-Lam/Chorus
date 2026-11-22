@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { computeWindowRange, WINDOW_THRESHOLD } from '../../src/desktop/renderer/reading/memoria-preview/windowing.js';
+import { computeWindowRange, selectVisibleBlockIndices, WINDOW_THRESHOLD } from '../../src/desktop/renderer/reading/memoria-preview/windowing.js';
 import { blockToLine, createEchoGuard, lineToBlock } from '../../src/desktop/renderer/reading/memoria-preview/split-sync.js';
 import { buildCitation, citationText, citationToken, sha256Prefix } from '../../src/desktop/renderer/reading/memoria-preview/citation.js';
 
@@ -20,11 +20,24 @@ describe('EXP-002 B3 窗口化', () => {
     expect(empty.totalHeight).toBe(0);
   });
 
+  it('真实 rect 几何判定可命中高 block 序号（不依赖累计高度估算）', () => {
+    const rects = Array.from({ length: 360 }, (_, index) => ({ top: index * 100 - 35000, bottom: index * 100 - 34900 }));
+    expect(selectVisibleBlockIndices(rects, -80, 800)).toEqual([349, 350, 351, 352, 353, 354, 355, 356, 357, 358]);
+    expect(selectVisibleBlockIndices([], 0, 800)).toEqual([]);
+    const windowing = read('src/desktop/renderer/reading/memoria-preview/windowing.js');
+    expect(windowing).toContain('windowVisiblePlaceholders');
+    expect(windowing).toContain('md-window-fallback');
+    expect(windowing).toContain('getBoundingClientRect');
+  });
+
   it('窗口控制器/大 fixture 存在且 FilePage 接入', () => {
     const filePage = read('src/desktop/renderer/shell/content/file-content.js');
     expect(filePage).toContain('mountB3ForFile');
     expect(read('src/desktop/renderer/reading/memoria-preview/windowing.js')).toContain('createWindowedPreview');
     expect(read('tests/fixtures/reading/window-large.md').split('\n').length).toBeGreaterThan(200);
+    const huge = read('tests/unit/fixtures/window-335.md');
+    expect((huge.match(/^## Block /gm) ?? []).length).toBe(180);
+    expect(huge.split('\n').length).toBeGreaterThan(335);
   });
 });
 

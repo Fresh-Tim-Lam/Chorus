@@ -94,12 +94,26 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
 
   const enhanceVisible = async (node) => {
     if (!vendor || destroyed) return;
-    try { await enhance(node); } catch { /* 单个 block 增强失败不阻塞 */ }
+    try {
+      await enhance(node);
+    } catch (error) {
+      node.dataset.enhanceError = String(error);
+      node.classList.add('md-enhance-fallback');
+      element.dataset.windowFallback = 'visible';
+      status('该段增强失败，已保留原文显示', 'neutral');
+    }
   };
 
   if (vendor) {
     try {
-      windowController = createWindowedPreview(article, { onMaterialize: (node) => { void enhanceVisible(node); } });
+      windowController = createWindowedPreview(article, {
+        onMaterialize: (node) => { void enhanceVisible(node); },
+        onMaterializeError: (node, index, error) => {
+          element.dataset.windowFallback = 'source';
+          status(`窗口块 ${index} 渲染失败，已降级显示源码`, 'neutral');
+          console.warn('[reading] window materialize failed', index, error);
+        },
+      });
       element.dataset.previewWindowing = windowController.active ? 'on' : 'off';
       element.__B3_WINDOW__ = windowController;
     } catch (error) {

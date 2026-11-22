@@ -1906,4 +1906,6 @@ button.arch-node:hover {
 .file-source-text { white-space: pre; }
 .file-source-line:hover { background: var(--color-bg-raised); }
 .md-window-placeholder { margin: 8px 0; border: 1px dashed var(--color-border); border-radius: var(--radius-sm); background: repeating-linear-gradient(135deg, transparent 0 10px, var(--color-bg-raised) 10px 20px); }
+.md-window-fallback { margin: 8px 0; padding: 10px 12px; border: 1px dashed var(--color-warning, #d29922); border-radius: var(--radius-sm); color: var(--color-text-secondary); background: var(--color-bg-raised); font-size: var(--fs-sm); }
+.md-enhance-fallback { border-left: 2px solid var(--color-warning, #d29922); padding-left: 8px; }
 .file-citation-button { position: fixed; z-index: 80; border: 1px solid var(--color-border-strong, var(--color-border)); border-radius: var(--radius-sm); background: var(--color-bg-raised); color: var(--color-text-primary); padding: 4px 10px; font-size: var(--fs-sm); cursor: pointer; box-shadow: var(--shadow-md, 0 4px 16px rgba(0,0,0,.3)); }

@@ -1,10 +1,12 @@
 /**
  * EXP-002 B3 窗口化：只物化可视区 ± overscan 屏的 block，其余用等高占位。
- * 纯函数 computeWindowRange 可在 Node 测试；DOM 控制器在真机使用。
+ * 可见性用真实 DOM rect 判定（占位高度/增强后的 MathJax 高度都会变，纯累加估算会漂移）；
+ * 任何进入稳定视口的占位必须物化，物化失败则显示源码降级，不允许空白。
  */
 export const WINDOW_THRESHOLD = 24;
+export const VISIBLE_PASSES = 4;
 
-/** heights: block 高度数组；返回物化 index 区间与总高度。 */
+/** 纯函数兼容旧测试：按累计高度估算窗口。 */
 export function computeWindowRange(heights, scrollTop, viewportHeight, overscanScreens = 2) {
   const total = heights.reduce((sum, height) => sum + height, 0);
   const viewTop = Math.max(0, scrollTop - overscanScreens * viewportHeight);
@@ -25,6 +27,20 @@ export function computeWindowRange(heights, scrollTop, viewportHeight, overscanS
   return { start, end, totalHeight: total };
 }
 
+/** 纯函数：哪些 block rect 与视口相交；用于测试真实几何判定。 */
+export function selectVisibleBlockIndices(rects, viewportTop, viewportBottom) {
+  const visible = [];
+  for (let index = 0; index < rects.length; index += 1) {
+    const rect = rects[index];
+    if (rect && rect.bottom >= viewportTop && rect.top <= viewportBottom) visible.push(index);
+  }
+  return visible;
+}
+
+function intersects(rect, top, bottom) {
+  return Boolean(rect) && rect.bottom >= top && rect.top <= bottom;
+}
+
 function findScrollParent(node) {
   let parent = node.parentElement;
   while (parent && parent !== document.body) {
@@ -35,25 +51,45 @@ function findScrollParent(node) {
   return document.scrollingElement ?? document.documentElement;
 }
 
-/** 创建窗口控制器；返回 active=false 表示文档太小，使用全量渲染。 */
+function viewportBounds(scrollParent) {
+  const fallbackHeight = (typeof window !== 'undefined' && window.innerHeight) || 800;
+  if (!scrollParent || scrollParent === document.scrollingElement || scrollParent === document.documentElement || scrollParent === document.body) {
+    return { top: 0, bottom: fallbackHeight, height: fallbackHeight };
+  }
+  const rect = scrollParent.getBoundingClientRect?.();
+  if (!rect) return { top: 0, bottom: fallbackHeight, height: fallbackHeight };
+  const height = scrollParent.clientHeight || rect.height || fallbackHeight;
+  return { top: rect.top, bottom: rect.top + height, height };
+}
+
+/** 创建窗口控制器；active=false 表示文档太小，使用全量渲染。 */
 export function createWindowedPreview(article, options = {}) {
   const scrollParent = options.scrollParent ?? findScrollParent(article);
   const threshold = options.threshold ?? WINDOW_THRESHOLD;
   const overscanScreens = options.overscanScreens ?? 2;
   const onMaterialize = typeof options.onMaterialize === 'function' ? options.onMaterialize : () => undefined;
+  const onMaterializeError = typeof options.onMaterializeError === 'function' ? options.onMaterializeError : () => undefined;
   const blocks = Array.from(article.children).filter((node) => node.hasAttribute?.('data-chorus-block-id'));
-  if (blocks.length <= threshold) {
-    return { active: false, total: blocks.length, materialized: blocks.length, placeholders: 0, update() {}, destroy() {}, stats() { return { active: false, total: blocks.length, materialized: blocks.length, placeholders: 0 }; } };
-  }
+  const inactive = { active: false, total: blocks.length, materialized: blocks.length, placeholders: 0, update() {}, destroy() {}, stats() { return { active: false, total: blocks.length, materialized: blocks.length, placeholders: 0 }; } };
+  if (blocks.length <= threshold) return inactive;
+
   const heights = blocks.map((node) => {
     const height = node.getBoundingClientRect?.().height ?? 0;
     return Number.isFinite(height) && height > 1 ? Math.round(height) : 48;
   });
   const nodes = new Map();
   const placeholders = new Map();
+  const materialized = new Set();
+  const failed = new Set();
   let destroyed = false;
   let scheduled = false;
-  let materialized = new Set();
+
+  const blockLabel = (index) => {
+    const source = blocks[index];
+    const start = source?.getAttribute('data-src-start-line') ?? '?';
+    const end = source?.getAttribute('data-src-end-line') ?? start;
+    return `L${start}${end !== start ? `-L${end}` : ''}`;
+  };
   const makePlaceholder = (index) => {
     const source = blocks[index];
     const placeholder = document.createElement('div');
@@ -67,59 +103,123 @@ export function createWindowedPreview(article, options = {}) {
     placeholder.setAttribute('aria-hidden', 'true');
     return placeholder;
   };
+  const showFallback = (index, error) => {
+    const placeholder = placeholders.get(index);
+    if (!placeholder || placeholder.parentElement !== article) return;
+    failed.add(index);
+    placeholder.classList.add('md-window-fallback');
+    placeholder.dataset.windowFallback = 'source';
+    placeholder.removeAttribute('aria-hidden');
+    placeholder.textContent = `源码块 ${blockLabel(index)} 渲染失败，已降级显示（滚动可重试）`;
+    onMaterializeError(placeholder, index, error);
+  };
   const recycle = (index) => {
-    if (!materialized.has(index)) return;
+    if (!materialized.has(index)) return false;
     const node = nodes.get(index);
     const placeholder = placeholders.get(index);
-    if (!node || !placeholder || node.parentElement !== article) return;
+    if (!node || !placeholder || node.parentElement !== article) return false;
     heights[index] = Math.max(24, Math.round(node.getBoundingClientRect().height || heights[index]));
     placeholder.style.height = `${heights[index]}px`;
+    placeholder.classList.remove('md-window-fallback');
+    placeholder.removeAttribute('data-window-fallback');
+    placeholder.textContent = '';
+    placeholder.setAttribute('aria-hidden', 'true');
     node.replaceWith(placeholder);
     materialized.delete(index);
+    return true;
   };
   const materialize = (index) => {
-    if (materialized.has(index)) return;
+    if (materialized.has(index)) return false;
     const node = nodes.get(index);
     const placeholder = placeholders.get(index);
-    if (!node || !placeholder || placeholder.parentElement !== article) return;
-    placeholder.replaceWith(node);
-    materialized.add(index);
-    try { onMaterialize(node, index); } catch { /* 增强失败不阻塞滚动 */ }
+    if (!node || !placeholder) return false;
+    if (placeholder.parentElement !== article) {
+      if (node.parentElement !== article) { showFallback(index, new Error('placeholder detached')); return false; }
+      materialized.add(index);
+      return true;
+    }
+    try {
+      placeholder.replaceWith(node);
+      materialized.add(index);
+      failed.delete(index);
+      const result = onMaterialize(node, index);
+      if (result && typeof result.catch === 'function') result.catch((error) => onMaterializeError(node, index, error));
+      return true;
+    } catch (error) {
+      materialized.add(index);
+      onMaterializeError(node, index, error);
+      return true;
+    }
   };
   for (let index = 0; index < blocks.length; index += 1) {
     nodes.set(index, blocks[index]);
     placeholders.set(index, makePlaceholder(index));
   }
-  // 先按初始滚动位置替换离屏块；此时高度已测量。
-  const applyRange = () => {
-    if (destroyed) return;
+  for (let index = 0; index < blocks.length; index += 1) {
+    if (blocks[index]?.parentElement === article) blocks[index].replaceWith(placeholders.get(index));
+  }
+
+  const update = () => {
+    if (destroyed || !article.isConnected) return;
     scheduled = false;
-    const viewport = scrollParent.clientHeight || window.innerHeight || 800;
-    const visualTop = Math.max(0, -(article.getBoundingClientRect?.().top ?? 0));
-    const range = computeWindowRange(heights, visualTop, viewport, overscanScreens);
-    for (const index of [...materialized]) {
-      if (index < range.start || index > range.end) recycle(index);
+    const stable = viewportBounds(scrollParent);
+    if (!stable.height) return;
+    const margin = stable.height * overscanScreens;
+    const expanded = { top: stable.top - margin, bottom: stable.bottom + margin };
+    let changed = true;
+    let passes = 0;
+    while (changed && passes < VISIBLE_PASSES) {
+      changed = false;
+      passes += 1;
+      for (const index of [...materialized]) {
+        const node = nodes.get(index);
+        if (!node || node.parentElement !== article) continue;
+        const rect = node.getBoundingClientRect();
+        if (!intersects(rect, expanded.top, expanded.bottom)) {
+          if (recycle(index)) changed = true;
+        }
+      }
+      for (let index = 0; index < blocks.length; index += 1) {
+        if (materialized.has(index) || failed.has(index)) continue;
+        const placeholder = placeholders.get(index);
+        if (!placeholder || placeholder.parentElement !== article) continue;
+        if (intersects(placeholder.getBoundingClientRect(), expanded.top, expanded.bottom)) {
+          if (materialize(index)) changed = true;
+        }
+      }
     }
-    for (let index = range.start; index <= range.end; index += 1) materialize(index);
-    article.dataset.windowRange = `${range.start}-${range.end}`;
+    // 稳定可见区是硬约束：仍有占位则最后再物化/源码降级，绝不能留空白。
+    for (let index = 0; index < blocks.length; index += 1) {
+      if (materialized.has(index) || failed.has(index)) continue;
+      const placeholder = placeholders.get(index);
+      if (!placeholder || placeholder.parentElement !== article) continue;
+      const rect = placeholder.getBoundingClientRect();
+      if (!intersects(rect, stable.top, stable.bottom)) continue;
+      if (!materialize(index) && placeholder.parentElement === article) showFallback(index, new Error('materialize failed in stable viewport'));
+    }
+    let visiblePlaceholders = 0;
+    for (let index = 0; index < blocks.length; index += 1) {
+      const placeholder = placeholders.get(index);
+      if (placeholder?.parentElement !== article) continue;
+      if (placeholder.classList.contains('md-window-fallback')) continue;
+      if (intersects(placeholder.getBoundingClientRect(), stable.top, stable.bottom)) visiblePlaceholders += 1;
+    }
+    const indexes = [...materialized].sort((a, b) => a - b);
+    article.dataset.windowRange = indexes.length ? `${indexes[0]}-${indexes[indexes.length - 1]}` : '0--1';
     article.dataset.windowMaterialized = String(materialized.size);
     article.dataset.windowPlaceholders = String(article.querySelectorAll('[data-window-placeholder]').length);
+    article.dataset.windowVisiblePlaceholders = String(visiblePlaceholders);
     article.dataset.windowTotal = String(blocks.length);
+    article.dataset.windowPasses = String(passes);
   };
   const schedule = () => {
     if (scheduled || destroyed) return;
     scheduled = true;
-    setTimeout(applyRange, 16);
+    setTimeout(update, 16);
   };
+
   article.dataset.windowTotal = String(blocks.length);
-  for (let index = 0; index < blocks.length; index += 1) {
-    if (index < 0) materialize(index);
-  }
-  // 初始先全部换成占位，再物化窗口，保证首屏只排版窗口内 block。
-  for (let index = 0; index < blocks.length; index += 1) {
-    if (blocks[index]?.parentElement === article) blocks[index].replaceWith(placeholders.get(index));
-  }
-  applyRange();
+  update();
   const scrollTargets = [];
   for (let node = article.parentElement; node; node = node.parentElement) {
     node.addEventListener('scroll', schedule, { passive: true });
@@ -134,13 +234,24 @@ export function createWindowedPreview(article, options = {}) {
     const top = Math.round(-(article.getBoundingClientRect().top));
     if (Math.abs(top - lastVisualTop) > 2) { lastVisualTop = top; schedule(); }
   }, 250);
+  const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(() => schedule()) : null;
+  resizeObserver?.observe(article);
   return {
     active: true,
     total: blocks.length,
     get materialized() { return materialized.size; },
     get placeholders() { return article.querySelectorAll('[data-window-placeholder]').length; },
     update: schedule,
-    stats() { return { active: true, total: blocks.length, materialized: materialized.size, placeholders: article.querySelectorAll('[data-window-placeholder]').length, range: article.dataset.windowRange }; },
+    stats() {
+      return {
+        active: true,
+        total: blocks.length,
+        materialized: materialized.size,
+        placeholders: article.querySelectorAll('[data-window-placeholder]').length,
+        visiblePlaceholders: Number(article.dataset.windowVisiblePlaceholders ?? 0),
+        range: article.dataset.windowRange,
+      };
+    },
     destroy() {
       destroyed = true;
       scrollParent.removeEventListener('scroll', schedule);
@@ -148,6 +259,7 @@ export function createWindowedPreview(article, options = {}) {
       document.removeEventListener('scroll', schedule, { capture: true });
       window.removeEventListener('resize', schedule);
       clearInterval(poll);
+      resizeObserver?.disconnect();
       for (let index = 0; index < blocks.length; index += 1) materialize(index);
     },
   };
