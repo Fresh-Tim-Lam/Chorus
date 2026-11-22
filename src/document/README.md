@@ -48,3 +48,5 @@
 - FilePage 对 Markdown 默认走阅读渲染；`sourcePath` 用于相对链接解析；>256 KiB 只显示降级提示 + 完整源码，不阻塞打开（D7 默认）。
 - S1b（数学/Mermaid/图片/高亮）与 S3 编辑同步未做，等待拍板。
 - 子文件夹索引：[`reading/README.md`](reading/README.md)。
+
+- [`vendor/README.md`](vendor/README.md)：第三方/上游来源留痕与 B1 vendor 预览骨架。

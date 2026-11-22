@@ -1,6 +1,8 @@
 /** UI-30 文件 tab：只读调用现有 /api/workspace/file；本模块不新增后端。 */
 import { api } from '../../api.js';
 import { escapeHtml } from '../../render-utils.js';
+import { resolveReadingEngine, READING_ENGINE_MEMORIA } from '../../reading/memoria-preview/flag.js';
+import { renderMemoriaVendorPreview } from '../../reading/memoria-preview/loader.js';
 
 const DOCUMENT_MODULE_URL = '/document/index.js';
 const LARGE_MARKDOWN_BYTES = 256 * 1024;
@@ -102,6 +104,29 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
       renderSourceFallback(view, { title: 'Markdown 渲染失败，已降级为源码', detail: error instanceof Error ? error.message : String(error) }, 'file-markdown-error');
       return;
     }
+    let previewHtml = result.html;
+    let previewEngine = 's1a';
+    if (resolveReadingEngine() === READING_ENGINE_MEMORIA) {
+      try {
+        const vendor = await renderMemoriaVendorPreview({
+          markdown: view.content,
+          headingIds: (result.toc ?? []).map((entry) => entry.id),
+          sourceMap: result.sourceMap?.blocks ?? [],
+          maxBytes: LARGE_MARKDOWN_BYTES,
+        });
+        if (vendor?.html) {
+          previewHtml = vendor.html;
+          previewEngine = 'memoria-vendor';
+          element.dataset.previewMapped = String(vendor.mappedBlocks);
+          element.dataset.previewUnmapped = String(vendor.unmappedBlocks);
+          if (vendor.diagnostics?.length) console.warn('[reading] vendor diagnostics:', vendor.diagnostics);
+        }
+      } catch (error) {
+        element.dataset.previewEngineFallback = 's1a';
+        console.warn('[reading] memoria-vendor failed; fallback S1a:', error);
+      }
+    }
+    element.dataset.previewEngine = previewEngine;
     const tocHtml = typeof docModule.renderTocHtml === 'function' ? docModule.renderTocHtml(result.toc ?? []) : '';
     const tocBody = tocHtml.replace(/^<nav\b[^>]*>/, '').replace(/<\/nav>\s*$/, '').replace(/<p class="doc-toc-title">[\s\S]*?<\/p>/, '');
     const toggleLabel = tocExpanded ? '折叠目录' : '展开目录';
@@ -110,7 +135,7 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
       : '';
     const layoutClass = result.toc?.length ? 'file-doc-layout' : 'file-doc-layout file-doc-layout--single';
     const tocState = result.toc?.length ? (tocExpanded ? 'expanded' : 'collapsed') : 'none';
-    element.innerHTML = `<div class="content-submeta"><span data-testid="file-lines">${view.lines} 行</span><span>${formatBytes(view.size)}</span><span>只读</span></div><div class="${layoutClass}" data-toc-state="${tocState}">${toc}<article class="file-markdown doc-reading" data-testid="file-markdown">${result.html}</article></div><details class="file-doc-source"><summary>查看源码</summary><pre class="content-code" data-testid="file-code"></pre></details>`;
+    element.innerHTML = `<div class="content-submeta"><span data-testid="file-lines">${view.lines} 行</span><span>${formatBytes(view.size)}</span><span>只读</span></div><div class="${layoutClass}" data-toc-state="${tocState}">${toc}<article class="file-markdown doc-reading" data-testid="file-markdown" data-preview-engine="${previewEngine}">${previewHtml}</article></div><details class="file-doc-source"><summary>查看源码</summary><pre class="content-code" data-testid="file-code"></pre></details>`;
     const code = element.querySelector('[data-testid="file-code"]');
     if (code) code.textContent = view.content === '' ? '（空文件）' : view.content;
     element.dataset.rendered = 'markdown';

@@ -33,3 +33,5 @@
 - `chorus-app.ico`：窗口/任务栏图标。
 - `chorus-mark-dark-256.png`：landing 品牌图。
 - [`ui/README.md`](ui/README.md)：P0-B 插画目录（empty-decisions / empty-history / error）。
+
+- [`reading/README.md`](reading/README.md)：B1 实验阅读引擎的本地 marked 资产与 NOTICE。

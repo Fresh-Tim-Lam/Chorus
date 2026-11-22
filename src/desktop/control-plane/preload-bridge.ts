@@ -7,6 +7,7 @@ export interface ChorusBridge {
     appName: string;
     version: string;
     platform: NodeJS.Platform;
+    readingEngine: 's1a' | 'memoria-vendor';
     runtime: Readonly<{ electron: string; chrome: string; node: string }>;
   }>;
   decisions: Readonly<{
@@ -21,6 +22,7 @@ export function createChorusBridge(): ChorusBridge {
       appName: 'Chorus',
       version: process.env.CHORUS_APP_VERSION ?? '0.0.0',
       platform: process.platform,
+      readingEngine: process.env.CHORUS_READING_ENGINE === 'memoria-vendor' ? 'memoria-vendor' : 's1a',
       runtime: Object.freeze({
         electron: process.versions.electron ?? '',
         chrome: process.versions.chrome ?? '',

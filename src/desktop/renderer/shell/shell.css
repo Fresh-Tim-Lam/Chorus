@@ -813,6 +813,15 @@ body {
 .doc-task-item { list-style: none; }
 .doc-task-item > input[type='checkbox'] { margin-right: 8px; accent-color: var(--color-highlight); }
 .doc-frontmatter { display: none; }
+.md-frontmatter { display: none; }
+.md-code { margin: 12px 0; padding: 10px 12px; overflow: auto; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg-deep); font-size: var(--fs-sm); }
+.md-code code { font-family: var(--font-mono, ui-monospace, Consolas, monospace); }
+.file-markdown table { width: 100%; margin: 12px 0; border-collapse: collapse; font-size: var(--fs-sm); }
+.file-markdown th, .file-markdown td { padding: 6px 10px; border: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+.file-markdown th { background: var(--color-bg-raised); color: var(--color-text-primary); }
+.md-raw-html { margin: 12px 0; padding: 8px 12px; overflow: auto; border: 1px dashed var(--color-border); color: var(--color-text-tertiary); font-size: var(--fs-sm); white-space: pre-wrap; }
+.md-image-degraded, .md-link-blocked, .md-link-external { color: var(--color-text-tertiary); }
+
 .file-doc-source { margin: 8px 14px 24px; color: var(--color-text-secondary); font-size: var(--fs-xs); }
 .file-doc-source summary { cursor: pointer; padding: 4px 0; }
 .file-doc-source .content-code { max-height: 320px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); }

@@ -57,3 +57,5 @@
 - 页面：Empty/Single/Dual；Dual 两 Page 各自≤10 tabs、各自单一类型，绝不混排；无全局 splitMove；Activity 不触发页面；sidebar 条目/页面内导航均走 Trigger；source 永不替换；窄窗 `canFitDual=false` no-op+toast，Dual 缩窄 collapse 到 active Page；tab bar 溢出 wheel deltaY 横滚、2px 滚动条、active scrollIntoView；
 - 页面无外部 harness 名称/图标/字样；F12/devtools、主题 token、批注注入不回归；
 - 已知限制：UI-28 架构图是静态 declared 占位（8 节点/10 边，非真实注册表/消息流；无 Fit/缩放）；File 为只读（binary/too-large 状态）；Agent detail 为 declared；**Lead Session 的真实 runtime 结果依赖本机 runtime native binding（本环境探测为 failed，UI 如实展示错误）**，其他 Agent P1；无全局聊天面板、无多工作区切换（Architecture 列表仅 Chorus 占位）；无持久化/自由停靠/同步滚动；旧屏代码保留但不挂载，P1 再处理；**旧 `view/open|navigate|close|focus|merge` reducer 仅在未启用 page mode 的 legacy 测试/兼容 backstop 中存在，真实 UI 不写 activeRegion/type replacement**；真实视觉与截图验收交 Lead/用户。
+
+- [`reading/README.md`](reading/README.md)：阅读引擎 feature flag 与 B1 vendor 按需加载适配。
