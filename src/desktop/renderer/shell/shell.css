@@ -1890,3 +1890,20 @@ button.arch-node:hover {
 .activity-button:disabled .activity-badge { opacity: .6; }
 
 .activity-badge[hidden] { display: none; }
+.file-view-switch { display: inline-flex; gap: 2px; margin-left: auto; }
+.file-view-button { border: 1px solid var(--color-border); background: transparent; color: var(--color-text-secondary); border-radius: var(--radius-sm); padding: 1px 8px; font-size: var(--fs-xs); cursor: pointer; }
+.file-view-button.is-active { background: var(--color-bg-raised); color: var(--color-text-primary); }
+.file-view { min-width: 0; }
+.file-view[data-view-mode="preview"] .file-source-pane { display: none; }
+.file-view[data-view-mode="source"] .file-preview-pane { display: none; }
+.file-view[data-view-mode="source"] .file-source-pane { display: block; }
+.file-view[data-view-mode="split"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.file-view[data-view-mode="split"] .file-preview-pane, .file-view[data-view-mode="split"] .file-source-pane { max-height: 72vh; overflow: auto; border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+.file-source-pane { min-width: 0; }
+.file-source-lines { margin: 0; padding: 8px 0; font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: var(--fs-sm); line-height: 20px; white-space: pre; }
+.file-source-line { display: flex; gap: 10px; min-height: 20px; padding: 0 10px; }
+.file-source-gutter { flex: 0 0 3ch; color: var(--color-text-tertiary); text-align: right; user-select: none; }
+.file-source-text { white-space: pre; }
+.file-source-line:hover { background: var(--color-bg-raised); }
+.md-window-placeholder { margin: 8px 0; border: 1px dashed var(--color-border); border-radius: var(--radius-sm); background: repeating-linear-gradient(135deg, transparent 0 10px, var(--color-bg-raised) 10px 20px); }
+.file-citation-button { position: fixed; z-index: 80; border: 1px solid var(--color-border-strong, var(--color-border)); border-radius: var(--radius-sm); background: var(--color-bg-raised); color: var(--color-text-primary); padding: 4px 10px; font-size: var(--fs-sm); cursor: pointer; box-shadow: var(--shadow-md, 0 4px 16px rgba(0,0,0,.3)); }

@@ -1,0 +1,102 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { computeWindowRange, WINDOW_THRESHOLD } from '../../src/desktop/renderer/reading/memoria-preview/windowing.js';
+import { blockToLine, createEchoGuard, lineToBlock } from '../../src/desktop/renderer/reading/memoria-preview/split-sync.js';
+import { buildCitation, citationText, citationToken, sha256Prefix } from '../../src/desktop/renderer/reading/memoria-preview/citation.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const read = (relative: string): string => readFileSync(path.join(root, relative), 'utf8');
+
+describe('EXP-002 B3 窗口化', () => {
+  it('computeWindowRange 只选择可视区 ± overscan 屏', () => {
+    const heights = Array.from({ length: 10 }, () => 100);
+    const range = computeWindowRange(heights, 300, 100, 1);
+    expect(range.start).toBe(1);
+    expect(range.end).toBe(5);
+    expect(WINDOW_THRESHOLD).toBeGreaterThan(8);
+    const empty = computeWindowRange([], 0, 100, 2);
+    expect(empty.totalHeight).toBe(0);
+  });
+
+  it('窗口控制器/大 fixture 存在且 FilePage 接入', () => {
+    const filePage = read('src/desktop/renderer/shell/content/file-content.js');
+    expect(filePage).toContain('mountB3ForFile');
+    expect(read('src/desktop/renderer/reading/memoria-preview/windowing.js')).toContain('createWindowedPreview');
+    expect(read('tests/fixtures/reading/window-large.md').split('\n').length).toBeGreaterThan(200);
+  });
+});
+
+describe('EXP-002 B3 Split 同步', () => {
+  const blocks = [
+    { id: 'b1', start: 1, end: 3 },
+    { id: 'b2', start: 5, end: 9 },
+    { id: 'b3', start: 11, end: 11 },
+  ];
+
+  it('lineToBlock / blockToLine 双向 block 级映射', () => {
+    expect(lineToBlock(blocks, 6)).toMatchObject({ id: 'b2', fraction: 0.25 });
+    expect(lineToBlock(blocks, 2)).toMatchObject({ id: 'b1' });
+    expect(blockToLine(blocks, 'b2', 0.5)).toBe(7);
+    expect(blockToLine(blocks, 'b3')).toBe(11);
+  });
+
+  it('echo guard 可抑制程序化滚动回声并计数', () => {
+    let now = 0;
+    const guard = createEchoGuard(() => now);
+    expect(guard.isSuppressed()).toBe(false);
+    guard.suppress(100);
+    expect(guard.isSuppressed()).toBe(true);
+    guard.recordEcho('source');
+    expect(guard.echoed).toBe(1);
+    now = 101;
+    expect(guard.isSuppressed()).toBe(false);
+    expect(read('src/desktop/renderer/reading/memoria-preview/split-sync.js')).toContain('ResizeObserver');
+  });
+});
+
+describe('EXP-002 B3 选区引用', () => {
+  it('生成 block 级 token/原文/sha256 前缀，false-exact=0', async () => {
+    const sha = await sha256Prefix('abc');
+    expect(sha.length).toBe(16);
+    const record = buildCitation({ path: 'docs/a.md', startLine: 3, endLine: 5, text: '  原文   片段  ', sha256Prefix: sha });
+    expect(record.precision).toBe('block');
+    expect(record.falseExact).toBe(0);
+    expect(record.token).toBe('@docs/a.md#L3-L5');
+    const text = citationText(record);
+    expect(text).toContain('@docs/a.md#L3-L5');
+    expect(text).toContain('> 原文 片段');
+    expect(text).toContain(`sha256:${sha}`);
+    expect(text).toContain('false-exact=0');
+  });
+
+  it('单行 token 与 file sha 前缀格式', () => {
+    expect(citationToken({ path: 'a.md', startLine: 7, endLine: 7 })).toBe('@a.md#L7');
+    const citation = read('src/desktop/renderer/reading/memoria-preview/citation.js');
+    expect(citation).toContain('file-citation-button');
+    expect(citation).toContain('__CHORUS_LAST_CITATION__');
+    expect(citation).toContain("precision: 'block'");
+    expect(citation).toContain('falseExact: 0');
+  });
+});
+
+describe('EXP-002 B3 视图与门禁', () => {
+  it('FilePage 有 Preview|Source|Split 且保持 S1a 默认路径', () => {
+    const views = read('src/desktop/renderer/reading/memoria-preview/b3/views.js');
+    expect(views).toContain("['preview', '预览']");
+    expect(views).toContain("['source', '源码']");
+    expect(views).toContain("['split', '分栏']");
+    expect(views).toContain('mountSplitSync');
+    const filePage = read('src/desktop/renderer/shell/content/file-content.js');
+    expect(filePage).toContain("previewEngine === 'memoria-vendor'");
+    expect(filePage).toContain('enhanceVendorPreview(article)');
+  });
+
+  it('B3 模块 ≤300 行', () => {
+    for (const file of ['windowing.js', 'split-sync.js', 'citation.js']) {
+      expect(read(`src/desktop/renderer/reading/memoria-preview/${file}`).split('\n').length - 1, file).toBeLessThanOrEqual(300);
+    }
+    expect(read('src/desktop/renderer/reading/memoria-preview/b3/views.js').split('\n').length - 1).toBeLessThanOrEqual(300);
+  });
+});

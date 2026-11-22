@@ -4,6 +4,7 @@ import { escapeHtml } from '../../render-utils.js';
 import { resolveReadingEngine, READING_ENGINE_MEMORIA } from '../../reading/memoria-preview/flag.js';
 import { enhanceVendorPreview, renderMemoriaVendorPreview } from '../../reading/memoria-preview/loader.js';
 import { cacheKey as previewCacheKey, getCachedPreview, setCachedPreview } from '../../reading/memoria-preview/cache.js';
+import { mountB3ForFile } from '../../reading/memoria-preview/b3/views.js';
 
 const DOCUMENT_MODULE_URL = '/document/index.js';
 const LARGE_MARKDOWN_BYTES = 256 * 1024;
@@ -65,6 +66,7 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
   const path = tab.path ?? tab.id.replace(/^file:/, '');
   element.dataset.path = path;
   let destroyed = false;
+  let b3Controller = null;
   let tocExpanded = !window.matchMedia?.('(max-width: 899px)').matches;
 
   const setStatus = (text, tone = 'neutral') => {
@@ -92,6 +94,8 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
     if (code) code.textContent = view.content === '' ? '（空文件）' : view.content;
   };
   const renderMarkdown = async (view, payload) => {
+    b3Controller?.destroy();
+    b3Controller = null;
     const docModule = await loadDocumentModule();
     const bytes = typeof payload?.size === 'number' ? payload.size : new TextEncoder().encode(view.content).length;
     if (bytes > LARGE_MARKDOWN_BYTES) {
@@ -149,6 +153,18 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
     element.innerHTML = `<div class="content-submeta"><span data-testid="file-lines">${view.lines} 行</span><span>${formatBytes(view.size)}</span><span>只读</span></div><div class="${layoutClass}" data-toc-state="${tocState}">${toc}<article class="file-markdown doc-reading" data-testid="file-markdown" data-preview-engine="${previewEngine}">${previewHtml}</article></div><details class="file-doc-source"><summary>查看源码</summary><pre class="content-code" data-testid="file-code"></pre></details>`;
     const code = element.querySelector('[data-testid="file-code"]');
     if (code) code.textContent = view.content === '' ? '（空文件）' : view.content;
+    if (previewEngine === 'memoria-vendor') {
+      const article = element.querySelector('[data-testid="file-markdown"]');
+      try {
+        b3Controller = await mountB3ForFile({
+          element, article, content: view.content, path, vendor: true,
+          enhance: (node) => enhanceVendorPreview(node), status: setStatus,
+        });
+      } catch (error) {
+        element.dataset.b3Error = String(error);
+        console.warn('[reading] B3 views failed; fallback flat preview:', error);
+      }
+    }
     if (needsVendorEnhance) {
       const article = element.querySelector('[data-testid="file-markdown"]');
       const enhanced = await enhanceVendorPreview(article);
@@ -157,6 +173,7 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
       element.dataset.previewMermaidFailed = String(enhanced.mermaid?.failed ?? 0);
       element.dataset.previewHighlight = String(enhanced.highlight);
       if (enhanced.errors?.length) element.dataset.previewEnhanceErrors = enhanced.errors.join(' | ');
+      await b3Controller?.finishEnhance?.();
     }
     element.dataset.rendered = 'markdown';
   };
