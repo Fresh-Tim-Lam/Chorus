@@ -17,6 +17,8 @@ describe('UI-70 FilePage TOC sticky rail', () => {
     expect(fileContent).toContain('aria-expanded="${tocExpanded}"');
     expect(fileContent).toContain('data-tooltip="${toggleLabel}"');
     expect(fileContent).toContain('data-testid="file-toc"');
+    expect(fileContent.indexOf('data-file-toc-toggle')).toBeLessThan(fileContent.indexOf('file-doc-toc-label'));
+    expect(fileContent).toMatch(/file-doc-toc-head"><button class="file-doc-toc-toggle"/);
     expect(fileContent).toContain('data-toc-state');
     expect(fileContent).toContain("window.matchMedia?.('(max-width: 899px)')");
     expect(fileContent).toContain('nav.hidden = !expanded');
@@ -38,6 +40,7 @@ describe('UI-70 FilePage TOC sticky rail', () => {
     expect(shellCss).toContain('--file-doc-toc-width: 210px');
     expect(shellCss).toContain('--file-doc-toc-width: 44px');
     expect(shellCss).toMatch(/\.file-doc-toc \{[^}]*flex: 1;[^}]*overflow: auto;/s);
+    expect(shellCss).toContain("data-toc-state='collapsed'] .file-doc-toc-head { justify-content: flex-start;");
     expect(shellCss).toContain('@media (max-width: 899px)');
     expect(shellCss).toContain('scroll-margin-top: calc(var(--file-doc-toc-top, 12px) + 8px)');
   });

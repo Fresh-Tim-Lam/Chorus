@@ -106,7 +106,7 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
     const tocBody = tocHtml.replace(/^<nav\b[^>]*>/, '').replace(/<\/nav>\s*$/, '').replace(/<p class="doc-toc-title">[\s\S]*?<\/p>/, '');
     const toggleLabel = tocExpanded ? '折叠目录' : '展开目录';
     const toc = result.toc?.length
-      ? `<aside class="file-doc-toc-rail" data-file-toc-rail><div class="file-doc-toc-head"><span class="file-doc-toc-label">目录</span><button class="file-doc-toc-toggle" type="button" data-file-toc-toggle data-testid="file-toc-toggle" aria-controls="file-doc-toc-list" aria-expanded="${tocExpanded}" aria-label="${toggleLabel}" data-tooltip="${toggleLabel}">${tocExpanded ? '‹' : '›'}</button></div><nav class="file-doc-toc" id="file-doc-toc-list" data-testid="file-toc" aria-label="文档目录"${tocExpanded ? '' : ' hidden'}>${tocBody}</nav></aside>`
+      ? `<aside class="file-doc-toc-rail" data-file-toc-rail><div class="file-doc-toc-head"><button class="file-doc-toc-toggle" type="button" data-file-toc-toggle data-testid="file-toc-toggle" aria-controls="file-doc-toc-list" aria-expanded="${tocExpanded}" aria-label="${toggleLabel}" data-tooltip="${toggleLabel}">${tocExpanded ? '‹' : '›'}</button><span class="file-doc-toc-label">目录</span></div><nav class="file-doc-toc" id="file-doc-toc-list" data-testid="file-toc" aria-label="文档目录"${tocExpanded ? '' : ' hidden'}>${tocBody}</nav></aside>`
       : '';
     const layoutClass = result.toc?.length ? 'file-doc-layout' : 'file-doc-layout file-doc-layout--single';
     const tocState = result.toc?.length ? (tocExpanded ? 'expanded' : 'collapsed') : 'none';
