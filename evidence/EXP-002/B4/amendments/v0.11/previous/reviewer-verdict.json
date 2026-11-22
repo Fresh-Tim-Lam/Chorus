@@ -1,0 +1,79 @@
+{
+  "schema": "exp-002-b4-reviewer-verdict/v3",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "protocolVersion": "v0.6 + amendment v0.7",
+  "amendmentVersion": "v0.10",
+  "taskId": "task-226",
+  "supportingTasks": ["task-228", "task-229"],
+  "reviewer": "dev-reviewer",
+  "independent": true,
+  "reviewedAt": "2026-11-23T01:45:00+08:00",
+  "headAtReview": "b775af45c29720d6c2366f6f7e4d17df551aa177",
+  "verdict": "blocked",
+  "technicalStatus": "inconclusive",
+  "b4Signoff": false,
+  "expAccept": false,
+  "checks": {
+    "R1": {
+      "status": "incomplete",
+      "historicalV05": "30/30 windowed, full coverage; no v0.7 compound formula/backtick cases",
+      "missing": "v0.7 R1 compound formula + backtick dialect evidence; silent-wrong=0 not assertable",
+      "pass": false
+    },
+    "R2": { "status": "historical-pass", "source": "v0.5 ready-self-test" },
+    "R3": { "status": "historical-pass", "source": "v0.5 signature/sabotage" },
+    "S1": { "status": "historical-pass", "source": "v0.5 security" },
+    "P1": { "status": "historical-pass", "source": "v0.5 per-fixture cold-open; not final-head rerun" },
+    "P2": { "status": "historical-pass", "source": "v0.5 hot-switch" },
+    "P3": {
+      "status": "pass",
+      "source": "task-228",
+      "fixtures": 4,
+      "cells": 56,
+      "firstSectionRerun": "36 runs / 72 cells; invalid 0; retries 0",
+      "allBPass": true,
+      "c1VisiblePlaceholdersMax": 0,
+      "c1UnrenderedMathMax": 0,
+      "worstPrimaryHeapRatioP95": { "08": 1.46, "06": 1.55, "04": 1.18, "03": 1.36 },
+      "worstPrimaryDomRatioP95": { "08": 0.67, "06": 0.6, "04": 1.6, "03": 1.44 },
+      "contextC0HeapRatioP95Range": "2.79-3.16x",
+      "contextC0DomRatioP95Range": "2.61-9.12x"
+    },
+    "B3": {
+      "status": "approve",
+      "scope": "E2-C1 citation only",
+      "evidenceRoot": "evidence/EXP-002/B3",
+      "reviewerVerdict": "evidence/EXP-002/B3/reviewer-verdict.json",
+      "note": "does not lift B4 R1 blocker"
+    },
+    "L6": { "status": "completed-human", "source": "evidence/EXP-002/B4/amendments/v0.6/l6-user.json" },
+    "T1": { "status": "pass", "test": "100 files / 721 tests", "typecheck": "pass", "build": "pass", "check": "pass" }
+  },
+  "stopConditions": [
+    "R1 v0.7 formula/backtick evidence missing; silent-wrong=0 cannot be asserted."
+  ],
+  "blockers": [
+    "R1 v0.7 compound formula and backtick-delimiter cases not measured; old v0.5 R1 is insufficient under amendment v0.7.",
+    "P1/P2 are historical v0.5 data at an earlier head; not rerun at final measurement head (secondary)."
+  ],
+  "acceptance": {
+    "canEnterExpAccept": false,
+    "reason": "P3 task-228 now passes and B3/L6/T1 pass, but R1 v0.7 formula/backtick evidence is missing; B4 cannot be signed and EXP accept cannot be entered."
+  },
+  "nextRequired": [
+    "Run R1 v0.7 compound formula + backtick dialect cases (windowed, silent-wrong=0) and bind to B4 evidence.",
+    "Re-review and sign B4 only after R1 is complete; decide whether to rerun P1/P2 at final head."
+  ],
+  "evidence": [
+    "evidence/EXP-002/B4/amendments/v0.10/amendment.json",
+    "evidence/EXP-002/B4/amendments/v0.10/reviewer-review.json",
+    "evidence/EXP-002/B4/amendments/v0.10/task228/p3-summary-task228.json",
+    "evidence/EXP-002/B4/amendments/v0.10/task228/first-section-reproduction.json",
+    "evidence/EXP-002/B4/amendments/v0.10/task228/TASK228-REPORT.md",
+    "evidence/EXP-002/B3/reviewer-verdict.json"
+  ],
+  "conclusion": "B4 v0.10 blocked: P3 task-228 passes, B3 E2-C1 approved, L6 completed-human, T1 pass; R1 v0.7 formal evidence missing, so no B4 signoff and no EXP accept.",
+  "createdAt": "2026-11-23T01:45:00+08:00"
+}

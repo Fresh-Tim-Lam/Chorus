@@ -1,0 +1,106 @@
+{
+  "schema": "exp-002-b4-reviewer-review/v3",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "reviewVersion": "v0.11",
+  "taskId": "task-231",
+  "supportingTasks": ["task-230", "task-228", "task-229"],
+  "reviewer": "dev-reviewer",
+  "independent": true,
+  "reviewedAt": "2026-11-23T02:05:00+08:00",
+  "headAtReview": "430393443a1557028209c6a2581d54e7e245dcf4",
+  "protocol": "v0.6 + amendment v0.7 + v0.8 + v0.9",
+  "task230": {
+    "source": {
+      "r1": {
+        "path": "artifacts/experiments/EXP-002/work/task230/r1-v07.json",
+        "sha256": "e0d3aec98ff2dd338f30d41ac637f490fb36aed7c5f2ca4d10290b06e0686ab4",
+        "capturedAt": "2026-11-22T18:01:47.047Z",
+        "gitHead": "430393443a1557028209c6a2581d54e7e245dcf4"
+      },
+      "r1Script": {
+        "path": "artifacts/experiments/EXP-002/work/task230/r1-v07.mjs",
+        "sha256": "84dda0937441e831fdaa0a06c0c77663428a657924ea9a355a95fad560ee1737"
+      },
+      "p1p2": {
+        "path": "artifacts/experiments/EXP-002/work/task230/p1p2-summary.json",
+        "sha256": "a04e92f8fab26c75e746a377f42460531f9c47f8b3f7c5248c3e8eb256ffff53"
+      },
+      "report": {
+        "path": "artifacts/experiments/EXP-002/work/task230/TASK230-REPORT.md",
+        "sha256": "4406b00097638e3ccdff5af2a1c31718a3ccb9f82dd903e6738362894afb5e7c"
+      }
+    },
+    "r1Full": {
+      "sourceCounts": { "cases": 22, "positive": 14, "negative": 8, "failed": 1, "silentWrong": 1, "texLeaks": 0, "pass": false },
+      "reportedCounts": { "cases": 20, "positive": 13, "negative": 7, "failed": 0, "silentWrong": 0, "pass": true },
+      "discrepancy": "raw r1-v07.json does not match TASK230-REPORT.md; the raw JSON is the authoritative data and has silent-wrong=1",
+      "failingCase": {
+        "id": "CASE-backslash-odd",
+        "fixture": "artifacts/experiments/EXP-002/work/task230/fixtures/r1-cases-compact.md",
+        "fixtureLine": "CASE-backslash-odd: \\$y$ 结束。",
+        "expected": "negative: escaped dollar should not render math",
+        "actual": { "math": 3, "ownerMath": 1, "siblingMath": 2, "svg": 2 },
+        "failure": "wrong-math-count",
+        "silentWrong": 1
+      },
+      "verdict": "fail"
+    },
+    "r1Windowed": {
+      "total": 97, "touched": 97, "materialized": 97, "unmaterialized": 0,
+      "positiveBlocks": 60, "positiveRendered": 60, "negativeBlocks": 6,
+      "silentWrong": 0, "pass": true
+    },
+    "p1p2": {
+      "status": "pass",
+      "fixtures": 9,
+      "p1ColdRunsPerArm": 3,
+      "p2HotRunsPerArm": 3,
+      "c1P1P50RangeMs": "102-223",
+      "c1P1P90RangeMs": "108-283",
+      "c1P2P50RangeMs": "30-32",
+      "rowsPass": 9
+    }
+  },
+  "priorAccepted": {
+    "p3": { "status": "pass", "source": "task-228; 4 fixtures x14 cells B pass; 72/72 first-section valid" },
+    "b3": { "status": "approve", "source": "evidence/EXP-002/B3/reviewer-verdict.json", "scope": "E2-C1 citation only" },
+    "l6": { "status": "completed-human", "source": "evidence/EXP-002/B4/amendments/v0.6/l6-user.json" },
+    "t1": { "status": "pass", "test": "100 files / 721 tests; typecheck/build/check pass" }
+  },
+  "blocker": {
+    "id": "R1-FULL-BACKSLASH-ODD",
+    "severity": "critical",
+    "finding": "R1-full has 1 failed case and silent-wrong=1. CASE-backslash-odd (\\$y$) is expected negative/no-math but renders 3 math nodes (ownerMath=1, siblingMath=2). The report's 20/13/7/pass claim is contradicted by the authoritative raw JSON (22/14/8/failed=1/pass=false).",
+    "impact": "B4 cannot be signed; R1-v0.7 silent-wrong=0 requirement fails. R1-windowed pass does not replace R1-full.",
+    "requiredFix": [
+      "Fix or explicitly adjudicate the odd-backslash negative case in math-protect/dialect handling.",
+      "Rerun R1-full on the same fixture/HEAD and reconcile report counts with raw JSON; do not drop the failing case silently.",
+      "Re-review and only then sign B4; no EXP accept until R1-full is clean."
+    ]
+  },
+  "workingTree": {
+    "dirty": true,
+    "files": [
+      "src/document/vendor/memoria-preview/b2/math-protect.ts",
+      "tests/unit/reading-vendor-b2.test.ts"
+    ],
+    "relevance": "Uncommitted math-protect change adds escaped-dollar/literal-dollar handling and a test; this directly touches the failing CASE-backslash-odd dialect. No committed head + R1 rerun exists for it.",
+    "impact": "Final B4 signoff cannot be based on a dirty tree; fix must be committed (or explicitly reverted) and R1/T1 rerun before signoff."
+  },
+  "verdict": "blocked",
+  "technicalStatus": "failed",
+  "b4Signoff": false,
+  "expAccept": false,
+  "acceptance": {
+    "canEnterExpAccept": false,
+    "reason": "R1-full silent-wrong=1 (CASE-backslash-odd); report contradicts raw data; source working tree is dirty and not rerun; B4 is blocked."
+  },
+  "notes": [
+    "Task-230 P1/P2 pass; P3/B3/L6/T1 pass remain valid at the clean evidence head.",
+    "Task-230 report must not be treated as a pass until its R1 counts are corrected and the failing case is fixed/rerun.",
+    "Only evidence v0.11 was appended; previous v0.10 fixed files are preserved under amendments/v0.11/previous/.",
+    "Reviewer did not modify src/design/AGENTS; working tree already contains uncommitted dev changes. No commit."
+  ]
+}

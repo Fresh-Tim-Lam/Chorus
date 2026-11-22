@@ -1,0 +1,99 @@
+{
+  "schema": "exp-002-b4-amendment/v1",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "protocolVersion": "v0.6 + amendment v0.7",
+  "amendmentVersion": "v0.11",
+  "createdAt": "2026-11-23T02:05:00+08:00",
+  "taskId": "task-231",
+  "supportingTasks": ["task-230", "task-228", "task-229"],
+  "authority": "reviewer",
+  "reviewer": "dev-reviewer",
+  "headAtReview": "430393443a1557028209c6a2581d54e7e245dcf4",
+  "purpose": "Final B4 signoff review after R1 v0.7 and P1/P2補証; preserve prior fixed evidence.",
+  "task230": {
+    "r1": {
+      "source": {
+        "path": "amendments/v0.11/task230/r1-v07.json",
+        "sha256": "e0d3aec98ff2dd338f30d41ac637f490fb36aed7c5f2ca4d10290b06e0686ab4",
+        "gitHead": "430393443a1557028209c6a2581d54e7e245dcf4"
+      },
+      "r1Full": { "cases": 22, "positive": 14, "negative": 8, "failed": 1, "silentWrong": 1, "texLeaks": 0, "pass": false },
+      "failingCase": {
+        "id": "CASE-backslash-odd",
+        "fixture": "CASE-backslash-odd: \\$y$ 结束。",
+        "expected": "negative/no-math",
+        "observed": { "math": 3, "ownerMath": 1, "siblingMath": 2, "svg": 2 },
+        "failure": "wrong-math-count"
+      },
+      "r1Windowed": { "total": 97, "touched": 97, "materialized": 97, "unmaterialized": 0, "positiveBlocks": 60, "positiveRendered": 60, "negativeBlocks": 6, "silentWrong": 0, "pass": true }
+    },
+    "p1": { "status": "pass", "fixtures": 9, "coldRunsPerArm": 3, "c1P50RangeMs": "102-223", "c1P90RangeMs": "108-283" },
+    "p2": { "status": "pass", "fixtures": 9, "hotRunsPerArm": 3, "c1P50RangeMs": "30-32" },
+    "reportMismatch": "TASK230-REPORT.md claims R1-full 20/13/7/failed0/pass; authoritative r1-v07.json says 22/14/8/failed1/silent-wrong1/pass=false"
+  },
+  "priorAccepted": {
+    "p3": { "status": "pass", "source": "task-228; 4 fixtures x14 cells B pass; 72/72 first-section valid" },
+    "b3": { "status": "approve", "scope": "E2-C1 citation only", "evidenceRoot": "evidence/EXP-002/B3" },
+    "l6": { "status": "completed-human", "source": "amendments/v0.6/l6-user.json" },
+    "t1": { "status": "pass", "test": "100 files / 721 tests", "typecheck": "pass", "build": "pass", "check": "pass" }
+  },
+  "changes": [
+    {
+      "path": "amendments/v0.11/reviewer-review.json",
+      "kind": "final-b4-review",
+      "action": "append",
+      "authority": "reviewer",
+      "reason": "R1-full has silent-wrong=1 and report/raw mismatch; B4 fails signoff."
+    },
+    {
+      "path": "amendments/v0.11/task230/",
+      "kind": "task230-formal-copy",
+      "action": "append",
+      "reason": "Formal copies of r1-v07.json/mjs, p1p2-summary, report; artifacts originals untouched."
+    },
+    {
+      "path": "reviewer-verdict.json",
+      "kind": "fixed-b4-verdict",
+      "action": "update",
+      "reason": "v0.11 blocked/failed; previous v0.10 preserved under amendments/v0.11/previous/."
+    },
+    {
+      "path": "b4-metrics.json",
+      "kind": "fixed-b4-metrics",
+      "action": "update",
+      "reason": "v0.11 R1 fail; previous preserved."
+    },
+    {
+      "path": "b4-report.md",
+      "kind": "fixed-b4-report",
+      "action": "update",
+      "reason": "v0.11 final report; previous preserved."
+    }
+  ],
+  "supersedes": [],
+  "previousEvidence": {
+    "directory": "amendments/v0.11/previous/",
+    "reviewerVerdictSha256": "60bc550cd222a63dbfee0d20d039711faf0b739409e63cc5e18c17c83b25aac7",
+    "b4MetricsSha256": "968a8bab315abf9d36288f1d3532ca530a56faf79f2b83e5581af101bff8b435",
+    "b4ReportSha256": "c80f5cbe9ad3b59ab5e667eade7d31577d5d5a7e10164c6da636ff93b24911c9"
+  },
+  "b4Verdict": "blocked",
+  "technicalStatus": "failed",
+  "b4Signoff": false,
+  "expAccept": false,
+  "blockers": [
+    "R1-full failed=1/silent-wrong=1 on CASE-backslash-odd; v0.7 silent-wrong=0 not met.",
+    "TASK230-REPORT.md R1 counts contradict authoritative r1-v07.json."
+  ],
+  "acceptance": {
+    "canEnterExpAccept": false,
+    "reason": "P1/P2/P3/B3/L6/T1 pass, but R1-full has a silent-wrong failure and report/raw mismatch; B4 cannot be signed."
+  },
+  "notes": [
+    "task-230 report is not accepted as written; its R1 counts are contradicted by raw data.",
+    "No src/design/AGENTS was modified; no commit.",
+    "B4 verdict is blocked, not accept."
+  ]
+}
