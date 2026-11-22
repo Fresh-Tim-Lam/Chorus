@@ -1,0 +1,49 @@
+{
+  "schema": "exp-002-b3-reviewer-verdict/v1",
+  "evidenceRoot": "evidence/EXP-002/B3",
+  "expId": "EXP-002",
+  "phase": "B3",
+  "taskId": "task-222",
+  "formalizedUnderTask": "task-229",
+  "reviewer": "dev-reviewer",
+  "independent": true,
+  "verdict": "approve",
+  "scope": "E2-C1 citation only",
+  "b3Signoff": true,
+  "b4Signoff": false,
+  "b4Verdict": "blocked",
+  "expAccept": false,
+  "protocol": "v0.6 + amendment v0.7",
+  "head": "18f9c052575edc4ddb2c6cdf83c57e42fe921024",
+  "sourceArtifactSha256": "12a8fcc75c2c9768c0a3849f21e65e628c7a93758e2fc27c856b4eee1e33eefd",
+  "checks": {
+    "samples": "33/33",
+    "fixtures": "9/9",
+    "falseExact": "0",
+    "exactPlusBlock": "33/33 (100%)",
+    "anchorMismatch": "0",
+    "fileShaFailures": "0",
+    "tokenFormatFailures": "0",
+    "pathFailures": "0",
+    "selectedBlock": "33/33 attached+materialized",
+    "windowed": "24/24 attached+materialized (F1-F6)",
+    "nonWindowed": "9/9 attached+materialized (F7-F9)",
+    "stale": "9/9 detected",
+    "splitSourceBoundary": "9/9; source pane citation unsupported by design",
+    "sourceQuoteMisses": "3 (F4/F5/F9; non-anchor misses)",
+    "gates": "test 100 files/721 tests; typecheck/build/check exit 0"
+  },
+  "corrections": [
+    "Use 'selected block 33/33 attached+materialized; windowed 24/24; non-windowed 9/9'; do not use 'windowed 33/33'.",
+    "Record sourceQuoteMisses=3 and source pane unsupported; do not hide them."
+  ],
+  "provenanceCaveat": "Source citation JSON lacks explicit mode/credential/env/build fields; envelope marks mode=real with basis and credential.gpuWebgl=null/not-recorded. This is not B4 GPU credential evidence.",
+  "b4Blocker": "task-228 P3 probe Home reset/target validation rerun is still required; B3 approval does not unblock B4.",
+  "evidence": [
+    "evidence/EXP-002/B3/envelope.json",
+    "evidence/EXP-002/B3/reviewer-review.json",
+    "evidence/EXP-002/B3/e2c1-2026-11-22T17-14-14-682Z.json",
+    "evidence/EXP-002/B3/E2C1-REPORT.md"
+  ],
+  "createdAt": "2026-11-23T01:35:00+08:00"
+}

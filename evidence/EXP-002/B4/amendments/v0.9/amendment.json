@@ -1,0 +1,66 @@
+{
+  "schema": "exp-002-b4-amendment/v1",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "protocolVersion": "v0.6",
+  "protocolAmendment": "v0.7",
+  "amendmentVersion": "v0.9",
+  "createdAt": "2026-11-23T01:36:00+08:00",
+  "authority": "reviewer",
+  "taskId": "task-229",
+  "reviewer": "dev-reviewer",
+  "purpose": "Reference the formal B3 E2-C1 evidence from B4 without changing the B4 verdict.",
+  "b3Reference": {
+    "evidenceRoot": "evidence/EXP-002/B3",
+    "sourceArtifact": {
+      "path": "artifacts/experiments/EXP-002/citation/e2c1-2026-11-22T17-14-14-682Z.json",
+      "sha256": "12a8fcc75c2c9768c0a3849f21e65e628c7a93758e2fc27c856b4eee1e33eefd"
+    },
+    "envelope": {
+      "path": "evidence/EXP-002/B3/envelope.json",
+      "sha256": "1e4958beabef44710188faa08fbe19c18018124329e268c4d93152486d46e316"
+    },
+    "reviewerReview": {
+      "path": "evidence/EXP-002/B3/reviewer-review.json",
+      "sha256": "d68f3d4d38862fc0e8d25b4bcbd464bc59dfa59cb249f5f9ce40d868ecdc60c9"
+    },
+    "reviewerVerdict": {
+      "path": "evidence/EXP-002/B3/reviewer-verdict.json",
+      "sha256": "c8ee67adf44b26a87897c8b41ec9fc7f259956efce81e69f96574dabc1b56ac8",
+      "verdict": "approve",
+      "scope": "E2-C1 citation only"
+    }
+  },
+  "changes": [
+    {
+      "path": "evidence/EXP-002/B3/",
+      "kind": "b3-formal-evidence-reference",
+      "action": "reference",
+      "authority": "reviewer",
+      "reason": "B3 E2-C1 citation result formalized under task-229; B4 consumes this path only."
+    }
+  ],
+  "supersedes": [],
+  "doesNotOverride": [
+    "evidence/EXP-002/B4/reviewer-verdict.json",
+    "evidence/EXP-002/B4/amendments/v0.8/",
+    "evidence/EXP-002/B3/"
+  ],
+  "b4Verdict": "blocked",
+  "b4Signoff": false,
+  "expAccept": false,
+  "b4Blockers": [
+    "task-228 P3 probe Home-reset/target-validation rerun not completed; task-221 P3 cells remain invalid.",
+    "B3 citation approval does not lift the B4 P3 blocker."
+  ],
+  "b3Use": {
+    "allowed": "citation evidence and B4 report cross-reference",
+    "notAllowed": "B4 real-machine credential, B4 P3/L6 evidence, or EXP accept"
+  },
+  "notes": [
+    "B3 formal evidence was copied/enveloped under evidence/EXP-002/B3; artifacts originals were not modified.",
+    "B4 remains blocked; no B4/EXP accept is claimed.",
+    "No src/design/AGENTS was modified; no commit."
+  ]
+}

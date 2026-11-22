@@ -1,0 +1,118 @@
+{
+  "schema": "exp-002-b3-e2c1-envelope/v1",
+  "evidenceRoot": "evidence/EXP-002/B3",
+  "expId": "EXP-002",
+  "phase": "B3",
+  "taskId": "task-222",
+  "formalizedUnderTask": "task-229",
+  "protocol": "v0.6 + amendment v0.7",
+  "formalizedAt": "2026-11-23T01:35:00+08:00",
+  "status": "formal-evidence",
+  "mode": "real",
+  "modeBasis": "Electron CDP citation capture (profile-e2c1); source citation JSON has no explicit mode field. B3 does not claim B4 GPU credential.",
+  "credential": {
+    "status": "not-recorded-in-citation-artifact",
+    "gpuWebgl": null,
+    "note": "B3 citation JSON does not carry a GPU/credential field; this envelope must not be used as B4 real-machine credential evidence."
+  },
+  "env": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.19.0",
+    "electron": "44.7.0",
+    "source": "current host values at formalization; source citation JSON has no env field. Not a substitute for a captured env record.",
+    "capturedAtReference": "2026-11-22T17:12:25.998Z"
+  },
+  "build": {
+    "head": "18f9c052575edc4ddb2c6cdf83c57e42fe921024",
+    "commit": "18f9c052575edc4ddb2c6cdf83c57e42fe921024",
+    "shortCommit": "18f9c05",
+    "packageVersion": "0.0.0",
+    "headAtFormalization": true
+  },
+  "sourceArtifact": {
+    "path": "artifacts/experiments/EXP-002/citation/e2c1-2026-11-22T17-14-14-682Z.json",
+    "sha256": "12a8fcc75c2c9768c0a3849f21e65e628c7a93758e2fc27c856b4eee1e33eefd",
+    "bytes": 70130,
+    "capturedAt": "2026-11-22T17:12:25.998Z",
+    "modified": false
+  },
+  "sourceReport": {
+    "path": "artifacts/experiments/EXP-002/citation/E2C1-REPORT.md",
+    "sha256": "7b2b6e3c98f9f54ad5fd5b06fdbed0b73e77ba26992ee2e100e3aac99a2045a1",
+    "bytes": 2727,
+    "modified": false
+  },
+  "resultCopy": {
+    "path": "evidence/EXP-002/B3/e2c1-2026-11-22T17-14-14-682Z.json",
+    "sha256": "12a8fcc75c2c9768c0a3849f21e65e628c7a93758e2fc27c856b4eee1e33eefd",
+    "bytes": 70130,
+    "copiedWithoutModification": true
+  },
+  "reportCopy": {
+    "path": "evidence/EXP-002/B3/E2C1-REPORT.md",
+    "sha256": "f2e17d5585f5f8de619025f59434bd17fe3bf258d7c2ef5e2f59b0d4705bb48d",
+    "bytes": 2834,
+    "copiedWithoutModification": false,
+    "correctedFromSource": true,
+    "correction": "Replaced the source report's '窗口化 33/33' wording with 'selected block 33/33 attached+materialized; windowed 24/24; non-windowed 9/9'. The source artifact/report were not modified."
+  },
+  "summary": {
+    "sampleTarget": 30,
+    "sampleCount": 33,
+    "fixtureCount": 9,
+    "falseExact": 0,
+    "exactPlusBlockCount": 33,
+    "exactPlusBlockRate": 1,
+    "anchorMismatch": 0,
+    "fileShaFailures": 0,
+    "tokenFormatFailures": 0,
+    "pathFailures": 0,
+    "selectedBlockAttached": 33,
+    "selectedBlockMaterialized": 33,
+    "selectedBlockTotal": 33,
+    "windowedSelected": 24,
+    "windowedSelectedAttachedMaterialized": 24,
+    "nonWindowedSelected": 9,
+    "nonWindowedSelectedAttachedMaterialized": 9,
+    "windowedFixtureIds": ["F1", "F2", "F3", "F4", "F5", "F6"],
+    "nonWindowedFixtureIds": ["F7", "F8", "F9"],
+    "staleCount": 9,
+    "staleDetected": 9,
+    "staleRate": 1,
+    "splitBoundaryCount": 9,
+    "sourcePaneUnsupported": 9,
+    "sourceQuoteMisses": 3,
+    "sourceQuoteMissesFixtures": ["F4", "F5", "F9"]
+  },
+  "corrections": {
+    "windowedWording": "selected block 33/33 attached+materialized; windowed 24/24; non-windowed 9/9. Do not write 'windowed 33/33'.",
+    "sourceQuoteMisses": "3 entries are inline-node middle selection records; block/line/path are correct and this is not anchor mismatch.",
+    "sourcePane": "source pane selection does not generate citation; sourceSelectionSupported=false in 9/9; recorded as unsupported by current design."
+  },
+  "gates": {
+    "test": { "files": 100, "tests": 721, "exit": 0 },
+    "typecheck": { "exit": 0 },
+    "build": { "exit": 0 },
+    "check": { "exit": 0 }
+  },
+  "review": {
+    "reviewer": "dev-reviewer",
+    "independent": true,
+    "reviewPath": "evidence/EXP-002/B3/reviewer-review.json",
+    "verdictPath": "evidence/EXP-002/B3/reviewer-verdict.json",
+    "b3Verdict": "approve",
+    "b4Verdict": "blocked",
+    "expAccept": false
+  },
+  "limitations": [
+    "Source citation JSON has no explicit mode/credential/env/build/target field; envelope labels these provenance gaps rather than fabricating them.",
+    "B3 is citation evidence only; it is not B4 P3/L6 evidence and does not unblock B4.",
+    "Stale detection uses derived copies under artifacts/experiments/EXP-002/citation/fixtures; original fixtures are not modified.",
+    "sourceQuoteMisses=3 and source pane unsupported are recorded, not hidden."
+  ],
+  "notes": [
+    "Original artifacts were not modified.",
+    "B4 remains blocked pending task-228 P3 probe rerun; no B4/EXP accept is claimed."
+  ]
+}
