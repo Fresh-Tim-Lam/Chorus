@@ -1,0 +1,53 @@
+{
+  "schema": "exp-002-b4-amendment/v1",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "protocolVersion": "v0.6",
+  "protocolAmendment": "v0.7",
+  "amendmentVersion": "v0.8",
+  "createdAt": "2026-11-23T00:55:00+08:00",
+  "authority": "reviewer",
+  "taskId": "task-221",
+  "reviewer": "dev-reviewer",
+  "decision": "RETURN_FOR_RERUN_BEFORE_SIGNOFF",
+  "verdict": "blocked",
+  "signoff": false,
+  "technicalStatus": "invalid-cell-measurement",
+  "b4Verdict": "blocked",
+  "expAccept": false,
+  "review": {
+    "path": "amendments/v0.8/reviewer-review.json",
+    "sha256": "d4f292a88180184cfbb088439f6840339478b956cc7ac7f4bb10819a4a6d6af2",
+    "decision": "return_for_rerun",
+    "signoff": false
+  },
+  "changes": [
+    {
+      "path": "amendments/v0.8/reviewer-review.json",
+      "kind": "reviewer-precheck",
+      "action": "append",
+      "authority": "reviewer",
+      "reason": "Task-221 v0.7 P3 first-section normal/fast cells did not verify Home reset; 71/72 samples were sampled at nonzero residual/incorrect scroll positions."
+    }
+  ],
+  "supersedes": [],
+  "doesNotOverride": [
+    "evidence/EXP-002/B4/l6.json",
+    "evidence/EXP-002/B4/amendments/v0.5/",
+    "evidence/EXP-002/B4/amendments/v0.6/",
+    "evidence/EXP-002/B4/reviewer-verdict.json"
+  ],
+  "requiredNext": {
+    "action": "dev rerun affected cells with verified Home reset and target assertions",
+    "scope": "4 fixtures (08/06/04/03) x first-section x normal/fast x C0/C0math/C1 x 3 runs",
+    "notOnly06": true,
+    "then": "reviewer re-review and signoff; B4 remains blocked until then"
+  },
+  "notes": [
+    "Task-221 artifacts are temporary artifacts, not formal evidence and were not promoted.",
+    "The 06 issue is not isolated: 08/04/03 have the same defect; 06 has 17/18 affected samples.",
+    "B4 remains blocked; no B4/EXP accept is claimed.",
+    "No src/design/AGENTS was modified; only evidence amendments v0.8 was written."
+  ]
+}

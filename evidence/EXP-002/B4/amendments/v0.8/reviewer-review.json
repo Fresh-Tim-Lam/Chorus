@@ -1,0 +1,151 @@
+{
+  "schema": "exp-002-b4-reviewer-review/v1",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "protocolVersion": "v0.6",
+  "protocolAmendment": "v0.7",
+  "taskId": "task-221",
+  "reviewer": "dev-reviewer",
+  "independent": true,
+  "reviewedAt": "2026-11-23T00:55:00+08:00",
+  "measurementCommit": "a776c40e5b52c2ab8135f4eb8fb188939682227d",
+  "reviewedArtifacts": {
+    "summary": {
+      "path": "artifacts/experiments/EXP-002/work/task221/p3-v07-final-summary.json",
+      "sha256": "7e48cf3a2d5c3f314bcb658cc6e9c19666f76f271c4456bfaed9010f1ae742d2"
+    },
+    "report": {
+      "path": "artifacts/experiments/EXP-002/work/task221/REPORT-v07.md",
+      "sha256": "76e5fd46393865b8ca3fb763b3c2dcc0514eb751ffefebcb3bfa6530f1521a72"
+    },
+    "handoff": {
+      "path": "artifacts/experiments/EXP-002/work/task221/HANDOFF-dev-reviewer.md",
+      "sha256": "dba91b2c5b5793f64b3aa36b5d382cd214e16188fe0a3ee5392db415cb9395c6"
+    },
+    "rawRunGlob": "artifacts/experiments/EXP-002/work/task221/v07f-0{8,6,4,3}-{c0,c0math,c1}-r{1,2,3}/positional-*.json"
+  },
+  "decision": "RETURN_FOR_RERUN_BEFORE_SIGNOFF",
+  "verdict": "blocked",
+  "signoff": false,
+  "technicalStatus": "invalid-cell-measurement",
+  "b4Verdict": "blocked",
+  "expAccept": false,
+  "primaryFinding": {
+    "id": "P3-HOME-RESET-NOT-VERIFIED",
+    "summary": "first-section normal/fast P3 cells did not start from scrollTop=0; Home reset was not verified and normal/fast wheel passes executed 0 events in nearly all runs, so the cells were sampled at a nonzero residual position rather than the declared 2% target.",
+    "scope": "All four course fixtures (08/06/04/03), arms C0/C0math/C1, positions first-section, speeds normal/fast, 3 runs each.",
+    "notOnly06": true,
+    "sampleAudit": {
+      "expectedSamples": 72,
+      "eventsZero": 71,
+      "offTargetMoreThan4Px": 71,
+      "byFixture": {
+        "08": { "samples": 18, "eventsZero": 18, "offTarget": 18 },
+        "06": { "samples": 18, "eventsZero": 17, "offTarget": 17 },
+        "04": { "samples": 18, "eventsZero": 18, "offTarget": 18 },
+        "03": { "samples": 18, "eventsZero": 18, "offTarget": 18 }
+      }
+    },
+    "examples": [
+      {
+        "fixture": "06",
+        "arm": "c0",
+        "run": 1,
+        "speed": "normal",
+        "targetScrollTop": 213,
+        "actualScrollTop": 398,
+        "wheelEvents": 0,
+        "ratioToTarget": 1.87
+      },
+      {
+        "fixture": "06",
+        "arm": "c0math",
+        "run": 2,
+        "speed": "normal",
+        "targetScrollTop": 214,
+        "actualScrollTop": 984,
+        "wheelEvents": 0,
+        "ratioToTarget": 4.6
+      },
+      {
+        "fixture": "06",
+        "arm": "c1",
+        "run": 2,
+        "speed": "fast",
+        "targetScrollTop": 172,
+        "actualScrollTop": 67,
+        "wheelEvents": 0,
+        "ratioToTarget": 0.39
+      },
+      {
+        "fixture": "06",
+        "arm": "c0math",
+        "run": 3,
+        "speed": "normal",
+        "targetScrollTop": 214,
+        "actualScrollTop": 214,
+        "wheelEvents": 3,
+        "ratioToTarget": 1.0,
+        "note": "the one valid 06 cell"
+      }
+    ],
+    "rootCause": {
+      "probe": "artifacts/experiments/EXP-002/work/task221/positional-probe.mjs",
+      "function": "focusAndHome",
+      "description": "Dispatches Home and waits a fixed 120ms, but never asserts or waits for scrollTop to reach 0. If Home leaves a residual scrollTop and that residual is already above the target fraction, wheelTo() exits with zero wheel events and samples the residual position; the position label is still written as first-section.",
+      "notAProductFailure": true,
+      "impact": "Affects measurement validity only; no product behavior conclusion should be drawn from these cells."
+    },
+    "whySlowIsMostlyUnaffected": "first-section/slow happens after after-open and has enough wheel events in the reviewed raw files (e.g. events=4, actual=target); normal/fast inherit the unreset residual and usually produce events=0."
+  },
+  "requiredRerun": {
+    "beforeSignoff": true,
+    "scope": {
+      "fixtures": ["08", "06", "04", "03"],
+      "positions": ["first-section"],
+      "speeds": ["normal", "fast"],
+      "arms": ["c0", "c0math", "c1"],
+      "runsPerCellPerArm": 3,
+      "notOnly06": true
+    },
+    "retain": [
+      "after-open, first-section/slow, formula-dense, middle, end, switch-back cells whose target validation passes may be retained.",
+      "Do not discard valid raw runs; mark invalid cells superseded rather than deleting."
+    ],
+    "correctedProbeRequirements": [
+      "After Home, wait/assert scrollTop === 0 (tolerance 0, or 1px with recorded reason) and record homeReset {attempts, before, after}; if not zero, retry Home or trusted negative wheel; mark invalid if still nonzero.",
+      "Use trusted Input events only for scrolling; no direct scrollTop assignment for the speed profile.",
+      "For target > 0 require wheelEvents > 0 and |scrollTop - target| <= 4px before sampling; otherwise mark cell invalid and retry.",
+      "Record per-sample homeReset, target, actual, events, scrollTop, scrollHeight, settleMs; keep cell raw JSON.",
+      "Report per-cell 3 samples and recompute B p95/peak from valid samples; no threshold change.",
+      "Use same commit a776c40, same fixtures/sourceSha, same C0/C0math/C1 MathJax metadata."
+    ]
+  },
+  "additionalCompletenessFindings": [
+    {
+      "id": "P3-MATERIALIZE-LATENCY-PROXY",
+      "severity": "medium",
+      "finding": "positional-probe.mjs sets materializeLatencyMs = settleMs; p3-v07-final-summary.mjs computes materializeLatencyMsP95 from settleMs. This is not the protocol's DOM-fact materialize latency (scroll action to target block materialized/ready).",
+      "action": "Fix the measurement or explicitly label it settleTime; do not report it as materializeLatencyMs without correction."
+    },
+    {
+      "id": "P3-ANCHOR-DRIFT-NULL",
+      "severity": "medium",
+      "finding": "Raw samples have tocAnchorDrift=null and splitAnchorDrift=null; v0.6 requires recording TOC/Split anchor drift values or an explicit unavailable reason.",
+      "action": "Capture actual drift values or record unavailable with reason in rerun."
+    }
+  ],
+  "acceptance": {
+    "canAcceptTask221BPass": false,
+    "reason": "71/72 first-section normal/fast samples are not at the declared position; B pass cannot be signed from this matrix.",
+    "canAppendPartialEvidence": false,
+    "requiredNext": "dev rerun affected cells with verified Home reset and target assertions; reviewer re-review and only then signoff."
+  },
+  "notes": [
+    "This is a pre-signoff review; no B4 accept and no EXP accept.",
+    "Task-221 artifacts are temporary artifacts, not formal evidence.",
+    "The original HANDOFF asked only about 06; raw audit shows the same defect on 08/04/03, so the rerun scope must include all four fixtures.",
+    "No src/design/AGENTS was modified; only this evidence amendment was written."
+  ]
+}
