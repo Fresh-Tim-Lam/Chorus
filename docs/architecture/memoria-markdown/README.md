@@ -48,7 +48,7 @@
 |---|---|---|---|
 | [`README.md`](README.md) | 方案入口：结论速览、现状对比、最小切片、风险、待拍板 | 方案 v0.1（2026-11-22，未实现） | markdown-porter |
 | [`migration-plan.md`](migration-plan.md) | 完整迁移计划：Memoria/Chorus 盘点、差距矩阵、选项与推荐、slice、测试/性能/集成/风险/待拍板 | 方案 v0.1（2026-11-22，未实现） | markdown-porter |
-| [`preview-and-citation.md`](preview-and-citation.md) | **B 整栈照搬 Memoria 预览栈**（用户拍板）：vendor 范围、用户授权/风险承担、2544 行 L12 拆分、mapper 决策、与 Chorus sourceMap/双栏/选区对接与冲突优先级、AGPL/8.56MB/异步/CSP/安全、实验分支+S1a 对照与替换/并存门槛 | 决策/设计 v0.2（2026-11-22，未实现） | slow-leader |
+| [`preview-and-citation.md`](preview-and-citation.md) | **B 整栈照搬 Memoria 预览栈**（用户拍板）：vendor 范围、用户授权/长期 AGPL 决定、2544 行 L12 拆分、mapper 是什么/何时纳入、与 Chorus sourceMap/双栏/选区对接与冲突优先级、按需加载+窗口化渲染+预览缓存、CSP（nonce/hash/白名单/bridge）、实验分支+S1a 对照与替换/并存门槛 | 决策/设计 v0.3（2026-11-22，未实现） | slow-leader |
 
 ## 变更记录
 
@@ -57,3 +57,4 @@
 | 2026-11-22 | 首版：基于 `.refs/memoria` v0.4.18 与 `src/document` 现状（HEAD `f840674`，89 files/649 tests 基线）产出阅读迁移方案；记录“内核已移植”冲突与 8 项待拍板（markdown-porter，task-175）。 |
 | 2026-11-22 | 增加 `preview-and-citation.md`：预览/源码双栏与选区引用讨论、A/B/C 路线、BKL-01/AOCI 关系、M0–M4 切片与 Q1–Q7（slow-leader，task-200）。 |
 | 2026-11-22 | `preview-and-citation.md` 改为 v0.2：用户否决 C、选择 **B 整栈照搬**；新增用户授权/风险承担、vendor 范围、2544 行拆分、mapper 决策、集成冲突优先级、实验分支+S1a 对照与替换/并存门槛（slow-leader，task-204）。 |
+| 2026-11-22 | `preview-and-citation.md` 改为 v0.3：新增术语白话（mapper/按需加载/窗口化/缓存/CSP）；mapper 详解“是什么/为何 P0 不纳入/何时再纳入”；AGPL 长期风险接受（D-107）；按需加载 vs 窗口化渲染区分，方案加入三件套；CSP nonce/hash/白名单/bridge；Q1–Q8 更新（slow-leader，task-205）。 |
