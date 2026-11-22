@@ -54,7 +54,7 @@ export function composerOptionValues(decision) {
 function freeformBodyMarkup(id, disabled) {
   const safeId = escapeHtml(id);
   const lock = disabled ? ' disabled' : '';
-  return `<div class="decision-compose-freeform-body" data-decision-freeform-body><label class="c-field"><span>自由填写文本（可直接输入；输入即选中自由填写）</span><textarea class="c-textarea decision-compose-textarea" id="decision-note-${safeId}" data-decision-note rows="3" maxlength="2000" aria-describedby="decision-mapping-${safeId} decision-compose-error-${safeId}" placeholder="直接输入即代表选择自由填写；拒绝/修改/部分接受均可写在这里。"${lock}></textarea></label></div>`;
+  return `<div class="decision-compose-freeform-body" data-decision-freeform-body><label class="c-field"><span>自由填写文本（可直接输入；输入即选中自由填写）</span><textarea class="c-textarea decision-compose-textarea" id="decision-note-${safeId}" data-decision-note rows="3" maxlength="2000" aria-describedby="decision-mapping-${safeId} decision-compose-error-${safeId} decision-freeform-error-${safeId}" placeholder="直接输入即代表选择自由填写；拒绝/修改/部分接受均可写在这里。"${lock}></textarea></label><p class="decision-compose-freeform-error" id="decision-freeform-error-${safeId}" data-decision-freeform-error data-testid="decision-freeform-error" role="status" aria-live="polite" hidden></p></div>`;
 }
 
 function freeformCardMarkup(id, disabled) {
@@ -140,11 +140,28 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
   const noteValue = () => (element.querySelector('[data-decision-note]')?.value ?? '').trim();
   const isFreeform = () => selectedOption()?.value === FREEFORM;
   const mapping = () => composerMapping(decision, selectedOption()?.value ?? '', noteValue());
+  const setFreeformError = (visible) => {
+    const form = element.querySelector('[data-decision-composer]');
+    if (!form) return;
+    const error = form.querySelector('[data-decision-freeform-error]');
+    const note = form.querySelector('[data-decision-note]');
+    if (error instanceof HTMLElement) {
+      error.hidden = !visible;
+      error.textContent = visible ? '自由填写不能为空' : '';
+    }
+    if (note instanceof HTMLTextAreaElement) {
+      if (visible) note.setAttribute('aria-invalid', 'true');
+      else note.removeAttribute('aria-invalid');
+    }
+  };
   const updateComposerState = () => {
     const form = element.querySelector('[data-decision-composer]');
     if (!form) return;
     const current = mapping();
     const freeform = isFreeform();
+    setFreeformError(freeform && noteValue() === '' && !submitting);
+    const pageMessage = element.querySelector('[data-decision-page-message]');
+    if (pageMessage?.textContent === '请先填写自由填写内容。' && (!freeform || noteValue() !== '')) setMessage('');
     const submit = form.querySelector('[data-decision-submit]');
     const disabled = current.action === null || submitting || !online();
     if (submit instanceof HTMLButtonElement) {
@@ -155,7 +172,6 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
     if (note instanceof HTMLTextAreaElement) {
       note.disabled = submitting || !online();
       note.required = freeform;
-      if (!freeform || current.action !== null) note.removeAttribute('aria-invalid');
     }
     for (const radio of form.querySelectorAll('input[data-decision-option]')) {
       if (radio instanceof HTMLInputElement) radio.disabled = !online() || submitting;
@@ -173,9 +189,13 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
     if (!online()) { setMessage('工作区离线，无法拍板；可查看，但不会写入或伪造成功。', 'error'); return; }
     const current = mapping();
     if (current.action === null) {
+      if (isFreeform()) {
+        setFreeformError(true);
+        setMessage('请先填写自由填写内容。', 'error');
+        focusFreeform();
+        return;
+      }
       setMessage('请选择选项或自由填写后再提交。', 'error');
-      const note = element.querySelector('[data-decision-note]');
-      if (isFreeform() && note instanceof HTMLTextAreaElement) note.setAttribute('aria-invalid', 'true');
       return;
     }
     submitting = true;

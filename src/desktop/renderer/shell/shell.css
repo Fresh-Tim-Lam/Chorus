@@ -1850,6 +1850,8 @@ button.arch-node:hover {
 .decision-compose-freeform[aria-expanded="true"] .decision-compose-freeform-hint { display: none; }
 .decision-compose-freeform-body { margin: 6px 0 0 21px; }
 .decision-compose-freeform-body .c-field { gap: 4px; }
+.decision-compose-freeform-error { margin: 4px 0 0 21px; color: var(--color-danger); font-size: 10.5px; }
+.decision-compose-freeform-error[hidden] { display: none; }
 .decision-compose-textarea { width: 100%; min-height: 64px; }
 .decision-compose-mapping { margin: 6px 0 0; color: var(--color-text-secondary); font-size: 10.5px; }
 .decision-compose-error { min-height: 16px; margin: 2px 0; color: var(--color-danger); font-size: 10.5px; }
