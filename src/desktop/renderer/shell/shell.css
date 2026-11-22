@@ -814,6 +814,11 @@ body {
 .doc-task-item > input[type='checkbox'] { margin-right: 8px; accent-color: var(--color-highlight); }
 .doc-frontmatter { display: none; }
 .md-frontmatter { display: none; }
+.math-display { margin: 14px 0; overflow-x: auto; text-align: center; }
+.math-inline { white-space: nowrap; }
+.mermaid-rendered { margin: 16px 0; overflow-x: auto; text-align: center; }
+.mermaid-rendered svg { max-width: 100%; height: auto; }
+.mermaid-error { color: var(--color-danger, #d75f5f); white-space: pre-wrap; }
 .md-code { margin: 12px 0; padding: 10px 12px; overflow: auto; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg-deep); font-size: var(--fs-sm); }
 .md-code code { font-family: var(--font-mono, ui-monospace, Consolas, monospace); }
 .file-markdown table { width: 100%; margin: 12px 0; border-collapse: collapse; font-size: var(--fs-sm); }

@@ -25,3 +25,5 @@
 ## 约束
 
 - 新源码 ≤300 行/文件；不得手改 marked 产物；安全一票否决（XSS/executable=0）。
+
+- [2/README.md](b2/README.md)：MathJax/Mermaid/highlight/normalize 的 B2 模块。

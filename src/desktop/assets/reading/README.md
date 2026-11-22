@@ -2,13 +2,13 @@
 
 ## 职责
 
-- 存放 B1/EXP-002 实验阅读引擎按需加载的第三方本地脚本；当前只有 marked v15.0.12。
+- 存放 B1/EXP-002 实验阅读引擎按需加载的第三方本地脚本；当前包含 marked v15.0.12、MathJax 3.2.2、Mermaid 11.16.0。
 - 由 `/assets/reading/...` 只读路由提供，不进入默认 S1a 加载路径。
 
 ## 边界
 
 - 不存放 Chorus 自己的业务逻辑；不写内联脚本、不引 CDN、不改 CSP 白名单。
-- MathJax/Mermaid 本切片不放入；B2 再按需加入。
+- B2 已加入 MathJax/Mermaid 本地产物；只在 `memoria-vendor` 富渲染路径按需加载。
 
 ## 依赖
 
@@ -25,3 +25,5 @@
 - 只允许本地文件；不得改名为 `.js` 后内联；loader 必须可超时/失败回退 S1a。
 
 - [endor/README.md](vendor/README.md)：marked 官方产物与 MIT 许可。
+
+- [vendor/NOTICE.md](NOTICE.md)：B2 第三方资产/许可/体积。

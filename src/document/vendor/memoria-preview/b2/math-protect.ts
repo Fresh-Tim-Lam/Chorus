@@ -1,0 +1,94 @@
+/**
+ * Memoria vendor B2 — 数学占位保护
+ * 上游：Memoria markdown-preview.js 的 protectDisplayBlocks/protectMath/protectInlineMath/findInlineMathClose
+ * commit：bcb5df957e6ca63ad938e12de4647d165dc12680；原 sha256 见 UPSTREAM.md
+ * 原行范围：51-184、2467-2535
+ * 许可：AGPL-3.0（LICENSE-MEMORIA-AGPL.txt）
+ * 修改：TS 化；B2 仅保留基础块级/行内公式保护与恢复，删除 MathJax 自动重试。
+ */
+export interface MathBlock {
+  kind: 'block' | 'inline';
+  tex: string;
+}
+export interface ProtectedMath {
+  markdown: string;
+  blocks: MathBlock[];
+}
+
+const INLINE_START = '\uE000MI';
+const INLINE_END = '\uE001';
+const BLOCK_PREFIX = 'MEMORIA_MATH_BLOCK_';
+
+/** 把 $$...$$、\[...\]、\(...\)、$...$ 换成占位符；fenced code 内不处理。 */
+export function protectMath(body: string): ProtectedMath {
+  const blocks: MathBlock[] = [];
+  const lines = String(body ?? '').replace(/\r\n/g, '\n').split('\n');
+  const out: string[] = [];
+  let inFence = false;
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i] ?? '';
+    if (/^\s*(```|~~~)/.test(line)) {
+      inFence = !inFence;
+      out.push(line);
+      continue;
+    }
+    if (inFence) { out.push(line); continue; }
+    if (line.trim() === '$$') {
+      let j = i + 1;
+      while (j < lines.length && lines[j]?.trim() !== '$$') j += 1;
+      if (j < lines.length) {
+        const index = blocks.push({ kind: 'block', tex: lines.slice(i + 1, j).join('\n') }) - 1;
+        out.push(`${BLOCK_PREFIX}${index}`);
+        for (let k = i + 1; k <= j; k += 1) out.push('');
+        i = j;
+        continue;
+      }
+    }
+    out.push(protectLine(line, blocks));
+  }
+  return { markdown: out.join('\n'), blocks };
+}
+
+function protectLine(line: string, blocks: MathBlock[]): string {
+  return line.split(/(`[^`]*`)/).map((part) => {
+    if (part.startsWith('`') && part.endsWith('`')) return part;
+    let text = part;
+    text = text.replace(/\\\[([\s\S]+?)\\\]/g, (_, tex: string) => stashBlock(blocks, tex));
+    text = text.replace(/\\\(([\s\S]+?)\\\)/g, (_, tex: string) => stashInline(blocks, tex));
+    text = text.replace(/\$\$([^$\n]+)\$\$/g, (_, tex: string) => stashBlock(blocks, tex));
+    text = text.replace(/(^|[^\\$])\$([^$\n]+?)\$(?!\$)/g, (_, prefix: string, tex: string) => `${prefix}${stashInline(blocks, tex)}`);
+    return text;
+  }).join('');
+}
+
+function stashBlock(blocks: MathBlock[], tex: string): string {
+  const index = blocks.push({ kind: 'block', tex }) - 1;
+  return `${BLOCK_PREFIX}${index}`;
+}
+function stashInline(blocks: MathBlock[], tex: string): string {
+  const index = blocks.push({ kind: 'inline', tex }) - 1;
+  return `${INLINE_START}${index}${INLINE_END}`;
+}
+
+/** 将占位符还原为 MathJax 可处理的 \(...\)/\[...\] 包裹。 */
+export function restoreMath(html: string, blocks: readonly MathBlock[]): string {
+  let out = String(html);
+  for (let index = 0; index < blocks.length; index += 1) {
+    const block = blocks[index]!;
+    const escaped = escapeMath(block.tex.trim());
+    const token = block.kind === 'block' ? `${BLOCK_PREFIX}${index}` : `${INLINE_START}${index}${INLINE_END}`;
+    const replacement = block.kind === 'block'
+      ? `<div class="math math-display" data-math-kind="block">\\[${escaped}\\]</div>`
+      : `<span class="math math-inline" data-math-kind="inline">\\(${escaped}\\)</span>`;
+    if (block.kind === 'block') {
+      const wrapped = new RegExp(`<p([^>]*)>\\s*${token}\\s*</p>`, 'g');
+      out = out.replace(wrapped, (_match: string, attrs: string) => replacement.replace('<div ', `<div${attrs} `));
+    }
+    out = out.split(token).join(replacement);
+  }
+  return out;
+}
+
+function escapeMath(tex: string): string {
+  return tex.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}

@@ -2,7 +2,7 @@
 
 ## 职责
 
-- 存放 B1/EXP-002 实验阅读引擎按需加载的第三方本地脚本；当前只有 marked v15.0.12 与许可。
+- 存放 B1/EXP-002 实验阅读引擎按需加载的第三方本地脚本；当前包含 marked v15.0.12、MathJax 3.2.2、Mermaid 11.16.0 及各自许可。
 
 ## 边界
 
@@ -19,3 +19,8 @@
 ## 约束
 
 - 新增第三方文件必须登记来源、版本、sha256、许可。
+
+- [MathJax 3.2.2](mathjax/README.md)
+
+- [Mermaid 11.16.0](mermaid.min.js)（MIT，见 [LICENSE-Mermaid-MIT.txt](LICENSE-Mermaid-MIT.txt)）。
+- [MathJax Apache-2.0](LICENSE-Apache-2.0.txt)；来源/体积见 [NOTICE.md](../NOTICE.md)。

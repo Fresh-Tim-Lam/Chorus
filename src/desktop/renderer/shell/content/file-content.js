@@ -2,7 +2,8 @@
 import { api } from '../../api.js';
 import { escapeHtml } from '../../render-utils.js';
 import { resolveReadingEngine, READING_ENGINE_MEMORIA } from '../../reading/memoria-preview/flag.js';
-import { renderMemoriaVendorPreview } from '../../reading/memoria-preview/loader.js';
+import { enhanceVendorPreview, renderMemoriaVendorPreview } from '../../reading/memoria-preview/loader.js';
+import { cacheKey as previewCacheKey, getCachedPreview, setCachedPreview } from '../../reading/memoria-preview/cache.js';
 
 const DOCUMENT_MODULE_URL = '/document/index.js';
 const LARGE_MARKDOWN_BYTES = 256 * 1024;
@@ -106,19 +107,29 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
     }
     let previewHtml = result.html;
     let previewEngine = 's1a';
+    let needsVendorEnhance = false;
     if (resolveReadingEngine() === READING_ENGINE_MEMORIA) {
+      const cacheKey = previewCacheKey(path, view.content);
+      let vendor = getCachedPreview(cacheKey);
+      const cacheHit = Boolean(vendor);
       try {
-        const vendor = await renderMemoriaVendorPreview({
-          markdown: view.content,
-          headingIds: (result.toc ?? []).map((entry) => entry.id),
-          sourceMap: result.sourceMap?.blocks ?? [],
-          maxBytes: LARGE_MARKDOWN_BYTES,
-        });
+        if (!vendor) {
+          vendor = await renderMemoriaVendorPreview({
+            markdown: view.content,
+            headingIds: (result.toc ?? []).map((entry) => entry.id),
+            sourceMap: result.sourceMap?.blocks ?? [],
+            maxBytes: LARGE_MARKDOWN_BYTES,
+            rich: true,
+          });
+          setCachedPreview(cacheKey, vendor);
+        }
         if (vendor?.html) {
           previewHtml = vendor.html;
           previewEngine = 'memoria-vendor';
+          needsVendorEnhance = true;
           element.dataset.previewMapped = String(vendor.mappedBlocks);
           element.dataset.previewUnmapped = String(vendor.unmappedBlocks);
+          element.dataset.previewCache = cacheHit ? 'hit' : 'miss';
           if (vendor.diagnostics?.length) console.warn('[reading] vendor diagnostics:', vendor.diagnostics);
         }
       } catch (error) {
@@ -138,6 +149,15 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
     element.innerHTML = `<div class="content-submeta"><span data-testid="file-lines">${view.lines} 行</span><span>${formatBytes(view.size)}</span><span>只读</span></div><div class="${layoutClass}" data-toc-state="${tocState}">${toc}<article class="file-markdown doc-reading" data-testid="file-markdown" data-preview-engine="${previewEngine}">${previewHtml}</article></div><details class="file-doc-source"><summary>查看源码</summary><pre class="content-code" data-testid="file-code"></pre></details>`;
     const code = element.querySelector('[data-testid="file-code"]');
     if (code) code.textContent = view.content === '' ? '（空文件）' : view.content;
+    if (needsVendorEnhance) {
+      const article = element.querySelector('[data-testid="file-markdown"]');
+      const enhanced = await enhanceVendorPreview(article);
+      element.dataset.previewMath = String(enhanced.math);
+      element.dataset.previewMermaid = String(enhanced.mermaid?.rendered ?? 0);
+      element.dataset.previewMermaidFailed = String(enhanced.mermaid?.failed ?? 0);
+      element.dataset.previewHighlight = String(enhanced.highlight);
+      if (enhanced.errors?.length) element.dataset.previewEnhanceErrors = enhanced.errors.join(' | ');
+    }
     element.dataset.rendered = 'markdown';
   };
   const renderPayload = async (payload) => {

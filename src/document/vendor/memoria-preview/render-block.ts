@@ -14,11 +14,16 @@ import type { MarkedLike, MarkedRendererLike } from './safety.js';
 export interface RenderBlockContext {
   marked: MarkedLike;
   renderer: MarkedRendererLike;
+  rich?: boolean;
 }
 
 export function renderBlock(block: SourceBlock, ctx: RenderBlockContext): string {
   if (block.kind === 'frontmatter') return `<div class="md-frontmatter" hidden>${escapeHtml(block.markdown)}</div>`;
   if (block.kind === 'hr') return '<hr>';
+  if (ctx.rich === true && block.kind === 'fence' && /^(?:`{3,}|~{3,})\s*mermaid\b/.test(block.markdown)) {
+    const source = block.markdown.split('\n').slice(1, -1).join('\n');
+    return `<pre class="mermaid" data-mermaid-src="${escapeHtml(source)}">${escapeHtml(source)}</pre>`;
+  }
   const options: Record<string, unknown> = { gfm: true, breaks: true, renderer: ctx.renderer };
   return ctx.marked.parse(block.markdown, options).trim();
 }

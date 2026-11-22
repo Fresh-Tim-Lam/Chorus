@@ -11,6 +11,8 @@ import { splitSourceBlocks, type SourceBlock } from './block-scan.js';
 import { attachBlockAttrs, type SourceMapBlockLike } from './line-attrs.js';
 import { renderBlock } from './render-block.js';
 import { createSafeRenderer, type MarkedLike } from './safety.js';
+import { protectMath, restoreMath } from './b2/math-protect.js';
+import { normalizeMathMarkdown } from './b2/math-normalize.js';
 
 export interface MemoriaPreviewInput {
   markdown: string;
@@ -18,6 +20,8 @@ export interface MemoriaPreviewInput {
   headingIds?: readonly string[];
   sourceMap?: readonly SourceMapBlockLike[];
   maxBytes?: number;
+  /** B2：启用公式保护/Mermaid 占位/代码高亮增强（默认 false，保持 B1 行为）。 */
+  rich?: boolean;
 }
 export interface MemoriaPreviewResult {
   engine: 'memoria-vendor';
@@ -39,16 +43,18 @@ export function renderMemoriaPreview(input: MemoriaPreviewInput): MemoriaPreview
   if (bytes > maxBytes) {
     return { engine: 'memoria-vendor', html: '', blockCount: 0, mappedBlocks: 0, unmappedBlocks: 0, diagnostics: [`too-large:${bytes}`] };
   }
-  const blocks: SourceBlock[] = splitSourceBlocks(markdown);
+  const source = input.rich === true ? normalizeMathMarkdown(markdown) : markdown;
+  const protectedMath = input.rich === true ? protectMath(source) : { markdown: source, blocks: [] };
+  const blocks: SourceBlock[] = splitSourceBlocks(protectedMath.markdown);
   const renderer = createSafeRenderer(input.marked, { headingIds: input.headingIds });
   const sourceMap = input.sourceMap ?? [];
   const diagnostics: string[] = [];
   let mappedBlocks = 0;
   let unmappedBlocks = 0;
-  const html = blocks.map((block) => {
+  let html = blocks.map((block) => {
     let htmlBlock = '';
     try {
-      htmlBlock = renderBlock(block, { marked: input.marked, renderer });
+      htmlBlock = renderBlock(block, { marked: input.marked, renderer, rich: input.rich === true });
     } catch (error) {
       diagnostics.push(`${block.kind}:${block.startLine}:${error instanceof Error ? error.message : String(error)}`);
       htmlBlock = `<pre class="md-block-error">${escapeText(block.markdown)}</pre>`;
@@ -58,6 +64,7 @@ export function renderMemoriaPreview(input: MemoriaPreviewInput): MemoriaPreview
     else unmappedBlocks += 1;
     return withAttrs;
   }).filter(Boolean).join('\n');
+  if (input.rich === true) html = restoreMath(html, protectedMath.blocks);
   return { engine: 'memoria-vendor', html, blockCount: blocks.length, mappedBlocks, unmappedBlocks, diagnostics };
 }
 

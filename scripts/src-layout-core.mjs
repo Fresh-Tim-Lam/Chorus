@@ -148,6 +148,7 @@ export function analyzeLayout(options) {
     if (!existsSync(root)) continue;
     for (const file of listSourceFiles(root)) {
       const relative = rel(file);
+      if (relative.startsWith('src/desktop/assets/reading/vendor/')) continue;
       const lines = lineCount(file);
       if (Object.hasOwn(baseline, relative)) {
         if (lines > baseline[relative]) findings.push({ rule: 'G4', key: relative, level: 'error', message: `${relative}: ${lines} 行 > 基线 ${baseline[relative]} 行（存量只许减）` });

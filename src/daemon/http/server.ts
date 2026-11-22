@@ -18,6 +18,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { createDaemonApi, type DaemonApi } from './api.js';
+import { renderLanding } from './landing/index.js';
 import type { LeadRuntime } from '../../runtime/session/dsh-runtime.js';
 
 export const DEFAULT_DEV_PORT = 5178;
@@ -112,12 +113,6 @@ export function resolveInsideRoot(rootDir: string, urlPath: string): string | un
   const resolved = path.resolve(rootDir, ...segments);
   const rootWithSeparator = rootDir.endsWith(path.sep) ? rootDir : `${rootDir}${path.sep}`;
   return resolved.startsWith(rootWithSeparator) ? resolved : undefined;
-}
-
-function renderLanding(html: string, state: DesktopState): string {
-  return html
-    .replaceAll('__CHORUS_STATE_JSON__', JSON.stringify(state))
-    .replaceAll('__CHORUS_PORT__', String(state.port));
 }
 
 function createRequestHandler(

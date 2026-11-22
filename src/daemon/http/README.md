@@ -29,3 +29,5 @@ daemon/workspace、decisions、annotations、commands；contracts DTO；runtime 
 - `read-routes.ts` / `read-routes-impl.ts`：只读 workspace/tasks/team/timeline 路由
 - `runtime-routes.ts` / `decision-routes.ts` / `dev-routes.ts`：runtime/decision/dev 批注与复现轨迹路由
 - `server.ts`：loopback HTTP server（← 原 desktop/dev-server.ts）
+
+- [landing/README.md](landing/README.md)：landing HTML/CSP nonce 注入。

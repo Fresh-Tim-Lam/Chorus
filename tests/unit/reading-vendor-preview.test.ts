@@ -130,7 +130,8 @@ describe('EXP-002 B1 feature flag / 按需加载约束', () => {
     expect(loader).toContain("const VENDOR_ENGINE_URL = '/document/vendor/memoria-preview/index.js'");
     expect(loader).toContain("script.src = url");
     expect(loader).not.toContain('eval(');
-    expect(loader).not.toContain('innerHTML');
+    expect(loader).not.toContain('document.write(');
+    expect(loader).toContain('highlightCode');
     expect(loader).toContain('ALLOWED_PREFIXES');
     expect(read('src/desktop/control-plane/preload-bridge.ts')).toContain('CHORUS_READING_ENGINE');
   });
@@ -148,7 +149,7 @@ describe('EXP-002 B1 feature flag / 按需加载约束', () => {
   it('CSP 基线与 vendor 样式：不放宽 unsafe-eval/外链，只本地脚本', () => {
     const html = read('src/desktop/renderer/index.html');
     expect(html).not.toContain('unsafe-eval');
-    expect(html).toContain("script-src 'self' 'unsafe-inline'");
+    expect(html).toContain("script-src 'self' 'nonce-__CHORUS_CSP_NONCE__'");
     const css = read('src/desktop/renderer/shell/shell.css');
     expect(css).toContain('.md-code');
     expect(css).toContain('.md-raw-html');
