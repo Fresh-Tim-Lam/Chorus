@@ -33,7 +33,7 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
   sourcePane.className = 'file-source-pane';
   sourcePane.dataset.sourcePane = '';
   sourcePane.dataset.testid = 'file-source-pane';
-  sourcePane.innerHTML = `<pre class="file-source-lines" data-testid="file-source" aria-label="源码">${sourceLineMarkup(content)}</pre>`;
+  sourcePane.dataset.rendered = 'false';
 
   const viewHost = document.createElement('div');
   viewHost.className = 'file-view';
@@ -53,9 +53,15 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
   let citationController = null;
   let destroyed = false;
   let enhanced = false;
+  const ensureSource = () => {
+    if (sourcePane.dataset.rendered === 'true') return;
+    sourcePane.innerHTML = `<pre class="file-source-lines" data-testid="file-source" aria-label="源码">${sourceLineMarkup(content)}</pre>`;
+    sourcePane.dataset.rendered = 'true';
+  };
 
   const setMode = async (next) => {
     if (destroyed || !['preview', 'source', 'split'].includes(next)) return;
+    if (next !== 'preview') ensureSource();
     mode = next;
     element.dataset.viewMode = next;
     viewHost.dataset.viewMode = next;
@@ -71,6 +77,7 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
 
   const initSplit = async () => {
     if (!vendor || splitController) return;
+    ensureSource();
     if (windowController?.active) {
       windowController.destroy();
       windowController = null;
@@ -107,7 +114,7 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
   if (vendor) {
     try {
       windowController = createWindowedPreview(article, {
-        onMaterialize: (node) => { void enhanceVisible(node); },
+        onMaterialize: (node) => enhanceVisible(node),
         onMaterializeError: (node, index, error) => {
           element.dataset.windowFallback = 'source';
           status(`窗口块 ${index} 渲染失败，已降级显示源码`, 'neutral');

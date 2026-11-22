@@ -66,39 +66,48 @@ function viewportBounds(scrollParent) {
 export function createWindowedPreview(article, options = {}) {
   const scrollParent = options.scrollParent ?? findScrollParent(article);
   const threshold = options.threshold ?? WINDOW_THRESHOLD;
-  const overscanScreens = options.overscanScreens ?? 2;
+  const overscanScreens = options.overscanScreens ?? 0;
   const onMaterialize = typeof options.onMaterialize === 'function' ? options.onMaterialize : () => undefined;
   const onMaterializeError = typeof options.onMaterializeError === 'function' ? options.onMaterializeError : () => undefined;
-  const blocks = Array.from(article.children).filter((node) => node.hasAttribute?.('data-chorus-block-id'));
+  const blockElements = Array.from(article.children).filter((node) => node.hasAttribute?.('data-chorus-block-id'));
+  const blocks = blockElements.map((node) => {
+    const height = node.getBoundingClientRect?.().height ?? 0;
+    return {
+      id: node.getAttribute('data-chorus-block-id') ?? '',
+      kind: node.getAttribute('data-chorus-block-kind') ?? '',
+      startLine: node.getAttribute('data-src-start-line') ?? '?',
+      endLine: node.getAttribute('data-src-end-line') ?? node.getAttribute('data-src-start-line') ?? '?',
+      html: node.outerHTML,
+      height: Number.isFinite(height) && height > 1 ? Math.round(height) : 48,
+    };
+  });
   const inactive = { active: false, total: blocks.length, materialized: blocks.length, placeholders: 0, update() {}, destroy() {}, stats() { return { active: false, total: blocks.length, materialized: blocks.length, placeholders: 0 }; } };
   if (blocks.length <= threshold) return inactive;
 
-  const heights = blocks.map((node) => {
-    const height = node.getBoundingClientRect?.().height ?? 0;
-    return Number.isFinite(height) && height > 1 ? Math.round(height) : 48;
-  });
+  const heights = blocks.map((block) => block.height);
   const nodes = new Map();
   const placeholders = new Map();
   const materialized = new Set();
   const failed = new Set();
+  const enhanced = new Set();
+  const renderedHtml = new Map();
   let destroyed = false;
   let scheduled = false;
 
   const blockLabel = (index) => {
     const source = blocks[index];
-    const start = source?.getAttribute('data-src-start-line') ?? '?';
-    const end = source?.getAttribute('data-src-end-line') ?? start;
-    return `L${start}${end !== start ? `-L${end}` : ''}`;
+    if (!source) return '?';
+    return `L${source.startLine}${source.endLine !== source.startLine ? `-L${source.endLine}` : ''}`;
   };
   const makePlaceholder = (index) => {
     const source = blocks[index];
     const placeholder = document.createElement('div');
     placeholder.className = 'md-window-placeholder';
     placeholder.dataset.windowPlaceholder = String(index);
-    if (source?.dataset.chorusBlockId) placeholder.dataset.chorusBlockId = source.dataset.chorusBlockId;
-    if (source?.dataset.chorusBlockKind) placeholder.dataset.chorusBlockKind = source.dataset.chorusBlockKind;
-    if (source?.dataset.srcStartLine) placeholder.dataset.srcStartLine = source.dataset.srcStartLine;
-    if (source?.dataset.srcEndLine) placeholder.dataset.srcEndLine = source.dataset.srcEndLine;
+    if (source?.id) placeholder.dataset.chorusBlockId = source.id;
+    if (source?.kind) placeholder.dataset.chorusBlockKind = source.kind;
+    if (source?.startLine !== '?') placeholder.dataset.srcStartLine = source.startLine;
+    if (source?.endLine !== '?') placeholder.dataset.srcEndLine = source.endLine;
     placeholder.style.height = `${heights[index]}px`;
     placeholder.setAttribute('aria-hidden', 'true');
     return placeholder;
@@ -124,15 +133,25 @@ export function createWindowedPreview(article, options = {}) {
     placeholder.removeAttribute('data-window-fallback');
     placeholder.textContent = '';
     placeholder.setAttribute('aria-hidden', 'true');
+    if (enhanced.has(index)) renderedHtml.set(index, node.outerHTML);
     node.replaceWith(placeholder);
     materialized.delete(index);
+    nodes.delete(index);
     return true;
   };
   const materialize = (index) => {
     if (materialized.has(index)) return false;
-    const node = nodes.get(index);
+    let node = nodes.get(index);
     const placeholder = placeholders.get(index);
-    if (!node || !placeholder) return false;
+    if (!placeholder) return false;
+    const alreadyEnhanced = enhanced.has(index);
+    if (!node) {
+      const template = document.createElement('template');
+      template.innerHTML = (alreadyEnhanced ? renderedHtml.get(index) : blocks[index]?.html) ?? '';
+      node = template.content.firstElementChild;
+      if (!node) { showFallback(index, new Error('raw block missing')); return false; }
+      nodes.set(index, node);
+    }
     if (placeholder.parentElement !== article) {
       if (node.parentElement !== article) { showFallback(index, new Error('placeholder detached')); return false; }
       materialized.add(index);
@@ -142,8 +161,16 @@ export function createWindowedPreview(article, options = {}) {
       placeholder.replaceWith(node);
       materialized.add(index);
       failed.delete(index);
+      if (alreadyEnhanced) return true;
       const result = onMaterialize(node, index);
-      if (result && typeof result.catch === 'function') result.catch((error) => onMaterializeError(node, index, error));
+      const finish = () => {
+        if (destroyed) return;
+        // 即使节点已因滚动被回收，也缓存增强后的 HTML，避免下次物化重复 MathJax/Mermaid 渲染并造成堆增长。
+        renderedHtml.set(index, node.outerHTML);
+        enhanced.add(index);
+      };
+      if (result && typeof result.then === 'function') result.then(finish, (error) => onMaterializeError(node, index, error));
+      else finish();
       return true;
     } catch (error) {
       materialized.add(index);
@@ -152,12 +179,12 @@ export function createWindowedPreview(article, options = {}) {
     }
   };
   for (let index = 0; index < blocks.length; index += 1) {
-    nodes.set(index, blocks[index]);
     placeholders.set(index, makePlaceholder(index));
   }
-  for (let index = 0; index < blocks.length; index += 1) {
-    if (blocks[index]?.parentElement === article) blocks[index].replaceWith(placeholders.get(index));
+  for (let index = 0; index < blockElements.length; index += 1) {
+    blockElements[index]?.replaceWith(placeholders.get(index));
   }
+  blockElements.length = 0;
 
   const update = () => {
     if (destroyed || !article.isConnected) return;
@@ -228,6 +255,9 @@ export function createWindowedPreview(article, options = {}) {
   scrollParent.addEventListener('scroll', schedule, { passive: true });
   document.addEventListener('scroll', schedule, { capture: true, passive: true });
   window.addEventListener('resize', schedule);
+  const onVisible = () => schedule();
+  document.addEventListener('visibilitychange', onVisible);
+  window.addEventListener('focus', onVisible);
   let lastVisualTop = Math.round(-(article.getBoundingClientRect().top));
   const poll = setInterval(() => {
     if (destroyed) return;
@@ -235,7 +265,8 @@ export function createWindowedPreview(article, options = {}) {
     if (Math.abs(top - lastVisualTop) > 2) { lastVisualTop = top; schedule(); }
   }, 250);
   const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(() => schedule()) : null;
-  resizeObserver?.observe(article);
+  const intersectionObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver(() => schedule(), { threshold: 0 }) : null;
+  resizeObserver?.observe(article); intersectionObserver?.observe(article);
   return {
     active: true,
     total: blocks.length,
@@ -258,8 +289,10 @@ export function createWindowedPreview(article, options = {}) {
       for (const node of scrollTargets) node.removeEventListener('scroll', schedule);
       document.removeEventListener('scroll', schedule, { capture: true });
       window.removeEventListener('resize', schedule);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
       clearInterval(poll);
-      resizeObserver?.disconnect();
+      resizeObserver?.disconnect(); intersectionObserver?.disconnect();
       for (let index = 0; index < blocks.length; index += 1) materialize(index);
     },
   };

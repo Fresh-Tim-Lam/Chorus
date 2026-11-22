@@ -18,6 +18,37 @@ export interface MermaidRenderResult {
   errors: string[];
 }
 
+const SUBSCRIPT: Record<string, string> = {
+  '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉',
+  '+': '₊', '-': '₋', '=': '₌', '(': '₍', ')': '₎', i: 'ᵢ', j: 'ⱼ', k: 'ₖ', l: 'ₗ', m: 'ₘ', n: 'ₙ', o: 'ₒ', p: 'ₚ', r: 'ᵣ', s: 'ₛ', t: 'ₜ', u: 'ᵤ', v: 'ᵥ', x: 'ₓ', L: 'ₗ',
+};
+const SUPERSCRIPT: Record<string, string> = {
+  '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+  '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', i: 'ⁱ', n: 'ⁿ', T: 'ᵀ', L: 'ᴸ',
+};
+const MATH_SCRIPT_RE = /(?:\^\{([^{}]+)\}|\^([A-Za-z0-9+-]{1,4})|_\{([^{}]+)\}|_([A-Za-z0-9+-]{1,4}))/g;
+
+function scriptText(value: string, isSuper: boolean): string | null {
+  const map = isSuper ? SUPERSCRIPT : SUBSCRIPT;
+  let out = '';
+  for (const char of value) {
+    if (char === ',' || char === '.') { out += char; continue; }
+    const mapped = map[char];
+    if (!mapped) return null;
+    out += mapped;
+  }
+  return out || null;
+}
+
+/** Mermaid 无 MathJax：把标签里的简单 TeX 上下标转成 Unicode，避免 a_{i-1} 原样显示。 */
+export function normalizeMermaidMath(source: string): string {
+  return String(source ?? '').replace(MATH_SCRIPT_RE, (match: string, supBrace?: string, supPlain?: string, subBrace?: string, subPlain?: string) => {
+    const isSuper = supBrace !== undefined || supPlain !== undefined;
+    const value = supBrace ?? supPlain ?? subBrace ?? subPlain ?? '';
+    return scriptText(value, isSuper) ?? match;
+  });
+}
+
 /** 初始化 Mermaid（只做一次由调用方控制）；返回是否成功。 */
 export function initMermaid(mermaid: MermaidLike, vars: MermaidThemeVars = {}): boolean {
   if (typeof mermaid.initialize !== 'function') return false;
@@ -40,7 +71,7 @@ export async function renderMermaidBlocks(container: unknown, mermaid: MermaidLi
     const node = nodes[index] as { textContent?: string | null; setAttribute?: (name: string, value: string) => void; outerHTML?: string; classList?: { add: (name: string) => void }; parentElement?: { replaceChild?: (next: unknown, old: unknown) => void } };
     const source = node.textContent ?? '';
     try {
-      const result = await mermaid.render(`chorus-mermaid-${Date.now()}-${index}`, source);
+      const result = await mermaid.render(`chorus-mermaid-${Date.now()}-${index}`, normalizeMermaidMath(source));
       if (result.svg) {
         const holder = root.ownerDocument?.createElement?.('div');
         if (holder) {

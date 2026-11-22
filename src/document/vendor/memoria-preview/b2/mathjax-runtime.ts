@@ -27,6 +27,7 @@ export function mathjaxConfig(): Record<string, unknown> {
     options: {
       skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
       renderActions: { addMenu: [0, '', ''] },
+      enableAssistiveMml: false,
     },
     startup: { typeset: false },
     svg: { fontCache: 'local' },

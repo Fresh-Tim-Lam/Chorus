@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { protectMath, restoreMath } from '../../src/document/vendor/memoria-preview/b2/math-protect.js';
 import { mathjaxConfig } from '../../src/document/vendor/memoria-preview/b2/mathjax-runtime.js';
 import { mermaidThemeOptions } from '../../src/document/vendor/memoria-preview/b2/mermaid-theme.js';
+import { normalizeMermaidMath } from '../../src/document/vendor/memoria-preview/b2/mermaid-runtime.js';
 import { highlightCode } from '../../src/document/vendor/memoria-preview/b2/highlight.js';
 import { normalizeMathMarkdown } from '../../src/document/vendor/memoria-preview/b2/math-normalize.js';
 import { cacheKey, clearPreviewCache, getCachedPreview, previewCacheStats, setCachedPreview } from '../../src/desktop/renderer/reading/memoria-preview/cache.js';
@@ -62,6 +63,26 @@ describe('EXP-002 B2 math 保护/归一化', () => {
     expect(html).toContain('math-inline');
   });
 
+  it('复合公式保护/恢复不破坏 frac、嵌套根号、sum/int、cases、aligned、矩阵、left-right、tag', () => {
+    const tex = '\\frac{a}{b}+\\sqrt{1+\\sqrt{x}}+\\sum_{i=1}^{n}i+\\int_0^1 f(x)\\,dx';
+    const cases = '\\begin{cases}x+y=1,&x>0\\\\x-y=0,&x\\le0\\end{cases}';
+    const aligned = '\\begin{aligned}a&=b+c\\\\d&=e+f\\end{aligned}';
+    const matrix = '\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}';
+    const tagged = '\\tag{8.7.3} E = mc^2';
+    const protectedDoc = protectMath([
+      '$$', tex, '$$', '',
+      '$$', cases, '$$', '',
+      '$$', aligned, '$$', '',
+      '$$', matrix, '$$', '',
+      '$$', tagged, '$$', '',
+      '行内 $\\left(\\frac{x}{y}\\right)$',
+    ].join('\n'));
+    expect(protectedDoc.blocks.length).toBe(6);
+    const html = restoreMath(protectedDoc.markdown, protectedDoc.blocks);
+    for (const fragment of [tex, '\\begin{cases}', '\\begin{aligned}', '\\begin{bmatrix}', '\\tag{8.7.3}', '\\left(', '\\right)']) expect(html).toContain(fragment);
+    expect(html).not.toContain('MEMORIA_MATH_BLOCK_');
+  });
+
   it('MathJax 配置具备 ams/autoload 与核心 option', () => {
     const config = mathjaxConfig() as { tex: { packages: { '[+]': string[] }; macros: Record<string, unknown> }; options: { skipHtmlTags: string[] } };
     expect(config.tex.packages['[+]']).toEqual(['ams', 'mathtools', 'physics', 'unicode', 'noerrors', 'noundefined']);
@@ -107,6 +128,12 @@ describe('EXP-002 B2 Mermaid/高亮/cache', () => {
     expect(options.flowchart.htmlLabels).toBe(false);
     expect(options.themeVariables.background).toBe('#000000');
     expect(options.themeVariables.textColor).toBe('#ffffff');
+  });
+
+  it('Mermaid 标签中的简单 TeX 上下标转为 Unicode，避免复合公式原样泄露', () => {
+    expect(normalizeMermaidMath('A["a_{i-1}"] --> B["G^{-1}(X)"]')).toBe('A["aᵢ₋₁"] --> B["G⁻¹(X)"]');
+    expect(normalizeMermaidMath('C["c_{i,0}"] --> D["R_{i+L-2}"]')).toBe('C["cᵢ,₀"] --> D["Rᵢ₊ₗ₋₂"]');
+    expect(normalizeMermaidMath('A["a_{\\alpha}"]')).toBe('A["a_{\\alpha}"]');
   });
 
   it('highlight 输出安全 span 且转义原始 HTML', () => {

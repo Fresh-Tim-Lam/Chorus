@@ -37,7 +37,7 @@ export function protectMath(body: string): ProtectedMath {
       let j = i + 1;
       while (j < lines.length && lines[j]?.trim() !== '$$') j += 1;
       if (j < lines.length) {
-        const index = blocks.push({ kind: 'block', tex: lines.slice(i + 1, j).join('\n') }) - 1;
+        const index = blocks.push({ kind: 'block', tex: sanitizeBlockTex(lines.slice(i + 1, j).join('\n')) }) - 1;
         out.push(`${BLOCK_PREFIX}${index}`);
         for (let k = i + 1; k <= j; k += 1) out.push('');
         i = j;
@@ -61,8 +61,16 @@ function protectLine(line: string, blocks: MathBlock[]): string {
   }).join('');
 }
 
+/** 源文档偶有 \[ ... $x$ ... \] 的嵌套定界符/CJK 文本；清理后再交给 MathJax，避免整块静默不渲染。 */
+function sanitizeBlockTex(tex: string): string {
+  if (!tex.includes('$')) return tex;
+  let text = tex.replace(/(?<!\\)\$([^$\n]+?)\$/g, (_match: string, inner: string) => inner);
+  text = text.replace(/[\u4e00-\u9fff][\u4e00-\u9fff \t，。、；：（）“”‘’《》]*/g, (run: string) => `\\text{${run.trimEnd()}}`);
+  return text.replace(/\\tag\s+\{/g, '\\tag{');
+}
+
 function stashBlock(blocks: MathBlock[], tex: string): string {
-  const index = blocks.push({ kind: 'block', tex }) - 1;
+  const index = blocks.push({ kind: 'block', tex: sanitizeBlockTex(tex) }) - 1;
   return `${BLOCK_PREFIX}${index}`;
 }
 function stashInline(blocks: MathBlock[], tex: string): string {
