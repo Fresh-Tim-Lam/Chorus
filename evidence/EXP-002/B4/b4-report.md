@@ -1,29 +1,43 @@
-# EXP-002 B4 v0.5 证据报告（C0 S1a / C1 vendor）
+# EXP-002 B4 v0.10 最终复核报告（C0 / C0-math / C1）
 
-> evidenceRoot: `evidence/EXP-002/B4`；protocol=v0.5；mode=real；commit=`ad11898315ecb9d243e4106170624de1d7d58abf`；gpu.webgl=true。
-> 本报告是 B4 证据，不是 EXP accept；L6 仍 pending-user，B4 不得 accept。
+> evidenceRoot: `evidence/EXP-002/B4`；协议 `v0.6 + amendment v0.7`；review=v0.10；HEAD `b775af4`；测量代码 head `18f9c05`；mode=`real`。
+> **最终 verdict = blocked；不可进入 EXP accept。** 本报告不是 EXP accept。
 
-## 1. 量具
-- R1-windowed：C1 滚动触达全部 block；r1Coverage 见 b4-metrics；C0 full。
-- P1：每 fixture 独立 **new-process** cold x3；P2 hot switch 单独 x3；P3：每 fixture 3 runs × 4 阶段，B 口径（phase p95≤2×C0、peak≤3×C0、DOM>120k 必停）。
-- R2/R3/S1：沿用原 evidence 的 ready/signature/sabotage/security 工件；新 S1 在 amendments/v0.5/security。
-- T1：build/test/typecheck/check = 0/0/0/0（measurement HEAD ad11898315ecb9d243e4106170624de1d7d58abf；T1 修复 commit 6207baf，check-layout 已登记 evidence）。
+## 1. 最终复核结论
 
-## 2. R1-windowed
-- 正确率：30/30 = 100%（阈值 95%）; coverage full=true。
-- 逐 fixture coverage/checks 见 `b4-metrics.json`；未触达块不得计 pass。
+- **P3（task-228）通过**：4 个 course fixture × 14 cells，全部 B pass；first-section normal/fast 重跑 36 runs / 72 cells，invalid=0、重试=0。
+- **B3 E2-C1 通过**：`evidence/EXP-002/B3/reviewer-verdict.json`（citation only）。
+- **L6 已完成**：`amendments/v0.6/l6-user.json`，`completed-human`；不改变 B4 的 R1 阻塞。
+- **T1 通过**：100 files / 721 tests；typecheck/build/check=0。
+- **R1 v0.7 未完成**：现有 v0.5 R1 30/30 windowed 不含 v0.7 要求复合公式/反引号公式用例；`silent-wrong=0` 无法主张。故 B4 不能签字，不能进入 EXP accept。
 
-## 3. P1/P2/P3
-- P1 per-fixture：pass=true；明细见 metrics.p1.rows。
-- P2 hot switch：pass=true；明细见 metrics.p2.rows。
-- P3 B：pass=false；hardFail=false；A/C 仅诊断；失败 fixture=04_第4章_结构化设计方法.md, 05_第5章_面向对象方法与UML.md, 10_第10章_软件测试方法.md, math-mermaid.md；明细见 metrics.p3.rows。
+## 2. P3 task-228（通过）
 
-## 4. 结论
-- stopConditions：P3 B threshold failed。
-- blockers：user L6 pending-user；B3 E2-C1 initial/partial (B4 consumes, does not rerun)。
-- **verdict=blocked**；technicalStatus=failed。B4 不是 EXP accept，不改变 S1a 默认。
-- L6：`pending-user`；用户/design-lead 盲评完成后才能考虑 B4 完成。
+- 范围：08/06/04/03 × first-section × normal/fast × C0/C0math/C1 × 3 = 72 cells / 36 runs；invalid=0、重试=0。
+- 重算 4 fixture ×14 cells 全部 B pass；C1 `visiblePlaceholdersMax=0`、`unrenderedMathMax=0`。
+- 最差 C1/C0-math p95 heap/DOM：08 `1.46/0.67`、06 `1.55/0.60`、04 `1.18/1.60`、03 `1.36/1.44`；原 C0 context 仍并列（heap 2.79–3.16×、DOM 2.61–9.12×）。
+- Probe：Home 后 `|scrollTop|≤0.5`，target>0 必须 `wheelEvents>0` 且偏差≤4px；`INVALID_CELL` 自证可见；0 invalid。
+- `materializeLatency`：C1 24/72 measured，C0/C0math 48 inconclusive，未伪造 0；`tocAnchorDrift` 66 measured/6 unsupported；`splitAnchorDrift` first-section unsupported，quick 验证据 `deltaLines=1`。
+- 证据源：`amendments/v0.10/task228/`，源 JSON `artifacts/experiments/EXP-002/work/task228/`。
 
-## 5. 证据
-- 新结果：`evidence/EXP-002/B4/amendments/v0.5/result-*.json`、screenshots、env、security、b4-metrics-v05.json。
-- 旧 v0.4 根 result/b4-report/reviewer-verdict 已在 `amendments/v0.4/` 保留，并在 amendments/v0.5 标记 superseded。
+## 3. 其他已复核项
+
+- R2/R3/S1：沿用 v0.5 historical-pass；B3 citation 单独 approve。
+- P1/P2：v0.5 historical-pass，未在最终 head 重跑（secondary caveat）。
+- L6：`completed-human`；用户 sample-2 选 B，但公式错渲染作为 R1 输入，不构成 R1 通过。
+- T1：当前 100/721，build/typecheck/check 通过。
+
+## 4. 最终裁决
+
+- **B4 verdict = blocked**
+- **technicalStatus = inconclusive**
+- **b4Signoff = false**
+- **expAccept = false**
+- **stopConditions**：R1 v0.7 复合公式/反引号用例缺失，`silent-wrong=0` 不可断言。
+- **不可进入 EXP accept 裁决**；需先补 R1，再重新复核签字。
+
+## 5. 证据与保留
+
+- 最终 amendment：`evidence/EXP-002/B4/amendments/v0.10/amendment.json`、`reviewer-review.json`、`task228/`。
+- 旧 `reviewer-verdict/b4-report/b4-metrics/t1/limitations` 已保留在 `amendments/v0.10/previous/`；B3 正式证据在 `evidence/EXP-002/B3/`。
+- 未改 src/设计/AGENTS，未 commit。

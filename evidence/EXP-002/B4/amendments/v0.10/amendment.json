@@ -1,0 +1,121 @@
+{
+  "schema": "exp-002-b4-amendment/v1",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "protocolVersion": "v0.6 + amendment v0.7",
+  "amendmentVersion": "v0.10",
+  "createdAt": "2026-11-23T01:45:00+08:00",
+  "taskId": "task-226",
+  "supportingTasks": ["task-228", "task-229"],
+  "authority": "reviewer",
+  "reviewer": "dev-reviewer",
+  "headAtReview": "b775af45c29720d6c2366f6f7e4d17df551aa177",
+  "purpose": "Final B4 signoff review after task-228 P3 probe rerun; update B4 fixed report/metrics/verdict while preserving old evidence.",
+  "p3Task228": {
+    "status": "pass",
+    "scope": "4 course fixtures x first-section x normal/fast x C0/C0math/C1 x 3 = 72 cells / 36 runs",
+    "invalid": 0,
+    "retries": 0,
+    "all14CellBPass": true,
+    "c1VisiblePlaceholdersMax": 0,
+    "c1UnrenderedMathMax": 0,
+    "worstPrimaryHeapRatioP95": { "08": 1.46, "06": 1.55, "04": 1.18, "03": 1.36 },
+    "worstPrimaryDomRatioP95": { "08": 0.67, "06": 0.6, "04": 1.6, "03": 1.44 },
+    "contextC0HeapRatioP95Range": "2.79-3.16x",
+    "contextC0DomRatioP95Range": "2.61-9.12x",
+    "summary": {
+      "path": "amendments/v0.10/task228/p3-summary-task228.json",
+      "sha256": "5874d72c19040fa9af0a047ecd3055fdcef71576a2cd1713a497a5a35b5cc668"
+    },
+    "report": {
+      "path": "amendments/v0.10/task228/TASK228-REPORT.md",
+      "sha256": "e23894139cb7296269a2fd03fe53ff24d3d250cca58ac77b1749806ab49045a1"
+    },
+    "firstSectionReproduction": {
+      "path": "amendments/v0.10/task228/first-section-reproduction.json",
+      "sha256": "51c21f0ddbe5f892d078e36d75cc161e35e56c751d9de6a92df95d93edfb8e93"
+    },
+    "probe": {
+      "home": "|scrollTop| <= 0.5, retry up to 4, HOME_NOT_ZERO on failure",
+      "movement": "target>0 requires wheelEvents>0 and |actual-target| <= 4px, INVALID_CELL otherwise",
+      "materializeLatency": "C1 24/72 measured; C0/C0math 48 inconclusive; no fabricated zero",
+      "tocAnchorDrift": "66 measured / 6 unsupported (06 no TOC)",
+      "splitAnchorDrift": "first-section subset unsupported; quick measured deltaLines=1"
+    }
+  },
+  "b3Reference": {
+    "status": "approve",
+    "evidenceRoot": "evidence/EXP-002/B3",
+    "reviewerVerdict": {
+      "path": "evidence/EXP-002/B3/reviewer-verdict.json",
+      "sha256": "c8ee67adf44b26a87897c8b41ec9fc7f259956efce81e69f96574dabc1b56ac8",
+      "scope": "E2-C1 citation only"
+    },
+    "sourceArtifactSha256": "12a8fcc75c2c9768c0a3849f21e65e628c7a93758e2fc27c856b4eee1e33eefd"
+  },
+  "l6": { "status": "completed-human", "source": "evidence/EXP-002/B4/amendments/v0.6/l6-user.json" },
+  "t1": { "status": "pass", "test": "100 files / 721 tests", "typecheck": "pass", "build": "pass", "check": "pass" },
+  "r1": {
+    "status": "incomplete",
+    "missing": "v0.7 compound formula + backtick dialect R1 cases and silent-wrong=0; v0.5 R1 30/30 does not cover them",
+    "pass": false
+  },
+  "changes": [
+    {
+      "path": "amendments/v0.10/reviewer-review.json",
+      "kind": "final-b4-review",
+      "action": "append",
+      "authority": "reviewer",
+      "reason": "Final review after task-228 P3 rerun; P3 pass, R1 v0.7 still missing."
+    },
+    {
+      "path": "amendments/v0.10/task228/",
+      "kind": "task228-formal-copy",
+      "action": "append",
+      "reason": "Formal copy of P3 rerun summary/report/reproduction; artifacts original not modified."
+    },
+    {
+      "path": "reviewer-verdict.json",
+      "kind": "fixed-b4-verdict",
+      "action": "update",
+      "reason": "Updated to v0.10 blocked/inconclusive; previous file preserved under amendments/v0.10/previous/."
+    },
+    {
+      "path": "b4-metrics.json",
+      "kind": "fixed-b4-metrics",
+      "action": "update",
+      "reason": "Updated to task-228 P3 pass + R1 incomplete; previous preserved."
+    },
+    {
+      "path": "b4-report.md",
+      "kind": "fixed-b4-report",
+      "action": "update",
+      "reason": "Updated to v0.10 final review; previous preserved."
+    }
+  ],
+  "supersedes": [],
+  "previousEvidence": {
+    "directory": "amendments/v0.10/previous/",
+    "reviewerVerdictSha256": "96f1758b7f36ee68d38ba12b4293b127a4499c0ee7669fb68c7c63e00f50ac54",
+    "b4MetricsSha256": "9e9f54570a5c0e3aa39870d90d1579db5f4ac9c9ee38c10672fcd7cfdefa2cb5",
+    "b4ReportSha256": "ac985957374db1cb95ab01b6129ee90c45dec69800a0a89409e5eac4ca047399"
+  },
+  "b4Verdict": "blocked",
+  "technicalStatus": "inconclusive",
+  "b4Signoff": false,
+  "expAccept": false,
+  "blockers": [
+    "R1 v0.7 compound formula/backtick evidence missing; silent-wrong=0 cannot be asserted.",
+    "P1/P2 historical v0.5 data not rerun at final measurement head (secondary)."
+  ],
+  "acceptance": {
+    "canEnterExpAccept": false,
+    "reason": "P3 task-228 and B3/L6/T1 pass, but R1 v0.7 is missing; no B4 signoff or EXP accept."
+  },
+  "notes": [
+    "task-228 P3 evidence is copied under this amendment; artifacts originals untouched.",
+    "No src/design/AGENTS was modified; no commit.",
+    "B4 verdict is blocked, not accept."
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "schema": "exp-002-b4-reviewer-review/v2",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "reviewVersion": "v0.10",
+  "taskId": "task-226",
+  "supportingTasks": ["task-228", "task-229"],
+  "reviewer": "dev-reviewer",
+  "independent": true,
+  "reviewedAt": "2026-11-23T01:45:00+08:00",
+  "protocol": "v0.6 + v0.7 + v0.8 + v0.9",
+  "headAtReview": "b775af45c29720d6c2366f6f7e4d17df551aa177",
+  "task228": {
+    "source": {
+      "summary": {
+        "path": "artifacts/experiments/EXP-002/work/task228/p3-summary-task228.json",
+        "sha256": "5874d72c19040fa9af0a047ecd3055fdcef71576a2cd1713a497a5a35b5cc668"
+      },
+      "report": {
+        "path": "artifacts/experiments/EXP-002/work/task228/TASK228-REPORT.md",
+        "sha256": "e23894139cb7296269a2fd03fe53ff24d3d250cca58ac77b1749806ab49045a1"
+      },
+      "firstSectionReproduction": {
+        "path": "artifacts/experiments/EXP-002/work/task228/first-section/reproduction.json",
+        "sha256": "51c21f0ddbe5f892d078e36d75cc161e35e56c751d9de6a92df95d93edfb8e93"
+      }
+    },
+    "scope": "4 course fixtures (08/06/04/03) x first-section x normal/fast x C0/C0math/C1 x 3 runs = 72 cells / 36 runs",
+    "firstSection": {
+      "runs": 36,
+      "cells": 72,
+      "invalidCells": 0,
+      "retries": 0,
+      "homeNotZero": 0,
+      "eventsZero": 0,
+      "targetDeviationOver4px": 0
+    },
+    "recalculatedCells": {
+      "fixtures": 4,
+      "cellsPerFixture": 14,
+      "allBPass": true,
+      "c1VisiblePlaceholdersMax": 0,
+      "c1UnrenderedMathMax": 0,
+      "worstPrimaryHeapRatioP95": { "08": 1.46, "06": 1.55, "04": 1.18, "03": 1.36 },
+      "worstPrimaryDomRatioP95": { "08": 0.67, "06": 0.6, "04": 1.6, "03": 1.44 },
+      "contextC0HeapRatioP95Range": "2.79-3.16x",
+      "contextC0DomRatioP95Range": "2.61-9.12x"
+    },
+    "probe": {
+      "homeAssertion": "|scrollTop| <= 0.5 after Home; retry up to 4; HOME_NOT_ZERO on failure",
+      "movementAssertion": "target>0 requires wheelEvents>0 and |actual-target| <= 4px; INVALID_CELL otherwise",
+      "invalidSelfTest": "field-proof/c1-full-08 log shows INVALID_CELL reason=target-deviation; failure is visible",
+      "materializeLatency": "MutationObserver measured; C1 24/72 measured, C0/C0math 48 inconclusive; no fabricated 0",
+      "tocAnchorDrift": "66 measured / 6 unsupported (06 has no TOC)",
+      "splitAnchorDrift": "first-section subset unsupported (split-not-active); quick field-proof measured deltaLines=1"
+    }
+  },
+  "r1": {
+    "status": "incomplete",
+    "existingEvidence": "v0.5 R1-windowed 30/30 and full coverage; no v0.7 formula/backtick cases",
+    "missing": "v0.7 amendment requires R1 compound formulas and backtick-delimiter dialect cases with silent-wrong=0; task-221/task-228 do not provide a formal R1 rerun",
+    "canClaimSilentWrongZero": false
+  },
+  "r2": { "status": "historical-pass", "source": "v0.5 ready-self-test" },
+  "r3": { "status": "historical-pass", "source": "v0.5 signature/sabotage" },
+  "s1": { "status": "historical-pass", "source": "v0.5 security" },
+  "p1": { "status": "historical-pass", "source": "v0.5 per-fixture cold-open", "note": "not rerun at current measurement head" },
+  "p2": { "status": "historical-pass", "source": "v0.5 hot-switch" },
+  "p3": { "status": "pass", "source": "task-228", "bPass": true, "hardFail": false },
+  "b3": {
+    "status": "approve",
+    "evidenceRoot": "evidence/EXP-002/B3",
+    "reviewerVerdict": "evidence/EXP-002/B3/reviewer-verdict.json",
+    "note": "E2-C1 citation only; does not lift B4 R1/P1/P2 gaps"
+  },
+  "l6": { "status": "completed-human", "source": "evidence/EXP-002/B4/amendments/v0.6/l6-user.json" },
+  "t1": { "status": "pass", "test": "100 files / 721 tests", "typecheck": "pass", "build": "pass", "check": "pass" },
+  "stopConditions": [
+    "R1 v0.7 formula/backtick evidence missing; silent-wrong=0 cannot be asserted."
+  ],
+  "blockers": [
+    "R1 v0.7: compound formula and backtick-delimiter cases not measured; old v0.5 R1 is insufficient under amendment v0.7.",
+    "P1/P2 are historical v0.5 data at an earlier head; not rerun at the final measurement head (secondary)."
+  ],
+  "b4Verdict": "blocked",
+  "technicalStatus": "inconclusive",
+  "b4Signoff": false,
+  "expAccept": false,
+  "acceptance": {
+    "canEnterExpAccept": false,
+    "reason": "B4 cannot be signed: P3 task-228 now passes, but R1 v0.7 formula/backtick is missing; no EXP accept."
+  },
+  "nextRequired": [
+    "Run R1 v0.7 compound formula + backtick dialect cases (windowed, silent-wrong=0) and bind results to B4 evidence.",
+    "Re-review and sign B4 only after R1 is complete; P1/P2 current-head rerun should also be decided by Lead."
+  ],
+  "notes": [
+    "P3 task-228 is accepted as a valid rerun: 72/72 first-section cells valid, 14-cell B pass for all 4 fixtures.",
+    "B3 E2-C1 is approved separately; task-229 formalized it under evidence/EXP-002/B3.",
+    "No src/design/AGENTS was modified; no commit."
+  ]
+}

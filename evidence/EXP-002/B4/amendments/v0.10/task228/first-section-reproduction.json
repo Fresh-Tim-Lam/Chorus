@@ -1,0 +1,1343 @@
+{
+  "schema": "task228-reproduction/v1",
+  "probe": "artifacts/experiments/EXP-002/work/task221/positional-probe.mjs",
+  "scope": "first-section × normal/fast × C0/C0math/C1 × 3 runs",
+  "startedAt": "2026-11-22T17:35:09.676Z",
+  "runs": [
+    {
+      "fixture": "08",
+      "mode": "c0",
+      "run": 1,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/08/c0/r1",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 210,
+          "actual": 210,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 210,
+          "actual": 210,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "08",
+      "mode": "c0",
+      "run": 2,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/08/c0/r2",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 210,
+          "actual": 210,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 210,
+          "actual": 210,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "08",
+      "mode": "c0",
+      "run": 3,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/08/c0/r3",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 210,
+          "actual": 210,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 210,
+          "actual": 210,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "08",
+      "mode": "c0math",
+      "run": 1,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/08/c0math/r1",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 182,
+          "actual": 182,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 182,
+          "actual": 182,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "08",
+      "mode": "c0math",
+      "run": 2,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/08/c0math/r2",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 182,
+          "actual": 182,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 182,
+          "actual": 182,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "08",
+      "mode": "c0math",
+      "run": 3,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/08/c0math/r3",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 182,
+          "actual": 182,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 182,
+          "actual": 182,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "08",
+      "mode": "c1",
+      "run": 1,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/08/c1/r1",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 200,
+          "actual": 200,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 51.5,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 200,
+          "actual": 200,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 2
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 40.3,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "08",
+      "mode": "c1",
+      "run": 2,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/08/c1/r2",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 200,
+          "actual": 200,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 51.1,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 200,
+          "actual": 200,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 2
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 50.8,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "08",
+      "mode": "c1",
+      "run": 3,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/08/c1/r3",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 200,
+          "actual": 200,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 48.5,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 200,
+          "actual": 200,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 2
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 48.9,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "06",
+      "mode": "c0",
+      "run": 1,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/06/c0/r1",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 213,
+          "actual": 213,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 213,
+          "actual": 213,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "06",
+      "mode": "c0",
+      "run": 2,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/06/c0/r2",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 213,
+          "actual": 213,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 213,
+          "actual": 213,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "06",
+      "mode": "c0",
+      "run": 3,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/06/c0/r3",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 213,
+          "actual": 213,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 213,
+          "actual": 213,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "06",
+      "mode": "c0math",
+      "run": 1,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/06/c0math/r1",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 214,
+          "actual": 214,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 214,
+          "actual": 214,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "06",
+      "mode": "c0math",
+      "run": 2,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/06/c0math/r2",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 214,
+          "actual": 214,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 214,
+          "actual": 214,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "06",
+      "mode": "c0math",
+      "run": 3,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/06/c0math/r3",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 214,
+          "actual": 214,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 214,
+          "actual": 214,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "06",
+      "mode": "c1",
+      "run": 1,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/06/c1/r1",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 185,
+          "actual": 185,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 68.7,
+          "tocStatus": "unsupported"
+        },
+        {
+          "speed": "fast",
+          "target": 185,
+          "actual": 185,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 2
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 52,
+          "tocStatus": "unsupported"
+        }
+      ]
+    },
+    {
+      "fixture": "06",
+      "mode": "c1",
+      "run": 2,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/06/c1/r2",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 185,
+          "actual": 185,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 63.5,
+          "tocStatus": "unsupported"
+        },
+        {
+          "speed": "fast",
+          "target": 185,
+          "actual": 185,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 2
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 37.5,
+          "tocStatus": "unsupported"
+        }
+      ]
+    },
+    {
+      "fixture": "06",
+      "mode": "c1",
+      "run": 3,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/06/c1/r3",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 185,
+          "actual": 185,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 74.3,
+          "tocStatus": "unsupported"
+        },
+        {
+          "speed": "fast",
+          "target": 185,
+          "actual": 185,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 2
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 49.5,
+          "tocStatus": "unsupported"
+        }
+      ]
+    },
+    {
+      "fixture": "04",
+      "mode": "c0",
+      "run": 1,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/04/c0/r1",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 184,
+          "actual": 184,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 184,
+          "actual": 184,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "04",
+      "mode": "c0",
+      "run": 2,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/04/c0/r2",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 184,
+          "actual": 184,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 184,
+          "actual": 184,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "04",
+      "mode": "c0",
+      "run": 3,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/04/c0/r3",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 184,
+          "actual": 184,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 184,
+          "actual": 184,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "04",
+      "mode": "c0math",
+      "run": 1,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/04/c0math/r1",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 175,
+          "actual": 175,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 175,
+          "actual": 175,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "04",
+      "mode": "c0math",
+      "run": 2,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/04/c0math/r2",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 175,
+          "actual": 175,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 175,
+          "actual": 175,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "04",
+      "mode": "c0math",
+      "run": 3,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/04/c0math/r3",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 175,
+          "actual": 175,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 175,
+          "actual": 175,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "04",
+      "mode": "c1",
+      "run": 1,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/04/c1/r1",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 154,
+          "actual": 154,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 69,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 154,
+          "actual": 154,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 2
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 42.9,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "04",
+      "mode": "c1",
+      "run": 2,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/04/c1/r2",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 154,
+          "actual": 154,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 73.9,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 154,
+          "actual": 154,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 2
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 49.2,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "04",
+      "mode": "c1",
+      "run": 3,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/04/c1/r3",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 154,
+          "actual": 154,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 51.1,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 154,
+          "actual": 154,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 2
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 40.7,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "03",
+      "mode": "c0",
+      "run": 1,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/03/c0/r1",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 215,
+          "actual": 215,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 215,
+          "actual": 215,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "03",
+      "mode": "c0",
+      "run": 2,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/03/c0/r2",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 215,
+          "actual": 215,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 215,
+          "actual": 215,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "03",
+      "mode": "c0",
+      "run": 3,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/03/c0/r3",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 215,
+          "actual": 215,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 215,
+          "actual": 215,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "03",
+      "mode": "c0math",
+      "run": 1,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/03/c0math/r1",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 213,
+          "actual": 213,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 213,
+          "actual": 213,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "03",
+      "mode": "c0math",
+      "run": 2,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/03/c0math/r2",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 213,
+          "actual": 213,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 213,
+          "actual": 213,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "03",
+      "mode": "c0math",
+      "run": 3,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/03/c0math/r3",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 213,
+          "actual": 213,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 213,
+          "actual": 213,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "inconclusive",
+          "materializeLatencyMs": null,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "03",
+      "mode": "c1",
+      "run": 1,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/03/c1/r1",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 234,
+          "actual": 234,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 74.3,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 234,
+          "actual": 234,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 2
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 43.3,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "03",
+      "mode": "c1",
+      "run": 2,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/03/c1/r2",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 234,
+          "actual": 234,
+          "events": 2,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 53.4,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 234,
+          "actual": 234,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 2
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 55.3,
+          "tocStatus": "measured"
+        }
+      ]
+    },
+    {
+      "fixture": "03",
+      "mode": "c1",
+      "run": 3,
+      "attempts": 1,
+      "outDir": "artifacts/experiments/EXP-002/work/task228/first-section/03/c1/r3",
+      "cells": [
+        {
+          "speed": "normal",
+          "target": 234,
+          "actual": 234,
+          "events": 3,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 1
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 95.4,
+          "tocStatus": "measured"
+        },
+        {
+          "speed": "fast",
+          "target": 234,
+          "actual": 234,
+          "events": 1,
+          "home": {
+            "ok": true,
+            "top": 0,
+            "attempts": 2
+          },
+          "materializeStatus": "measured",
+          "materializeLatencyMs": 41.4,
+          "tocStatus": "measured"
+        }
+      ]
+    }
+  ],
+  "invalidAttempts": [],
+  "finishedAt": "2026-11-22T17:37:54.816Z",
+  "invalidCount": 0
+}
