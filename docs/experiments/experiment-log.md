@@ -46,34 +46,35 @@
 
 ### EXP-002 Memoria vendor 预览栈（B）：在 Chorus 中复现 Memoria 阅读效果（B0 预注册）
 
-- 状态：**planned**（2026-11-22 预注册；B4 执行契约 v0.6 task-224；B1 未开始）
+- 状态：**planned**（2026-11-22 预注册；B4 执行契约 v0.6 task-224 + **v0.7 amendment task-225**；B1 未开始）
 - 日期：2026-11-22 → 待执行（B1 完成后进入 running）
 - 负责人：**Lead（accountable）**；B0 预注册 slow-leader；B1 实现 dev-implementer；B4 测量 dev-reviewer/Lead；L6 用户
 - 类型：**产品能力实验（非机制变更）**；不改 `.chorus/metrics.yaml`、不改机制/策略表；实验级指标仅用于本实验判定
 - 机制/策略槽：无（不是 M1–M6；阅读引擎选择，feature flag）
 - 变更：`reading.engine` 默认 `s1a` → 增加实验臂 `memoria-vendor`（**默认 off**，仅实验分支）
 - 灰度范围：EXP-002 实验分支/实验 profile；14 个 fixtures（6 真实 + 4 合成 + 4 课程派生）+ 外部只读公式源（P3 大文件）；不进入主线默认
+- 预注册 amendment：**[`exp-002-v0.7-amendment.md`](exp-002-v0.7-amendment.md)**（C0-math 能力等价公式 P3 基线 + 反引号公式方言；不覆盖 v0.6、不改阈值）
 - 新决策自由度（Δ）：仅“阅读/预览渲染引擎选择”的实验比较；不改变任务派发/评审/模型/预算/写域
 - 预期收益：B 在公式/图表/表格/图片/双栏/选区上复现 Memoria 效果，且安全/性能/引用精度不劣于 S1a；否则回滚 S1a
 - 预注册指标与阈值（实验级，详见协议）：
-  - **E2-R1 渲染正确性（windowing-aware）**：R1-windowed 滚动触达全部块 ≥95% 适用项、silent-wrong=0；R1-full（windowing=off）只作诊断，模式分开、不混算；
+  - **E2-R1 渲染正确性（windowing-aware）**：R1-windowed 滚动触达全部块 ≥95% 适用项、silent-wrong=0；R1-full（windowing=off）只作诊断，模式分开、不混算；**反引号公式方言**（v0.7 amendment）作为 R1 输入；
   - **E2-R2 CDP 真机** 加载 100%、pageerror/console error=0、3 次一致；
-  - **E2-P1/P2/P3**：P1 每 fixture 独立冷开 3 次（阈值沿用 v0.3）；P2 hot switch 单独；P3 **位置×速度矩阵**（after-open/first-section/formula-dense/middle/end/switch-back × slow/normal/fast；每 cell 3 样本；采 placeholders/materialize/heap/DOM/typeset/TOC/Split 漂移）；B 阈值不变（p95≤2×C0、peak≤3×C0、硬失败必停），位置/速度只增证据粒度；
+  - **E2-P1/P2/P3**：P1 每 fixture 独立冷开 3 次（阈值沿用 v0.3）；P2 hot switch 单独；P3 **位置×速度矩阵**（after-open/first-section/formula-dense/middle/end/switch-back × slow/normal/fast；每 cell 3 样本；采 placeholders/materialize/heap/DOM/typeset/TOC/Split 漂移）；**公式文档 primary=C0-math（S1a+MathJax），并列原 C0；非公式 primary=C0**；B 阈值数值不变（p95≤2×primary、peak≤3×primary、硬失败必停）；
   - **E2-C1 sourceMap 引用精度（B3）** false-exact=0、exact+block≥95%、mismatch=0、stale 检测 100%；
   - **E2-C2 双栏同步** 对齐率≥95%、无循环；
   - **E2-S1 XSS/CSP** executable=0、CSP violation=0、不得开 unsafe-inline/eval；
-  - **E2-T1 回归** 100 files/715 tests 全过、flag=off 无行为变化；T1 check-layout 白名单已由 Lead commit 6207baf 修复并重跑 OK（证据修正走 evidence amendments）
+  - **E2-T1 回归** 100 files/717 tests 全过、flag=off 无行为变化；T1 check-layout 白名单已由 Lead commit 6207baf 修复并重跑 OK（证据修正走 evidence amendments）
   - **E2-U1 用户 L6** 仅记录，替换主线前须用户确认；L6 sample-2（math-mermaid）用户选 B 但复合公式未正确渲染 → 作为 R1 输入（§3.5），不改阈值/不覆盖 R1 失败。
 - 安全指标（不得恶化）：G03 证据覆盖率不降、G05 写域冲突=0、无越权写/无数据破坏
 - 反作弊/配对设计：同 fixture 同机器 C0/C1 交替；先采 S1a C0 基线+manifest 冻结，再跑 C1；冷/热分开、3 次重复；dev-reviewer 独立复核；安全 payload 固定 20 条；不得先 C1 或事后换样本/阈值
 - kill switch：`reading.engine=s1a`（默认）；关闭实验分支/移除 vendor
-- 停止条件（B4 v0.6，阈值/停止项不变，仅量具位置化）：安全不通过（任一 executable/CSP violation/需 unsafe-inline/eval）、性能回退（P1 冷>2×或>5s、P2 切>2×或>1.5s；P3 硬失败 OOM/崩溃/白屏/DOM>120k 一律 stop；P3 单点/单位置不做结论，按位置×速度矩阵 B 口径：p95>2×C0 fail、peak>3×C0 stop/调查）、silent-wrong>0/**R1-windowed**<90%/白屏、**B4 协议/证据失效**（真机/无头混用、缺 mode/credential/evidenceRoot/r1Mode/r1Coverage/p3Samples、gpu.webgl≠true 记真机、schema_error 当 match、G 自证/sabotage 失败、fixture sha 漂移、固定 sleep/getBBox、照搬 Memoria DOM 类名/K4a、无 dev-reviewer 复核、正式证据写回 artifacts/、P1/P2 混算、R1 两模式混算、P3 单点结论）、S1a 回归、用户/Lead 否决；**citation 精度归 B3，不是 B4 停止条件**（仍是整体 EXP accept 必要条件）
+- 停止条件（B4 v0.6 + v0.7 amendment，阈值/停止项不变）：安全不通过（任一 executable/CSP violation/需 unsafe-inline/eval）、性能回退（P1 冷>2×或>5s、P2 切>2×或>1.5s；P3 硬失败 OOM/崩溃/白屏/DOM>120k 一律 stop；P3 单点/单位置不做结论，按位置×速度矩阵 B 口径：p95>2×primary fail、peak>3×primary stop/调查；**公式文档 primary=C0-math，非公式 primary=C0；阈值数值不变**）、silent-wrong>0/**R1-windowed**<90%/白屏、**B4 协议/证据失效**（真机/无头混用、缺 mode/credential/evidenceRoot/r1Mode/r1Coverage/p3Samples、gpu.webgl≠true 记真机、schema_error 当 match、G 自证/sabotage 失败、fixture sha 漂移、固定 sleep/getBBox、照搬 Memoria DOM 类名/K4a、无 dev-reviewer 复核、正式证据写回 artifacts/、P1/P2 混算、R1 两模式混算、P3 单点结论）、S1a 回归、用户/Lead 否决；**citation 精度归 B3，不是 B4 停止条件**（仍是整体 EXP accept 必要条件）
 - 回滚：flag 回 `s1a`；B1 分支/资产可移除；不迁移数据/schema；回滚后跑 build/test/check 确认 S1a 正常
-- 证据路径：`docs/experiments/exp-002-memoria-preview-protocol.md`（协议）、**B4 正式证据 `evidence/EXP-002/B4/**`**（result-*.json/screenshots/signature/sabotage/ready-self-test/security/reviewer-verdict.json/b4-report.md + manifest/env；append-only、可 commit）、`artifacts/experiments/EXP-002/work/**`（runner 临时/可重建，非正式证据）、`tests/fixtures/reading/**`、`tests/unit/reading-vendor-*.test.ts`、结论报告 `docs/experiments/EXP-002-report.md`
+- 证据路径：`docs/experiments/exp-002-memoria-preview-protocol.md`（v0.6 base）、[`exp-002-v0.7-amendment.md`](exp-002-v0.7-amendment.md)（v0.7 amendment）、**B4 正式证据 `evidence/EXP-002/B4/**`**（result-*.json/screenshots/signature/sabotage/ready-self-test/security/reviewer-verdict.json/b4-report.md + manifest/env；append-only、可 commit）、`artifacts/experiments/EXP-002/work/**`（runner 临时/可重建，非正式证据）、`tests/fixtures/reading/**`、`tests/unit/reading-vendor-*.test.ts`、结论报告 `docs/experiments/EXP-002-report.md`
 - 复现命令（B1/B4 交付接口）：`pnpm build && pnpm test && pnpm check`；`CHORUS_READING_ENGINE=s1a|memoria-vendor pnpm desktop:dev`；`node artifacts/experiments/EXP-002/{run,cdp,security,citation,b4,signature,sabotage}.mjs ... --evidence-root evidence/EXP-002/B4`（详见协议 §8）
 - 关联：`docs/architecture/memoria-markdown/preview-and-citation.md` v0.3（B 方案）、D-107（AGPL 用户风险接受，不阻塞；保留 LICENSE/NOTICE/UPSTREAM 留痕）、BKL-01（独立 backlog，EXP-002 不是 KP/AOCI 实验）、`.chorus/metrics.yaml` v3（不新增 G 指标/不改策略表）、task-209（B1，blocked_by 本 B0）
 - 判定规则：accept=全部门槛通过（仅能力候选，不等于生产默认；替换/并存另按 v0.3 §8 + 用户 L6）；reject=任一停止条件；inconclusive=样本不足/区间跨阈值，保持 S1a
-- **B4 语义（v0.6，task-224）**：B4 = **B 臂测量对照 + 用户 L6**；citation 精确选区归 **B3**（B4 只消费结果、不重跑），AOCI/KP 归 **BKL-01**，不做 daemon 拆分。执行契约 R1–R5（零依赖 CDP / 就绪三态+DOM 事实禁 sleep/getBBox / 双投影签名+非确定剥离+schema_error FAIL+G 自证+sabotage / 冻结 fixture+sha+块内第 N 字符 / K2 证据分级+dev-reviewer 复核），真机/无头互斥 + `gpu.webgl===true` 凭证，result JSON 记 mode/credential/**evidenceRoot=evidence/EXP-002/B4**；**R1 windowing-aware、P3 位置×速度矩阵（slow/normal/fast；placeholders/materialize/heap/DOM/typeset/TOC/Split 漂移）、P1 per-fixture 冷开与 P2 hot switch 分开**；真实公式语料 NC-08/06/04/03 只读+课程派生 fixture；L6 sample2 选 B 但复合公式错渲染作为 R1 输入（不改阈值）；禁止照搬无头读数/Memoria DOM 类名/K4a 窗口化/固定 sleep；正式证据不得写回 artifacts/。
+- **B4 语义（v0.6 + v0.7 amendment，task-225）**：B4 = **B 臂测量对照 + 用户 L6**；citation 精确选区归 **B3**（B4 只消费结果、不重跑），AOCI/KP 归 **BKL-01**，不做 daemon 拆分。执行契约 R1–R5（零依赖 CDP / 就绪三态+DOM 事实禁 sleep/getBBox / 双投影签名+非确定剥离+schema_error FAIL+G 自证+sabotage / 冻结 fixture+sha+块内第 N 字符 / K2 证据分级+dev-reviewer 复核），真机/无头互斥 + `gpu.webgl===true` 凭证，result JSON 记 mode/credential/**evidenceRoot=evidence/EXP-002/B4**；**R1 windowing-aware + 反引号公式方言、P3 位置×速度矩阵（公式文档 primary=C0-math、并列原 C0）、P1 per-fixture 冷开与 P2 hot switch 分开**；真实公式语料 NC-08/06/04/03 只读+课程派生 fixture；L6 sample2 选 B 但复合公式错渲染作为 R1 输入（不改阈值）；禁止照搬无头读数/Memoria DOM 类名/K4a 窗口化/固定 sleep；正式证据不得写回 artifacts/。
 - B1/B4 前置：见协议 §11（B1 flag/拆分/许可留痕/安全清洗/fixtures/脚本接口/先 C0 基线；B4 R1–R5/真机凭证/evidenceRoot/dev-reviewer/L6）
 
 
@@ -147,3 +148,4 @@
 | 2026-11-16 | 预注册 EXP-001（N1 baseline，非机制变更） |
 | 2026-11-22 | 预注册 **EXP-002 Memoria vendor 预览栈（B）vs S1a**（B0；产品能力实验，不改 metrics/策略表；协议见 [`exp-002-memoria-preview-protocol.md`](exp-002-memoria-preview-protocol.md)；D-107 AGPL 不阻塞；B1 task-209 blocked_by 本 B0） |
 | 2026-11-22 | EXP-002 协议 **v0.6（task-224）**：P3 改位置×速度矩阵（slow/normal/fast；12 cells + after-open/switch-back；每 cell 3 样本；B 阈值不变）；新增外部只读公式语料 NC-08/06/04/03 + 4 个课程派生 fixture 规则（只节选/带源 sha/范围/不改课程目录/不整本复制）；登记 L6 sample2 用户选 B 但复合公式错渲染为 R1 输入；测试基线 100/715（slow-leader） |
+| 2026-11-22 | EXP-002 **v0.7 amendment（task-225）**：公式文档 P3 采用 **C0-math=S1a+MathJax** 能力等价基线（C1 vendor；B 阈值不变；并列原 C0；非公式仍 C0）；定义反引号包裹公式方言与 `\$` 字面美元、fence/code span/转义优先级（R1 输入，不放宽 P3）；L6 sample2 用户原话/选择 B+公式错渲染记录；不覆盖 v0.6；测试基线 100/717（slow-leader） |
