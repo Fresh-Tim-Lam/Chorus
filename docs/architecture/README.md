@@ -84,6 +84,7 @@
 | [`agent/pre-read-seminar-brief.md`](agent/pre-read-seminar-brief.md) | 研讨素材：目标/必答问题、五层、Protocol/摘要/skill/上下文/例子、E1–E6 触发、边界、Q2/Q3/协议实验、议程、Top 14 分歧 | 研讨素材 v0.3 | product-architect |
 | [`memoria-markdown/README.md`](memoria-markdown/README.md) | Memoria Markdown 阅读迁移方案入口：内核已完成与阅读缺口、最小切片、风险/待拍板 | 方案 v0.1（2026-11-22，未实现，待拍板） | markdown-porter |
 | [`memoria-markdown/migration-plan.md`](memoria-markdown/migration-plan.md) | Memoria v0.4.18 内核/阅读栈盘点、Chorus `src/document` 基线、差距矩阵、选项、slice 计划、许可/性能/测试/集成点、风险与待拍板 | 方案 v0.1（2026-11-22，未实现） | markdown-porter |
+| [`memoria-markdown/preview-and-citation.md`](memoria-markdown/preview-and-citation.md) | 预览/源码双栏、选区引用与 AOCI/KP 关系：A/B/C 路线对比、C 混合推荐、sourceMap 回源、citations 与 BKL-01 | 方案 v0.1（2026-11-22，未实现，待拍板 Q1–Q7） | slow-leader |
 
 ## 变更记录
 

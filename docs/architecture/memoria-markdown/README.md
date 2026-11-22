@@ -2,13 +2,13 @@
 
 > **用途**：给 Lead / 用户一份**可拍板的阅读迁移方案**：Chorus 要能舒适地阅读 Markdown（项目文档、课程资料等）；本目录盘点 Memoria v0.4.18 的 Markdown 内核与阅读渲染现状、Chorus `src/document` 已有能力与差距，给出最小移植范围、模块/文件夹粒度、测试基线、性能/兼容性、集成点、风险与最小切片。**本目录只做方案，不做实现、不改 src/设计/AGENTS。**
 > **目标读者**：Lead、用户、后续实现者（`src/document` / `src/desktop`）、评审、设计（阅读 UX）、需要判断“Memoria 阅读栈有多少值得搬”的维护者。
-> **关联文档**：[`migration-plan.md`](migration-plan.md)（完整迁移计划）、[`../../../src/document/README.md`](../../../src/document/README.md)（当前内核入口）、[`../../../src/document/UPSTREAM.md`](../../../src/document/UPSTREAM.md)（Memoria 来源/许可登记）、[`../overview.md`](../overview.md)（项目运行态）、[`../../README.md`](../../README.md)（docs 总索引）、[`../../../todo/decisions.md`](../../../todo/decisions.md)（D-067/D-068/D-097/D-098/D-102 等）、[`../../../todo/plan.md`](../../../todo/plan.md)、[`../../../AGENTS.md`](../../../AGENTS.md)。
+> **关联文档**：[`migration-plan.md`](migration-plan.md)（完整迁移计划）、[`preview-and-citation.md`](preview-and-citation.md)（预览/源码双栏与选区引用）、[`../../../src/document/README.md`](../../../src/document/README.md)（当前内核入口）、[`../../../src/document/UPSTREAM.md`](../../../src/document/UPSTREAM.md)（Memoria 来源/许可登记）、[`../overview.md`](../overview.md)（项目运行态）、[`../../README.md`](../../README.md)（docs 总索引）、[`../../../todo/decisions.md`](../../../todo/decisions.md)（D-067/D-068/D-097/D-098/D-102 等）、[`../../../todo/plan.md`](../../../todo/plan.md)、[`../../../AGENTS.md`](../../../AGENTS.md)。
 > **状态**：方案 v0.1（2026-11-22，markdown-porter，task-175）；**未实现**、**未 commit**、**待 Lead/用户拍板**。事实核验时间：2026-11-22；参考对象 `.refs/memoria`（v0.4.18 / commit `bcb5df95`，只读）。
 
 ## 职责
 
 - 回答五个问题：**阅读目标是什么、Memoria 现状是什么、Chorus 基线是什么、最小移植范围是什么、验收/风险/待拍板是什么**。
-- 维护本目录的两份文档：`README.md`（入口/结论/待拍板）与 `migration-plan.md`（证据、差距矩阵、slice 计划、验收）。
+- 维护本目录的三份文档：`README.md`（入口/结论/待拍板）、`migration-plan.md`（证据、差距矩阵、slice 计划、验收）、`preview-and-citation.md`（预览/源码双栏与选区引用、A/B/C 路线、BKL-01 关系）。
 - 主动暴露冲突：本次调研发现“task-175 描述为移植内核，但 AST 内核已于 2026-11-19 移植完成并通过 R3 复审（D-102）”，因此方案按**“内核已完成 + 阅读迁移缺口”**组织，避免重复实现；该口径需 Lead/用户确认。
 - 不建实现任务；实现任务待用户批准后另立，并遵守本目录结论与 L12。
 
@@ -22,7 +22,7 @@
 
 ## 依赖
 
-- **上游事实（只读）**：`.refs/memoria`（源码/设计文档/vendor 资产）、`src/document/**`（已移植内核与能力矩阵）、`src/desktop/renderer/ui/files-viewer.js`（阅读器入口）、`src/daemon/http/server.ts`（`/document/*.js` 静态路由）、`src/daemon/http/read-routes-impl.ts`（`/api/workspace/file`）、`src/desktop/renderer/index.html`（CSP）、`AGENTS.md`、`todo/decisions.md`、`todo/plan.md`、`docs/chronicle/user-words.md`。
+- **上游事实（只读）**：`.refs/memoria`（源码/设计文档/vendor 资产）、`src/document/**`（已移植内核与能力矩阵）、`src/desktop/renderer/shell/content/file-content.js`（当前 FilePage 阅读入口）、`src/daemon/http/server.ts`（`/document/*.js` 静态路由）、`src/daemon/http/read-routes-impl.ts`（`/api/workspace/file`）、`src/desktop/renderer/index.html`（CSP）、`AGENTS.md`、`todo/decisions.md`、`todo/plan.md`、`docs/chronicle/user-words.md`。
 - **下游消费者**：Lead/用户拍板；后续实现任务（`src/document`、`src/desktop`、`src/daemon`）；评审；阅读验收与设计。
 
 ## 设计取舍
@@ -48,9 +48,11 @@
 |---|---|---|---|
 | [`README.md`](README.md) | 方案入口：结论速览、现状对比、最小切片、风险、待拍板 | 方案 v0.1（2026-11-22，未实现） | markdown-porter |
 | [`migration-plan.md`](migration-plan.md) | 完整迁移计划：Memoria/Chorus 盘点、差距矩阵、选项与推荐、slice、测试/性能/集成/风险/待拍板 | 方案 v0.1（2026-11-22，未实现） | markdown-porter |
+| [`preview-and-citation.md`](preview-and-citation.md) | 预览/源码双栏（同步滚动、编辑边界）与选区引用（hash/行号/anchor、进 prompt/Decision）、A/B/C 路线、BKL-01/AOCI 关系、M 切片 | 讨论/设计 v0.1（2026-11-22，未实现） | slow-leader |
 
 ## 变更记录
 
 | 日期 | 变更 |
 |---|---|
 | 2026-11-22 | 首版：基于 `.refs/memoria` v0.4.18 与 `src/document` 现状（HEAD `f840674`，89 files/649 tests 基线）产出阅读迁移方案；记录“内核已移植”冲突与 8 项待拍板（markdown-porter，task-175）。 |
+| 2026-11-22 | 增加 `preview-and-citation.md`：预览/源码双栏与选区引用讨论、A/B/C 路线、BKL-01/AOCI 关系、M0–M4 切片与 Q1–Q7（slow-leader，task-200）。 |
