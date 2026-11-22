@@ -1,0 +1,743 @@
+{
+  "schema": "task232-p3-reproduction-final/v1",
+  "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+  "runs": 54,
+  "validRuns": 54,
+  "initialInvalidAttempts": 23,
+  "finalRetryInvalidAttempts": 0,
+  "finalRetryRuns": [
+    {
+      "fixture": "04",
+      "run": 1,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "elapsedMs": 56009
+    },
+    {
+      "fixture": "04",
+      "run": 2,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "elapsedMs": 68157
+    },
+    {
+      "fixture": "04",
+      "run": 3,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "elapsedMs": 61670
+    },
+    {
+      "fixture": "03",
+      "run": 1,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "elapsedMs": 55279
+    },
+    {
+      "fixture": "03",
+      "run": 2,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "elapsedMs": 53863
+    },
+    {
+      "fixture": "03",
+      "run": 3,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "elapsedMs": 56735
+    }
+  ],
+  "invalidAttempts": [
+    {
+      "fixture": "08",
+      "mode": "c1",
+      "run": 1,
+      "attempt": 1,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 47857
+    },
+    {
+      "fixture": "06",
+      "mode": "c1",
+      "run": 1,
+      "attempt": 1,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 51045
+    },
+    {
+      "fixture": "06",
+      "mode": "c1",
+      "run": 1,
+      "attempt": 2,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 49465
+    },
+    {
+      "fixture": "06",
+      "mode": "c1",
+      "run": 2,
+      "attempt": 1,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 40778
+    },
+    {
+      "fixture": "06",
+      "mode": "c1",
+      "run": 2,
+      "attempt": 2,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 51392
+    },
+    {
+      "fixture": "04",
+      "mode": "c1",
+      "run": 1,
+      "attempt": 1,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 8070
+    },
+    {
+      "fixture": "04",
+      "mode": "c1",
+      "run": 1,
+      "attempt": 2,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 8131
+    },
+    {
+      "fixture": "04",
+      "mode": "c1",
+      "run": 1,
+      "attempt": 3,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 8088
+    },
+    {
+      "fixture": "04",
+      "mode": "c1",
+      "run": 2,
+      "attempt": 1,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 8078
+    },
+    {
+      "fixture": "04",
+      "mode": "c1",
+      "run": 2,
+      "attempt": 2,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 8074
+    },
+    {
+      "fixture": "04",
+      "mode": "c1",
+      "run": 2,
+      "attempt": 3,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 8115
+    },
+    {
+      "fixture": "04",
+      "mode": "c1",
+      "run": 3,
+      "attempt": 1,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 8147
+    },
+    {
+      "fixture": "04",
+      "mode": "c1",
+      "run": 3,
+      "attempt": 2,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 8099
+    },
+    {
+      "fixture": "04",
+      "mode": "c1",
+      "run": 3,
+      "attempt": 3,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 8046
+    },
+    {
+      "fixture": "03",
+      "mode": "c1",
+      "run": 1,
+      "attempt": 1,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 8982
+    },
+    {
+      "fixture": "03",
+      "mode": "c1",
+      "run": 1,
+      "attempt": 2,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 8929
+    },
+    {
+      "fixture": "03",
+      "mode": "c1",
+      "run": 1,
+      "attempt": 3,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 9024
+    },
+    {
+      "fixture": "03",
+      "mode": "c1",
+      "run": 2,
+      "attempt": 1,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 8970
+    },
+    {
+      "fixture": "03",
+      "mode": "c1",
+      "run": 2,
+      "attempt": 2,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 8971
+    },
+    {
+      "fixture": "03",
+      "mode": "c1",
+      "run": 2,
+      "attempt": 3,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 8922
+    },
+    {
+      "fixture": "03",
+      "mode": "c1",
+      "run": 3,
+      "attempt": 1,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 11442
+    },
+    {
+      "fixture": "03",
+      "mode": "c1",
+      "run": 3,
+      "attempt": 2,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 11443
+    },
+    {
+      "fixture": "03",
+      "mode": "c1",
+      "run": 3,
+      "attempt": 3,
+      "reason": "probe-exit-1",
+      "stderr": "",
+      "elapsedMs": 11628
+    }
+  ],
+  "initialRuns": [
+    {
+      "fixture": "08",
+      "mode": "c0",
+      "run": 1,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 37775
+    },
+    {
+      "fixture": "08",
+      "mode": "c0",
+      "run": 2,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 37988
+    },
+    {
+      "fixture": "08",
+      "mode": "c0",
+      "run": 3,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 37884
+    },
+    {
+      "fixture": "08",
+      "mode": "c0math",
+      "run": 1,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 35592
+    },
+    {
+      "fixture": "08",
+      "mode": "c0math",
+      "run": 2,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 35270
+    },
+    {
+      "fixture": "08",
+      "mode": "c0math",
+      "run": 3,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 35509
+    },
+    {
+      "fixture": "08",
+      "mode": "c1",
+      "run": 1,
+      "attempts": 2,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 66511
+    },
+    {
+      "fixture": "08",
+      "mode": "c1",
+      "run": 2,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 66498
+    },
+    {
+      "fixture": "08",
+      "mode": "c1",
+      "run": 3,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 63574
+    },
+    {
+      "fixture": "06",
+      "mode": "c0",
+      "run": 1,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 38107
+    },
+    {
+      "fixture": "06",
+      "mode": "c0",
+      "run": 2,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 38268
+    },
+    {
+      "fixture": "06",
+      "mode": "c0",
+      "run": 3,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 38184
+    },
+    {
+      "fixture": "06",
+      "mode": "c0math",
+      "run": 1,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 38375
+    },
+    {
+      "fixture": "06",
+      "mode": "c0math",
+      "run": 2,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 38264
+    },
+    {
+      "fixture": "06",
+      "mode": "c0math",
+      "run": 3,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 38330
+    },
+    {
+      "fixture": "06",
+      "mode": "c1",
+      "run": 1,
+      "attempts": 3,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 64579
+    },
+    {
+      "fixture": "06",
+      "mode": "c1",
+      "run": 2,
+      "attempts": 3,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 67529
+    },
+    {
+      "fixture": "06",
+      "mode": "c1",
+      "run": 3,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 66092
+    },
+    {
+      "fixture": "04",
+      "mode": "c0",
+      "run": 1,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 35446
+    },
+    {
+      "fixture": "04",
+      "mode": "c0",
+      "run": 2,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 35241
+    },
+    {
+      "fixture": "04",
+      "mode": "c0",
+      "run": 3,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 35409
+    },
+    {
+      "fixture": "04",
+      "mode": "c0math",
+      "run": 1,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 34312
+    },
+    {
+      "fixture": "04",
+      "mode": "c0math",
+      "run": 2,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 34252
+    },
+    {
+      "fixture": "04",
+      "mode": "c0math",
+      "run": 3,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 34193
+    },
+    {
+      "fixture": "03",
+      "mode": "c0",
+      "run": 1,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 38359
+    },
+    {
+      "fixture": "03",
+      "mode": "c0",
+      "run": 2,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 38186
+    },
+    {
+      "fixture": "03",
+      "mode": "c0",
+      "run": 3,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 38058
+    },
+    {
+      "fixture": "03",
+      "mode": "c0math",
+      "run": 1,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 38230
+    },
+    {
+      "fixture": "03",
+      "mode": "c0math",
+      "run": 2,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 38273
+    },
+    {
+      "fixture": "03",
+      "mode": "c0math",
+      "run": 3,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 38214
+    },
+    {
+      "fixture": "math-mermaid",
+      "mode": "c0",
+      "run": 1,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 9438
+    },
+    {
+      "fixture": "math-mermaid",
+      "mode": "c0",
+      "run": 2,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 9419
+    },
+    {
+      "fixture": "math-mermaid",
+      "mode": "c0",
+      "run": 3,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 9475
+    },
+    {
+      "fixture": "math-mermaid",
+      "mode": "c0math",
+      "run": 1,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 9438
+    },
+    {
+      "fixture": "math-mermaid",
+      "mode": "c0math",
+      "run": 2,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 9457
+    },
+    {
+      "fixture": "math-mermaid",
+      "mode": "c0math",
+      "run": 3,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 9442
+    },
+    {
+      "fixture": "math-mermaid",
+      "mode": "c1",
+      "run": 1,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 13727
+    },
+    {
+      "fixture": "math-mermaid",
+      "mode": "c1",
+      "run": 2,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 13764
+    },
+    {
+      "fixture": "math-mermaid",
+      "mode": "c1",
+      "run": 3,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 13760
+    },
+    {
+      "fixture": "F6",
+      "mode": "c0",
+      "run": 1,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 63451
+    },
+    {
+      "fixture": "F6",
+      "mode": "c0",
+      "run": 2,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 63658
+    },
+    {
+      "fixture": "F6",
+      "mode": "c0",
+      "run": 3,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 63550
+    },
+    {
+      "fixture": "F6",
+      "mode": "c0math",
+      "run": 1,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 63554
+    },
+    {
+      "fixture": "F6",
+      "mode": "c0math",
+      "run": 2,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 63303
+    },
+    {
+      "fixture": "F6",
+      "mode": "c0math",
+      "run": 3,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 63615
+    },
+    {
+      "fixture": "F6",
+      "mode": "c1",
+      "run": 1,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 89600
+    },
+    {
+      "fixture": "F6",
+      "mode": "c1",
+      "run": 2,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 91278
+    },
+    {
+      "fixture": "F6",
+      "mode": "c1",
+      "run": 3,
+      "attempts": 1,
+      "gitHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+      "cells": 14,
+      "invalid": 0,
+      "elapsedMs": 89696
+    }
+  ]
+}

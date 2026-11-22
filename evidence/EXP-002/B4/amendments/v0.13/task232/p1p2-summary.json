@@ -1,0 +1,147 @@
+{
+  "schema": "exp-002-p1p2-task232-summary/v1",
+  "head": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+  "pass": true,
+  "thresholds": {
+    "p1p50": "max(1.5*C0,3000)",
+    "p1p90": "max(2*C0,5000)",
+    "p2p50": "max(1.5*C0,800)"
+  },
+  "rows": [
+    {
+      "fixture": "preview-and-citation.md",
+      "c0P50": 25,
+      "c1P50": 12,
+      "c0P90": 179,
+      "c1P90": 291,
+      "c1HotP50": 11,
+      "cacheHits": [
+        "miss",
+        "miss",
+        "miss"
+      ],
+      "p1Pass": true,
+      "p2Pass": true
+    },
+    {
+      "fixture": "src-module-layout-audit.md",
+      "c0P50": 22,
+      "c1P50": 11,
+      "c0P90": 26,
+      "c1P90": 12,
+      "c1HotP50": 12,
+      "cacheHits": [
+        "miss",
+        "miss",
+        "miss"
+      ],
+      "p1Pass": true,
+      "p2Pass": true
+    },
+    {
+      "fixture": "multi-workspace.md",
+      "c0P50": 26,
+      "c1P50": 12,
+      "c0P90": 63,
+      "c1P90": 68,
+      "c1HotP50": 12,
+      "cacheHits": [
+        "miss",
+        "miss",
+        "miss"
+      ],
+      "p1Pass": true,
+      "p2Pass": true
+    },
+    {
+      "fixture": "04_第4章_结构化设计方法.md",
+      "c0P50": 58,
+      "c1P50": 36,
+      "c0P90": 131,
+      "c1P90": 203,
+      "c1HotP50": 38,
+      "cacheHits": [
+        "miss",
+        "miss",
+        "miss"
+      ],
+      "p1Pass": true,
+      "p2Pass": true
+    },
+    {
+      "fixture": "05_第5章_面向对象方法与UML.md",
+      "c0P50": 61,
+      "c1P50": 26,
+      "c0P90": 79,
+      "c1P90": 93,
+      "c1HotP50": 24,
+      "cacheHits": [
+        "miss",
+        "miss",
+        "miss"
+      ],
+      "p1Pass": true,
+      "p2Pass": true
+    },
+    {
+      "fixture": "10_第10章_软件测试方法.md",
+      "c0P50": 46,
+      "c1P50": 42,
+      "c0P90": 69,
+      "c1P90": 150,
+      "c1HotP50": 38,
+      "cacheHits": [
+        "miss",
+        "miss",
+        "miss"
+      ],
+      "p1Pass": true,
+      "p2Pass": true
+    },
+    {
+      "fixture": "rich.md",
+      "c0P50": 6,
+      "c1P50": 5,
+      "c0P90": 61,
+      "c1P90": 61,
+      "c1HotP50": 4,
+      "cacheHits": [
+        "miss",
+        "miss",
+        "miss"
+      ],
+      "p1Pass": true,
+      "p2Pass": true
+    },
+    {
+      "fixture": "math-mermaid.md",
+      "c0P50": 6,
+      "c1P50": 7,
+      "c0P90": 63,
+      "c1P90": 127,
+      "c1HotP50": 5,
+      "cacheHits": [
+        "miss",
+        "miss",
+        "miss"
+      ],
+      "p1Pass": true,
+      "p2Pass": true
+    },
+    {
+      "fixture": "images.md",
+      "c0P50": 5,
+      "c1P50": 4,
+      "c0P90": 60,
+      "c1P90": 61,
+      "c1HotP50": 5,
+      "cacheHits": [
+        "miss",
+        "miss",
+        "miss"
+      ],
+      "p1Pass": true,
+      "p2Pass": true
+    }
+  ]
+}

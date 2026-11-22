@@ -1,0 +1,118 @@
+{
+  "schema": "exp-002-b4-amendment/v1",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "protocolVersion": "v0.6 + amendment v0.7",
+  "amendmentVersion": "v0.13",
+  "createdAt": "2026-11-23T03:35:00+08:00",
+  "taskId": "task-233",
+  "supportingTasks": ["task-232", "task-230", "task-228", "task-229"],
+  "authority": "reviewer",
+  "reviewer": "dev-reviewer",
+  "measurementHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+  "headAtReview": "ae41a1307243f400a11d8c3097b78d44d982783e",
+  "buildIdentity": {
+    "measurementHead": "998bab6a1dcfd0f28e386dc3bb681cb389167a9f",
+    "currentHead": "ae41a1307243f400a11d8c3097b78d44d982783e",
+    "sourceTreeDiff": "empty for src/tests/package.json/tsconfig",
+    "currentHeadKind": "evidence-only archive commit",
+    "decision": "same app build identity; no rerun required for evidence-only HEAD change"
+  },
+  "r1": {
+    "status": "pass",
+    "source": { "path": "amendments/v0.13/task232/r1-v07.json", "sha256": "25d0dfce4fbb311c47192608eb8cbe14b9e75b3e88588b37b1eb135aa0f2f1c9" },
+    "r1Full": { "cases": 22, "positive": 14, "negative": 8, "failed": 0, "silentWrong": 0, "texLeaks": 0, "pass": true },
+    "r1Windowed": { "total": 97, "touched": 97, "materialized": 97, "unmaterialized": 0, "positiveBlocks": 60, "positiveRendered": 60, "negativeBlocks": 6, "silentWrong": 0, "pass": true }
+  },
+  "p1p2": {
+    "status": "pass",
+    "source": { "path": "amendments/v0.13/task232/p1p2-summary.json", "sha256": "9c362e4737ecec5fe5ba09f22e3169692c0ab5209d8006194b51da833edc1787" },
+    "fixtures": 9,
+    "coldRunsPerArm": 3,
+    "hotRunsPerArm": 3,
+    "allRowsPass": true
+  },
+  "p3": {
+    "status": "pass",
+    "source": { "path": "amendments/v0.13/task232/p3-summary-task232.json", "sha256": "a4b11c4250e871eac7c84d1c21dc48ba52d9e35c473de70605bffdafcbcbfa69" },
+    "reproduction": { "path": "amendments/v0.13/task232/p3-reproduction-final.json", "sha256": "07d0af1aacfe682fba3a62720f39508f3140ce695a33167da3271f28e2e20d7c" },
+    "fixtures": 6,
+    "cells": 84,
+    "runs": 54,
+    "samples": 756,
+    "allBPass": true,
+    "c1VisiblePlaceholdersMax": 0,
+    "c1UnrenderedMathMax": 0,
+    "worstPrimaryHeapRatioP95": "1.14-1.84x",
+    "worstPrimaryDomRatioP95": "0.60-1.57x",
+    "contextC0HeapRatioP95Range": "2.48-3.38x",
+    "contextC0DomRatioP95Range": "1.20-9.08x",
+    "firstPassValid": "48/54",
+    "finalValid": "54/54",
+    "invalidAttempts": 23,
+    "reanchor": "invalid attempts recorded; no direct scrollTop assignment"
+  },
+  "b3": { "status": "approve", "scope": "E2-C1 citation only", "evidenceRoot": "evidence/EXP-002/B3", "reviewerVerdict": "evidence/EXP-002/B3/reviewer-verdict.json" },
+  "l6": { "status": "completed-human", "source": "amendments/v0.6/l6-user.json" },
+  "t1": { "status": "pass", "test": "100 files / 721 tests", "typecheck": "pass", "build": "pass", "check": "pass" },
+  "r2": { "status": "historical-pass", "source": "v0.5 ready-self-test" },
+  "r3": { "status": "historical-pass", "source": "v0.5 signature/sabotage" },
+  "s1": { "status": "historical-pass", "source": "v0.5 security" },
+  "changes": [
+    {
+      "path": "amendments/v0.13/reviewer-review.json",
+      "kind": "final-b4-accept-review",
+      "action": "append",
+      "authority": "reviewer",
+      "reason": "All B4 technical gates pass at app build identity 998bab6a; B4 signoff true."
+    },
+    {
+      "path": "amendments/v0.13/task232/",
+      "kind": "task232-formal-copy",
+      "action": "append",
+      "reason": "Formal copies of R1/P1P2/P3 data and report; artifacts originals untouched."
+    },
+    {
+      "path": "reviewer-verdict.json",
+      "kind": "fixed-b4-verdict",
+      "action": "update",
+      "reason": "v0.13 accept/signoff true; previous v0.12 preserved under amendments/v0.13/previous/."
+    },
+    {
+      "path": "b4-metrics.json",
+      "kind": "fixed-b4-metrics",
+      "action": "update",
+      "reason": "v0.13 accepted metrics; previous preserved."
+    },
+    {
+      "path": "b4-report.md",
+      "kind": "fixed-b4-report",
+      "action": "update",
+      "reason": "v0.13 final report; previous preserved."
+    }
+  ],
+  "supersedes": [],
+  "previousEvidence": {
+    "directory": "amendments/v0.13/previous/",
+    "reviewerVerdictSha256": "93d69229750c4829030df6aa073041f910e797cac0ca69fcc6585e0d9d9e5b10",
+    "b4MetricsSha256": "570b6043ce5fb74e5a10c0b72ff01633cc5fbae700ff7b14fbeab9d123163fb8",
+    "b4ReportSha256": "e9b7179dc1946e89bb0aba300608da4e42803623bf9a5d688c11dc9b704ed5bb"
+  },
+  "b4Verdict": "accept",
+  "technicalStatus": "pass",
+  "b4Signoff": true,
+  "canEnterExpAdjudication": true,
+  "expAccept": false,
+  "stopConditions": [],
+  "blockers": [],
+  "acceptance": {
+    "canEnterExpAccept": true,
+    "reason": "All B4 technical gates pass at app build identity 998bab6a; EXP accept remains Lead's decision."
+  },
+  "notes": [
+    "ae41a13 is evidence-only; source tree is identical to 998bab6a, so no rerun is required.",
+    "B4 accept does not equal EXP accept; expAccept=false is intentional.",
+    "No src/design/AGENTS was modified; no commit."
+  ]
+}
