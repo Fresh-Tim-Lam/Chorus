@@ -1,9 +1,9 @@
 # EXP-002 实验协议：Memoria vendor 预览栈（B）vs S1a 阅读
 
-> **状态**：预注册 **v0.2**（2026-11-22，B0 + task-213 B4 执行契约；slow-leader；**planned，未开跑**）。只文档，不改 src/设计/AGENTS，不 commit。
-> **用途**：为 **B（整栈照搬 Memoria 阅读/预览栈）** 建立可复现的实验预注册：假设、对照臂/实验臂、样本集、指标与阈值、CDP/安全/引用测量方法、**B4 执行契约（R1–R5）**、停止条件、rollback、证据路径、owner、与 D-107/BKL-01 的关系、B1/B4 前置清单。
+> **状态**：预注册 **v0.3**（2026-11-22，B0 + task-213 B4 执行契约 + **task-217 evidence 根迁移**；slow-leader；**planned，未开跑**）。只文档，不改 src/设计/AGENTS，不 commit。
+> **用途**：为 **B（整栈照搬 Memoria 阅读/预览栈）** 建立可复现的实验预注册：假设、对照臂/实验臂、样本集、指标与阈值、CDP/安全/引用测量方法、**B4 执行契约（R1–R5）**、**正式证据根 `evidence/EXP-002/B4/`**、停止条件、rollback、证据路径、owner、与 D-107/BKL-01 的关系、B1/B4 前置清单。
 > **目标读者**：Lead、用户、实验负责人、dev-implementer（B1/B4）、dev-reviewer（独立测量）、design-lead（L6）。
-> **关联**：[`experiment-log.md`](experiment-log.md) EXP-002、[`../research/memoria-cdp/report.md`](../research/memoria-cdp/report.md)（task-212 CDP 调研/R1–R5 来源）、[`../architecture/memoria-markdown/preview-and-citation.md`](../architecture/memoria-markdown/preview-and-citation.md) v0.3（B 方案）、[`../../todo/decisions.md`](../../todo/decisions.md) D-107（AGPL 用户风险接受）、[`../../todo/plan.md`](../../todo/plan.md) BKL-01、[`../../.chorus/metrics.yaml`](../../.chorus/metrics.yaml)（metrics_version 3）、[`../../AGENTS.md`](../../AGENTS.md) §4/§7、[`../../src/document/README.md`](../../src/document/README.md)、[`../../src/desktop/renderer/shell/content/file-content.js`](../../src/desktop/renderer/shell/content/file-content.js)。
+> **关联**：[`experiment-log.md`](experiment-log.md) EXP-002、[`../research/memoria-cdp/report.md`](../research/memoria-cdp/report.md)（task-212 CDP 调研/R1–R5 来源）、[`../../evidence/README.md`](../../evidence/README.md)（evidence 根语义）、[`../architecture/memoria-markdown/preview-and-citation.md`](../architecture/memoria-markdown/preview-and-citation.md) v0.3（B 方案）、[`../../todo/decisions.md`](../../todo/decisions.md) D-107（AGPL 用户风险接受）、[`../../todo/plan.md`](../../todo/plan.md) BKL-01、[`../../.chorus/metrics.yaml`](../../.chorus/metrics.yaml)（metrics_version 3）、[`../../AGENTS.md`](../../AGENTS.md) §4/§7、[`../../src/document/README.md`](../../src/document/README.md)、[`../../src/desktop/renderer/shell/content/file-content.js`](../../src/desktop/renderer/shell/content/file-content.js)。
 
 ## 1. 假设与实验臂
 
@@ -24,6 +24,7 @@
 
 - **不属于 B4**：citation 精确选区/引用精度 = **B3**（B4 不重跑、不另立门禁，只消费 B3 结果；整体 EXP accept 仍要求 B3）；AOCI/Memoria 知识点索引 = **BKL-01**（另一个 backlog，本实验不建 KP、不改 AOCI）；daemon 拆分/无关重构 = 不在本实验范围。
 - **B4 不改变预注册阈值**（除本协议明确语义/停止条件修订）；B4 产物必须让 dev-reviewer 能独立复核。
+- **B4 证据根（v0.3）**：正式证据固定 `evidence/EXP-002/B4/`（持久、append-only、可 commit）；`artifacts/experiments/EXP-002/` 只作 runner 临时/可重建工作区，不得当正式证据。result JSON 必带 `evidenceRoot: "evidence/EXP-002/B4"`。
 - B1/B2 交付实现与富渲染，B3 交付 citation 结果，B4 做测量/L6/证据闭环；B4 完成不等于 EXP accept（需 B3 + 用户 L6 + Lead 裁决）。
 
 ## 2. 样本集（fixtures）
@@ -66,7 +67,7 @@
 | **E2-C1** | sourceMap 引用精度 | 30 个选区（9 个非 XSS fixture，每篇 3–4 个）；记录 token 路径/行/block/`precision`/`fileSha256`；对照源码 | token 格式/路径正确 100%；**false-exact = 0**；exact+block ≥95%；sourceMap anchor mismatch = 0；修改文件后 stale 检测 100% |
 | **E2-C2** | 双栏同步 | 3 篇长文档 ×20 次滚动（源码→预览、预览→源码各半）；记录顶部 block 行偏差/抖动/回声 | 对齐率 ≥95%；无循环/越界；用户主动滚动不被抢 |
 | **E2-S1** | XSS/CSP 安全门禁 | 20 个 payload（F10 + 注入样本）：script、事件属性、`javascript:`、`data:`、raw HTML、SVG、Mermaid、编码绕过；CSP 违规/外链/导航 | **executable = 0**；CSP violation = 0；不得为通过而开 `unsafe-inline`/`unsafe-eval`；外链自动打开 = 0；sanitizer bypass = 0 |
-| **E2-T1** | 现有基线回归 | `pnpm build && pnpm test && pnpm check`；flag=off 时 S1a 行为对照 | 98 files/698 tests 全过；typecheck/build/check 绿；flag=off 无行为变化 |
+| **E2-T1** | 现有基线回归 | `pnpm build && pnpm test && pnpm check`；flag=off 时 S1a 行为对照 | 99 files/706 tests 全过；typecheck/build/check 绿；flag=off 无行为变化 |
 | **E2-U1** | 用户 L6 | 3–5 篇文档，用户/design-lead 盲评“是否更接近 Memoria/更好读”；记录偏好/理由 | **仅记录，不作 EXP accept 统计判据**；替换主线前必须有用户 L6 确认 |
 
 **执行归属（B4 契约）**：E2-R1/R2/P1/P2/P3/U1 由 **B4** 执行；E2-C1 由 **B3** 执行（B4 只消费结果，不重跑、不另立 citation 门禁）；E2-S1/T1 由 B4 复核；AOCI/KP 不在 EXP-002。B4 停止条件见 §5，整体 EXP accept 条件见 §3。
@@ -115,22 +116,22 @@
 - **零 npm 依赖**：Node ≥22 内置 `WebSocket`/`fetch` 直连 Electron CDP；禁止 selenium/playwright/puppeteer/CDP npm 包。
 - 流程：`/json/version` 就绪 → `/json/list` 找 Chorus 页面 target → attach；`Runtime.evaluate`（`awaitPromise`/`returnByValue`/`userGesture`，检查 `exceptionDetails`）→ 断言/取数；`Input.dispatchKeyEvent`/`Input.dispatchMouseEvent`（`button:'left'`、`modifiers`）做受信任输入；`Page.captureScreenshot` 存 PNG；结束杀进程/清理临时 profile。
 - **Chorus 是 Electron**：target/启动参数/端口按 EXP-002 env 记录；不得沿用 Memoria 的 Edge/WebView2 端口或 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`。
-- 结果 JSON 必须带 `mode` 与 `credential`（见 §4.5.4）；缺字段视为 `schema_error`/无效证据。
+- 结果 JSON 必须带 `mode`、`credential`、`evidenceRoot`（见 §4.5.4）；缺字段视为 `schema_error`/无效证据。
 
 #### R2 就绪三态 + DOM 事实（禁 sleep/getBBox）
 
 - **三态**：`ready` / `timeout` / `failed`；无头模式一律 `inconclusive`（不得记 ready/pass）。
 - **DOM 事实判据**（不用固定等待）：渲染完成 Promise/信号、`data-chorus-block-id` 数量稳定、公式/Mermaid 完成状态、无 pending 渲染、连续 3 个 rAF idle 且 DOM 无变化；S1a 与 B 各自定义完成信号，不用 Memoria 私有字段名（如 `_mathPending`）。
 - **禁止**：固定 `sleep(N)`、固定帧等待、`getBBox`/布局测量代替 DOM 事实；超时=10s 记 `timeout`，异常/页面错误记 `failed`。
-- **就绪自证**（B4 实现需提供）：S0 真机正常 → `ready`；S1 注入未完成公式/延迟 → 不得 `ready`；S2 坏 Mermaid/渲染异常 → `failed`；S3 人为超时 → `timeout`。自证结果落 `b4/ready-self-test.json`。
+- **就绪自证**（B4 实现需提供）：S0 真机正常 → `ready`；S1 注入未完成公式/延迟 → 不得 `ready`；S2 坏 Mermaid/渲染异常 → `failed`；S3 人为超时 → `timeout`。自证结果落 `evidence/EXP-002/B4/ready-self-test/`。
 
 #### R3 双投影保真签名 + 非确定剥离 + schema_error + 自证/sabotage
 
 - **双投影**：A 投影=结构（block 类型/顺序/DOM 标签/可见文本）；B 投影=保真（公式/Mermaid/表格/图片/代码/链接标记）。`fidelitySignature = sha256(规范化投影)`；**schema v1 冻结**，中途不得换口径。
 - **非确定内容剥离**（否则签名永不稳定）：Mermaid 随机 SVG id、MathJax `MJX-*` id、`data-block-id`/`data-src-*` 易变属性、CSS `#id` 选择器引用、空白/实体归一化；剥离后仍须能区分真内容变化。
 - **比较器三态**：`match` / `diff` / `unsupported` / `schema_error`；`schema_error` **必须 FAIL**（缺字段/无法解析绝不静默 match）；`unsupported` 不计失败；**唯一比较器**，不得另写第二判据。
-- **G-a..G-e 自证**：G-a 双跑一致；G-b 注入变化必报；G-c `unsupported` 不计失败；G-d 只改文本必报；G-e 缺字段/坏 schema 必 FAIL。自证结果落 `b4/signature-self-test.json`。
-- **`--sabotage` 负向验证**：至少 2 个 sabotage case（如“故意不剥离随机 id”“故意把缺字段当 match”）必须 FAIL；sabotage 通过= FAIL；结果落 `b4/sabotage.json`。
+- **G-a..G-e 自证**：G-a 双跑一致；G-b 注入变化必报；G-c `unsupported` 不计失败；G-d 只改文本必报；G-e 缺字段/坏 schema 必 FAIL。自证结果落 `evidence/EXP-002/B4/signature/signature-self-test.json`。
+- **`--sabotage` 负向验证**：至少 2 个 sabotage case（如“故意不剥离随机 id”“故意把缺字段当 match”）必须 FAIL；sabotage 通过= FAIL；结果落 `evidence/EXP-002/B4/sabotage/`。
 - **禁止**：跨模式比较；把 `schema_error` 当 match；把 `unsupported` 计失败；用“跟 Memoria legacy 一致”代替 Chorus 投影。
 
 #### R4 冻结 fixture + sha 守卫 + “块内第 N 字符”剧本
@@ -141,7 +142,7 @@
 
 #### R5 K2 证据分级与量具盲区
 
-- **K2 规则**：代码存在 ≠ 真机证据；每条 B4 结论必须绑定 `artifacts/experiments/EXP-002/b4/**` 的可复核产物（result JSON/截图/DOM 断言/自证 JSON）；无条目级证据不升级为通过。
+- **K2 规则**：代码存在 ≠ 真机证据；每条 B4 结论必须绑定 `evidence/EXP-002/B4/**` 的可复核产物（result JSON/截图/DOM/自证/sabotage，result JSON 含 `evidenceRoot`）；无条目级证据不升级为通过。
 - **量具盲区**：记录“测的是哪条产品路径”（S1a 还是 B、FilePage 还是测试壳、真实用户路径还是 mock）；mock/单测不作为真机证据。
 - **独立复核**：dev-reviewer 不看实现者结论、独立抽检证据；实现者自报 PASS 不作为验收（AGENTS §0.5 L2/L5）。不得把 Memoria 的 `✅·K2`、截图、读数当 Chorus 证据。
 - 复核清单至少覆盖：R1 无依赖/受信任输入、R2 三态/禁 sleep、R3 自证/sabotage、R4 sha 冻结、mode/credential、每条结论→artifact。
@@ -151,7 +152,7 @@
 - **模式互斥**：同一指标不得混用真机/无头；跨模式比较 = 假 diff/无效。
 - **真机**：Electron + GPU；凭证 `gpu.webgl === true`（实测 WebGL 上下文可用），并记录 `userAgent`/Electron 版本/`devicePixelRatio`；`false` 说明环境错误，读数作废。Memoria 用 WebView2，Chorus 用 Electron；**凭证判据借鉴、启动/端口不照搬**。
 - **无头**：`--disable-gpu` 等无 GPU 环境与真机 MathJax/渲染行为不可比（Memoria 实测无头≈3 个公式 vs 真机≈270 个；Chorus 需自测）；无头结果只能 `inconclusive`/开发 smoke，不作 B4 验收。
-- **每份结果 JSON 必带**：`mode: "real"|"headless"`、`credential: {gpuWebgl, userAgent, electron, devicePixelRatio}`、`env`、`build/commit`；缺失 = `schema_error`/无效，停止 B4。
+- **每份结果 JSON 必带**：`mode: "real"|"headless"`、`credential: {gpuWebgl, userAgent, electron, devicePixelRatio}`、`evidenceRoot: "evidence/EXP-002/B4"`、`env`、`build/commit`；缺失/写错根 = `schema_error`/无效，停止 B4。
 
 #### 4.5.5 禁止照搬（B4 红线）
 
@@ -166,11 +167,11 @@
 2. 实现 R3 投影/比较器，跑 G-a..G-e 与 ≥2 个 sabotage（必须 FAIL）。
 3. 真机 C0 测量（S1a）→ 冻结基线 → 真机 C1 测量（B）→ 每份 result JSON 带 mode/credential。
 4. 用户 L6（3–5 篇盲评）→ 记录偏好/理由，不替代技术门禁。
-5. dev-reviewer 独立复核 → `b4-review.json`；Lead 亲跑关键命令/贴输出。
-6. 产物：`b4/result-<arm>-<fixture>.json`、`b4/screenshots/*.png`、`b4/ready-self-test.json`、`b4/signature-self-test.json`、`b4/sabotage.json`、`b4/l6.json`、`b4/b4-review.json`、`b4/b4-report.md`。
+5. dev-reviewer 独立复核 → `evidence/EXP-002/B4/reviewer-verdict.json`；Lead 亲跑关键命令/贴输出。
+6. 产物（**正式证据，append-only，可 commit**）：`evidence/EXP-002/B4/result-<arm>-<fixture>.json`（含 `evidenceRoot`）、`screenshots/*.png`、`signature/`、`sabotage/`、`ready-self-test/`、`reviewer-verdict.json`、`b4-report.md`；`manifest-before.json`/`manifest-after.json`/`env.json` 也落 evidence 根。
 7. B4 完成后，整体 EXP 报告需合并 B3 citation 结果；**B4 单独不能宣告 EXP accept**。
 
-**B4 完成门槛**：R1–R5 全部落证、真机 mode/credential 完整、就绪自证/签名自证/sabotage 全过、fixture sha 无漂移、dev-reviewer 复核签字、L6 记录；否则 B4 为 `blocked`/`failed`，按 §5 处理。
+**B4 完成门槛**：R1–R5 全部落证、真机 mode/credential/**evidenceRoot** 完整、就绪自证/签名自证/sabotage 全过、fixture sha 无漂移、dev-reviewer 复核签字（`reviewer-verdict.json`）、L6 记录；否则 B4 为 `blocked`/`failed`，按 §5 处理。
 
 ## 5. 停止条件（B4 任一触发即停）
 
@@ -179,7 +180,7 @@
 1. **安全**：任一 payload executable、CSP violation、需要开 `unsafe-inline`/`unsafe-eval`、外链自动打开、sanitizer bypass。
 2. **性能**：冷打开 p50 >2×C0 或最大文档 >5000 ms；切页 p50 >2×C0 或 >1500 ms；heap >2×C0；OOM/崩溃/持续卡死。
 3. **正确性/CDP**：silent-wrong >0；E2-R1 <90%；任一 fixture 页面错误/白屏/vendor 加载失败 >1；就绪三态出现 `timeout`/`failed` 却仍记为通过。
-4. **B4 协议完整性/证据失效**（新增）：真机/无头混用或跨模式比较；result JSON 缺 `mode`/`credential`；`gpu.webgl !== true` 仍记真机通过；固定 `sleep`/帧等待/`getBBox`；使用 Memoria DOM 类名/K4a 窗口化回退实现；R3 缺字段/坏 schema 却被判 match；G-a..G-e 自证失败；≥2 个 sabotage 未 FAIL；fixture sha 前后不一致；无 dev-reviewer 独立复核或实现者自报当验收。
+4. **B4 协议完整性/证据失效**（新增）：真机/无头混用或跨模式比较；result JSON 缺 `mode`/`credential`/**`evidenceRoot`** 或 `evidenceRoot` 不是 `evidence/EXP-002/B4`；`gpu.webgl !== true` 仍记真机通过；固定 `sleep`/帧等待/`getBBox`；使用 Memoria DOM 类名/K4a 窗口化回退实现；R3 缺字段/坏 schema 却被判 match；G-a..G-e 自证失败；≥2 个 sabotage 未 FAIL；fixture sha 前后不一致；把正式证据写回 artifacts/；无 dev-reviewer 独立复核或实现者自报当验收。
 5. **回归**：flag=off 时 S1a 行为变化；既有 tests/build/check 红；安全 stable 指标（G03/G05）恶化。
 6. **用户/Lead 否决**：用户明确叫停，或发现实验设计不可执行（须记录原因并重开 EXP）。
 
@@ -229,29 +230,29 @@ node artifacts/experiments/EXP-002/cdp.mjs --arm <arm>          # B4 R1/R2
 node artifacts/experiments/EXP-002/security.mjs --arm <arm>     # B4 安全
 node artifacts/experiments/EXP-002/citation.mjs --arm <arm>     # B3，不是 B4
 
-# 4) B4 契约（R1–R5；B4 交付）
-node artifacts/experiments/EXP-002/b4.mjs --mode real --arm <arm> --out artifacts/experiments/EXP-002
-node artifacts/experiments/EXP-002/signature.mjs --self-test
-node artifacts/experiments/EXP-002/sabotage.mjs --case <case>   # 必须 FAIL（非零退出）
+# 4) B4 契约（R1–R5；B4 交付；正式证据写 evidence/）
+node artifacts/experiments/EXP-002/b4.mjs --mode real --arm <arm> --evidence-root evidence/EXP-002/B4
+node artifacts/experiments/EXP-002/signature.mjs --self-test --evidence-root evidence/EXP-002/B4
+node artifacts/experiments/EXP-002/sabotage.mjs --case <case> --evidence-root evidence/EXP-002/B4   # 必须 FAIL（非零退出）
 ```
 
-- 顺序：先 C0 S1a 基线与样本快照 → 冻结 `artifacts/experiments/EXP-002/manifest.json`（sha256/字节/行数/环境）→ 再跑 C1；不得先跑 C1 再补基线。
-- 环境记录：`artifacts/experiments/EXP-002/env.json`（OS/Node/Electron/commit/窗口/缩放/网络/硬件）。
+- **正式证据根**：B4 的 result JSON/截图/签名/自证/sabotage/reviewer-verdict/b4-report 一律写 `evidence/EXP-002/B4/`（append-only、可 commit）；`artifacts/experiments/EXP-002/` 只作 runner 临时/可重建工作区（gitignore），不得作为正式证据。
+- 顺序：先 C0 S1a 基线与样本快照 → 冻结 `evidence/EXP-002/B4/manifest-before.json`（sha256/字节/行数/环境）→ 再跑 C1；不得先跑 C1 再补基线；结束后写 `manifest-after.json` 并比对。
+- 环境记录：`evidence/EXP-002/B4/env.json`（OS/Node/Electron/commit/窗口/缩放/网络/硬件）。
 - 真机 CDP 由 Lead/评审亲跑并贴输出（L5），实现者自报不作为验收。
 
 ## 9. 证据路径
 
-| 证据 | 路径（预期；B1/实验产出） |
+| 证据 | 路径（正式证据 vs 生成工作区） |
 |---|---|
 | 本协议 | `docs/experiments/exp-002-memoria-preview-protocol.md` |
 | 日志预注册 | `docs/experiments/experiment-log.md` EXP-002 |
-| 样本快照/环境 | `artifacts/experiments/EXP-002/manifest.json`、`env.json` |
-| 指标/运行结果 | `artifacts/experiments/EXP-002/metrics.json`、`run.json` |
-| CDP/截图 | `artifacts/experiments/EXP-002/cdp/*.json`、`screenshots/*.png` |
-| **B4 证据** | `artifacts/experiments/EXP-002/b4/{result-*.json,screenshots/*.png,ready-self-test.json,signature-self-test.json,sabotage.json,l6.json,b4-review.json,b4-report.md}` |
-| 安全 | `artifacts/experiments/EXP-002/security/xss.json` |
-| 引用精度（B3） | `artifacts/experiments/EXP-002/citation/selections.json`（B3；B4 只消费） |
-| 合成 fixture | `tests/fixtures/reading/*.md`（B1） |
+| 样本快照/环境 | `evidence/EXP-002/B4/manifest-before.json`、`manifest-after.json`、`env.json` |
+| 指标/运行结果（生成/可重建） | `artifacts/experiments/EXP-002/work/metrics.json`、`run.json` |
+| **B4 正式证据** | `evidence/EXP-002/B4/{result-*.json,screenshots/*.png,signature/,sabotage/,ready-self-test/,security/,reviewer-verdict.json,b4-report.md,limitations.md}` |
+| B3 引用精度 | `evidence/EXP-002/B3/selections.json`（B3 收口时按同规则落；B4 只消费指针） |
+| 冷/热原始 CDP 工作文件 | `artifacts/experiments/EXP-002/work/cdp/**`（生成、可重建，不作正式证据） |
+| 合成 fixture | `tests/fixtures/reading/*.md`（B1，随代码提交） |
 | 单测 | `tests/unit/reading-vendor-*.test.ts`（B1） |
 | 结论报告 | `docs/experiments/EXP-002-report.md`（实验后写） |
 | B 方案 | `docs/architecture/memoria-markdown/preview-and-citation.md` v0.3 |
@@ -284,8 +285,8 @@ node artifacts/experiments/EXP-002/sabotage.mjs --case <case>   # 必须 FAIL（
 - [ ] R2 就绪三态 + DOM 事实 + 连续 3 帧 idle；S0–S3 自证通过；禁 sleep/getBBox。
 - [ ] R3 双投影签名/schema v1/非确定剥离/唯一比较器；G-a..G-e + ≥2 sabotage 全过（sabotage 必须 FAIL）。
 - [ ] R4 fixture/manifest sha 冻结 + 前后 sha 守卫；“块内第 N 字符”剧本落盘。
-- [ ] 真机/无头互斥；真机 `gpu.webgl===true`；每份 result JSON 带 `mode`/`credential`。
-- [ ] dev-reviewer 独立复核清单 + `b4-review.json`；Lead 亲跑关键命令并贴输出（验收 L5）。
+- [ ] 真机/无头互斥；真机 `gpu.webgl===true`；每份 result JSON 带 `mode`/`credential`/`evidenceRoot`。
+- [ ] dev-reviewer 独立复核清单 + `evidence/EXP-002/B4/reviewer-verdict.json`；Lead 亲跑关键命令并贴输出（验收 L5）。
 - [ ] L6 用户盲评（3–5 篇）；B4 报告与整体 EXP 报告分开（B4 不等于 EXP accept）。
 
 ## 12. 风险与反作弊
@@ -312,3 +313,4 @@ node artifacts/experiments/EXP-002/sabotage.mjs --case <case>   # 必须 FAIL（
 |---|---|
 | 2026-11-22 | 首版 B0 预注册：H1、C0/C1 双臂、10 fixture、E2-R1..U1 指标与阈值、CDP/性能/引用/安全测量、停止条件、回滚、owner、复现命令、证据路径、D-107/BKL-01 关系、B1 前置（slow-leader，task-208）。 |
 | 2026-11-22 | v0.2（task-213）：冻结 **B4 = B 臂测量对照 + 用户 L6**（citation 归 B3、AOCI/KP 归 BKL-01、不做 daemon 拆分）；新增 §4.5 B4 执行契约 R1–R5（零依赖 CDP/就绪三态禁 sleep/双投影+schema_error/G 自证+sabotage/冻结 fixture+块内第 N 字符/K2 证据分级）；真机/无头互斥 + `gpu.webgl` 凭证 + result JSON mode/credential；禁止照搬清单；停止条件：citation 移 B3、新增 B4 协议/证据失效；更新 owner/命令/证据/B1+B4 前置/风险与测试基线 98/698（slow-leader）。 |
+| 2026-11-22 | v0.3（task-217）：正式证据根迁移到 `evidence/EXP-002/B4/`（append-only、可 commit）；result JSON 增 `evidenceRoot`；B4 产物/复现命令/reviewer 路径（`reviewer-verdict.json`）/manifest/env 同步；artifacts 只作 runner 临时/可重建工作区；B4 协议/证据失效停止条件增加“evidenceRoot 缺失/写回 artifacts”；测试基线更新 99/706（slow-leader）。 |

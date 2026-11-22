@@ -1,0 +1,71 @@
+# evidence/ — 正式证据根（持久、可复核、append-only、可 commit）
+
+> **用途**：承载**正式证据**：与实验（EXP）/决策绑定、可独立复核、可长期保留、写入后不再修改、允许随仓库 commit 的结果与判据。首批结构：`evidence/EXP-002/B4/`（EXP-002 B4 的 CDP/保真/L6 正式证据）。
+> **目标读者**：Lead、用户、实验负责人、dev-implementer、dev-reviewer、后续审计/复核者。
+> **关联**：[`../docs/experiments/exp-002-memoria-preview-protocol.md`](../docs/experiments/exp-002-memoria-preview-protocol.md)（EXP-002 协议 v0.3）、[`../docs/experiments/experiment-log.md`](../docs/experiments/experiment-log.md)（EXP 预注册/结论）、[`../docs/architecture/skills/cdp-real-machine-evaluation.md`](../docs/architecture/skills/cdp-real-machine-evaluation.md)（CDP 证据纪律）、[`../docs/conventions/review-protocol.md`](../docs/conventions/review-protocol.md)（reviewer verdict）、[`../artifacts/README.md`](../artifacts/README.md)（生成/临时产物语义）、[`../AGENTS.md`](../AGENTS.md) §0.5 L2/L5/L11/L12。
+
+## 1. 职责
+
+- 保存**正式证据**：实验/任务的 result JSON、截图、DOM/签名、自证/sabotage、fixture manifest、env、reviewer verdict、最终报告等；供人/agent 独立复核。
+- 以 `evidence/<EXP-id>/<phase>/` 为规范路径（phase 如 `B4`；任务证据用 `evidence/<task-id>/<phase>/`）。
+- 每个证据目录必须有 README/索引、manifest、owner/日期、绑定 EXP/决策 id，以及“写入后不改”的约束。
+- 允许 **commit**：正式证据随仓库版本化，便于审计与回溯；commit 信息必须带 EXP/任务 id。
+- 证据文件必须可复核：记录 `mode/credential/env/build`、目标、fixture sha、命令/时间、限制（limitations）。
+
+## 2. 边界（与 artifacts / .chorus / docs 区分）
+
+| 目录 | 语义 | 是否正式证据 | 典型内容 |
+|---|---|---|---|
+| **`evidence/`** | **持久、可复核、绑定 EXP/决策、append-only、可 commit** | **是** | result JSON、截图、签名/自证/sabotage、manifest/env、reviewer verdict、报告 |
+| `artifacts/` | 生成/临时/可重建产物（gitignore） | **否**（只能作工作区） | runner 草稿、临时截图、缓存、一次性日志 |
+| `.chorus/` | 运行时数据/事件/队列/状态 | 否（运行事实，非验收证据） | commands、events、任务板、runtime state |
+| `docs/` | 规范/设计/决策/实验预注册（权威文本） | 否（规范不是证据） | 协议、决策、overview |
+
+**红线**：
+- **不得**把正式证据默认写到 `artifacts/`；`artifacts/` 只放可重建/临时文件，随时可删。
+- **不得**把 `.chorus/` 运行数据当正式证据（可引用事件，但验收证据要在 `evidence/` 落 artifact）。
+- **不得**用 `docs/` 里的描述代替证据；docs 记录“应该怎样/为什么”，evidence 记录“实际发生了什么”。
+- **不得**放密钥、token、个人隐私、未脱敏的用户数据；敏感内容先脱敏（`redacted: true` 并说明）。
+- **不得**在本目录放生成中间物/截图草稿/缓存（放 `artifacts/`）。
+
+## 3. 依赖
+
+- 实验/决策协议：`docs/experiments/**`、`docs/decisions`（决策 id）、`docs/conventions/review-protocol.md`。
+- 证据生成/复核方法：`docs/architecture/skills/cdp-real-machine-evaluation.md`（CDP6 默认证据根 = `evidence/<exp-id>/<phase>/`）。
+- 证据校验：reviewer verdict、Lead 亲跑（L2/L5）、实验停止条件/rollback；需要机器校验时由后续 runtime/tool 读取 manifest/schema。
+- 与 `artifacts/` 的边界：`artifacts/` 生成工作区；`evidence/` 只存**最终、可复核、需保留**的产物。
+
+## 4. 设计取舍
+
+1. **独立根而非 artifacts 子目录**：`artifacts/` 在 `.gitignore`（生成/可重建）；正式证据需要可 commit、可审计、不可被清理，故新建 `evidence/`。
+2. **append-only**：证据写入后不修改；修正只能新增 `amendments/<timestamp>-<reason>.json`（含 `supersedes`/`reason`），或新增文件并在 README 索引标注；不删除历史证据（除敏感信息合规删除，须记录）。
+3. **按 EXP/phase 组织**：`evidence/<EXP-id>/<phase>/`，与实验协议/阶段一一对应；不按日期/作者散放。
+4. **manifest + sha**：fixture/环境/结果文件用 sha256 固定，前后比对；避免“同一路径内容被悄悄改”。
+5. **reviewer 可复核**：每个正式实验证据目录必须有 `reviewer-verdict.json`（非作者）；reviewer 只看证据与协议，不采信实现者自报。
+6. **可 commit 但克制**：只提交需要长期保留的证据；大截图可保留但需说明；不提交可重建缓存/中间文件。
+7. **索引优先**：每个 EXP/phase 目录有 README 索引，说明文件、生成命令、owner、绑定协议、复核状态。
+
+## 5. 约束
+
+- 路径：`evidence/<EXP-id>/<phase>/`；EXP id 大写（如 `EXP-002`），phase 大写（如 `B4`）；任务证据 `evidence/<task-id>/<phase>/`。
+- 写入后不可修改；修正走 `amendments/`。**不要**覆盖 result JSON/截图/verdict。
+- 必须含：`README.md`（索引）、`manifest-before.json`/`manifest-after.json`（适用时）、`env.json`、`reviewer-verdict.json`（实验证据）、`limitations.md`。
+- result JSON 必须含：`schema`、`evidenceRoot`、`expId`/`taskId`、`phase`、`mode`、`credential`、`env`、`build/commit`、`target`、`fixtures`、`assertions`、`limitations`、`createdAt`。
+- 证据必须绑定协议/决策 id；无绑定不得称为“正式证据”。
+- 提交前检查：无 secret/隐私；路径相对仓库根；manifest sha 可复算；reviewer 非作者。
+- 本目录只承载证据，不写规范/设计/代码；规范/设计变更走 `docs/`，代码走 `src/`。
+- 目录 README 五段（职责/边界/依赖/设计取舍/约束）；新增 EXP/phase 先建 README 再写证据。
+
+## 6. 索引（当前）
+
+| 路径 | 内容 | 绑定 | 状态 |
+|---|---|---|---|
+| [`README.md`](README.md) | 根语义与规则 | AGENTS/EXP 协议 | 生效（2026-11-22） |
+| [`EXP-002/README.md`](EXP-002/README.md) | EXP-002 证据索引 | EXP-002 | planned |
+| [`EXP-002/B4/README.md`](EXP-002/B4/README.md) | B4 正式证据结构/文件规范 | EXP-002 B4 | planned（未产出） |
+
+## 变更记录
+
+| 日期 | 变更 |
+|---|---|
+| 2026-11-22 | 首版：新建 evidence/ 正式证据根语义（持久、可复核、绑定 EXP/决策、append-only、可 commit；与 artifacts/.chorus/docs 区分）；建立 EXP-002/B4 结构（task-217，slow-leader）。 |

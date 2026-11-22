@@ -1,9 +1,9 @@
-# Skill: `cdp-real-machine-evaluation`（v0.1，draft）
+# Skill: `cdp-real-machine-evaluation`（v0.2，draft）
 
 > **用途**：Chorus 第一个自有 Skill——用 **CDP 真机证据**验收 UI/渲染/交互，覆盖零依赖客户端、就绪三态、保真签名、自证/sabotage、冻结 fixture、K2 证据分级；面向 EXP-002 B4 与后续 UI 验收。**不是 DSH `~/.agents/skills` 宿主技能**，是 Chorus 仓库内可版本化、可评审的程序性知识。
 > **目标读者**：dev-implementer（执行）、dev-reviewer（独立复核）、Lead、实验负责人、用户。
-> **关联文档**：[`README.md`](README.md)（Chorus Skill 注册表/EXP 消费）、[`../concepts/skill-tool-agent-capability.md`](../concepts/skill-tool-agent-capability.md)、[`../../experiments/exp-002-memoria-preview-protocol.md`](../../experiments/exp-002-memoria-preview-protocol.md)（首个消费者）、[`../../research/memoria-cdp/report.md`](../../research/memoria-cdp/report.md)（经验来源）、[`../../conventions/review-protocol.md`](../../conventions/review-protocol.md)、[`../../../AGENTS.md`](../../../AGENTS.md) §4/§7。
-> **状态**：Skill `draft` v0.1（2026-11-22，product-architect，task-215/216）；**只文档，无 runner/loader**；**SK1–SK6 已拍板**（见 §11）；仍需 EXP-002 B4 使用 + dev-reviewer verdict + 失败模式复盘后才能讨论 `active`；**当前未 bootstrap**。
+> **关联文档**：[`README.md`](README.md)（Chorus Skill 注册表/EXP 消费）、[`../concepts/skill-tool-agent-capability.md`](../concepts/skill-tool-agent-capability.md)、[`../../experiments/exp-002-memoria-preview-protocol.md`](../../experiments/exp-002-memoria-preview-protocol.md)（首个消费者）、[`../../../evidence/README.md`](../../../evidence/README.md)（正式证据根语义）、[`../../research/memoria-cdp/report.md`](../../research/memoria-cdp/report.md)（经验来源）、[`../../conventions/review-protocol.md`](../../conventions/review-protocol.md)、[`../../../AGENTS.md`](../../../AGENTS.md) §4/§7。
+> **状态**：Skill `draft` v0.2（2026-11-22，product-architect，task-215/216；task-217 按用户要求把默认证据根改为 `evidence/<exp-id>/<phase>/`）；**只文档，无 runner/loader**；**SK1–SK6 已拍板**（见 §11）；CDP3/CDP4 为“Lead 按解释记录，待用户复核”；仍需 EXP-002 B4 使用 + dev-reviewer verdict + 失败模式复盘后才能讨论 `active`；**当前未 bootstrap**。
 
 ## 0. 一句话与边界
 
@@ -39,7 +39,7 @@
 | `fixtures` | 是 | fixture 清单 + `sha256/bytes/lines`；真实文档只读，写测试用副本 |
 | `scenarios/assertions` | 是 | 目标断言/交互剧本；定位用块序号+块内字符偏移，不用像素/行号 |
 | `environment` | 是 | Electron 版本、build/commit、OS、devicePixelRatio、viewport、mode |
-| `evidenceRoot` | 是 | 证据落盘目录（EXP/任务指定） |
+| `evidenceRoot` | 是 | **正式证据根**：默认 `evidence/<exp-id>/<phase>/`（如 `evidence/EXP-002/B4/`）；EXP 可覆盖但必须是语义化 evidence 目录，**不得默认 `artifacts/`** |
 | `timeout` | 否 | 默认 10s；超时记 `timeout` |
 | `selfTest/sabotage` | 否（P0 建议必跑） | 就绪自证 S0–S3、签名自证 G-a..G-e、≥2 sabotage |
 | `skill_deltas` | 否 | 相对本 Skill 的加严/差异；必须显式，不得静默放宽 |
@@ -50,7 +50,7 @@
 
 | 输出 | 内容 |
 |---|---|
-| `result.json` | 每个 fixture/断言的结果；必含 `mode`、`credential`、`env`、`build`、`target`、`readyState`、`assertions`、`limitations`、`skipped` |
+| `result.json` | 每个 fixture/断言的结果；必含 `mode`、`credential`、`evidenceRoot`、`env`、`build`、`target`、`readyState`、`assertions`、`limitations`、`skipped` |
 | `screenshots/*.png` | 真实截图（真机模式）；命名含 fixture/step/time；不得复用旧截图冒充 |
 | `dom/*.json` | DOM 事实/断言快照（结构/可见文本/块 id），不依赖像素 |
 | `signature.json` / `signature-self-test.json` | 保真签名、归一化、self-test G-a..G-e、schema_error 记录 |
@@ -118,7 +118,7 @@
 
 1. **禁止固定 `sleep(N)`/固定帧等待**；就绪必须 DOM 事实 + idle。
 2. **禁止 `getBBox`/布局测量**代替 DOM 就绪/定位。
-3. **禁止 `unsafe-inline`/放宽 CSP/关闭安全策略**（含 `--disable-web-security`、删 CSP、改页面 meta）来注入或执行验证脚本；CSP 阻止时记 `blocked`/`unsupported`，不改安全策略。
+3. **禁止放宽 CSP/安全策略**：`script-src` 不得开 `unsafe-inline`/`unsafe-eval`；`style-src 'unsafe-inline'` 暂留（不视为安全通过，目标后续收紧）；CSP 阻止时记 `blocked`/`unsupported`，不改安全策略（含 `--disable-web-security`、删 CSP、改页面 meta）。**此项为 Lead 按解释记录，待用户复核（2026-11-22）**。
 4. **禁止假通过**：缺字段当 match、`failed:0` 当 pass、异常被 catch 吞、旧截图/旧 DOM 冒充、未等目标文档就判完成、agent 自报 PASS。
 5. **禁止跨模式比较**（真机 vs 无头 = 假 diff）；禁止混用同一指标。
 6. **禁止用 Memoria 私有 DOM 类名/窗口化/全量渲染实现/其机器性能数字**照搬；禁止把 Memoria 证据当 Chorus 证据。
@@ -128,7 +128,7 @@
 
 ## 7. 证据布局 / 自证 / sabotage
 
-建议（EXP 可指定根）：
+建议（EXP 可指定根；**默认 `evidence/<exp-id>/<phase>/`**）：
 
 ```text
 <evidenceRoot>/
@@ -145,6 +145,7 @@
   limitations.md
 ```
 
+- **正式证据根约定**：默认 `evidence/<exp-id>/<phase>/`（如 `evidence/EXP-002/B4/`），可 commit、append-only；**不得默认 `artifacts/`**。`artifacts/` 只放 runner 临时/可重建工作区；`evidenceRoot` 必须写进 result JSON。
 - **自证**：S0–S3 就绪、G-a..G-e 签名、≥2 sabotage；自证失败 = Skill 使用失败，不得继续宣称通过。
 - **sabotage**：故意不剥离随机 id/把缺字段当 match 等必须 FAIL；sabotage 通过=FAIL。
 - **证据保留**：截图/DOM/JSON 不得静默覆盖；失败证据保留供复盘；敏感信息脱敏（`redacted`）。
@@ -187,7 +188,7 @@ interface SkillReviewerVerdict {
     - id: cdp-real-machine-evaluation
       version: v0.1
       mode: real
-      evidence_root: artifacts/experiments/EXP-002/b4
+      evidence_root: evidence/EXP-002/B4   # 正式证据根；不得默认 artifacts/
   skill_deltas: []      # EXP 可加严；放宽必须显式并经 reviewer/Lead 批准
   ```
 - **SK3 已拍板**：CDP 真机实验**强制**声明 `uses_skills`；EXP-002 B4 的 `uses_skills` **正式登记等 B4 文档收口后再做**（当前 B4 在写 `docs/experiments`，本任务不写该目录，避免写域冲突）。当前是**拟绑定，不是已登记**。
@@ -220,15 +221,15 @@ interface SkillReviewerVerdict {
 | SK5 | **不桥接** DSH 宿主 skill；Chorus 项目资产独立 |
 | SK6 | P0 只文档/命令模板，**不做可执行 runner** |
 
-**仍待拍板**：
+**CDP3/CDP4 待用户复核；CDP6 已按用户 2026-11-22 要求更新**：
 
-| # | 问题 | 推荐 |
-|---|---|---|
-| CDP3 | 真机失败时是否允许 fallback 无头 | 不允许替代验收；无头只 `inconclusive`/smoke |
-| CDP4 | `unsafe-inline` 红线范围 | 禁止放宽 CSP/安全策略；CSP 阻止记 blocked |
-| CDP6 | Skill 是否绑定 EXP-002 证据路径 | EXP 指定；默认 `artifacts/experiments/EXP-002/b4` |
+| # | 问题 | Lead 按解释记录（白话） | 状态 |
+|---|---|---|---|
+| CDP3 | 真机失败时是否允许 fallback 无头 | **不允许**用无头替代真机验收；真机失败时无头结果只能记 `inconclusive`/开发 smoke，不能记通过、不能拿来判 accept | **Lead 按解释记录，待用户复核**（2026-11-22） |
+| CDP4 | `unsafe-inline` 红线范围 | **`script-src` 禁止 `unsafe-inline`/`unsafe-eval`**；`style-src 'unsafe-inline'` 暂留（不视为安全通过，目标后续收紧）；CSP 阻止时记 `blocked`，不放宽安全策略 | **Lead 按解释记录，待用户复核**（2026-11-22） |
+| CDP6 | Skill 默认证据根 | 默认 **`evidence/<exp-id>/<phase>/`**（如 `evidence/EXP-002/B4/`）；EXP 可覆盖，但必须是语义化 evidence 目录，**不得默认 `artifacts/`** | **已按用户要求更新**（2026-11-22，task-217） |
 
-> 状态：Skill 仍 `draft`；SK 拍板只确认机制/边界，不代表已 active 或 EXP-002 已登记。
+> 状态：Skill 仍 `draft`；SK 拍板只确认机制/边界，不代表已 active 或 EXP-002 已登记。CDP3/CDP4 的“Lead 按解释记录”不是用户已拍板；用户复核前不得写成已拍板。
 
 ## 变更记录
 
@@ -236,3 +237,4 @@ interface SkillReviewerVerdict {
 |---|---|---|---|
 | 2026-11-22 | v0.1 | 首版（task-215）：Chorus 首个 Skill `cdp-real-machine-evaluation`——触发/输入/输出/R1–R5/真机凭证/禁止项/证据/self-test/sabotage/reviewer verdict/EXP-002 绑定/P0-P1/待拍板 | product-architect |
 | 2026-11-22 | v0.1（task-216） | SK1–SK6 标为已拍板；skill 仍 draft、未 bootstrap；EXP-002 `uses_skills` 正式登记等 B4 收口后做（当前拟绑定）；CDP 仅保留 CDP3/CDP4/CDP6 待拍板；方法未改 | product-architect |
+| 2026-11-22 | v0.2（task-217） | 默认证据根改为 `evidence/<exp-id>/<phase>/`（CDP6；不得默认 artifacts）；result JSON 增 `evidenceRoot`；证据布局/EXP 绑定同步；CDP3/CDP4 按白话解释写入并标“Lead 按解释记录，待用户复核”；EXP-002 B4 证据根=`evidence/EXP-002/B4/` | slow-leader |
