@@ -101,8 +101,8 @@ describe('task-190 UI-67 证据文件页内打开 + 自由填写卡片', () => {
     expect(page).toContain('data-decision-freeform-card');
     expect(page).toContain('data-decision-freeform-body');
     expect(page).toContain('decision-compose-freeform-body');
-    expect(page).toContain('aria-expanded');
-    expect(page).toContain('autofocus required');
+    expect(page).toContain('输入即代表选择自由填写');
+    expect(page).toContain('note.required = freeform');
     expect(page).toContain('class="c-textarea decision-compose-textarea"');
     expect(page).toContain('renderDecisionDetail(decision, { actions: false, showOptions: !pending, workspaceId: tab.workspaceId');
     expect(page).not.toContain('class="c-field decision-compose-note"');

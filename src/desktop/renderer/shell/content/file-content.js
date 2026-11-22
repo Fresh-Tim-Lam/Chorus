@@ -62,6 +62,7 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
   const path = tab.path ?? tab.id.replace(/^file:/, '');
   element.dataset.path = path;
   let destroyed = false;
+  let tocExpanded = !window.matchMedia?.('(max-width: 899px)').matches;
 
   const setStatus = (text, tone = 'neutral') => {
     const status = document.querySelector('[data-files-status]');
@@ -102,9 +103,14 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
       return;
     }
     const tocHtml = typeof docModule.renderTocHtml === 'function' ? docModule.renderTocHtml(result.toc ?? []) : '';
-    const toc = result.toc?.length ? `<aside class="file-doc-toc" data-testid="file-toc">${tocHtml}</aside>` : '';
+    const tocBody = tocHtml.replace(/^<nav\b[^>]*>/, '').replace(/<\/nav>\s*$/, '').replace(/<p class="doc-toc-title">[\s\S]*?<\/p>/, '');
+    const toggleLabel = tocExpanded ? '折叠目录' : '展开目录';
+    const toc = result.toc?.length
+      ? `<aside class="file-doc-toc-rail" data-file-toc-rail><div class="file-doc-toc-head"><span class="file-doc-toc-label">目录</span><button class="file-doc-toc-toggle" type="button" data-file-toc-toggle data-testid="file-toc-toggle" aria-controls="file-doc-toc-list" aria-expanded="${tocExpanded}" aria-label="${toggleLabel}" data-tooltip="${toggleLabel}">${tocExpanded ? '‹' : '›'}</button></div><nav class="file-doc-toc" id="file-doc-toc-list" data-testid="file-toc" aria-label="文档目录"${tocExpanded ? '' : ' hidden'}>${tocBody}</nav></aside>`
+      : '';
     const layoutClass = result.toc?.length ? 'file-doc-layout' : 'file-doc-layout file-doc-layout--single';
-    element.innerHTML = `<div class="content-submeta"><span data-testid="file-lines">${view.lines} 行</span><span>${formatBytes(view.size)}</span><span>只读</span></div><div class="${layoutClass}">${toc}<article class="file-markdown doc-reading" data-testid="file-markdown">${result.html}</article></div><details class="file-doc-source"><summary>查看源码</summary><pre class="content-code" data-testid="file-code"></pre></details>`;
+    const tocState = result.toc?.length ? (tocExpanded ? 'expanded' : 'collapsed') : 'none';
+    element.innerHTML = `<div class="content-submeta"><span data-testid="file-lines">${view.lines} 行</span><span>${formatBytes(view.size)}</span><span>只读</span></div><div class="${layoutClass}" data-toc-state="${tocState}">${toc}<article class="file-markdown doc-reading" data-testid="file-markdown">${result.html}</article></div><details class="file-doc-source"><summary>查看源码</summary><pre class="content-code" data-testid="file-code"></pre></details>`;
     const code = element.querySelector('[data-testid="file-code"]');
     if (code) code.textContent = view.content === '' ? '（空文件）' : view.content;
     element.dataset.rendered = 'markdown';
@@ -126,9 +132,43 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
     renderPlainText(view);
   };
 
+  const applyTocState = () => {
+    const layout = element.querySelector('.file-doc-layout');
+    const nav = layout?.querySelector('[data-testid="file-toc"]');
+    const toggle = layout?.querySelector('[data-file-toc-toggle]');
+    if (!layout || !toggle) return;
+    const expanded = tocExpanded;
+    layout.dataset.tocState = expanded ? 'expanded' : 'collapsed';
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.setAttribute('aria-label', expanded ? '折叠目录' : '展开目录');
+    toggle.setAttribute('data-tooltip', expanded ? '折叠目录' : '展开目录');
+    const tooltipHost = document.getElementById('chorus-tooltip');
+    if (tooltipHost && !tooltipHost.hidden) tooltipHost.textContent = expanded ? '折叠目录' : '展开目录';
+    toggle.textContent = expanded ? '‹' : '›';
+    if (nav instanceof HTMLElement) nav.hidden = !expanded;
+  };
+  const narrowQuery = window.matchMedia?.('(max-width: 899px)');
+  const onNarrowChange = (event) => {
+    if (!event.matches) return;
+    tocExpanded = false;
+    applyTocState();
+  };
+  narrowQuery?.addEventListener?.('change', onNarrowChange);
+  const onViewportResize = () => {
+    if (narrowQuery?.matches) onNarrowChange({ matches: true });
+  };
+  window.addEventListener('resize', onViewportResize);
+
   const handleMarkdownClick = (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
+    const tocToggle = target.closest('[data-file-toc-toggle]');
+    if (tocToggle) {
+      const layout = element.querySelector('.file-doc-layout');
+      tocExpanded = layout?.dataset.tocState !== 'expanded';
+      applyTocState();
+      return;
+    }
     const copyButton = target.closest('[data-copy-code]');
     if (copyButton) {
       const code = copyButton.closest('.doc-code')?.querySelector('code')?.textContent ?? '';
@@ -181,11 +221,18 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
       }
     }
   };
+  element.addEventListener('keydown', (event) => {
+    const toggle = event.target instanceof Element ? event.target.closest('[data-file-toc-toggle]') : null;
+    if (!toggle) return;
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    toggle.click();
+  });
   element.addEventListener('click', (event) => {
     const retry = event.target instanceof Element ? event.target.closest('[data-file-retry]') : null;
     if (retry) load();
     else handleMarkdownClick(event);
   });
   load();
-  return { element, destroy: () => { destroyed = true; } };
+  return { element, destroy: () => { destroyed = true; narrowQuery?.removeEventListener?.('change', onNarrowChange); window.removeEventListener('resize', onViewportResize); } };
 }

@@ -51,14 +51,16 @@ export function composerOptionValues(decision) {
   return values;
 }
 
-function freeformCardMarkup(id, disabled) {
+function freeformBodyMarkup(id, disabled) {
+  const safeId = escapeHtml(id);
   const lock = disabled ? ' disabled' : '';
-  return `<div class="decision-compose-option decision-compose-freeform" data-decision-freeform-card role="group" aria-expanded="false"><label class="decision-compose-option-main"><input class="c-radio" type="radio" name="decision-option-${escapeHtml(id)}" value="${FREEFORM}" data-decision-option aria-controls="decision-note-${escapeHtml(id)}" aria-expanded="false"${lock} /><span class="decision-compose-option-label"><strong>自由填写</strong><span class="decision-compose-option-desc">拒绝 / 要求修改 / 部分接受 / 补充条件</span></span></label><p class="decision-compose-freeform-hint" data-decision-freeform-hint>选中后在此卡片内填写…</p></div>`;
+  return `<div class="decision-compose-freeform-body" data-decision-freeform-body><label class="c-field"><span>自由填写文本（可直接输入；输入即选中自由填写）</span><textarea class="c-textarea decision-compose-textarea" id="decision-note-${safeId}" data-decision-note rows="3" maxlength="2000" aria-describedby="decision-mapping-${safeId} decision-compose-error-${safeId}" placeholder="直接输入即代表选择自由填写；拒绝/修改/部分接受均可写在这里。"${lock}></textarea></label></div>`;
 }
 
-function freeformBodyMarkup(id) {
+function freeformCardMarkup(id, disabled) {
   const safeId = escapeHtml(id);
-  return `<div class="decision-compose-freeform-body" data-decision-freeform-body><label class="c-field"><span>自由填写文本（必填；写入 request_changes.note）</span><textarea class="c-textarea decision-compose-textarea" id="decision-note-${safeId}" data-decision-note rows="3" maxlength="2000" autofocus required aria-describedby="decision-mapping-${safeId} decision-compose-error-${safeId}" placeholder="例：拒绝 B；A 可接受，但需要补充一致性检查与回滚说明。"></textarea></label></div>`;
+  const lock = disabled ? ' disabled' : '';
+  return `<div class="decision-compose-option decision-compose-freeform" data-decision-freeform-card role="group"><label class="decision-compose-option-main"><input class="c-radio" type="radio" name="decision-option-${safeId}" value="${FREEFORM}" data-decision-option aria-controls="decision-note-${safeId}"${lock} /><span class="decision-compose-option-label"><strong>自由填写</strong><span class="decision-compose-option-desc">拒绝 / 要求修改 / 部分接受 / 补充条件</span></span></label>${freeformBodyMarkup(id, disabled)}</div>`;
 }
 
 function optionMarkup(decision, id, disabled) {
@@ -137,30 +139,10 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
   let noteDraft = '';
   const noteValue = () => (element.querySelector('[data-decision-note]')?.value ?? '').trim();
   const isFreeform = () => selectedOption()?.value === FREEFORM;
-  const syncFreeformBody = () => {
-    const form = element.querySelector('[data-decision-composer]');
-    const card = form?.querySelector('[data-decision-freeform-card]');
-    if (!form || !card) return;
-    const freeform = isFreeform();
-    const existing = form.querySelector('[data-decision-freeform-body]');
-    if (freeform && !existing) {
-      card.insertAdjacentHTML('beforeend', freeformBodyMarkup(decision.id));
-      const note = form.querySelector('[data-decision-note]');
-      if (note instanceof HTMLTextAreaElement) note.value = noteDraft;
-    } else if (!freeform && existing) {
-      const note = existing.querySelector('[data-decision-note]');
-      if (note instanceof HTMLTextAreaElement) noteDraft = note.value;
-      existing.remove();
-    }
-    const expanded = freeform ? 'true' : 'false';
-    card.setAttribute('aria-expanded', expanded);
-    card.querySelector('input[data-decision-option]')?.setAttribute('aria-expanded', expanded);
-  };
   const mapping = () => composerMapping(decision, selectedOption()?.value ?? '', noteValue());
   const updateComposerState = () => {
     const form = element.querySelector('[data-decision-composer]');
     if (!form) return;
-    syncFreeformBody();
     const current = mapping();
     const freeform = isFreeform();
     const submit = form.querySelector('[data-decision-submit]');
@@ -171,7 +153,7 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
     }
     const note = form.querySelector('[data-decision-note]');
     if (note instanceof HTMLTextAreaElement) {
-      note.disabled = !freeform || submitting || !online();
+      note.disabled = submitting || !online();
       note.required = freeform;
       if (!freeform || current.action !== null) note.removeAttribute('aria-invalid');
     }
@@ -247,7 +229,15 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
     if (event.target instanceof HTMLInputElement && event.target.value === FREEFORM) focusFreeform();
   });
   element.addEventListener('input', (event) => {
-    if (event.target instanceof HTMLTextAreaElement && event.target.matches('[data-decision-note]')) noteDraft = event.target.value;
+    if (event.target instanceof HTMLTextAreaElement && event.target.matches('[data-decision-note]')) {
+      noteDraft = event.target.value;
+      if (!isFreeform()) {
+        const freeformRadio = element.querySelector('input[data-decision-option][value="' + FREEFORM + '"]');
+        if (freeformRadio instanceof HTMLInputElement) freeformRadio.checked = true;
+      }
+      updateComposerState();
+      return;
+    }
     if (event.target instanceof Element && event.target.closest('[data-decision-composer]')) updateComposerState();
   });
   element.addEventListener('submit', (event) => {
