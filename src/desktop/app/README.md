@@ -28,4 +28,5 @@ Electron、daemon/lifecycle、Node 内建；不依赖 workspace 业务。
 - `app-data.ts`：应用数据目录解析/迁移纯 helper
 - `single-instance.ts`：单实例锁纯 helper
 - `startup-check.ts`：启动自检/截图
+- `startup-navigation.ts`：首窗 daemon URL 规范化、导航诊断与 ERR_ABORTED 有限重试
 - `daemon-close.ts`：关壳 daemon 健康探测

@@ -68,7 +68,7 @@ export function readDaemonInfo(workspaceRoot: string): DaemonInfo | null {
     if (typeof value !== 'object' || value === null) return null;
     const info = value as Partial<DaemonInfo>;
     if (info.schema !== DAEMON_SCHEMA || typeof info.pid !== 'number' || typeof info.port !== 'number' || typeof info.url !== 'string') return null;
-    return info as DaemonInfo;
+    return { ...(info as DaemonInfo), url: `http://${!info.host || info.host === '0.0.0.0' ? DEFAULT_DAEMON_HOST : info.host.includes(':') ? `[${info.host}]` : info.host}:${info.port}` };
   } catch {
     return null;
   }

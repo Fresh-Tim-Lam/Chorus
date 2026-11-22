@@ -20,6 +20,7 @@ import type { EnsuredDaemon } from '../daemon/lifecycle/daemon-control.js';
 import { createDaemonWatchdog, createDesktopAppOptions, logShellCloseDaemonState, startDesktopDaemon, type DaemonWatchdog, type DesktopAppOptions } from './daemon/daemon-session.js';
 import { bootstrapDesktopAppLifecycle } from './app/app-bootstrap.js';
 import { captureAndVerifyStartup } from './app/startup-check.js';
+import { daemonUrl, loadInitialWindow } from './app/startup-navigation.js';
 import { installDecisionsControlPlane } from './control-plane/install.js';
 
 const APP_NAME = 'Chorus';
@@ -65,13 +66,13 @@ let mainWindow: BrowserWindow | null = null;
 
 /** 第二实例：聚焦已有窗口后自己退出（不另起 daemon/写注册表）。 */
 function focusMainWindow(): void {
+  console.log('[chorus-desktop] second instance: focusing existing window');
   const window = mainWindow;
   if (!window || window.isDestroyed()) return;
   if (window.isMinimized()) window.restore();
   window.show();
   window.focus();
 }
-
 function fail(message: string): never {
   console.error(`[chorus-desktop] FAILED: ${message}`);
   app.exit(1);
@@ -138,16 +139,15 @@ async function run(): Promise<void> {
     console.log(
       `[chorus-desktop] chorusd pid=${daemon.info.pid} url=${daemon.info.url} reused=${daemon.reused} spawned=${daemon.spawned} attempts=${startup.attempts.length}`,
     );
-    const window = createWindow(daemon.info.url, iconPath, preloadPath);
+    const window = createWindow(daemonUrl(daemon.info), iconPath, preloadPath);
     mainWindow = window;
     window.on('closed', () => { mainWindow = null; });
-    watchdog = createDaemonWatchdog({ ...desktopOptions, window, initialUrl: daemon.info.url });
     app.on('window-all-closed', () => {
       // 关壳不主动停 daemon；只探测并如实记录 alive/dead。
       watchdog?.stop();
       void logShellCloseDaemonState({ workspaceRoot, log: desktopOptions.log }).finally(() => app.quit());
     });
-    await window.loadURL(daemon.info.url);
+    const loaded = await loadInitialWindow({ window, url: daemonUrl(daemon.info), ensure: async () => { const ensured = await startDesktopDaemon(desktopOptions); daemon = ensured; return ensured; }, log: (message) => console.log(message) });
     await captureAndVerifyStartup({
       window,
       daemonInfo: daemon.info,
@@ -162,12 +162,12 @@ async function run(): Promise<void> {
       devtools: showDevTools,
       fail,
     });
+    watchdog = createDaemonWatchdog({ ...desktopOptions, window, initialUrl: loaded.url });
   } finally {
     clearTimeout(startupTimer);
   }
   if (smokeMode) app.exit(0);
 }
-
 if (hasSingleInstance) {
   run().catch((error: unknown) => {
     const message = error instanceof Error ? error.stack ?? error.message : String(error);
