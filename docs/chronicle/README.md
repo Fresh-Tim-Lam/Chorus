@@ -78,6 +78,7 @@
 | [`U-20261119-05`](user-words.md) turn 44 | unknown（date_known 2026-11-19；observed `10:00:08.897`） | memory, fast/slow-leader, architecture | **逐字**（`verbatim_sha256` 已记） |
 | [`U-20261121-01`](user-words.md) 当前用户回合 | unknown（date_known 2026-11-21） | agent-protocol, pre-read, requirements | **逐字**（`verbatim_sha256` 已记） |
 | [`U-20261122-01`](user-words.md) turn 219 | unknown（date_known 2026-11-22；observed `09:17:02.553`） | memoria, aoci, agent-reading, experiment | **逐字**（`verbatim_sha256` 已记） |
+| [`U-20261122-02`](user-words.md) 当前用户回合 | unknown（date_known 2026-11-22） | agpl, license, memoria, risk-acceptance | **逐字**（`verbatim_sha256` 已记；决策 D-107） |
 
 ## 与 requests.md 的分工
 
@@ -104,3 +105,4 @@
 | 2026-11-19 | 追加 U-20261119-05（多层记忆兜底/慢 leader 指引设计输入；`timestamp: unknown`、`date_known=2026-11-19`，会话事件时间仅作证据；turn 44 由父会话核实；记录 `verbatim_sha256`）（todo-curator，task-52）。 |
 | 2026-11-21 | 追加 U-20261121-01（协议/规范类型与必读触发原话存档；`timestamp: unknown`、`date_known=2026-11-21`；tags agent-protocol/pre-read/requirements；记录 `verbatim_sha256`）（todo-curator，task-169）。 |
 | 2026-11-22 | 追加 U-20261122-01（Memoria 知识点索引 × AOCI，纳入 todo 待实验；`timestamp: unknown`、`date_known=2026-11-22`，会话事件时间仅作证据；turn 219 由父会话核实；记录 `verbatim_sha256`；归档以用户原始消息为准，注明 Lead 投递 8 处空格差异）（todo-curator，task-199）。 |
+| 2026-11-22 | 追加 U-20261122-02（Memoria 阅读栈 AGPL/许可风险由用户承担；`timestamp: unknown`、`date_known=2026-11-22`；tags agpl/license/memoria/risk-acceptance；记录 `verbatim_sha256`；对应决策 D-107、`preview-and-citation.md` §1、BKL-01）（todo-curator，task-206）。 |

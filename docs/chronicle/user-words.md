@@ -178,6 +178,27 @@
 
 ---
 
+## U-20261122-02 · timestamp: unknown · 2026-11-22 · Memoria 阅读栈 AGPL 风险由用户承担
+
+- timestamp: unknown
+- date_known: 2026-11-22
+- timestamp_source: Lead 投递（task-206）未提供精确时刻；DSH 会话记录中仅检索到 Lead 转述副本，未检索到独立用户消息记录，故主字段保持 `unknown`，不伪造
+- timezone: Asia/Shanghai
+- source: user via lead（当前用户回合，task-206 转述）
+- turn: unknown
+- status: verbatim
+- verbatim_sha256: 192ea092cc298326be63eddcc5f2ef52ff4bb3ae11a1210243b24c8bdb638374
+- verbatim_provenance: 逐字取自 task-206 描述/Lead 转述引号内文本；无独立用户消息副本可交叉核对；sha256 基于该原文
+> 原文（逐字，含空格/标点；字节级以 text 块为准）：
+```text
+agpl这个我都说了不用管因为这个是我自己的项目，得想办法记住
+```
+- summary: 用户明确 Memoria 阅读栈的 AGPL/许可风险“不用管”，因为这是用户本人的项目；要求“想办法记住”这一风险接受，后续不再反复以 AGPL 阻塞。
+- tags: [agpl, license, memoria, risk-acceptance, requirements]
+- evidence: `todo/decisions.md` D-107；`docs/architecture/memoria-markdown/preview-and-citation.md` §1；`todo/plan.md` BKL-01；Lead 投递（task-206）
+
+---
+
 ## 索引（按入库顺序）
 
 | ID | 时间 | 标签 | 状态 |
@@ -190,3 +211,4 @@
 | U-20261119-05 | unknown（date_known 2026-11-19；observed 10:00:08.897） | memory, fast/slow-leader, architecture | **逐字（turn 44，sha256 已记）** |
 | U-20261121-01 | unknown（date_known 2026-11-21） | agent-protocol, pre-read, requirements | **逐字（sha256 已记）** |
 | U-20261122-01 | unknown（date_known 2026-11-22；observed 09:17:02.553） | memoria, aoci, agent-reading, experiment | **逐字（turn 219，sha256 已记）** |
+| U-20261122-02 | unknown（date_known 2026-11-22） | agpl, license, memoria, risk-acceptance | **逐字（sha256 已记）** |
