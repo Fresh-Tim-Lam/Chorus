@@ -8,7 +8,7 @@ export function citationToken({ path, startLine, endLine }) {
   return `@${path}#L${start}${end > start ? `-L${end}` : ''}`;
 }
 
-export function buildCitation({ path, startLine, endLine, text, sha256Prefix = '', precision = 'block' }) {
+export function buildCitation({ path, startLine, endLine, text, sha256Prefix = '', fileSha256 = '', precision = 'block' }) {
   const token = citationToken({ path, startLine, endLine });
   return {
     token,
@@ -17,9 +17,27 @@ export function buildCitation({ path, startLine, endLine, text, sha256Prefix = '
     endLine: Math.max(startLine, Number(endLine) || startLine),
     text: String(text ?? ''),
     sha256Prefix,
+    fileSha256,
     precision,
     falseExact: 0,
   };
+}
+
+/** 完整文件哈希；sha256Prefix 是其前 8 字节的人类可读前缀。 */
+export async function sha256Hex(text) {
+  try {
+    const data = new TextEncoder().encode(String(text ?? ''));
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(digest)).map((value) => value.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return '';
+  }
+}
+
+export function isCitationStale(record, currentFileSha256) {
+  if (!record?.fileSha256) return { stale: false, reason: 'missing-file-sha' };
+  const stale = String(record.fileSha256) !== String(currentFileSha256 ?? '');
+  return { stale, reason: stale ? 'file-sha256-mismatch' : 'file-sha256-match' };
 }
 
 export function citationText(record) {
@@ -30,20 +48,14 @@ export function citationText(record) {
 }
 
 export async function sha256Prefix(text, bytes = 8) {
-  try {
-    const data = new TextEncoder().encode(String(text ?? ''));
-    const digest = await globalThis.crypto.subtle.digest('SHA-256', data);
-    return Array.from(new Uint8Array(digest)).slice(0, bytes).map((value) => value.toString(16).padStart(2, '0')).join('');
-  } catch {
-    return '';
-  }
+  return (await sha256Hex(text)).slice(0, bytes * 2);
 }
 
 function blockOf(node) {
   return node instanceof Element ? node.closest('[data-chorus-block-id]') : node?.parentElement?.closest?.('[data-chorus-block-id]') ?? null;
 }
 
-export function selectionToCitation(article, selection, { path, sha256Prefix = '' } = {}) {
+export function selectionToCitation(article, selection, { path, sha256Prefix = '', fileSha256 = '' } = {}) {
   if (!selection || selection.isCollapsed || !selection.rangeCount) return null;
   const range = selection.getRangeAt(0);
   const startBlock = blockOf(range.startContainer);
@@ -56,10 +68,10 @@ export function selectionToCitation(article, selection, { path, sha256Prefix = '
   const endLine = Number(last.dataset.srcEndLine ?? last.dataset.srcStartLine ?? startLine) || startLine;
   const text = (range.toString() || selection.toString()).trim();
   if (!text) return null;
-  return buildCitation({ path, startLine, endLine, text, sha256Prefix, precision: 'block' });
+  return buildCitation({ path, startLine, endLine, text, sha256Prefix, fileSha256, precision: 'block' });
 }
 
-export function mountSelectionCitation({ article, path, sha256Prefix: initialSha = '', onInsert = () => undefined }) {
+export function mountSelectionCitation({ article, path, sha256Prefix: initialSha = '', fileSha256 = '', onInsert = () => undefined }) {
   let button = null;
   let current = null;
   let destroyed = false;
@@ -70,7 +82,7 @@ export function mountSelectionCitation({ article, path, sha256Prefix: initialSha
   };
   const show = async (selection) => {
     if (destroyed) return;
-    const record = selectionToCitation(article, selection, { path, sha256Prefix: initialSha });
+    const record = selectionToCitation(article, selection, { path, sha256Prefix: initialSha, fileSha256 });
     if (!record) { clear(); return; }
     current = record;
     const range = selection.getRangeAt(0);
@@ -120,6 +132,10 @@ export function mountSelectionCitation({ article, path, sha256Prefix: initialSha
 }
 
 export async function insertCitation(record) {
+  const history = globalThis.__CHORUS_CITATION_HISTORY__ ?? [];
+  history.push(record);
+  globalThis.__CHORUS_CITATION_HISTORY__ = history;
+  globalThis.__CHORUS_LAST_CITATION__ = record;
   const text = citationText(record);
   const target = document.querySelector('[data-testid="session-input"], [data-testid="lead-composer-input"], [data-testid="command-input"]');
   if (target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement) {

@@ -4,7 +4,7 @@
  */
 import { createWindowedPreview } from '../windowing.js';
 import { mountSplitSync } from '../split-sync.js';
-import { mountSelectionCitation, sha256Prefix } from '../citation.js';
+import { isCitationStale, mountSelectionCitation, sha256Hex, sha256Prefix } from '../citation.js';
 
 const VIEW_BUTTONS = [
   ['preview', '预览'],
@@ -20,7 +20,7 @@ function escapeLine(line) {
   return String(line).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-export function mountB3Views({ element, article, content, path, vendor = false, shaPrefix = '', enhance = async () => undefined, status = () => undefined }) {
+export function mountB3Views({ element, article, content, path, vendor = false, shaPrefix = '', fileSha256 = '', enhance = async () => undefined, status = () => undefined }) {
   if (!element || !article) return null;
   const previewPane = document.createElement('div');
   previewPane.className = 'file-preview-pane';
@@ -51,6 +51,7 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
   let windowController = null;
   let splitController = null;
   let citationController = null;
+  let staleTimer = null;
   let destroyed = false;
   let enhanced = false;
   const ensureSource = () => {
@@ -93,11 +94,45 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
     article,
     path,
     sha256Prefix: shaPrefix,
+    fileSha256,
     onInsert: async (record) => {
       element.dataset.lastCitation = JSON.stringify(record);
       status(record.inserted ? '引用已插入 composer' : '引用已复制（当前无 composer）', record.inserted ? 'success' : 'neutral');
+      watchCitationStale();
     },
   });
+
+  const showCitationStale = () => {
+    if (previewPane.querySelector('[data-testid="citation-stale"]')) return;
+    const stale = document.createElement('div');
+    stale.className = 'file-citation-stale';
+    stale.dataset.testid = 'citation-stale';
+    stale.textContent = '引用已过期：文件内容已变化';
+    previewPane.prepend(stale);
+    element.dataset.citationStale = 'true';
+  };
+
+  const validateCitation = async () => {
+    const record = globalThis.__CHORUS_LAST_CITATION__;
+    if (!record?.path || !record.fileSha256) return { stale: false, reason: 'no-citation' };
+    try {
+      const response = await fetch(`/api/workspace/file?path=${encodeURIComponent(record.path)}`);
+      if (!response.ok) return { stale: false, reason: `http-${response.status}` };
+      const payload = await response.json();
+      const currentSha = await sha256Hex(payload?.content ?? '');
+      const result = isCitationStale(record, currentSha);
+      if (result.stale) showCitationStale();
+      return { ...result, path: record.path, currentSha };
+    } catch (error) {
+      return { stale: false, reason: `error:${String(error)}` };
+    }
+  };
+  globalThis.__CHORUS_VALIDATE_CITATION__ = validateCitation;
+
+  const watchCitationStale = () => {
+    clearInterval(staleTimer);
+    staleTimer = setInterval(() => { void validateCitation(); }, 2000);
+  };
 
   const enhanceVisible = async (node) => {
     if (!vendor || destroyed) return;
@@ -134,7 +169,18 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
   const finishEnhance = async () => {
     if (enhanced || destroyed) return;
     enhanced = true;
-    if (vendor) citationController = mountCitation();
+    if (vendor) {
+    citationController = mountCitation();
+    const previous = globalThis.__CHORUS_LAST_CITATION__;
+    if (previous?.path === path && isCitationStale(previous, fileSha256).stale) {
+      const stale = document.createElement('div');
+      stale.className = 'file-citation-stale';
+      stale.dataset.testid = 'citation-stale';
+      stale.textContent = '引用已过期：文件内容已变化';
+      previewPane.prepend(stale);
+      element.dataset.citationStale = 'true';
+    }
+  }
     if (mode === 'split') await initSplit();
     element.dataset.b3Ready = 'true';
   };
@@ -165,6 +211,8 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
     },
     destroy() {
       destroyed = true;
+      clearInterval(staleTimer);
+      if (globalThis.__CHORUS_VALIDATE_CITATION__ === validateCitation) delete globalThis.__CHORUS_VALIDATE_CITATION__;
       submeta?.removeEventListener('click', onClick);
       windowController?.destroy();
       splitController?.destroy();
@@ -174,9 +222,11 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
 }
 
 export async function mountB3ForFile(options) {
-  const shaPrefix = await sha256Prefix(options.content ?? '');
+  const fileSha256 = await sha256Hex(options.content ?? '');
+  const shaPrefix = fileSha256.slice(0, 16);
   options.element.dataset.sha256Prefix = shaPrefix;
-  return mountB3Views({ ...options, shaPrefix });
+  options.element.dataset.fileSha256 = fileSha256;
+  return mountB3Views({ ...options, shaPrefix, fileSha256 });
 }
 
-export { sha256Prefix };
+export { sha256Hex, sha256Prefix };

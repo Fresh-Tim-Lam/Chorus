@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { computeWindowRange, selectVisibleBlockIndices, WINDOW_THRESHOLD } from '../../src/desktop/renderer/reading/memoria-preview/windowing.js';
 import { blockToLine, createEchoGuard, lineToBlock } from '../../src/desktop/renderer/reading/memoria-preview/split-sync.js';
-import { buildCitation, citationText, citationToken, sha256Prefix } from '../../src/desktop/renderer/reading/memoria-preview/citation.js';
+import { buildCitation, citationText, citationToken, isCitationStale, sha256Hex, sha256Prefix } from '../../src/desktop/renderer/reading/memoria-preview/citation.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (relative: string): string => readFileSync(path.join(root, relative), 'utf8');
@@ -82,6 +82,22 @@ describe('EXP-002 B3 选区引用', () => {
     expect(text).toContain('> 原文 片段');
     expect(text).toContain(`sha256:${sha}`);
     expect(text).toContain('false-exact=0');
+  });
+
+  it('完整 fileSha256 与 stale 检测：修改内容后必须报 stale', async () => {
+    const original = 'abc';
+    const changed = 'abc-changed';
+    const sha = await sha256Hex(original);
+    expect(sha).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+    expect(await sha256Prefix(original)).toBe(sha.slice(0, 16));
+    const record = buildCitation({ path: 'docs/a.md', startLine: 1, endLine: 1, text: 'abc', fileSha256: sha });
+    expect(record.fileSha256).toBe(sha);
+    expect(isCitationStale(record, sha)).toEqual({ stale: false, reason: 'file-sha256-match' });
+    const changedSha = await sha256Hex(changed);
+    expect(isCitationStale(record, changedSha)).toEqual({ stale: true, reason: 'file-sha256-mismatch' });
+    const views = read('src/desktop/renderer/reading/memoria-preview/b3/views.js');
+    expect(views).toContain('citation-stale');
+    expect(views).toContain('fileSha256');
   });
 
   it('单行 token 与 file sha 前缀格式', () => {
