@@ -234,3 +234,34 @@
 - 设计 [`docs/design/0020-layered-memory-and-slow-leader-guidance.md`](../docs/design/0020-layered-memory-and-slow-leader-guidance.md)（slow-leader 产出中，task-51；若最终文件名有变，以 [`docs/design/README.md`](../docs/design/README.md) 为准）；配套 `docs/fast-leader/` 指针索引与 `docs/requirements/context-recovery.md` 补充；
 - 原话逐字归档：[`docs/chronicle/user-words.md`](../docs/chronicle/user-words.md) 条目 U-20261119-05（`timestamp: unknown`，`date_known=2026-11-19`；会话记录中的事件时间仅作证据，不伪造用户发送时刻）；
 - 未改代码/AGENTS/决策/品牌/工具；当前不改 Chorus 运行时，先按设计提案评审。
+
+## 2026-11-21 协议/规范类型与必读触发（原话存档）
+
+**用户原话**（逐字；2026-11-21，来源=当前用户回合；精确时刻未采样）：
+
+> 协议（我也不知道这叫规范好还是叫协议，还是各有区别）应该存在类型区分，目前我能想到有通信协议、类型事件协议，分别在通信之前、启动这些事件之前按照协议读；各种agent参与，组建不同通信（可能从开始到结束，可能不是贯穿始终，可能有时序关系，可能看情况才出现），触发不同事件（可能从开始到结束，可能不是贯穿始终，可能有时序关系，可能看情况才出现）构成复杂的团队行为，里面的各种触发都有形形色色的必读要求（mvp设计暂时强制必读）； 当然，如果必读的频率要求宽松，当然可以设计更长的长度
+
+**处理**：
+
+- 按“用户原话存档”要求：逐字记录、不改写、不总结成规则；本条为设计/讨论输入，**未修改任何设计文档/AGENTS/src**；
+- chronicle 对应条目：[`docs/chronicle/user-words.md`](../docs/chronicle/user-words.md) `U-20261121-01`（`timestamp: unknown`，`date_known=2026-11-21`；sha256 见该条目 `verbatim_sha256`）；
+- 标签：`agent-protocol` / `pre-read` / `requirements`；后续如需把“协议类型/必读门禁”落成规范，另立设计任务，不在本条处理范围内。
+
+**来源**：当前用户回合（经 Lead task-169 转交）。
+
+## 2026-11-22 Memoria 知识点索引 × AOCI（纳入 todo 待实验）
+
+**用户原话**（逐字；2026-11-22，来源=当前用户回合；精确时刻未采样）：
+
+> 虽然memoria的markdown是面向知识库，但是它的知识点索引机制我觉得有助于agent高效阅读，这一点是可以和aoci结合起来的，纳入todo后续做实验
+
+**说明**：Lead 投递版本在中文与拉丁词之间含 8 处空格（“虽然 memoria 的 markdown 是面向知识库……和 aoci 结合起来”）；本条以 DSH 父会话记录中的用户原始消息为准（无空格），去除空格后两者逐字一致。
+
+**处理**：
+
+- 按“用户原话存档”要求：逐字记录、不改写、不总结成规则；本条只纳入 todo 作为**待实验想法**，不实现、不拍板，不改 src/设计/AGENTS；
+- chronicle 对应条目：[`docs/chronicle/user-words.md`](../docs/chronicle/user-words.md) `U-20261122-01`（`timestamp: unknown`，`date_known=2026-11-22`；sha256 见该条目 `verbatim_sha256`）；
+- 计划 backlog：[`todo/plan.md`](plan.md) **BKL-01「Memoria 知识点索引 × AOCI：提升 agent 阅读效率」**（状态=待实验设计；不排期、不进阶段计划）；
+- 关联资产：`docs/architecture/memoria-markdown/migration-plan.md`（S1a 阅读骨架）、AOCI（`docs/design/0017-aoci-chorus-bootstrap.md`、`docs/design/0015-module-ownership-and-index.md`、plan D58 内建能力层）、`src/document/README.md`；
+- 前置：先完成 S1a 与 AOCI 现状梳理；实验需按 `docs/experiments/experiment-log.md` 预注册（指标/基线/成本/反作弊/kill switch），实验负责人待定；
+- 标签：`memoria` / `aoci` / `agent-reading` / `experiment`。

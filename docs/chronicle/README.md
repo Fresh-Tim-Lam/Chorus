@@ -76,6 +76,8 @@
 | [`U-20261119-03`](user-words.md) turn 40 | `2026-11-19T09:11:03+08:00` | leadership, requirements | **逐字**（`verbatim_sha256` 已记） |
 | [`U-20261119-04`](user-words.md) turn 42 | unknown（date_known 2026-11-19；observed `09:47:26.831`） | human-communication, skill | **逐字**（`verbatim_sha256` 已记） |
 | [`U-20261119-05`](user-words.md) turn 44 | unknown（date_known 2026-11-19；observed `10:00:08.897`） | memory, fast/slow-leader, architecture | **逐字**（`verbatim_sha256` 已记） |
+| [`U-20261121-01`](user-words.md) 当前用户回合 | unknown（date_known 2026-11-21） | agent-protocol, pre-read, requirements | **逐字**（`verbatim_sha256` 已记） |
+| [`U-20261122-01`](user-words.md) turn 219 | unknown（date_known 2026-11-22；observed `09:17:02.553`） | memoria, aoci, agent-reading, experiment | **逐字**（`verbatim_sha256` 已记） |
 
 ## 与 requests.md 的分工
 
@@ -100,3 +102,5 @@
 | 2026-11-19 | 补录 U-20261119-03（turn 40 用户原话，source=`turn 40 / user via lead`，时间 `2026-11-19T09:11:03+08:00`），替换占位块；记录 `verbatim_sha256`（todo-curator，task-47）。 |
 | 2026-11-19 | 追加 U-20261119-04（人-agent 沟通规范/快 leader 人话输出；`timestamp: unknown`、`date_known=2026-11-19`，会话记录事件时间仅作证据；turn 42 由父会话核实；记录 `verbatim_sha256`）（todo-curator，task-50）。 |
 | 2026-11-19 | 追加 U-20261119-05（多层记忆兜底/慢 leader 指引设计输入；`timestamp: unknown`、`date_known=2026-11-19`，会话事件时间仅作证据；turn 44 由父会话核实；记录 `verbatim_sha256`）（todo-curator，task-52）。 |
+| 2026-11-21 | 追加 U-20261121-01（协议/规范类型与必读触发原话存档；`timestamp: unknown`、`date_known=2026-11-21`；tags agent-protocol/pre-read/requirements；记录 `verbatim_sha256`）（todo-curator，task-169）。 |
+| 2026-11-22 | 追加 U-20261122-01（Memoria 知识点索引 × AOCI，纳入 todo 待实验；`timestamp: unknown`、`date_known=2026-11-22`，会话事件时间仅作证据；turn 219 由父会话核实；记录 `verbatim_sha256`；归档以用户原始消息为准，注明 Lead 投递 8 处空格差异）（todo-curator，task-199）。 |

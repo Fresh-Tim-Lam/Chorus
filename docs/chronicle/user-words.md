@@ -134,6 +134,50 @@
 
 ---
 
+## U-20261121-01 · timestamp: unknown · 2026-11-21 · 协议/规范类型与必读触发（原话存档）
+
+- timestamp: unknown
+- date_known: 2026-11-21
+- timestamp_source: Lead 投递（task-169）未提供精确时刻；本次在 DSH 会话记录中未检索到独立副本，故主字段保持 `unknown`，不伪造
+- timezone: Asia/Shanghai
+- source: user via lead（当前用户回合，由 task-169 转交）
+- turn: unknown
+- status: verbatim
+- verbatim_sha256: 7441a16c60d58e081f2fe581a41435bfc505b6643557e9e6c27082eb8ac28064
+- verbatim_provenance: 逐字取自任务 task-169 描述中的用户原话引用；已与 DSH 记录中该任务描述副本逐字比对一致（240 字符，sha256 相同）；记录中未检索到独立的用户消息条目，故无更早的时间戳可采信
+> 原文（逐字，含空格/标点；字节级以 text 块为准）：
+```text
+协议（我也不知道这叫规范好还是叫协议，还是各有区别）应该存在类型区分，目前我能想到有通信协议、类型事件协议，分别在通信之前、启动这些事件之前按照协议读；各种agent参与，组建不同通信（可能从开始到结束，可能不是贯穿始终，可能有时序关系，可能看情况才出现），触发不同事件（可能从开始到结束，可能不是贯穿始终，可能有时序关系，可能看情况才出现）构成复杂的团队行为，里面的各种触发都有形形色色的必读要求（mvp设计暂时强制必读）； 当然，如果必读的频率要求宽松，当然可以设计更长的长度
+```
+- summary: 用户提出协议/规范需要类型区分（如通信协议、事件协议，分别在通信/事件启动前按协议读）；agent 参与使通信与触发形态复杂（贯穿/非贯穿、时序、按情况出现），带来形形色色的必读要求；MVP 暂时强制必读，频率要求宽松时可设计更长篇幅。
+- tags: [agent-protocol, pre-read, requirements]
+- evidence: `todo/requests.md` 2026-11-21 节；Lead 投递（task-169）
+
+---
+
+## U-20261122-01 · timestamp: unknown · 2026-11-22 · Memoria 知识点索引 × AOCI（纳入 todo 待实验）
+
+- timestamp: unknown
+- date_known: 2026-11-22
+- observed_event_time: 2026-11-22T09:17:02.553+08:00（会话记录事件时间，**非用户端发送时刻**，仅作证据）
+- timestamp_source: DSH 父会话记录 `session-ddd67ecf-87c1-4b36-8a5c-c28d404d248d`（`user/message`，`time=1795310222553`）；Lead 投递未采样精确发送时间，故主字段保持 `unknown`
+- timezone: Asia/Shanghai
+- source: turn 219 / user via lead（turn 号由父会话中下一条 assistant 记录的 `turn` 字段核实）
+- turn: 219
+- status: verbatim
+- verbatim_sha256: 07f9bb845cf63ac0137768d7923c74d2f8e51a57dca5ee87c57bdb2617bce2d9
+- verbatim_provenance: 原文取自 DSH 父会话记录（80 字符，无 U+00B7 编码）；Lead 投递版本在中文与拉丁词之间含 8 处空格（共 88 字符），去除空格后与本条逐字一致；**档案以用户原始消息为准**
+- relay_note: Lead 投递版本（task-199）=「虽然 memoria 的 markdown 是面向知识库……和 aoci 结合起来……」，差异仅为排版空格，不改变文字
+> 原文（逐字，含空格/标点；字节级以 text 块为准）：
+```text
+虽然memoria的markdown是面向知识库，但是它的知识点索引机制我觉得有助于agent高效阅读，这一点是可以和aoci结合起来的，纳入todo后续做实验
+```
+- summary: 用户认为 Memoria 的 markdown 虽面向知识库，但其知识点索引机制有助于 agent 高效阅读，可与 AOCI 结合；纳入 todo 后续做实验（不立即实现）。
+- tags: [memoria, aoci, agent-reading, experiment, requirements]
+- evidence: `todo/requests.md` 2026-11-22 节；`todo/plan.md` BKL-01；Lead 投递（task-199）；DSH 父会话记录（见 `timestamp_source`）
+
+---
+
 ## 索引（按入库顺序）
 
 | ID | 时间 | 标签 | 状态 |
@@ -144,3 +188,5 @@
 | U-20261119-03 | 2026-11-19T09:11:03+08:00 | leadership, requirements | **逐字（turn 40，sha256 已记）** |
 | U-20261119-04 | unknown（date_known 2026-11-19；observed 09:47:26.831） | human-communication, skill | **逐字（turn 42，sha256 已记）** |
 | U-20261119-05 | unknown（date_known 2026-11-19；observed 10:00:08.897） | memory, fast/slow-leader, architecture | **逐字（turn 44，sha256 已记）** |
+| U-20261121-01 | unknown（date_known 2026-11-21） | agent-protocol, pre-read, requirements | **逐字（sha256 已记）** |
+| U-20261122-01 | unknown（date_known 2026-11-22；observed 09:17:02.553） | memoria, aoci, agent-reading, experiment | **逐字（turn 219，sha256 已记）** |

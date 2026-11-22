@@ -195,6 +195,16 @@
 
 > 父项 D37（AOCI 接入 Chorus）保留为总项；D43–D44 完成后 D37 才可标记完成。可视化父项与 `arch/README.md` “不 fork”规则的关系见 0016 §4（需 Lead 修订）。
 
+## Backlog / 待实验（不排期、不实现、不拍板）
+
+> 只登记“值得做实验验证”的想法；**不进阶段计划、不占 D 编号、不承诺实现**。实验前必须按 `docs/experiments/experiment-log.md` 预注册（指标/基线/成本/反作弊/kill switch），实验负责人待定。
+
+| ID | 条目 | 状态 | 来源 | 关联资产 | 前置/约束 |
+|---|---|---|---|---|---|
+| BKL-01 | **Memoria 知识点索引 × AOCI：提升 agent 阅读效率** | **待实验设计**（不实现、不拍板） | 用户原话 2026-11-22（[`todo/requests.md`](requests.md) 2026-11-22 节；chronicle `U-20261122-01`） | [`docs/architecture/memoria-markdown/migration-plan.md`](../docs/architecture/memoria-markdown/migration-plan.md)（S1a 阅读骨架）、AOCI（[`docs/design/0017-aoci-chorus-bootstrap.md`](../docs/design/0017-aoci-chorus-bootstrap.md) 独立实例 + [`docs/design/0015-module-ownership-and-index.md`](../docs/design/0015-module-ownership-and-index.md) 索引边界 + 本计划 D58 内建能力层）、[`src/document/README.md`](../src/document/README.md)（阅读增强能力宿主） | 先完成 S1a 与 AOCI 现状梳理；实验需预注册（实验负责人待定）；不检查/不改 AOCI 正式索引作为实验前置数据 |
+
+**BKL-01 研究目的**：验证“Memoria 的知识点索引机制（按知识点组织/定位文档的能力）能否让 agent 更快定位、阅读、理解文档”，并探索与 AOCI 的 FRAS 索引 / Entry / Overview 结合的方式；属阅读效率实验，不是产品功能承诺。
+
 ## P1 准备
 
 - 任务类固定为 `doc` / `code-small` / `code-large` / `review` / `research`（见 `.chorus/metrics.yaml`），不得临时新造；
