@@ -44,6 +44,38 @@
 
 ## 3. 当前实验
 
+### EXP-002 Memoria vendor 预览栈（B）：在 Chorus 中复现 Memoria 阅读效果（B0 预注册）
+
+- 状态：**planned**（2026-11-22 预注册；B1 未开始）
+- 日期：2026-11-22 → 待执行（B1 完成后进入 running）
+- 负责人：**Lead（accountable）**；B0 预注册 slow-leader；B1 实现 dev-implementer；独立测量/评审 dev-reviewer；L6 用户
+- 类型：**产品能力实验（非机制变更）**；不改 `.chorus/metrics.yaml`、不改机制/策略表；实验级指标仅用于本实验判定
+- 机制/策略槽：无（不是 M1–M6；阅读引擎选择，feature flag）
+- 变更：`reading.engine` 默认 `s1a` → 增加实验臂 `memoria-vendor`（**默认 off**，仅实验分支）
+- 灰度范围：EXP-002 实验分支/实验 profile；10 个 fixtures（6 真实 + 4 合成）；不进入主线默认
+- 新决策自由度（Δ）：仅“阅读/预览渲染引擎选择”的实验比较；不改变任务派发/评审/模型/预算/写域
+- 预期收益：B 在公式/图表/表格/图片/双栏/选区上复现 Memoria 效果，且安全/性能/引用精度不劣于 S1a；否则回滚 S1a
+- 预注册指标与阈值（实验级，详见协议）：
+  - **E2-R1 渲染正确性** ≥95% 适用项、silent-wrong=0；
+  - **E2-R2 CDP 真机** 加载 100%、pageerror/console error=0、3 次一致；
+  - **E2-P1/P2/P3** 冷打开/切页/内存节点在相对阈值内（冷 p50 ≤max(1.5×C0,3000ms)；热切 ≤max(1.5×C0,800ms)；heap/DOM ≤2×C0）；
+  - **E2-C1 sourceMap 引用精度** false-exact=0、exact+block≥95%、mismatch=0、stale 检测 100%；
+  - **E2-C2 双栏同步** 对齐率≥95%、无循环；
+  - **E2-S1 XSS/CSP** executable=0、CSP violation=0、不得开 unsafe-inline/eval；
+  - **E2-T1 回归** 96 files/675 tests 全过、flag=off 无行为变化；
+  - **E2-U1 用户 L6** 仅记录，替换主线前须用户确认。
+- 安全指标（不得恶化）：G03 证据覆盖率不降、G05 写域冲突=0、无越权写/无数据破坏
+- 反作弊/配对设计：同 fixture 同机器 C0/C1 交替；先采 S1a C0 基线+manifest 冻结，再跑 C1；冷/热分开、3 次重复；dev-reviewer 独立复核；安全 payload 固定 20 条；不得先 C1 或事后换样本/阈值
+- kill switch：`reading.engine=s1a`（默认）；关闭实验分支/移除 vendor
+- 停止条件：安全不通过（任一 executable/CSP violation/需 unsafe-inline/eval）、性能回退超阈值（冷>2×或>5s、切>2×或>1.5s、heap>2×/OOM）、引用精度不可用（false-exact>0、exact+block<80%、mismatch>0）、silent-wrong>0/正确性<90%/白屏、S1a 回归、用户/Lead 否决
+- 回滚：flag 回 `s1a`；B1 分支/资产可移除；不迁移数据/schema；回滚后跑 build/test/check 确认 S1a 正常
+- 证据路径：`docs/experiments/exp-002-memoria-preview-protocol.md`（协议）、`artifacts/experiments/EXP-002/**`（manifest/env/metrics/cdp/screenshots/security/citation）、`tests/fixtures/reading/**`、`tests/unit/reading-vendor-*.test.ts`、结论报告 `docs/experiments/EXP-002-report.md`
+- 复现命令（B1 交付接口）：`pnpm build && pnpm test && pnpm check`；`CHORUS_READING_ENGINE=s1a|memoria-vendor pnpm desktop:dev`；`node artifacts/experiments/EXP-002/{run,cdp,security,citation}.mjs ...`（详见协议 §8）
+- 关联：`docs/architecture/memoria-markdown/preview-and-citation.md` v0.3（B 方案）、D-107（AGPL 用户风险接受，不阻塞；保留 LICENSE/NOTICE/UPSTREAM 留痕）、BKL-01（独立 backlog，EXP-002 不是 KP/AOCI 实验）、`.chorus/metrics.yaml` v3（不新增 G 指标/不改策略表）、task-209（B1，blocked_by 本 B0）
+- 判定规则：accept=全部门槛通过（仅能力候选，不等于生产默认；替换/并存另按 v0.3 §8 + 用户 L6）；reject=任一停止条件；inconclusive=样本不足/区间跨阈值，保持 S1a
+- B1 前置：见协议 §11（flag/拆分/许可留痕/安全清洗/fixtures/脚本接口/先 C0 基线/L6/变更管理）
+
+
 ### EXP-001 N1 基线：orchestrator 垂直切片（baseline，非机制变更）
 
 - 状态：decided（N1 垂直切片 accept；真实团队 baseline 尚未建立）
@@ -96,7 +128,7 @@
 | 中途换指标 | 事后择优 | 预注册冻结；新指标另开实验 |
 | 同时改两个变量 | 无法归因 | 拆成两个实验 |
 | 只记 accept | 组织学习偏差 | 失败 / inconclusive 必须记 |
-| 用 F 或 experimental 指标做 accept 判据 | 假改进 | 只允许 stable 指标做判据 |
+| 用 F 或 experimental 指标做 accept 判据 | 假改进 | 机制/策略实验只允许 stable 指标；**产品能力实验（如 EXP-002）使用预注册实验级门槛，不写 metrics.yaml、不改策略表，accept 仅代表能力候选** |
 | accept 后不监控下一窗口 | 回归无人发现 | 回滚检查 + 每窗口治理检查 |
 
 ## 5. 与指标文件的关系
@@ -112,3 +144,4 @@
 | 2026-11-16 | 初始化模板（无实验） |
 | 2026-11-16 | `metrics_version` 1→2：新增 G28 唤醒延迟、G29 认领时延、G30 事件完整率、G31 任务板一致性、G32 每任务 token 估算（G32 experimental）；旧结论不得与新口径混比 |
 | 2026-11-16 | 预注册 EXP-001（N1 baseline，非机制变更） |
+| 2026-11-22 | 预注册 **EXP-002 Memoria vendor 预览栈（B）vs S1a**（B0；产品能力实验，不改 metrics/策略表；协议见 [`exp-002-memoria-preview-protocol.md`](exp-002-memoria-preview-protocol.md)；D-107 AGPL 不阻塞；B1 task-209 blocked_by 本 B0） |

@@ -1,6 +1,6 @@
 # docs/experiments/ — 机制实验
 
-> **用途**：机制/参数变更的实验预注册与结论记录；本目录是实验日志的唯一事实源。
+> **用途**：机制/参数/能力实验的预注册与结论记录；本目录是实验日志的唯一事实源。
 > **目标读者**：Lead、指标官、实验负责人。
 > **关联文档**：[`../conventions/../../AGENTS.md`](../../AGENTS.md) §7（涌现层规则）、[`../../.chorus/metrics.yaml`](../../.chorus/metrics.yaml)（指标与策略表）、[`../guides/collaboration.md`](../guides/collaboration.md)（治理节拍）。
 
@@ -8,13 +8,15 @@
 
 | 文档 | 用途 |
 |---|---|
-| [`experiment-log.md`](experiment-log.md) | 实验日志：预注册字段、结论、回滚与复盘（当前 EXP-001 planned） |
+| [`experiment-log.md`](experiment-log.md) | 实验日志：预注册字段、结论、回滚与复盘（EXP-001 decided；EXP-002 planned） |
 | [`n1-experiment-protocol.md`](n1-experiment-protocol.md) | N1 基线实验协议：环境、资源档位、基准集、指标、复现性与判定 |
+| [`exp-002-memoria-preview-protocol.md`](exp-002-memoria-preview-protocol.md) | EXP-002 协议：B vendor 预览栈 vs S1a；fixtures/指标/CDP/安全/引用/停止条件/回滚/B1 前置 |
 
 ## 规则
 
 - 先预注册，后跑实验；预注册字段不完整不得开跑；
 - 一次只改一个变量；同一窗口不并行两个实验（除非正交且预先声明）；
 - 结论只有 `accept` / `reject` / `inconclusive`；`inconclusive` 保持现状；
-- 只有 `stable` 指标可作为 accept 判据；改策略表必须引用 `EXP-` id；
+- 只有 `stable` 指标可作为**机制/策略** accept 判据；改策略表必须引用 `EXP-` id；
+- 产品能力实验（如 EXP-002）不修改 metrics/策略表，使用预注册的**实验级门槛**；其 `accept` 只表示“通过能力候选”，不自动成为生产默认，也不得据此改指标字典；
 - 失败与 inconclusive 同样记录，不允许只记成功。
