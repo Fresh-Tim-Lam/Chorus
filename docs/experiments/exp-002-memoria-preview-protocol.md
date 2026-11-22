@@ -1,7 +1,7 @@
 # EXP-002 实验协议：Memoria vendor 预览栈（B）vs S1a 阅读
 
-> **状态**：预注册 **v0.3**（2026-11-22，B0 + task-213 B4 执行契约 + **task-217 evidence 根迁移**；slow-leader；**planned，未开跑**）。只文档，不改 src/设计/AGENTS，不 commit。
-> **用途**：为 **B（整栈照搬 Memoria 阅读/预览栈）** 建立可复现的实验预注册：假设、对照臂/实验臂、样本集、指标与阈值、CDP/安全/引用测量方法、**B4 执行契约（R1–R5）**、**正式证据根 `evidence/EXP-002/B4/`**、停止条件、rollback、证据路径、owner、与 D-107/BKL-01 的关系、B1/B4 前置清单。
+> **状态**：预注册 **v0.4**（2026-11-22，B0 + task-213 B4 执行契约 + task-217 evidence 根迁移 + **task-218 windowing-aware R1 / P3 多阶段采样 / P1 per-fixture 冷开**；slow-leader；**planned，未开跑**）。只文档，不改 src/设计/AGENTS，不 commit。
+> **用途**：为 **B（整栈照搬 Memoria 阅读/预览栈）** 建立可复现的实验预注册：假设、对照臂/实验臂、样本集、指标与阈值、CDP/安全/引用测量方法、**B4 执行契约（R1–R5）**、**正式证据根 `evidence/EXP-002/B4/`**、windowing-aware R1、P3 多阶段采样、P1 per-fixture 冷开、停止条件、rollback、证据路径、owner、与 D-107/BKL-01 的关系、B1/B4 前置清单。
 > **目标读者**：Lead、用户、实验负责人、dev-implementer（B1/B4）、dev-reviewer（独立测量）、design-lead（L6）。
 > **关联**：[`experiment-log.md`](experiment-log.md) EXP-002、[`../research/memoria-cdp/report.md`](../research/memoria-cdp/report.md)（task-212 CDP 调研/R1–R5 来源）、[`../../evidence/README.md`](../../evidence/README.md)（evidence 根语义）、[`../architecture/memoria-markdown/preview-and-citation.md`](../architecture/memoria-markdown/preview-and-citation.md) v0.3（B 方案）、[`../../todo/decisions.md`](../../todo/decisions.md) D-107（AGPL 用户风险接受）、[`../../todo/plan.md`](../../todo/plan.md) BKL-01、[`../../.chorus/metrics.yaml`](../../.chorus/metrics.yaml)（metrics_version 3）、[`../../AGENTS.md`](../../AGENTS.md) §4/§7、[`../../src/document/README.md`](../../src/document/README.md)、[`../../src/desktop/renderer/shell/content/file-content.js`](../../src/desktop/renderer/shell/content/file-content.js)。
 
@@ -59,21 +59,55 @@
 
 | ID | 指标 | 测量方法 | 阈值/判定 |
 |---|---|---|---|
-| **E2-R1** | 渲染正确性 | 每 fixture ×适用检查项（表格/嵌套列表/task/frontmatter/公式/Mermaid/图片/代码/链接/标题锚点）；对照期望 DOM/截图 | 正确项 ≥95% 适用项；**silent-wrong = 0**（明确降级为源码/提示可接受，错误渲染不可） |
+| **E2-R1** | 渲染正确性（windowing-aware） | 两种模式分开：**R1-windowed** 按“块序号 + 块内第 N 字符”滚动触达全部 block，等待 materialized/ready 后逐块判断；**R1-full** 用 `windowing=off` 全量投影作参考。result JSON 记 `r1Mode`，不得混算 | 每模式正确项 ≥95% 适用项；**silent-wrong = 0**；C1 生产路径以 **R1-windowed** 为准；R1-full 只作诊断，不得替代/平均；两模式差异 >5% 必须解释 |
 | **E2-R2** | CDP 真机 | Electron CDP：每个 fixture/臂截图 + DOM 断言 + console/pageerror + 资源状态；每臂重复 3 次 | 加载成功率 100%；uncaught/pageerror = 0；console error = 0；3 次结果一致（结构断言相同） |
-| **E2-P1** | 冷打开耗时 | 冷启动后首次打开每个 fixture；记录 p50/p90（≥2 次冷跑，取中位） | C1 p50 ≤ max(1.5×C0 p50, 3000 ms)；p90 ≤ max(2×C0 p90, 5000 ms)（最大 F4 单独记录） |
-| **E2-P2** | 切页耗时/缓存 | 已渲染 fixture 切走→切回；热缓存命中/未命中分别记录 p50 | C1 热切 p50 ≤ max(1.5×C0 p50, 800 ms)；**缓存命中 ≥90%** 时 p50 ≤300 ms（B 不劣于 S1a；更好是预期方向） |
-| **E2-P3** | 内存/DOM 规模 | CDP `Performance.getMetrics`/`Memory` + DOM 节点计数；每 fixture 记录峰值 | C1 JS heap ≤2×C0；DOM 节点 ≤2×C0 且最大 fixture ≤120,000；无 OOM/崩溃 |
+| **E2-P1** | 冷打开耗时（per-fixture） | **每个 fixture 独立冷开**（新进程或新 tab + 受控清缓存），每臂每 fixture 3 次；记录 per-fixture p50/p90 | C1 per-fixture p50 ≤ max(1.5×C0 p50, 3000 ms)；p90 ≤ max(2×C0 p90, 5000 ms)（阈值沿用 v0.3，不改） |
+| **E2-P2** | 切页耗时/缓存（hot switch） | 与 P1 分开：fixture 已渲染 → 切到另一文档 → 切回；热缓存命中/未命中分别记录 per-fixture p50，3 次 | C1 热切 p50 ≤ max(1.5×C0 p50, 800 ms)；缓存命中 ≥90% 时 p50 ≤300 ms（阈值沿用 v0.3） |
+| **E2-P3** | 内存/DOM 规模（多阶段采样） | 每 fixture 每臂 **3 次独立运行 × 4 阶段**：打开后、滚动中（多点）、稳定后、切页后；记录 JS heap/DOM 节点；报告每次 peak + 阶段 p95，不以单点结论 | 推荐双阈值（**待 Lead/用户确认**）：阶段 p95 ≤2×C0 且 peak ≤3×C0；硬失败（OOM/崩溃/DOM>120,000）一律 stop；选项/推荐见 §3.2；未确认前报告 A/B/C 三列、不单独据此 accept/reject |
 | **E2-C1** | sourceMap 引用精度 | 30 个选区（9 个非 XSS fixture，每篇 3–4 个）；记录 token 路径/行/block/`precision`/`fileSha256`；对照源码 | token 格式/路径正确 100%；**false-exact = 0**；exact+block ≥95%；sourceMap anchor mismatch = 0；修改文件后 stale 检测 100% |
 | **E2-C2** | 双栏同步 | 3 篇长文档 ×20 次滚动（源码→预览、预览→源码各半）；记录顶部 block 行偏差/抖动/回声 | 对齐率 ≥95%；无循环/越界；用户主动滚动不被抢 |
 | **E2-S1** | XSS/CSP 安全门禁 | 20 个 payload（F10 + 注入样本）：script、事件属性、`javascript:`、`data:`、raw HTML、SVG、Mermaid、编码绕过；CSP 违规/外链/导航 | **executable = 0**；CSP violation = 0；不得为通过而开 `unsafe-inline`/`unsafe-eval`；外链自动打开 = 0；sanitizer bypass = 0 |
 | **E2-T1** | 现有基线回归 | `pnpm build && pnpm test && pnpm check`；flag=off 时 S1a 行为对照 | 99 files/706 tests 全过；typecheck/build/check 绿；flag=off 无行为变化 |
 | **E2-U1** | 用户 L6 | 3–5 篇文档，用户/design-lead 盲评“是否更接近 Memoria/更好读”；记录偏好/理由 | **仅记录，不作 EXP accept 统计判据**；替换主线前必须有用户 L6 确认 |
 
+### 3.1 R1 windowing-aware 复核（task-218）
+
+**问题**：C1 开启窗口化时只物化首屏；离屏 heading/table/code 未进 DOM，原始 R1 直接查 DOM 会把“未物化”当“缺失”，原始 80% 正确率是**量具低估**，不是渲染失败。
+
+- **R1-windowed（C1 生产路径，必须）**：按 sourceMap/期望清单枚举全部 block；用“块序号 + 块内第 N 字符”把每个块滚入视口，等待 `materialized`/ready（DOM 锚点存在、无 pending）后再逐块执行适用断言；记录 `r1Coverage {total, touched, materialized, unmaterialized}`。**未触达/未物化的块不得计为 pass**；超时记 `timeout`，异常记 `failed`。
+- **R1-full（诊断参考，可选）**：以 `windowing=off` 全量投影跑同一断言集，用于区分“窗口化缺陷 vs 渲染器缺陷”；它不是生产路径，不能替代 windowed 结论。
+- **分开记录**：result JSON 必带 `r1Mode: "windowed"|"full"`、`r1Coverage`、`r1Result`；同一 fixture 两种模式都跑时必须分别报告，**不得平均/混算**；两模式差异 >5% 必须解释。
+- C0（S1a）无窗口化，默认 full；C1 验收以 **R1-windowed** 为准；R1-full 只作辅助证据。小文档若实际全量渲染，记录 `windowingEffective:false`，但模式仍标清楚。
+- 禁止照搬 Memoria K4a 实现；窗口化是 Chorus 自己的适配（见 preview-and-citation v0.3）。
+
+### 3.2 P3 多阶段采样与判定选项（task-218）
+
+**问题**：单点 heap/DOM 比值最高约 3.6/2.8×，受 GC/时序/窗口化状态影响；单点不能当最终结论。
+
+- **采样**：每 fixture/臂 **3 次独立运行**；每次在 4 个阶段采样：`after-open`（ready 后）、`during-scroll`（完整滚动过程中的多点）、`stable`（停止滚动 1s 后）、`after-tab-switch`（切走再切回并 ready）。记录 JS heap、DOM 节点数、时间戳、当前块/窗口状态；C0/C1 用同一采样脚本/时刻。
+- **报告口径**：每 fixture 每臂输出每次运行的阶段峰值 + 滚动阶段 p95；至少给出 per-fixture 表，不用跨 fixture 平均掩盖 F4；单点样本只作原始数据，不作结论。
+- **判定选项**：
+  - **A（严格，v0.3 旧口径）**：任一阶段单次 peak >2×C0 → stop；易被 GC/瞬态误伤。
+  - **B（推荐）**：阶段 **p95 >2×C0** → fail（持续性）；**peak >3×C0** → stop/调查；OOM/崩溃/白屏/DOM>120,000 一律 stop；按 phase 分开比较。
+  - **C（宽松）**：只看 peak >3×C0；可能漏掉持续高内存。
+- **推荐 B**，但改变预注册 stop 阈值需 Lead/用户确认（新口径）；在确认前，B4 报告同时给 A/B/C 三列，**不单独据此 accept/reject**；硬失败仍立即 stop。
+
+### 3.3 P1 per-fixture 冷开 / hot switch 分开（task-218）
+
+- **冷开（E2-P1）**：每个 fixture 独立冷开（新进程，或新 tab + 受控清预览缓存）；每臂每 fixture 3 次；报告 per-fixture p50/p90，不只报“首篇/单进程首次”。不得用同一进程里已经打开过的状态冒充冷开。
+- **热切（E2-P2）**：fixture 已渲染 → 切到另一文档 → 切回；单独记录缓存命中/未命中、per-fixture p50；与冷开分开，不混算。
+- **阈值**：P1/P2 沿用 v0.3 阈值（P1 p50 ≤max(1.5×C0,3000ms)、p90 ≤max(2×C0,5000ms)；P2 热切 ≤max(1.5×C0,800ms)）；**本 v0.4 不改 P1/P2 阈值**，如需改走新 EXP。
+
+### 3.4 T1 修复登记（task-218）
+
+- B4 复核发现新 `evidence/` 根未登记导致 `pnpm check` 的 check-layout 拦截；Lead 已修 `scripts/check-layout.mjs` 根白名单 + `docs/conventions/directory-organization.md`，commit **`6207baf`**（`fix(tools): register evidence root in layout checks`）。
+- Lead 已重跑 `pnpm check` OK；T1 的“layout 白名单”问题按此登记，不改变 E2-T1 的测试基线判定（99 files/706 tests + typecheck/build/check 绿）。
+- **证据修正规则**：B4 已写证据不得覆盖；T1 修复/重跑只能追加新证据或在 `evidence/EXP-002/B4/amendments/` 追加修正记录（含 `supersedes`/`reason`/commit），原证据保留。
+
 **执行归属（B4 契约）**：E2-R1/R2/P1/P2/P3/U1 由 **B4** 执行；E2-C1 由 **B3** 执行（B4 只消费结果，不重跑、不另立 citation 门禁）；E2-S1/T1 由 B4 复核；AOCI/KP 不在 EXP-002。B4 停止条件见 §5，整体 EXP accept 条件见 §3。
 
 **判定规则（预注册）**：
-- **accept（仅代表“B 通过实验门槛”）**：E2-R2/E2-S1/E2-T1 全过 + E2-R1≥95% 且 silent-wrong=0 + **E2-C1（B3）** false-exact=0/精确率门槛 + E2-P1/P2/P3 均在阈值内 + 无停止条件。
+- **accept（仅代表“B 通过实验门槛”）**：E2-R2/E2-S1/E2-T1 全过 + **E2-R1-windowed** ≥95% 且 silent-wrong=0 + **E2-C1（B3）** false-exact=0/精确率门槛 + E2-P1/P2/P3 均在阈值内 + 无停止条件。
 - **reject**：任一停止条件触发；回滚 S1a；记录证据。
 - **inconclusive**：样本 <预注册 N、测量缺失、性能区间跨阈值；保持 S1a，不替换。
 
@@ -85,14 +119,15 @@
 
 - 环境固定并记录：OS/版本、Node、Electron、Chorus commit、窗口 1280×800、缩放 100%、禁用硬件加速（若壳默认）、离线网络。
 - 每个 fixture/臂：加载前清空缓存/局部存储（仅实验 profile），记录 URL/hash；截图（viewport）；DOM 断言（`data-chorus-block-id` 数量、关键文本、公式容器、Mermaid SVG、表格行数）；console/pageerror；资源失败。
+- **R1 windowing-aware**：先按 §3.1 的 R1-windowed（滚动触达全部块并等待 materialized）或 R1-full（windowing=off）分别跑；result JSON 记 `r1Mode`/`r1Coverage`；不得只测首屏 DOM 就当 R1 结论。
 - 3 次重复：结构断言与截图哈希/尺寸一致；差异需记录原因（字体/异步）。
-- 证据：`artifacts/experiments/EXP-002/cdp/<fixture>-<arm>.json` + `screenshots/<fixture>-<arm>.png`。
+- 正式证据：`evidence/EXP-002/B4/result-<arm>-<fixture>.json` + `screenshots/<fixture>-<arm>.png`；原始工作文件可落 `artifacts/experiments/EXP-002/work/cdp/`（可重建，不作正式证据）。
 
 ### 4.2 性能
 
-- 冷打开：清空预览缓存/重启壳后首次打开；用 CDP `Performance`/`performance.now()` 标记（文件加载→首帧/渲染完成）；每臂每 fixture ≥2 次，取 p50/p90。
-- 切页：已打开 A→B→A，记录热缓存命中/未命中；3 次重复。
-- 内存：打开后等 1s 稳定，取 JS heap/节点数；切走后记录释放情况（若窗口化/缓存）。
+- **冷开（P1）**：每个 fixture 独立冷开（新进程或新 tab + 受控清缓存），每臂每 fixture 3 次；记录 per-fixture p50/p90；不得用同一进程已打开状态冒充冷开。
+- **热切（P2）**：已渲染 fixture 切到另一文档再切回；per-fixture 记录缓存命中/未命中、p50；与冷开分开。
+- **内存/DOM（P3）**：按 §3.2 每 fixture 3 次独立运行 × 4 阶段（打开后/滚动中/稳定后/切页后）采样；报告每次 peak + 阶段 p95；单点不作结论。
 - 同一机器同一构建；记录硬件/后台进程；异常样本排除规则预先声明（不得事后挑好数据）。
 
 ### 4.3 引用精度
@@ -122,6 +157,7 @@
 
 - **三态**：`ready` / `timeout` / `failed`；无头模式一律 `inconclusive`（不得记 ready/pass）。
 - **DOM 事实判据**（不用固定等待）：渲染完成 Promise/信号、`data-chorus-block-id` 数量稳定、公式/Mermaid 完成状态、无 pending 渲染、连续 3 个 rAF idle 且 DOM 无变化；S1a 与 B 各自定义完成信号，不用 Memoria 私有字段名（如 `_mathPending`）。
+- **窗口化物化判据**：滚动到目标块后，必须观察到该块的 DOM/materialized 标记/`r1Coverage.materialized` 才可断言；未物化记 `timeout`/未覆盖，不得当成 pass。
 - **禁止**：固定 `sleep(N)`、固定帧等待、`getBBox`/布局测量代替 DOM 事实；超时=10s 记 `timeout`，异常/页面错误记 `failed`。
 - **就绪自证**（B4 实现需提供）：S0 真机正常 → `ready`；S1 注入未完成公式/延迟 → 不得 `ready`；S2 坏 Mermaid/渲染异常 → `failed`；S3 人为超时 → `timeout`。自证结果落 `evidence/EXP-002/B4/ready-self-test/`。
 
@@ -158,29 +194,31 @@
 
 - 不照搬 Memoria **无头读数**（26.5/1434/1292 等是其机器/模式，不是 Chorus 证据）。
 - 不照搬 Memoria **DOM 类名/私有选择器**（`.-src-block`、`mjx-container` 等）；用 Chorus/vendor 自己的稳定锚点或投影。
-- 不照搬 **K4a 窗口化/AG97 回退实现**、惰性物化家族；窗口化若做属 B2/B4 之外的独立切片，且须重新评审。
+- 不照搬 **K4a 窗口化/AG97 回退实现**、惰性物化家族；窗口化是 B2/B4 的 Chorus 适配（B4 只测，不复制 K4a），若实现窗口化须按 §3.1 的 R1-windowed 复核，不能拿全量投影冒充生产路径。
 - 禁止固定 `sleep`/帧等待/`getBBox`、跨模式比较、`schema_error` 当 match、`unsupported` 计失败、用 Memoria 截图/`K2` 当 Chorus 证据、预注册后改阈值。
 
 #### 4.5.6 B4 执行顺序与产物
 
 1. 冻结 fixture/manifest/env；实现 R1/R2，跑就绪自证 S0–S3。
-2. 实现 R3 投影/比较器，跑 G-a..G-e 与 ≥2 个 sabotage（必须 FAIL）。
-3. 真机 C0 测量（S1a）→ 冻结基线 → 真机 C1 测量（B）→ 每份 result JSON 带 mode/credential。
-4. 用户 L6（3–5 篇盲评）→ 记录偏好/理由，不替代技术门禁。
-5. dev-reviewer 独立复核 → `evidence/EXP-002/B4/reviewer-verdict.json`；Lead 亲跑关键命令/贴输出。
-6. 产物（**正式证据，append-only，可 commit**）：`evidence/EXP-002/B4/result-<arm>-<fixture>.json`（含 `evidenceRoot`）、`screenshots/*.png`、`signature/`、`sabotage/`、`ready-self-test/`、`reviewer-verdict.json`、`b4-report.md`；`manifest-before.json`/`manifest-after.json`/`env.json` 也落 evidence 根。
-7. B4 完成后，整体 EXP 报告需合并 B3 citation 结果；**B4 单独不能宣告 EXP accept**。
+2. **R1**：C1 先跑 R1-windowed（滚动触达全部块，记录 `r1Coverage`）；如实现支持 `windowing=off`，再跑 R1-full 作诊断；两模式分开写 result JSON，不混算。
+3. 实现 R3 投影/比较器，跑 G-a..G-e 与 ≥2 个 sabotage（必须 FAIL）。
+4. **P1/P2/P3**：P1 每 fixture 独立冷开 3 次；P2 hot switch 单独 3 次；P3 每 fixture 3 次 ×4 阶段采样（§3.2），报告 peak+p95，不以单点结论。
+5. 真机 C0 测量（S1a）→ 冻结基线 → 真机 C1 测量（B）→ 每份 result JSON 带 mode/credential/evidenceRoot。
+6. 用户 L6（3–5 篇盲评）→ 记录偏好/理由，不替代技术门禁。
+7. dev-reviewer 独立复核 → `evidence/EXP-002/B4/reviewer-verdict.json`；Lead 亲跑关键命令/贴输出。
+8. 产物（**正式证据，append-only，可 commit**）：`evidence/EXP-002/B4/result-<arm>-<fixture>.json`（含 `evidenceRoot`、`r1Mode`、`r1Coverage`、`p3Samples`）、`screenshots/*.png`、`signature/`、`sabotage/`、`ready-self-test/`、`reviewer-verdict.json`、`b4-report.md`；`manifest-before.json`/`manifest-after.json`/`env.json` 也落 evidence 根。
+9. B4 完成后，整体 EXP 报告需合并 B3 citation 结果；**B4 单独不能宣告 EXP accept**。
 
 **B4 完成门槛**：R1–R5 全部落证、真机 mode/credential/**evidenceRoot** 完整、就绪自证/签名自证/sabotage 全过、fixture sha 无漂移、dev-reviewer 复核签字（`reviewer-verdict.json`）、L6 记录；否则 B4 为 `blocked`/`failed`，按 §5 处理。
 
 ## 5. 停止条件（B4 任一触发即停）
 
-> **v0.2 变化**：citation 精度（E2-C1）归 **B3**，不再是 B4 停止条件；新增 **B4 协议完整性/证据失效**停止条件；无头/真机混用、mode/credential 缺失视为无效证据，按停止处理。B3 不通过不影响 B4 测量本身，但 EXP 整体不能 accept。
+> **v0.2/v0.4 变化**：citation 精度（E2-C1）归 **B3**，不再是 B4 停止条件；新增 **B4 协议完整性/证据失效**停止条件；**v0.4**：R1 以 windowed 模式为准（R1-full 不作替代）；P3 单点读数不再直接 stop，改为多阶段采样 + 推荐双阈值（待 Lead/用户确认）；无头/真机混用、mode/credential/evidenceRoot 缺失视为无效证据。
 
 1. **安全**：任一 payload executable、CSP violation、需要开 `unsafe-inline`/`unsafe-eval`、外链自动打开、sanitizer bypass。
-2. **性能**：冷打开 p50 >2×C0 或最大文档 >5000 ms；切页 p50 >2×C0 或 >1500 ms；heap >2×C0；OOM/崩溃/持续卡死。
-3. **正确性/CDP**：silent-wrong >0；E2-R1 <90%；任一 fixture 页面错误/白屏/vendor 加载失败 >1；就绪三态出现 `timeout`/`failed` 却仍记为通过。
-4. **B4 协议完整性/证据失效**（新增）：真机/无头混用或跨模式比较；result JSON 缺 `mode`/`credential`/**`evidenceRoot`** 或 `evidenceRoot` 不是 `evidence/EXP-002/B4`；`gpu.webgl !== true` 仍记真机通过；固定 `sleep`/帧等待/`getBBox`；使用 Memoria DOM 类名/K4a 窗口化回退实现；R3 缺字段/坏 schema 却被判 match；G-a..G-e 自证失败；≥2 个 sabotage 未 FAIL；fixture sha 前后不一致；把正式证据写回 artifacts/；无 dev-reviewer 独立复核或实现者自报当验收。
+2. **性能**：P1 冷开 per-fixture p50 >2×C0 或最大文档 >5000 ms；P2 热切 p50 >2×C0 或 >1500 ms；P3 硬失败（OOM/崩溃/白屏/DOM>120,000）一律 stop；**P3 单点 heap/DOM 超标不单独 stop**，按 §3.2 的 3 次×4 阶段采样与 A/B/C 口径判定（推荐 B：阶段 p95>2×C0 或 peak>3×C0；阈值未确认前报告三列、不据此 accept/reject）。
+3. **正确性/CDP**：silent-wrong >0；**R1-windowed** <90%；任一 fixture 页面错误/白屏/vendor 加载失败 >1；就绪三态出现 `timeout`/`failed` 却仍记为通过；R1-windowed 未覆盖全部块却给结论。
+4. **B4 协议完整性/证据失效**：真机/无头混用或跨模式比较；result JSON 缺 `mode`/`credential`/`evidenceRoot`/`r1Mode`/`r1Coverage`/`p3Samples` 或 `evidenceRoot` 不是 `evidence/EXP-002/B4`；`gpu.webgl !== true` 仍记真机通过；固定 `sleep`/帧等待/`getBBox`；使用 Memoria DOM 类名/K4a 窗口化回退实现；R3 缺字段/坏 schema 却被判 match；G-a..G-e 自证失败；≥2 个 sabotage 未 FAIL；fixture sha 前后不一致；P1 冷开/P2 热切混算；P3 用单点读数当结论；把 R1-windowed 与 R1-full 混算；把正式证据写回 artifacts/；无 dev-reviewer 独立复核或实现者自报当验收。
 5. **回归**：flag=off 时 S1a 行为变化；既有 tests/build/check 红；安全 stable 指标（G03/G05）恶化。
 6. **用户/Lead 否决**：用户明确叫停，或发现实验设计不可执行（须记录原因并重开 EXP）。
 
@@ -278,14 +316,17 @@ node artifacts/experiments/EXP-002/sabotage.mjs --case <case> --evidence-root ev
 - [ ] L6 用户盲评安排（3–5 篇）；替换/并存决策前置。
 - [ ] 变更管理：预注册后改指标/阈值/命令/样本 = 新 EXP；不得事后调参。
 
-### B4 前置（task-213 冻结）
+### B4 前置（task-213 冻结；task-218 量具修订）
 
 - [ ] B1/B2 完成且 flag 可切；B3 已完成并产出 citation 结果（B4 只消费，不重跑）。
 - [ ] R1 零依赖 CDP 客户端（Node ≥22 内置 WebSocket/fetch）落地；记录 target/端口/env。
+- [ ] **R1 windowing-aware**：R1-windowed 可滚动触达全部块并等待 materialized（记 `r1Coverage`）；R1-full（`windowing=off`）可选；结果 JSON 分开记 `r1Mode`，不得混算。
 - [ ] R2 就绪三态 + DOM 事实 + 连续 3 帧 idle；S0–S3 自证通过；禁 sleep/getBBox。
 - [ ] R3 双投影签名/schema v1/非确定剥离/唯一比较器；G-a..G-e + ≥2 sabotage 全过（sabotage 必须 FAIL）。
 - [ ] R4 fixture/manifest sha 冻结 + 前后 sha 守卫；“块内第 N 字符”剧本落盘。
+- [ ] **P1 per-fixture 冷开**（每 fixture 3 次）与 **P2 hot switch** 分开；**P3 多阶段采样**（每 fixture 3 次 × 打开/滚动/稳定/切页）与 peak/p95 报告；单点不作为结论。
 - [ ] 真机/无头互斥；真机 `gpu.webgl===true`；每份 result JSON 带 `mode`/`credential`/`evidenceRoot`。
+- [ ] T1 已修复：Lead commit `6207baf` 登记 evidence 根到 check-layout，`pnpm check` 重跑 OK；B4 证据修正走 `evidence/EXP-002/B4/amendments/`，不覆盖已写证据。
 - [ ] dev-reviewer 独立复核清单 + `evidence/EXP-002/B4/reviewer-verdict.json`；Lead 亲跑关键命令并贴输出（验收 L5）。
 - [ ] L6 用户盲评（3–5 篇）；B4 报告与整体 EXP 报告分开（B4 不等于 EXP accept）。
 
@@ -306,6 +347,10 @@ node artifacts/experiments/EXP-002/sabotage.mjs --case <case> --evidence-root ev
 | B4 fixture 漂移/被写 | manifest sha + 前后守卫；只读真实文档/写测试用副本；漂移即停止 |
 | B4 用 Memoria 证据/类名/K4a | 禁止照搬清单；投影用 Chorus/vendor 自有锚点；dev-reviewer 复核 |
 | B4 实现者自报 | dev-reviewer 独立复核 + Lead 亲跑 L5；无 artifact 不升级证据 |
+| R1 把“窗口化未物化”当缺失 | R1-windowed 滚动触达全部块 + `r1Coverage`；R1-full 仅诊断；两模式不混算 |
+| P3 单点 heap/DOM 当结论 | 每 fixture 3 次×4 阶段采样；peak + p95；单点仅原始数据、不作结论 |
+| P1 用单进程首开冒充冷开 | per-fixture 冷开 3 次；P2 hot switch 分开；不混算 |
+| T1 证据被覆盖 | 修正走 evidence amendments；原证据保留；commit 6207baf 仅登记修复 |
 
 ## 变更记录
 
@@ -314,3 +359,4 @@ node artifacts/experiments/EXP-002/sabotage.mjs --case <case> --evidence-root ev
 | 2026-11-22 | 首版 B0 预注册：H1、C0/C1 双臂、10 fixture、E2-R1..U1 指标与阈值、CDP/性能/引用/安全测量、停止条件、回滚、owner、复现命令、证据路径、D-107/BKL-01 关系、B1 前置（slow-leader，task-208）。 |
 | 2026-11-22 | v0.2（task-213）：冻结 **B4 = B 臂测量对照 + 用户 L6**（citation 归 B3、AOCI/KP 归 BKL-01、不做 daemon 拆分）；新增 §4.5 B4 执行契约 R1–R5（零依赖 CDP/就绪三态禁 sleep/双投影+schema_error/G 自证+sabotage/冻结 fixture+块内第 N 字符/K2 证据分级）；真机/无头互斥 + `gpu.webgl` 凭证 + result JSON mode/credential；禁止照搬清单；停止条件：citation 移 B3、新增 B4 协议/证据失效；更新 owner/命令/证据/B1+B4 前置/风险与测试基线 98/698（slow-leader）。 |
 | 2026-11-22 | v0.3（task-217）：正式证据根迁移到 `evidence/EXP-002/B4/`（append-only、可 commit）；result JSON 增 `evidenceRoot`；B4 产物/复现命令/reviewer 路径（`reviewer-verdict.json`）/manifest/env 同步；artifacts 只作 runner 临时/可重建工作区；B4 协议/证据失效停止条件增加“evidenceRoot 缺失/写回 artifacts”；测试基线更新 99/706（slow-leader）。 |
+| 2026-11-22 | v0.4（task-218）：B4 复核暴露量具问题；新增 **windowing-aware R1**（R1-windowed 滚动触达全部块 + R1-full 诊断，分开记录，不混算）；**P3 多阶段采样**（每 fixture 3 次×打开/滚动/稳定/切页；peak+p95；A/B/C 选项，推荐 B 双阈值，待 Lead/用户确认；单点不结论）；**P1 per-fixture 冷开**与 P2 hot switch 分开（阈值沿用 v0.3）；登记 T1 已由 Lead commit `6207baf` 修 check-layout 并重跑 `pnpm check` OK，证据修正走 evidence amendments；停止条件随之更新（R1-windowed/P3 单点/P1-P2 混算/缺 r1/p3 字段等） |

@@ -10,7 +10,7 @@
 |---|---|
 | [`experiment-log.md`](experiment-log.md) | 实验日志：预注册字段、结论、回滚与复盘（EXP-001 decided；EXP-002 planned） |
 | [`n1-experiment-protocol.md`](n1-experiment-protocol.md) | N1 基线实验协议：环境、资源档位、基准集、指标、复现性与判定 |
-| [`exp-002-memoria-preview-protocol.md`](exp-002-memoria-preview-protocol.md) | EXP-002 协议（v0.3）：B vendor 预览栈 vs S1a；fixtures/指标/CDP/安全/引用；**B4 执行契约 R1–R5（零依赖 CDP/就绪三态/双投影签名/冻结 fixture/K2 证据）+ 真机凭证 + 正式证据根 `evidence/EXP-002/B4/`**；停止条件/回滚/B1+B4 前置 |
+| [`exp-002-memoria-preview-protocol.md`](exp-002-memoria-preview-protocol.md) | EXP-002 协议（v0.4）：B vendor 预览栈 vs S1a；fixtures/指标/CDP/安全/引用；**B4 执行契约 R1–R5 + windowing-aware R1 / P3 多阶段采样 / P1 per-fixture 冷开 + 真机凭证 + 正式证据根 `evidence/EXP-002/B4/`**；停止条件/回滚/B1+B4 前置 |
 
 ## 规则
 
