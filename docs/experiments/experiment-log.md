@@ -46,7 +46,7 @@
 
 ### EXP-002 Memoria vendor 预览栈（B）：在 Chorus 中复现 Memoria 阅读效果（B0 预注册）
 
-- 状态：**planned**（2026-11-22 预注册；B4 执行契约 v0.6 task-224 + **v0.7 amendment task-225**；B1 未开始）
+- 状态：**decided / accept（能力候选）**（2026-11-22 预注册 → 2026-11-23 B4 v0.13 signoff 与 Lead 裁决；默认仍 `s1a`，不自动替换生产）
 - 日期：2026-11-22 → 待执行（B1 完成后进入 running）
 - 负责人：**Lead（accountable）**；B0 预注册 slow-leader；B1 实现 dev-implementer；B4 测量 dev-reviewer/Lead；L6 用户
 - 类型：**产品能力实验（非机制变更）**；不改 `.chorus/metrics.yaml`、不改机制/策略表；实验级指标仅用于本实验判定
@@ -77,6 +77,16 @@
 - **B4 语义（v0.6 + v0.7 amendment，task-225）**：B4 = **B 臂测量对照 + 用户 L6**；citation 精确选区归 **B3**（B4 只消费结果、不重跑），AOCI/KP 归 **BKL-01**，不做 daemon 拆分。执行契约 R1–R5（零依赖 CDP / 就绪三态+DOM 事实禁 sleep/getBBox / 双投影签名+非确定剥离+schema_error FAIL+G 自证+sabotage / 冻结 fixture+sha+块内第 N 字符 / K2 证据分级+dev-reviewer 复核），真机/无头互斥 + `gpu.webgl===true` 凭证，result JSON 记 mode/credential/**evidenceRoot=evidence/EXP-002/B4**；**R1 windowing-aware + 反引号公式方言、P3 位置×速度矩阵（公式文档 primary=C0-math、并列原 C0）、P1 per-fixture 冷开与 P2 hot switch 分开**；真实公式语料 NC-08/06/04/03 只读+课程派生 fixture；L6 sample2 选 B 但复合公式错渲染作为 R1 输入（不改阈值）；禁止照搬无头读数/Memoria DOM 类名/K4a 窗口化/固定 sleep；正式证据不得写回 artifacts/。
 - B1/B4 前置：见协议 §11（B1 flag/拆分/许可留痕/安全清洗/fixtures/脚本接口/先 C0 基线；B4 R1–R5/真机凭证/evidenceRoot/dev-reviewer/L6）
 
+
+### 结果（2026-11-23，EXP-002 accept）
+
+- B4 reviewer verdict：**accept**；b4Signoff=true；canEnterExpAdjudication=true；expAccept 由 Lead 裁决。
+- 同一 app build `998bab6`（evidence-only HEAD 变化不构成重新构建）：R1 v0.7 22 cases（14正/8负）failed=0、silent-wrong=0、TeX泄漏=0；R1-windowed 97/97 blocks、positive 60/60、negative fence 6/6。
+- P3：6 fixture ×14 cells ×三臂 ×3 runs = 54 runs / 756 samples，全部 B pass；C1 visible=0、unrendered=0；最差 C1/C0-math p95 heap 1.14–1.84×、DOM 0.60–1.57×；原 C0 并列 context 保留。
+- P1/P2：9 fixture，cold×3/hot×3 全阈值内；B3 E2-C1 approve；L6 completed-human；T1 100 files/721 tests + typecheck/build/check 全绿。
+- 证据：`evidence/EXP-002/B4/amendments/v0.13/`、`evidence/EXP-002/B3/`、`evidence/EXP-002/B4/amendments/v0.12/` 及前序 amendments；append-only。
+- 结论：**accept**；仅代表 B 通过预注册产品能力实验门槛，是**能力候选**，不等于生产默认替换；是否替换/并存由用户后续决定。
+- 决策：保持 `reading.engine=s1a` 为默认；保留 feature flag 与 vendor 资产；回滚 = flag 回 `s1a` / 移除 vendor，不迁移数据。依据 D-108。
 
 ### EXP-001 N1 基线：orchestrator 垂直切片（baseline，非机制变更）
 
@@ -149,3 +159,4 @@
 | 2026-11-22 | 预注册 **EXP-002 Memoria vendor 预览栈（B）vs S1a**（B0；产品能力实验，不改 metrics/策略表；协议见 [`exp-002-memoria-preview-protocol.md`](exp-002-memoria-preview-protocol.md)；D-107 AGPL 不阻塞；B1 task-209 blocked_by 本 B0） |
 | 2026-11-22 | EXP-002 协议 **v0.6（task-224）**：P3 改位置×速度矩阵（slow/normal/fast；12 cells + after-open/switch-back；每 cell 3 样本；B 阈值不变）；新增外部只读公式语料 NC-08/06/04/03 + 4 个课程派生 fixture 规则（只节选/带源 sha/范围/不改课程目录/不整本复制）；登记 L6 sample2 用户选 B 但复合公式错渲染为 R1 输入；测试基线 100/715（slow-leader） |
 | 2026-11-22 | EXP-002 **v0.7 amendment（task-225）**：公式文档 P3 采用 **C0-math=S1a+MathJax** 能力等价基线（C1 vendor；B 阈值不变；并列原 C0；非公式仍 C0）；定义反引号包裹公式方言与 `\$` 字面美元、fence/code span/转义优先级（R1 输入，不放宽 P3）；L6 sample2 用户原话/选择 B+公式错渲染记录；不覆盖 v0.6；测试基线 100/717（slow-leader） |
+| 2026-11-23 | EXP-002 **accept（Lead 裁决 D-108）**：B4 v0.13 signoff，R1/P1/P2/P3/B3/L6/T1 全过；accept 仅能力候选，默认仍 `s1a`，替换/并存另由用户决定；回滚开关 `reading.engine=s1a` |
