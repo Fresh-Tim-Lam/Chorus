@@ -124,6 +124,7 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
       element.dataset.previewWindowing = windowController.active ? 'on' : 'off';
       element.__B3_WINDOW__ = windowController;
       element.addEventListener('chorus:content-shown', () => windowController?.update?.());
+      element.addEventListener('chorus:content-hidden', () => windowController?.suspend?.());
     } catch (error) {
       element.dataset.previewWindowing = 'fallback';
       element.dataset.previewWindowingError = String(error);

@@ -151,6 +151,7 @@ export function mountTabManager(options) {
         const view = getContentView(regionId, active);
         if (view?.element) {
           if (content.firstElementChild !== view.element) content.replaceChildren(view.element);
+          for (const other of contentViews.values()) if (other?.element && other.element !== view.element) other.element.dispatchEvent(new CustomEvent('chorus:content-hidden'));
           view.element.dispatchEvent(new CustomEvent('chorus:content-shown'));
         } else content.innerHTML = contentMarkup(null);
       } else {

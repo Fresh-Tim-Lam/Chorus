@@ -283,6 +283,7 @@ export function createWindowedPreview(article, options = {}) {
         range: article.dataset.windowRange,
       };
     },
+    suspend() { for (const index of [...materialized]) recycle(index); renderedHtml.clear(); enhanced.clear(); },
     destroy() {
       destroyed = true;
       scrollParent.removeEventListener('scroll', schedule);

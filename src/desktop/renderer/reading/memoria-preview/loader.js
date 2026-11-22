@@ -128,6 +128,7 @@ export async function enhanceVendorPreview(article) {
     try {
       const mathjax = await loadMathJax();
       result.math = await b2.typesetMath(article, mathjax);
+      mathjax.typesetClear?.([article]);
       for (const assistive of article?.querySelectorAll?.('mjx-assistive-mml') ?? []) assistive.remove();
     } catch (error) { result.errors.push(`math:${String(error)}`); }
   }
