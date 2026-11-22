@@ -1,7 +1,7 @@
 ﻿# 拍板看板 MVP：UI 设计与交互草案（v0.1）
 
 > **任务**：task-176 / task-179 / task-180 / task-189。目标是把 22 条 pending decision（D-0001..D-0022，13 阻塞 / 9 可后置）变成用户可审阅、**选项 + 自由文本 + 单提交**的**拍板看板**，不再淹没在会话里。
-> **状态**：**task-179/180/189 已更新**：task-179 删除独立 action 按钮改单提交；task-180 改为 A/B/C + 自由填写同一 radio group；task-189 将 textarea 内嵌进自由填写 card（展开/收起，不再下方独立 c-field）；并加工作区第二维筛选；task-177 已按 v0.11 收编为 DecisionPage（普通 PageType）。本文的列表/详情/API/键盘/aria 设计继续有效；位置/页面归属以 [`frontend-main-state.md`](frontend-main-state.md) §10.7 和 [`frontend-layout-unified-v11.md`](frontend-layout-unified-v11.md) 为准。本文只写设计，不写 `src/`，不 commit。
+> **状态**：**task-179/180/189/197 已更新**：task-179 删除独立 action 按钮改单提交；task-180 改为 A/B/C + 自由填写同一 radio group；task-189 将 textarea 内嵌进自由填写 card；task-197 改为 textarea 常驻、直接输入即选中自由填写、A/B/C 切换保留草稿；并加工作区第二维筛选；task-177 已按 v0.11 收编为 DecisionPage（普通 PageType）。本文的列表/详情/API/键盘/aria 设计继续有效；位置/页面归属以 [`frontend-main-state.md`](frontend-main-state.md) §10.7 和 [`frontend-layout-unified-v11.md`](frontend-layout-unified-v11.md) 为准。本文只写设计，不写 `src/`，不 commit。
 > **读取源**（设计判断依据，非 Lead 转述）：
 > 1. `.chorus/decisions.jsonl` 当前 22 条 pending 真数据（字段、blocking/options/recommendation/risk/evidence 实测）。
 > 2. `src/daemon/http/decision-routes.ts`、`src/contracts/decision/validation.ts`、`src/daemon/decisions/decision-store.ts`：API/状态/校验。
@@ -119,7 +119,7 @@
 - 选项：单选卡（label/description/consequence），推荐项加 `推荐` 小徽章；选中项琥珀描边；选项是 `fieldset/legend` 或 `group`，radio 必须可键盘操作。
 - 风险块：level/reversible/impact/notes；不可逆用危险色 + 文字，不只颜色。
 - 证据：label + path + excerpt；path 只作为可审计线索，原型点击只 toast，不打开 app 文件；真实实现由宿主决定是否打开文件/新 tab。
-- **Composer（单提交）**：A/B/C 选项卡片 + **自由填写 card（选中时 card 内展开 textarea）** + 一个 `提交` 按钮；**不提供**“确认选择/拒绝/要求修改”三个独立 action 按钮。文本可表达拒绝、要求修改、部分接受、补充条件；按钮是否可用由映射规则决定。
+- **Composer（单提交）**：A/B/C 选项卡片 + **自由填写 card（textarea 常驻，直接输入自动选中）** + 一个 `提交` 按钮；**不提供**“确认选择/拒绝/要求修改”三个独立 action 按钮。文本可表达拒绝、要求修改、部分接受、补充条件；按钮是否可用由映射规则决定。
 - 已决/过期/取消：只读摘要，无 composer；历史区列出 resolution/cancellation + 时间/revision。
 
 ### 2.4 加载/错误/空态
@@ -155,7 +155,7 @@
 │ 选项（一个 fieldset / 一个 radio name）                              │
 │  ( ) A · 最小可审计      ( ) B · front-matter      ( ) C · config   │
 │  ( ) 自由填写（拒绝 / 要求修改 / 部分接受 / 补充条件）                 │
-│ 自由文本（仅选中自由填写时在 card 内展开；A/B/C 时不存在）           │
+│ 自由文本（常驻 card；直接输入自动选中；A/B/C 时保留可写）           │
 │ ┌─────────────────────────────────────────────────────────────────┐ │
 │ │ 例：拒绝 B；A 可接受但需补 ...                                    │ │
 │ └─────────────────────────────────────────────────────────────────┘ │
@@ -167,7 +167,7 @@
 - **没有**“确认选择 / 拒绝 / 要求修改”三个并列按钮；只有 `提交`。
 - 默认**不预选**推荐项；推荐块只提示，用户必须明确选择 A/B/C 或“自由填写”。
 - **自由填写本身是一个 radio 选项**，与 A/B/C 同一个 radio group，只能选一个；不是与选项并列的备注框。
-- A/B/C 选中时自由填写 card 收起、textarea 不存在，**不发送 note**；自由填写选中时 textarea 在 card 内展开且必填；空文本不能提交。
+- A/B/C 选中时 textarea 常驻、可写、保留草稿但不发送 note；自由填写选中时必填；空文本不能提交；直接输入即自动选中。
 - 自由文本是用户意图 note，不是 action selector；可写“拒绝/要求修改/部分接受/补充条件”。UI 不根据关键词猜 action。
 - 提交前实时显示**当前映射**（aria-live polite）。
 - 提交后**直接执行一次** resolve；不弹二次确认（用户明确“单提交”）；错误保留 composer 内容，允许重试。
@@ -353,6 +353,7 @@ POST /api/decisions/D-0003/resolve
 - [ ] 事实源边界文案可见；API 成功才更新；失败保留文本可重试。
 - [ ] 空/加载/错误/已决只读；键盘/aria 可用。
 - [ ] 未改 src/权威文档/AGENTS；未 commit。
+
 
 
 

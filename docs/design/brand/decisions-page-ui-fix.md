@@ -172,61 +172,49 @@ pending DecisionPage：
 
 ---
 
-## 5. Composer 唯一 radio group（批注 4 + task-189）
+## 5. Composer 唯一 radio group（批注 4 + task-189 + task-197）
 
-### 5.1 交互图（自由填写与 textarea 一体化）
+> **task-197 覆盖（2026-11-22）**：freeform textarea **常驻且始终可写**；直接输入自动选中自由填写；A/B/C 切换保留草稿、不禁用/清空；`after-*` 旧截图是 task-189 历史。最新结构以 [`toc-sticky-and-freeform-inline-fix.md`](toc-sticky-and-freeform-inline-fix.md) §2 与本节 override 为准。
+
+### 5.1 交互图（自由填写与 textarea 一体化，task-197 版）
 
 ```text
 DecisionPage pending
 ┌ 选项（一个 fieldset / 一个 radio name）─────────────────────────┐
-│ ┌ card A ───────────────────────────────────────────────────┐ │
-│ │ ( ) A · 推荐                                               │ │
-│ │     描述 / 后果                                            │ │
-│ └───────────────────────────────────────────────────────────┘ │
-│ ┌ card B ───────────────────────────────────────────────────┐ │
-│ │ ( ) B                                                     │ │
-│ └───────────────────────────────────────────────────────────┘ │
-│ ┌ card 自由填写（未选中：收起）─────────────────────────────┐ │
-│ │ ( ) 自由填写（拒绝 / 要求修改 / 部分接受 / 补充条件）      │ │
-│ │     选中后在此卡片内展开输入…                              │ │
-│ └───────────────────────────────────────────────────────────┘ │
-│ 映射提示：A/B/C → choose/approve；自由填写+文本 → request_changes │
-│ [ 提交 ]  ← 未选/自由填写空文本 disabled                     │
-└─────────────────────────────────────────────────────────────┘
-```
-
-选中“自由填写”时，**同一个 card 内部展开**：
-
-```text
-┌ card 自由填写（选中：展开）───────────────────────────────────┐
-│ ( ) 自由填写（拒绝 / 要求修改 / 部分接受 / 补充条件）          │
-│ ┌ textarea（方角，直接嵌在 card 内；autofocus）─────────────┐ │
-│ │ 例：拒绝 B；A 可接受，但需要补充一致性检查与回滚说明。      │ │
-│ └───────────────────────────────────────────────────────────┘ │
+│ card A ( ) A · 推荐 / 描述                                     │
+│ card B ( ) B                                                   │
+│ card C ( ) C                                                   │
+│ card 自由填写（textarea 常驻，未选中也可写）                   │
+│   ( ) 自由填写（拒绝/修改/部分接受/补充条件）                  │
+│   [ textarea：直接输入 → 自动选中自由填写；A/B/C 时仍可写 ]    │
+│ 映射：A/B/C → choose/approve；自由填写+文本 → request_changes  │
+│ [ 提交 ] ← 未选/自由填写空文本 disabled                       │
 └───────────────────────────────────────────────────────────────┘
 ```
 
-- 不是“选项区 + 下方独立 c-field”；textarea 是自由填写 card 的内容。
-- A/B/C 选中时自由填写 card 收起，**textarea 不存在**（不是仅视觉隐藏/disabled）。
-- 未选：所有 card 默认收起；textarea 不存在；提交 disabled。
-- 自由填写选中：card 展开；textarea 自动 focus；空文本提交 disabled；非空 request_changes(note)。
-- 卡片选中态：琥珀边框 + 极浅琥珀背景；内部自绘 radio；卡片 header 可点击选择。
-- textarea 方角（`--radius-square:0`），token 背景/描边/focus；不得浏览器 UA 白底/圆角。
+- textarea **始终在自由填写 card 内且可写**（离线/submitting 除外），不再“选中才展开”。
+- **直接输入即选中**：在 textarea 输入时自动 check `__freeform__`；聚焦不自动选，避免误触。
+- A/B/C 选中：textarea 保留、可写、草稿不发送；提交 choose/approve 不带 note。
+- 自由填写选中：提交 request_changes(note)；空文本 disabled；不发送 reject。
+- 写完后仍可改选 A/B/C；草稿保留，切回自由填写恢复；不重渲染、不丢焦点。
 - 唯一提交按钮；A/B/C → choose/approve **不发送 note**；自由填写 → request_changes(note)；从不发送 reject。
 
 ### 5.2 状态机
 
-| 当前状态 | 切到 A/B/C | 切到自由填写 |
+| 当前状态 | 用户动作 | 结果 |
 |---|---|---|
-| 未选 | 该 card 选中；自由填写 card 收起；textarea 不存在；提交 enabled | 自由填写 card 选中+展开；textarea 插入+focus；空文本 disabled，非空 enabled |
-| A/B/C | 切换选中 card；自由填写 card 收起；textarea 不存在；提交 enabled | 自由填写 card 展开；原草稿可恢复；textarea focus；空文本 disabled |
-| 自由填写 | 自由填写 card 收起；textarea 移除；A/B/C card 选中；提交 enabled | 保持展开；空文本 disabled；非空 enabled |
+| 未选 | 在 textarea 输入 | 自动选中自由填写；card 选中；submit 按自由填写；空文本 disabled |
+| 未选 | 点 A/B/C | 选中该 card；textarea 仍存在/可写；submit enabled |
+| A/B/C | 在 textarea 输入 | 自动切自由填写；A/B/C 取消；草稿保留；submit request_changes（非空） |
+| 自由填写 | 点 A/B/C | 只改 radio；textarea **不清空/不禁用**；草稿保留；submit choose/approve 无 note |
+| 自由填写 | 再切自由填写 | 原草稿仍在；继续编辑 |
+| 自由填写空文本 | submit | disabled |
+| offline/submitting | 任意 | textarea disabled，草稿保留；提交禁用 |
 
-- 单选保证只能选一个；自由填写是同一 radio group 的选项，不是第二个独立控件。
-- A/B/C 时 textarea 从 DOM 移除（或至少 disabled + 不渲染）；**不发送 note**。
-- 自由填写时 textarea 必填；空文本不能提交。
-- 卡片选中/展开是两个视觉信号：选中=radio；展开=textarea 可见；自由填写同时拥有两者。
-- 草稿策略：切走时保留内存草稿（不发送）；切回自由填写可恢复；不写入 DecisionRecord。
+- 单选保证只能选一个；自由填写是同一 radio group 的选项。
+- **textarea 常驻**，A/B/C 时不删除、不禁用、不清空；只是不进入 payload。
+- 直接输入自动选中；聚焦本身不选中，避免误触。
+- 草稿在 textarea 本身，不靠隐藏 state；切回即恢复。
 
 ### 5.3 映射（覆盖旧 task-179 的 option+note）
 
@@ -246,35 +234,29 @@ DecisionPage pending
 
 - `decision-page.js` `optionMarkup`：
   - A/B/C 每个是 `<label class="decision-compose-option">`（card），radio 同 name。
-  - 最后一个自由填写 card：`<div class="decision-compose-option decision-compose-freeform" data-decision-freeform-card role="group" aria-expanded="false">`，header 内 radio `value="__freeform__"`；**仅选中时**在 card 内插入 `<div class="decision-compose-freeform-body"><textarea ...></textarea></div>`；未选中只显示一行 hint。
-  - textarea 直接作为 card 子节点；不要放在 fieldset 外的独立 `<label class="c-field">`。
-- `composerMarkup`：
-  - 移除下方独立 `.decision-compose-note`/textarea。
-  - 自由填写选中时渲染 textarea（`class="c-textarea decision-compose-textarea"`、`autofocus`、`required`、`aria-describedby` mapping/error）。
-  - `aria-expanded` 同步 true/false；radio 可用 `aria-controls` 指向 textarea id。
+  - 自由填写 card：`<div class="decision-compose-option decision-compose-freeform" data-decision-freeform-card>`，header 内 radio `value="__freeform__"`；**textarea 常驻 card 内**（`data-decision-freeform-body`），未选中也可见可写。
+- `composerMarkup`：只剩 card 内 textarea，不再有下方独立 `.decision-compose-note`/textarea；`aria-controls`/`aria-describedby` 保留。
 - JS 状态：
-  - 选择 A/B/C：移除/隐藏 freeform body，清空 draft 发送值，submit enabled；
-  - 选择自由填写：插入 textarea、`requestAnimationFrame(() => textarea.focus())`、空文本 submit disabled；
-  - 切走：保留 draft 到 state（不发送），移除 textarea；切回恢复；
-  - input 只更新 mapping/submit disabled，不整页重渲染。
+  - **删除 `syncFreeformBody` 的插入/移除**；`note` 常驻；
+  - `updateComposerState`：`note.disabled = submitting || !online()`；不再 `!freeform`；`required` 仅 freeform；A/B/C 清 `aria-invalid`；
+  - `input`：写 `noteDraft`；若当前非 freeform，自动 `freeRadio.checked=true`；再 update；不抢焦点；
+  - 选择 A/B/C：只改 radio；**不删除/清空/禁用 textarea**；submit 仍按选项。
 - CSS（`shell.css`）：
-  - `.decision-compose-option` 改为 card 容器（选中 border/highlight 背景）；
-  - `.decision-compose-freeform` 展开态 `background/border`；
-  - `.decision-compose-freeform-body` margin-left 22（radio 对齐），textarea 100% 方角；
-  - `.decision-compose-freeform-hint` 一行省略；未选中不占大块。
+  - `.decision-compose-freeform-body` 始终显示；
+  - textarea 方角/token；A/B/C 选中时正常色，不 disabled；
+  - card selected 由 `:has(input:checked)`；输入自动选中即生效。
 - `composerMapping` 规则不变（§5.3）。
 - 测试：
-  - A/B/C -> `.decision-compose-freeform-body` 不存在；submit enabled；payload 无 note。
-  - 自由填写 -> body 存在、textarea `autofocus`、空文本 disabled、非空 request_changes。
-  - 未选 -> 无 body、submit disabled；radio 同 name；卡片 checked 边框。
-  - aria-expanded/focus/键盘：Space 选择；Tab 从 radio 到 textarea（仅展开时）；文本输入不改变选择。
+  - A/B/C 时 textarea 在 DOM、enabled、value 保留；submit choose/approve，payload 无 note。
+  - 在 textarea 输入 → freeform radio checked；submit request_changes；空文本 disabled。
+  - 切 A/B/C 后草稿保留；切回自由填写原值仍在。
+  - offline/submitting disabled 但不清空；不发 reject。
 
 ### 5.5 截图对照
 
-- `after-choice.png`：A 选中；A card 边框；自由填写 card 收起，**无 textarea**；提交 enabled。
-- `after-freeform.png`：自由填写 card 展开；textarea 嵌在 card 内（方角、focus 环）；A/B/C card 收起；
-- `after-none.png`：未选；所有 card 收起；无 textarea；提交 disabled。
+- `after-choice.png` / `after-freeform.png` / `after-none.png`：**task-189 历史截图**（选中才展开旧行为），已被 task-197 覆盖；最新见 [`toc-sticky-and-freeform-inline-fix.md`](toc-sticky-and-freeform-inline-fix.md) 的 `freeform-*`。
 - `actual-before.png`：用户批注现场（独立下方 textarea/原生 radio），保留 open。
+- 最新两态：A 选中 + 草稿保留（textarea 可写但不发送）；自由填写选中 + 文本（request_changes）。
 
 ---
 
@@ -358,6 +340,8 @@ DecisionPage pending
 
 **未解决批注**
 - `ann-mwqh3gln-1609e592`（textarea）、`ann-mwqh4cmn-1b8ca8e2`（radio）、`ann-mwqh5bos-332a3605`（重复 options）、`ann-mwqh93j3-e4e7f71b`（freeform 单选）、`ann-mwqhb1ff-4ceb403c`（workspace 筛选）、`ann-mwqk9i1w-abf0b28a`（freeform 与文本一体化）**保持 unresolved**；本设计不关闭、不回复。
+
+
 
 
 
