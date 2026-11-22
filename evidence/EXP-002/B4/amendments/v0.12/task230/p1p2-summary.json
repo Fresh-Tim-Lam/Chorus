@@ -1,0 +1,109 @@
+{
+  "pass": true,
+  "thresholds": {
+    "p1p50": "max(1.5*C0,3000)",
+    "p1p90": "max(2*C0,5000)",
+    "p2p50": "max(1.5*C0,800)"
+  },
+  "rows": [
+    {
+      "fixture": "preview-and-citation.md",
+      "c0P50": 82,
+      "c1P50": 113,
+      "c0P90": 198,
+      "c1P90": 223,
+      "c1HotP50": 30,
+      "p1Pass": true,
+      "p2Pass": true,
+      "ok": true
+    },
+    {
+      "fixture": "src-module-layout-audit.md",
+      "c0P50": 77,
+      "c1P50": 125,
+      "c0P90": 79,
+      "c1P90": 132,
+      "c1HotP50": 31,
+      "p1Pass": true,
+      "p2Pass": true,
+      "ok": true
+    },
+    {
+      "fixture": "multi-workspace.md",
+      "c0P50": 78,
+      "c1P50": 120,
+      "c0P90": 110,
+      "c1P90": 163,
+      "c1HotP50": 30,
+      "p1Pass": true,
+      "p2Pass": true,
+      "ok": true
+    },
+    {
+      "fixture": "04_第4章_结构化设计方法.md",
+      "c0P50": 114,
+      "c1P50": 187,
+      "c0P90": 159,
+      "c1P90": 283,
+      "c1HotP50": 31,
+      "p1Pass": true,
+      "p2Pass": true,
+      "ok": true
+    },
+    {
+      "fixture": "05_第5章_面向对象方法与UML.md",
+      "c0P50": 87,
+      "c1P50": 137,
+      "c0P90": 131,
+      "c1P90": 184,
+      "c1HotP50": 30,
+      "p1Pass": true,
+      "p2Pass": true,
+      "ok": true
+    },
+    {
+      "fixture": "10_第10章_软件测试方法.md",
+      "c0P50": 91,
+      "c1P50": 223,
+      "c0P90": 121,
+      "c1P90": 244,
+      "c1HotP50": 32,
+      "p1Pass": true,
+      "p2Pass": true,
+      "ok": true
+    },
+    {
+      "fixture": "rich.md",
+      "c0P50": 71,
+      "c1P50": 102,
+      "c0P90": 72,
+      "c1P90": 108,
+      "c1HotP50": 31,
+      "p1Pass": true,
+      "p2Pass": true,
+      "ok": true
+    },
+    {
+      "fixture": "math-mermaid.md",
+      "c0P50": 73,
+      "c1P50": 212,
+      "c0P90": 82,
+      "c1P90": 225,
+      "c1HotP50": 31,
+      "p1Pass": true,
+      "p2Pass": true,
+      "ok": true
+    },
+    {
+      "fixture": "images.md",
+      "c0P50": 68,
+      "c1P50": 113,
+      "c0P90": 76,
+      "c1P90": 113,
+      "c1HotP50": 31,
+      "p1Pass": true,
+      "p2Pass": true,
+      "ok": true
+    }
+  ]
+}

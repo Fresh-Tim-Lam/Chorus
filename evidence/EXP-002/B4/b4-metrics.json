@@ -1,84 +1,62 @@
 {
-  "schema": "exp-002-b4-metrics/v3",
+  "schema": "exp-002-b4-metrics/v5",
   "evidenceRoot": "evidence/EXP-002/B4",
   "expId": "EXP-002",
   "phase": "B4",
   "protocolVersion": "v0.6 + amendment v0.7",
-  "amendmentVersion": "v0.10",
-  "reviewedAt": "2026-11-23T01:45:00+08:00",
-  "headAtReview": "b775af45c29720d6c2366f6f7e4d17df551aa177",
+  "amendmentVersion": "v0.12",
+  "reviewedAt": "2026-11-23T02:20:00+08:00",
+  "headAtReview": "91b12e1d05d10c21eeaf518f5189343f9620823a",
   "mode": "real",
-  "credential": {
-    "gpuWebgl": true,
-    "source": "v0.5 B4 real-machine credential; task-228 P3 artifacts are real Electron runs",
-    "note": "B4 v0.5 env/credential retained; task-228 summary/report do not restate GPU fields."
-  },
-  "env": {
-    "platform": "win32",
-    "arch": "x64",
-    "electron": "44.7.0",
-    "node": "v24.19.0",
-    "mode": "real",
-    "source": "v0.5 env + current host reference"
-  },
+  "credential": { "gpuWebgl": true, "source": "B4 v0.5 real-machine credential" },
+  "env": { "platform": "win32", "arch": "x64", "electron": "44.7.0", "node": "v24.19.0", "source": "v0.5 env + current host reference" },
   "build": {
-    "headAtReview": "b775af45c29720d6c2366f6f7e4d17df551aa177",
-    "codeMeasurementHead": "18f9c052575edc4ddb2c6cdf83c57e42fe921024",
-    "packageVersion": "0.0.0"
+    "headAtReview": "91b12e1d05d10c21eeaf518f5189343f9620823a",
+    "fixCommit": "91b12e1",
+    "fixFiles": ["src/document/vendor/memoria-preview/b2/math-protect.ts", "tests/unit/reading-vendor-b2.test.ts"],
+    "workingTree": "clean"
   },
   "r1": {
-    "status": "incomplete",
-    "historicalV05": {
-      "mode": "windowed",
-      "rate": 1,
-      "passed": 30,
-      "applicable": 30,
-      "coverageAll": true,
-      "note": "v0.5 R1-windowed result; does not include v0.7 compound formula/backtick dialect cases."
+    "status": "pass-on-raw-data-unbound",
+    "r1Full": {
+      "cases": 22,
+      "positive": 14,
+      "negative": 8,
+      "failed": 0,
+      "silentWrong": 0,
+      "texLeaks": 0,
+      "pass": true,
+      "gitHead": "430393443a1557028209c6a2581d54e7e245dcf4",
+      "capturedAt": "2026-11-22T18:03:27.813Z"
     },
-    "v07Requirement": "R1 must cover compound formulas and backtick-delimiter dialect with silent-wrong=0.",
-    "missing": "No formal R1 v0.7 rerun/evidence.",
+    "r1Windowed": {
+      "total": 97,
+      "touched": 97,
+      "materialized": 97,
+      "unmaterialized": 0,
+      "positiveBlocks": 60,
+      "positiveRendered": 60,
+      "negativeBlocks": 6,
+      "silentWrong": 0,
+      "pass": true
+    },
+    "provenanceProblem": "R1 data head 4303934 predates fix commit 91b12e1; no R1 rerun at 91b12e1.",
     "pass": false
   },
   "r2": { "status": "historical-pass", "source": "v0.5 ready-self-test" },
   "r3": { "status": "historical-pass", "source": "v0.5 signature/sabotage" },
   "s1": { "status": "historical-pass", "source": "v0.5 security" },
-  "p1": { "status": "historical-pass", "source": "v0.5 per-fixture cold-open; not rerun at final head" },
-  "p2": { "status": "historical-pass", "source": "v0.5 hot-switch" },
-  "p3": {
-    "status": "pass",
-    "source": "task-228",
-    "fixtures": 4,
-    "cells": 56,
-    "allBPass": true,
-    "firstSectionRerun": { "runs": 36, "cells": 72, "invalid": 0, "retries": 0 },
-    "c1VisiblePlaceholdersMax": 0,
-    "c1UnrenderedMathMax": 0,
-    "worstPrimaryHeapRatioP95": { "08": 1.46, "06": 1.55, "04": 1.18, "03": 1.36 },
-    "worstPrimaryDomRatioP95": { "08": 0.67, "06": 0.6, "04": 1.6, "03": 1.44 },
-    "contextC0HeapRatioP95Range": "2.79-3.16x",
-    "contextC0DomRatioP95Range": "2.61-9.12x",
-    "sourceSummarySha256": "5874d72c19040fa9af0a047ecd3055fdcef71576a2cd1713a497a5a35b5cc668",
-    "sourceReproductionSha256": "51c21f0ddbe5f892d078e36d75cc161e35e56c751d9de6a92df95d93edfb8e93"
-  },
-  "b3": {
-    "status": "approve",
-    "evidenceRoot": "evidence/EXP-002/B3",
-    "reviewerVerdict": "evidence/EXP-002/B3/reviewer-verdict.json",
-    "sourceArtifactSha256": "12a8fcc75c2c9768c0a3849f21e65e628c7a93758e2fc27c856b4eee1e33eefd"
-  },
+  "p1": { "status": "pass-at-4303934", "source": "task-230", "c1P50RangeMs": "102-223", "c1P90RangeMs": "108-283", "notFinalHead": true },
+  "p2": { "status": "pass-at-4303934", "source": "task-230", "c1P50RangeMs": "30-32", "notFinalHead": true },
+  "p3": { "status": "pass-at-earlier-head", "source": "task-228", "notFinalHead": true, "fixtures": 4, "cells": 56, "allBPass": true, "firstSectionRerun": "72/72 valid" },
+  "b3": { "status": "approve", "scope": "E2-C1 citation only", "evidenceRoot": "evidence/EXP-002/B3", "reviewerVerdict": "evidence/EXP-002/B3/reviewer-verdict.json" },
   "l6": { "status": "completed-human", "source": "evidence/EXP-002/B4/amendments/v0.6/l6-user.json" },
-  "t1": {
-    "status": "pass",
-    "test": "100 files / 721 tests passed",
-    "typecheck": "pass",
-    "build": "pass",
-    "check": "pass"
-  },
-  "stopConditions": ["R1 v0.7 formula/backtick evidence missing; silent-wrong=0 cannot be asserted."],
+  "t1": { "status": "pass", "test": "100 files / 721 tests", "source": "Lead at 91b12e1" },
+  "stopConditions": ["Mixed-head evidence cannot support B4 signoff."],
   "blockers": [
-    "R1 v0.7 compound formula and backtick-delimiter cases not measured; old v0.5 R1 insufficient under amendment v0.7.",
-    "P1/P2 are historical v0.5 data at earlier head; not rerun at final measurement head (secondary)."
+    "R1 data gitHead=4303934 not 91b12e1.",
+    "P1/P2 measured at pre-fix 4303934.",
+    "P3 task-228 predates 91b12e1."
   ],
   "technicalStatus": "inconclusive",
   "verdict": "blocked",
@@ -86,14 +64,14 @@
   "expAccept": false,
   "acceptance": {
     "canEnterExpAccept": false,
-    "reason": "P3 task-228 passes and B3/L6/T1 pass, but R1 v0.7 formula/backtick is missing; no B4 signoff or EXP accept."
+    "reason": "R1 raw data passes but is not bound to committed fix 91b12e1; P1/P2/P3 are pre-fix; strict same-build rerun required."
   },
   "evidence": [
-    "evidence/EXP-002/B4/amendments/v0.10/amendment.json",
-    "evidence/EXP-002/B4/amendments/v0.10/task228/p3-summary-task228.json",
-    "evidence/EXP-002/B4/amendments/v0.10/task228/first-section-reproduction.json",
-    "evidence/EXP-002/B4/amendments/v0.10/task228/TASK228-REPORT.md",
-    "evidence/EXP-002/B3/reviewer-verdict.json"
+    "evidence/EXP-002/B4/amendments/v0.12/amendment.json",
+    "evidence/EXP-002/B4/amendments/v0.12/reviewer-review.json",
+    "evidence/EXP-002/B4/amendments/v0.12/task230/r1-v07.json",
+    "evidence/EXP-002/B4/amendments/v0.12/task230/p1p2-summary.json",
+    "evidence/EXP-002/B4/amendments/v0.12/task230/TASK230-REPORT.md"
   ],
-  "createdAt": "2026-11-23T01:45:00+08:00"
+  "createdAt": "2026-11-23T02:20:00+08:00"
 }

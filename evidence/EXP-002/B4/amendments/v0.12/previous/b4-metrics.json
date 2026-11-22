@@ -1,0 +1,126 @@
+{
+  "schema": "exp-002-b4-metrics/v4",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "protocolVersion": "v0.6 + amendment v0.7",
+  "amendmentVersion": "v0.11",
+  "reviewedAt": "2026-11-23T02:05:00+08:00",
+  "headAtReview": "430393443a1557028209c6a2581d54e7e245dcf4",
+  "mode": "real",
+  "credential": {
+    "gpuWebgl": true,
+    "source": "B4 v0.5 real credential; task-230 R1 is C1 Electron/CDP"
+  },
+  "env": {
+    "platform": "win32",
+    "arch": "x64",
+    "electron": "44.7.0",
+    "node": "v24.19.0",
+    "source": "v0.5 env + current host reference"
+  },
+  "build": {
+    "headAtReview": "430393443a1557028209c6a2581d54e7e245dcf4",
+    "packageVersion": "0.0.0"
+  },
+  "r1": {
+    "status": "fail",
+    "r1Full": {
+      "cases": 22,
+      "positive": 14,
+      "negative": 8,
+      "failed": 1,
+      "silentWrong": 1,
+      "texLeaks": 0,
+      "pass": false,
+      "failingCase": "CASE-backslash-odd",
+      "fixture": "CASE-backslash-odd: \\$y$ 结束。",
+      "observed": { "math": 3, "ownerMath": 1, "siblingMath": 2, "svg": 2 },
+      "expected": "negative: escaped dollar should not render math",
+      "reportMismatch": "TASK230-REPORT.md claims 20/13/7/failed0; raw JSON is 22/14/8/failed1"
+    },
+    "r1Windowed": {
+      "total": 97,
+      "touched": 97,
+      "materialized": 97,
+      "unmaterialized": 0,
+      "positiveBlocks": 60,
+      "positiveRendered": 60,
+      "negativeBlocks": 6,
+      "silentWrong": 0,
+      "pass": true
+    },
+    "pass": false,
+    "sourceSha256": "e0d3aec98ff2dd338f30d41ac637f490fb36aed7c5f2ca4d10290b06e0686ab4"
+  },
+  "r2": { "status": "historical-pass", "source": "v0.5 ready-self-test" },
+  "r3": { "status": "historical-pass", "source": "v0.5 signature/sabotage" },
+  "s1": { "status": "historical-pass", "source": "v0.5 security" },
+  "p1": {
+    "status": "pass",
+    "source": "task-230",
+    "fixtures": 9,
+    "coldRunsPerArm": 3,
+    "c1P50RangeMs": "102-223",
+    "c1P90RangeMs": "108-283"
+  },
+  "p2": {
+    "status": "pass",
+    "source": "task-230",
+    "fixtures": 9,
+    "hotRunsPerArm": 3,
+    "c1P50RangeMs": "30-32"
+  },
+  "p3": {
+    "status": "pass",
+    "source": "task-228",
+    "fixtures": 4,
+    "cells": 56,
+    "allBPass": true,
+    "firstSectionRerun": { "runs": 36, "cells": 72, "invalid": 0, "retries": 0 },
+    "c1VisiblePlaceholdersMax": 0,
+    "c1UnrenderedMathMax": 0
+  },
+  "b3": {
+    "status": "approve",
+    "scope": "E2-C1 citation only",
+    "evidenceRoot": "evidence/EXP-002/B3",
+    "reviewerVerdict": "evidence/EXP-002/B3/reviewer-verdict.json"
+  },
+  "l6": { "status": "completed-human", "source": "evidence/EXP-002/B4/amendments/v0.6/l6-user.json" },
+  "t1": { "status": "pass", "test": "100 files / 721 tests", "typecheck": "pass", "build": "pass", "check": "pass" },
+  "stopConditions": [
+    "R1-full silent-wrong=1 (CASE-backslash-odd).",
+    "R1 report/raw-data contradiction."
+  ],
+  "workingTree": {
+    "dirty": true,
+    "files": [
+      "src/document/vendor/memoria-preview/b2/math-protect.ts",
+      "tests/unit/reading-vendor-b2.test.ts"
+    ],
+    "impact": "Uncommitted escaped-dollar/literal-dollar fix targets CASE-backslash-odd; not committed/rerun. Cannot sign on this tree."
+  },
+  "blockers": [
+    "R1-full failed=1/silent-wrong=1 on CASE-backslash-odd; v0.7 requires silent-wrong=0.",
+    "TASK230-REPORT.md counts (20/13/7/pass) contradict r1-v07.json (22/14/8/failed=1/pass=false).",
+    "Working tree dirty with uncommitted math-protect/test changes; not rerun/committed."
+  ],
+  "technicalStatus": "failed",
+  "verdict": "blocked",
+  "b4Signoff": false,
+  "expAccept": false,
+  "acceptance": {
+    "canEnterExpAccept": false,
+    "reason": "P1/P2/P3 pass, B3/L6/T1 pass, but R1-full has silent-wrong=1, the report contradicts raw data, and the working tree has an uncommitted math-protect fix; B4 cannot be signed."
+  },
+  "evidence": [
+    "evidence/EXP-002/B4/amendments/v0.11/amendment.json",
+    "evidence/EXP-002/B4/amendments/v0.11/reviewer-review.json",
+    "evidence/EXP-002/B4/amendments/v0.11/task230/r1-v07.json",
+    "evidence/EXP-002/B4/amendments/v0.11/task230/p1p2-summary.json",
+    "evidence/EXP-002/B4/amendments/v0.11/task230/TASK230-REPORT.md",
+    "evidence/EXP-002/B3/reviewer-verdict.json"
+  ],
+  "createdAt": "2026-11-23T02:05:00+08:00"
+}
