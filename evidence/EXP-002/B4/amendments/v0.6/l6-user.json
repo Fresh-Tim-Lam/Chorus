@@ -1,0 +1,54 @@
+{
+  "schema": "exp-002-b4-l6-user/v1",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "protocolVersion": "v0.5",
+  "taskId": "task-223",
+  "recordType": "user-l6-authorized-record",
+  "authority": "human",
+  "source": "Lead relaying user's completed blind L6 (task-223)",
+  "recordedBy": "dev-reviewer",
+  "recordedAt": "2026-11-22T22:27:41+08:00",
+  "l6Status": "completed-human",
+  "blind": true,
+  "blindMappingDisclosed": false,
+  "mappingNote": "sample A/B labels are blind labels only; this record intentionally does not disclose which arm each label maps to.",
+  "verbatim": "1 一样；2 B好一点因为渲染出来mermaid，但是一些复合语法没有正确渲染出来公式；3 一样",
+  "samplePreferences": [
+    {
+      "sample": "sample-1",
+      "preference": "no-preference",
+      "reason": "一样"
+    },
+    {
+      "sample": "sample-2",
+      "preference": "B",
+      "reason": "B好一点因为渲染出来mermaid，但是一些复合语法没有正确渲染出来公式"
+    },
+    {
+      "sample": "sample-3",
+      "preference": "no-preference",
+      "reason": "一样"
+    }
+  ],
+  "preferenceSummary": "sample-1 一样；sample-2 B 好一点（mermaid 渲染出来，但部分复合语法/公式未正确渲染）；sample-3 一样",
+  "reasons": [
+    "sample-2: B 渲染出 mermaid，但部分复合语法与公式未正确渲染",
+    "sample-1/sample-3: 用户判断一样，无偏好"
+  ],
+  "b4VerdictAtRecord": "blocked",
+  "b4VerdictReason": "P3 B threshold fail remains; B3 E2-C1 citation is initial/partial; L6 completion does not lift B4 verdict.",
+  "expAccept": false,
+  "notAcceptNote": "L6 completion is recorded as human evidence only; it does not override B4 blockers and does not constitute EXP accept.",
+  "sha256": {
+    "algorithm": "sha256",
+    "quote": "181062982f50566caa2a4546d5fe8f6f35bde07656772ac21db4c18fc2ecb7c3",
+    "l6JsonAtRecord": "df84e00ff5ad1f96a0cb713f9eacc1109187abd912abc91efe3557dadf2bae8a"
+  },
+  "notes": [
+    "Append-only record; l6.json remains pending-user and is not modified.",
+    "Original human quote preserved verbatim; sample arms intentionally omitted.",
+    "B4 verdict remains blocked; B3 citation remains a separate blocker for overall EXP accept."
+  ]
+}

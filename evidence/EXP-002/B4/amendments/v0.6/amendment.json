@@ -1,0 +1,52 @@
+{
+  "schema": "exp-002-b4-amendment/v1",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "protocolVersion": "v0.5",
+  "amendmentVersion": "v0.6",
+  "createdAt": "2026-11-22T22:27:41+08:00",
+  "authority": "human",
+  "taskId": "task-223",
+  "purpose": "Record completed human L6 blind review without overwriting the original pending l6.json or v0.5 evidence.",
+  "l6Status": "completed-human",
+  "l6UserRecord": {
+    "path": "amendments/v0.6/l6-user.json",
+    "authority": "human",
+    "verbatim": "1 一样；2 B好一点因为渲染出来mermaid，但是一些复合语法没有正确渲染出来公式；3 一样",
+    "sha256": "aaa1b23675da2a1e985ab528822e944923ee0d41c8eb21da2b41f0dad7d1fb39",
+    "mappingDisclosed": false
+  },
+  "changes": [
+    {
+      "path": "amendments/v0.6/l6-user.json",
+      "kind": "l6-user-record",
+      "action": "append",
+      "authority": "human",
+      "reason": "User completed blind L6 (task-223); original quote and sample preferences recorded."
+    },
+    {
+      "path": "l6.json",
+      "kind": "existing-evidence",
+      "action": "none",
+      "status": "historical-pending-user",
+      "reason": "Append-only: l6.json is not modified or replaced; v0.6 records the human completion."
+    }
+  ],
+  "supersedes": [],
+  "doesNotOverride": [
+    "evidence/EXP-002/B4/l6.json",
+    "evidence/EXP-002/B4/amendments/v0.5/"
+  ],
+  "b4Verdict": "blocked",
+  "b4VerdictReasons": [
+    "P3 B threshold fail (F4/F5/F6/math-mermaid)",
+    "B3 E2-C1 citation remains initial/partial; B4 consumes but does not rerun"
+  ],
+  "expAccept": false,
+  "notes": [
+    "L6 is now completed-human, but B4 verdict remains blocked.",
+    "No blind mapping (A/B -> arm) is disclosed in this amendment or l6-user.json.",
+    "Only evidence amendments v0.6 were written; no src/design/AGENTS commit."
+  ]
+}
