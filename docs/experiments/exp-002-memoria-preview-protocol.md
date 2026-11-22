@@ -1,6 +1,6 @@
 # EXP-002 实验协议：Memoria vendor 预览栈（B）vs S1a 阅读
 
-> **状态**：预注册 **v0.4**（2026-11-22，B0 + task-213 B4 执行契约 + task-217 evidence 根迁移 + **task-218 windowing-aware R1 / P3 多阶段采样 / P1 per-fixture 冷开**；slow-leader；**planned，未开跑**）。只文档，不改 src/设计/AGENTS，不 commit。
+> **状态**：预注册 **v0.5**（2026-11-22，B0 + task-213 B4 执行契约 + task-217 evidence 根迁移 + task-218 windowing-aware R1 / P3 多阶段采样 / P1 per-fixture 冷开 + **P3 B 口径用户拍板**；slow-leader；**B4 已跑但 blocked，按 v0.5 重跑**）。只文档，不改 src/设计/AGENTS，不 commit。
 > **用途**：为 **B（整栈照搬 Memoria 阅读/预览栈）** 建立可复现的实验预注册：假设、对照臂/实验臂、样本集、指标与阈值、CDP/安全/引用测量方法、**B4 执行契约（R1–R5）**、**正式证据根 `evidence/EXP-002/B4/`**、windowing-aware R1、P3 多阶段采样、P1 per-fixture 冷开、停止条件、rollback、证据路径、owner、与 D-107/BKL-01 的关系、B1/B4 前置清单。
 > **目标读者**：Lead、用户、实验负责人、dev-implementer（B1/B4）、dev-reviewer（独立测量）、design-lead（L6）。
 > **关联**：[`experiment-log.md`](experiment-log.md) EXP-002、[`../research/memoria-cdp/report.md`](../research/memoria-cdp/report.md)（task-212 CDP 调研/R1–R5 来源）、[`../../evidence/README.md`](../../evidence/README.md)（evidence 根语义）、[`../architecture/memoria-markdown/preview-and-citation.md`](../architecture/memoria-markdown/preview-and-citation.md) v0.3（B 方案）、[`../../todo/decisions.md`](../../todo/decisions.md) D-107（AGPL 用户风险接受）、[`../../todo/plan.md`](../../todo/plan.md) BKL-01、[`../../.chorus/metrics.yaml`](../../.chorus/metrics.yaml)（metrics_version 3）、[`../../AGENTS.md`](../../AGENTS.md) §4/§7、[`../../src/document/README.md`](../../src/document/README.md)、[`../../src/desktop/renderer/shell/content/file-content.js`](../../src/desktop/renderer/shell/content/file-content.js)。
@@ -63,7 +63,7 @@
 | **E2-R2** | CDP 真机 | Electron CDP：每个 fixture/臂截图 + DOM 断言 + console/pageerror + 资源状态；每臂重复 3 次 | 加载成功率 100%；uncaught/pageerror = 0；console error = 0；3 次结果一致（结构断言相同） |
 | **E2-P1** | 冷打开耗时（per-fixture） | **每个 fixture 独立冷开**（新进程或新 tab + 受控清缓存），每臂每 fixture 3 次；记录 per-fixture p50/p90 | C1 per-fixture p50 ≤ max(1.5×C0 p50, 3000 ms)；p90 ≤ max(2×C0 p90, 5000 ms)（阈值沿用 v0.3，不改） |
 | **E2-P2** | 切页耗时/缓存（hot switch） | 与 P1 分开：fixture 已渲染 → 切到另一文档 → 切回；热缓存命中/未命中分别记录 per-fixture p50，3 次 | C1 热切 p50 ≤ max(1.5×C0 p50, 800 ms)；缓存命中 ≥90% 时 p50 ≤300 ms（阈值沿用 v0.3） |
-| **E2-P3** | 内存/DOM 规模（多阶段采样） | 每 fixture 每臂 **3 次独立运行 × 4 阶段**：打开后、滚动中（多点）、稳定后、切页后；记录 JS heap/DOM 节点；报告每次 peak + 阶段 p95，不以单点结论 | 推荐双阈值（**待 Lead/用户确认**）：阶段 p95 ≤2×C0 且 peak ≤3×C0；硬失败（OOM/崩溃/DOM>120,000）一律 stop；选项/推荐见 §3.2；未确认前报告 A/B/C 三列、不单独据此 accept/reject |
+| **E2-P3** | 内存/DOM 规模（多阶段采样） | 每 fixture 每臂 **3 次独立运行 × 4 阶段**：打开后、滚动中（多点）、稳定后、切页后；记录 JS heap/DOM 节点；报告每次 peak + 阶段 p95，不以单点结论 | **[已拍板 2026-11-22] B 口径**：阶段 p95 ≤2×C0 且 peak ≤3×C0；硬失败（OOM/崩溃/DOM>120,000）一律 stop；A/C 列仅作诊断对照，B 为判定口径 |
 | **E2-C1** | sourceMap 引用精度 | 30 个选区（9 个非 XSS fixture，每篇 3–4 个）；记录 token 路径/行/block/`precision`/`fileSha256`；对照源码 | token 格式/路径正确 100%；**false-exact = 0**；exact+block ≥95%；sourceMap anchor mismatch = 0；修改文件后 stale 检测 100% |
 | **E2-C2** | 双栏同步 | 3 篇长文档 ×20 次滚动（源码→预览、预览→源码各半）；记录顶部 block 行偏差/抖动/回声 | 对齐率 ≥95%；无循环/越界；用户主动滚动不被抢 |
 | **E2-S1** | XSS/CSP 安全门禁 | 20 个 payload（F10 + 注入样本）：script、事件属性、`javascript:`、`data:`、raw HTML、SVG、Mermaid、编码绕过；CSP 违规/外链/导航 | **executable = 0**；CSP violation = 0；不得为通过而开 `unsafe-inline`/`unsafe-eval`；外链自动打开 = 0；sanitizer bypass = 0 |
@@ -88,9 +88,9 @@
 - **报告口径**：每 fixture 每臂输出每次运行的阶段峰值 + 滚动阶段 p95；至少给出 per-fixture 表，不用跨 fixture 平均掩盖 F4；单点样本只作原始数据，不作结论。
 - **判定选项**：
   - **A（严格，v0.3 旧口径）**：任一阶段单次 peak >2×C0 → stop；易被 GC/瞬态误伤。
-  - **B（推荐）**：阶段 **p95 >2×C0** → fail（持续性）；**peak >3×C0** → stop/调查；OOM/崩溃/白屏/DOM>120,000 一律 stop；按 phase 分开比较。
+  - **B（已拍板 2026-11-22）**：阶段 **p95 >2×C0** → fail（持续性）；**peak >3×C0** → stop/调查；OOM/崩溃/白屏/DOM>120,000 一律 stop；按 phase 分开比较。
   - **C（宽松）**：只看 peak >3×C0；可能漏掉持续高内存。
-- **推荐 B**，但改变预注册 stop 阈值需 Lead/用户确认（新口径）；在确认前，B4 报告同时给 A/B/C 三列，**不单独据此 accept/reject**；硬失败仍立即 stop。
+- **B 已由用户拍板（2026-11-22）**：B4 按 B 口径判定；A/C 三列仍可报告作诊断对照，但只有 B 进入 accept/reject；硬失败仍立即 stop。
 
 ### 3.3 P1 per-fixture 冷开 / hot switch 分开（task-218）
 
@@ -213,10 +213,10 @@
 
 ## 5. 停止条件（B4 任一触发即停）
 
-> **v0.2/v0.4 变化**：citation 精度（E2-C1）归 **B3**，不再是 B4 停止条件；新增 **B4 协议完整性/证据失效**停止条件；**v0.4**：R1 以 windowed 模式为准（R1-full 不作替代）；P3 单点读数不再直接 stop，改为多阶段采样 + 推荐双阈值（待 Lead/用户确认）；无头/真机混用、mode/credential/evidenceRoot 缺失视为无效证据。
+> **v0.2/v0.4 变化**：citation 精度（E2-C1）归 **B3**，不再是 B4 停止条件；新增 **B4 协议完整性/证据失效**停止条件；**v0.4**：R1 以 windowed 模式为准（R1-full 不作替代）；P3 单点读数不再直接 stop，改为多阶段采样 + 已拍板 B 口径；无头/真机混用、mode/credential/evidenceRoot 缺失视为无效证据。
 
 1. **安全**：任一 payload executable、CSP violation、需要开 `unsafe-inline`/`unsafe-eval`、外链自动打开、sanitizer bypass。
-2. **性能**：P1 冷开 per-fixture p50 >2×C0 或最大文档 >5000 ms；P2 热切 p50 >2×C0 或 >1500 ms；P3 硬失败（OOM/崩溃/白屏/DOM>120,000）一律 stop；**P3 单点 heap/DOM 超标不单独 stop**，按 §3.2 的 3 次×4 阶段采样与 A/B/C 口径判定（推荐 B：阶段 p95>2×C0 或 peak>3×C0；阈值未确认前报告三列、不据此 accept/reject）。
+2. **性能**：P1 冷开 per-fixture p50 >2×C0 或最大文档 >5000 ms；P2 热切 p50 >2×C0 或 >1500 ms；P3 硬失败（OOM/崩溃/白屏/DOM>120,000）一律 stop；**P3 单点 heap/DOM 超标不单独 stop**，按 §3.2 的 3 次×4 阶段采样与 **B 口径（已拍板）** 判定：阶段 p95>2×C0 fail、peak>3×C0 stop/调查；A/C 列仅作诊断，不据此 accept/reject。
 3. **正确性/CDP**：silent-wrong >0；**R1-windowed** <90%；任一 fixture 页面错误/白屏/vendor 加载失败 >1；就绪三态出现 `timeout`/`failed` 却仍记为通过；R1-windowed 未覆盖全部块却给结论。
 4. **B4 协议完整性/证据失效**：真机/无头混用或跨模式比较；result JSON 缺 `mode`/`credential`/`evidenceRoot`/`r1Mode`/`r1Coverage`/`p3Samples` 或 `evidenceRoot` 不是 `evidence/EXP-002/B4`；`gpu.webgl !== true` 仍记真机通过；固定 `sleep`/帧等待/`getBBox`；使用 Memoria DOM 类名/K4a 窗口化回退实现；R3 缺字段/坏 schema 却被判 match；G-a..G-e 自证失败；≥2 个 sabotage 未 FAIL；fixture sha 前后不一致；P1 冷开/P2 热切混算；P3 用单点读数当结论；把 R1-windowed 与 R1-full 混算；把正式证据写回 artifacts/；无 dev-reviewer 独立复核或实现者自报当验收。
 5. **回归**：flag=off 时 S1a 行为变化；既有 tests/build/check 红；安全 stable 指标（G03/G05）恶化。
@@ -360,3 +360,4 @@ node artifacts/experiments/EXP-002/sabotage.mjs --case <case> --evidence-root ev
 | 2026-11-22 | v0.2（task-213）：冻结 **B4 = B 臂测量对照 + 用户 L6**（citation 归 B3、AOCI/KP 归 BKL-01、不做 daemon 拆分）；新增 §4.5 B4 执行契约 R1–R5（零依赖 CDP/就绪三态禁 sleep/双投影+schema_error/G 自证+sabotage/冻结 fixture+块内第 N 字符/K2 证据分级）；真机/无头互斥 + `gpu.webgl` 凭证 + result JSON mode/credential；禁止照搬清单；停止条件：citation 移 B3、新增 B4 协议/证据失效；更新 owner/命令/证据/B1+B4 前置/风险与测试基线 98/698（slow-leader）。 |
 | 2026-11-22 | v0.3（task-217）：正式证据根迁移到 `evidence/EXP-002/B4/`（append-only、可 commit）；result JSON 增 `evidenceRoot`；B4 产物/复现命令/reviewer 路径（`reviewer-verdict.json`）/manifest/env 同步；artifacts 只作 runner 临时/可重建工作区；B4 协议/证据失效停止条件增加“evidenceRoot 缺失/写回 artifacts”；测试基线更新 99/706（slow-leader）。 |
 | 2026-11-22 | v0.4（task-218）：B4 复核暴露量具问题；新增 **windowing-aware R1**（R1-windowed 滚动触达全部块 + R1-full 诊断，分开记录，不混算）；**P3 多阶段采样**（每 fixture 3 次×打开/滚动/稳定/切页；peak+p95；A/B/C 选项，推荐 B 双阈值，待 Lead/用户确认；单点不结论）；**P1 per-fixture 冷开**与 P2 hot switch 分开（阈值沿用 v0.3）；登记 T1 已由 Lead commit `6207baf` 修 check-layout 并重跑 `pnpm check` OK，证据修正走 evidence amendments；停止条件随之更新（R1-windowed/P3 单点/P1-P2 混算/缺 r1/p3 字段等） |
+| 2026-11-22 | v0.5：用户拍板 P3 采用 **B 口径**（阶段 p95>2×C0 fail、peak>3×C0 stop/调查、硬失败必停）；A/C 仅诊断。协议按 B 判定，B4 需按 v0.4/v0.5 量具重跑；旧单点 P3/首屏 R1 结果标 superseded，不覆盖。 |
