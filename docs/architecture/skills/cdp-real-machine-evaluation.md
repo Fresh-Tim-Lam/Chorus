@@ -3,7 +3,7 @@
 > **用途**：Chorus 第一个自有 Skill——用 **CDP 真机证据**验收 UI/渲染/交互，覆盖零依赖客户端、就绪三态、保真签名、自证/sabotage、冻结 fixture、K2 证据分级；面向 EXP-002 B4 与后续 UI 验收。**不是 DSH `~/.agents/skills` 宿主技能**，是 Chorus 仓库内可版本化、可评审的程序性知识。
 > **目标读者**：dev-implementer（执行）、dev-reviewer（独立复核）、Lead、实验负责人、用户。
 > **关联文档**：[`README.md`](README.md)（Chorus Skill 注册表/EXP 消费）、[`../concepts/skill-tool-agent-capability.md`](../concepts/skill-tool-agent-capability.md)、[`../../experiments/exp-002-memoria-preview-protocol.md`](../../experiments/exp-002-memoria-preview-protocol.md)（首个消费者）、[`../../research/memoria-cdp/report.md`](../../research/memoria-cdp/report.md)（经验来源）、[`../../conventions/review-protocol.md`](../../conventions/review-protocol.md)、[`../../../AGENTS.md`](../../../AGENTS.md) §4/§7。
-> **状态**：Skill `draft` v0.1（2026-11-22，product-architect，task-215）；**只文档，无 runner/loader**；需 EXP-002 B4 使用 + 非作者 reviewer verdict + 失败模式评审后讨论 `active`。
+> **状态**：Skill `draft` v0.1（2026-11-22，product-architect，task-215/216）；**只文档，无 runner/loader**；**SK1–SK6 已拍板**（见 §11）；仍需 EXP-002 B4 使用 + dev-reviewer verdict + 失败模式复盘后才能讨论 `active`；**当前未 bootstrap**。
 
 ## 0. 一句话与边界
 
@@ -190,36 +190,49 @@ interface SkillReviewerVerdict {
       evidence_root: artifacts/experiments/EXP-002/b4
   skill_deltas: []      # EXP 可加严；放宽必须显式并经 reviewer/Lead 批准
   ```
+- **SK3 已拍板**：CDP 真机实验**强制**声明 `uses_skills`；EXP-002 B4 的 `uses_skills` **正式登记等 B4 文档收口后再做**（当前 B4 在写 `docs/experiments`，本任务不写该目录，避免写域冲突）。当前是**拟绑定，不是已登记**。
 - **Skill 不替 EXP-002 拍板**：B/C 臂、E2 指标、阈值、停止条件、accept/reject、rollback 仍由 EXP-002 协议/owner/Lead/user 决定。
 - **EXP-002 专用协议优先**：若 EXP-002 的 B4 R1–R5 更具体，按 EXP-002；差异记 `skill_deltas`，不得静默改口径。
 - EXP-002 的 B4 完成 + 本 Skill reviewer verdict 可作为本 Skill 晋升证据之一；但 Skill 晋升 ≠ EXP accept，EXP accept ≠ L6 用户验收。
-- 本任务**未修改 EXP-002**（写域限制）；“拟声明”需 EXP 负责人/Lead 在实验协议中正式登记。
+- 本任务**未修改 EXP-002**（写域限制）；正式 `uses_skills` 登记由 EXP 负责人/Lead 在 B4 收口后补。
 
 ## 10. P0/P1 与状态
 
 | 切片 | 内容 | 回滚 |
 |---|---|---|
-| **P0（文档）** | Skill 卡 + 注册表 + EXP 消费模板；EXP-002 拟声明；reviewer 按本文评审 | 删除/降级文档不影响运行 |
-| **P1（运行时）** | skill loader/显式引用、证据 schema 校验、reviewer verdict 聚合；不自动注入 | feature flag 关闭，回文档引用 |
+| **P0（文档；SK1/SK6 已拍板）** | 先 docs；Skill 卡 + 注册表 + EXP 消费模板 + 命令模板；EXP-002 拟绑定（未登记）；reviewer 按本文评审；**不做可执行 runner** | 删除/降级文档不影响运行 |
+| **P1（运行时；SK1 另切片）** | skill loader/显式引用、证据 schema 校验、reviewer verdict 聚合；不自动注入 | feature flag 关闭，回文档引用 |
 | **P1（复用）** | 把 CDP runner/自证/sabotage 提取为实验/验收共用工具；仍不在 Skill 本体执行 | 回各实验自带 runner |
 
-- 当前状态：`draft`；无 runner/loader；不得声称“已启用/已自动注入”。
-- 晋升 `active`：EXP-002 B4 使用 + reviewer approve + 失败模式评审 + 证据；首个 Skill 的 bootstrap 门槛待拍板（注册表 §10 SK2）。
+- 当前状态：`draft`；无 runner/loader；**未 bootstrap**；不得声称“已启用/已自动注入/已登记 EXP-002”。
+- 晋升 `active`（**SK2 已拍板**）：EXP-002 B4 完成 + **dev-reviewer** verdict（SK4）+ 失败模式复盘 + 证据；当前未满足。
 
-## 11. 待拍板
+## 11. 已拍板（SK1–SK6）/ 仍待拍板（CDP）
+
+**已拍板（2026-11-22，用户）**：
+
+| # | 决定 |
+|---|---|
+| SK1 | Chorus Skill 先 docs；runtime 另切片，不默认注入 |
+| SK2 | 首个 Skill 晋升 `active` 需 EXP-002 B4 + dev-reviewer + 失败模式复盘 |
+| SK3 | CDP 真机实验**强制** `uses_skills`；EXP-002 正式登记等 B4 收口 |
+| SK4 | Skill reviewer = **dev-reviewer**；作者不得自评 |
+| SK5 | **不桥接** DSH 宿主 skill；Chorus 项目资产独立 |
+| SK6 | P0 只文档/命令模板，**不做可执行 runner** |
+
+**仍待拍板**：
 
 | # | 问题 | 推荐 |
 |---|---|---|
-| CDP1 | Skill 是否要求 EXP/任务必须声明 `uses_skills` | 强制声明；无记录不得声称使用 |
-| CDP2 | 首个 Skill 晋升门槛 | EXP-002 + reviewer + 失败模式评审 bootstrap；正常 2 成功+1 失败 |
 | CDP3 | 真机失败时是否允许 fallback 无头 | 不允许替代验收；无头只 `inconclusive`/smoke |
 | CDP4 | `unsafe-inline` 红线范围 | 禁止放宽 CSP/安全策略；CSP 阻止记 blocked |
-| CDP5 | reviewer 是否必须 dev-reviewer | 推荐非作者独立评审；可指定其他独立成员 |
 | CDP6 | Skill 是否绑定 EXP-002 证据路径 | EXP 指定；默认 `artifacts/experiments/EXP-002/b4` |
-| CDP7 | 是否允许 Skill 含可执行 runner | P0 只文档/命令模板；runner 归实验/Tool，P1 再议 |
+
+> 状态：Skill 仍 `draft`；SK 拍板只确认机制/边界，不代表已 active 或 EXP-002 已登记。
 
 ## 变更记录
 
 | 日期 | 版本 | 变更 | 作者 |
 |---|---|---|---|
 | 2026-11-22 | v0.1 | 首版（task-215）：Chorus 首个 Skill `cdp-real-machine-evaluation`——触发/输入/输出/R1–R5/真机凭证/禁止项/证据/self-test/sabotage/reviewer verdict/EXP-002 绑定/P0-P1/待拍板 | product-architect |
+| 2026-11-22 | v0.1（task-216） | SK1–SK6 标为已拍板；skill 仍 draft、未 bootstrap；EXP-002 `uses_skills` 正式登记等 B4 收口后做（当前拟绑定）；CDP 仅保留 CDP3/CDP4/CDP6 待拍板；方法未改 | product-architect |

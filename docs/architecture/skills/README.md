@@ -3,7 +3,7 @@
 > **用途**：定义 **Chorus 自有的可复用程序性知识（Skill）** 与 **实验（EXP）消费方式**：Skill 注册/版本/状态/证据/reviewer verdict，EXP 如何在预注册中声明使用 Skill；明确**不是 DSH `~/.agents/skills` 宿主技能**。首个 Skill：`cdp-real-machine-evaluation`（见 [`cdp-real-machine-evaluation.md`](cdp-real-machine-evaluation.md)）。
 > **目标读者**：Lead、用户、dev-implementer、dev-reviewer、实验负责人、后续 runtime/skill loader 实现者。
 > **关联文档**：[`../concepts/skill-tool-agent-capability.md`](../concepts/skill-tool-agent-capability.md)（Skill/Tool/Agent/Capability 定义）、[`../../experiments/exp-002-memoria-preview-protocol.md`](../../experiments/exp-002-memoria-preview-protocol.md)（首个验证消费者）、[`../../experiments/experiment-log.md`](../../experiments/experiment-log.md)、[`../../research/memoria-cdp/report.md`](../../research/memoria-cdp/report.md)、[`../../conventions/review-protocol.md`](../../conventions/review-protocol.md)、[`../../../AGENTS.md`](../../../AGENTS.md) §4/§7、[`../../design/0013-agent-skill-and-worklog.md`](../../design/0013-agent-skill-and-worklog.md)（团队 skill 提议）。
-> **状态**：机制设计 v0（2026-11-22，product-architect，task-215）；**只文档，未实现**；首个 skill 为 `draft`，需 EXP-002 使用 + reviewer verdict 后才能讨论 `active`。
+> **状态**：机制设计 v0.1（2026-11-22，product-architect，task-215/216）；**SK1–SK6 已拍板**（见 §10）；**只文档，未实现**；首个 skill 仍为 `draft`，**尚未 bootstrap 成 `active`**；EXP-002 的 `uses_skills` 正式登记**等 B4 文档收口后再做**（当前未登记，避免与 B4 写域冲突）。
 
 ## 1. 职责
 
@@ -38,11 +38,13 @@
 
 ## 4. 设计取舍
 
-1. **文档先行**：先在 `docs/architecture/skills/` 固化 Skill；不先建运行时 loader，避免“有目录无能力”。
-2. **不复制 DSH**：不把宿主 skill 目录结构/加载语义搬进 Chorus；Chorus Skill 是项目资产，需仓库评审、版本、证据。
-3. **Skill 与 EXP 解耦**：Skill 是方法卡；EXP 是决策实验。允许一个 Skill 被多个 EXP 使用；EXP 可加严但不得静默放宽。
+1. **文档先行（SK1 已拍板）**：先在 `docs/architecture/skills/` 固化 Skill；runtime 另立切片，不默认注入。
+2. **不复制 DSH（SK5 已拍板）**：不桥接/搬运 DSH 宿主 skill 目录/加载语义；Chorus Skill 是项目资产，需仓库评审、版本、证据。
+3. **Skill 与 EXP 解耦（SK3 已拍板）**：Skill 是方法卡；EXP 是决策实验；CDP 真机实验**强制**声明 `uses_skills`；EXP 可加严但不得静默放宽。
 4. **证据优先**：Skill 的输出是**可复核证据**，不是“已通过”结论；agent 自报 PASS 无效。
-5. **存储/运行时路径待拍板**：当前只在 `docs/architecture/skills/`；未来 `team/skills/` 或运行时可发现目录未定（概念文档 0013 为提议），不得现在声称已实现。
+5. **存储/运行时路径（SK1 已拍板）**：当前只在 `docs/architecture/skills/`；未来 `team/skills/` 或运行时可发现目录另切片，不得现在声称已实现。
+6. **P0 只文档/命令模板（SK6 已拍板）**：Skill 本体不含可执行 runner；runner 归实验/工具/后续切片。
+7. **独立评审（SK4 已拍板）**：Skill reviewer 由 dev-reviewer 担任，作者不得自评。
 
 ## 5. 约束
 
@@ -57,7 +59,9 @@
 
 | skill id | version | status | owner | 触发 | 输出 | 使用方 |
 |---|---|---|---|---|---|---|
-| [`cdp-real-machine-evaluation`](cdp-real-machine-evaluation.md) | v0.1 | **draft** | product-architect（author）；dev-reviewer 独立评审 | 需要 CDP 真机/浏览器验收证据的 UI/渲染/交互/实验 B4 | evidence JSON/截图/DOM/签名自证/sabotage/ready 自测/reviewer verdict | **EXP-002（首个验证消费者，拟声明）** |
+| [`cdp-real-machine-evaluation`](cdp-real-machine-evaluation.md) | v0.1 | **draft（未 bootstrap）** | product-architect（author）；dev-reviewer 独立评审（SK4） | 需要 CDP 真机/浏览器验收证据的 UI/渲染/交互/实验 B4 | evidence JSON/截图/DOM/签名自证/sabotage/ready 自测/reviewer verdict | **EXP-002（首个验证消费者；`uses_skills` 待 B4 收口后正式登记）** |
+
+> 注册表规则（已拍板）：SK1 先 docs、runtime 另切片；SK2 首个 Skill 晋升需 EXP-002 + dev-reviewer + 失败模式复盘；SK3 CDP 真机实验强制 `uses_skills`；SK4 reviewer=dev-reviewer；SK5 不桥接 DSH；SK6 P0 只文档/命令模板、不做 runner。
 
 后续新增：在 README 注册表加行 + 独立 skill 文档；不得只加文档不登记。
 
@@ -84,7 +88,9 @@ interface ChorusSkillRecord {
 ```
 
 - 生命周期：`candidate`（≥1 次实践）→ `draft`（本文）→ `review`（非作者评审）→ `active`（可被任务/EXP 显式引用）→ `deprecated`（保留原因）。
-- **晋升门槛（沿用 0013 提议）**：≥2 次成功使用 + ≥1 次失败复盘 + 证据路径 + reviewer verdict。**首个 Skill 的 bootstrap 例外**：可凭 EXP-002 B4 完成 + reviewer verdict + 失败模式评审先到 `active`（待拍板，见 §10）。
+- **晋升门槛（SK2 已拍板）**：正常仍 ≥2 成功 + ≥1 失败复盘 + 证据 + reviewer；**首个 Skill 例外**：必须 **EXP-002 B4 完成 + dev-reviewer verdict + 失败模式复盘** 才能 `active`；当前仍 `draft`，未 bootstrap。
+- **SK4 已拍板**：reviewer 由 dev-reviewer 独立评审，作者不得自评。
+- **SK6 已拍板**：P0 Skill 只文档/命令模板，不做可执行 runner；runner 归实验/工具/后续切片。
 - 版本：内容变更 `v0.x+1`；破坏性变更说明兼容/迁移；`active` 后旧版本保留，引用必须带 version。
 - 引用：任务卡/EXP 记录 `skill_id@version`；draft 引用必须标注“实验性/非强制”。
 - 失效：证据模式变化、工具/环境变化、reviewer 发现方法漏洞 → `deprecated` 或降级；不得静默修改 active skill。
@@ -108,6 +114,9 @@ skill_evidence_refs: []    # 由实验执行后回填
 - EXP 可加严（如额外 fixture/断言）；放宽/跳过 Skill 红线必须显式 `skill_deltas` 并由 reviewer/Lead 批准，不得静默。
 - Skill 与 EXP 冲突：**EXP 专用协议优先**（更具体），但冲突必须记录；Skill 不得反向覆盖实验阈值。
 - EXP 的 reviewer verdict（实验复核）与 Skill 的 reviewer verdict（方法合规）分开；两者都不能替代 L6 用户验收。
+- **SK3 已拍板**：CDP 真机实验**强制**在预注册声明 `uses_skills`；无记录不得声称使用/符合 skill。
+- **SK5 已拍板**：**不桥接 DSH 宿主 skill**；Chorus Skill 项目资产独立，P1 再议导入也不得混同。
+- **EXP-002 登记时机**：EXP-002 B4 的 `uses_skills` **正式登记等 B4 文档收口后再做**（当前 B4 正在写 `docs/experiments`，本任务不改该目录，避免写域冲突）；当前仅为**拟绑定**，不是已登记。
 - 首个验证消费者：**EXP-002 B4** 拟声明 `uses_skills: [cdp-real-machine-evaluation@v0.1]`；Skill 只覆盖 CDP/真机证据纪律，不改变 EXP-002 的 B/C 臂、E2 指标、停止条件。
 
 ## 9. 证据与状态规则
@@ -117,19 +126,22 @@ skill_evidence_refs: []    # 由实验执行后回填
 - 状态晋升/降级需记录：谁评审、证据、使用的 EXP/任务、结论；不得只改 status 无证据。
 - `active` 不等于“永远正确”：每次使用仍要按 Skill 的验证步骤；环境/版本变化需重验。
 
-## 10. 待拍板
+## 10. 已拍板（SK1–SK6，2026-11-22，用户）
 
-| # | 问题 | 推荐 |
+| # | 决定 | 影响/状态 |
 |---|---|---|
-| SK1 | Skill 存储/运行时路径（本目录 vs 未来 `team/skills/`） | 先 docs；runtime 另立切片，不默认注入 |
-| SK2 | 首个 Skill 晋升门槛 | 允许 EXP-002 + reviewer + 失败模式评审 bootstrap 到 active（正常仍 2+1） |
-| SK3 | EXP 的 `uses_skills` 是否强制记录 | 强制；EXP 无记录不得声称使用 skill |
-| SK4 | Skill reviewer 角色 | dev-reviewer 独立评审；作者不得自评 |
-| SK5 | DSH 宿主 skill 与 Chorus skill 的桥接 | 不桥接；Chorus 项目资产独立（P1 再议导入） |
-| SK6 | Skill 是否允许包含可执行脚本 | 文档可含命令模板；执行脚本属 Tool/实验工件，不塞进 Skill 本体 |
+| **SK1** | 先 docs；runtime 另切片 | 当前只在 `docs/architecture/skills/`，不建 loader/自动注入 |
+| **SK2** | 首个 Skill bootstrap 需 EXP-002 + dev-reviewer + 失败模式复盘 | Skill 仍 `draft`，**未 active**；满足后才晋升 |
+| **SK3** | CDP 真机实验强制 `uses_skills` | EXP 协议必须登记；当前 EXP-002 尚未正式登记（等 B4 收口） |
+| **SK4** | reviewer = dev-reviewer | 作者不得自评；verdict 见 skill 文档 §8 |
+| **SK5** | 不桥接 DSH 宿主 skill | Chorus Skill 独立资产；不写/不依赖 `~/.agents/skills` |
+| **SK6** | P0 只文档/命令模板，不做 runner | Skill 不执行；runner 归实验/工具/后续切片 |
+
+> 状态总结：**机制已确认；首个 Skill `draft`、未 bootstrap；EXP-002 B4 的 `uses_skills` 正式登记待 B4 收口后补，当前没有“已 active/已登记”事实。**
 
 ## 变更记录
 
 | 日期 | 版本 | 变更 | 作者 |
 |---|---|---|---|
 | 2026-11-22 | v0 | 首版（task-215）：Chorus Skill 注册表/职责/边界/依赖/设计取舍/约束、记录字段与生命周期、EXP 消费模板、证据规则、待拍板；首个 skill 登记为 draft | product-architect |
+| 2026-11-22 | v0.1 | task-216：SK1–SK6 全部标为 **[已拍板]**（docs 先行/runtime 另切片、首个 skill 晋升门槛、CDP 强制 uses_skills、reviewer=dev-reviewer、不桥接 DSH、P0 无 runner）；skill 仍 draft 未 bootstrap；EXP-002 的 uses_skills 等 B4 收口后登记（当前拟绑定，未改 docs/experiments） | product-architect |
