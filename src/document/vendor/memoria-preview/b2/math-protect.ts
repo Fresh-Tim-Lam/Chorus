@@ -18,6 +18,7 @@ export interface ProtectedMath {
 const INLINE_START = '\uE000MI';
 const INLINE_END = '\uE001';
 const BLOCK_PREFIX = 'MEMORIA_MATH_BLOCK_';
+const LITERAL_DOLLAR = '\uE002LITERAL_DOLLAR\uE003';
 
 /** 把 $$...$$、\[...\]、\(...\)、$...$ 换成占位符；fenced code 内不处理。 */
 export function protectMath(body: string): ProtectedMath {
@@ -58,6 +59,25 @@ export function protectMath(body: string): ProtectedMath {
     out.push(protectLine(line, blocks));
   }
   return { markdown: out.join('\n'), blocks };
+}
+
+/** 把普通文本中的转义美元保护为不可被 Markdown 吞掉的占位符；恢复为 \$ 交给 MathJax processEscapes。 */
+function protectEscapedDollars(text: string): string {
+  let out = '';
+  for (let index = 0; index < text.length;) {
+    if (text[index] !== '\\') { out += text[index]; index += 1; continue; }
+    let end = index;
+    while (text[end] === '\\') end += 1;
+    const count = end - index;
+    if (text[end] === '$' && count % 2 === 1) {
+      out += `${'\\'.repeat(count - 1)}${LITERAL_DOLLAR}`;
+      index = end + 1;
+    } else {
+      out += text.slice(index, end);
+      index = end;
+    }
+  }
+  return out;
 }
 
 function isEscaped(text: string, index: number): boolean {
@@ -107,7 +127,7 @@ function protectCodeSpan(part: string, blocks: MathBlock[]): string {
 function protectLine(line: string, blocks: MathBlock[]): string {
   return line.split(/(`[^`]*`)/).map((part) => {
     if (part.startsWith('`') && part.endsWith('`')) return protectCodeSpan(part, blocks);
-    let text = part;
+    let text = protectEscapedDollars(part);
     text = text.replace(/\\\[([\s\S]+?)\\\]/g, (_, tex: string) => stashBlock(blocks, tex));
     text = text.replace(/\\\(([\s\S]+?)\\\)/g, (_, tex: string) => stashInline(blocks, tex));
     return scanDollarMath(text, blocks);
@@ -147,7 +167,7 @@ export function restoreMath(html: string, blocks: readonly MathBlock[]): string 
     }
     out = out.split(token).join(replacement);
   }
-  return out;
+  return out.split(LITERAL_DOLLAR).join('\\$');
 }
 
 function escapeMath(tex: string): string {

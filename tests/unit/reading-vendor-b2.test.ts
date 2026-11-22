@@ -114,6 +114,9 @@ describe('EXP-002 B2 math 保护/归一化', () => {
     const commented = protectMath('<!-- $hidden$ -->\n\n`$visible$`');
     expect(commented.markdown).toContain('<!-- $hidden$ -->');
     expect(commented.blocks.length).toBe(1);
+    const literalDollar = protectMath('\\$y$');
+    expect(literalDollar.blocks.length).toBe(0);
+    expect(restoreMath(literalDollar.markdown, literalDollar.blocks)).toContain('\\$y$');
   });
 
   it('复合公式保护/恢复不破坏 frac、嵌套根号、sum/int、cases、aligned、矩阵、left-right、tag', () => {
