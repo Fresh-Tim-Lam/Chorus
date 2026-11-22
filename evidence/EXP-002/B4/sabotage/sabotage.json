@@ -1,0 +1,26 @@
+{
+  "schema": "exp-002-b4-sabotage/v1",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "ok": true,
+  "cases": [
+    {
+      "id": "no-normalize-random-id",
+      "expected": "FAIL",
+      "badPath": "diff",
+      "actual": "diff",
+      "detected": true,
+      "note": "random MJX/block ids must be stripped; bad comparator would diff equal content"
+    },
+    {
+      "id": "schema-error-as-match",
+      "expected": "FAIL",
+      "badPathWouldPass": true,
+      "guardedStatus": "schema_error",
+      "actual": "FAIL",
+      "detected": true,
+      "note": "missing projection field must be schema_error, never match"
+    }
+  ]
+}

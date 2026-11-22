@@ -1,0 +1,2305 @@
+{
+  "schema": "exp-002-b4-metrics/v2",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "protocolVersion": "v0.5",
+  "mode": "real",
+  "env": {
+    "schema": "exp-002-b4-env/v2",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4",
+    "protocol": "v0.5",
+    "mode": "real",
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.19.0",
+    "electron": "44.7.0",
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "cwd": "D:\\AAA_Project\\Chorus",
+    "window": {
+      "width": 1264,
+      "height": 761,
+      "scale": 1
+    },
+    "capturedAt": "2026-11-22T14:14:37.675Z",
+    "credential": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+      "electron": "44.7.0",
+      "devicePixelRatio": 1,
+      "inner": [
+        1264,
+        761
+      ],
+      "title": "Chorus",
+      "url": "http://127.0.0.1:5178/#/workspace"
+    }
+  },
+  "build": {
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "electron": "44.7.0"
+  },
+  "credential": {
+    "gpuWebgl": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+    "electron": "44.7.0",
+    "devicePixelRatio": 1,
+    "inner": [
+      1264,
+      761
+    ],
+    "title": "Chorus",
+    "url": "http://127.0.0.1:5178/#/workspace"
+  },
+  "manifest": {
+    "fixtureCount": 10,
+    "expected": 10,
+    "sha": "manifest-before/after present"
+  },
+  "r1": {
+    "mode": "windowed",
+    "rate": 1,
+    "passed": 30,
+    "applicable": 30,
+    "pass": true,
+    "coverageAll": true,
+    "coverage": {
+      "preview-and-citation.md": {
+        "total": 85,
+        "touched": 85,
+        "materialized": 85,
+        "unmaterialized": 0
+      },
+      "src-module-layout-audit.md": {
+        "total": 58,
+        "touched": 58,
+        "materialized": 58,
+        "unmaterialized": 0
+      },
+      "multi-workspace.md": {
+        "total": 100,
+        "touched": 100,
+        "materialized": 100,
+        "unmaterialized": 0
+      },
+      "04_第4章_结构化设计方法.md": {
+        "total": 731,
+        "touched": 731,
+        "materialized": 731,
+        "unmaterialized": 0
+      },
+      "05_第5章_面向对象方法与UML.md": {
+        "total": 484,
+        "touched": 484,
+        "materialized": 484,
+        "unmaterialized": 0
+      },
+      "10_第10章_软件测试方法.md": {
+        "total": 554,
+        "touched": 554,
+        "materialized": 554,
+        "unmaterialized": 0
+      },
+      "rich.md": {
+        "total": 12,
+        "touched": 12,
+        "materialized": 12,
+        "unmaterialized": 0
+      },
+      "math-mermaid.md": {
+        "total": 6,
+        "touched": 6,
+        "materialized": 6,
+        "unmaterialized": 0
+      },
+      "images.md": {
+        "total": 12,
+        "touched": 12,
+        "materialized": 12,
+        "unmaterialized": 0
+      }
+    },
+    "checks": [
+      [
+        "preview-and-citation.md:headings>=5",
+        true
+      ],
+      [
+        "preview-and-citation.md:tables>=1",
+        true
+      ],
+      [
+        "preview-and-citation.md:code>=1",
+        true
+      ],
+      [
+        "preview-and-citation.md:links>=1",
+        true
+      ],
+      [
+        "src-module-layout-audit.md:headings>=5",
+        true
+      ],
+      [
+        "src-module-layout-audit.md:tables>=1",
+        true
+      ],
+      [
+        "src-module-layout-audit.md:code>=1",
+        true
+      ],
+      [
+        "multi-workspace.md:headings>=5",
+        true
+      ],
+      [
+        "multi-workspace.md:tables>=1",
+        true
+      ],
+      [
+        "multi-workspace.md:code>=1",
+        true
+      ],
+      [
+        "04_第4章_结构化设计方法.md:headings>=10",
+        true
+      ],
+      [
+        "04_第4章_结构化设计方法.md:tables>=1",
+        true
+      ],
+      [
+        "04_第4章_结构化设计方法.md:code>=1",
+        true
+      ],
+      [
+        "05_第5章_面向对象方法与UML.md:headings>=10",
+        true
+      ],
+      [
+        "05_第5章_面向对象方法与UML.md:tables>=1",
+        true
+      ],
+      [
+        "05_第5章_面向对象方法与UML.md:code>=1",
+        true
+      ],
+      [
+        "10_第10章_软件测试方法.md:headings>=5",
+        true
+      ],
+      [
+        "10_第10章_软件测试方法.md:tables>=1",
+        true
+      ],
+      [
+        "10_第10章_软件测试方法.md:code>=1",
+        true
+      ],
+      [
+        "rich.md:headings>=4",
+        true
+      ],
+      [
+        "rich.md:tables>=1",
+        true
+      ],
+      [
+        "rich.md:code>=1",
+        true
+      ],
+      [
+        "rich.md:lists>=2",
+        true
+      ],
+      [
+        "rich.md:tasks>=2",
+        true
+      ],
+      [
+        "rich.md:links>=1",
+        true
+      ],
+      [
+        "math-mermaid.md:tables>=1",
+        true
+      ],
+      [
+        "math-mermaid.md:code>=1",
+        true
+      ],
+      [
+        "math-mermaid.md:math>=1",
+        true
+      ],
+      [
+        "math-mermaid.md:mermaid>=1",
+        true
+      ],
+      [
+        "images.md:headings>=1",
+        true
+      ]
+    ]
+  },
+  "r2": {
+    "pass": true,
+    "readyPass": true,
+    "signaturePass": true
+  },
+  "p1": {
+    "pass": true,
+    "rows": {
+      "preview-and-citation.md": {
+        "C0": {
+          "p50": 212.6,
+          "p90": 222,
+          "samples": [
+            206.10000002384186,
+            222,
+            212.59999990463257
+          ]
+        },
+        "C1": {
+          "p50": 253.9,
+          "p90": 268.7999999523163,
+          "samples": [
+            253.89999997615814,
+            253.29999995231628,
+            268.7999999523163
+          ]
+        },
+        "pass": true
+      },
+      "src-module-layout-audit.md": {
+        "C0": {
+          "p50": 198.8,
+          "p90": 205.89999997615814,
+          "samples": [
+            198.80000007152557,
+            197.30000007152557,
+            205.89999997615814
+          ]
+        },
+        "C1": {
+          "p50": 253,
+          "p90": 255.29999995231628,
+          "samples": [
+            253,
+            255.29999995231628,
+            252.5
+          ]
+        },
+        "pass": true
+      },
+      "multi-workspace.md": {
+        "C0": {
+          "p50": 227.8,
+          "p90": 228.60000002384186,
+          "samples": [
+            223,
+            228.60000002384186,
+            227.80000007152557
+          ]
+        },
+        "C1": {
+          "p50": 275.9,
+          "p90": 290.5,
+          "samples": [
+            268.3000000715256,
+            290.5,
+            275.90000009536743
+          ]
+        },
+        "pass": true
+      },
+      "04_第4章_结构化设计方法.md": {
+        "C0": {
+          "p50": 245,
+          "p90": 249.70000004768372,
+          "samples": [
+            249.70000004768372,
+            245,
+            240
+          ]
+        },
+        "C1": {
+          "p50": 393,
+          "p90": 397.09999990463257,
+          "samples": [
+            390.8000000715256,
+            397.09999990463257,
+            393
+          ]
+        },
+        "pass": true
+      },
+      "05_第5章_面向对象方法与UML.md": {
+        "C0": {
+          "p50": 244.3,
+          "p90": 286,
+          "samples": [
+            286,
+            239.60000002384186,
+            244.29999995231628
+          ]
+        },
+        "C1": {
+          "p50": 373.1,
+          "p90": 392.5,
+          "samples": [
+            366,
+            373.10000002384186,
+            392.5
+          ]
+        },
+        "pass": true
+      },
+      "10_第10章_软件测试方法.md": {
+        "C0": {
+          "p50": 222.3,
+          "p90": 230.79999995231628,
+          "samples": [
+            222.29999995231628,
+            230.79999995231628,
+            220.5
+          ]
+        },
+        "C1": {
+          "p50": 402.4,
+          "p90": 456,
+          "samples": [
+            402.39999997615814,
+            400.89999997615814,
+            456
+          ]
+        },
+        "pass": true
+      },
+      "rich.md": {
+        "C0": {
+          "p50": 86.8,
+          "p90": 89.19999992847443,
+          "samples": [
+            86.79999995231628,
+            89.19999992847443,
+            86
+          ]
+        },
+        "C1": {
+          "p50": 132.6,
+          "p90": 137.39999997615814,
+          "samples": [
+            132.60000002384186,
+            128.39999997615814,
+            137.39999997615814
+          ]
+        },
+        "pass": true
+      },
+      "math-mermaid.md": {
+        "C0": {
+          "p50": 83,
+          "p90": 102.29999995231628,
+          "samples": [
+            79.19999992847443,
+            102.29999995231628,
+            83
+          ]
+        },
+        "C1": {
+          "p50": 283.8,
+          "p90": 301.39999997615814,
+          "samples": [
+            283.7999999523163,
+            271.10000002384186,
+            301.39999997615814
+          ]
+        },
+        "pass": true
+      },
+      "images.md": {
+        "C0": {
+          "p50": 77.2,
+          "p90": 79.29999995231628,
+          "samples": [
+            77.20000004768372,
+            79.29999995231628,
+            72.79999995231628
+          ]
+        },
+        "C1": {
+          "p50": 112.5,
+          "p90": 114.20000004768372,
+          "samples": [
+            112.5,
+            110.60000002384186,
+            114.20000004768372
+          ]
+        },
+        "pass": true
+      }
+    }
+  },
+  "p2": {
+    "pass": true,
+    "rows": {
+      "preview-and-citation.md": {
+        "C0": {
+          "p50": 31.2,
+          "samples": [
+            31.200000047683716,
+            32,
+            30.799999952316284
+          ]
+        },
+        "C1": {
+          "p50": 30.7,
+          "samples": [
+            30.700000047683716,
+            32,
+            29.799999952316284
+          ]
+        },
+        "pass": true
+      },
+      "src-module-layout-audit.md": {
+        "C0": {
+          "p50": 31.1,
+          "samples": [
+            30.899999976158142,
+            31.40000009536743,
+            31.100000023841858
+          ]
+        },
+        "C1": {
+          "p50": 30.5,
+          "samples": [
+            30.600000023841858,
+            30.40000009536743,
+            30.5
+          ]
+        },
+        "pass": true
+      },
+      "multi-workspace.md": {
+        "C0": {
+          "p50": 30.9,
+          "samples": [
+            31.199999928474426,
+            30.899999976158142,
+            30.600000023841858
+          ]
+        },
+        "C1": {
+          "p50": 30.3,
+          "samples": [
+            30.299999952316284,
+            29.899999976158142,
+            30.90000009536743
+          ]
+        },
+        "pass": true
+      },
+      "04_第4章_结构化设计方法.md": {
+        "C0": {
+          "p50": 31.4,
+          "samples": [
+            31.399999976158142,
+            30.600000023841858,
+            33
+          ]
+        },
+        "C1": {
+          "p50": 29,
+          "samples": [
+            30.100000023841858,
+            28.799999952316284,
+            29
+          ]
+        },
+        "pass": true
+      },
+      "05_第5章_面向对象方法与UML.md": {
+        "C0": {
+          "p50": 30.8,
+          "samples": [
+            30.799999952316284,
+            31,
+            30.5
+          ]
+        },
+        "C1": {
+          "p50": 30.1,
+          "samples": [
+            31.100000023841858,
+            29.299999952316284,
+            30.09999990463257
+          ]
+        },
+        "pass": true
+      },
+      "10_第10章_软件测试方法.md": {
+        "C0": {
+          "p50": 30.4,
+          "samples": [
+            30.399999976158142,
+            30.5,
+            29.5
+          ]
+        },
+        "C1": {
+          "p50": 30.2,
+          "samples": [
+            30.200000047683716,
+            30.600000023841858,
+            30.100000023841858
+          ]
+        },
+        "pass": true
+      },
+      "rich.md": {
+        "C0": {
+          "p50": 30.9,
+          "samples": [
+            30.899999976158142,
+            30,
+            31.100000023841858
+          ]
+        },
+        "C1": {
+          "p50": 30.8,
+          "samples": [
+            29.600000023841858,
+            33,
+            30.800000071525574
+          ]
+        },
+        "pass": true
+      },
+      "math-mermaid.md": {
+        "C0": {
+          "p50": 31.3,
+          "samples": [
+            31.799999952316284,
+            31.299999952316284,
+            31.100000023841858
+          ]
+        },
+        "C1": {
+          "p50": 31.1,
+          "samples": [
+            31.100000023841858,
+            30.799999952316284,
+            31.40000009536743
+          ]
+        },
+        "pass": true
+      },
+      "images.md": {
+        "C0": {
+          "p50": 30.6,
+          "samples": [
+            27.399999976158142,
+            30.600000023841858,
+            31
+          ]
+        },
+        "C1": {
+          "p50": 31.3,
+          "samples": [
+            30.799999952316284,
+            31.299999952316284,
+            32.60000002384186
+          ]
+        },
+        "pass": true
+      }
+    }
+  },
+  "p3": {
+    "variant": "B",
+    "pass": false,
+    "hardFail": false,
+    "rows": {
+      "preview-and-citation.md": {
+        "phases": {
+          "after-open": {
+            "C0": {
+              "heapP95": 13582850,
+              "heapPeak": 13582850,
+              "domP95": 1892,
+              "domPeak": 1892
+            },
+            "C1": {
+              "heapP95": 12550032,
+              "heapPeak": 12550032,
+              "domP95": 2024,
+              "domPeak": 2024
+            }
+          },
+          "during-scroll": {
+            "C0": {
+              "heapP95": 13701731,
+              "heapPeak": 13701731,
+              "domP95": 1892,
+              "domPeak": 1892
+            },
+            "C1": {
+              "heapP95": 12697640,
+              "heapPeak": 12697640,
+              "domP95": 2213,
+              "domPeak": 2213
+            }
+          },
+          "stable": {
+            "C0": {
+              "heapP95": 14108132,
+              "heapPeak": 14108132,
+              "domP95": 1892,
+              "domPeak": 1892
+            },
+            "C1": {
+              "heapP95": 13185957,
+              "heapPeak": 13185957,
+              "domP95": 2153,
+              "domPeak": 2153
+            }
+          },
+          "after-tab-switch": {
+            "C0": {
+              "heapP95": 14362132,
+              "heapPeak": 14362132,
+              "domP95": 1892,
+              "domPeak": 1892
+            },
+            "C1": {
+              "heapP95": 13343105,
+              "heapPeak": 13343105,
+              "domP95": 2153,
+              "domPeak": 2153
+            }
+          }
+        },
+        "B": {
+          "pass": true,
+          "hardFail": false
+        },
+        "A": {
+          "peakOver2x": false
+        },
+        "C": {
+          "peakOver3x": false
+        }
+      },
+      "src-module-layout-audit.md": {
+        "phases": {
+          "after-open": {
+            "C0": {
+              "heapP95": 9190382,
+              "heapPeak": 9190382,
+              "domP95": 1913,
+              "domPeak": 1913
+            },
+            "C1": {
+              "heapP95": 12425622,
+              "heapPeak": 12425622,
+              "domP95": 2181,
+              "domPeak": 2181
+            }
+          },
+          "during-scroll": {
+            "C0": {
+              "heapP95": 9190382,
+              "heapPeak": 9190382,
+              "domP95": 1913,
+              "domPeak": 1913
+            },
+            "C1": {
+              "heapP95": 12548962,
+              "heapPeak": 12548962,
+              "domP95": 2325,
+              "domPeak": 2325
+            }
+          },
+          "stable": {
+            "C0": {
+              "heapP95": 9631837,
+              "heapPeak": 9631837,
+              "domP95": 1913,
+              "domPeak": 1913
+            },
+            "C1": {
+              "heapP95": 12851639,
+              "heapPeak": 12851639,
+              "domP95": 2078,
+              "domPeak": 2078
+            }
+          },
+          "after-tab-switch": {
+            "C0": {
+              "heapP95": 9889105,
+              "heapPeak": 9889105,
+              "domP95": 1913,
+              "domPeak": 1913
+            },
+            "C1": {
+              "heapP95": 12990103,
+              "heapPeak": 12990103,
+              "domP95": 2078,
+              "domPeak": 2078
+            }
+          }
+        },
+        "B": {
+          "pass": true,
+          "hardFail": false
+        },
+        "A": {
+          "peakOver2x": false
+        },
+        "C": {
+          "peakOver3x": false
+        }
+      },
+      "multi-workspace.md": {
+        "phases": {
+          "after-open": {
+            "C0": {
+              "heapP95": 9743785,
+              "heapPeak": 9743785,
+              "domP95": 2085,
+              "domPeak": 2085
+            },
+            "C1": {
+              "heapP95": 13337076,
+              "heapPeak": 13337076,
+              "domP95": 2303,
+              "domPeak": 2303
+            }
+          },
+          "during-scroll": {
+            "C0": {
+              "heapP95": 9875262,
+              "heapPeak": 9875262,
+              "domP95": 2085,
+              "domPeak": 2085
+            },
+            "C1": {
+              "heapP95": 13337076,
+              "heapPeak": 13337076,
+              "domP95": 2303,
+              "domPeak": 2303
+            }
+          },
+          "stable": {
+            "C0": {
+              "heapP95": 10373013,
+              "heapPeak": 10373013,
+              "domP95": 2085,
+              "domPeak": 2085
+            },
+            "C1": {
+              "heapP95": 10938357,
+              "heapPeak": 10938357,
+              "domP95": 2317,
+              "domPeak": 2317
+            }
+          },
+          "after-tab-switch": {
+            "C0": {
+              "heapP95": 10657945,
+              "heapPeak": 10657945,
+              "domP95": 2085,
+              "domPeak": 2085
+            },
+            "C1": {
+              "heapP95": 11101073,
+              "heapPeak": 11101073,
+              "domP95": 2317,
+              "domPeak": 2317
+            }
+          }
+        },
+        "B": {
+          "pass": true,
+          "hardFail": false
+        },
+        "A": {
+          "peakOver2x": false
+        },
+        "C": {
+          "peakOver3x": false
+        }
+      },
+      "04_第4章_结构化设计方法.md": {
+        "phases": {
+          "after-open": {
+            "C0": {
+              "heapP95": 12945632,
+              "heapPeak": 12945632,
+              "domP95": 3273,
+              "domPeak": 3273
+            },
+            "C1": {
+              "heapP95": 27763045,
+              "heapPeak": 27763045,
+              "domP95": 9300,
+              "domPeak": 9300
+            }
+          },
+          "during-scroll": {
+            "C0": {
+              "heapP95": 13422332,
+              "heapPeak": 13439736,
+              "domP95": 3273,
+              "domPeak": 3273
+            },
+            "C1": {
+              "heapP95": 28156227,
+              "heapPeak": 28157501,
+              "domP95": 9389,
+              "domPeak": 9389
+            }
+          },
+          "stable": {
+            "C0": {
+              "heapP95": 13144045,
+              "heapPeak": 13144045,
+              "domP95": 3273,
+              "domPeak": 3273
+            },
+            "C1": {
+              "heapP95": 18295905,
+              "heapPeak": 18295905,
+              "domP95": 9379,
+              "domPeak": 9379
+            }
+          },
+          "after-tab-switch": {
+            "C0": {
+              "heapP95": 13716829,
+              "heapPeak": 13716829,
+              "domP95": 3273,
+              "domPeak": 3273
+            },
+            "C1": {
+              "heapP95": 18469432,
+              "heapPeak": 18469432,
+              "domP95": 9379,
+              "domPeak": 9379
+            }
+          }
+        },
+        "B": {
+          "pass": false,
+          "hardFail": false
+        },
+        "A": {
+          "peakOver2x": true
+        },
+        "C": {
+          "peakOver3x": false
+        }
+      },
+      "05_第5章_面向对象方法与UML.md": {
+        "phases": {
+          "after-open": {
+            "C0": {
+              "heapP95": 12714429,
+              "heapPeak": 12714429,
+              "domP95": 2785,
+              "domPeak": 2785
+            },
+            "C1": {
+              "heapP95": 20832054,
+              "heapPeak": 20832054,
+              "domP95": 5912,
+              "domPeak": 5912
+            }
+          },
+          "during-scroll": {
+            "C0": {
+              "heapP95": 11997770,
+              "heapPeak": 12714429,
+              "domP95": 2785,
+              "domPeak": 2785
+            },
+            "C1": {
+              "heapP95": 21502290,
+              "heapPeak": 21502290,
+              "domP95": 6004,
+              "domPeak": 6004
+            }
+          },
+          "stable": {
+            "C0": {
+              "heapP95": 12588878,
+              "heapPeak": 12588878,
+              "domP95": 2785,
+              "domPeak": 2785
+            },
+            "C1": {
+              "heapP95": 17315195,
+              "heapPeak": 17315195,
+              "domP95": 5828,
+              "domPeak": 5828
+            }
+          },
+          "after-tab-switch": {
+            "C0": {
+              "heapP95": 10249462,
+              "heapPeak": 10249462,
+              "domP95": 2785,
+              "domPeak": 2785
+            },
+            "C1": {
+              "heapP95": 17486810,
+              "heapPeak": 17486810,
+              "domP95": 5828,
+              "domPeak": 5828
+            }
+          }
+        },
+        "B": {
+          "pass": false,
+          "hardFail": false
+        },
+        "A": {
+          "peakOver2x": true
+        },
+        "C": {
+          "peakOver3x": false
+        }
+      },
+      "10_第10章_软件测试方法.md": {
+        "phases": {
+          "after-open": {
+            "C0": {
+              "heapP95": 14745754,
+              "heapPeak": 14745754,
+              "domP95": 2816,
+              "domPeak": 2816
+            },
+            "C1": {
+              "heapP95": 19847213,
+              "heapPeak": 19847213,
+              "domP95": 10116,
+              "domPeak": 10116
+            }
+          },
+          "during-scroll": {
+            "C0": {
+              "heapP95": 16207953,
+              "heapPeak": 16516761,
+              "domP95": 2816,
+              "domPeak": 2816
+            },
+            "C1": {
+              "heapP95": 34588032,
+              "heapPeak": 34774717,
+              "domP95": 11840,
+              "domPeak": 11840
+            }
+          },
+          "stable": {
+            "C0": {
+              "heapP95": 15507661,
+              "heapPeak": 15507661,
+              "domP95": 2816,
+              "domPeak": 2816
+            },
+            "C1": {
+              "heapP95": 21315963,
+              "heapPeak": 21315963,
+              "domP95": 10036,
+              "domPeak": 10036
+            }
+          },
+          "after-tab-switch": {
+            "C0": {
+              "heapP95": 16051521,
+              "heapPeak": 16051521,
+              "domP95": 2816,
+              "domPeak": 2816
+            },
+            "C1": {
+              "heapP95": 21521246,
+              "heapPeak": 21521246,
+              "domP95": 10036,
+              "domPeak": 10036
+            }
+          }
+        },
+        "B": {
+          "pass": false,
+          "hardFail": false
+        },
+        "A": {
+          "peakOver2x": true
+        },
+        "C": {
+          "peakOver3x": true
+        }
+      },
+      "rich.md": {
+        "phases": {
+          "after-open": {
+            "C0": {
+              "heapP95": 11995732,
+              "heapPeak": 11995732,
+              "domP95": 721,
+              "domPeak": 721
+            },
+            "C1": {
+              "heapP95": 13221477,
+              "heapPeak": 13221477,
+              "domP95": 816,
+              "domPeak": 816
+            }
+          },
+          "during-scroll": {
+            "C0": {
+              "heapP95": 11995732,
+              "heapPeak": 11995732,
+              "domP95": 721,
+              "domPeak": 721
+            },
+            "C1": {
+              "heapP95": 13221477,
+              "heapPeak": 13221477,
+              "domP95": 816,
+              "domPeak": 816
+            }
+          },
+          "stable": {
+            "C0": {
+              "heapP95": 12065360,
+              "heapPeak": 12065360,
+              "domP95": 721,
+              "domPeak": 721
+            },
+            "C1": {
+              "heapP95": 13294307,
+              "heapPeak": 13294307,
+              "domP95": 816,
+              "domPeak": 816
+            }
+          },
+          "after-tab-switch": {
+            "C0": {
+              "heapP95": 12186028,
+              "heapPeak": 12186028,
+              "domP95": 721,
+              "domPeak": 721
+            },
+            "C1": {
+              "heapP95": 13413467,
+              "heapPeak": 13413467,
+              "domP95": 816,
+              "domPeak": 816
+            }
+          }
+        },
+        "B": {
+          "pass": true,
+          "hardFail": false
+        },
+        "A": {
+          "peakOver2x": false
+        },
+        "C": {
+          "peakOver3x": false
+        }
+      },
+      "math-mermaid.md": {
+        "phases": {
+          "after-open": {
+            "C0": {
+              "heapP95": 8045399,
+              "heapPeak": 8045399,
+              "domP95": 679,
+              "domPeak": 679
+            },
+            "C1": {
+              "heapP95": 29701643,
+              "heapPeak": 29701643,
+              "domP95": 886,
+              "domPeak": 886
+            }
+          },
+          "during-scroll": {
+            "C0": {
+              "heapP95": 8045399,
+              "heapPeak": 8045399,
+              "domP95": 679,
+              "domPeak": 679
+            },
+            "C1": {
+              "heapP95": 29701643,
+              "heapPeak": 29701643,
+              "domP95": 886,
+              "domPeak": 886
+            }
+          },
+          "stable": {
+            "C0": {
+              "heapP95": 8103796,
+              "heapPeak": 8103796,
+              "domP95": 679,
+              "domPeak": 679
+            },
+            "C1": {
+              "heapP95": 29756561,
+              "heapPeak": 29756561,
+              "domP95": 886,
+              "domPeak": 886
+            }
+          },
+          "after-tab-switch": {
+            "C0": {
+              "heapP95": 8220476,
+              "heapPeak": 8220476,
+              "domP95": 679,
+              "domPeak": 679
+            },
+            "C1": {
+              "heapP95": 29873081,
+              "heapPeak": 29873081,
+              "domP95": 886,
+              "domPeak": 886
+            }
+          }
+        },
+        "B": {
+          "pass": false,
+          "hardFail": false
+        },
+        "A": {
+          "peakOver2x": true
+        },
+        "C": {
+          "peakOver3x": true
+        }
+      },
+      "images.md": {
+        "phases": {
+          "after-open": {
+            "C0": {
+              "heapP95": 7981560,
+              "heapPeak": 7981560,
+              "domP95": 669,
+              "domPeak": 669
+            },
+            "C1": {
+              "heapP95": 8992048,
+              "heapPeak": 8992048,
+              "domP95": 742,
+              "domPeak": 742
+            }
+          },
+          "during-scroll": {
+            "C0": {
+              "heapP95": 7981560,
+              "heapPeak": 7981560,
+              "domP95": 669,
+              "domPeak": 669
+            },
+            "C1": {
+              "heapP95": 8992048,
+              "heapPeak": 8992048,
+              "domP95": 742,
+              "domPeak": 742
+            }
+          },
+          "stable": {
+            "C0": {
+              "heapP95": 8044066,
+              "heapPeak": 8044066,
+              "domP95": 669,
+              "domPeak": 669
+            },
+            "C1": {
+              "heapP95": 9052044,
+              "heapPeak": 9052044,
+              "domP95": 742,
+              "domPeak": 742
+            }
+          },
+          "after-tab-switch": {
+            "C0": {
+              "heapP95": 8162018,
+              "heapPeak": 8162018,
+              "domP95": 669,
+              "domPeak": 669
+            },
+            "C1": {
+              "heapP95": 9169956,
+              "heapPeak": 9169956,
+              "domP95": 742,
+              "domPeak": 742
+            }
+          }
+        },
+        "B": {
+          "pass": true,
+          "hardFail": false
+        },
+        "A": {
+          "peakOver2x": false
+        },
+        "C": {
+          "peakOver3x": false
+        }
+      }
+    },
+    "A": "diagnostic only",
+    "C": "diagnostic only"
+  },
+  "s1": {
+    "pass": true,
+    "C0": {
+      "schema": "exp-002-b4-security/v2",
+      "evidenceRoot": "evidence/EXP-002/B4",
+      "expId": "EXP-002",
+      "phase": "B4",
+      "mode": "real",
+      "arm": "s1a",
+      "ready": true,
+      "xssGlobal": null,
+      "scripts": 0,
+      "eventAttrs": 0,
+      "iframes": 0,
+      "svg": 0,
+      "unsafeUrls": 0,
+      "cspViolations": [],
+      "pageErrors": [],
+      "pass": true,
+      "createdAt": "2026-11-22T14:10:41.768Z"
+    },
+    "C1": {
+      "schema": "exp-002-b4-security/v2",
+      "evidenceRoot": "evidence/EXP-002/B4",
+      "expId": "EXP-002",
+      "phase": "B4",
+      "mode": "real",
+      "arm": "memoria-vendor",
+      "ready": true,
+      "xssGlobal": null,
+      "scripts": 0,
+      "eventAttrs": 0,
+      "iframes": 0,
+      "svg": 0,
+      "unsafeUrls": 0,
+      "cspViolations": [],
+      "pageErrors": [],
+      "pass": true,
+      "createdAt": "2026-11-22T14:10:44.518Z"
+    }
+  },
+  "t1": {
+    "pass": true,
+    "result": {
+      "typecheck": {
+        "tail": "pnpm.exe : $ tsc -p tsconfig.json --noEmit\nAt C:\\Users\\Lam Tim\\AppData\\Local\\pnpm\\bin\\pnpm.ps1:14 char:3\n+   & \"$basedir/../global/v11/933b1afb8467659abb23695dcb8cd7f3bad564cb2 ...\n+   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    + CategoryInfo          : NotSpecified: ($ tsc -p tsconfig.json --noEmit:String) [], RemoteException\n    + FullyQualifiedErrorId : NativeCommandError\n ",
+        "seconds": 2.1,
+        "exit": 0
+      },
+      "build": {
+        "tail": "pnpm.exe : $ tsc -p tsconfig.json\nAt C:\\Users\\Lam Tim\\AppData\\Local\\pnpm\\bin\\pnpm.ps1:14 char:3\n+   & \"$basedir/../global/v11/933b1afb8467659abb23695dcb8cd7f3bad564cb2 ...\n+   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    + CategoryInfo          : NotSpecified: ($ tsc -p tsconfig.json:String) [], RemoteException\n    + FullyQualifiedErrorId : NativeCommandError\n ",
+        "seconds": 2.7,
+        "exit": 0
+      },
+      "check": {
+        "tail": "WARN [G3] src/document/formats/markdown/parser/block 直接源码 7 > 软上限 6\nWARN [G3] src/document/render 直接源码 8 > 软上限 6\nWARN [G3] src/document/vendor/memoria-preview/b2 直接源码 7 > 软上限 6\nWARN [G3] src/tasks 模块根直接源码 4 > 2\nWARN [G6] src/daemon/http/read-routes.ts 是未登记 shim（只允许 legacy-shims.json 登记）\nWARN [G6] src/document/formats/markdown/parser.ts 是未登记 shim（只允许 legacy-shims.json 登记）\nWARN [G6] src/document/render/html.ts 是未登记 shim（只允许 legacy-shims.json 登记）\nWARN [G6] src/document/types.ts 是未登记 shim（只允许 legacy-shims.json 登记）\nWARN [G7] 模块循环（canonical）：benchmarks ↔ report\nsrc-layout OK: 16 debt WARN（G3:7 G6:4 G7:1；登记 12 项，G1–G9）",
+        "seconds": 1.5,
+        "exit": 0
+      },
+      "test": {
+        "tail": " ✓ tests/unit/n1-runner.test.ts (1 test) 307ms\n   ✓ N1 orchestration benchmark > passes acceptance and reproduces for the same seed 305ms\n ✓ tests/unit/workspace-files-api.test.ts (11 tests) 5003ms\n   ✓ GET /api/workspace/tree > truncates at 500 entries and reports truncated 3078ms\n\n Test Files  100 passed (100)\n      Tests  715 passed (715)\n   Start at  22:10:52\n   Duration  8.57s (transform 7.74s, setup 0ms, collect 24.96s, tests 20.17s, environment 20ms, prepare 57.38s)\n",
+        "seconds": 9.9,
+        "exit": 0
+      }
+    }
+  },
+  "b3": {
+    "source": "artifacts/experiments/EXP-002/b3-metrics.json",
+    "rerun": false,
+    "e2c1": {
+      "samples": 1,
+      "exact": 0,
+      "block": 1,
+      "falseExact": 0,
+      "mismatch": 0,
+      "token": "@tests/fixtures/reading/rich.md#L8",
+      "textPreserved": true,
+      "sha256Prefix": "50bf89f6c72f7ca9",
+      "precision": "block",
+      "staleDetection": "not-measured",
+      "pass": true
+    },
+    "e2c2": {
+      "samples": 2,
+      "aligned": 2,
+      "alignmentRate": 1,
+      "sourceToPreviewLine": "17",
+      "previewToSourceLine": "12",
+      "echoSuppressed": 0,
+      "loops": 0,
+      "pass": true
+    },
+    "conclusion": "initial-pass",
+    "meetsProtocol": false
+  },
+  "l6": "pending-user",
+  "stopConditions": [
+    "P3 B threshold failed"
+  ],
+  "blockers": [
+    "user L6 pending-user",
+    "B3 E2-C1 initial/partial (B4 consumes, does not rerun)"
+  ],
+  "technicalStatus": "failed",
+  "verdict": "blocked",
+  "results": {
+    "s1a/preview-and-citation.md": {
+      "r1Mode": "full",
+      "r1Coverage": {
+        "total": 85,
+        "touched": 85,
+        "materialized": 85,
+        "unmaterialized": 0
+      },
+      "p1": [
+        {
+          "run": 1,
+          "elapsedMs": 206.10000002384186,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 222,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 212.59999990463257,
+          "state": "ready",
+          "coldMethod": "new-process"
+        }
+      ],
+      "p2": [
+        {
+          "run": 1,
+          "elapsedMs": 31.200000047683716,
+          "wallMs": 68,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 32,
+          "wallMs": 71,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 30.799999952316284,
+          "wallMs": 67,
+          "state": "ready",
+          "cache": null
+        }
+      ]
+    },
+    "s1a/src-module-layout-audit.md": {
+      "r1Mode": "full",
+      "r1Coverage": {
+        "total": 58,
+        "touched": 58,
+        "materialized": 58,
+        "unmaterialized": 0
+      },
+      "p1": [
+        {
+          "run": 1,
+          "elapsedMs": 198.80000007152557,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 197.30000007152557,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 205.89999997615814,
+          "state": "ready",
+          "coldMethod": "new-process"
+        }
+      ],
+      "p2": [
+        {
+          "run": 1,
+          "elapsedMs": 30.899999976158142,
+          "wallMs": 69,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 31.40000009536743,
+          "wallMs": 66,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 31.100000023841858,
+          "wallMs": 69,
+          "state": "ready",
+          "cache": null
+        }
+      ]
+    },
+    "s1a/multi-workspace.md": {
+      "r1Mode": "full",
+      "r1Coverage": {
+        "total": 100,
+        "touched": 100,
+        "materialized": 100,
+        "unmaterialized": 0
+      },
+      "p1": [
+        {
+          "run": 1,
+          "elapsedMs": 223,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 228.60000002384186,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 227.80000007152557,
+          "state": "ready",
+          "coldMethod": "new-process"
+        }
+      ],
+      "p2": [
+        {
+          "run": 1,
+          "elapsedMs": 31.199999928474426,
+          "wallMs": 67,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 30.899999976158142,
+          "wallMs": 65,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 30.600000023841858,
+          "wallMs": 69,
+          "state": "ready",
+          "cache": null
+        }
+      ]
+    },
+    "s1a/04_第4章_结构化设计方法.md": {
+      "r1Mode": "full",
+      "r1Coverage": {
+        "total": 732,
+        "touched": 732,
+        "materialized": 732,
+        "unmaterialized": 0
+      },
+      "p1": [
+        {
+          "run": 1,
+          "elapsedMs": 249.70000004768372,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 245,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 240,
+          "state": "ready",
+          "coldMethod": "new-process"
+        }
+      ],
+      "p2": [
+        {
+          "run": 1,
+          "elapsedMs": 31.399999976158142,
+          "wallMs": 66,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 30.600000023841858,
+          "wallMs": 66,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 33,
+          "wallMs": 69,
+          "state": "ready",
+          "cache": null
+        }
+      ]
+    },
+    "s1a/05_第5章_面向对象方法与UML.md": {
+      "r1Mode": "full",
+      "r1Coverage": {
+        "total": 485,
+        "touched": 485,
+        "materialized": 485,
+        "unmaterialized": 0
+      },
+      "p1": [
+        {
+          "run": 1,
+          "elapsedMs": 286,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 239.60000002384186,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 244.29999995231628,
+          "state": "ready",
+          "coldMethod": "new-process"
+        }
+      ],
+      "p2": [
+        {
+          "run": 1,
+          "elapsedMs": 30.799999952316284,
+          "wallMs": 64,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 31,
+          "wallMs": 66,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 30.5,
+          "wallMs": 71,
+          "state": "ready",
+          "cache": null
+        }
+      ]
+    },
+    "s1a/10_第10章_软件测试方法.md": {
+      "r1Mode": "full",
+      "r1Coverage": {
+        "total": 555,
+        "touched": 555,
+        "materialized": 555,
+        "unmaterialized": 0
+      },
+      "p1": [
+        {
+          "run": 1,
+          "elapsedMs": 222.29999995231628,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 230.79999995231628,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 220.5,
+          "state": "ready",
+          "coldMethod": "new-process"
+        }
+      ],
+      "p2": [
+        {
+          "run": 1,
+          "elapsedMs": 30.399999976158142,
+          "wallMs": 67,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 30.5,
+          "wallMs": 66,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 29.5,
+          "wallMs": 67,
+          "state": "ready",
+          "cache": null
+        }
+      ]
+    },
+    "s1a/rich.md": {
+      "r1Mode": "full",
+      "r1Coverage": {
+        "total": 12,
+        "touched": 12,
+        "materialized": 12,
+        "unmaterialized": 0
+      },
+      "p1": [
+        {
+          "run": 1,
+          "elapsedMs": 86.79999995231628,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 89.19999992847443,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 86,
+          "state": "ready",
+          "coldMethod": "new-process"
+        }
+      ],
+      "p2": [
+        {
+          "run": 1,
+          "elapsedMs": 30.899999976158142,
+          "wallMs": 70,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 30,
+          "wallMs": 66,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 31.100000023841858,
+          "wallMs": 66,
+          "state": "ready",
+          "cache": null
+        }
+      ]
+    },
+    "s1a/math-mermaid.md": {
+      "r1Mode": "full",
+      "r1Coverage": {
+        "total": 6,
+        "touched": 6,
+        "materialized": 6,
+        "unmaterialized": 0
+      },
+      "p1": [
+        {
+          "run": 1,
+          "elapsedMs": 79.19999992847443,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 102.29999995231628,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 83,
+          "state": "ready",
+          "coldMethod": "new-process"
+        }
+      ],
+      "p2": [
+        {
+          "run": 1,
+          "elapsedMs": 31.799999952316284,
+          "wallMs": 66,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 31.299999952316284,
+          "wallMs": 62,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 31.100000023841858,
+          "wallMs": 62,
+          "state": "ready",
+          "cache": null
+        }
+      ]
+    },
+    "s1a/images.md": {
+      "r1Mode": "full",
+      "r1Coverage": {
+        "total": 12,
+        "touched": 12,
+        "materialized": 12,
+        "unmaterialized": 0
+      },
+      "p1": [
+        {
+          "run": 1,
+          "elapsedMs": 77.20000004768372,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 79.29999995231628,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 72.79999995231628,
+          "state": "ready",
+          "coldMethod": "new-process"
+        }
+      ],
+      "p2": [
+        {
+          "run": 1,
+          "elapsedMs": 27.399999976158142,
+          "wallMs": 67,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 30.600000023841858,
+          "wallMs": 63,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 31,
+          "wallMs": 64,
+          "state": "ready",
+          "cache": null
+        }
+      ]
+    },
+    "memoria-vendor/preview-and-citation.md": {
+      "r1Mode": "windowed",
+      "r1Coverage": {
+        "total": 85,
+        "touched": 85,
+        "materialized": 85,
+        "unmaterialized": 0
+      },
+      "p1": [
+        {
+          "run": 1,
+          "elapsedMs": 253.89999997615814,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 253.29999995231628,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 268.7999999523163,
+          "state": "ready",
+          "coldMethod": "new-process"
+        }
+      ],
+      "p2": [
+        {
+          "run": 1,
+          "elapsedMs": 30.700000047683716,
+          "wallMs": 67,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 32,
+          "wallMs": 71,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 29.799999952316284,
+          "wallMs": 70,
+          "state": "ready",
+          "cache": null
+        }
+      ]
+    },
+    "memoria-vendor/src-module-layout-audit.md": {
+      "r1Mode": "windowed",
+      "r1Coverage": {
+        "total": 58,
+        "touched": 58,
+        "materialized": 58,
+        "unmaterialized": 0
+      },
+      "p1": [
+        {
+          "run": 1,
+          "elapsedMs": 253,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 255.29999995231628,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 252.5,
+          "state": "ready",
+          "coldMethod": "new-process"
+        }
+      ],
+      "p2": [
+        {
+          "run": 1,
+          "elapsedMs": 30.600000023841858,
+          "wallMs": 70,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 30.40000009536743,
+          "wallMs": 64,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 30.5,
+          "wallMs": 66,
+          "state": "ready",
+          "cache": null
+        }
+      ]
+    },
+    "memoria-vendor/multi-workspace.md": {
+      "r1Mode": "windowed",
+      "r1Coverage": {
+        "total": 100,
+        "touched": 100,
+        "materialized": 100,
+        "unmaterialized": 0
+      },
+      "p1": [
+        {
+          "run": 1,
+          "elapsedMs": 268.3000000715256,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 290.5,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 275.90000009536743,
+          "state": "ready",
+          "coldMethod": "new-process"
+        }
+      ],
+      "p2": [
+        {
+          "run": 1,
+          "elapsedMs": 30.299999952316284,
+          "wallMs": 64,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 29.899999976158142,
+          "wallMs": 66,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 30.90000009536743,
+          "wallMs": 71,
+          "state": "ready",
+          "cache": null
+        }
+      ]
+    },
+    "memoria-vendor/04_第4章_结构化设计方法.md": {
+      "r1Mode": "windowed",
+      "r1Coverage": {
+        "total": 731,
+        "touched": 731,
+        "materialized": 731,
+        "unmaterialized": 0
+      },
+      "p1": [
+        {
+          "run": 1,
+          "elapsedMs": 390.8000000715256,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 397.09999990463257,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 393,
+          "state": "ready",
+          "coldMethod": "new-process"
+        }
+      ],
+      "p2": [
+        {
+          "run": 1,
+          "elapsedMs": 30.100000023841858,
+          "wallMs": 68,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 28.799999952316284,
+          "wallMs": 63,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 29,
+          "wallMs": 64,
+          "state": "ready",
+          "cache": null
+        }
+      ]
+    },
+    "memoria-vendor/05_第5章_面向对象方法与UML.md": {
+      "r1Mode": "windowed",
+      "r1Coverage": {
+        "total": 484,
+        "touched": 484,
+        "materialized": 484,
+        "unmaterialized": 0
+      },
+      "p1": [
+        {
+          "run": 1,
+          "elapsedMs": 366,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 373.10000002384186,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 392.5,
+          "state": "ready",
+          "coldMethod": "new-process"
+        }
+      ],
+      "p2": [
+        {
+          "run": 1,
+          "elapsedMs": 31.100000023841858,
+          "wallMs": 68,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 29.299999952316284,
+          "wallMs": 66,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 30.09999990463257,
+          "wallMs": 63,
+          "state": "ready",
+          "cache": null
+        }
+      ]
+    },
+    "memoria-vendor/10_第10章_软件测试方法.md": {
+      "r1Mode": "windowed",
+      "r1Coverage": {
+        "total": 554,
+        "touched": 554,
+        "materialized": 554,
+        "unmaterialized": 0
+      },
+      "p1": [
+        {
+          "run": 1,
+          "elapsedMs": 402.39999997615814,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 400.89999997615814,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 456,
+          "state": "ready",
+          "coldMethod": "new-process"
+        }
+      ],
+      "p2": [
+        {
+          "run": 1,
+          "elapsedMs": 30.200000047683716,
+          "wallMs": 64,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 30.600000023841858,
+          "wallMs": 67,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 30.100000023841858,
+          "wallMs": 74,
+          "state": "ready",
+          "cache": null
+        }
+      ]
+    },
+    "memoria-vendor/rich.md": {
+      "r1Mode": "windowed",
+      "r1Coverage": {
+        "total": 12,
+        "touched": 12,
+        "materialized": 12,
+        "unmaterialized": 0
+      },
+      "p1": [
+        {
+          "run": 1,
+          "elapsedMs": 132.60000002384186,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 128.39999997615814,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 137.39999997615814,
+          "state": "ready",
+          "coldMethod": "new-process"
+        }
+      ],
+      "p2": [
+        {
+          "run": 1,
+          "elapsedMs": 29.600000023841858,
+          "wallMs": 68,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 33,
+          "wallMs": 67,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 30.800000071525574,
+          "wallMs": 65,
+          "state": "ready",
+          "cache": null
+        }
+      ]
+    },
+    "memoria-vendor/math-mermaid.md": {
+      "r1Mode": "windowed",
+      "r1Coverage": {
+        "total": 6,
+        "touched": 6,
+        "materialized": 6,
+        "unmaterialized": 0
+      },
+      "p1": [
+        {
+          "run": 1,
+          "elapsedMs": 283.7999999523163,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 271.10000002384186,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 301.39999997615814,
+          "state": "ready",
+          "coldMethod": "new-process"
+        }
+      ],
+      "p2": [
+        {
+          "run": 1,
+          "elapsedMs": 31.100000023841858,
+          "wallMs": 66,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 30.799999952316284,
+          "wallMs": 63,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 31.40000009536743,
+          "wallMs": 65,
+          "state": "ready",
+          "cache": null
+        }
+      ]
+    },
+    "memoria-vendor/images.md": {
+      "r1Mode": "windowed",
+      "r1Coverage": {
+        "total": 12,
+        "touched": 12,
+        "materialized": 12,
+        "unmaterialized": 0
+      },
+      "p1": [
+        {
+          "run": 1,
+          "elapsedMs": 112.5,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 110.60000002384186,
+          "state": "ready",
+          "coldMethod": "new-process"
+        },
+        {
+          "run": 1,
+          "elapsedMs": 114.20000004768372,
+          "state": "ready",
+          "coldMethod": "new-process"
+        }
+      ],
+      "p2": [
+        {
+          "run": 1,
+          "elapsedMs": 30.799999952316284,
+          "wallMs": 65,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 31.299999952316284,
+          "wallMs": 68,
+          "state": "ready",
+          "cache": null
+        },
+        {
+          "run": 1,
+          "elapsedMs": 32.60000002384186,
+          "wallMs": 70,
+          "state": "ready",
+          "cache": null
+        }
+      ]
+    }
+  },
+  "createdAt": "2026-11-22T14:15:43.193Z"
+}

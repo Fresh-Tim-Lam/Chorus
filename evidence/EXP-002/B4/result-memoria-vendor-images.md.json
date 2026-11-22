@@ -1,0 +1,1419 @@
+{
+  "schema": "exp-002-b4-result/v2",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "mode": "real",
+  "credential": {
+    "gpuWebgl": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+    "devicePixelRatio": 1,
+    "inner": [
+      1264,
+      761
+    ],
+    "title": "Chorus",
+    "url": "http://localhost:5178/#/workspace",
+    "electron": "44.7.0"
+  },
+  "env": {
+    "schema": "exp-002-b4-env/v1",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4",
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.19.0",
+    "electron": "44.7.0",
+    "commit": "da53a92676255f74fbace8e6f6120045d9c24649",
+    "cwd": "D:\\AAA_Project\\Chorus",
+    "mode": "real",
+    "window": {
+      "width": 1264,
+      "height": 761,
+      "scale": 1
+    },
+    "network": "offline/loopback-only",
+    "hardware": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36"
+    },
+    "capturedAt": "2026-11-22T04:08:28.090Z",
+    "credential": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+      "devicePixelRatio": 1,
+      "inner": [
+        1264,
+        761
+      ],
+      "title": "Chorus",
+      "url": "http://localhost:5178/#/workspace",
+      "electron": "44.7.0"
+    }
+  },
+  "build": {
+    "commit": "da53a92676255f74fbace8e6f6120045d9c24649",
+    "main": "dist/desktop/main.js",
+    "electron": "44.7.0",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4"
+  },
+  "target": {
+    "url": "http://localhost:5178/",
+    "title": ""
+  },
+  "arm": "memoria-vendor",
+  "fixture": {
+    "name": "images.md",
+    "path": "tests/fixtures/reading/images.md",
+    "section": "F9",
+    "role": "render",
+    "sha256": "5e7fbd8d5296c2e4f12dca8d010c4844e6773bad1c265d8a889a40502adf7f8a",
+    "bytes": 329,
+    "lines": 24
+  },
+  "manifestSha": "a75f34d5f699917cd1a535335947b1dc49e6f4adaa7d1781a8d72119db9d63de",
+  "assertions": {
+    "runs": [
+      {
+        "run": 1,
+        "cold": false,
+        "ready": {
+          "state": "ready",
+          "startedAt": 5389.699999928474,
+          "readyAt": 5417,
+          "elapsedMs": 27.300000071525574,
+          "blockCount": 12,
+          "engine": "memoria-vendor",
+          "b3Ready": "true"
+        },
+        "snapshot": {
+          "engine": "memoria-vendor",
+          "blockCount": 12,
+          "counts": {
+            "headings": 1,
+            "tables": 0,
+            "tableRows": 0,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 0,
+            "code": 0,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "blocks": [
+            {
+              "tag": "H1",
+              "type": "",
+              "text": "图片安全样本",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "",
+              "text": "本地相对图片：",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "SPAN",
+              "type": "span",
+              "text": "[image: local]",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "",
+              "text": "缺失图片：",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "SPAN",
+              "type": "span",
+              "text": "[image: missing]",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "",
+              "text": "非法路径：",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "SPAN",
+              "type": "span",
+              "text": "[image: traversal]",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "",
+              "text": "外链图片：",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "SPAN",
+              "type": "span",
+              "text": "[image: remote]",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "",
+              "text": "data URL 图片：",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "SPAN",
+              "type": "span",
+              "text": "[image: data]",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "",
+              "text": "图片后正文仍可读。",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            }
+          ],
+          "text": "图片安全样本 本地相对图片： [image: local] 缺失图片： [image: missing] 非法路径： [image: traversal] 外链图片： [image: remote] data URL 图片： [image: data] 图片后正文仍可读。",
+          "domNodes": 772,
+          "heap": 38007304,
+          "pageErrors": [],
+          "cspViolations": [],
+          "window": {
+            "innerWidth": 1264,
+            "innerHeight": 761,
+            "devicePixelRatio": 1
+          }
+        },
+        "wallMs": 72,
+        "pageErrors": [],
+        "consoleErrors": [],
+        "screenshot": "screenshots/images-memoria-vendor-run1.png"
+      },
+      {
+        "run": 2,
+        "cold": false,
+        "ready": {
+          "state": "ready",
+          "startedAt": 5462.299999952316,
+          "readyAt": 5492.599999904633,
+          "elapsedMs": 30.299999952316284,
+          "blockCount": 12,
+          "engine": "memoria-vendor",
+          "b3Ready": "true"
+        },
+        "snapshot": {
+          "engine": "memoria-vendor",
+          "blockCount": 12,
+          "counts": {
+            "headings": 1,
+            "tables": 0,
+            "tableRows": 0,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 0,
+            "code": 0,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "blocks": [
+            {
+              "tag": "H1",
+              "type": "",
+              "text": "图片安全样本",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "",
+              "text": "本地相对图片：",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "SPAN",
+              "type": "span",
+              "text": "[image: local]",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "",
+              "text": "缺失图片：",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "SPAN",
+              "type": "span",
+              "text": "[image: missing]",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "",
+              "text": "非法路径：",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "SPAN",
+              "type": "span",
+              "text": "[image: traversal]",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "",
+              "text": "外链图片：",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "SPAN",
+              "type": "span",
+              "text": "[image: remote]",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "",
+              "text": "data URL 图片：",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "SPAN",
+              "type": "span",
+              "text": "[image: data]",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "",
+              "text": "图片后正文仍可读。",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            }
+          ],
+          "text": "图片安全样本 本地相对图片： [image: local] 缺失图片： [image: missing] 非法路径： [image: traversal] 外链图片： [image: remote] data URL 图片： [image: data] 图片后正文仍可读。",
+          "domNodes": 772,
+          "heap": 38126044,
+          "pageErrors": [],
+          "cspViolations": [],
+          "window": {
+            "innerWidth": 1264,
+            "innerHeight": 761,
+            "devicePixelRatio": 1
+          }
+        },
+        "wallMs": 74,
+        "pageErrors": [],
+        "consoleErrors": [],
+        "screenshot": "screenshots/images-memoria-vendor-run2.png"
+      },
+      {
+        "run": 3,
+        "cold": false,
+        "ready": {
+          "state": "ready",
+          "startedAt": 5536.399999976158,
+          "readyAt": 5567,
+          "elapsedMs": 30.600000023841858,
+          "blockCount": 12,
+          "engine": "memoria-vendor",
+          "b3Ready": "true"
+        },
+        "snapshot": {
+          "engine": "memoria-vendor",
+          "blockCount": 12,
+          "counts": {
+            "headings": 1,
+            "tables": 0,
+            "tableRows": 0,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 0,
+            "code": 0,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "blocks": [
+            {
+              "tag": "H1",
+              "type": "",
+              "text": "图片安全样本",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "",
+              "text": "本地相对图片：",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "SPAN",
+              "type": "span",
+              "text": "[image: local]",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "",
+              "text": "缺失图片：",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "SPAN",
+              "type": "span",
+              "text": "[image: missing]",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "",
+              "text": "非法路径：",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "SPAN",
+              "type": "span",
+              "text": "[image: traversal]",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "",
+              "text": "外链图片：",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "SPAN",
+              "type": "span",
+              "text": "[image: remote]",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "",
+              "text": "data URL 图片：",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "SPAN",
+              "type": "span",
+              "text": "[image: data]",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "",
+              "text": "图片后正文仍可读。",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            }
+          ],
+          "text": "图片安全样本 本地相对图片： [image: local] 缺失图片： [image: missing] 非法路径： [image: traversal] 外链图片： [image: remote] data URL 图片： [image: data] 图片后正文仍可读。",
+          "domNodes": 772,
+          "heap": 38185064,
+          "pageErrors": [],
+          "cspViolations": [],
+          "window": {
+            "innerWidth": 1264,
+            "innerHeight": 761,
+            "devicePixelRatio": 1
+          }
+        },
+        "wallMs": 75,
+        "pageErrors": [],
+        "consoleErrors": [],
+        "screenshot": "screenshots/images-memoria-vendor-run3.png"
+      }
+    ],
+    "hotSwitch": {
+      "ready": {
+        "state": "ready",
+        "startedAt": 5661.199999928474,
+        "readyAt": 5691.399999976158,
+        "elapsedMs": 30.200000047683716,
+        "blockCount": 12,
+        "engine": "memoria-vendor",
+        "b3Ready": "true"
+      },
+      "snapshot": {
+        "engine": "memoria-vendor",
+        "blockCount": 12,
+        "counts": {
+          "headings": 1,
+          "tables": 0,
+          "tableRows": 0,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 0,
+          "code": 0,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "blocks": [
+          {
+            "tag": "H1",
+            "type": "",
+            "text": "图片安全样本",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "本地相对图片：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: local]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "缺失图片：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: missing]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "非法路径：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: traversal]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "外链图片：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: remote]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "data URL 图片：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: data]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "图片后正文仍可读。",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          }
+        ],
+        "text": "图片安全样本 本地相对图片： [image: local] 缺失图片： [image: missing] 非法路径： [image: traversal] 外链图片： [image: remote] data URL 图片： [image: data] 图片后正文仍可读。",
+        "domNodes": 772,
+        "heap": 38307146,
+        "pageErrors": [],
+        "cspViolations": [],
+        "window": {
+          "innerWidth": 1264,
+          "innerHeight": 761,
+          "devicePixelRatio": 1
+        }
+      },
+      "cache": null
+    }
+  },
+  "limitations": [],
+  "runs": [
+    {
+      "run": 1,
+      "cold": false,
+      "ready": {
+        "state": "ready",
+        "startedAt": 5389.699999928474,
+        "readyAt": 5417,
+        "elapsedMs": 27.300000071525574,
+        "blockCount": 12,
+        "engine": "memoria-vendor",
+        "b3Ready": "true"
+      },
+      "snapshot": {
+        "engine": "memoria-vendor",
+        "blockCount": 12,
+        "counts": {
+          "headings": 1,
+          "tables": 0,
+          "tableRows": 0,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 0,
+          "code": 0,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "blocks": [
+          {
+            "tag": "H1",
+            "type": "",
+            "text": "图片安全样本",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "本地相对图片：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: local]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "缺失图片：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: missing]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "非法路径：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: traversal]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "外链图片：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: remote]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "data URL 图片：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: data]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "图片后正文仍可读。",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          }
+        ],
+        "text": "图片安全样本 本地相对图片： [image: local] 缺失图片： [image: missing] 非法路径： [image: traversal] 外链图片： [image: remote] data URL 图片： [image: data] 图片后正文仍可读。",
+        "domNodes": 772,
+        "heap": 38007304,
+        "pageErrors": [],
+        "cspViolations": [],
+        "window": {
+          "innerWidth": 1264,
+          "innerHeight": 761,
+          "devicePixelRatio": 1
+        }
+      },
+      "wallMs": 72,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "screenshots/images-memoria-vendor-run1.png"
+    },
+    {
+      "run": 2,
+      "cold": false,
+      "ready": {
+        "state": "ready",
+        "startedAt": 5462.299999952316,
+        "readyAt": 5492.599999904633,
+        "elapsedMs": 30.299999952316284,
+        "blockCount": 12,
+        "engine": "memoria-vendor",
+        "b3Ready": "true"
+      },
+      "snapshot": {
+        "engine": "memoria-vendor",
+        "blockCount": 12,
+        "counts": {
+          "headings": 1,
+          "tables": 0,
+          "tableRows": 0,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 0,
+          "code": 0,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "blocks": [
+          {
+            "tag": "H1",
+            "type": "",
+            "text": "图片安全样本",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "本地相对图片：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: local]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "缺失图片：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: missing]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "非法路径：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: traversal]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "外链图片：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: remote]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "data URL 图片：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: data]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "图片后正文仍可读。",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          }
+        ],
+        "text": "图片安全样本 本地相对图片： [image: local] 缺失图片： [image: missing] 非法路径： [image: traversal] 外链图片： [image: remote] data URL 图片： [image: data] 图片后正文仍可读。",
+        "domNodes": 772,
+        "heap": 38126044,
+        "pageErrors": [],
+        "cspViolations": [],
+        "window": {
+          "innerWidth": 1264,
+          "innerHeight": 761,
+          "devicePixelRatio": 1
+        }
+      },
+      "wallMs": 74,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "screenshots/images-memoria-vendor-run2.png"
+    },
+    {
+      "run": 3,
+      "cold": false,
+      "ready": {
+        "state": "ready",
+        "startedAt": 5536.399999976158,
+        "readyAt": 5567,
+        "elapsedMs": 30.600000023841858,
+        "blockCount": 12,
+        "engine": "memoria-vendor",
+        "b3Ready": "true"
+      },
+      "snapshot": {
+        "engine": "memoria-vendor",
+        "blockCount": 12,
+        "counts": {
+          "headings": 1,
+          "tables": 0,
+          "tableRows": 0,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 0,
+          "code": 0,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "blocks": [
+          {
+            "tag": "H1",
+            "type": "",
+            "text": "图片安全样本",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "本地相对图片：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: local]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "缺失图片：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: missing]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "非法路径：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: traversal]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "外链图片：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: remote]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "data URL 图片：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "SPAN",
+            "type": "span",
+            "text": "[image: data]",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "",
+            "text": "图片后正文仍可读。",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          }
+        ],
+        "text": "图片安全样本 本地相对图片： [image: local] 缺失图片： [image: missing] 非法路径： [image: traversal] 外链图片： [image: remote] data URL 图片： [image: data] 图片后正文仍可读。",
+        "domNodes": 772,
+        "heap": 38185064,
+        "pageErrors": [],
+        "cspViolations": [],
+        "window": {
+          "innerWidth": 1264,
+          "innerHeight": 761,
+          "devicePixelRatio": 1
+        }
+      },
+      "wallMs": 75,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "screenshots/images-memoria-vendor-run3.png"
+    }
+  ],
+  "createdAt": "2026-11-22T04:08:34.012Z",
+  "readySelfTest": "ready-self-test-memoria-vendor.json",
+  "hotSwitch": {
+    "ready": {
+      "state": "ready",
+      "startedAt": 5661.199999928474,
+      "readyAt": 5691.399999976158,
+      "elapsedMs": 30.200000047683716,
+      "blockCount": 12,
+      "engine": "memoria-vendor",
+      "b3Ready": "true"
+    },
+    "snapshot": {
+      "engine": "memoria-vendor",
+      "blockCount": 12,
+      "counts": {
+        "headings": 1,
+        "tables": 0,
+        "tableRows": 0,
+        "math": 0,
+        "mathMarkup": 0,
+        "mermaid": 0,
+        "mermaidRaw": 0,
+        "images": 0,
+        "links": 0,
+        "code": 0,
+        "taskItems": 0,
+        "lists": 0
+      },
+      "blocks": [
+        {
+          "tag": "H1",
+          "type": "",
+          "text": "图片安全样本",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "P",
+          "type": "",
+          "text": "本地相对图片：",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "SPAN",
+          "type": "span",
+          "text": "[image: local]",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "P",
+          "type": "",
+          "text": "缺失图片：",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "SPAN",
+          "type": "span",
+          "text": "[image: missing]",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "P",
+          "type": "",
+          "text": "非法路径：",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "SPAN",
+          "type": "span",
+          "text": "[image: traversal]",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "P",
+          "type": "",
+          "text": "外链图片：",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "SPAN",
+          "type": "span",
+          "text": "[image: remote]",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "P",
+          "type": "",
+          "text": "data URL 图片：",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "SPAN",
+          "type": "span",
+          "text": "[image: data]",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "P",
+          "type": "",
+          "text": "图片后正文仍可读。",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        }
+      ],
+      "text": "图片安全样本 本地相对图片： [image: local] 缺失图片： [image: missing] 非法路径： [image: traversal] 外链图片： [image: remote] data URL 图片： [image: data] 图片后正文仍可读。",
+      "domNodes": 772,
+      "heap": 38307146,
+      "pageErrors": [],
+      "cspViolations": [],
+      "window": {
+        "innerWidth": 1264,
+        "innerHeight": 761,
+        "devicePixelRatio": 1
+      }
+    },
+    "cache": null
+  },
+  "signature": [
+    "777951b2634d023393e760d9a3728b6f7352239056c937f1c3485a94f3d7b1ea",
+    "777951b2634d023393e760d9a3728b6f7352239056c937f1c3485a94f3d7b1ea",
+    "777951b2634d023393e760d9a3728b6f7352239056c937f1c3485a94f3d7b1ea"
+  ],
+  "status": "measured"
+}

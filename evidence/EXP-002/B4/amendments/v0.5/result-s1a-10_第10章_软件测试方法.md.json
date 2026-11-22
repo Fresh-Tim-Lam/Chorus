@@ -1,0 +1,2633 @@
+{
+  "schema": "exp-002-b4-result/v3",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "protocolVersion": "v0.5",
+  "mode": "real",
+  "credential": {
+    "gpuWebgl": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+    "electron": "44.7.0",
+    "devicePixelRatio": 1,
+    "inner": [
+      1264,
+      761
+    ],
+    "title": "Chorus",
+    "url": "http://127.0.0.1:5178/#/workspace"
+  },
+  "env": {
+    "schema": "exp-002-b4-env/v2",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4",
+    "protocol": "v0.5",
+    "mode": "real",
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.19.0",
+    "electron": "44.7.0",
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "cwd": "D:\\AAA_Project\\Chorus",
+    "window": {
+      "width": 1264,
+      "height": 761,
+      "scale": 1
+    },
+    "capturedAt": "2026-11-22T14:14:07.239Z",
+    "credential": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+      "electron": "44.7.0",
+      "devicePixelRatio": 1,
+      "inner": [
+        1264,
+        761
+      ],
+      "title": "Chorus",
+      "url": "http://127.0.0.1:5178/#/workspace"
+    }
+  },
+  "build": {
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "electron": "44.7.0",
+    "main": "dist/desktop/main.js",
+    "evidenceRoot": "evidence/EXP-002/B4"
+  },
+  "target": {
+    "url": "http://127.0.0.1:5178/",
+    "title": ""
+  },
+  "fixture": {
+    "name": "10_第10章_软件测试方法.md",
+    "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+    "section": "F6",
+    "role": "render",
+    "sha256": "e76f9837510c0d25af5fbd3eed46538d6dac58f5479b7ac615652d2a3352c40f",
+    "bytes": 127860,
+    "lines": 1775
+  },
+  "manifestSha": "a75f34d5f699917cd1a535335947b1dc49e6f4adaa7d1781a8d72119db9d63de",
+  "arm": "s1a",
+  "coldMethod": "new-process",
+  "r1Mode": "full",
+  "r1Coverage": {
+    "total": 555,
+    "touched": 555,
+    "materialized": 555,
+    "unmaterialized": 0
+  },
+  "r1Result": {
+    "mode": "full",
+    "windowingEffective": false,
+    "coverage": {
+      "total": 555,
+      "touched": 555,
+      "materialized": 555,
+      "unmaterialized": 0
+    },
+    "counts": {
+      "headings": 72,
+      "tables": 12,
+      "tableRows": 88,
+      "code": 23,
+      "math": 0,
+      "mermaid": 0,
+      "links": 72,
+      "images": 0,
+      "lists": 8,
+      "tasks": 0
+    }
+  },
+  "p1Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 222.29999995231628,
+      "state": "ready",
+      "coldMethod": "new-process"
+    },
+    {
+      "run": 1,
+      "elapsedMs": 230.79999995231628,
+      "state": "ready",
+      "coldMethod": "new-process"
+    },
+    {
+      "run": 1,
+      "elapsedMs": 220.5,
+      "state": "ready",
+      "coldMethod": "new-process"
+    }
+  ],
+  "p1ColdRuns": [
+    {
+      "run": 1,
+      "elapsedMs": 222.29999995231628,
+      "state": "ready",
+      "coldMethod": "new-process"
+    },
+    {
+      "run": 1,
+      "elapsedMs": 230.79999995231628,
+      "state": "ready",
+      "coldMethod": "new-process"
+    },
+    {
+      "run": 1,
+      "elapsedMs": 220.5,
+      "state": "ready",
+      "coldMethod": "new-process"
+    }
+  ],
+  "p2Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 30.399999976158142,
+      "wallMs": 67,
+      "state": "ready",
+      "cache": null
+    },
+    {
+      "run": 1,
+      "elapsedMs": 30.5,
+      "wallMs": 66,
+      "state": "ready",
+      "cache": null
+    },
+    {
+      "run": 1,
+      "elapsedMs": 29.5,
+      "wallMs": 67,
+      "state": "ready",
+      "cache": null
+    }
+  ],
+  "p3Samples": [
+    {
+      "run": 1,
+      "phases": {
+        "afterOpen": {
+          "phase": "after-open",
+          "heap": 14745754,
+          "dom": 2816,
+          "blockCount": 573,
+          "windowTotal": 0
+        },
+        "duringScroll": [
+          {
+            "at": 0,
+            "phase": "during-scroll",
+            "heap": 14745754,
+            "dom": 2816,
+            "time": 602,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 20,
+            "phase": "during-scroll",
+            "heap": 14745754,
+            "dom": 2816,
+            "time": 618.8000000715256,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 40,
+            "phase": "during-scroll",
+            "heap": 15157253,
+            "dom": 2816,
+            "time": 635.3000000715256,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 60,
+            "phase": "during-scroll",
+            "heap": 15157253,
+            "dom": 2816,
+            "time": 652.4000000953674,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 80,
+            "phase": "during-scroll",
+            "heap": 15157253,
+            "dom": 2816,
+            "time": 668.5,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 100,
+            "phase": "during-scroll",
+            "heap": 15157253,
+            "dom": 2816,
+            "time": 685.1000000238419,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 120,
+            "phase": "during-scroll",
+            "heap": 15582421,
+            "dom": 2816,
+            "time": 700.9000000953674,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 140,
+            "phase": "during-scroll",
+            "heap": 15582421,
+            "dom": 2816,
+            "time": 717.6000000238419,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 160,
+            "phase": "during-scroll",
+            "heap": 15582421,
+            "dom": 2816,
+            "time": 735.1000000238419,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 180,
+            "phase": "during-scroll",
+            "heap": 15898661,
+            "dom": 2816,
+            "time": 751.4000000953674,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 200,
+            "phase": "during-scroll",
+            "heap": 15898661,
+            "dom": 2816,
+            "time": 768,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 220,
+            "phase": "during-scroll",
+            "heap": 15898661,
+            "dom": 2816,
+            "time": 785.6000000238419,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 240,
+            "phase": "during-scroll",
+            "heap": 16207953,
+            "dom": 2816,
+            "time": 801.9000000953674,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 260,
+            "phase": "during-scroll",
+            "heap": 16207953,
+            "dom": 2816,
+            "time": 818.5,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 280,
+            "phase": "during-scroll",
+            "heap": 16207953,
+            "dom": 2816,
+            "time": 835.2000000476837,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 300,
+            "phase": "during-scroll",
+            "heap": 16516761,
+            "dom": 2816,
+            "time": 852.7000000476837,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 320,
+            "phase": "during-scroll",
+            "heap": 16516761,
+            "dom": 2816,
+            "time": 868.8000000715256,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 340,
+            "phase": "during-scroll",
+            "heap": 16516761,
+            "dom": 2816,
+            "time": 885.4000000953674,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 360,
+            "phase": "during-scroll",
+            "heap": 16516761,
+            "dom": 2816,
+            "time": 901.4000000953674,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 380,
+            "phase": "during-scroll",
+            "heap": 13497577,
+            "dom": 2816,
+            "time": 918.8000000715256,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 400,
+            "phase": "during-scroll",
+            "heap": 13497577,
+            "dom": 2816,
+            "time": 934.9000000953674,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 420,
+            "phase": "during-scroll",
+            "heap": 13497577,
+            "dom": 2816,
+            "time": 951.2000000476837,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 440,
+            "phase": "during-scroll",
+            "heap": 13806417,
+            "dom": 2816,
+            "time": 968.9000000953674,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 460,
+            "phase": "during-scroll",
+            "heap": 13806417,
+            "dom": 2816,
+            "time": 984.5,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 480,
+            "phase": "during-scroll",
+            "heap": 13806417,
+            "dom": 2816,
+            "time": 1001.1000000238419,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 500,
+            "phase": "during-scroll",
+            "heap": 13806417,
+            "dom": 2816,
+            "time": 1018.7000000476837,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 520,
+            "phase": "during-scroll",
+            "heap": 14635497,
+            "dom": 2816,
+            "time": 1035.1000000238419,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 540,
+            "phase": "during-scroll",
+            "heap": 14635497,
+            "dom": 2816,
+            "time": 1051.1000000238419,
+            "windowRange": null,
+            "materialized": 0
+          }
+        ],
+        "stable": {
+          "phase": "stable",
+          "heap": 15507661,
+          "dom": 2816,
+          "blockCount": 573
+        },
+        "afterTabSwitch": {
+          "phase": "after-tab-switch",
+          "heap": 16051521,
+          "dom": 2816,
+          "blockCount": 573
+        }
+      }
+    },
+    {
+      "run": 1,
+      "phases": {
+        "afterOpen": {
+          "phase": "after-open",
+          "heap": 11171141,
+          "dom": 2816,
+          "blockCount": 573,
+          "windowTotal": 0
+        },
+        "duringScroll": [
+          {
+            "at": 0,
+            "phase": "during-scroll",
+            "heap": 11171141,
+            "dom": 2816,
+            "time": 562.4000000953674,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 20,
+            "phase": "during-scroll",
+            "heap": 11171141,
+            "dom": 2816,
+            "time": 579.8000000715256,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 40,
+            "phase": "during-scroll",
+            "heap": 11171141,
+            "dom": 2816,
+            "time": 595.7000000476837,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 60,
+            "phase": "during-scroll",
+            "heap": 11697360,
+            "dom": 2816,
+            "time": 612.2000000476837,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 80,
+            "phase": "during-scroll",
+            "heap": 11697360,
+            "dom": 2816,
+            "time": 629.5,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 100,
+            "phase": "during-scroll",
+            "heap": 11697360,
+            "dom": 2816,
+            "time": 646.1000000238419,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 120,
+            "phase": "during-scroll",
+            "heap": 12007628,
+            "dom": 2816,
+            "time": 662.2000000476837,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 140,
+            "phase": "during-scroll",
+            "heap": 12007628,
+            "dom": 2816,
+            "time": 680.5,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 160,
+            "phase": "during-scroll",
+            "heap": 12007628,
+            "dom": 2816,
+            "time": 696.2000000476837,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 180,
+            "phase": "during-scroll",
+            "heap": 12323892,
+            "dom": 2816,
+            "time": 713.2000000476837,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 200,
+            "phase": "during-scroll",
+            "heap": 12323892,
+            "dom": 2816,
+            "time": 729.4000000953674,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 220,
+            "phase": "during-scroll",
+            "heap": 12323892,
+            "dom": 2816,
+            "time": 745.8000000715256,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 240,
+            "phase": "during-scroll",
+            "heap": 12323892,
+            "dom": 2816,
+            "time": 762.6000000238419,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 260,
+            "phase": "during-scroll",
+            "heap": 12736160,
+            "dom": 2816,
+            "time": 779.4000000953674,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 280,
+            "phase": "during-scroll",
+            "heap": 12736160,
+            "dom": 2816,
+            "time": 795.8000000715256,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 300,
+            "phase": "during-scroll",
+            "heap": 12736160,
+            "dom": 2816,
+            "time": 812.9000000953674,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 320,
+            "phase": "during-scroll",
+            "heap": 9676708,
+            "dom": 2816,
+            "time": 830,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 340,
+            "phase": "during-scroll",
+            "heap": 9676708,
+            "dom": 2816,
+            "time": 846.2000000476837,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 360,
+            "phase": "during-scroll",
+            "heap": 9676708,
+            "dom": 2816,
+            "time": 862.9000000953674,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 380,
+            "phase": "during-scroll",
+            "heap": 9676708,
+            "dom": 2816,
+            "time": 879.2000000476837,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 400,
+            "phase": "during-scroll",
+            "heap": 10088708,
+            "dom": 2816,
+            "time": 895.5,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 420,
+            "phase": "during-scroll",
+            "heap": 10088708,
+            "dom": 2816,
+            "time": 912.7000000476837,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 440,
+            "phase": "during-scroll",
+            "heap": 10088708,
+            "dom": 2816,
+            "time": 929.9000000953674,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 460,
+            "phase": "during-scroll",
+            "heap": 10397540,
+            "dom": 2816,
+            "time": 946.2000000476837,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 480,
+            "phase": "during-scroll",
+            "heap": 10397540,
+            "dom": 2816,
+            "time": 963,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 500,
+            "phase": "during-scroll",
+            "heap": 10397540,
+            "dom": 2816,
+            "time": 979,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 520,
+            "phase": "during-scroll",
+            "heap": 10397540,
+            "dom": 2816,
+            "time": 995.7000000476837,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 540,
+            "phase": "during-scroll",
+            "heap": 11277956,
+            "dom": 2816,
+            "time": 1012.3000000715256,
+            "windowRange": null,
+            "materialized": 0
+          }
+        ],
+        "stable": {
+          "phase": "stable",
+          "heap": 12047256,
+          "dom": 2816,
+          "blockCount": 573
+        },
+        "afterTabSwitch": {
+          "phase": "after-tab-switch",
+          "heap": 12520188,
+          "dom": 2816,
+          "blockCount": 573
+        }
+      }
+    },
+    {
+      "run": 1,
+      "phases": {
+        "afterOpen": {
+          "phase": "after-open",
+          "heap": 11136649,
+          "dom": 2816,
+          "blockCount": 573,
+          "windowTotal": 0
+        },
+        "duringScroll": [
+          {
+            "at": 0,
+            "phase": "during-scroll",
+            "heap": 11136649,
+            "dom": 2816,
+            "time": 566.5,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 20,
+            "phase": "during-scroll",
+            "heap": 11136649,
+            "dom": 2816,
+            "time": 582.3999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 40,
+            "phase": "during-scroll",
+            "heap": 11552152,
+            "dom": 2816,
+            "time": 599.5,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 60,
+            "phase": "during-scroll",
+            "heap": 11552152,
+            "dom": 2816,
+            "time": 616,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 80,
+            "phase": "during-scroll",
+            "heap": 11552152,
+            "dom": 2816,
+            "time": 633.3999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 100,
+            "phase": "during-scroll",
+            "heap": 11552152,
+            "dom": 2816,
+            "time": 648.5,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 120,
+            "phase": "during-scroll",
+            "heap": 11977304,
+            "dom": 2816,
+            "time": 666,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 140,
+            "phase": "during-scroll",
+            "heap": 11977304,
+            "dom": 2816,
+            "time": 683.2999999523163,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 160,
+            "phase": "during-scroll",
+            "heap": 11977304,
+            "dom": 2816,
+            "time": 699.2000000476837,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 180,
+            "phase": "during-scroll",
+            "heap": 12293512,
+            "dom": 2816,
+            "time": 716.1000000238419,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 200,
+            "phase": "during-scroll",
+            "heap": 12293512,
+            "dom": 2816,
+            "time": 732.6000000238419,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 220,
+            "phase": "during-scroll",
+            "heap": 12293512,
+            "dom": 2816,
+            "time": 748.3999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 240,
+            "phase": "during-scroll",
+            "heap": 12293512,
+            "dom": 2816,
+            "time": 765.7000000476837,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 260,
+            "phase": "during-scroll",
+            "heap": 12705812,
+            "dom": 2816,
+            "time": 782.6000000238419,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 280,
+            "phase": "during-scroll",
+            "heap": 12705812,
+            "dom": 2816,
+            "time": 800.1000000238419,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 300,
+            "phase": "during-scroll",
+            "heap": 12705812,
+            "dom": 2816,
+            "time": 817,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 320,
+            "phase": "during-scroll",
+            "heap": 9643420,
+            "dom": 2816,
+            "time": 832.8999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 340,
+            "phase": "during-scroll",
+            "heap": 9643420,
+            "dom": 2816,
+            "time": 848.6000000238419,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 360,
+            "phase": "during-scroll",
+            "heap": 9643420,
+            "dom": 2816,
+            "time": 865.8999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 380,
+            "phase": "during-scroll",
+            "heap": 9643420,
+            "dom": 2816,
+            "time": 881.8999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 400,
+            "phase": "during-scroll",
+            "heap": 10055380,
+            "dom": 2816,
+            "time": 899,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 420,
+            "phase": "during-scroll",
+            "heap": 10055380,
+            "dom": 2816,
+            "time": 916.1000000238419,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 440,
+            "phase": "during-scroll",
+            "heap": 10055380,
+            "dom": 2816,
+            "time": 932.3999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 460,
+            "phase": "during-scroll",
+            "heap": 10364164,
+            "dom": 2816,
+            "time": 949.1000000238419,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 480,
+            "phase": "during-scroll",
+            "heap": 10364164,
+            "dom": 2816,
+            "time": 966,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 500,
+            "phase": "during-scroll",
+            "heap": 10364164,
+            "dom": 2816,
+            "time": 982.5,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 520,
+            "phase": "during-scroll",
+            "heap": 10364164,
+            "dom": 2816,
+            "time": 998.7999999523163,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 540,
+            "phase": "during-scroll",
+            "heap": 11193180,
+            "dom": 2816,
+            "time": 1016.2000000476837,
+            "windowRange": null,
+            "materialized": 0
+          }
+        ],
+        "stable": {
+          "phase": "stable",
+          "heap": 11962540,
+          "dom": 2816,
+          "blockCount": 573
+        },
+        "afterTabSwitch": {
+          "phase": "after-tab-switch",
+          "heap": 12490964,
+          "dom": 2816,
+          "blockCount": 573
+        }
+      }
+    }
+  ],
+  "assertions": {
+    "runs": [
+      {
+        "run": 1,
+        "ready": {
+          "state": "ready",
+          "startedAt": 359.7000000476837,
+          "readyAt": 582,
+          "elapsedMs": 222.29999995231628,
+          "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+          "engine": "s1a",
+          "wallMs": 222.29999995231628
+        },
+        "initial": {
+          "engine": "s1a",
+          "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 573,
+          "counts": {
+            "headings": 72,
+            "tables": 12,
+            "tableRows": 88,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 72,
+            "code": 46,
+            "taskItems": 0,
+            "lists": 8
+          },
+          "text": "软件测试方法# 软件系统的开发体现了人们智力劳动的成果。在软件开发过程中，尽管人们利用了许多旨在改进和保证软件质量的方法去分析、设计和实现软件，但难免会在工作中犯这样那样的错误。这样，在软件产品中就会隐藏着许多错误和缺陷，对于规模大、复杂性高的软件更是如此。在这些错误中，有些甚至是致命的，如果不排除，就会导致财产乃至生命的重大损失。例如，早在1963年美国发生了这样一件事：一个FORTRAN程序的循环语句 DO 5 I = 1, 3 被误写为 DO 5 I = 1.3 由于空格对 FORTRAN 编译程序没有实际意义，误写的语句被当作了赋值语句 DO5I = 1.3 这里“，”被误写为“.”，系统运行后程序中这个一点之差致使飞往火星的火箭爆炸，造成1000万美元的损失。这种情况迫使人们必须认真计划并彻底地进行软件测试。 10.1 软件测试的基本概念# 10.1.1 什么是软件测试# 为了保证软件的质量和可靠性，人们力求在分析、设计等各个开发阶段结束之前，对软件进行严格的技术评审。但即使如此，由于人们本身能力的[[\\h:red|局限性]]，审查还不能发现所有的错误和缺陷。而且在编码阶段还会引进大量的错误。这些错误和缺陷如果在软件交付后且投入生产性运行之前不能加以排除的话，在运行中迟早会暴露出来。但到那时，不仅改正这些错误的代价更高，而且往往造成很恶劣的后果。 软件测试是在软件投入生产性运行之前，对软件需求分析、设计规格说明和编码的最终复审，是软件质量控制的关键步骤。如果给软件测试下定义的话，可以这样讲：软件测试是为了发现错误而执行程序的过程。或者说，软件测试是根据软件开发各阶段的规格说明和程序的内部结构而精心设计一批测试用例（即输入数据及其预期的输出结果），并利用这些测试用例去运行程序，以发现程序错误的过程。 现在，软件开发机构将研制力量的40%以上投入到软件测试之中的事例越来越多。特殊情况下，对于性命攸关的软件，例如飞行控制、核反应堆监控软件等，其测试费用甚至高达所有其他软件工程阶段费用总和的3～5倍。 10.1.2 软件测试的目的和原则# 基于不同的立场，存在着两种完全不同的测试目的。从用户的角度出发，一般希望通过软件测试检验软件中隐藏的错误和缺陷，以考虑是否可以接受该产品。而从软件开发者的角度出发，则希望测试成为表明软件产品中不存在错误的过程，验证该软件已正确地实现了用户的要求，确立人们对软件质量的信心。因此，他们会选择那些导致程序失效概率小的测试用例，回避那些易于暴露程序错误的测试用例。显然，这样的测试对提高软件质量毫无价值。如果我们站在用户的角度，替他们设想，就应当把测试活动的目标对准揭露程序中存在的错误。在选取测试用例时，考虑那些易于发现程序错误的数据。鉴于此，Grenford J. Myers 就软件测试目的提出以下观点： 1）测试是程序的执行过程，目的在于发现错误； 2）一个好的测试用例在于能发现至今未发现的错误； 3）一个成功的测试是发现了至今未发现的错误的测试。 这几句话的意思就是说，设计测试的目标是想以最少的时间和人力系统地找出软件中潜在的各种错误和缺陷。如果我们成功地实施了测试，就能够发现软件中的错误。测试的附带收获是，它能够证明软件的功能和性能与需求说明相符合。此外，实施测试收集到的测试结果数据为可靠性分析提供了依据。这里，特别需要说明的是，测试不能表明软件中不存在错误，它只能说明软件中存在错误。 根据这样的测试目的，软件测试的原则应该是： 1）[[\\h|应当把“尽早地和不断地进行软件测试”作为软件开发者的座右铭]]。由于原始问题的复杂性，软件本身的复杂性和抽象性，软件开发各个阶段工作的多样性，以及参加开发的各种层次人员之间工作的配合关系等因素，使得开发的每个环节都可能产生错误。所以我们不应把软件测试仅仅看成是软件开发的一个独立阶段，而应当把它贯穿到软件开发的各个阶段中。坚持在软件开发的各个阶段实施技术评审，这样才能在开发过程中尽早发现和预防错误，把出现的错误克服在早期，以提高软件质量。 2）测试用例应由测试输入数据和与之对应的预期输出结果这两部分组成。测试以前应当根据测试的要求选择测试用例（test case），以备测试过程中使用。测试用例主要用来检验程序员编制的程序，因此不但需要测试的输入数据，而且需要针对这些输入数据相对应的预期输出结果，作为检验实测结果的基准。 3）程序员应避免检查自己的程序。程序员应尽可能避免测试自己编写的程序，程序开发小组也应尽可能避免测试本小组开发的程序。如果条件允许，最好建立独立的软件测试小组或测试机构。这是因为人们常常由于各种原因具有一种不愿否定自己工作的心理，认为揭露自己程序中的问题总不是一件愉快的事。这一心理状态就成为客观测试自己程序的障碍。另外，程序员对软件规格说",
+          "domNodes": 2816,
+          "heap": 14745754,
+          "pageErrors": [],
+          "cspViolations": []
+        },
+        "r1": {
+          "mode": "full",
+          "windowingEffective": false,
+          "coverage": {
+            "total": 555,
+            "touched": 555,
+            "materialized": 555,
+            "unmaterialized": 0
+          },
+          "counts": {
+            "headings": 72,
+            "tables": 12,
+            "tableRows": 88,
+            "code": 23,
+            "math": 0,
+            "mermaid": 0,
+            "links": 72,
+            "images": 0,
+            "lists": 8,
+            "tasks": 0
+          }
+        },
+        "scroll": {
+          "total": 555,
+          "touched": 555,
+          "materialized": 555,
+          "unmaterialized": 0,
+          "counts": {
+            "headings": 72,
+            "tables": 12,
+            "tableRows": 88,
+            "code": 23,
+            "math": 0,
+            "mermaid": 0,
+            "links": 72,
+            "images": 0,
+            "lists": 8,
+            "tasks": 0
+          }
+        },
+        "hot": {
+          "state": "ready",
+          "startedAt": 2117.9000000953674,
+          "readyAt": 2148.3000000715256,
+          "elapsedMs": 30.399999976158142,
+          "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+          "engine": "s1a"
+        },
+        "afterSwitch": {
+          "engine": "s1a",
+          "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 573,
+          "counts": {
+            "headings": 72,
+            "tables": 12,
+            "tableRows": 88,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 72,
+            "code": 46,
+            "taskItems": 0,
+            "lists": 8
+          },
+          "text": "软件测试方法# 软件系统的开发体现了人们智力劳动的成果。在软件开发过程中，尽管人们利用了许多旨在改进和保证软件质量的方法去分析、设计和实现软件，但难免会在工作中犯这样那样的错误。这样，在软件产品中就会隐藏着许多错误和缺陷，对于规模大、复杂性高的软件更是如此。在这些错误中，有些甚至是致命的，如果不排除，就会导致财产乃至生命的重大损失。例如，早在1963年美国发生了这样一件事：一个FORTRAN程序的循环语句 DO 5 I = 1, 3 被误写为 DO 5 I = 1.3 由于空格对 FORTRAN 编译程序没有实际意义，误写的语句被当作了赋值语句 DO5I = 1.3 这里“，”被误写为“.”，系统运行后程序中这个一点之差致使飞往火星的火箭爆炸，造成1000万美元的损失。这种情况迫使人们必须认真计划并彻底地进行软件测试。 10.1 软件测试的基本概念# 10.1.1 什么是软件测试# 为了保证软件的质量和可靠性，人们力求在分析、设计等各个开发阶段结束之前，对软件进行严格的技术评审。但即使如此，由于人们本身能力的[[\\h:red|局限性]]，审查还不能发现所有的错误和缺陷。而且在编码阶段还会引进大量的错误。这些错误和缺陷如果在软件交付后且投入生产性运行之前不能加以排除的话，在运行中迟早会暴露出来。但到那时，不仅改正这些错误的代价更高，而且往往造成很恶劣的后果。 软件测试是在软件投入生产性运行之前，对软件需求分析、设计规格说明和编码的最终复审，是软件质量控制的关键步骤。如果给软件测试下定义的话，可以这样讲：软件测试是为了发现错误而执行程序的过程。或者说，软件测试是根据软件开发各阶段的规格说明和程序的内部结构而精心设计一批测试用例（即输入数据及其预期的输出结果），并利用这些测试用例去运行程序，以发现程序错误的过程。 现在，软件开发机构将研制力量的40%以上投入到软件测试之中的事例越来越多。特殊情况下，对于性命攸关的软件，例如飞行控制、核反应堆监控软件等，其测试费用甚至高达所有其他软件工程阶段费用总和的3～5倍。 10.1.2 软件测试的目的和原则# 基于不同的立场，存在着两种完全不同的测试目的。从用户的角度出发，一般希望通过软件测试检验软件中隐藏的错误和缺陷，以考虑是否可以接受该产品。而从软件开发者的角度出发，则希望测试成为表明软件产品中不存在错误的过程，验证该软件已正确地实现了用户的要求，确立人们对软件质量的信心。因此，他们会选择那些导致程序失效概率小的测试用例，回避那些易于暴露程序错误的测试用例。显然，这样的测试对提高软件质量毫无价值。如果我们站在用户的角度，替他们设想，就应当把测试活动的目标对准揭露程序中存在的错误。在选取测试用例时，考虑那些易于发现程序错误的数据。鉴于此，Grenford J. Myers 就软件测试目的提出以下观点： 1）测试是程序的执行过程，目的在于发现错误； 2）一个好的测试用例在于能发现至今未发现的错误； 3）一个成功的测试是发现了至今未发现的错误的测试。 这几句话的意思就是说，设计测试的目标是想以最少的时间和人力系统地找出软件中潜在的各种错误和缺陷。如果我们成功地实施了测试，就能够发现软件中的错误。测试的附带收获是，它能够证明软件的功能和性能与需求说明相符合。此外，实施测试收集到的测试结果数据为可靠性分析提供了依据。这里，特别需要说明的是，测试不能表明软件中不存在错误，它只能说明软件中存在错误。 根据这样的测试目的，软件测试的原则应该是： 1）[[\\h|应当把“尽早地和不断地进行软件测试”作为软件开发者的座右铭]]。由于原始问题的复杂性，软件本身的复杂性和抽象性，软件开发各个阶段工作的多样性，以及参加开发的各种层次人员之间工作的配合关系等因素，使得开发的每个环节都可能产生错误。所以我们不应把软件测试仅仅看成是软件开发的一个独立阶段，而应当把它贯穿到软件开发的各个阶段中。坚持在软件开发的各个阶段实施技术评审，这样才能在开发过程中尽早发现和预防错误，把出现的错误克服在早期，以提高软件质量。 2）测试用例应由测试输入数据和与之对应的预期输出结果这两部分组成。测试以前应当根据测试的要求选择测试用例（test case），以备测试过程中使用。测试用例主要用来检验程序员编制的程序，因此不但需要测试的输入数据，而且需要针对这些输入数据相对应的预期输出结果，作为检验实测结果的基准。 3）程序员应避免检查自己的程序。程序员应尽可能避免测试自己编写的程序，程序开发小组也应尽可能避免测试本小组开发的程序。如果条件允许，最好建立独立的软件测试小组或测试机构。这是因为人们常常由于各种原因具有一种不愿否定自己工作的心理，认为揭露自己程序中的问题总不是一件愉快的事。这一心理状态就成为客观测试自己程序的障碍。另外，程序员对软件规格说",
+          "domNodes": 2816,
+          "heap": 16051521,
+          "pageErrors": [],
+          "cspViolations": []
+        }
+      },
+      {
+        "run": 1,
+        "ready": {
+          "state": "ready",
+          "startedAt": 312.90000009536743,
+          "readyAt": 543.7000000476837,
+          "elapsedMs": 230.79999995231628,
+          "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+          "engine": "s1a",
+          "wallMs": 230.79999995231628
+        },
+        "initial": {
+          "engine": "s1a",
+          "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 573,
+          "counts": {
+            "headings": 72,
+            "tables": 12,
+            "tableRows": 88,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 72,
+            "code": 46,
+            "taskItems": 0,
+            "lists": 8
+          },
+          "text": "软件测试方法# 软件系统的开发体现了人们智力劳动的成果。在软件开发过程中，尽管人们利用了许多旨在改进和保证软件质量的方法去分析、设计和实现软件，但难免会在工作中犯这样那样的错误。这样，在软件产品中就会隐藏着许多错误和缺陷，对于规模大、复杂性高的软件更是如此。在这些错误中，有些甚至是致命的，如果不排除，就会导致财产乃至生命的重大损失。例如，早在1963年美国发生了这样一件事：一个FORTRAN程序的循环语句 DO 5 I = 1, 3 被误写为 DO 5 I = 1.3 由于空格对 FORTRAN 编译程序没有实际意义，误写的语句被当作了赋值语句 DO5I = 1.3 这里“，”被误写为“.”，系统运行后程序中这个一点之差致使飞往火星的火箭爆炸，造成1000万美元的损失。这种情况迫使人们必须认真计划并彻底地进行软件测试。 10.1 软件测试的基本概念# 10.1.1 什么是软件测试# 为了保证软件的质量和可靠性，人们力求在分析、设计等各个开发阶段结束之前，对软件进行严格的技术评审。但即使如此，由于人们本身能力的[[\\h:red|局限性]]，审查还不能发现所有的错误和缺陷。而且在编码阶段还会引进大量的错误。这些错误和缺陷如果在软件交付后且投入生产性运行之前不能加以排除的话，在运行中迟早会暴露出来。但到那时，不仅改正这些错误的代价更高，而且往往造成很恶劣的后果。 软件测试是在软件投入生产性运行之前，对软件需求分析、设计规格说明和编码的最终复审，是软件质量控制的关键步骤。如果给软件测试下定义的话，可以这样讲：软件测试是为了发现错误而执行程序的过程。或者说，软件测试是根据软件开发各阶段的规格说明和程序的内部结构而精心设计一批测试用例（即输入数据及其预期的输出结果），并利用这些测试用例去运行程序，以发现程序错误的过程。 现在，软件开发机构将研制力量的40%以上投入到软件测试之中的事例越来越多。特殊情况下，对于性命攸关的软件，例如飞行控制、核反应堆监控软件等，其测试费用甚至高达所有其他软件工程阶段费用总和的3～5倍。 10.1.2 软件测试的目的和原则# 基于不同的立场，存在着两种完全不同的测试目的。从用户的角度出发，一般希望通过软件测试检验软件中隐藏的错误和缺陷，以考虑是否可以接受该产品。而从软件开发者的角度出发，则希望测试成为表明软件产品中不存在错误的过程，验证该软件已正确地实现了用户的要求，确立人们对软件质量的信心。因此，他们会选择那些导致程序失效概率小的测试用例，回避那些易于暴露程序错误的测试用例。显然，这样的测试对提高软件质量毫无价值。如果我们站在用户的角度，替他们设想，就应当把测试活动的目标对准揭露程序中存在的错误。在选取测试用例时，考虑那些易于发现程序错误的数据。鉴于此，Grenford J. Myers 就软件测试目的提出以下观点： 1）测试是程序的执行过程，目的在于发现错误； 2）一个好的测试用例在于能发现至今未发现的错误； 3）一个成功的测试是发现了至今未发现的错误的测试。 这几句话的意思就是说，设计测试的目标是想以最少的时间和人力系统地找出软件中潜在的各种错误和缺陷。如果我们成功地实施了测试，就能够发现软件中的错误。测试的附带收获是，它能够证明软件的功能和性能与需求说明相符合。此外，实施测试收集到的测试结果数据为可靠性分析提供了依据。这里，特别需要说明的是，测试不能表明软件中不存在错误，它只能说明软件中存在错误。 根据这样的测试目的，软件测试的原则应该是： 1）[[\\h|应当把“尽早地和不断地进行软件测试”作为软件开发者的座右铭]]。由于原始问题的复杂性，软件本身的复杂性和抽象性，软件开发各个阶段工作的多样性，以及参加开发的各种层次人员之间工作的配合关系等因素，使得开发的每个环节都可能产生错误。所以我们不应把软件测试仅仅看成是软件开发的一个独立阶段，而应当把它贯穿到软件开发的各个阶段中。坚持在软件开发的各个阶段实施技术评审，这样才能在开发过程中尽早发现和预防错误，把出现的错误克服在早期，以提高软件质量。 2）测试用例应由测试输入数据和与之对应的预期输出结果这两部分组成。测试以前应当根据测试的要求选择测试用例（test case），以备测试过程中使用。测试用例主要用来检验程序员编制的程序，因此不但需要测试的输入数据，而且需要针对这些输入数据相对应的预期输出结果，作为检验实测结果的基准。 3）程序员应避免检查自己的程序。程序员应尽可能避免测试自己编写的程序，程序开发小组也应尽可能避免测试本小组开发的程序。如果条件允许，最好建立独立的软件测试小组或测试机构。这是因为人们常常由于各种原因具有一种不愿否定自己工作的心理，认为揭露自己程序中的问题总不是一件愉快的事。这一心理状态就成为客观测试自己程序的障碍。另外，程序员对软件规格说",
+          "domNodes": 2816,
+          "heap": 11171141,
+          "pageErrors": [],
+          "cspViolations": []
+        },
+        "r1": {
+          "mode": "full",
+          "windowingEffective": false,
+          "coverage": {
+            "total": 555,
+            "touched": 555,
+            "materialized": 555,
+            "unmaterialized": 0
+          },
+          "counts": {
+            "headings": 72,
+            "tables": 12,
+            "tableRows": 88,
+            "code": 23,
+            "math": 0,
+            "mermaid": 0,
+            "links": 72,
+            "images": 0,
+            "lists": 8,
+            "tasks": 0
+          }
+        },
+        "scroll": {
+          "total": 555,
+          "touched": 555,
+          "materialized": 555,
+          "unmaterialized": 0,
+          "counts": {
+            "headings": 72,
+            "tables": 12,
+            "tableRows": 88,
+            "code": 23,
+            "math": 0,
+            "mermaid": 0,
+            "links": 72,
+            "images": 0,
+            "lists": 8,
+            "tasks": 0
+          }
+        },
+        "hot": {
+          "state": "ready",
+          "startedAt": 2062.100000023842,
+          "readyAt": 2092.600000023842,
+          "elapsedMs": 30.5,
+          "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+          "engine": "s1a"
+        },
+        "afterSwitch": {
+          "engine": "s1a",
+          "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 573,
+          "counts": {
+            "headings": 72,
+            "tables": 12,
+            "tableRows": 88,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 72,
+            "code": 46,
+            "taskItems": 0,
+            "lists": 8
+          },
+          "text": "软件测试方法# 软件系统的开发体现了人们智力劳动的成果。在软件开发过程中，尽管人们利用了许多旨在改进和保证软件质量的方法去分析、设计和实现软件，但难免会在工作中犯这样那样的错误。这样，在软件产品中就会隐藏着许多错误和缺陷，对于规模大、复杂性高的软件更是如此。在这些错误中，有些甚至是致命的，如果不排除，就会导致财产乃至生命的重大损失。例如，早在1963年美国发生了这样一件事：一个FORTRAN程序的循环语句 DO 5 I = 1, 3 被误写为 DO 5 I = 1.3 由于空格对 FORTRAN 编译程序没有实际意义，误写的语句被当作了赋值语句 DO5I = 1.3 这里“，”被误写为“.”，系统运行后程序中这个一点之差致使飞往火星的火箭爆炸，造成1000万美元的损失。这种情况迫使人们必须认真计划并彻底地进行软件测试。 10.1 软件测试的基本概念# 10.1.1 什么是软件测试# 为了保证软件的质量和可靠性，人们力求在分析、设计等各个开发阶段结束之前，对软件进行严格的技术评审。但即使如此，由于人们本身能力的[[\\h:red|局限性]]，审查还不能发现所有的错误和缺陷。而且在编码阶段还会引进大量的错误。这些错误和缺陷如果在软件交付后且投入生产性运行之前不能加以排除的话，在运行中迟早会暴露出来。但到那时，不仅改正这些错误的代价更高，而且往往造成很恶劣的后果。 软件测试是在软件投入生产性运行之前，对软件需求分析、设计规格说明和编码的最终复审，是软件质量控制的关键步骤。如果给软件测试下定义的话，可以这样讲：软件测试是为了发现错误而执行程序的过程。或者说，软件测试是根据软件开发各阶段的规格说明和程序的内部结构而精心设计一批测试用例（即输入数据及其预期的输出结果），并利用这些测试用例去运行程序，以发现程序错误的过程。 现在，软件开发机构将研制力量的40%以上投入到软件测试之中的事例越来越多。特殊情况下，对于性命攸关的软件，例如飞行控制、核反应堆监控软件等，其测试费用甚至高达所有其他软件工程阶段费用总和的3～5倍。 10.1.2 软件测试的目的和原则# 基于不同的立场，存在着两种完全不同的测试目的。从用户的角度出发，一般希望通过软件测试检验软件中隐藏的错误和缺陷，以考虑是否可以接受该产品。而从软件开发者的角度出发，则希望测试成为表明软件产品中不存在错误的过程，验证该软件已正确地实现了用户的要求，确立人们对软件质量的信心。因此，他们会选择那些导致程序失效概率小的测试用例，回避那些易于暴露程序错误的测试用例。显然，这样的测试对提高软件质量毫无价值。如果我们站在用户的角度，替他们设想，就应当把测试活动的目标对准揭露程序中存在的错误。在选取测试用例时，考虑那些易于发现程序错误的数据。鉴于此，Grenford J. Myers 就软件测试目的提出以下观点： 1）测试是程序的执行过程，目的在于发现错误； 2）一个好的测试用例在于能发现至今未发现的错误； 3）一个成功的测试是发现了至今未发现的错误的测试。 这几句话的意思就是说，设计测试的目标是想以最少的时间和人力系统地找出软件中潜在的各种错误和缺陷。如果我们成功地实施了测试，就能够发现软件中的错误。测试的附带收获是，它能够证明软件的功能和性能与需求说明相符合。此外，实施测试收集到的测试结果数据为可靠性分析提供了依据。这里，特别需要说明的是，测试不能表明软件中不存在错误，它只能说明软件中存在错误。 根据这样的测试目的，软件测试的原则应该是： 1）[[\\h|应当把“尽早地和不断地进行软件测试”作为软件开发者的座右铭]]。由于原始问题的复杂性，软件本身的复杂性和抽象性，软件开发各个阶段工作的多样性，以及参加开发的各种层次人员之间工作的配合关系等因素，使得开发的每个环节都可能产生错误。所以我们不应把软件测试仅仅看成是软件开发的一个独立阶段，而应当把它贯穿到软件开发的各个阶段中。坚持在软件开发的各个阶段实施技术评审，这样才能在开发过程中尽早发现和预防错误，把出现的错误克服在早期，以提高软件质量。 2）测试用例应由测试输入数据和与之对应的预期输出结果这两部分组成。测试以前应当根据测试的要求选择测试用例（test case），以备测试过程中使用。测试用例主要用来检验程序员编制的程序，因此不但需要测试的输入数据，而且需要针对这些输入数据相对应的预期输出结果，作为检验实测结果的基准。 3）程序员应避免检查自己的程序。程序员应尽可能避免测试自己编写的程序，程序开发小组也应尽可能避免测试本小组开发的程序。如果条件允许，最好建立独立的软件测试小组或测试机构。这是因为人们常常由于各种原因具有一种不愿否定自己工作的心理，认为揭露自己程序中的问题总不是一件愉快的事。这一心理状态就成为客观测试自己程序的障碍。另外，程序员对软件规格说",
+          "domNodes": 2816,
+          "heap": 12520188,
+          "pageErrors": [],
+          "cspViolations": []
+        }
+      },
+      {
+        "run": 1,
+        "ready": {
+          "state": "ready",
+          "startedAt": 325.7000000476837,
+          "readyAt": 546.2000000476837,
+          "elapsedMs": 220.5,
+          "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+          "engine": "s1a",
+          "wallMs": 220.5
+        },
+        "initial": {
+          "engine": "s1a",
+          "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 573,
+          "counts": {
+            "headings": 72,
+            "tables": 12,
+            "tableRows": 88,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 72,
+            "code": 46,
+            "taskItems": 0,
+            "lists": 8
+          },
+          "text": "软件测试方法# 软件系统的开发体现了人们智力劳动的成果。在软件开发过程中，尽管人们利用了许多旨在改进和保证软件质量的方法去分析、设计和实现软件，但难免会在工作中犯这样那样的错误。这样，在软件产品中就会隐藏着许多错误和缺陷，对于规模大、复杂性高的软件更是如此。在这些错误中，有些甚至是致命的，如果不排除，就会导致财产乃至生命的重大损失。例如，早在1963年美国发生了这样一件事：一个FORTRAN程序的循环语句 DO 5 I = 1, 3 被误写为 DO 5 I = 1.3 由于空格对 FORTRAN 编译程序没有实际意义，误写的语句被当作了赋值语句 DO5I = 1.3 这里“，”被误写为“.”，系统运行后程序中这个一点之差致使飞往火星的火箭爆炸，造成1000万美元的损失。这种情况迫使人们必须认真计划并彻底地进行软件测试。 10.1 软件测试的基本概念# 10.1.1 什么是软件测试# 为了保证软件的质量和可靠性，人们力求在分析、设计等各个开发阶段结束之前，对软件进行严格的技术评审。但即使如此，由于人们本身能力的[[\\h:red|局限性]]，审查还不能发现所有的错误和缺陷。而且在编码阶段还会引进大量的错误。这些错误和缺陷如果在软件交付后且投入生产性运行之前不能加以排除的话，在运行中迟早会暴露出来。但到那时，不仅改正这些错误的代价更高，而且往往造成很恶劣的后果。 软件测试是在软件投入生产性运行之前，对软件需求分析、设计规格说明和编码的最终复审，是软件质量控制的关键步骤。如果给软件测试下定义的话，可以这样讲：软件测试是为了发现错误而执行程序的过程。或者说，软件测试是根据软件开发各阶段的规格说明和程序的内部结构而精心设计一批测试用例（即输入数据及其预期的输出结果），并利用这些测试用例去运行程序，以发现程序错误的过程。 现在，软件开发机构将研制力量的40%以上投入到软件测试之中的事例越来越多。特殊情况下，对于性命攸关的软件，例如飞行控制、核反应堆监控软件等，其测试费用甚至高达所有其他软件工程阶段费用总和的3～5倍。 10.1.2 软件测试的目的和原则# 基于不同的立场，存在着两种完全不同的测试目的。从用户的角度出发，一般希望通过软件测试检验软件中隐藏的错误和缺陷，以考虑是否可以接受该产品。而从软件开发者的角度出发，则希望测试成为表明软件产品中不存在错误的过程，验证该软件已正确地实现了用户的要求，确立人们对软件质量的信心。因此，他们会选择那些导致程序失效概率小的测试用例，回避那些易于暴露程序错误的测试用例。显然，这样的测试对提高软件质量毫无价值。如果我们站在用户的角度，替他们设想，就应当把测试活动的目标对准揭露程序中存在的错误。在选取测试用例时，考虑那些易于发现程序错误的数据。鉴于此，Grenford J. Myers 就软件测试目的提出以下观点： 1）测试是程序的执行过程，目的在于发现错误； 2）一个好的测试用例在于能发现至今未发现的错误； 3）一个成功的测试是发现了至今未发现的错误的测试。 这几句话的意思就是说，设计测试的目标是想以最少的时间和人力系统地找出软件中潜在的各种错误和缺陷。如果我们成功地实施了测试，就能够发现软件中的错误。测试的附带收获是，它能够证明软件的功能和性能与需求说明相符合。此外，实施测试收集到的测试结果数据为可靠性分析提供了依据。这里，特别需要说明的是，测试不能表明软件中不存在错误，它只能说明软件中存在错误。 根据这样的测试目的，软件测试的原则应该是： 1）[[\\h|应当把“尽早地和不断地进行软件测试”作为软件开发者的座右铭]]。由于原始问题的复杂性，软件本身的复杂性和抽象性，软件开发各个阶段工作的多样性，以及参加开发的各种层次人员之间工作的配合关系等因素，使得开发的每个环节都可能产生错误。所以我们不应把软件测试仅仅看成是软件开发的一个独立阶段，而应当把它贯穿到软件开发的各个阶段中。坚持在软件开发的各个阶段实施技术评审，这样才能在开发过程中尽早发现和预防错误，把出现的错误克服在早期，以提高软件质量。 2）测试用例应由测试输入数据和与之对应的预期输出结果这两部分组成。测试以前应当根据测试的要求选择测试用例（test case），以备测试过程中使用。测试用例主要用来检验程序员编制的程序，因此不但需要测试的输入数据，而且需要针对这些输入数据相对应的预期输出结果，作为检验实测结果的基准。 3）程序员应避免检查自己的程序。程序员应尽可能避免测试自己编写的程序，程序开发小组也应尽可能避免测试本小组开发的程序。如果条件允许，最好建立独立的软件测试小组或测试机构。这是因为人们常常由于各种原因具有一种不愿否定自己工作的心理，认为揭露自己程序中的问题总不是一件愉快的事。这一心理状态就成为客观测试自己程序的障碍。另外，程序员对软件规格说",
+          "domNodes": 2816,
+          "heap": 11136649,
+          "pageErrors": [],
+          "cspViolations": []
+        },
+        "r1": {
+          "mode": "full",
+          "windowingEffective": false,
+          "coverage": {
+            "total": 555,
+            "touched": 555,
+            "materialized": 555,
+            "unmaterialized": 0
+          },
+          "counts": {
+            "headings": 72,
+            "tables": 12,
+            "tableRows": 88,
+            "code": 23,
+            "math": 0,
+            "mermaid": 0,
+            "links": 72,
+            "images": 0,
+            "lists": 8,
+            "tasks": 0
+          }
+        },
+        "scroll": {
+          "total": 555,
+          "touched": 555,
+          "materialized": 555,
+          "unmaterialized": 0,
+          "counts": {
+            "headings": 72,
+            "tables": 12,
+            "tableRows": 88,
+            "code": 23,
+            "math": 0,
+            "mermaid": 0,
+            "links": 72,
+            "images": 0,
+            "lists": 8,
+            "tasks": 0
+          }
+        },
+        "hot": {
+          "state": "ready",
+          "startedAt": 2074.100000023842,
+          "readyAt": 2103.600000023842,
+          "elapsedMs": 29.5,
+          "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+          "engine": "s1a"
+        },
+        "afterSwitch": {
+          "engine": "s1a",
+          "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 573,
+          "counts": {
+            "headings": 72,
+            "tables": 12,
+            "tableRows": 88,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 72,
+            "code": 46,
+            "taskItems": 0,
+            "lists": 8
+          },
+          "text": "软件测试方法# 软件系统的开发体现了人们智力劳动的成果。在软件开发过程中，尽管人们利用了许多旨在改进和保证软件质量的方法去分析、设计和实现软件，但难免会在工作中犯这样那样的错误。这样，在软件产品中就会隐藏着许多错误和缺陷，对于规模大、复杂性高的软件更是如此。在这些错误中，有些甚至是致命的，如果不排除，就会导致财产乃至生命的重大损失。例如，早在1963年美国发生了这样一件事：一个FORTRAN程序的循环语句 DO 5 I = 1, 3 被误写为 DO 5 I = 1.3 由于空格对 FORTRAN 编译程序没有实际意义，误写的语句被当作了赋值语句 DO5I = 1.3 这里“，”被误写为“.”，系统运行后程序中这个一点之差致使飞往火星的火箭爆炸，造成1000万美元的损失。这种情况迫使人们必须认真计划并彻底地进行软件测试。 10.1 软件测试的基本概念# 10.1.1 什么是软件测试# 为了保证软件的质量和可靠性，人们力求在分析、设计等各个开发阶段结束之前，对软件进行严格的技术评审。但即使如此，由于人们本身能力的[[\\h:red|局限性]]，审查还不能发现所有的错误和缺陷。而且在编码阶段还会引进大量的错误。这些错误和缺陷如果在软件交付后且投入生产性运行之前不能加以排除的话，在运行中迟早会暴露出来。但到那时，不仅改正这些错误的代价更高，而且往往造成很恶劣的后果。 软件测试是在软件投入生产性运行之前，对软件需求分析、设计规格说明和编码的最终复审，是软件质量控制的关键步骤。如果给软件测试下定义的话，可以这样讲：软件测试是为了发现错误而执行程序的过程。或者说，软件测试是根据软件开发各阶段的规格说明和程序的内部结构而精心设计一批测试用例（即输入数据及其预期的输出结果），并利用这些测试用例去运行程序，以发现程序错误的过程。 现在，软件开发机构将研制力量的40%以上投入到软件测试之中的事例越来越多。特殊情况下，对于性命攸关的软件，例如飞行控制、核反应堆监控软件等，其测试费用甚至高达所有其他软件工程阶段费用总和的3～5倍。 10.1.2 软件测试的目的和原则# 基于不同的立场，存在着两种完全不同的测试目的。从用户的角度出发，一般希望通过软件测试检验软件中隐藏的错误和缺陷，以考虑是否可以接受该产品。而从软件开发者的角度出发，则希望测试成为表明软件产品中不存在错误的过程，验证该软件已正确地实现了用户的要求，确立人们对软件质量的信心。因此，他们会选择那些导致程序失效概率小的测试用例，回避那些易于暴露程序错误的测试用例。显然，这样的测试对提高软件质量毫无价值。如果我们站在用户的角度，替他们设想，就应当把测试活动的目标对准揭露程序中存在的错误。在选取测试用例时，考虑那些易于发现程序错误的数据。鉴于此，Grenford J. Myers 就软件测试目的提出以下观点： 1）测试是程序的执行过程，目的在于发现错误； 2）一个好的测试用例在于能发现至今未发现的错误； 3）一个成功的测试是发现了至今未发现的错误的测试。 这几句话的意思就是说，设计测试的目标是想以最少的时间和人力系统地找出软件中潜在的各种错误和缺陷。如果我们成功地实施了测试，就能够发现软件中的错误。测试的附带收获是，它能够证明软件的功能和性能与需求说明相符合。此外，实施测试收集到的测试结果数据为可靠性分析提供了依据。这里，特别需要说明的是，测试不能表明软件中不存在错误，它只能说明软件中存在错误。 根据这样的测试目的，软件测试的原则应该是： 1）[[\\h|应当把“尽早地和不断地进行软件测试”作为软件开发者的座右铭]]。由于原始问题的复杂性，软件本身的复杂性和抽象性，软件开发各个阶段工作的多样性，以及参加开发的各种层次人员之间工作的配合关系等因素，使得开发的每个环节都可能产生错误。所以我们不应把软件测试仅仅看成是软件开发的一个独立阶段，而应当把它贯穿到软件开发的各个阶段中。坚持在软件开发的各个阶段实施技术评审，这样才能在开发过程中尽早发现和预防错误，把出现的错误克服在早期，以提高软件质量。 2）测试用例应由测试输入数据和与之对应的预期输出结果这两部分组成。测试以前应当根据测试的要求选择测试用例（test case），以备测试过程中使用。测试用例主要用来检验程序员编制的程序，因此不但需要测试的输入数据，而且需要针对这些输入数据相对应的预期输出结果，作为检验实测结果的基准。 3）程序员应避免检查自己的程序。程序员应尽可能避免测试自己编写的程序，程序开发小组也应尽可能避免测试本小组开发的程序。如果条件允许，最好建立独立的软件测试小组或测试机构。这是因为人们常常由于各种原因具有一种不愿否定自己工作的心理，认为揭露自己程序中的问题总不是一件愉快的事。这一心理状态就成为客观测试自己程序的障碍。另外，程序员对软件规格说",
+          "domNodes": 2816,
+          "heap": 12490964,
+          "pageErrors": [],
+          "cspViolations": []
+        }
+      }
+    ],
+    "r1": {
+      "mode": "full",
+      "windowingEffective": false,
+      "coverage": {
+        "total": 555,
+        "touched": 555,
+        "materialized": 555,
+        "unmaterialized": 0
+      },
+      "counts": {
+        "headings": 72,
+        "tables": 12,
+        "tableRows": 88,
+        "code": 23,
+        "math": 0,
+        "mermaid": 0,
+        "links": 72,
+        "images": 0,
+        "lists": 8,
+        "tasks": 0
+      }
+    },
+    "p1": [
+      {
+        "run": 1,
+        "elapsedMs": 222.29999995231628,
+        "state": "ready",
+        "coldMethod": "new-process"
+      },
+      {
+        "run": 1,
+        "elapsedMs": 230.79999995231628,
+        "state": "ready",
+        "coldMethod": "new-process"
+      },
+      {
+        "run": 1,
+        "elapsedMs": 220.5,
+        "state": "ready",
+        "coldMethod": "new-process"
+      }
+    ],
+    "p2": [
+      {
+        "run": 1,
+        "elapsedMs": 30.399999976158142,
+        "wallMs": 67,
+        "state": "ready",
+        "cache": null
+      },
+      {
+        "run": 1,
+        "elapsedMs": 30.5,
+        "wallMs": 66,
+        "state": "ready",
+        "cache": null
+      },
+      {
+        "run": 1,
+        "elapsedMs": 29.5,
+        "wallMs": 67,
+        "state": "ready",
+        "cache": null
+      }
+    ],
+    "p3": [
+      {
+        "run": 1,
+        "phases": {
+          "afterOpen": {
+            "phase": "after-open",
+            "heap": 14745754,
+            "dom": 2816,
+            "blockCount": 573,
+            "windowTotal": 0
+          },
+          "duringScroll": [
+            {
+              "at": 0,
+              "phase": "during-scroll",
+              "heap": 14745754,
+              "dom": 2816,
+              "time": 602,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 20,
+              "phase": "during-scroll",
+              "heap": 14745754,
+              "dom": 2816,
+              "time": 618.8000000715256,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 40,
+              "phase": "during-scroll",
+              "heap": 15157253,
+              "dom": 2816,
+              "time": 635.3000000715256,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 60,
+              "phase": "during-scroll",
+              "heap": 15157253,
+              "dom": 2816,
+              "time": 652.4000000953674,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 80,
+              "phase": "during-scroll",
+              "heap": 15157253,
+              "dom": 2816,
+              "time": 668.5,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 100,
+              "phase": "during-scroll",
+              "heap": 15157253,
+              "dom": 2816,
+              "time": 685.1000000238419,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 120,
+              "phase": "during-scroll",
+              "heap": 15582421,
+              "dom": 2816,
+              "time": 700.9000000953674,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 140,
+              "phase": "during-scroll",
+              "heap": 15582421,
+              "dom": 2816,
+              "time": 717.6000000238419,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 160,
+              "phase": "during-scroll",
+              "heap": 15582421,
+              "dom": 2816,
+              "time": 735.1000000238419,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 180,
+              "phase": "during-scroll",
+              "heap": 15898661,
+              "dom": 2816,
+              "time": 751.4000000953674,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 200,
+              "phase": "during-scroll",
+              "heap": 15898661,
+              "dom": 2816,
+              "time": 768,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 220,
+              "phase": "during-scroll",
+              "heap": 15898661,
+              "dom": 2816,
+              "time": 785.6000000238419,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 240,
+              "phase": "during-scroll",
+              "heap": 16207953,
+              "dom": 2816,
+              "time": 801.9000000953674,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 260,
+              "phase": "during-scroll",
+              "heap": 16207953,
+              "dom": 2816,
+              "time": 818.5,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 280,
+              "phase": "during-scroll",
+              "heap": 16207953,
+              "dom": 2816,
+              "time": 835.2000000476837,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 300,
+              "phase": "during-scroll",
+              "heap": 16516761,
+              "dom": 2816,
+              "time": 852.7000000476837,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 320,
+              "phase": "during-scroll",
+              "heap": 16516761,
+              "dom": 2816,
+              "time": 868.8000000715256,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 340,
+              "phase": "during-scroll",
+              "heap": 16516761,
+              "dom": 2816,
+              "time": 885.4000000953674,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 360,
+              "phase": "during-scroll",
+              "heap": 16516761,
+              "dom": 2816,
+              "time": 901.4000000953674,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 380,
+              "phase": "during-scroll",
+              "heap": 13497577,
+              "dom": 2816,
+              "time": 918.8000000715256,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 400,
+              "phase": "during-scroll",
+              "heap": 13497577,
+              "dom": 2816,
+              "time": 934.9000000953674,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 420,
+              "phase": "during-scroll",
+              "heap": 13497577,
+              "dom": 2816,
+              "time": 951.2000000476837,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 440,
+              "phase": "during-scroll",
+              "heap": 13806417,
+              "dom": 2816,
+              "time": 968.9000000953674,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 460,
+              "phase": "during-scroll",
+              "heap": 13806417,
+              "dom": 2816,
+              "time": 984.5,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 480,
+              "phase": "during-scroll",
+              "heap": 13806417,
+              "dom": 2816,
+              "time": 1001.1000000238419,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 500,
+              "phase": "during-scroll",
+              "heap": 13806417,
+              "dom": 2816,
+              "time": 1018.7000000476837,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 520,
+              "phase": "during-scroll",
+              "heap": 14635497,
+              "dom": 2816,
+              "time": 1035.1000000238419,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 540,
+              "phase": "during-scroll",
+              "heap": 14635497,
+              "dom": 2816,
+              "time": 1051.1000000238419,
+              "windowRange": null,
+              "materialized": 0
+            }
+          ],
+          "stable": {
+            "phase": "stable",
+            "heap": 15507661,
+            "dom": 2816,
+            "blockCount": 573
+          },
+          "afterTabSwitch": {
+            "phase": "after-tab-switch",
+            "heap": 16051521,
+            "dom": 2816,
+            "blockCount": 573
+          }
+        }
+      },
+      {
+        "run": 1,
+        "phases": {
+          "afterOpen": {
+            "phase": "after-open",
+            "heap": 11171141,
+            "dom": 2816,
+            "blockCount": 573,
+            "windowTotal": 0
+          },
+          "duringScroll": [
+            {
+              "at": 0,
+              "phase": "during-scroll",
+              "heap": 11171141,
+              "dom": 2816,
+              "time": 562.4000000953674,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 20,
+              "phase": "during-scroll",
+              "heap": 11171141,
+              "dom": 2816,
+              "time": 579.8000000715256,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 40,
+              "phase": "during-scroll",
+              "heap": 11171141,
+              "dom": 2816,
+              "time": 595.7000000476837,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 60,
+              "phase": "during-scroll",
+              "heap": 11697360,
+              "dom": 2816,
+              "time": 612.2000000476837,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 80,
+              "phase": "during-scroll",
+              "heap": 11697360,
+              "dom": 2816,
+              "time": 629.5,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 100,
+              "phase": "during-scroll",
+              "heap": 11697360,
+              "dom": 2816,
+              "time": 646.1000000238419,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 120,
+              "phase": "during-scroll",
+              "heap": 12007628,
+              "dom": 2816,
+              "time": 662.2000000476837,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 140,
+              "phase": "during-scroll",
+              "heap": 12007628,
+              "dom": 2816,
+              "time": 680.5,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 160,
+              "phase": "during-scroll",
+              "heap": 12007628,
+              "dom": 2816,
+              "time": 696.2000000476837,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 180,
+              "phase": "during-scroll",
+              "heap": 12323892,
+              "dom": 2816,
+              "time": 713.2000000476837,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 200,
+              "phase": "during-scroll",
+              "heap": 12323892,
+              "dom": 2816,
+              "time": 729.4000000953674,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 220,
+              "phase": "during-scroll",
+              "heap": 12323892,
+              "dom": 2816,
+              "time": 745.8000000715256,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 240,
+              "phase": "during-scroll",
+              "heap": 12323892,
+              "dom": 2816,
+              "time": 762.6000000238419,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 260,
+              "phase": "during-scroll",
+              "heap": 12736160,
+              "dom": 2816,
+              "time": 779.4000000953674,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 280,
+              "phase": "during-scroll",
+              "heap": 12736160,
+              "dom": 2816,
+              "time": 795.8000000715256,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 300,
+              "phase": "during-scroll",
+              "heap": 12736160,
+              "dom": 2816,
+              "time": 812.9000000953674,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 320,
+              "phase": "during-scroll",
+              "heap": 9676708,
+              "dom": 2816,
+              "time": 830,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 340,
+              "phase": "during-scroll",
+              "heap": 9676708,
+              "dom": 2816,
+              "time": 846.2000000476837,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 360,
+              "phase": "during-scroll",
+              "heap": 9676708,
+              "dom": 2816,
+              "time": 862.9000000953674,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 380,
+              "phase": "during-scroll",
+              "heap": 9676708,
+              "dom": 2816,
+              "time": 879.2000000476837,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 400,
+              "phase": "during-scroll",
+              "heap": 10088708,
+              "dom": 2816,
+              "time": 895.5,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 420,
+              "phase": "during-scroll",
+              "heap": 10088708,
+              "dom": 2816,
+              "time": 912.7000000476837,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 440,
+              "phase": "during-scroll",
+              "heap": 10088708,
+              "dom": 2816,
+              "time": 929.9000000953674,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 460,
+              "phase": "during-scroll",
+              "heap": 10397540,
+              "dom": 2816,
+              "time": 946.2000000476837,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 480,
+              "phase": "during-scroll",
+              "heap": 10397540,
+              "dom": 2816,
+              "time": 963,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 500,
+              "phase": "during-scroll",
+              "heap": 10397540,
+              "dom": 2816,
+              "time": 979,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 520,
+              "phase": "during-scroll",
+              "heap": 10397540,
+              "dom": 2816,
+              "time": 995.7000000476837,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 540,
+              "phase": "during-scroll",
+              "heap": 11277956,
+              "dom": 2816,
+              "time": 1012.3000000715256,
+              "windowRange": null,
+              "materialized": 0
+            }
+          ],
+          "stable": {
+            "phase": "stable",
+            "heap": 12047256,
+            "dom": 2816,
+            "blockCount": 573
+          },
+          "afterTabSwitch": {
+            "phase": "after-tab-switch",
+            "heap": 12520188,
+            "dom": 2816,
+            "blockCount": 573
+          }
+        }
+      },
+      {
+        "run": 1,
+        "phases": {
+          "afterOpen": {
+            "phase": "after-open",
+            "heap": 11136649,
+            "dom": 2816,
+            "blockCount": 573,
+            "windowTotal": 0
+          },
+          "duringScroll": [
+            {
+              "at": 0,
+              "phase": "during-scroll",
+              "heap": 11136649,
+              "dom": 2816,
+              "time": 566.5,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 20,
+              "phase": "during-scroll",
+              "heap": 11136649,
+              "dom": 2816,
+              "time": 582.3999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 40,
+              "phase": "during-scroll",
+              "heap": 11552152,
+              "dom": 2816,
+              "time": 599.5,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 60,
+              "phase": "during-scroll",
+              "heap": 11552152,
+              "dom": 2816,
+              "time": 616,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 80,
+              "phase": "during-scroll",
+              "heap": 11552152,
+              "dom": 2816,
+              "time": 633.3999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 100,
+              "phase": "during-scroll",
+              "heap": 11552152,
+              "dom": 2816,
+              "time": 648.5,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 120,
+              "phase": "during-scroll",
+              "heap": 11977304,
+              "dom": 2816,
+              "time": 666,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 140,
+              "phase": "during-scroll",
+              "heap": 11977304,
+              "dom": 2816,
+              "time": 683.2999999523163,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 160,
+              "phase": "during-scroll",
+              "heap": 11977304,
+              "dom": 2816,
+              "time": 699.2000000476837,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 180,
+              "phase": "during-scroll",
+              "heap": 12293512,
+              "dom": 2816,
+              "time": 716.1000000238419,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 200,
+              "phase": "during-scroll",
+              "heap": 12293512,
+              "dom": 2816,
+              "time": 732.6000000238419,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 220,
+              "phase": "during-scroll",
+              "heap": 12293512,
+              "dom": 2816,
+              "time": 748.3999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 240,
+              "phase": "during-scroll",
+              "heap": 12293512,
+              "dom": 2816,
+              "time": 765.7000000476837,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 260,
+              "phase": "during-scroll",
+              "heap": 12705812,
+              "dom": 2816,
+              "time": 782.6000000238419,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 280,
+              "phase": "during-scroll",
+              "heap": 12705812,
+              "dom": 2816,
+              "time": 800.1000000238419,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 300,
+              "phase": "during-scroll",
+              "heap": 12705812,
+              "dom": 2816,
+              "time": 817,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 320,
+              "phase": "during-scroll",
+              "heap": 9643420,
+              "dom": 2816,
+              "time": 832.8999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 340,
+              "phase": "during-scroll",
+              "heap": 9643420,
+              "dom": 2816,
+              "time": 848.6000000238419,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 360,
+              "phase": "during-scroll",
+              "heap": 9643420,
+              "dom": 2816,
+              "time": 865.8999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 380,
+              "phase": "during-scroll",
+              "heap": 9643420,
+              "dom": 2816,
+              "time": 881.8999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 400,
+              "phase": "during-scroll",
+              "heap": 10055380,
+              "dom": 2816,
+              "time": 899,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 420,
+              "phase": "during-scroll",
+              "heap": 10055380,
+              "dom": 2816,
+              "time": 916.1000000238419,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 440,
+              "phase": "during-scroll",
+              "heap": 10055380,
+              "dom": 2816,
+              "time": 932.3999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 460,
+              "phase": "during-scroll",
+              "heap": 10364164,
+              "dom": 2816,
+              "time": 949.1000000238419,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 480,
+              "phase": "during-scroll",
+              "heap": 10364164,
+              "dom": 2816,
+              "time": 966,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 500,
+              "phase": "during-scroll",
+              "heap": 10364164,
+              "dom": 2816,
+              "time": 982.5,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 520,
+              "phase": "during-scroll",
+              "heap": 10364164,
+              "dom": 2816,
+              "time": 998.7999999523163,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 540,
+              "phase": "during-scroll",
+              "heap": 11193180,
+              "dom": 2816,
+              "time": 1016.2000000476837,
+              "windowRange": null,
+              "materialized": 0
+            }
+          ],
+          "stable": {
+            "phase": "stable",
+            "heap": 11962540,
+            "dom": 2816,
+            "blockCount": 573
+          },
+          "afterTabSwitch": {
+            "phase": "after-tab-switch",
+            "heap": 12490964,
+            "dom": 2816,
+            "blockCount": 573
+          }
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "R1-windowed first cold run; P1/P3 3 new-process runs; P2 hot switch per run."
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "ready": {
+        "state": "ready",
+        "startedAt": 359.7000000476837,
+        "readyAt": 582,
+        "elapsedMs": 222.29999995231628,
+        "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+        "engine": "s1a",
+        "wallMs": 222.29999995231628
+      },
+      "initial": {
+        "engine": "s1a",
+        "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 573,
+        "counts": {
+          "headings": 72,
+          "tables": 12,
+          "tableRows": 88,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 72,
+          "code": 46,
+          "taskItems": 0,
+          "lists": 8
+        },
+        "text": "软件测试方法# 软件系统的开发体现了人们智力劳动的成果。在软件开发过程中，尽管人们利用了许多旨在改进和保证软件质量的方法去分析、设计和实现软件，但难免会在工作中犯这样那样的错误。这样，在软件产品中就会隐藏着许多错误和缺陷，对于规模大、复杂性高的软件更是如此。在这些错误中，有些甚至是致命的，如果不排除，就会导致财产乃至生命的重大损失。例如，早在1963年美国发生了这样一件事：一个FORTRAN程序的循环语句 DO 5 I = 1, 3 被误写为 DO 5 I = 1.3 由于空格对 FORTRAN 编译程序没有实际意义，误写的语句被当作了赋值语句 DO5I = 1.3 这里“，”被误写为“.”，系统运行后程序中这个一点之差致使飞往火星的火箭爆炸，造成1000万美元的损失。这种情况迫使人们必须认真计划并彻底地进行软件测试。 10.1 软件测试的基本概念# 10.1.1 什么是软件测试# 为了保证软件的质量和可靠性，人们力求在分析、设计等各个开发阶段结束之前，对软件进行严格的技术评审。但即使如此，由于人们本身能力的[[\\h:red|局限性]]，审查还不能发现所有的错误和缺陷。而且在编码阶段还会引进大量的错误。这些错误和缺陷如果在软件交付后且投入生产性运行之前不能加以排除的话，在运行中迟早会暴露出来。但到那时，不仅改正这些错误的代价更高，而且往往造成很恶劣的后果。 软件测试是在软件投入生产性运行之前，对软件需求分析、设计规格说明和编码的最终复审，是软件质量控制的关键步骤。如果给软件测试下定义的话，可以这样讲：软件测试是为了发现错误而执行程序的过程。或者说，软件测试是根据软件开发各阶段的规格说明和程序的内部结构而精心设计一批测试用例（即输入数据及其预期的输出结果），并利用这些测试用例去运行程序，以发现程序错误的过程。 现在，软件开发机构将研制力量的40%以上投入到软件测试之中的事例越来越多。特殊情况下，对于性命攸关的软件，例如飞行控制、核反应堆监控软件等，其测试费用甚至高达所有其他软件工程阶段费用总和的3～5倍。 10.1.2 软件测试的目的和原则# 基于不同的立场，存在着两种完全不同的测试目的。从用户的角度出发，一般希望通过软件测试检验软件中隐藏的错误和缺陷，以考虑是否可以接受该产品。而从软件开发者的角度出发，则希望测试成为表明软件产品中不存在错误的过程，验证该软件已正确地实现了用户的要求，确立人们对软件质量的信心。因此，他们会选择那些导致程序失效概率小的测试用例，回避那些易于暴露程序错误的测试用例。显然，这样的测试对提高软件质量毫无价值。如果我们站在用户的角度，替他们设想，就应当把测试活动的目标对准揭露程序中存在的错误。在选取测试用例时，考虑那些易于发现程序错误的数据。鉴于此，Grenford J. Myers 就软件测试目的提出以下观点： 1）测试是程序的执行过程，目的在于发现错误； 2）一个好的测试用例在于能发现至今未发现的错误； 3）一个成功的测试是发现了至今未发现的错误的测试。 这几句话的意思就是说，设计测试的目标是想以最少的时间和人力系统地找出软件中潜在的各种错误和缺陷。如果我们成功地实施了测试，就能够发现软件中的错误。测试的附带收获是，它能够证明软件的功能和性能与需求说明相符合。此外，实施测试收集到的测试结果数据为可靠性分析提供了依据。这里，特别需要说明的是，测试不能表明软件中不存在错误，它只能说明软件中存在错误。 根据这样的测试目的，软件测试的原则应该是： 1）[[\\h|应当把“尽早地和不断地进行软件测试”作为软件开发者的座右铭]]。由于原始问题的复杂性，软件本身的复杂性和抽象性，软件开发各个阶段工作的多样性，以及参加开发的各种层次人员之间工作的配合关系等因素，使得开发的每个环节都可能产生错误。所以我们不应把软件测试仅仅看成是软件开发的一个独立阶段，而应当把它贯穿到软件开发的各个阶段中。坚持在软件开发的各个阶段实施技术评审，这样才能在开发过程中尽早发现和预防错误，把出现的错误克服在早期，以提高软件质量。 2）测试用例应由测试输入数据和与之对应的预期输出结果这两部分组成。测试以前应当根据测试的要求选择测试用例（test case），以备测试过程中使用。测试用例主要用来检验程序员编制的程序，因此不但需要测试的输入数据，而且需要针对这些输入数据相对应的预期输出结果，作为检验实测结果的基准。 3）程序员应避免检查自己的程序。程序员应尽可能避免测试自己编写的程序，程序开发小组也应尽可能避免测试本小组开发的程序。如果条件允许，最好建立独立的软件测试小组或测试机构。这是因为人们常常由于各种原因具有一种不愿否定自己工作的心理，认为揭露自己程序中的问题总不是一件愉快的事。这一心理状态就成为客观测试自己程序的障碍。另外，程序员对软件规格说",
+        "domNodes": 2816,
+        "heap": 14745754,
+        "pageErrors": [],
+        "cspViolations": []
+      },
+      "r1": {
+        "mode": "full",
+        "windowingEffective": false,
+        "coverage": {
+          "total": 555,
+          "touched": 555,
+          "materialized": 555,
+          "unmaterialized": 0
+        },
+        "counts": {
+          "headings": 72,
+          "tables": 12,
+          "tableRows": 88,
+          "code": 23,
+          "math": 0,
+          "mermaid": 0,
+          "links": 72,
+          "images": 0,
+          "lists": 8,
+          "tasks": 0
+        }
+      },
+      "scroll": {
+        "total": 555,
+        "touched": 555,
+        "materialized": 555,
+        "unmaterialized": 0,
+        "counts": {
+          "headings": 72,
+          "tables": 12,
+          "tableRows": 88,
+          "code": 23,
+          "math": 0,
+          "mermaid": 0,
+          "links": 72,
+          "images": 0,
+          "lists": 8,
+          "tasks": 0
+        }
+      },
+      "hot": {
+        "state": "ready",
+        "startedAt": 2117.9000000953674,
+        "readyAt": 2148.3000000715256,
+        "elapsedMs": 30.399999976158142,
+        "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+        "engine": "s1a"
+      },
+      "afterSwitch": {
+        "engine": "s1a",
+        "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 573,
+        "counts": {
+          "headings": 72,
+          "tables": 12,
+          "tableRows": 88,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 72,
+          "code": 46,
+          "taskItems": 0,
+          "lists": 8
+        },
+        "text": "软件测试方法# 软件系统的开发体现了人们智力劳动的成果。在软件开发过程中，尽管人们利用了许多旨在改进和保证软件质量的方法去分析、设计和实现软件，但难免会在工作中犯这样那样的错误。这样，在软件产品中就会隐藏着许多错误和缺陷，对于规模大、复杂性高的软件更是如此。在这些错误中，有些甚至是致命的，如果不排除，就会导致财产乃至生命的重大损失。例如，早在1963年美国发生了这样一件事：一个FORTRAN程序的循环语句 DO 5 I = 1, 3 被误写为 DO 5 I = 1.3 由于空格对 FORTRAN 编译程序没有实际意义，误写的语句被当作了赋值语句 DO5I = 1.3 这里“，”被误写为“.”，系统运行后程序中这个一点之差致使飞往火星的火箭爆炸，造成1000万美元的损失。这种情况迫使人们必须认真计划并彻底地进行软件测试。 10.1 软件测试的基本概念# 10.1.1 什么是软件测试# 为了保证软件的质量和可靠性，人们力求在分析、设计等各个开发阶段结束之前，对软件进行严格的技术评审。但即使如此，由于人们本身能力的[[\\h:red|局限性]]，审查还不能发现所有的错误和缺陷。而且在编码阶段还会引进大量的错误。这些错误和缺陷如果在软件交付后且投入生产性运行之前不能加以排除的话，在运行中迟早会暴露出来。但到那时，不仅改正这些错误的代价更高，而且往往造成很恶劣的后果。 软件测试是在软件投入生产性运行之前，对软件需求分析、设计规格说明和编码的最终复审，是软件质量控制的关键步骤。如果给软件测试下定义的话，可以这样讲：软件测试是为了发现错误而执行程序的过程。或者说，软件测试是根据软件开发各阶段的规格说明和程序的内部结构而精心设计一批测试用例（即输入数据及其预期的输出结果），并利用这些测试用例去运行程序，以发现程序错误的过程。 现在，软件开发机构将研制力量的40%以上投入到软件测试之中的事例越来越多。特殊情况下，对于性命攸关的软件，例如飞行控制、核反应堆监控软件等，其测试费用甚至高达所有其他软件工程阶段费用总和的3～5倍。 10.1.2 软件测试的目的和原则# 基于不同的立场，存在着两种完全不同的测试目的。从用户的角度出发，一般希望通过软件测试检验软件中隐藏的错误和缺陷，以考虑是否可以接受该产品。而从软件开发者的角度出发，则希望测试成为表明软件产品中不存在错误的过程，验证该软件已正确地实现了用户的要求，确立人们对软件质量的信心。因此，他们会选择那些导致程序失效概率小的测试用例，回避那些易于暴露程序错误的测试用例。显然，这样的测试对提高软件质量毫无价值。如果我们站在用户的角度，替他们设想，就应当把测试活动的目标对准揭露程序中存在的错误。在选取测试用例时，考虑那些易于发现程序错误的数据。鉴于此，Grenford J. Myers 就软件测试目的提出以下观点： 1）测试是程序的执行过程，目的在于发现错误； 2）一个好的测试用例在于能发现至今未发现的错误； 3）一个成功的测试是发现了至今未发现的错误的测试。 这几句话的意思就是说，设计测试的目标是想以最少的时间和人力系统地找出软件中潜在的各种错误和缺陷。如果我们成功地实施了测试，就能够发现软件中的错误。测试的附带收获是，它能够证明软件的功能和性能与需求说明相符合。此外，实施测试收集到的测试结果数据为可靠性分析提供了依据。这里，特别需要说明的是，测试不能表明软件中不存在错误，它只能说明软件中存在错误。 根据这样的测试目的，软件测试的原则应该是： 1）[[\\h|应当把“尽早地和不断地进行软件测试”作为软件开发者的座右铭]]。由于原始问题的复杂性，软件本身的复杂性和抽象性，软件开发各个阶段工作的多样性，以及参加开发的各种层次人员之间工作的配合关系等因素，使得开发的每个环节都可能产生错误。所以我们不应把软件测试仅仅看成是软件开发的一个独立阶段，而应当把它贯穿到软件开发的各个阶段中。坚持在软件开发的各个阶段实施技术评审，这样才能在开发过程中尽早发现和预防错误，把出现的错误克服在早期，以提高软件质量。 2）测试用例应由测试输入数据和与之对应的预期输出结果这两部分组成。测试以前应当根据测试的要求选择测试用例（test case），以备测试过程中使用。测试用例主要用来检验程序员编制的程序，因此不但需要测试的输入数据，而且需要针对这些输入数据相对应的预期输出结果，作为检验实测结果的基准。 3）程序员应避免检查自己的程序。程序员应尽可能避免测试自己编写的程序，程序开发小组也应尽可能避免测试本小组开发的程序。如果条件允许，最好建立独立的软件测试小组或测试机构。这是因为人们常常由于各种原因具有一种不愿否定自己工作的心理，认为揭露自己程序中的问题总不是一件愉快的事。这一心理状态就成为客观测试自己程序的障碍。另外，程序员对软件规格说",
+        "domNodes": 2816,
+        "heap": 16051521,
+        "pageErrors": [],
+        "cspViolations": []
+      }
+    },
+    {
+      "run": 1,
+      "ready": {
+        "state": "ready",
+        "startedAt": 312.90000009536743,
+        "readyAt": 543.7000000476837,
+        "elapsedMs": 230.79999995231628,
+        "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+        "engine": "s1a",
+        "wallMs": 230.79999995231628
+      },
+      "initial": {
+        "engine": "s1a",
+        "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 573,
+        "counts": {
+          "headings": 72,
+          "tables": 12,
+          "tableRows": 88,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 72,
+          "code": 46,
+          "taskItems": 0,
+          "lists": 8
+        },
+        "text": "软件测试方法# 软件系统的开发体现了人们智力劳动的成果。在软件开发过程中，尽管人们利用了许多旨在改进和保证软件质量的方法去分析、设计和实现软件，但难免会在工作中犯这样那样的错误。这样，在软件产品中就会隐藏着许多错误和缺陷，对于规模大、复杂性高的软件更是如此。在这些错误中，有些甚至是致命的，如果不排除，就会导致财产乃至生命的重大损失。例如，早在1963年美国发生了这样一件事：一个FORTRAN程序的循环语句 DO 5 I = 1, 3 被误写为 DO 5 I = 1.3 由于空格对 FORTRAN 编译程序没有实际意义，误写的语句被当作了赋值语句 DO5I = 1.3 这里“，”被误写为“.”，系统运行后程序中这个一点之差致使飞往火星的火箭爆炸，造成1000万美元的损失。这种情况迫使人们必须认真计划并彻底地进行软件测试。 10.1 软件测试的基本概念# 10.1.1 什么是软件测试# 为了保证软件的质量和可靠性，人们力求在分析、设计等各个开发阶段结束之前，对软件进行严格的技术评审。但即使如此，由于人们本身能力的[[\\h:red|局限性]]，审查还不能发现所有的错误和缺陷。而且在编码阶段还会引进大量的错误。这些错误和缺陷如果在软件交付后且投入生产性运行之前不能加以排除的话，在运行中迟早会暴露出来。但到那时，不仅改正这些错误的代价更高，而且往往造成很恶劣的后果。 软件测试是在软件投入生产性运行之前，对软件需求分析、设计规格说明和编码的最终复审，是软件质量控制的关键步骤。如果给软件测试下定义的话，可以这样讲：软件测试是为了发现错误而执行程序的过程。或者说，软件测试是根据软件开发各阶段的规格说明和程序的内部结构而精心设计一批测试用例（即输入数据及其预期的输出结果），并利用这些测试用例去运行程序，以发现程序错误的过程。 现在，软件开发机构将研制力量的40%以上投入到软件测试之中的事例越来越多。特殊情况下，对于性命攸关的软件，例如飞行控制、核反应堆监控软件等，其测试费用甚至高达所有其他软件工程阶段费用总和的3～5倍。 10.1.2 软件测试的目的和原则# 基于不同的立场，存在着两种完全不同的测试目的。从用户的角度出发，一般希望通过软件测试检验软件中隐藏的错误和缺陷，以考虑是否可以接受该产品。而从软件开发者的角度出发，则希望测试成为表明软件产品中不存在错误的过程，验证该软件已正确地实现了用户的要求，确立人们对软件质量的信心。因此，他们会选择那些导致程序失效概率小的测试用例，回避那些易于暴露程序错误的测试用例。显然，这样的测试对提高软件质量毫无价值。如果我们站在用户的角度，替他们设想，就应当把测试活动的目标对准揭露程序中存在的错误。在选取测试用例时，考虑那些易于发现程序错误的数据。鉴于此，Grenford J. Myers 就软件测试目的提出以下观点： 1）测试是程序的执行过程，目的在于发现错误； 2）一个好的测试用例在于能发现至今未发现的错误； 3）一个成功的测试是发现了至今未发现的错误的测试。 这几句话的意思就是说，设计测试的目标是想以最少的时间和人力系统地找出软件中潜在的各种错误和缺陷。如果我们成功地实施了测试，就能够发现软件中的错误。测试的附带收获是，它能够证明软件的功能和性能与需求说明相符合。此外，实施测试收集到的测试结果数据为可靠性分析提供了依据。这里，特别需要说明的是，测试不能表明软件中不存在错误，它只能说明软件中存在错误。 根据这样的测试目的，软件测试的原则应该是： 1）[[\\h|应当把“尽早地和不断地进行软件测试”作为软件开发者的座右铭]]。由于原始问题的复杂性，软件本身的复杂性和抽象性，软件开发各个阶段工作的多样性，以及参加开发的各种层次人员之间工作的配合关系等因素，使得开发的每个环节都可能产生错误。所以我们不应把软件测试仅仅看成是软件开发的一个独立阶段，而应当把它贯穿到软件开发的各个阶段中。坚持在软件开发的各个阶段实施技术评审，这样才能在开发过程中尽早发现和预防错误，把出现的错误克服在早期，以提高软件质量。 2）测试用例应由测试输入数据和与之对应的预期输出结果这两部分组成。测试以前应当根据测试的要求选择测试用例（test case），以备测试过程中使用。测试用例主要用来检验程序员编制的程序，因此不但需要测试的输入数据，而且需要针对这些输入数据相对应的预期输出结果，作为检验实测结果的基准。 3）程序员应避免检查自己的程序。程序员应尽可能避免测试自己编写的程序，程序开发小组也应尽可能避免测试本小组开发的程序。如果条件允许，最好建立独立的软件测试小组或测试机构。这是因为人们常常由于各种原因具有一种不愿否定自己工作的心理，认为揭露自己程序中的问题总不是一件愉快的事。这一心理状态就成为客观测试自己程序的障碍。另外，程序员对软件规格说",
+        "domNodes": 2816,
+        "heap": 11171141,
+        "pageErrors": [],
+        "cspViolations": []
+      },
+      "r1": {
+        "mode": "full",
+        "windowingEffective": false,
+        "coverage": {
+          "total": 555,
+          "touched": 555,
+          "materialized": 555,
+          "unmaterialized": 0
+        },
+        "counts": {
+          "headings": 72,
+          "tables": 12,
+          "tableRows": 88,
+          "code": 23,
+          "math": 0,
+          "mermaid": 0,
+          "links": 72,
+          "images": 0,
+          "lists": 8,
+          "tasks": 0
+        }
+      },
+      "scroll": {
+        "total": 555,
+        "touched": 555,
+        "materialized": 555,
+        "unmaterialized": 0,
+        "counts": {
+          "headings": 72,
+          "tables": 12,
+          "tableRows": 88,
+          "code": 23,
+          "math": 0,
+          "mermaid": 0,
+          "links": 72,
+          "images": 0,
+          "lists": 8,
+          "tasks": 0
+        }
+      },
+      "hot": {
+        "state": "ready",
+        "startedAt": 2062.100000023842,
+        "readyAt": 2092.600000023842,
+        "elapsedMs": 30.5,
+        "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+        "engine": "s1a"
+      },
+      "afterSwitch": {
+        "engine": "s1a",
+        "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 573,
+        "counts": {
+          "headings": 72,
+          "tables": 12,
+          "tableRows": 88,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 72,
+          "code": 46,
+          "taskItems": 0,
+          "lists": 8
+        },
+        "text": "软件测试方法# 软件系统的开发体现了人们智力劳动的成果。在软件开发过程中，尽管人们利用了许多旨在改进和保证软件质量的方法去分析、设计和实现软件，但难免会在工作中犯这样那样的错误。这样，在软件产品中就会隐藏着许多错误和缺陷，对于规模大、复杂性高的软件更是如此。在这些错误中，有些甚至是致命的，如果不排除，就会导致财产乃至生命的重大损失。例如，早在1963年美国发生了这样一件事：一个FORTRAN程序的循环语句 DO 5 I = 1, 3 被误写为 DO 5 I = 1.3 由于空格对 FORTRAN 编译程序没有实际意义，误写的语句被当作了赋值语句 DO5I = 1.3 这里“，”被误写为“.”，系统运行后程序中这个一点之差致使飞往火星的火箭爆炸，造成1000万美元的损失。这种情况迫使人们必须认真计划并彻底地进行软件测试。 10.1 软件测试的基本概念# 10.1.1 什么是软件测试# 为了保证软件的质量和可靠性，人们力求在分析、设计等各个开发阶段结束之前，对软件进行严格的技术评审。但即使如此，由于人们本身能力的[[\\h:red|局限性]]，审查还不能发现所有的错误和缺陷。而且在编码阶段还会引进大量的错误。这些错误和缺陷如果在软件交付后且投入生产性运行之前不能加以排除的话，在运行中迟早会暴露出来。但到那时，不仅改正这些错误的代价更高，而且往往造成很恶劣的后果。 软件测试是在软件投入生产性运行之前，对软件需求分析、设计规格说明和编码的最终复审，是软件质量控制的关键步骤。如果给软件测试下定义的话，可以这样讲：软件测试是为了发现错误而执行程序的过程。或者说，软件测试是根据软件开发各阶段的规格说明和程序的内部结构而精心设计一批测试用例（即输入数据及其预期的输出结果），并利用这些测试用例去运行程序，以发现程序错误的过程。 现在，软件开发机构将研制力量的40%以上投入到软件测试之中的事例越来越多。特殊情况下，对于性命攸关的软件，例如飞行控制、核反应堆监控软件等，其测试费用甚至高达所有其他软件工程阶段费用总和的3～5倍。 10.1.2 软件测试的目的和原则# 基于不同的立场，存在着两种完全不同的测试目的。从用户的角度出发，一般希望通过软件测试检验软件中隐藏的错误和缺陷，以考虑是否可以接受该产品。而从软件开发者的角度出发，则希望测试成为表明软件产品中不存在错误的过程，验证该软件已正确地实现了用户的要求，确立人们对软件质量的信心。因此，他们会选择那些导致程序失效概率小的测试用例，回避那些易于暴露程序错误的测试用例。显然，这样的测试对提高软件质量毫无价值。如果我们站在用户的角度，替他们设想，就应当把测试活动的目标对准揭露程序中存在的错误。在选取测试用例时，考虑那些易于发现程序错误的数据。鉴于此，Grenford J. Myers 就软件测试目的提出以下观点： 1）测试是程序的执行过程，目的在于发现错误； 2）一个好的测试用例在于能发现至今未发现的错误； 3）一个成功的测试是发现了至今未发现的错误的测试。 这几句话的意思就是说，设计测试的目标是想以最少的时间和人力系统地找出软件中潜在的各种错误和缺陷。如果我们成功地实施了测试，就能够发现软件中的错误。测试的附带收获是，它能够证明软件的功能和性能与需求说明相符合。此外，实施测试收集到的测试结果数据为可靠性分析提供了依据。这里，特别需要说明的是，测试不能表明软件中不存在错误，它只能说明软件中存在错误。 根据这样的测试目的，软件测试的原则应该是： 1）[[\\h|应当把“尽早地和不断地进行软件测试”作为软件开发者的座右铭]]。由于原始问题的复杂性，软件本身的复杂性和抽象性，软件开发各个阶段工作的多样性，以及参加开发的各种层次人员之间工作的配合关系等因素，使得开发的每个环节都可能产生错误。所以我们不应把软件测试仅仅看成是软件开发的一个独立阶段，而应当把它贯穿到软件开发的各个阶段中。坚持在软件开发的各个阶段实施技术评审，这样才能在开发过程中尽早发现和预防错误，把出现的错误克服在早期，以提高软件质量。 2）测试用例应由测试输入数据和与之对应的预期输出结果这两部分组成。测试以前应当根据测试的要求选择测试用例（test case），以备测试过程中使用。测试用例主要用来检验程序员编制的程序，因此不但需要测试的输入数据，而且需要针对这些输入数据相对应的预期输出结果，作为检验实测结果的基准。 3）程序员应避免检查自己的程序。程序员应尽可能避免测试自己编写的程序，程序开发小组也应尽可能避免测试本小组开发的程序。如果条件允许，最好建立独立的软件测试小组或测试机构。这是因为人们常常由于各种原因具有一种不愿否定自己工作的心理，认为揭露自己程序中的问题总不是一件愉快的事。这一心理状态就成为客观测试自己程序的障碍。另外，程序员对软件规格说",
+        "domNodes": 2816,
+        "heap": 12520188,
+        "pageErrors": [],
+        "cspViolations": []
+      }
+    },
+    {
+      "run": 1,
+      "ready": {
+        "state": "ready",
+        "startedAt": 325.7000000476837,
+        "readyAt": 546.2000000476837,
+        "elapsedMs": 220.5,
+        "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+        "engine": "s1a",
+        "wallMs": 220.5
+      },
+      "initial": {
+        "engine": "s1a",
+        "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 573,
+        "counts": {
+          "headings": 72,
+          "tables": 12,
+          "tableRows": 88,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 72,
+          "code": 46,
+          "taskItems": 0,
+          "lists": 8
+        },
+        "text": "软件测试方法# 软件系统的开发体现了人们智力劳动的成果。在软件开发过程中，尽管人们利用了许多旨在改进和保证软件质量的方法去分析、设计和实现软件，但难免会在工作中犯这样那样的错误。这样，在软件产品中就会隐藏着许多错误和缺陷，对于规模大、复杂性高的软件更是如此。在这些错误中，有些甚至是致命的，如果不排除，就会导致财产乃至生命的重大损失。例如，早在1963年美国发生了这样一件事：一个FORTRAN程序的循环语句 DO 5 I = 1, 3 被误写为 DO 5 I = 1.3 由于空格对 FORTRAN 编译程序没有实际意义，误写的语句被当作了赋值语句 DO5I = 1.3 这里“，”被误写为“.”，系统运行后程序中这个一点之差致使飞往火星的火箭爆炸，造成1000万美元的损失。这种情况迫使人们必须认真计划并彻底地进行软件测试。 10.1 软件测试的基本概念# 10.1.1 什么是软件测试# 为了保证软件的质量和可靠性，人们力求在分析、设计等各个开发阶段结束之前，对软件进行严格的技术评审。但即使如此，由于人们本身能力的[[\\h:red|局限性]]，审查还不能发现所有的错误和缺陷。而且在编码阶段还会引进大量的错误。这些错误和缺陷如果在软件交付后且投入生产性运行之前不能加以排除的话，在运行中迟早会暴露出来。但到那时，不仅改正这些错误的代价更高，而且往往造成很恶劣的后果。 软件测试是在软件投入生产性运行之前，对软件需求分析、设计规格说明和编码的最终复审，是软件质量控制的关键步骤。如果给软件测试下定义的话，可以这样讲：软件测试是为了发现错误而执行程序的过程。或者说，软件测试是根据软件开发各阶段的规格说明和程序的内部结构而精心设计一批测试用例（即输入数据及其预期的输出结果），并利用这些测试用例去运行程序，以发现程序错误的过程。 现在，软件开发机构将研制力量的40%以上投入到软件测试之中的事例越来越多。特殊情况下，对于性命攸关的软件，例如飞行控制、核反应堆监控软件等，其测试费用甚至高达所有其他软件工程阶段费用总和的3～5倍。 10.1.2 软件测试的目的和原则# 基于不同的立场，存在着两种完全不同的测试目的。从用户的角度出发，一般希望通过软件测试检验软件中隐藏的错误和缺陷，以考虑是否可以接受该产品。而从软件开发者的角度出发，则希望测试成为表明软件产品中不存在错误的过程，验证该软件已正确地实现了用户的要求，确立人们对软件质量的信心。因此，他们会选择那些导致程序失效概率小的测试用例，回避那些易于暴露程序错误的测试用例。显然，这样的测试对提高软件质量毫无价值。如果我们站在用户的角度，替他们设想，就应当把测试活动的目标对准揭露程序中存在的错误。在选取测试用例时，考虑那些易于发现程序错误的数据。鉴于此，Grenford J. Myers 就软件测试目的提出以下观点： 1）测试是程序的执行过程，目的在于发现错误； 2）一个好的测试用例在于能发现至今未发现的错误； 3）一个成功的测试是发现了至今未发现的错误的测试。 这几句话的意思就是说，设计测试的目标是想以最少的时间和人力系统地找出软件中潜在的各种错误和缺陷。如果我们成功地实施了测试，就能够发现软件中的错误。测试的附带收获是，它能够证明软件的功能和性能与需求说明相符合。此外，实施测试收集到的测试结果数据为可靠性分析提供了依据。这里，特别需要说明的是，测试不能表明软件中不存在错误，它只能说明软件中存在错误。 根据这样的测试目的，软件测试的原则应该是： 1）[[\\h|应当把“尽早地和不断地进行软件测试”作为软件开发者的座右铭]]。由于原始问题的复杂性，软件本身的复杂性和抽象性，软件开发各个阶段工作的多样性，以及参加开发的各种层次人员之间工作的配合关系等因素，使得开发的每个环节都可能产生错误。所以我们不应把软件测试仅仅看成是软件开发的一个独立阶段，而应当把它贯穿到软件开发的各个阶段中。坚持在软件开发的各个阶段实施技术评审，这样才能在开发过程中尽早发现和预防错误，把出现的错误克服在早期，以提高软件质量。 2）测试用例应由测试输入数据和与之对应的预期输出结果这两部分组成。测试以前应当根据测试的要求选择测试用例（test case），以备测试过程中使用。测试用例主要用来检验程序员编制的程序，因此不但需要测试的输入数据，而且需要针对这些输入数据相对应的预期输出结果，作为检验实测结果的基准。 3）程序员应避免检查自己的程序。程序员应尽可能避免测试自己编写的程序，程序开发小组也应尽可能避免测试本小组开发的程序。如果条件允许，最好建立独立的软件测试小组或测试机构。这是因为人们常常由于各种原因具有一种不愿否定自己工作的心理，认为揭露自己程序中的问题总不是一件愉快的事。这一心理状态就成为客观测试自己程序的障碍。另外，程序员对软件规格说",
+        "domNodes": 2816,
+        "heap": 11136649,
+        "pageErrors": [],
+        "cspViolations": []
+      },
+      "r1": {
+        "mode": "full",
+        "windowingEffective": false,
+        "coverage": {
+          "total": 555,
+          "touched": 555,
+          "materialized": 555,
+          "unmaterialized": 0
+        },
+        "counts": {
+          "headings": 72,
+          "tables": 12,
+          "tableRows": 88,
+          "code": 23,
+          "math": 0,
+          "mermaid": 0,
+          "links": 72,
+          "images": 0,
+          "lists": 8,
+          "tasks": 0
+        }
+      },
+      "scroll": {
+        "total": 555,
+        "touched": 555,
+        "materialized": 555,
+        "unmaterialized": 0,
+        "counts": {
+          "headings": 72,
+          "tables": 12,
+          "tableRows": 88,
+          "code": 23,
+          "math": 0,
+          "mermaid": 0,
+          "links": 72,
+          "images": 0,
+          "lists": 8,
+          "tasks": 0
+        }
+      },
+      "hot": {
+        "state": "ready",
+        "startedAt": 2074.100000023842,
+        "readyAt": 2103.600000023842,
+        "elapsedMs": 29.5,
+        "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+        "engine": "s1a"
+      },
+      "afterSwitch": {
+        "engine": "s1a",
+        "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 573,
+        "counts": {
+          "headings": 72,
+          "tables": 12,
+          "tableRows": 88,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 72,
+          "code": 46,
+          "taskItems": 0,
+          "lists": 8
+        },
+        "text": "软件测试方法# 软件系统的开发体现了人们智力劳动的成果。在软件开发过程中，尽管人们利用了许多旨在改进和保证软件质量的方法去分析、设计和实现软件，但难免会在工作中犯这样那样的错误。这样，在软件产品中就会隐藏着许多错误和缺陷，对于规模大、复杂性高的软件更是如此。在这些错误中，有些甚至是致命的，如果不排除，就会导致财产乃至生命的重大损失。例如，早在1963年美国发生了这样一件事：一个FORTRAN程序的循环语句 DO 5 I = 1, 3 被误写为 DO 5 I = 1.3 由于空格对 FORTRAN 编译程序没有实际意义，误写的语句被当作了赋值语句 DO5I = 1.3 这里“，”被误写为“.”，系统运行后程序中这个一点之差致使飞往火星的火箭爆炸，造成1000万美元的损失。这种情况迫使人们必须认真计划并彻底地进行软件测试。 10.1 软件测试的基本概念# 10.1.1 什么是软件测试# 为了保证软件的质量和可靠性，人们力求在分析、设计等各个开发阶段结束之前，对软件进行严格的技术评审。但即使如此，由于人们本身能力的[[\\h:red|局限性]]，审查还不能发现所有的错误和缺陷。而且在编码阶段还会引进大量的错误。这些错误和缺陷如果在软件交付后且投入生产性运行之前不能加以排除的话，在运行中迟早会暴露出来。但到那时，不仅改正这些错误的代价更高，而且往往造成很恶劣的后果。 软件测试是在软件投入生产性运行之前，对软件需求分析、设计规格说明和编码的最终复审，是软件质量控制的关键步骤。如果给软件测试下定义的话，可以这样讲：软件测试是为了发现错误而执行程序的过程。或者说，软件测试是根据软件开发各阶段的规格说明和程序的内部结构而精心设计一批测试用例（即输入数据及其预期的输出结果），并利用这些测试用例去运行程序，以发现程序错误的过程。 现在，软件开发机构将研制力量的40%以上投入到软件测试之中的事例越来越多。特殊情况下，对于性命攸关的软件，例如飞行控制、核反应堆监控软件等，其测试费用甚至高达所有其他软件工程阶段费用总和的3～5倍。 10.1.2 软件测试的目的和原则# 基于不同的立场，存在着两种完全不同的测试目的。从用户的角度出发，一般希望通过软件测试检验软件中隐藏的错误和缺陷，以考虑是否可以接受该产品。而从软件开发者的角度出发，则希望测试成为表明软件产品中不存在错误的过程，验证该软件已正确地实现了用户的要求，确立人们对软件质量的信心。因此，他们会选择那些导致程序失效概率小的测试用例，回避那些易于暴露程序错误的测试用例。显然，这样的测试对提高软件质量毫无价值。如果我们站在用户的角度，替他们设想，就应当把测试活动的目标对准揭露程序中存在的错误。在选取测试用例时，考虑那些易于发现程序错误的数据。鉴于此，Grenford J. Myers 就软件测试目的提出以下观点： 1）测试是程序的执行过程，目的在于发现错误； 2）一个好的测试用例在于能发现至今未发现的错误； 3）一个成功的测试是发现了至今未发现的错误的测试。 这几句话的意思就是说，设计测试的目标是想以最少的时间和人力系统地找出软件中潜在的各种错误和缺陷。如果我们成功地实施了测试，就能够发现软件中的错误。测试的附带收获是，它能够证明软件的功能和性能与需求说明相符合。此外，实施测试收集到的测试结果数据为可靠性分析提供了依据。这里，特别需要说明的是，测试不能表明软件中不存在错误，它只能说明软件中存在错误。 根据这样的测试目的，软件测试的原则应该是： 1）[[\\h|应当把“尽早地和不断地进行软件测试”作为软件开发者的座右铭]]。由于原始问题的复杂性，软件本身的复杂性和抽象性，软件开发各个阶段工作的多样性，以及参加开发的各种层次人员之间工作的配合关系等因素，使得开发的每个环节都可能产生错误。所以我们不应把软件测试仅仅看成是软件开发的一个独立阶段，而应当把它贯穿到软件开发的各个阶段中。坚持在软件开发的各个阶段实施技术评审，这样才能在开发过程中尽早发现和预防错误，把出现的错误克服在早期，以提高软件质量。 2）测试用例应由测试输入数据和与之对应的预期输出结果这两部分组成。测试以前应当根据测试的要求选择测试用例（test case），以备测试过程中使用。测试用例主要用来检验程序员编制的程序，因此不但需要测试的输入数据，而且需要针对这些输入数据相对应的预期输出结果，作为检验实测结果的基准。 3）程序员应避免检查自己的程序。程序员应尽可能避免测试自己编写的程序，程序开发小组也应尽可能避免测试本小组开发的程序。如果条件允许，最好建立独立的软件测试小组或测试机构。这是因为人们常常由于各种原因具有一种不愿否定自己工作的心理，认为揭露自己程序中的问题总不是一件愉快的事。这一心理状态就成为客观测试自己程序的障碍。另外，程序员对软件规格说",
+        "domNodes": 2816,
+        "heap": 12490964,
+        "pageErrors": [],
+        "cspViolations": []
+      }
+    }
+  ],
+  "createdAt": "2026-11-22T14:14:43.289Z"
+}

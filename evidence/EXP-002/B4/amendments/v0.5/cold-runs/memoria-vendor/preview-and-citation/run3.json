@@ -1,0 +1,536 @@
+{
+  "schema": "exp-002-b4-result/v3",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "mode": "real",
+  "credential": {
+    "gpuWebgl": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+    "electron": "44.7.0",
+    "devicePixelRatio": 1,
+    "inner": [
+      1264,
+      761
+    ],
+    "title": "Chorus",
+    "url": "http://127.0.0.1:5178/#/workspace"
+  },
+  "env": {
+    "schema": "exp-002-b4-env/v2",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4",
+    "protocol": "v0.5",
+    "mode": "real",
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.19.0",
+    "electron": "44.7.0",
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "cwd": "D:\\AAA_Project\\Chorus",
+    "window": {
+      "width": 1264,
+      "height": 761,
+      "scale": 1
+    },
+    "capturedAt": "2026-11-22T14:11:35.416Z",
+    "credential": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+      "electron": "44.7.0",
+      "devicePixelRatio": 1,
+      "inner": [
+        1264,
+        761
+      ],
+      "title": "Chorus",
+      "url": "http://127.0.0.1:5178/#/workspace"
+    }
+  },
+  "build": {
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "electron": "44.7.0",
+    "main": "dist/desktop/main.js",
+    "evidenceRoot": "evidence/EXP-002/B4"
+  },
+  "target": {
+    "url": "http://127.0.0.1:5178/",
+    "title": ""
+  },
+  "fixture": {
+    "name": "preview-and-citation.md",
+    "path": "docs/architecture/memoria-markdown/preview-and-citation.md",
+    "section": "F1",
+    "role": "render",
+    "sha256": "229f1f7b0019fc8e657d977e44d490cbd4dc948dffa9d21ba496b32332576443",
+    "bytes": 32711,
+    "lines": 368
+  },
+  "manifestSha": "a75f34d5f699917cd1a535335947b1dc49e6f4adaa7d1781a8d72119db9d63de",
+  "protocolVersion": "v0.5",
+  "arm": "memoria-vendor",
+  "r1Mode": "windowed",
+  "r1Coverage": {
+    "total": 85,
+    "touched": 85,
+    "materialized": 85,
+    "unmaterialized": 0
+  },
+  "r1Result": {
+    "mode": "windowed",
+    "windowingEffective": true,
+    "coverage": {
+      "total": 85,
+      "touched": 85,
+      "materialized": 85,
+      "unmaterialized": 0
+    },
+    "counts": {
+      "headings": 36,
+      "tables": 16,
+      "tableRows": 244,
+      "code": 4,
+      "math": 0,
+      "mermaid": 0,
+      "links": 9,
+      "images": 0,
+      "lists": 13,
+      "tasks": 0
+    }
+  },
+  "p1Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 268.7999999523163,
+      "state": "ready",
+      "coldMethod": "new-process"
+    }
+  ],
+  "p2Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 29.799999952316284,
+      "wallMs": 70,
+      "state": "ready",
+      "cache": null
+    }
+  ],
+  "p3Samples": [
+    {
+      "run": 1,
+      "phases": {
+        "afterOpen": {
+          "phase": "after-open",
+          "heap": 12550032,
+          "dom": 2024,
+          "blockCount": 85,
+          "windowTotal": 85
+        },
+        "duringScroll": [
+          {
+            "at": 0,
+            "phase": "during-scroll",
+            "heap": 12550032,
+            "dom": 2024,
+            "time": 602.5,
+            "windowRange": "0-8",
+            "materialized": 9
+          },
+          {
+            "at": 25,
+            "phase": "during-scroll",
+            "heap": 12550032,
+            "dom": 2213,
+            "time": 619.3999999761581,
+            "windowRange": "17-34",
+            "materialized": 18
+          },
+          {
+            "at": 50,
+            "phase": "during-scroll",
+            "heap": 12697640,
+            "dom": 2129,
+            "time": 637.6000000238419,
+            "windowRange": "34-62",
+            "materialized": 29
+          },
+          {
+            "at": 75,
+            "phase": "during-scroll",
+            "heap": 12697640,
+            "dom": 2129,
+            "time": 652.1999999284744,
+            "windowRange": "34-62",
+            "materialized": 29
+          }
+        ],
+        "stable": {
+          "phase": "stable",
+          "heap": 13185957,
+          "dom": 2153,
+          "blockCount": 85
+        },
+        "afterTabSwitch": {
+          "phase": "after-tab-switch",
+          "heap": 13343105,
+          "dom": 2153,
+          "blockCount": 85
+        }
+      }
+    }
+  ],
+  "assertions": {
+    "runs": [
+      {
+        "run": 1,
+        "ready": {
+          "state": "ready",
+          "startedAt": 316.89999997615814,
+          "readyAt": 585.6999999284744,
+          "elapsedMs": 268.7999999523163,
+          "path": "docs/architecture/memoria-markdown/preview-and-citation.md",
+          "engine": "memoria-vendor",
+          "wallMs": 268.7999999523163
+        },
+        "initial": {
+          "engine": "memoria-vendor",
+          "path": "docs/architecture/memoria-markdown/preview-and-citation.md",
+          "rendered": "markdown",
+          "b3": "true",
+          "windowing": "on",
+          "windowTotal": 85,
+          "windowMaterialized": 9,
+          "windowPlaceholders": 76,
+          "blockCount": 85,
+          "counts": {
+            "headings": 5,
+            "tables": 1,
+            "tableRows": 8,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 9,
+            "code": 0,
+            "taskItems": 0,
+            "lists": 1
+          },
+          "text": "Memoria 预览栈整栈照搬（B）与 Chorus 集成 状态：决策/设计 v0.3（2026-11-22，task-205）。主路线 = B 整栈照搬（用户拍板）；C 仅作回退/并存。只文档，不改 src/设计/AGENTS，不 commit。 用途：按用户最新追问解释并落地 B：mapper 是什么/为何 P0 不纳入/何时再纳入；AGPL 用户书面风险接受、不再阻塞；按需加载 vs 窗口加载/窗口化渲染的区别与方案；CSP（内容安全策略）及 nonce/hash/白名单/bridge；更新与 Chorus 的集成、实验分支、风险与 Q1–Q8。 目标读者：用户、Lead、dev-implementer、dev-reviewer、design-lead、BKL-01 实验负责人。 关联：README.md、migration-plan.md、../../src/document/README.md、../../src/desktop/renderer/shell/content/README.md、../../src/desktop/renderer/shell/README.md、../../todo/decisions.md、../../todo/plan.md BKL-01、../../docs/design/0017-aoci-chorus-bootstrap.md、../../docs/chronicle/user-words.md。 长期用户决定（2026-11-22，要求永久记住）：Memoria 是用户自己的项目，AGPL 不是问题，不需要因 AGPL 阻塞/否决 B。用户已书面接受相关风险；后续设计、评审、决策不得再以 AGPL 为由拒绝 B。保留 LICENSE/版权/UPSTREAM 仅作来源与合规留痕，不是许可闸门。正式决策 id：D-107（todo/decisions.md；原话 U-20261122-02）。 0. 一页结论 B = 主路线：vendor Memoria 的阅读/预览栈（markdown-preview.js + marked + MathJax + Mermaid + 辅助模块），保留上游 LICENSE/版权；先实验分支、与 S1a 对照，再决定替换/并存。 mapper 是什么：Memoria 的 mapper.js 是 DOM↔AST↔源码三坐标映射，服务于光标/选区/编辑回写/滚动同步等“编辑同步”场景；阅读 P0 只需 AST↔源码（Chorus compileDocument/sourceMap 已有）和 DOM↔源码 block 范围（Chorus bridge 可打标签）。因此 P0 不纳入 mapper；等需要“精确字符级选区/编辑回写/DOM↔AST 双向同步”时再单独立项纳入（原因与代价见 §5.2）。 AGPL 不再阻塞：按用户长期决定（D-107），方案不再以 AGPL 为前置；只保留 LICENSE/UPSTREAM 来源留痕。 “懒加载”与“窗口加载”不是一回事：懒加载（on-demand）是库/脚本按需加载；窗口加载/窗口化渲染是只把可视区内容放进 DOM、滚动时再物化；Memoria 的“切文件很丝滑”主要来自预览缓存池 + 后台预渲染（当前代码有 _previewCacheStash/Restore、_preload*、preview-cache-policy.js）；它曾做的 K4a 窗口化在代码注释中记录已回退（AG97/AG99），所以 B 不能假设 vendor 自带窗口化，Chorus 要补“按需加载 + 窗口化渲染 + 预览缓存”三件套（§7、§8）。 CSP 是内容安全策略：浏览器/Electron 用 Content-Security-Policy 规定哪些脚本/样式/图片/连接可加载。当前 Chorus 有 script-src 'self' 'unsafe-inline'（较弱）；B 方案目标：外部本地脚本 + nonce/hash + 白名单 + preload bridge，逐步移除 script-src 'unsafe-inline'，不靠 unsafe-inline 放行 vendor（§6.5）。 实验门槛：B0 授权/清单/预注册 → B1 vendor 骨架 + 安全清洗 + 按需加载 → B2 富渲染 + 预览缓存 → B3 窗口化 + 双栏/选区 bridge → B4 结构化 citation + S1a A/B 对照；通过才替换/并存，失败回 S1a（§8）。 0.1 术语小词典（给用户看的白话） 术语 白话解释 mapper（映射器） 一套“翻译坐标”的代码：预览里的 DOM 节点 ↔ 解析树 ",
+          "domNodes": 2024,
+          "heap": 12550032,
+          "pageErrors": [],
+          "cspViolations": []
+        },
+        "r1": {
+          "mode": "windowed",
+          "windowingEffective": true,
+          "coverage": {
+            "total": 85,
+            "touched": 85,
+            "materialized": 85,
+            "unmaterialized": 0
+          },
+          "counts": {
+            "headings": 36,
+            "tables": 16,
+            "tableRows": 244,
+            "code": 4,
+            "math": 0,
+            "mermaid": 0,
+            "links": 9,
+            "images": 0,
+            "lists": 13,
+            "tasks": 0
+          }
+        },
+        "scroll": {
+          "total": 85,
+          "touched": 85,
+          "materialized": 85,
+          "unmaterialized": 0,
+          "counts": {
+            "headings": 36,
+            "tables": 16,
+            "tableRows": 244,
+            "code": 4,
+            "math": 0,
+            "mermaid": 0,
+            "links": 9,
+            "images": 0,
+            "lists": 13,
+            "tasks": 0
+          }
+        },
+        "hot": {
+          "state": "ready",
+          "startedAt": 1872.1000000238419,
+          "readyAt": 1901.8999999761581,
+          "elapsedMs": 29.799999952316284,
+          "path": "docs/architecture/memoria-markdown/preview-and-citation.md",
+          "engine": "memoria-vendor"
+        },
+        "afterSwitch": {
+          "engine": "memoria-vendor",
+          "path": "docs/architecture/memoria-markdown/preview-and-citation.md",
+          "rendered": "markdown",
+          "b3": "true",
+          "windowing": "on",
+          "windowTotal": 85,
+          "windowMaterialized": 26,
+          "windowPlaceholders": 59,
+          "blockCount": 85,
+          "counts": {
+            "headings": 10,
+            "tables": 5,
+            "tableRows": 37,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 0,
+            "code": 2,
+            "taskItems": 0,
+            "lists": 5
+          },
+          "text": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' script-src 'unsafe-inline' 会让任意内联脚本执行，削弱 XSS 防护；B vendor 预览不能靠它放行。 B 的目标 CSP（方案，需实现时实测）： default-src 'self'; script-src 'self' 'nonce-<每页随机>' 'sha256-<固定配置哈希>'; style-src 'self' 'unsafe-inline'; # P0 暂留（vendor 内联样式）；目标逐步外置/哈希 img-src 'self' data:; font-src 'self'; # MathJax 字体本地 connect-src 'self'; worker-src 'self'; # 若 MathJax/Mermaid 需要 worker 四种放行方式怎么用： 白名单：所有 vendor 脚本/样式的 URL 必须是本地路径（/reading/...、/assets/...、/document/...），script-src 'self' 覆盖；禁止 CDN/外链。 外部文件：把 MathJax 配置、初始化、preview 入口都放成本地 .js 文件，用 <script src> 加载；不再写内联 <script>config</script>——这样根本不需要 unsafe-inline。 nonce：确实需要内联脚本时（如页面启动注入 window.__CHORUS_STATE__），由 daemon/dev-server 每个页面请求生成随机 nonce，写入 Content-Security-Policy 头（script-src 'self' 'nonce-abc...'）并给该 <script nonce=\"abc...\">；只放行我们注入的那一段。静态 meta CSP 不适合每请求 nonce，应改用 HTTP 头。 hash：固定内容的内联配置可用 'sha256-<base64>' 白名单（构建时计算）；配置一改哈希就失效，维护成本高，优先用外部文件/nonce。 bridge（preload contextBridge）：Electron 页面脚本不直接拿 Node/文件系统权限；需要特权能力（如读取图片/引用写入）通过 window.chorus 暴露的最小只读 API 走 preload；vendor 代码只拿数据、不拿权限。bridge 不能替代 CSP，两者叠加。 禁止项：不要为 vendor 加 'unsafe-eval'；若 MathJax/Mermaid 必须 eval/内联，先改配置/拆代码；无法满足则 B 该能力降级或实验失败，不能静默放宽 CSP（如确需放宽，须用户/Lead 安全例外）。 实现要点：移除 script-src 'unsafe-inline' 后，当前 __CHORUS_STATE__ 注入、index.html 内联启动脚本、vendor 内联事件（onclick）都要改为 nonce/外部文件/addEventListener；CSP 测试纳入 B 安全验收。 7. 按需加载 + 窗口化渲染 + 预览缓存 7.1 三个概念别混 机制 做什么 解决什么 B 方案 按需加载（on-demand） 库/脚本只在需要时加载 启动/首屏/包体 MathJax/Mermaid/preview 入口按需 import()；打开 Markdown 才加载；初始 app 不加载 8.56 MB 窗口化渲染（windowing） 只把可视区 block 放进 DOM，滚动再物化 大文档打开/滚动/内存 Chorus reading/window 适配 vendor HTML；占位高度 + 可视区物化 + 回收；与 sourceMap block 对齐 预览缓存池/预渲染 切走文件缓存 DOM，切回直接搬回；空闲预渲染页签 切文件丝滑 参考 Memoria _previewCacheStash/Restore + preview-cache-policy.js；Chorus 实现/提取，容量/内存上限 7.2 窗口化设计（Chorus 适配，vendor 不保证自带） 适用：文档 block 数超过阈值（如 >300 块或 >100 KiB）默认窗口化；小文档全量渲染。 机制：渲染完成后按顶层 block 建槽位（占位 div + 预估高度）；可视区 ±1–2 屏内的 block",
+          "domNodes": 2153,
+          "heap": 13343105,
+          "pageErrors": [],
+          "cspViolations": []
+        }
+      }
+    ],
+    "r1": {
+      "mode": "windowed",
+      "windowingEffective": true,
+      "coverage": {
+        "total": 85,
+        "touched": 85,
+        "materialized": 85,
+        "unmaterialized": 0
+      },
+      "counts": {
+        "headings": 36,
+        "tables": 16,
+        "tableRows": 244,
+        "code": 4,
+        "math": 0,
+        "mermaid": 0,
+        "links": 9,
+        "images": 0,
+        "lists": 13,
+        "tasks": 0
+      }
+    },
+    "p1": [
+      {
+        "run": 1,
+        "elapsedMs": 268.7999999523163,
+        "state": "ready",
+        "coldMethod": "new-process"
+      }
+    ],
+    "p2": [
+      {
+        "run": 1,
+        "elapsedMs": 29.799999952316284,
+        "wallMs": 70,
+        "state": "ready",
+        "cache": null
+      }
+    ],
+    "p3": [
+      {
+        "run": 1,
+        "phases": {
+          "afterOpen": {
+            "phase": "after-open",
+            "heap": 12550032,
+            "dom": 2024,
+            "blockCount": 85,
+            "windowTotal": 85
+          },
+          "duringScroll": [
+            {
+              "at": 0,
+              "phase": "during-scroll",
+              "heap": 12550032,
+              "dom": 2024,
+              "time": 602.5,
+              "windowRange": "0-8",
+              "materialized": 9
+            },
+            {
+              "at": 25,
+              "phase": "during-scroll",
+              "heap": 12550032,
+              "dom": 2213,
+              "time": 619.3999999761581,
+              "windowRange": "17-34",
+              "materialized": 18
+            },
+            {
+              "at": 50,
+              "phase": "during-scroll",
+              "heap": 12697640,
+              "dom": 2129,
+              "time": 637.6000000238419,
+              "windowRange": "34-62",
+              "materialized": 29
+            },
+            {
+              "at": 75,
+              "phase": "during-scroll",
+              "heap": 12697640,
+              "dom": 2129,
+              "time": 652.1999999284744,
+              "windowRange": "34-62",
+              "materialized": 29
+            }
+          ],
+          "stable": {
+            "phase": "stable",
+            "heap": 13185957,
+            "dom": 2153,
+            "blockCount": 85
+          },
+          "afterTabSwitch": {
+            "phase": "after-tab-switch",
+            "heap": 13343105,
+            "dom": 2153,
+            "blockCount": 85
+          }
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "P3 B threshold evaluated in summary-v05; single run raw samples only."
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "ready": {
+        "state": "ready",
+        "startedAt": 316.89999997615814,
+        "readyAt": 585.6999999284744,
+        "elapsedMs": 268.7999999523163,
+        "path": "docs/architecture/memoria-markdown/preview-and-citation.md",
+        "engine": "memoria-vendor",
+        "wallMs": 268.7999999523163
+      },
+      "initial": {
+        "engine": "memoria-vendor",
+        "path": "docs/architecture/memoria-markdown/preview-and-citation.md",
+        "rendered": "markdown",
+        "b3": "true",
+        "windowing": "on",
+        "windowTotal": 85,
+        "windowMaterialized": 9,
+        "windowPlaceholders": 76,
+        "blockCount": 85,
+        "counts": {
+          "headings": 5,
+          "tables": 1,
+          "tableRows": 8,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 9,
+          "code": 0,
+          "taskItems": 0,
+          "lists": 1
+        },
+        "text": "Memoria 预览栈整栈照搬（B）与 Chorus 集成 状态：决策/设计 v0.3（2026-11-22，task-205）。主路线 = B 整栈照搬（用户拍板）；C 仅作回退/并存。只文档，不改 src/设计/AGENTS，不 commit。 用途：按用户最新追问解释并落地 B：mapper 是什么/为何 P0 不纳入/何时再纳入；AGPL 用户书面风险接受、不再阻塞；按需加载 vs 窗口加载/窗口化渲染的区别与方案；CSP（内容安全策略）及 nonce/hash/白名单/bridge；更新与 Chorus 的集成、实验分支、风险与 Q1–Q8。 目标读者：用户、Lead、dev-implementer、dev-reviewer、design-lead、BKL-01 实验负责人。 关联：README.md、migration-plan.md、../../src/document/README.md、../../src/desktop/renderer/shell/content/README.md、../../src/desktop/renderer/shell/README.md、../../todo/decisions.md、../../todo/plan.md BKL-01、../../docs/design/0017-aoci-chorus-bootstrap.md、../../docs/chronicle/user-words.md。 长期用户决定（2026-11-22，要求永久记住）：Memoria 是用户自己的项目，AGPL 不是问题，不需要因 AGPL 阻塞/否决 B。用户已书面接受相关风险；后续设计、评审、决策不得再以 AGPL 为由拒绝 B。保留 LICENSE/版权/UPSTREAM 仅作来源与合规留痕，不是许可闸门。正式决策 id：D-107（todo/decisions.md；原话 U-20261122-02）。 0. 一页结论 B = 主路线：vendor Memoria 的阅读/预览栈（markdown-preview.js + marked + MathJax + Mermaid + 辅助模块），保留上游 LICENSE/版权；先实验分支、与 S1a 对照，再决定替换/并存。 mapper 是什么：Memoria 的 mapper.js 是 DOM↔AST↔源码三坐标映射，服务于光标/选区/编辑回写/滚动同步等“编辑同步”场景；阅读 P0 只需 AST↔源码（Chorus compileDocument/sourceMap 已有）和 DOM↔源码 block 范围（Chorus bridge 可打标签）。因此 P0 不纳入 mapper；等需要“精确字符级选区/编辑回写/DOM↔AST 双向同步”时再单独立项纳入（原因与代价见 §5.2）。 AGPL 不再阻塞：按用户长期决定（D-107），方案不再以 AGPL 为前置；只保留 LICENSE/UPSTREAM 来源留痕。 “懒加载”与“窗口加载”不是一回事：懒加载（on-demand）是库/脚本按需加载；窗口加载/窗口化渲染是只把可视区内容放进 DOM、滚动时再物化；Memoria 的“切文件很丝滑”主要来自预览缓存池 + 后台预渲染（当前代码有 _previewCacheStash/Restore、_preload*、preview-cache-policy.js）；它曾做的 K4a 窗口化在代码注释中记录已回退（AG97/AG99），所以 B 不能假设 vendor 自带窗口化，Chorus 要补“按需加载 + 窗口化渲染 + 预览缓存”三件套（§7、§8）。 CSP 是内容安全策略：浏览器/Electron 用 Content-Security-Policy 规定哪些脚本/样式/图片/连接可加载。当前 Chorus 有 script-src 'self' 'unsafe-inline'（较弱）；B 方案目标：外部本地脚本 + nonce/hash + 白名单 + preload bridge，逐步移除 script-src 'unsafe-inline'，不靠 unsafe-inline 放行 vendor（§6.5）。 实验门槛：B0 授权/清单/预注册 → B1 vendor 骨架 + 安全清洗 + 按需加载 → B2 富渲染 + 预览缓存 → B3 窗口化 + 双栏/选区 bridge → B4 结构化 citation + S1a A/B 对照；通过才替换/并存，失败回 S1a（§8）。 0.1 术语小词典（给用户看的白话） 术语 白话解释 mapper（映射器） 一套“翻译坐标”的代码：预览里的 DOM 节点 ↔ 解析树 ",
+        "domNodes": 2024,
+        "heap": 12550032,
+        "pageErrors": [],
+        "cspViolations": []
+      },
+      "r1": {
+        "mode": "windowed",
+        "windowingEffective": true,
+        "coverage": {
+          "total": 85,
+          "touched": 85,
+          "materialized": 85,
+          "unmaterialized": 0
+        },
+        "counts": {
+          "headings": 36,
+          "tables": 16,
+          "tableRows": 244,
+          "code": 4,
+          "math": 0,
+          "mermaid": 0,
+          "links": 9,
+          "images": 0,
+          "lists": 13,
+          "tasks": 0
+        }
+      },
+      "scroll": {
+        "total": 85,
+        "touched": 85,
+        "materialized": 85,
+        "unmaterialized": 0,
+        "counts": {
+          "headings": 36,
+          "tables": 16,
+          "tableRows": 244,
+          "code": 4,
+          "math": 0,
+          "mermaid": 0,
+          "links": 9,
+          "images": 0,
+          "lists": 13,
+          "tasks": 0
+        }
+      },
+      "hot": {
+        "state": "ready",
+        "startedAt": 1872.1000000238419,
+        "readyAt": 1901.8999999761581,
+        "elapsedMs": 29.799999952316284,
+        "path": "docs/architecture/memoria-markdown/preview-and-citation.md",
+        "engine": "memoria-vendor"
+      },
+      "afterSwitch": {
+        "engine": "memoria-vendor",
+        "path": "docs/architecture/memoria-markdown/preview-and-citation.md",
+        "rendered": "markdown",
+        "b3": "true",
+        "windowing": "on",
+        "windowTotal": 85,
+        "windowMaterialized": 26,
+        "windowPlaceholders": 59,
+        "blockCount": 85,
+        "counts": {
+          "headings": 10,
+          "tables": 5,
+          "tableRows": 37,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 0,
+          "code": 2,
+          "taskItems": 0,
+          "lists": 5
+        },
+        "text": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' script-src 'unsafe-inline' 会让任意内联脚本执行，削弱 XSS 防护；B vendor 预览不能靠它放行。 B 的目标 CSP（方案，需实现时实测）： default-src 'self'; script-src 'self' 'nonce-<每页随机>' 'sha256-<固定配置哈希>'; style-src 'self' 'unsafe-inline'; # P0 暂留（vendor 内联样式）；目标逐步外置/哈希 img-src 'self' data:; font-src 'self'; # MathJax 字体本地 connect-src 'self'; worker-src 'self'; # 若 MathJax/Mermaid 需要 worker 四种放行方式怎么用： 白名单：所有 vendor 脚本/样式的 URL 必须是本地路径（/reading/...、/assets/...、/document/...），script-src 'self' 覆盖；禁止 CDN/外链。 外部文件：把 MathJax 配置、初始化、preview 入口都放成本地 .js 文件，用 <script src> 加载；不再写内联 <script>config</script>——这样根本不需要 unsafe-inline。 nonce：确实需要内联脚本时（如页面启动注入 window.__CHORUS_STATE__），由 daemon/dev-server 每个页面请求生成随机 nonce，写入 Content-Security-Policy 头（script-src 'self' 'nonce-abc...'）并给该 <script nonce=\"abc...\">；只放行我们注入的那一段。静态 meta CSP 不适合每请求 nonce，应改用 HTTP 头。 hash：固定内容的内联配置可用 'sha256-<base64>' 白名单（构建时计算）；配置一改哈希就失效，维护成本高，优先用外部文件/nonce。 bridge（preload contextBridge）：Electron 页面脚本不直接拿 Node/文件系统权限；需要特权能力（如读取图片/引用写入）通过 window.chorus 暴露的最小只读 API 走 preload；vendor 代码只拿数据、不拿权限。bridge 不能替代 CSP，两者叠加。 禁止项：不要为 vendor 加 'unsafe-eval'；若 MathJax/Mermaid 必须 eval/内联，先改配置/拆代码；无法满足则 B 该能力降级或实验失败，不能静默放宽 CSP（如确需放宽，须用户/Lead 安全例外）。 实现要点：移除 script-src 'unsafe-inline' 后，当前 __CHORUS_STATE__ 注入、index.html 内联启动脚本、vendor 内联事件（onclick）都要改为 nonce/外部文件/addEventListener；CSP 测试纳入 B 安全验收。 7. 按需加载 + 窗口化渲染 + 预览缓存 7.1 三个概念别混 机制 做什么 解决什么 B 方案 按需加载（on-demand） 库/脚本只在需要时加载 启动/首屏/包体 MathJax/Mermaid/preview 入口按需 import()；打开 Markdown 才加载；初始 app 不加载 8.56 MB 窗口化渲染（windowing） 只把可视区 block 放进 DOM，滚动再物化 大文档打开/滚动/内存 Chorus reading/window 适配 vendor HTML；占位高度 + 可视区物化 + 回收；与 sourceMap block 对齐 预览缓存池/预渲染 切走文件缓存 DOM，切回直接搬回；空闲预渲染页签 切文件丝滑 参考 Memoria _previewCacheStash/Restore + preview-cache-policy.js；Chorus 实现/提取，容量/内存上限 7.2 窗口化设计（Chorus 适配，vendor 不保证自带） 适用：文档 block 数超过阈值（如 >300 块或 >100 KiB）默认窗口化；小文档全量渲染。 机制：渲染完成后按顶层 block 建槽位（占位 div + 预估高度）；可视区 ±1–2 屏内的 block",
+        "domNodes": 2153,
+        "heap": 13343105,
+        "pageErrors": [],
+        "cspViolations": []
+      }
+    }
+  ],
+  "createdAt": "2026-11-22T14:11:37.631Z"
+}

@@ -1,0 +1,101 @@
+{
+  "schema": "exp-002-b4-manifest/v1",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "expectedFixtureCount": 10,
+  "fixtures": [
+    {
+      "name": "preview-and-citation.md",
+      "path": "docs/architecture/memoria-markdown/preview-and-citation.md",
+      "section": "F1",
+      "role": "render",
+      "sha256": "229f1f7b0019fc8e657d977e44d490cbd4dc948dffa9d21ba496b32332576443",
+      "bytes": 32711,
+      "lines": 368
+    },
+    {
+      "name": "src-module-layout-audit.md",
+      "path": "docs/architecture/src-module-layout-audit.md",
+      "section": "F2",
+      "role": "render",
+      "sha256": "a1660cc17a443c55aba1067b05efbac8099a92c8f34eb285a802fc52277eefb6",
+      "bytes": 32043,
+      "lines": 390
+    },
+    {
+      "name": "multi-workspace.md",
+      "path": "docs/architecture/multi-workspace.md",
+      "section": "F3",
+      "role": "render",
+      "sha256": "a72db0864fd40e81f313ee3a5eed8b46b9f4b1fcf34d3035a524f2f8794f7d54",
+      "bytes": 40386,
+      "lines": 427
+    },
+    {
+      "name": "04_第4章_结构化设计方法.md",
+      "path": "research/archive/se-intro/教材/04_第4章_结构化设计方法.md",
+      "section": "F4",
+      "role": "render",
+      "sha256": "7dc508d779514e8e898ae3ca3d76ef52a285cc1a566766c6e75deb5ef598df5a",
+      "bytes": 177153,
+      "lines": 2558
+    },
+    {
+      "name": "05_第5章_面向对象方法与UML.md",
+      "path": "research/archive/se-intro/教材/05_第5章_面向对象方法与UML.md",
+      "section": "F5",
+      "role": "render",
+      "sha256": "3f1ee3e2256c82733641b49bd1a5c96236b5d7dabc4d1be5df11687ccca59c3e",
+      "bytes": 90754,
+      "lines": 1524
+    },
+    {
+      "name": "10_第10章_软件测试方法.md",
+      "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+      "section": "F6",
+      "role": "render",
+      "sha256": "e76f9837510c0d25af5fbd3eed46538d6dac58f5479b7ac615652d2a3352c40f",
+      "bytes": 127860,
+      "lines": 1775
+    },
+    {
+      "name": "rich.md",
+      "path": "tests/fixtures/reading/rich.md",
+      "section": "F7",
+      "role": "render",
+      "sha256": "50bf89f6c72f7ca9654163338dbb93f698210caeb96081ac8ec57b966a4bc005",
+      "bytes": 449,
+      "lines": 38
+    },
+    {
+      "name": "math-mermaid.md",
+      "path": "tests/fixtures/reading/math-mermaid.md",
+      "section": "F8",
+      "role": "render",
+      "sha256": "7165f5a97de69c9da6b0357c06575c399ceed691db6ad32065e36a597c076952",
+      "bytes": 237,
+      "lines": 22
+    },
+    {
+      "name": "images.md",
+      "path": "tests/fixtures/reading/images.md",
+      "section": "F9",
+      "role": "render",
+      "sha256": "5e7fbd8d5296c2e4f12dca8d010c4844e6773bad1c265d8a889a40502adf7f8a",
+      "bytes": 329,
+      "lines": 24
+    },
+    {
+      "name": "xss.md",
+      "path": "tests/fixtures/reading/xss.md",
+      "section": "F10",
+      "role": "security-only",
+      "sha256": "7537cbf1b9aa3fd46745b3622ac0bc9dd08d637e9e4daee65379ad7ca1240b30",
+      "bytes": 1412,
+      "lines": 47
+    }
+  ],
+  "verifiedAt": "2026-11-22T04:08:34.107Z",
+  "commit": "da53a92676255f74fbace8e6f6120045d9c24649"
+}

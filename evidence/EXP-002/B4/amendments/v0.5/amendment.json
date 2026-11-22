@@ -1,0 +1,128 @@
+{
+  "schema": "exp-002-b4-amendment/v1",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "protocolVersion": "v0.5",
+  "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+  "createdAt": "2026-11-22T14:15:43.201Z",
+  "supersedes": [
+    {
+      "path": "result-s1a-preview-and-citation.md.json",
+      "supersededBy": "amendments/v0.5/result-s1a-preview-and-citation.md.json",
+      "reason": "v0.4 single-process/first-screen R1 and single-point P3"
+    },
+    {
+      "path": "result-memoria-vendor-preview-and-citation.md.json",
+      "supersededBy": "amendments/v0.5/result-memoria-vendor-preview-and-citation.md.json",
+      "reason": "v0.4 single-process/first-screen R1 and single-point P3"
+    },
+    {
+      "path": "result-s1a-src-module-layout-audit.md.json",
+      "supersededBy": "amendments/v0.5/result-s1a-src-module-layout-audit.md.json",
+      "reason": "v0.4 single-process/first-screen R1 and single-point P3"
+    },
+    {
+      "path": "result-memoria-vendor-src-module-layout-audit.md.json",
+      "supersededBy": "amendments/v0.5/result-memoria-vendor-src-module-layout-audit.md.json",
+      "reason": "v0.4 single-process/first-screen R1 and single-point P3"
+    },
+    {
+      "path": "result-s1a-multi-workspace.md.json",
+      "supersededBy": "amendments/v0.5/result-s1a-multi-workspace.md.json",
+      "reason": "v0.4 single-process/first-screen R1 and single-point P3"
+    },
+    {
+      "path": "result-memoria-vendor-multi-workspace.md.json",
+      "supersededBy": "amendments/v0.5/result-memoria-vendor-multi-workspace.md.json",
+      "reason": "v0.4 single-process/first-screen R1 and single-point P3"
+    },
+    {
+      "path": "result-s1a-04_第4章_结构化设计方法.md.json",
+      "supersededBy": "amendments/v0.5/result-s1a-04_第4章_结构化设计方法.md.json",
+      "reason": "v0.4 single-process/first-screen R1 and single-point P3"
+    },
+    {
+      "path": "result-memoria-vendor-04_第4章_结构化设计方法.md.json",
+      "supersededBy": "amendments/v0.5/result-memoria-vendor-04_第4章_结构化设计方法.md.json",
+      "reason": "v0.4 single-process/first-screen R1 and single-point P3"
+    },
+    {
+      "path": "result-s1a-05_第5章_面向对象方法与UML.md.json",
+      "supersededBy": "amendments/v0.5/result-s1a-05_第5章_面向对象方法与UML.md.json",
+      "reason": "v0.4 single-process/first-screen R1 and single-point P3"
+    },
+    {
+      "path": "result-memoria-vendor-05_第5章_面向对象方法与UML.md.json",
+      "supersededBy": "amendments/v0.5/result-memoria-vendor-05_第5章_面向对象方法与UML.md.json",
+      "reason": "v0.4 single-process/first-screen R1 and single-point P3"
+    },
+    {
+      "path": "result-s1a-10_第10章_软件测试方法.md.json",
+      "supersededBy": "amendments/v0.5/result-s1a-10_第10章_软件测试方法.md.json",
+      "reason": "v0.4 single-process/first-screen R1 and single-point P3"
+    },
+    {
+      "path": "result-memoria-vendor-10_第10章_软件测试方法.md.json",
+      "supersededBy": "amendments/v0.5/result-memoria-vendor-10_第10章_软件测试方法.md.json",
+      "reason": "v0.4 single-process/first-screen R1 and single-point P3"
+    },
+    {
+      "path": "result-s1a-rich.md.json",
+      "supersededBy": "amendments/v0.5/result-s1a-rich.md.json",
+      "reason": "v0.4 single-process/first-screen R1 and single-point P3"
+    },
+    {
+      "path": "result-memoria-vendor-rich.md.json",
+      "supersededBy": "amendments/v0.5/result-memoria-vendor-rich.md.json",
+      "reason": "v0.4 single-process/first-screen R1 and single-point P3"
+    },
+    {
+      "path": "result-s1a-math-mermaid.md.json",
+      "supersededBy": "amendments/v0.5/result-s1a-math-mermaid.md.json",
+      "reason": "v0.4 single-process/first-screen R1 and single-point P3"
+    },
+    {
+      "path": "result-memoria-vendor-math-mermaid.md.json",
+      "supersededBy": "amendments/v0.5/result-memoria-vendor-math-mermaid.md.json",
+      "reason": "v0.4 single-process/first-screen R1 and single-point P3"
+    },
+    {
+      "path": "result-s1a-images.md.json",
+      "supersededBy": "amendments/v0.5/result-s1a-images.md.json",
+      "reason": "v0.4 single-process/first-screen R1 and single-point P3"
+    },
+    {
+      "path": "result-memoria-vendor-images.md.json",
+      "supersededBy": "amendments/v0.5/result-memoria-vendor-images.md.json",
+      "reason": "v0.4 single-process/first-screen R1 and single-point P3"
+    },
+    {
+      "path": "b4-metrics.json",
+      "supersededBy": "amendments/v0.5/b4-metrics.json",
+      "reason": "v0.4 fixed verdict/report/metrics superseded by v0.5"
+    },
+    {
+      "path": "b4-report.md",
+      "supersededBy": "amendments/v0.5/b4-report.md",
+      "reason": "v0.4 fixed verdict/report/metrics superseded by v0.5"
+    },
+    {
+      "path": "reviewer-verdict.json",
+      "supersededBy": "amendments/v0.5/reviewer-verdict.json",
+      "reason": "v0.4 fixed verdict/report/metrics superseded by v0.5"
+    },
+    {
+      "path": "t1.json",
+      "supersededBy": "amendments/v0.5/t1.json",
+      "reason": "v0.4 fixed verdict/report/metrics superseded by v0.5"
+    },
+    {
+      "path": "limitations.md",
+      "supersededBy": "amendments/v0.5/limitations.md",
+      "reason": "v0.4 fixed verdict/report/metrics superseded by v0.5"
+    }
+  ],
+  "preservedOldArtifacts": "amendments/v0.4/",
+  "reason": "Re-run with R1-windowed, per-fixture new-process cold P1, separate P2, P3 B 3x4 sampling; T1/evidence-root fix at 6207baf and measurement HEAD ad11898."
+}

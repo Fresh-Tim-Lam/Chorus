@@ -1,0 +1,17 @@
+{
+  "schema": "exp-002-b4-security/v1",
+  "mode": "real",
+  "arm": "memoria-vendor",
+  "ready": true,
+  "xssGlobal": null,
+  "scripts": 0,
+  "eventAttrs": 0,
+  "iframes": 0,
+  "svg": 0,
+  "unsafeUrls": 0,
+  "cspViolations": [],
+  "pageErrors": [],
+  "rawEscaped": true,
+  "pass": true,
+  "capturedAt": "2026-11-22T04:08:34.099Z"
+}

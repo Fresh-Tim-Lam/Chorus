@@ -1,0 +1,1130 @@
+{
+  "schema": "exp-002-b4-result/v3",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "mode": "real",
+  "credential": {
+    "gpuWebgl": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+    "electron": "44.7.0",
+    "devicePixelRatio": 1,
+    "inner": [
+      1264,
+      761
+    ],
+    "title": "Chorus",
+    "url": "http://127.0.0.1:5178/#/workspace"
+  },
+  "env": {
+    "schema": "exp-002-b4-env/v2",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4",
+    "protocol": "v0.5",
+    "mode": "real",
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.19.0",
+    "electron": "44.7.0",
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "cwd": "D:\\AAA_Project\\Chorus",
+    "window": {
+      "width": 1264,
+      "height": 761,
+      "scale": 1
+    },
+    "capturedAt": "2026-11-22T14:13:54.281Z",
+    "credential": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+      "electron": "44.7.0",
+      "devicePixelRatio": 1,
+      "inner": [
+        1264,
+        761
+      ],
+      "title": "Chorus",
+      "url": "http://127.0.0.1:5178/#/workspace"
+    }
+  },
+  "build": {
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "electron": "44.7.0",
+    "main": "dist/desktop/main.js",
+    "evidenceRoot": "evidence/EXP-002/B4"
+  },
+  "target": {
+    "url": "http://127.0.0.1:5178/",
+    "title": ""
+  },
+  "fixture": {
+    "name": "04_第4章_结构化设计方法.md",
+    "path": "research/archive/se-intro/教材/04_第4章_结构化设计方法.md",
+    "section": "F4",
+    "role": "render",
+    "sha256": "7dc508d779514e8e898ae3ca3d76ef52a285cc1a566766c6e75deb5ef598df5a",
+    "bytes": 177153,
+    "lines": 2558
+  },
+  "manifestSha": "a75f34d5f699917cd1a535335947b1dc49e6f4adaa7d1781a8d72119db9d63de",
+  "protocolVersion": "v0.5",
+  "arm": "s1a",
+  "r1Mode": "full",
+  "r1Coverage": {
+    "total": 732,
+    "touched": 732,
+    "materialized": 732,
+    "unmaterialized": 0
+  },
+  "r1Result": {
+    "mode": "full",
+    "windowingEffective": false,
+    "coverage": {
+      "total": 732,
+      "touched": 732,
+      "materialized": 732,
+      "unmaterialized": 0
+    },
+    "counts": {
+      "headings": 85,
+      "tables": 1,
+      "tableRows": 2,
+      "code": 51,
+      "math": 0,
+      "mermaid": 0,
+      "links": 85,
+      "images": 0,
+      "lists": 15,
+      "tasks": 0
+    }
+  },
+  "p1Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 240,
+      "state": "ready",
+      "coldMethod": "new-process"
+    }
+  ],
+  "p2Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 33,
+      "wallMs": 69,
+      "state": "ready",
+      "cache": null
+    }
+  ],
+  "p3Samples": [
+    {
+      "run": 1,
+      "phases": {
+        "afterOpen": {
+          "phase": "after-open",
+          "heap": 12945632,
+          "dom": 3273,
+          "blockCount": 802,
+          "windowTotal": 0
+        },
+        "duringScroll": [
+          {
+            "at": 0,
+            "phase": "during-scroll",
+            "heap": 12945632,
+            "dom": 3273,
+            "time": 592.8999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 20,
+            "phase": "during-scroll",
+            "heap": 12945632,
+            "dom": 3273,
+            "time": 608.8999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 40,
+            "phase": "during-scroll",
+            "heap": 10087408,
+            "dom": 3273,
+            "time": 626.3999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 60,
+            "phase": "during-scroll",
+            "heap": 10087408,
+            "dom": 3273,
+            "time": 642.1999999284744,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 80,
+            "phase": "during-scroll",
+            "heap": 10087408,
+            "dom": 3273,
+            "time": 659.1999999284744,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 100,
+            "phase": "during-scroll",
+            "heap": 10087408,
+            "dom": 3273,
+            "time": 675.3999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 120,
+            "phase": "during-scroll",
+            "heap": 10642896,
+            "dom": 3273,
+            "time": 692.6999999284744,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 140,
+            "phase": "during-scroll",
+            "heap": 10642896,
+            "dom": 3273,
+            "time": 709.7999999523163,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 160,
+            "phase": "during-scroll",
+            "heap": 10642896,
+            "dom": 3273,
+            "time": 725.0999999046326,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 180,
+            "phase": "during-scroll",
+            "heap": 11056856,
+            "dom": 3273,
+            "time": 743.0999999046326,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 200,
+            "phase": "during-scroll",
+            "heap": 11056856,
+            "dom": 3273,
+            "time": 759.5,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 220,
+            "phase": "during-scroll",
+            "heap": 11056856,
+            "dom": 3273,
+            "time": 776.1999999284744,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 240,
+            "phase": "during-scroll",
+            "heap": 11056856,
+            "dom": 3273,
+            "time": 792.6999999284744,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 260,
+            "phase": "during-scroll",
+            "heap": 11599404,
+            "dom": 3273,
+            "time": 808.6999999284744,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 280,
+            "phase": "during-scroll",
+            "heap": 11599404,
+            "dom": 3273,
+            "time": 826.3999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 300,
+            "phase": "during-scroll",
+            "heap": 11599404,
+            "dom": 3273,
+            "time": 842.1999999284744,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 320,
+            "phase": "during-scroll",
+            "heap": 11599404,
+            "dom": 3273,
+            "time": 858.5999999046326,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 340,
+            "phase": "during-scroll",
+            "heap": 12141444,
+            "dom": 3273,
+            "time": 875.5999999046326,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 360,
+            "phase": "during-scroll",
+            "heap": 12141444,
+            "dom": 3273,
+            "time": 892.5,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 380,
+            "phase": "during-scroll",
+            "heap": 12141444,
+            "dom": 3273,
+            "time": 909.6999999284744,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 400,
+            "phase": "during-scroll",
+            "heap": 12141444,
+            "dom": 3273,
+            "time": 925.5,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 420,
+            "phase": "during-scroll",
+            "heap": 12683684,
+            "dom": 3273,
+            "time": 942.5999999046326,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 440,
+            "phase": "during-scroll",
+            "heap": 12683684,
+            "dom": 3273,
+            "time": 959.5,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 460,
+            "phase": "during-scroll",
+            "heap": 12683684,
+            "dom": 3273,
+            "time": 975.6999999284744,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 480,
+            "phase": "during-scroll",
+            "heap": 10358525,
+            "dom": 3273,
+            "time": 992.8999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 500,
+            "phase": "during-scroll",
+            "heap": 10358525,
+            "dom": 3273,
+            "time": 1009.5999999046326,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 520,
+            "phase": "during-scroll",
+            "heap": 10358525,
+            "dom": 3273,
+            "time": 1025.1999999284744,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 540,
+            "phase": "during-scroll",
+            "heap": 10358525,
+            "dom": 3273,
+            "time": 1042.2999999523163,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 560,
+            "phase": "during-scroll",
+            "heap": 10900605,
+            "dom": 3273,
+            "time": 1058.3999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 580,
+            "phase": "during-scroll",
+            "heap": 10900605,
+            "dom": 3273,
+            "time": 1075.0999999046326,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 600,
+            "phase": "during-scroll",
+            "heap": 10900605,
+            "dom": 3273,
+            "time": 1092.3999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 620,
+            "phase": "during-scroll",
+            "heap": 11307141,
+            "dom": 3273,
+            "time": 1109.3999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 640,
+            "phase": "during-scroll",
+            "heap": 11307141,
+            "dom": 3273,
+            "time": 1125.1999999284744,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 660,
+            "phase": "during-scroll",
+            "heap": 11307141,
+            "dom": 3273,
+            "time": 1141.6999999284744,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 680,
+            "phase": "during-scroll",
+            "heap": 11307141,
+            "dom": 3273,
+            "time": 1158.8999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 700,
+            "phase": "during-scroll",
+            "heap": 11849197,
+            "dom": 3273,
+            "time": 1175.6999999284744,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 720,
+            "phase": "during-scroll",
+            "heap": 11849197,
+            "dom": 3273,
+            "time": 1192.6999999284744,
+            "windowRange": null,
+            "materialized": 0
+          }
+        ],
+        "stable": {
+          "phase": "stable",
+          "heap": 12980829,
+          "dom": 3273,
+          "blockCount": 802
+        },
+        "afterTabSwitch": {
+          "phase": "after-tab-switch",
+          "heap": 13553565,
+          "dom": 3273,
+          "blockCount": 802
+        }
+      }
+    }
+  ],
+  "assertions": {
+    "runs": [
+      {
+        "run": 1,
+        "ready": {
+          "state": "ready",
+          "startedAt": 329.6999999284744,
+          "readyAt": 569.6999999284744,
+          "elapsedMs": 240,
+          "path": "research/archive/se-intro/教材/04_第4章_结构化设计方法.md",
+          "engine": "s1a",
+          "wallMs": 240
+        },
+        "initial": {
+          "engine": "s1a",
+          "path": "research/archive/se-intro/教材/04_第4章_结构化设计方法.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 802,
+          "counts": {
+            "headings": 85,
+            "tables": 1,
+            "tableRows": 2,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 85,
+            "code": 102,
+            "taskItems": 0,
+            "lists": 15
+          },
+          "text": "结构化设计方法# 在软件生存期中，软件设计处于需求分析阶段及软件构造（或编码）阶段的中间位置。需求分析的主要任务是明确“做什么”，在完成了需求分析之后，就进入了软件设计阶段，它的任务是回答“怎么做”。 结构化设计方法是在模块化、自顶向下逐步细化及结构化程序设计技术基础之上发展起来的。结构化设计方法可以分为两类：一类是根据系统的数据流进行设计，称为面向数据流的设计，或称过程驱动的设计；另一类是根据系统的数据结构进行设计，称为面向数据结构的设计，或称数据驱动的设计。 面向数据流的设计工作与软件需求分析阶段的结构化分析方法相衔接，可以很方便地将用数据流图表示的信息转换成程序结构的设计描述，这一方法还能和编码阶段的“结构化程序设计方法”相适应，成为常用的结构化设计方法。本章针对面向数据流的设计方法进行讲解，具体介绍软件设计的概念及原则、软件设计的任务、体系结构设计、数据设计、用户界面设计及过程设计。 4.1 软件设计的概念及原则# 🧭 本节只给尺子，不给做法。 五条原则分三类：怎么切（分而治之、提高抽象层次）｜切得好不好（模块独立性——唯一能量化的一对指标：耦合↓、内聚↑，且两者同向联动）｜切完留下什么（复用性＝资产，灵活性＝抗变化）。全节唯一的经济学论据在图 4-1：单模块开发成本随模块数下降、接口成本随模块数上升，叠加成 U 形曲线，极小点 $M$ 就是「模块数最优」的由来——后文「模块大小要适中」「作用范围应在控制范围之内」都从这里来。另注意 (3) 与 (5) 的口径差：(3) 讲的是设计进程从高抽象走向低抽象，(5) 讲的是成品代码的抽象层数，二者不矛盾。 4.1.1 软件设计的概念# 软件设计包括一套原理、概念和实践，可以指导高质量的系统或产品开发。设计原理建立了最重要的原则，用以指导设计师工作。在运用设计实践的技术和方法之前，必须先理解设计概念，而且设计实践本身会产生各种软件设计表达，这些表达将指导随后的构建活动。 设计是一项核心的工程活动。在20世纪90年代早期，Lotus1-2-3的发明人Mitch Kapor在[[\\u|《Dr. Dobbs》]]杂志上发表了“软件设计宣言”，其中指出： “什么是设计？设计是你站在两个世界——技术世界和人类的目标世界，而你尝试将这两个世界结合在一起……” 罗马建筑批评家 Vitruvius 提出了这样一个观念：“设计良好的建筑应该展示出[[\\h:#cfe2ff:#084298|坚固、适用和令人赏心悦目]]。”对好的软件来说也是同样的。所谓坚固，是指程序应该不含任何对其功能有障碍的缺陷；适用是要程序符合开发的目标；赏心悦目则是要求使用程序的体验应是愉快的。 4.1.2 软件设计的原则# 经过几十年的发展，现在已经有了一些良好的软件设计原则，它们都经过了时间的考验，已成为软件设计人员应用更复杂的设计方法的基础，并能帮助他们弄清以下问题： 依据什么准则将软件系统划分成若干独立的成分？ 在各个不同的成分内，功能细节和数据结构细节如何表示？ - 用什么标准可对软件设计的技术质量做统一的衡量？ 以下给出软件设计的 5 项原则。 (1) 分而治之# 分而治之是人们解决大型复杂问题时通常采用的策略。将大型复杂的问题分解为许多容易解决的小问题，原来的问题也就容易解决了。软件的[[architecture-design|体系结构设计]]、模块化设计都是分而治之策略的具体表现。 模块化是将整体软件划分成独立命名且可独立访问的模块，不同的模块通常具有不同的功能或职责。每个模块可独立地开发、测试，最后组装成完整的软件。在结构化方法中，过程、函数和子程序等都可作为模块；在[[object-oriented-method|面向对象方法]]中，对象是模块，对象内的方法也是模块。模块是构成软件的基本构件。 尽管模块分解可以简化要解决的问题，但模块分解并不是越小越好。当模块数目增加时，每个模块的规模将减小，开发单个模块的成本确实减少了；但是，随着模块数目增加，模块之间关系的复杂程度也会增加，设计模块间接口所需要的工作量也将增加，如图4-1所示。因此，存在一个模块个数 $M$ ，它使得总的开发成本达到最小。 在考虑模块化时，可以参考图4-1所示的曲线。我们应当注意让划分出来的模块数处于 $M$ 附近，[[\\h:#f8d7da:#842029|避免划分出的模块数过多或过少]]。但是，如何才知道模块数已在 $M$ 附近呢？又应当如何把软件划分成模块呢？一个模块的规模应当[[\\h:#fff3cd:#5c4700|由它的功能和用途决定]]。 ![图 4-1 模块大小、模块数目与成本的关系](.memoria/images/567add5109a56208695169b4bc86e96cf04db6c1ec8328fba44c2",
+          "domNodes": 3273,
+          "heap": 12945632,
+          "pageErrors": [],
+          "cspViolations": []
+        },
+        "r1": {
+          "mode": "full",
+          "windowingEffective": false,
+          "coverage": {
+            "total": 732,
+            "touched": 732,
+            "materialized": 732,
+            "unmaterialized": 0
+          },
+          "counts": {
+            "headings": 85,
+            "tables": 1,
+            "tableRows": 2,
+            "code": 51,
+            "math": 0,
+            "mermaid": 0,
+            "links": 85,
+            "images": 0,
+            "lists": 15,
+            "tasks": 0
+          }
+        },
+        "scroll": {
+          "total": 732,
+          "touched": 732,
+          "materialized": 732,
+          "unmaterialized": 0,
+          "counts": {
+            "headings": 85,
+            "tables": 1,
+            "tableRows": 2,
+            "code": 51,
+            "math": 0,
+            "mermaid": 0,
+            "links": 85,
+            "images": 0,
+            "lists": 15,
+            "tasks": 0
+          }
+        },
+        "hot": {
+          "state": "ready",
+          "startedAt": 2255.1999999284744,
+          "readyAt": 2288.1999999284744,
+          "elapsedMs": 33,
+          "path": "research/archive/se-intro/教材/04_第4章_结构化设计方法.md",
+          "engine": "s1a"
+        },
+        "afterSwitch": {
+          "engine": "s1a",
+          "path": "research/archive/se-intro/教材/04_第4章_结构化设计方法.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 802,
+          "counts": {
+            "headings": 85,
+            "tables": 1,
+            "tableRows": 2,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 85,
+            "code": 102,
+            "taskItems": 0,
+            "lists": 15
+          },
+          "text": "结构化设计方法# 在软件生存期中，软件设计处于需求分析阶段及软件构造（或编码）阶段的中间位置。需求分析的主要任务是明确“做什么”，在完成了需求分析之后，就进入了软件设计阶段，它的任务是回答“怎么做”。 结构化设计方法是在模块化、自顶向下逐步细化及结构化程序设计技术基础之上发展起来的。结构化设计方法可以分为两类：一类是根据系统的数据流进行设计，称为面向数据流的设计，或称过程驱动的设计；另一类是根据系统的数据结构进行设计，称为面向数据结构的设计，或称数据驱动的设计。 面向数据流的设计工作与软件需求分析阶段的结构化分析方法相衔接，可以很方便地将用数据流图表示的信息转换成程序结构的设计描述，这一方法还能和编码阶段的“结构化程序设计方法”相适应，成为常用的结构化设计方法。本章针对面向数据流的设计方法进行讲解，具体介绍软件设计的概念及原则、软件设计的任务、体系结构设计、数据设计、用户界面设计及过程设计。 4.1 软件设计的概念及原则# 🧭 本节只给尺子，不给做法。 五条原则分三类：怎么切（分而治之、提高抽象层次）｜切得好不好（模块独立性——唯一能量化的一对指标：耦合↓、内聚↑，且两者同向联动）｜切完留下什么（复用性＝资产，灵活性＝抗变化）。全节唯一的经济学论据在图 4-1：单模块开发成本随模块数下降、接口成本随模块数上升，叠加成 U 形曲线，极小点 $M$ 就是「模块数最优」的由来——后文「模块大小要适中」「作用范围应在控制范围之内」都从这里来。另注意 (3) 与 (5) 的口径差：(3) 讲的是设计进程从高抽象走向低抽象，(5) 讲的是成品代码的抽象层数，二者不矛盾。 4.1.1 软件设计的概念# 软件设计包括一套原理、概念和实践，可以指导高质量的系统或产品开发。设计原理建立了最重要的原则，用以指导设计师工作。在运用设计实践的技术和方法之前，必须先理解设计概念，而且设计实践本身会产生各种软件设计表达，这些表达将指导随后的构建活动。 设计是一项核心的工程活动。在20世纪90年代早期，Lotus1-2-3的发明人Mitch Kapor在[[\\u|《Dr. Dobbs》]]杂志上发表了“软件设计宣言”，其中指出： “什么是设计？设计是你站在两个世界——技术世界和人类的目标世界，而你尝试将这两个世界结合在一起……” 罗马建筑批评家 Vitruvius 提出了这样一个观念：“设计良好的建筑应该展示出[[\\h:#cfe2ff:#084298|坚固、适用和令人赏心悦目]]。”对好的软件来说也是同样的。所谓坚固，是指程序应该不含任何对其功能有障碍的缺陷；适用是要程序符合开发的目标；赏心悦目则是要求使用程序的体验应是愉快的。 4.1.2 软件设计的原则# 经过几十年的发展，现在已经有了一些良好的软件设计原则，它们都经过了时间的考验，已成为软件设计人员应用更复杂的设计方法的基础，并能帮助他们弄清以下问题： 依据什么准则将软件系统划分成若干独立的成分？ 在各个不同的成分内，功能细节和数据结构细节如何表示？ - 用什么标准可对软件设计的技术质量做统一的衡量？ 以下给出软件设计的 5 项原则。 (1) 分而治之# 分而治之是人们解决大型复杂问题时通常采用的策略。将大型复杂的问题分解为许多容易解决的小问题，原来的问题也就容易解决了。软件的[[architecture-design|体系结构设计]]、模块化设计都是分而治之策略的具体表现。 模块化是将整体软件划分成独立命名且可独立访问的模块，不同的模块通常具有不同的功能或职责。每个模块可独立地开发、测试，最后组装成完整的软件。在结构化方法中，过程、函数和子程序等都可作为模块；在[[object-oriented-method|面向对象方法]]中，对象是模块，对象内的方法也是模块。模块是构成软件的基本构件。 尽管模块分解可以简化要解决的问题，但模块分解并不是越小越好。当模块数目增加时，每个模块的规模将减小，开发单个模块的成本确实减少了；但是，随着模块数目增加，模块之间关系的复杂程度也会增加，设计模块间接口所需要的工作量也将增加，如图4-1所示。因此，存在一个模块个数 $M$ ，它使得总的开发成本达到最小。 在考虑模块化时，可以参考图4-1所示的曲线。我们应当注意让划分出来的模块数处于 $M$ 附近，[[\\h:#f8d7da:#842029|避免划分出的模块数过多或过少]]。但是，如何才知道模块数已在 $M$ 附近呢？又应当如何把软件划分成模块呢？一个模块的规模应当[[\\h:#fff3cd:#5c4700|由它的功能和用途决定]]。 ![图 4-1 模块大小、模块数目与成本的关系](.memoria/images/567add5109a56208695169b4bc86e96cf04db6c1ec8328fba44c2",
+          "domNodes": 3273,
+          "heap": 13553565,
+          "pageErrors": [],
+          "cspViolations": []
+        }
+      }
+    ],
+    "r1": {
+      "mode": "full",
+      "windowingEffective": false,
+      "coverage": {
+        "total": 732,
+        "touched": 732,
+        "materialized": 732,
+        "unmaterialized": 0
+      },
+      "counts": {
+        "headings": 85,
+        "tables": 1,
+        "tableRows": 2,
+        "code": 51,
+        "math": 0,
+        "mermaid": 0,
+        "links": 85,
+        "images": 0,
+        "lists": 15,
+        "tasks": 0
+      }
+    },
+    "p1": [
+      {
+        "run": 1,
+        "elapsedMs": 240,
+        "state": "ready",
+        "coldMethod": "new-process"
+      }
+    ],
+    "p2": [
+      {
+        "run": 1,
+        "elapsedMs": 33,
+        "wallMs": 69,
+        "state": "ready",
+        "cache": null
+      }
+    ],
+    "p3": [
+      {
+        "run": 1,
+        "phases": {
+          "afterOpen": {
+            "phase": "after-open",
+            "heap": 12945632,
+            "dom": 3273,
+            "blockCount": 802,
+            "windowTotal": 0
+          },
+          "duringScroll": [
+            {
+              "at": 0,
+              "phase": "during-scroll",
+              "heap": 12945632,
+              "dom": 3273,
+              "time": 592.8999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 20,
+              "phase": "during-scroll",
+              "heap": 12945632,
+              "dom": 3273,
+              "time": 608.8999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 40,
+              "phase": "during-scroll",
+              "heap": 10087408,
+              "dom": 3273,
+              "time": 626.3999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 60,
+              "phase": "during-scroll",
+              "heap": 10087408,
+              "dom": 3273,
+              "time": 642.1999999284744,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 80,
+              "phase": "during-scroll",
+              "heap": 10087408,
+              "dom": 3273,
+              "time": 659.1999999284744,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 100,
+              "phase": "during-scroll",
+              "heap": 10087408,
+              "dom": 3273,
+              "time": 675.3999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 120,
+              "phase": "during-scroll",
+              "heap": 10642896,
+              "dom": 3273,
+              "time": 692.6999999284744,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 140,
+              "phase": "during-scroll",
+              "heap": 10642896,
+              "dom": 3273,
+              "time": 709.7999999523163,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 160,
+              "phase": "during-scroll",
+              "heap": 10642896,
+              "dom": 3273,
+              "time": 725.0999999046326,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 180,
+              "phase": "during-scroll",
+              "heap": 11056856,
+              "dom": 3273,
+              "time": 743.0999999046326,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 200,
+              "phase": "during-scroll",
+              "heap": 11056856,
+              "dom": 3273,
+              "time": 759.5,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 220,
+              "phase": "during-scroll",
+              "heap": 11056856,
+              "dom": 3273,
+              "time": 776.1999999284744,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 240,
+              "phase": "during-scroll",
+              "heap": 11056856,
+              "dom": 3273,
+              "time": 792.6999999284744,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 260,
+              "phase": "during-scroll",
+              "heap": 11599404,
+              "dom": 3273,
+              "time": 808.6999999284744,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 280,
+              "phase": "during-scroll",
+              "heap": 11599404,
+              "dom": 3273,
+              "time": 826.3999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 300,
+              "phase": "during-scroll",
+              "heap": 11599404,
+              "dom": 3273,
+              "time": 842.1999999284744,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 320,
+              "phase": "during-scroll",
+              "heap": 11599404,
+              "dom": 3273,
+              "time": 858.5999999046326,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 340,
+              "phase": "during-scroll",
+              "heap": 12141444,
+              "dom": 3273,
+              "time": 875.5999999046326,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 360,
+              "phase": "during-scroll",
+              "heap": 12141444,
+              "dom": 3273,
+              "time": 892.5,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 380,
+              "phase": "during-scroll",
+              "heap": 12141444,
+              "dom": 3273,
+              "time": 909.6999999284744,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 400,
+              "phase": "during-scroll",
+              "heap": 12141444,
+              "dom": 3273,
+              "time": 925.5,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 420,
+              "phase": "during-scroll",
+              "heap": 12683684,
+              "dom": 3273,
+              "time": 942.5999999046326,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 440,
+              "phase": "during-scroll",
+              "heap": 12683684,
+              "dom": 3273,
+              "time": 959.5,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 460,
+              "phase": "during-scroll",
+              "heap": 12683684,
+              "dom": 3273,
+              "time": 975.6999999284744,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 480,
+              "phase": "during-scroll",
+              "heap": 10358525,
+              "dom": 3273,
+              "time": 992.8999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 500,
+              "phase": "during-scroll",
+              "heap": 10358525,
+              "dom": 3273,
+              "time": 1009.5999999046326,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 520,
+              "phase": "during-scroll",
+              "heap": 10358525,
+              "dom": 3273,
+              "time": 1025.1999999284744,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 540,
+              "phase": "during-scroll",
+              "heap": 10358525,
+              "dom": 3273,
+              "time": 1042.2999999523163,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 560,
+              "phase": "during-scroll",
+              "heap": 10900605,
+              "dom": 3273,
+              "time": 1058.3999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 580,
+              "phase": "during-scroll",
+              "heap": 10900605,
+              "dom": 3273,
+              "time": 1075.0999999046326,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 600,
+              "phase": "during-scroll",
+              "heap": 10900605,
+              "dom": 3273,
+              "time": 1092.3999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 620,
+              "phase": "during-scroll",
+              "heap": 11307141,
+              "dom": 3273,
+              "time": 1109.3999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 640,
+              "phase": "during-scroll",
+              "heap": 11307141,
+              "dom": 3273,
+              "time": 1125.1999999284744,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 660,
+              "phase": "during-scroll",
+              "heap": 11307141,
+              "dom": 3273,
+              "time": 1141.6999999284744,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 680,
+              "phase": "during-scroll",
+              "heap": 11307141,
+              "dom": 3273,
+              "time": 1158.8999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 700,
+              "phase": "during-scroll",
+              "heap": 11849197,
+              "dom": 3273,
+              "time": 1175.6999999284744,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 720,
+              "phase": "during-scroll",
+              "heap": 11849197,
+              "dom": 3273,
+              "time": 1192.6999999284744,
+              "windowRange": null,
+              "materialized": 0
+            }
+          ],
+          "stable": {
+            "phase": "stable",
+            "heap": 12980829,
+            "dom": 3273,
+            "blockCount": 802
+          },
+          "afterTabSwitch": {
+            "phase": "after-tab-switch",
+            "heap": 13553565,
+            "dom": 3273,
+            "blockCount": 802
+          }
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "P3 B threshold evaluated in summary-v05; single run raw samples only."
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "ready": {
+        "state": "ready",
+        "startedAt": 329.6999999284744,
+        "readyAt": 569.6999999284744,
+        "elapsedMs": 240,
+        "path": "research/archive/se-intro/教材/04_第4章_结构化设计方法.md",
+        "engine": "s1a",
+        "wallMs": 240
+      },
+      "initial": {
+        "engine": "s1a",
+        "path": "research/archive/se-intro/教材/04_第4章_结构化设计方法.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 802,
+        "counts": {
+          "headings": 85,
+          "tables": 1,
+          "tableRows": 2,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 85,
+          "code": 102,
+          "taskItems": 0,
+          "lists": 15
+        },
+        "text": "结构化设计方法# 在软件生存期中，软件设计处于需求分析阶段及软件构造（或编码）阶段的中间位置。需求分析的主要任务是明确“做什么”，在完成了需求分析之后，就进入了软件设计阶段，它的任务是回答“怎么做”。 结构化设计方法是在模块化、自顶向下逐步细化及结构化程序设计技术基础之上发展起来的。结构化设计方法可以分为两类：一类是根据系统的数据流进行设计，称为面向数据流的设计，或称过程驱动的设计；另一类是根据系统的数据结构进行设计，称为面向数据结构的设计，或称数据驱动的设计。 面向数据流的设计工作与软件需求分析阶段的结构化分析方法相衔接，可以很方便地将用数据流图表示的信息转换成程序结构的设计描述，这一方法还能和编码阶段的“结构化程序设计方法”相适应，成为常用的结构化设计方法。本章针对面向数据流的设计方法进行讲解，具体介绍软件设计的概念及原则、软件设计的任务、体系结构设计、数据设计、用户界面设计及过程设计。 4.1 软件设计的概念及原则# 🧭 本节只给尺子，不给做法。 五条原则分三类：怎么切（分而治之、提高抽象层次）｜切得好不好（模块独立性——唯一能量化的一对指标：耦合↓、内聚↑，且两者同向联动）｜切完留下什么（复用性＝资产，灵活性＝抗变化）。全节唯一的经济学论据在图 4-1：单模块开发成本随模块数下降、接口成本随模块数上升，叠加成 U 形曲线，极小点 $M$ 就是「模块数最优」的由来——后文「模块大小要适中」「作用范围应在控制范围之内」都从这里来。另注意 (3) 与 (5) 的口径差：(3) 讲的是设计进程从高抽象走向低抽象，(5) 讲的是成品代码的抽象层数，二者不矛盾。 4.1.1 软件设计的概念# 软件设计包括一套原理、概念和实践，可以指导高质量的系统或产品开发。设计原理建立了最重要的原则，用以指导设计师工作。在运用设计实践的技术和方法之前，必须先理解设计概念，而且设计实践本身会产生各种软件设计表达，这些表达将指导随后的构建活动。 设计是一项核心的工程活动。在20世纪90年代早期，Lotus1-2-3的发明人Mitch Kapor在[[\\u|《Dr. Dobbs》]]杂志上发表了“软件设计宣言”，其中指出： “什么是设计？设计是你站在两个世界——技术世界和人类的目标世界，而你尝试将这两个世界结合在一起……” 罗马建筑批评家 Vitruvius 提出了这样一个观念：“设计良好的建筑应该展示出[[\\h:#cfe2ff:#084298|坚固、适用和令人赏心悦目]]。”对好的软件来说也是同样的。所谓坚固，是指程序应该不含任何对其功能有障碍的缺陷；适用是要程序符合开发的目标；赏心悦目则是要求使用程序的体验应是愉快的。 4.1.2 软件设计的原则# 经过几十年的发展，现在已经有了一些良好的软件设计原则，它们都经过了时间的考验，已成为软件设计人员应用更复杂的设计方法的基础，并能帮助他们弄清以下问题： 依据什么准则将软件系统划分成若干独立的成分？ 在各个不同的成分内，功能细节和数据结构细节如何表示？ - 用什么标准可对软件设计的技术质量做统一的衡量？ 以下给出软件设计的 5 项原则。 (1) 分而治之# 分而治之是人们解决大型复杂问题时通常采用的策略。将大型复杂的问题分解为许多容易解决的小问题，原来的问题也就容易解决了。软件的[[architecture-design|体系结构设计]]、模块化设计都是分而治之策略的具体表现。 模块化是将整体软件划分成独立命名且可独立访问的模块，不同的模块通常具有不同的功能或职责。每个模块可独立地开发、测试，最后组装成完整的软件。在结构化方法中，过程、函数和子程序等都可作为模块；在[[object-oriented-method|面向对象方法]]中，对象是模块，对象内的方法也是模块。模块是构成软件的基本构件。 尽管模块分解可以简化要解决的问题，但模块分解并不是越小越好。当模块数目增加时，每个模块的规模将减小，开发单个模块的成本确实减少了；但是，随着模块数目增加，模块之间关系的复杂程度也会增加，设计模块间接口所需要的工作量也将增加，如图4-1所示。因此，存在一个模块个数 $M$ ，它使得总的开发成本达到最小。 在考虑模块化时，可以参考图4-1所示的曲线。我们应当注意让划分出来的模块数处于 $M$ 附近，[[\\h:#f8d7da:#842029|避免划分出的模块数过多或过少]]。但是，如何才知道模块数已在 $M$ 附近呢？又应当如何把软件划分成模块呢？一个模块的规模应当[[\\h:#fff3cd:#5c4700|由它的功能和用途决定]]。 ![图 4-1 模块大小、模块数目与成本的关系](.memoria/images/567add5109a56208695169b4bc86e96cf04db6c1ec8328fba44c2",
+        "domNodes": 3273,
+        "heap": 12945632,
+        "pageErrors": [],
+        "cspViolations": []
+      },
+      "r1": {
+        "mode": "full",
+        "windowingEffective": false,
+        "coverage": {
+          "total": 732,
+          "touched": 732,
+          "materialized": 732,
+          "unmaterialized": 0
+        },
+        "counts": {
+          "headings": 85,
+          "tables": 1,
+          "tableRows": 2,
+          "code": 51,
+          "math": 0,
+          "mermaid": 0,
+          "links": 85,
+          "images": 0,
+          "lists": 15,
+          "tasks": 0
+        }
+      },
+      "scroll": {
+        "total": 732,
+        "touched": 732,
+        "materialized": 732,
+        "unmaterialized": 0,
+        "counts": {
+          "headings": 85,
+          "tables": 1,
+          "tableRows": 2,
+          "code": 51,
+          "math": 0,
+          "mermaid": 0,
+          "links": 85,
+          "images": 0,
+          "lists": 15,
+          "tasks": 0
+        }
+      },
+      "hot": {
+        "state": "ready",
+        "startedAt": 2255.1999999284744,
+        "readyAt": 2288.1999999284744,
+        "elapsedMs": 33,
+        "path": "research/archive/se-intro/教材/04_第4章_结构化设计方法.md",
+        "engine": "s1a"
+      },
+      "afterSwitch": {
+        "engine": "s1a",
+        "path": "research/archive/se-intro/教材/04_第4章_结构化设计方法.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 802,
+        "counts": {
+          "headings": 85,
+          "tables": 1,
+          "tableRows": 2,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 85,
+          "code": 102,
+          "taskItems": 0,
+          "lists": 15
+        },
+        "text": "结构化设计方法# 在软件生存期中，软件设计处于需求分析阶段及软件构造（或编码）阶段的中间位置。需求分析的主要任务是明确“做什么”，在完成了需求分析之后，就进入了软件设计阶段，它的任务是回答“怎么做”。 结构化设计方法是在模块化、自顶向下逐步细化及结构化程序设计技术基础之上发展起来的。结构化设计方法可以分为两类：一类是根据系统的数据流进行设计，称为面向数据流的设计，或称过程驱动的设计；另一类是根据系统的数据结构进行设计，称为面向数据结构的设计，或称数据驱动的设计。 面向数据流的设计工作与软件需求分析阶段的结构化分析方法相衔接，可以很方便地将用数据流图表示的信息转换成程序结构的设计描述，这一方法还能和编码阶段的“结构化程序设计方法”相适应，成为常用的结构化设计方法。本章针对面向数据流的设计方法进行讲解，具体介绍软件设计的概念及原则、软件设计的任务、体系结构设计、数据设计、用户界面设计及过程设计。 4.1 软件设计的概念及原则# 🧭 本节只给尺子，不给做法。 五条原则分三类：怎么切（分而治之、提高抽象层次）｜切得好不好（模块独立性——唯一能量化的一对指标：耦合↓、内聚↑，且两者同向联动）｜切完留下什么（复用性＝资产，灵活性＝抗变化）。全节唯一的经济学论据在图 4-1：单模块开发成本随模块数下降、接口成本随模块数上升，叠加成 U 形曲线，极小点 $M$ 就是「模块数最优」的由来——后文「模块大小要适中」「作用范围应在控制范围之内」都从这里来。另注意 (3) 与 (5) 的口径差：(3) 讲的是设计进程从高抽象走向低抽象，(5) 讲的是成品代码的抽象层数，二者不矛盾。 4.1.1 软件设计的概念# 软件设计包括一套原理、概念和实践，可以指导高质量的系统或产品开发。设计原理建立了最重要的原则，用以指导设计师工作。在运用设计实践的技术和方法之前，必须先理解设计概念，而且设计实践本身会产生各种软件设计表达，这些表达将指导随后的构建活动。 设计是一项核心的工程活动。在20世纪90年代早期，Lotus1-2-3的发明人Mitch Kapor在[[\\u|《Dr. Dobbs》]]杂志上发表了“软件设计宣言”，其中指出： “什么是设计？设计是你站在两个世界——技术世界和人类的目标世界，而你尝试将这两个世界结合在一起……” 罗马建筑批评家 Vitruvius 提出了这样一个观念：“设计良好的建筑应该展示出[[\\h:#cfe2ff:#084298|坚固、适用和令人赏心悦目]]。”对好的软件来说也是同样的。所谓坚固，是指程序应该不含任何对其功能有障碍的缺陷；适用是要程序符合开发的目标；赏心悦目则是要求使用程序的体验应是愉快的。 4.1.2 软件设计的原则# 经过几十年的发展，现在已经有了一些良好的软件设计原则，它们都经过了时间的考验，已成为软件设计人员应用更复杂的设计方法的基础，并能帮助他们弄清以下问题： 依据什么准则将软件系统划分成若干独立的成分？ 在各个不同的成分内，功能细节和数据结构细节如何表示？ - 用什么标准可对软件设计的技术质量做统一的衡量？ 以下给出软件设计的 5 项原则。 (1) 分而治之# 分而治之是人们解决大型复杂问题时通常采用的策略。将大型复杂的问题分解为许多容易解决的小问题，原来的问题也就容易解决了。软件的[[architecture-design|体系结构设计]]、模块化设计都是分而治之策略的具体表现。 模块化是将整体软件划分成独立命名且可独立访问的模块，不同的模块通常具有不同的功能或职责。每个模块可独立地开发、测试，最后组装成完整的软件。在结构化方法中，过程、函数和子程序等都可作为模块；在[[object-oriented-method|面向对象方法]]中，对象是模块，对象内的方法也是模块。模块是构成软件的基本构件。 尽管模块分解可以简化要解决的问题，但模块分解并不是越小越好。当模块数目增加时，每个模块的规模将减小，开发单个模块的成本确实减少了；但是，随着模块数目增加，模块之间关系的复杂程度也会增加，设计模块间接口所需要的工作量也将增加，如图4-1所示。因此，存在一个模块个数 $M$ ，它使得总的开发成本达到最小。 在考虑模块化时，可以参考图4-1所示的曲线。我们应当注意让划分出来的模块数处于 $M$ 附近，[[\\h:#f8d7da:#842029|避免划分出的模块数过多或过少]]。但是，如何才知道模块数已在 $M$ 附近呢？又应当如何把软件划分成模块呢？一个模块的规模应当[[\\h:#fff3cd:#5c4700|由它的功能和用途决定]]。 ![图 4-1 模块大小、模块数目与成本的关系](.memoria/images/567add5109a56208695169b4bc86e96cf04db6c1ec8328fba44c2",
+        "domNodes": 3273,
+        "heap": 13553565,
+        "pageErrors": [],
+        "cspViolations": []
+      }
+    }
+  ],
+  "createdAt": "2026-11-22T14:13:56.874Z"
+}

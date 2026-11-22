@@ -1,0 +1,1175 @@
+{
+  "schema": "exp-002-b4-result/v3",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "protocolVersion": "v0.5",
+  "mode": "real",
+  "credential": {
+    "gpuWebgl": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+    "electron": "44.7.0",
+    "devicePixelRatio": 1,
+    "inner": [
+      1264,
+      761
+    ],
+    "title": "Chorus",
+    "url": "http://127.0.0.1:5178/#/workspace"
+  },
+  "env": {
+    "schema": "exp-002-b4-env/v2",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4",
+    "protocol": "v0.5",
+    "mode": "real",
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.19.0",
+    "electron": "44.7.0",
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "cwd": "D:\\AAA_Project\\Chorus",
+    "window": {
+      "width": 1264,
+      "height": 761,
+      "scale": 1
+    },
+    "capturedAt": "2026-11-22T14:12:44.377Z",
+    "credential": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+      "electron": "44.7.0",
+      "devicePixelRatio": 1,
+      "inner": [
+        1264,
+        761
+      ],
+      "title": "Chorus",
+      "url": "http://127.0.0.1:5178/#/workspace"
+    }
+  },
+  "build": {
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "electron": "44.7.0",
+    "main": "dist/desktop/main.js",
+    "evidenceRoot": "evidence/EXP-002/B4"
+  },
+  "target": {
+    "url": "http://127.0.0.1:5178/",
+    "title": ""
+  },
+  "fixture": {
+    "name": "math-mermaid.md",
+    "path": "tests/fixtures/reading/math-mermaid.md",
+    "section": "F8",
+    "role": "render",
+    "sha256": "7165f5a97de69c9da6b0357c06575c399ceed691db6ad32065e36a597c076952",
+    "bytes": 237,
+    "lines": 22
+  },
+  "manifestSha": "a75f34d5f699917cd1a535335947b1dc49e6f4adaa7d1781a8d72119db9d63de",
+  "arm": "memoria-vendor",
+  "coldMethod": "new-process",
+  "r1Mode": "windowed",
+  "r1Coverage": {
+    "total": 6,
+    "touched": 6,
+    "materialized": 6,
+    "unmaterialized": 0
+  },
+  "r1Result": {
+    "mode": "windowed",
+    "windowingEffective": false,
+    "coverage": {
+      "total": 6,
+      "touched": 6,
+      "materialized": 6,
+      "unmaterialized": 0
+    },
+    "counts": {
+      "headings": 1,
+      "tables": 1,
+      "tableRows": 6,
+      "code": 1,
+      "math": 3,
+      "mermaid": 1,
+      "links": 0,
+      "images": 0,
+      "lists": 0,
+      "tasks": 0
+    }
+  },
+  "p1Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 283.7999999523163,
+      "state": "ready",
+      "coldMethod": "new-process"
+    },
+    {
+      "run": 1,
+      "elapsedMs": 271.10000002384186,
+      "state": "ready",
+      "coldMethod": "new-process"
+    },
+    {
+      "run": 1,
+      "elapsedMs": 301.39999997615814,
+      "state": "ready",
+      "coldMethod": "new-process"
+    }
+  ],
+  "p1ColdRuns": [
+    {
+      "run": 1,
+      "elapsedMs": 283.7999999523163,
+      "state": "ready",
+      "coldMethod": "new-process"
+    },
+    {
+      "run": 1,
+      "elapsedMs": 271.10000002384186,
+      "state": "ready",
+      "coldMethod": "new-process"
+    },
+    {
+      "run": 1,
+      "elapsedMs": 301.39999997615814,
+      "state": "ready",
+      "coldMethod": "new-process"
+    }
+  ],
+  "p2Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 31.100000023841858,
+      "wallMs": 66,
+      "state": "ready",
+      "cache": null
+    },
+    {
+      "run": 1,
+      "elapsedMs": 30.799999952316284,
+      "wallMs": 63,
+      "state": "ready",
+      "cache": null
+    },
+    {
+      "run": 1,
+      "elapsedMs": 31.40000009536743,
+      "wallMs": 65,
+      "state": "ready",
+      "cache": null
+    }
+  ],
+  "p3Samples": [
+    {
+      "run": 1,
+      "phases": {
+        "afterOpen": {
+          "phase": "after-open",
+          "heap": 29701643,
+          "dom": 886,
+          "blockCount": 5,
+          "windowTotal": 0
+        },
+        "duringScroll": [
+          {
+            "at": 0,
+            "phase": "during-scroll",
+            "heap": 29701643,
+            "dom": 886,
+            "time": 687.6000000238419,
+            "windowRange": null,
+            "materialized": 0
+          }
+        ],
+        "stable": {
+          "phase": "stable",
+          "heap": 29756561,
+          "dom": 886,
+          "blockCount": 5
+        },
+        "afterTabSwitch": {
+          "phase": "after-tab-switch",
+          "heap": 29873081,
+          "dom": 886,
+          "blockCount": 5
+        }
+      }
+    },
+    {
+      "run": 1,
+      "phases": {
+        "afterOpen": {
+          "phase": "after-open",
+          "heap": 24922386,
+          "dom": 886,
+          "blockCount": 5,
+          "windowTotal": 0
+        },
+        "duringScroll": [
+          {
+            "at": 0,
+            "phase": "during-scroll",
+            "heap": 24922386,
+            "dom": 886,
+            "time": 606.8999999761581,
+            "windowRange": null,
+            "materialized": 0
+          }
+        ],
+        "stable": {
+          "phase": "stable",
+          "heap": 24977304,
+          "dom": 886,
+          "blockCount": 5
+        },
+        "afterTabSwitch": {
+          "phase": "after-tab-switch",
+          "heap": 25094240,
+          "dom": 886,
+          "blockCount": 5
+        }
+      }
+    },
+    {
+      "run": 1,
+      "phases": {
+        "afterOpen": {
+          "phase": "after-open",
+          "heap": 24838126,
+          "dom": 886,
+          "blockCount": 5,
+          "windowTotal": 0
+        },
+        "duringScroll": [
+          {
+            "at": 0,
+            "phase": "during-scroll",
+            "heap": 24838126,
+            "dom": 886,
+            "time": 636.7000000476837,
+            "windowRange": null,
+            "materialized": 0
+          }
+        ],
+        "stable": {
+          "phase": "stable",
+          "heap": 24893056,
+          "dom": 886,
+          "blockCount": 5
+        },
+        "afterTabSwitch": {
+          "phase": "after-tab-switch",
+          "heap": 25010072,
+          "dom": 886,
+          "blockCount": 5
+        }
+      }
+    }
+  ],
+  "assertions": {
+    "runs": [
+      {
+        "run": 1,
+        "ready": {
+          "state": "ready",
+          "startedAt": 386.5,
+          "readyAt": 670.2999999523163,
+          "elapsedMs": 283.7999999523163,
+          "path": "tests/fixtures/reading/math-mermaid.md",
+          "engine": "memoria-vendor",
+          "wallMs": 283.7999999523163
+        },
+        "initial": {
+          "engine": "memoria-vendor",
+          "path": "tests/fixtures/reading/math-mermaid.md",
+          "rendered": "markdown",
+          "b3": "true",
+          "windowing": "off",
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 5,
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 3,
+            "math": 2,
+            "mathMarkup": 2,
+            "mermaid": 1,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 0,
+            "code": 1,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "text": "Math / Mermaid 降级样本 行内公式 𝑎 2 + 𝑏 2 = 𝑐 2 与块级公式： 𝐸 = 𝑚 𝑐 2 A B 公式 说明 $x$ inline $$y$$ block const math = '$z$';",
+          "domNodes": 886,
+          "heap": 29701643,
+          "pageErrors": [],
+          "cspViolations": []
+        },
+        "r1": {
+          "mode": "windowed",
+          "windowingEffective": false,
+          "coverage": {
+            "total": 6,
+            "touched": 6,
+            "materialized": 6,
+            "unmaterialized": 0
+          },
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 6,
+            "code": 1,
+            "math": 3,
+            "mermaid": 1,
+            "links": 0,
+            "images": 0,
+            "lists": 0,
+            "tasks": 0
+          }
+        },
+        "scroll": {
+          "total": 6,
+          "touched": 6,
+          "materialized": 6,
+          "unmaterialized": 0,
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 6,
+            "code": 1,
+            "math": 3,
+            "mermaid": 1,
+            "links": 0,
+            "images": 0,
+            "lists": 0,
+            "tasks": 0
+          }
+        },
+        "hot": {
+          "state": "ready",
+          "startedAt": 1731.5,
+          "readyAt": 1762.6000000238419,
+          "elapsedMs": 31.100000023841858,
+          "path": "tests/fixtures/reading/math-mermaid.md",
+          "engine": "memoria-vendor"
+        },
+        "afterSwitch": {
+          "engine": "memoria-vendor",
+          "path": "tests/fixtures/reading/math-mermaid.md",
+          "rendered": "markdown",
+          "b3": "true",
+          "windowing": "off",
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 5,
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 3,
+            "math": 2,
+            "mathMarkup": 2,
+            "mermaid": 1,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 0,
+            "code": 1,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "text": "Math / Mermaid 降级样本 行内公式 𝑎 2 + 𝑏 2 = 𝑐 2 与块级公式： 𝐸 = 𝑚 𝑐 2 A B 公式 说明 $x$ inline $$y$$ block const math = '$z$';",
+          "domNodes": 886,
+          "heap": 29873081,
+          "pageErrors": [],
+          "cspViolations": []
+        }
+      },
+      {
+        "run": 1,
+        "ready": {
+          "state": "ready",
+          "startedAt": 319,
+          "readyAt": 590.1000000238419,
+          "elapsedMs": 271.10000002384186,
+          "path": "tests/fixtures/reading/math-mermaid.md",
+          "engine": "memoria-vendor",
+          "wallMs": 271.10000002384186
+        },
+        "initial": {
+          "engine": "memoria-vendor",
+          "path": "tests/fixtures/reading/math-mermaid.md",
+          "rendered": "markdown",
+          "b3": "true",
+          "windowing": "off",
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 5,
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 3,
+            "math": 2,
+            "mathMarkup": 2,
+            "mermaid": 1,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 0,
+            "code": 1,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "text": "Math / Mermaid 降级样本 行内公式 𝑎 2 + 𝑏 2 = 𝑐 2 与块级公式： 𝐸 = 𝑚 𝑐 2 A B 公式 说明 $x$ inline $$y$$ block const math = '$z$';",
+          "domNodes": 886,
+          "heap": 24922386,
+          "pageErrors": [],
+          "cspViolations": []
+        },
+        "r1": {
+          "mode": "windowed",
+          "windowingEffective": false,
+          "coverage": {
+            "total": 6,
+            "touched": 6,
+            "materialized": 6,
+            "unmaterialized": 0
+          },
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 6,
+            "code": 1,
+            "math": 3,
+            "mermaid": 1,
+            "links": 0,
+            "images": 0,
+            "lists": 0,
+            "tasks": 0
+          }
+        },
+        "scroll": {
+          "total": 6,
+          "touched": 6,
+          "materialized": 6,
+          "unmaterialized": 0,
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 6,
+            "code": 1,
+            "math": 3,
+            "mermaid": 1,
+            "links": 0,
+            "images": 0,
+            "lists": 0,
+            "tasks": 0
+          }
+        },
+        "hot": {
+          "state": "ready",
+          "startedAt": 1659,
+          "readyAt": 1689.7999999523163,
+          "elapsedMs": 30.799999952316284,
+          "path": "tests/fixtures/reading/math-mermaid.md",
+          "engine": "memoria-vendor"
+        },
+        "afterSwitch": {
+          "engine": "memoria-vendor",
+          "path": "tests/fixtures/reading/math-mermaid.md",
+          "rendered": "markdown",
+          "b3": "true",
+          "windowing": "off",
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 5,
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 3,
+            "math": 2,
+            "mathMarkup": 2,
+            "mermaid": 1,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 0,
+            "code": 1,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "text": "Math / Mermaid 降级样本 行内公式 𝑎 2 + 𝑏 2 = 𝑐 2 与块级公式： 𝐸 = 𝑚 𝑐 2 A B 公式 说明 $x$ inline $$y$$ block const math = '$z$';",
+          "domNodes": 886,
+          "heap": 25094240,
+          "pageErrors": [],
+          "cspViolations": []
+        }
+      },
+      {
+        "run": 1,
+        "ready": {
+          "state": "ready",
+          "startedAt": 318.60000002384186,
+          "readyAt": 620,
+          "elapsedMs": 301.39999997615814,
+          "path": "tests/fixtures/reading/math-mermaid.md",
+          "engine": "memoria-vendor",
+          "wallMs": 301.39999997615814
+        },
+        "initial": {
+          "engine": "memoria-vendor",
+          "path": "tests/fixtures/reading/math-mermaid.md",
+          "rendered": "markdown",
+          "b3": "true",
+          "windowing": "off",
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 5,
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 3,
+            "math": 2,
+            "mathMarkup": 2,
+            "mermaid": 1,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 0,
+            "code": 1,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "text": "Math / Mermaid 降级样本 行内公式 𝑎 2 + 𝑏 2 = 𝑐 2 与块级公式： 𝐸 = 𝑚 𝑐 2 A B 公式 说明 $x$ inline $$y$$ block const math = '$z$';",
+          "domNodes": 886,
+          "heap": 24838126,
+          "pageErrors": [],
+          "cspViolations": []
+        },
+        "r1": {
+          "mode": "windowed",
+          "windowingEffective": false,
+          "coverage": {
+            "total": 6,
+            "touched": 6,
+            "materialized": 6,
+            "unmaterialized": 0
+          },
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 6,
+            "code": 1,
+            "math": 3,
+            "mermaid": 1,
+            "links": 0,
+            "images": 0,
+            "lists": 0,
+            "tasks": 0
+          }
+        },
+        "scroll": {
+          "total": 6,
+          "touched": 6,
+          "materialized": 6,
+          "unmaterialized": 0,
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 6,
+            "code": 1,
+            "math": 3,
+            "mermaid": 1,
+            "links": 0,
+            "images": 0,
+            "lists": 0,
+            "tasks": 0
+          }
+        },
+        "hot": {
+          "state": "ready",
+          "startedAt": 1680.5,
+          "readyAt": 1711.9000000953674,
+          "elapsedMs": 31.40000009536743,
+          "path": "tests/fixtures/reading/math-mermaid.md",
+          "engine": "memoria-vendor"
+        },
+        "afterSwitch": {
+          "engine": "memoria-vendor",
+          "path": "tests/fixtures/reading/math-mermaid.md",
+          "rendered": "markdown",
+          "b3": "true",
+          "windowing": "off",
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 5,
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 3,
+            "math": 2,
+            "mathMarkup": 2,
+            "mermaid": 1,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 0,
+            "code": 1,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "text": "Math / Mermaid 降级样本 行内公式 𝑎 2 + 𝑏 2 = 𝑐 2 与块级公式： 𝐸 = 𝑚 𝑐 2 A B 公式 说明 $x$ inline $$y$$ block const math = '$z$';",
+          "domNodes": 886,
+          "heap": 25010072,
+          "pageErrors": [],
+          "cspViolations": []
+        }
+      }
+    ],
+    "r1": {
+      "mode": "windowed",
+      "windowingEffective": false,
+      "coverage": {
+        "total": 6,
+        "touched": 6,
+        "materialized": 6,
+        "unmaterialized": 0
+      },
+      "counts": {
+        "headings": 1,
+        "tables": 1,
+        "tableRows": 6,
+        "code": 1,
+        "math": 3,
+        "mermaid": 1,
+        "links": 0,
+        "images": 0,
+        "lists": 0,
+        "tasks": 0
+      }
+    },
+    "p1": [
+      {
+        "run": 1,
+        "elapsedMs": 283.7999999523163,
+        "state": "ready",
+        "coldMethod": "new-process"
+      },
+      {
+        "run": 1,
+        "elapsedMs": 271.10000002384186,
+        "state": "ready",
+        "coldMethod": "new-process"
+      },
+      {
+        "run": 1,
+        "elapsedMs": 301.39999997615814,
+        "state": "ready",
+        "coldMethod": "new-process"
+      }
+    ],
+    "p2": [
+      {
+        "run": 1,
+        "elapsedMs": 31.100000023841858,
+        "wallMs": 66,
+        "state": "ready",
+        "cache": null
+      },
+      {
+        "run": 1,
+        "elapsedMs": 30.799999952316284,
+        "wallMs": 63,
+        "state": "ready",
+        "cache": null
+      },
+      {
+        "run": 1,
+        "elapsedMs": 31.40000009536743,
+        "wallMs": 65,
+        "state": "ready",
+        "cache": null
+      }
+    ],
+    "p3": [
+      {
+        "run": 1,
+        "phases": {
+          "afterOpen": {
+            "phase": "after-open",
+            "heap": 29701643,
+            "dom": 886,
+            "blockCount": 5,
+            "windowTotal": 0
+          },
+          "duringScroll": [
+            {
+              "at": 0,
+              "phase": "during-scroll",
+              "heap": 29701643,
+              "dom": 886,
+              "time": 687.6000000238419,
+              "windowRange": null,
+              "materialized": 0
+            }
+          ],
+          "stable": {
+            "phase": "stable",
+            "heap": 29756561,
+            "dom": 886,
+            "blockCount": 5
+          },
+          "afterTabSwitch": {
+            "phase": "after-tab-switch",
+            "heap": 29873081,
+            "dom": 886,
+            "blockCount": 5
+          }
+        }
+      },
+      {
+        "run": 1,
+        "phases": {
+          "afterOpen": {
+            "phase": "after-open",
+            "heap": 24922386,
+            "dom": 886,
+            "blockCount": 5,
+            "windowTotal": 0
+          },
+          "duringScroll": [
+            {
+              "at": 0,
+              "phase": "during-scroll",
+              "heap": 24922386,
+              "dom": 886,
+              "time": 606.8999999761581,
+              "windowRange": null,
+              "materialized": 0
+            }
+          ],
+          "stable": {
+            "phase": "stable",
+            "heap": 24977304,
+            "dom": 886,
+            "blockCount": 5
+          },
+          "afterTabSwitch": {
+            "phase": "after-tab-switch",
+            "heap": 25094240,
+            "dom": 886,
+            "blockCount": 5
+          }
+        }
+      },
+      {
+        "run": 1,
+        "phases": {
+          "afterOpen": {
+            "phase": "after-open",
+            "heap": 24838126,
+            "dom": 886,
+            "blockCount": 5,
+            "windowTotal": 0
+          },
+          "duringScroll": [
+            {
+              "at": 0,
+              "phase": "during-scroll",
+              "heap": 24838126,
+              "dom": 886,
+              "time": 636.7000000476837,
+              "windowRange": null,
+              "materialized": 0
+            }
+          ],
+          "stable": {
+            "phase": "stable",
+            "heap": 24893056,
+            "dom": 886,
+            "blockCount": 5
+          },
+          "afterTabSwitch": {
+            "phase": "after-tab-switch",
+            "heap": 25010072,
+            "dom": 886,
+            "blockCount": 5
+          }
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "R1-windowed first cold run; P1/P3 3 new-process runs; P2 hot switch per run."
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "ready": {
+        "state": "ready",
+        "startedAt": 386.5,
+        "readyAt": 670.2999999523163,
+        "elapsedMs": 283.7999999523163,
+        "path": "tests/fixtures/reading/math-mermaid.md",
+        "engine": "memoria-vendor",
+        "wallMs": 283.7999999523163
+      },
+      "initial": {
+        "engine": "memoria-vendor",
+        "path": "tests/fixtures/reading/math-mermaid.md",
+        "rendered": "markdown",
+        "b3": "true",
+        "windowing": "off",
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 5,
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 3,
+          "math": 2,
+          "mathMarkup": 2,
+          "mermaid": 1,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 0,
+          "code": 1,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "text": "Math / Mermaid 降级样本 行内公式 𝑎 2 + 𝑏 2 = 𝑐 2 与块级公式： 𝐸 = 𝑚 𝑐 2 A B 公式 说明 $x$ inline $$y$$ block const math = '$z$';",
+        "domNodes": 886,
+        "heap": 29701643,
+        "pageErrors": [],
+        "cspViolations": []
+      },
+      "r1": {
+        "mode": "windowed",
+        "windowingEffective": false,
+        "coverage": {
+          "total": 6,
+          "touched": 6,
+          "materialized": 6,
+          "unmaterialized": 0
+        },
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 6,
+          "code": 1,
+          "math": 3,
+          "mermaid": 1,
+          "links": 0,
+          "images": 0,
+          "lists": 0,
+          "tasks": 0
+        }
+      },
+      "scroll": {
+        "total": 6,
+        "touched": 6,
+        "materialized": 6,
+        "unmaterialized": 0,
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 6,
+          "code": 1,
+          "math": 3,
+          "mermaid": 1,
+          "links": 0,
+          "images": 0,
+          "lists": 0,
+          "tasks": 0
+        }
+      },
+      "hot": {
+        "state": "ready",
+        "startedAt": 1731.5,
+        "readyAt": 1762.6000000238419,
+        "elapsedMs": 31.100000023841858,
+        "path": "tests/fixtures/reading/math-mermaid.md",
+        "engine": "memoria-vendor"
+      },
+      "afterSwitch": {
+        "engine": "memoria-vendor",
+        "path": "tests/fixtures/reading/math-mermaid.md",
+        "rendered": "markdown",
+        "b3": "true",
+        "windowing": "off",
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 5,
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 3,
+          "math": 2,
+          "mathMarkup": 2,
+          "mermaid": 1,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 0,
+          "code": 1,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "text": "Math / Mermaid 降级样本 行内公式 𝑎 2 + 𝑏 2 = 𝑐 2 与块级公式： 𝐸 = 𝑚 𝑐 2 A B 公式 说明 $x$ inline $$y$$ block const math = '$z$';",
+        "domNodes": 886,
+        "heap": 29873081,
+        "pageErrors": [],
+        "cspViolations": []
+      }
+    },
+    {
+      "run": 1,
+      "ready": {
+        "state": "ready",
+        "startedAt": 319,
+        "readyAt": 590.1000000238419,
+        "elapsedMs": 271.10000002384186,
+        "path": "tests/fixtures/reading/math-mermaid.md",
+        "engine": "memoria-vendor",
+        "wallMs": 271.10000002384186
+      },
+      "initial": {
+        "engine": "memoria-vendor",
+        "path": "tests/fixtures/reading/math-mermaid.md",
+        "rendered": "markdown",
+        "b3": "true",
+        "windowing": "off",
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 5,
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 3,
+          "math": 2,
+          "mathMarkup": 2,
+          "mermaid": 1,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 0,
+          "code": 1,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "text": "Math / Mermaid 降级样本 行内公式 𝑎 2 + 𝑏 2 = 𝑐 2 与块级公式： 𝐸 = 𝑚 𝑐 2 A B 公式 说明 $x$ inline $$y$$ block const math = '$z$';",
+        "domNodes": 886,
+        "heap": 24922386,
+        "pageErrors": [],
+        "cspViolations": []
+      },
+      "r1": {
+        "mode": "windowed",
+        "windowingEffective": false,
+        "coverage": {
+          "total": 6,
+          "touched": 6,
+          "materialized": 6,
+          "unmaterialized": 0
+        },
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 6,
+          "code": 1,
+          "math": 3,
+          "mermaid": 1,
+          "links": 0,
+          "images": 0,
+          "lists": 0,
+          "tasks": 0
+        }
+      },
+      "scroll": {
+        "total": 6,
+        "touched": 6,
+        "materialized": 6,
+        "unmaterialized": 0,
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 6,
+          "code": 1,
+          "math": 3,
+          "mermaid": 1,
+          "links": 0,
+          "images": 0,
+          "lists": 0,
+          "tasks": 0
+        }
+      },
+      "hot": {
+        "state": "ready",
+        "startedAt": 1659,
+        "readyAt": 1689.7999999523163,
+        "elapsedMs": 30.799999952316284,
+        "path": "tests/fixtures/reading/math-mermaid.md",
+        "engine": "memoria-vendor"
+      },
+      "afterSwitch": {
+        "engine": "memoria-vendor",
+        "path": "tests/fixtures/reading/math-mermaid.md",
+        "rendered": "markdown",
+        "b3": "true",
+        "windowing": "off",
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 5,
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 3,
+          "math": 2,
+          "mathMarkup": 2,
+          "mermaid": 1,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 0,
+          "code": 1,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "text": "Math / Mermaid 降级样本 行内公式 𝑎 2 + 𝑏 2 = 𝑐 2 与块级公式： 𝐸 = 𝑚 𝑐 2 A B 公式 说明 $x$ inline $$y$$ block const math = '$z$';",
+        "domNodes": 886,
+        "heap": 25094240,
+        "pageErrors": [],
+        "cspViolations": []
+      }
+    },
+    {
+      "run": 1,
+      "ready": {
+        "state": "ready",
+        "startedAt": 318.60000002384186,
+        "readyAt": 620,
+        "elapsedMs": 301.39999997615814,
+        "path": "tests/fixtures/reading/math-mermaid.md",
+        "engine": "memoria-vendor",
+        "wallMs": 301.39999997615814
+      },
+      "initial": {
+        "engine": "memoria-vendor",
+        "path": "tests/fixtures/reading/math-mermaid.md",
+        "rendered": "markdown",
+        "b3": "true",
+        "windowing": "off",
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 5,
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 3,
+          "math": 2,
+          "mathMarkup": 2,
+          "mermaid": 1,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 0,
+          "code": 1,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "text": "Math / Mermaid 降级样本 行内公式 𝑎 2 + 𝑏 2 = 𝑐 2 与块级公式： 𝐸 = 𝑚 𝑐 2 A B 公式 说明 $x$ inline $$y$$ block const math = '$z$';",
+        "domNodes": 886,
+        "heap": 24838126,
+        "pageErrors": [],
+        "cspViolations": []
+      },
+      "r1": {
+        "mode": "windowed",
+        "windowingEffective": false,
+        "coverage": {
+          "total": 6,
+          "touched": 6,
+          "materialized": 6,
+          "unmaterialized": 0
+        },
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 6,
+          "code": 1,
+          "math": 3,
+          "mermaid": 1,
+          "links": 0,
+          "images": 0,
+          "lists": 0,
+          "tasks": 0
+        }
+      },
+      "scroll": {
+        "total": 6,
+        "touched": 6,
+        "materialized": 6,
+        "unmaterialized": 0,
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 6,
+          "code": 1,
+          "math": 3,
+          "mermaid": 1,
+          "links": 0,
+          "images": 0,
+          "lists": 0,
+          "tasks": 0
+        }
+      },
+      "hot": {
+        "state": "ready",
+        "startedAt": 1680.5,
+        "readyAt": 1711.9000000953674,
+        "elapsedMs": 31.40000009536743,
+        "path": "tests/fixtures/reading/math-mermaid.md",
+        "engine": "memoria-vendor"
+      },
+      "afterSwitch": {
+        "engine": "memoria-vendor",
+        "path": "tests/fixtures/reading/math-mermaid.md",
+        "rendered": "markdown",
+        "b3": "true",
+        "windowing": "off",
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 5,
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 3,
+          "math": 2,
+          "mathMarkup": 2,
+          "mermaid": 1,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 0,
+          "code": 1,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "text": "Math / Mermaid 降级样本 行内公式 𝑎 2 + 𝑏 2 = 𝑐 2 与块级公式： 𝐸 = 𝑚 𝑐 2 A B 公式 说明 $x$ inline $$y$$ block const math = '$z$';",
+        "domNodes": 886,
+        "heap": 25010072,
+        "pageErrors": [],
+        "cspViolations": []
+      }
+    }
+  ],
+  "createdAt": "2026-11-22T14:14:43.320Z"
+}

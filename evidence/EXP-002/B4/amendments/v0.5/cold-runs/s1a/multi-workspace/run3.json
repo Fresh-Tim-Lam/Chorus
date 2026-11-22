@@ -1,0 +1,554 @@
+{
+  "schema": "exp-002-b4-result/v3",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "mode": "real",
+  "credential": {
+    "gpuWebgl": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+    "electron": "44.7.0",
+    "devicePixelRatio": 1,
+    "inner": [
+      1264,
+      761
+    ],
+    "title": "Chorus",
+    "url": "http://127.0.0.1:5178/#/workspace"
+  },
+  "env": {
+    "schema": "exp-002-b4-env/v2",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4",
+    "protocol": "v0.5",
+    "mode": "real",
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.19.0",
+    "electron": "44.7.0",
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "cwd": "D:\\AAA_Project\\Chorus",
+    "window": {
+      "width": 1264,
+      "height": 761,
+      "scale": 1
+    },
+    "capturedAt": "2026-11-22T14:13:44.537Z",
+    "credential": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+      "electron": "44.7.0",
+      "devicePixelRatio": 1,
+      "inner": [
+        1264,
+        761
+      ],
+      "title": "Chorus",
+      "url": "http://127.0.0.1:5178/#/workspace"
+    }
+  },
+  "build": {
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "electron": "44.7.0",
+    "main": "dist/desktop/main.js",
+    "evidenceRoot": "evidence/EXP-002/B4"
+  },
+  "target": {
+    "url": "http://127.0.0.1:5178/",
+    "title": ""
+  },
+  "fixture": {
+    "name": "multi-workspace.md",
+    "path": "docs/architecture/multi-workspace.md",
+    "section": "F3",
+    "role": "render",
+    "sha256": "a72db0864fd40e81f313ee3a5eed8b46b9f4b1fcf34d3035a524f2f8794f7d54",
+    "bytes": 40386,
+    "lines": 427
+  },
+  "manifestSha": "a75f34d5f699917cd1a535335947b1dc49e6f4adaa7d1781a8d72119db9d63de",
+  "protocolVersion": "v0.5",
+  "arm": "s1a",
+  "r1Mode": "full",
+  "r1Coverage": {
+    "total": 100,
+    "touched": 100,
+    "materialized": 100,
+    "unmaterialized": 0
+  },
+  "r1Result": {
+    "mode": "full",
+    "windowingEffective": false,
+    "coverage": {
+      "total": 100,
+      "touched": 100,
+      "materialized": 100,
+      "unmaterialized": 0
+    },
+    "counts": {
+      "headings": 42,
+      "tables": 11,
+      "tableRows": 84,
+      "code": 3,
+      "math": 0,
+      "mermaid": 0,
+      "links": 51,
+      "images": 0,
+      "lists": 25,
+      "tasks": 0
+    }
+  },
+  "p1Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 227.80000007152557,
+      "state": "ready",
+      "coldMethod": "new-process"
+    }
+  ],
+  "p2Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 30.600000023841858,
+      "wallMs": 69,
+      "state": "ready",
+      "cache": null
+    }
+  ],
+  "p3Samples": [
+    {
+      "run": 1,
+      "phases": {
+        "afterOpen": {
+          "phase": "after-open",
+          "heap": 9722909,
+          "dom": 2085,
+          "blockCount": 211,
+          "windowTotal": 0
+        },
+        "duringScroll": [
+          {
+            "at": 0,
+            "phase": "during-scroll",
+            "heap": 9722909,
+            "dom": 2085,
+            "time": 564.8999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 20,
+            "phase": "during-scroll",
+            "heap": 9722909,
+            "dom": 2085,
+            "time": 581.1999999284744,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 40,
+            "phase": "during-scroll",
+            "heap": 9722909,
+            "dom": 2085,
+            "time": 597.8999999761581,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 60,
+            "phase": "during-scroll",
+            "heap": 9854410,
+            "dom": 2085,
+            "time": 614.6999999284744,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 80,
+            "phase": "during-scroll",
+            "heap": 9854410,
+            "dom": 2085,
+            "time": 631.1999999284744,
+            "windowRange": null,
+            "materialized": 0
+          }
+        ],
+        "stable": {
+          "phase": "stable",
+          "heap": 10352237,
+          "dom": 2085,
+          "blockCount": 211
+        },
+        "afterTabSwitch": {
+          "phase": "after-tab-switch",
+          "heap": 10637141,
+          "dom": 2085,
+          "blockCount": 211
+        }
+      }
+    }
+  ],
+  "assertions": {
+    "runs": [
+      {
+        "run": 1,
+        "ready": {
+          "state": "ready",
+          "startedAt": 319.7999999523163,
+          "readyAt": 547.5,
+          "elapsedMs": 227.80000007152557,
+          "path": "docs/architecture/multi-workspace.md",
+          "engine": "s1a",
+          "wallMs": 227.80000007152557
+        },
+        "initial": {
+          "engine": "s1a",
+          "path": "docs/architecture/multi-workspace.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 211,
+          "counts": {
+            "headings": 42,
+            "tables": 11,
+            "tableRows": 84,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 51,
+            "code": 6,
+            "taskItems": 0,
+            "lists": 25
+          },
+          "text": "多工作区架构：注册表、切换语义与 daemon 生命周期# 状态：架构方案（proposed，2026-11-19），只设计不实现；P0 为单活跃工作区（一个窗口一个 workspace），P1 再评估常驻多 daemon/多窗口。本文如实标注未验证项。 用途：回答“Chorus 如何从单工作区 label 升级为多工作区切换”：工作区注册表存哪/字段/权限/损坏恢复；切换时 daemon 生命周期（每工作区一 daemon vs 停旧启新 vs 单 daemon 多 context）；切换语义（Sessions/Decisions/Tasks/Files/Team/跨工作区历史/失败态）；添加/移除/最近列表；API 契约是否扩展；P0/P1 切分与回滚。 目标读者：Lead、dev-implementer、design-lead（task-80 VS Code shell/workspace switcher）、daemon owner、评审员、用户。 关联：overview.md（运行态事实）、../design/brand/frontend-shell-vscode.md（task-80：7 nav / topbar workspace switcher / 切换 UI 语义）、../design/0020-layered-memory-and-slow-leader-guidance.md（记忆分层/指针索引）、../design/0012-self-iteration-and-daemon-lifetime.md（壳/daemon 生命周期原则）、../../src/daemon/README.md、../../src/desktop/README.md、../../src/desktop/renderer/README.md、../../todo/plan.md（D 编号由 Lead 补登）。 1. 结论摘要（先给答案）# 注册表：新增应用级 workspaces.json（chorus/workspaces/v1），存于 Electron app.getPath('userData')（或 CHORUS_APP_DATA 覆盖），不存在各工作区 .chorus/ 里（否则无法枚举/切换）；只存 id/绝对 root/显示名/最近打开/种类/缓存元数据，不存 key/token/env。原子写 + 备份 + 损坏隔离恢复；对 UI/agent 只给显示名 + 脱敏路径标签，完整绝对路径仅主进程/daemon 本地使用。 daemon 生命周期：P0 采用 “切换时停旧 daemon → ensure 新 daemon”（单活跃），因为现有 --ensure/drain/stop/supervisor 已验证、隔离清楚；每工作区常驻多 daemon（A）留 P1（可快速切换/后台任务连续，但并发/端口/资源未验证）；单 daemon 多 workspace context（C）需要 daemon 大改，不选。 切换语义：一个窗口同一时刻只显示一个工作区（P0）；Sessions/Decisions/Tasks/Files/Team/Timeline 数据源 = 当前活跃 daemon 的 workspace root；跨工作区历史不合并（各自 .chorus/ 独立）；有 running/queued/active 任务时阻止切换（task-80 Q2 已定，P0 不提供强制切换，保证不丢任务）；pending 决策不阻止切换（持久化，回来可继续，可能过期）；目标失败/离线/目录被删时保留旧连接并显示明确错误，不白屏、不假装切换成功。 API：P0 不在 daemon 加 /api/workspaces；注册/切换属于控制面，放 Electron 主进程 + preload IPC；daemon 数据面 /api/* 保持“当前工作区”契约不变（/api/state 只做 additive 字段与后续脱敏）。 先决条件（当前代码不满足，必须做）：daemon 目前默认把 rendererDir/assetsDir 放在 workspace root 下，并用 rendererDir 上溯推断数据 root；多工作区必须分离 app root（代码/渲染资源）与 workspace root（数据/文件），否则任意工作区都会起不来或绑错数据根。另有 Electron userData 被写进仓库 .chorus/、缺少单实例锁等问题。 未验证：多 daemon 并发、switch orchestration（停→起→watchdog 重绑→load）、跨工作区队列恢复、用户级 profile 迁移、Windows 路",
+          "domNodes": 2085,
+          "heap": 9722909,
+          "pageErrors": [],
+          "cspViolations": []
+        },
+        "r1": {
+          "mode": "full",
+          "windowingEffective": false,
+          "coverage": {
+            "total": 100,
+            "touched": 100,
+            "materialized": 100,
+            "unmaterialized": 0
+          },
+          "counts": {
+            "headings": 42,
+            "tables": 11,
+            "tableRows": 84,
+            "code": 3,
+            "math": 0,
+            "mermaid": 0,
+            "links": 51,
+            "images": 0,
+            "lists": 25,
+            "tasks": 0
+          }
+        },
+        "scroll": {
+          "total": 100,
+          "touched": 100,
+          "materialized": 100,
+          "unmaterialized": 0,
+          "counts": {
+            "headings": 42,
+            "tables": 11,
+            "tableRows": 84,
+            "code": 3,
+            "math": 0,
+            "mermaid": 0,
+            "links": 51,
+            "images": 0,
+            "lists": 25,
+            "tasks": 0
+          }
+        },
+        "hot": {
+          "state": "ready",
+          "startedAt": 1683.3999999761581,
+          "readyAt": 1714,
+          "elapsedMs": 30.600000023841858,
+          "path": "docs/architecture/multi-workspace.md",
+          "engine": "s1a"
+        },
+        "afterSwitch": {
+          "engine": "s1a",
+          "path": "docs/architecture/multi-workspace.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 211,
+          "counts": {
+            "headings": 42,
+            "tables": 11,
+            "tableRows": 84,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 51,
+            "code": 6,
+            "taskItems": 0,
+            "lists": 25
+          },
+          "text": "多工作区架构：注册表、切换语义与 daemon 生命周期# 状态：架构方案（proposed，2026-11-19），只设计不实现；P0 为单活跃工作区（一个窗口一个 workspace），P1 再评估常驻多 daemon/多窗口。本文如实标注未验证项。 用途：回答“Chorus 如何从单工作区 label 升级为多工作区切换”：工作区注册表存哪/字段/权限/损坏恢复；切换时 daemon 生命周期（每工作区一 daemon vs 停旧启新 vs 单 daemon 多 context）；切换语义（Sessions/Decisions/Tasks/Files/Team/跨工作区历史/失败态）；添加/移除/最近列表；API 契约是否扩展；P0/P1 切分与回滚。 目标读者：Lead、dev-implementer、design-lead（task-80 VS Code shell/workspace switcher）、daemon owner、评审员、用户。 关联：overview.md（运行态事实）、../design/brand/frontend-shell-vscode.md（task-80：7 nav / topbar workspace switcher / 切换 UI 语义）、../design/0020-layered-memory-and-slow-leader-guidance.md（记忆分层/指针索引）、../design/0012-self-iteration-and-daemon-lifetime.md（壳/daemon 生命周期原则）、../../src/daemon/README.md、../../src/desktop/README.md、../../src/desktop/renderer/README.md、../../todo/plan.md（D 编号由 Lead 补登）。 1. 结论摘要（先给答案）# 注册表：新增应用级 workspaces.json（chorus/workspaces/v1），存于 Electron app.getPath('userData')（或 CHORUS_APP_DATA 覆盖），不存在各工作区 .chorus/ 里（否则无法枚举/切换）；只存 id/绝对 root/显示名/最近打开/种类/缓存元数据，不存 key/token/env。原子写 + 备份 + 损坏隔离恢复；对 UI/agent 只给显示名 + 脱敏路径标签，完整绝对路径仅主进程/daemon 本地使用。 daemon 生命周期：P0 采用 “切换时停旧 daemon → ensure 新 daemon”（单活跃），因为现有 --ensure/drain/stop/supervisor 已验证、隔离清楚；每工作区常驻多 daemon（A）留 P1（可快速切换/后台任务连续，但并发/端口/资源未验证）；单 daemon 多 workspace context（C）需要 daemon 大改，不选。 切换语义：一个窗口同一时刻只显示一个工作区（P0）；Sessions/Decisions/Tasks/Files/Team/Timeline 数据源 = 当前活跃 daemon 的 workspace root；跨工作区历史不合并（各自 .chorus/ 独立）；有 running/queued/active 任务时阻止切换（task-80 Q2 已定，P0 不提供强制切换，保证不丢任务）；pending 决策不阻止切换（持久化，回来可继续，可能过期）；目标失败/离线/目录被删时保留旧连接并显示明确错误，不白屏、不假装切换成功。 API：P0 不在 daemon 加 /api/workspaces；注册/切换属于控制面，放 Electron 主进程 + preload IPC；daemon 数据面 /api/* 保持“当前工作区”契约不变（/api/state 只做 additive 字段与后续脱敏）。 先决条件（当前代码不满足，必须做）：daemon 目前默认把 rendererDir/assetsDir 放在 workspace root 下，并用 rendererDir 上溯推断数据 root；多工作区必须分离 app root（代码/渲染资源）与 workspace root（数据/文件），否则任意工作区都会起不来或绑错数据根。另有 Electron userData 被写进仓库 .chorus/、缺少单实例锁等问题。 未验证：多 daemon 并发、switch orchestration（停→起→watchdog 重绑→load）、跨工作区队列恢复、用户级 profile 迁移、Windows 路",
+          "domNodes": 2085,
+          "heap": 10637141,
+          "pageErrors": [],
+          "cspViolations": []
+        }
+      }
+    ],
+    "r1": {
+      "mode": "full",
+      "windowingEffective": false,
+      "coverage": {
+        "total": 100,
+        "touched": 100,
+        "materialized": 100,
+        "unmaterialized": 0
+      },
+      "counts": {
+        "headings": 42,
+        "tables": 11,
+        "tableRows": 84,
+        "code": 3,
+        "math": 0,
+        "mermaid": 0,
+        "links": 51,
+        "images": 0,
+        "lists": 25,
+        "tasks": 0
+      }
+    },
+    "p1": [
+      {
+        "run": 1,
+        "elapsedMs": 227.80000007152557,
+        "state": "ready",
+        "coldMethod": "new-process"
+      }
+    ],
+    "p2": [
+      {
+        "run": 1,
+        "elapsedMs": 30.600000023841858,
+        "wallMs": 69,
+        "state": "ready",
+        "cache": null
+      }
+    ],
+    "p3": [
+      {
+        "run": 1,
+        "phases": {
+          "afterOpen": {
+            "phase": "after-open",
+            "heap": 9722909,
+            "dom": 2085,
+            "blockCount": 211,
+            "windowTotal": 0
+          },
+          "duringScroll": [
+            {
+              "at": 0,
+              "phase": "during-scroll",
+              "heap": 9722909,
+              "dom": 2085,
+              "time": 564.8999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 20,
+              "phase": "during-scroll",
+              "heap": 9722909,
+              "dom": 2085,
+              "time": 581.1999999284744,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 40,
+              "phase": "during-scroll",
+              "heap": 9722909,
+              "dom": 2085,
+              "time": 597.8999999761581,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 60,
+              "phase": "during-scroll",
+              "heap": 9854410,
+              "dom": 2085,
+              "time": 614.6999999284744,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 80,
+              "phase": "during-scroll",
+              "heap": 9854410,
+              "dom": 2085,
+              "time": 631.1999999284744,
+              "windowRange": null,
+              "materialized": 0
+            }
+          ],
+          "stable": {
+            "phase": "stable",
+            "heap": 10352237,
+            "dom": 2085,
+            "blockCount": 211
+          },
+          "afterTabSwitch": {
+            "phase": "after-tab-switch",
+            "heap": 10637141,
+            "dom": 2085,
+            "blockCount": 211
+          }
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "P3 B threshold evaluated in summary-v05; single run raw samples only."
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "ready": {
+        "state": "ready",
+        "startedAt": 319.7999999523163,
+        "readyAt": 547.5,
+        "elapsedMs": 227.80000007152557,
+        "path": "docs/architecture/multi-workspace.md",
+        "engine": "s1a",
+        "wallMs": 227.80000007152557
+      },
+      "initial": {
+        "engine": "s1a",
+        "path": "docs/architecture/multi-workspace.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 211,
+        "counts": {
+          "headings": 42,
+          "tables": 11,
+          "tableRows": 84,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 51,
+          "code": 6,
+          "taskItems": 0,
+          "lists": 25
+        },
+        "text": "多工作区架构：注册表、切换语义与 daemon 生命周期# 状态：架构方案（proposed，2026-11-19），只设计不实现；P0 为单活跃工作区（一个窗口一个 workspace），P1 再评估常驻多 daemon/多窗口。本文如实标注未验证项。 用途：回答“Chorus 如何从单工作区 label 升级为多工作区切换”：工作区注册表存哪/字段/权限/损坏恢复；切换时 daemon 生命周期（每工作区一 daemon vs 停旧启新 vs 单 daemon 多 context）；切换语义（Sessions/Decisions/Tasks/Files/Team/跨工作区历史/失败态）；添加/移除/最近列表；API 契约是否扩展；P0/P1 切分与回滚。 目标读者：Lead、dev-implementer、design-lead（task-80 VS Code shell/workspace switcher）、daemon owner、评审员、用户。 关联：overview.md（运行态事实）、../design/brand/frontend-shell-vscode.md（task-80：7 nav / topbar workspace switcher / 切换 UI 语义）、../design/0020-layered-memory-and-slow-leader-guidance.md（记忆分层/指针索引）、../design/0012-self-iteration-and-daemon-lifetime.md（壳/daemon 生命周期原则）、../../src/daemon/README.md、../../src/desktop/README.md、../../src/desktop/renderer/README.md、../../todo/plan.md（D 编号由 Lead 补登）。 1. 结论摘要（先给答案）# 注册表：新增应用级 workspaces.json（chorus/workspaces/v1），存于 Electron app.getPath('userData')（或 CHORUS_APP_DATA 覆盖），不存在各工作区 .chorus/ 里（否则无法枚举/切换）；只存 id/绝对 root/显示名/最近打开/种类/缓存元数据，不存 key/token/env。原子写 + 备份 + 损坏隔离恢复；对 UI/agent 只给显示名 + 脱敏路径标签，完整绝对路径仅主进程/daemon 本地使用。 daemon 生命周期：P0 采用 “切换时停旧 daemon → ensure 新 daemon”（单活跃），因为现有 --ensure/drain/stop/supervisor 已验证、隔离清楚；每工作区常驻多 daemon（A）留 P1（可快速切换/后台任务连续，但并发/端口/资源未验证）；单 daemon 多 workspace context（C）需要 daemon 大改，不选。 切换语义：一个窗口同一时刻只显示一个工作区（P0）；Sessions/Decisions/Tasks/Files/Team/Timeline 数据源 = 当前活跃 daemon 的 workspace root；跨工作区历史不合并（各自 .chorus/ 独立）；有 running/queued/active 任务时阻止切换（task-80 Q2 已定，P0 不提供强制切换，保证不丢任务）；pending 决策不阻止切换（持久化，回来可继续，可能过期）；目标失败/离线/目录被删时保留旧连接并显示明确错误，不白屏、不假装切换成功。 API：P0 不在 daemon 加 /api/workspaces；注册/切换属于控制面，放 Electron 主进程 + preload IPC；daemon 数据面 /api/* 保持“当前工作区”契约不变（/api/state 只做 additive 字段与后续脱敏）。 先决条件（当前代码不满足，必须做）：daemon 目前默认把 rendererDir/assetsDir 放在 workspace root 下，并用 rendererDir 上溯推断数据 root；多工作区必须分离 app root（代码/渲染资源）与 workspace root（数据/文件），否则任意工作区都会起不来或绑错数据根。另有 Electron userData 被写进仓库 .chorus/、缺少单实例锁等问题。 未验证：多 daemon 并发、switch orchestration（停→起→watchdog 重绑→load）、跨工作区队列恢复、用户级 profile 迁移、Windows 路",
+        "domNodes": 2085,
+        "heap": 9722909,
+        "pageErrors": [],
+        "cspViolations": []
+      },
+      "r1": {
+        "mode": "full",
+        "windowingEffective": false,
+        "coverage": {
+          "total": 100,
+          "touched": 100,
+          "materialized": 100,
+          "unmaterialized": 0
+        },
+        "counts": {
+          "headings": 42,
+          "tables": 11,
+          "tableRows": 84,
+          "code": 3,
+          "math": 0,
+          "mermaid": 0,
+          "links": 51,
+          "images": 0,
+          "lists": 25,
+          "tasks": 0
+        }
+      },
+      "scroll": {
+        "total": 100,
+        "touched": 100,
+        "materialized": 100,
+        "unmaterialized": 0,
+        "counts": {
+          "headings": 42,
+          "tables": 11,
+          "tableRows": 84,
+          "code": 3,
+          "math": 0,
+          "mermaid": 0,
+          "links": 51,
+          "images": 0,
+          "lists": 25,
+          "tasks": 0
+        }
+      },
+      "hot": {
+        "state": "ready",
+        "startedAt": 1683.3999999761581,
+        "readyAt": 1714,
+        "elapsedMs": 30.600000023841858,
+        "path": "docs/architecture/multi-workspace.md",
+        "engine": "s1a"
+      },
+      "afterSwitch": {
+        "engine": "s1a",
+        "path": "docs/architecture/multi-workspace.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 211,
+        "counts": {
+          "headings": 42,
+          "tables": 11,
+          "tableRows": 84,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 51,
+          "code": 6,
+          "taskItems": 0,
+          "lists": 25
+        },
+        "text": "多工作区架构：注册表、切换语义与 daemon 生命周期# 状态：架构方案（proposed，2026-11-19），只设计不实现；P0 为单活跃工作区（一个窗口一个 workspace），P1 再评估常驻多 daemon/多窗口。本文如实标注未验证项。 用途：回答“Chorus 如何从单工作区 label 升级为多工作区切换”：工作区注册表存哪/字段/权限/损坏恢复；切换时 daemon 生命周期（每工作区一 daemon vs 停旧启新 vs 单 daemon 多 context）；切换语义（Sessions/Decisions/Tasks/Files/Team/跨工作区历史/失败态）；添加/移除/最近列表；API 契约是否扩展；P0/P1 切分与回滚。 目标读者：Lead、dev-implementer、design-lead（task-80 VS Code shell/workspace switcher）、daemon owner、评审员、用户。 关联：overview.md（运行态事实）、../design/brand/frontend-shell-vscode.md（task-80：7 nav / topbar workspace switcher / 切换 UI 语义）、../design/0020-layered-memory-and-slow-leader-guidance.md（记忆分层/指针索引）、../design/0012-self-iteration-and-daemon-lifetime.md（壳/daemon 生命周期原则）、../../src/daemon/README.md、../../src/desktop/README.md、../../src/desktop/renderer/README.md、../../todo/plan.md（D 编号由 Lead 补登）。 1. 结论摘要（先给答案）# 注册表：新增应用级 workspaces.json（chorus/workspaces/v1），存于 Electron app.getPath('userData')（或 CHORUS_APP_DATA 覆盖），不存在各工作区 .chorus/ 里（否则无法枚举/切换）；只存 id/绝对 root/显示名/最近打开/种类/缓存元数据，不存 key/token/env。原子写 + 备份 + 损坏隔离恢复；对 UI/agent 只给显示名 + 脱敏路径标签，完整绝对路径仅主进程/daemon 本地使用。 daemon 生命周期：P0 采用 “切换时停旧 daemon → ensure 新 daemon”（单活跃），因为现有 --ensure/drain/stop/supervisor 已验证、隔离清楚；每工作区常驻多 daemon（A）留 P1（可快速切换/后台任务连续，但并发/端口/资源未验证）；单 daemon 多 workspace context（C）需要 daemon 大改，不选。 切换语义：一个窗口同一时刻只显示一个工作区（P0）；Sessions/Decisions/Tasks/Files/Team/Timeline 数据源 = 当前活跃 daemon 的 workspace root；跨工作区历史不合并（各自 .chorus/ 独立）；有 running/queued/active 任务时阻止切换（task-80 Q2 已定，P0 不提供强制切换，保证不丢任务）；pending 决策不阻止切换（持久化，回来可继续，可能过期）；目标失败/离线/目录被删时保留旧连接并显示明确错误，不白屏、不假装切换成功。 API：P0 不在 daemon 加 /api/workspaces；注册/切换属于控制面，放 Electron 主进程 + preload IPC；daemon 数据面 /api/* 保持“当前工作区”契约不变（/api/state 只做 additive 字段与后续脱敏）。 先决条件（当前代码不满足，必须做）：daemon 目前默认把 rendererDir/assetsDir 放在 workspace root 下，并用 rendererDir 上溯推断数据 root；多工作区必须分离 app root（代码/渲染资源）与 workspace root（数据/文件），否则任意工作区都会起不来或绑错数据根。另有 Electron userData 被写进仓库 .chorus/、缺少单实例锁等问题。 未验证：多 daemon 并发、switch orchestration（停→起→watchdog 重绑→load）、跨工作区队列恢复、用户级 profile 迁移、Windows 路",
+        "domNodes": 2085,
+        "heap": 10637141,
+        "pageErrors": [],
+        "cspViolations": []
+      }
+    }
+  ],
+  "createdAt": "2026-11-22T14:13:46.565Z"
+}

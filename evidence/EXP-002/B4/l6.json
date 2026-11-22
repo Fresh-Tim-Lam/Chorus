@@ -1,0 +1,33 @@
+{
+  "schema": "exp-002-b4-l6/v1",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "status": "pending-user",
+  "blind": true,
+  "samples": [
+    {
+      "id": "sample-1",
+      "fixture": "04_第4章_结构化设计方法.md",
+      "A": "l6-samples/sample-1-A.png",
+      "B": "l6-samples/sample-1-B.png",
+      "prompt": "哪种预览更接近 Memoria/更好读？记录偏好+理由；盲评，不看映射。"
+    },
+    {
+      "id": "sample-2",
+      "fixture": "math-mermaid.md",
+      "A": "l6-samples/sample-2-A.png",
+      "B": "l6-samples/sample-2-B.png",
+      "prompt": "哪种预览更接近 Memoria/更好读？记录偏好+理由；盲评，不看映射。"
+    },
+    {
+      "id": "sample-3",
+      "fixture": "multi-workspace.md",
+      "A": "l6-samples/sample-3-A.png",
+      "B": "l6-samples/sample-3-B.png",
+      "prompt": "哪种预览更接近 Memoria/更好读？记录偏好+理由；盲评，不看映射。"
+    }
+  ],
+  "instructions": "用户/design-lead 盲评 3–5 篇；记录偏好+理由；不得 Agent 代填；完成后把结果写回本文件并 status=completed。",
+  "capturedAt": "2026-11-22T04:11:26.239Z"
+}

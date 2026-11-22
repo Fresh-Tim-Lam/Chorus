@@ -1,0 +1,15 @@
+{
+  "schema": "exp-002-b4-signature-self-test/v1",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "cases": {
+    "G-a": true,
+    "G-b": true,
+    "G-d": true,
+    "G-e": true,
+    "G-c": true,
+    "synthetic-G-a..G-e": true
+  },
+  "pass": true
+}

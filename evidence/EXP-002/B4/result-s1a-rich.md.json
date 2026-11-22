@@ -1,0 +1,2059 @@
+{
+  "schema": "exp-002-b4-result/v2",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "mode": "real",
+  "credential": {
+    "gpuWebgl": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+    "devicePixelRatio": 1,
+    "inner": [
+      1264,
+      761
+    ],
+    "title": "Chorus",
+    "url": "http://localhost:5178/#/workspace",
+    "electron": "44.7.0"
+  },
+  "env": {
+    "schema": "exp-002-b4-env/v1",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4",
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.19.0",
+    "electron": "44.7.0",
+    "commit": "da53a92676255f74fbace8e6f6120045d9c24649",
+    "cwd": "D:\\AAA_Project\\Chorus",
+    "mode": "real",
+    "window": {
+      "width": 1264,
+      "height": 761,
+      "scale": 1
+    },
+    "network": "offline/loopback-only",
+    "hardware": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36"
+    },
+    "capturedAt": "2026-11-22T04:08:06.328Z",
+    "credential": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+      "devicePixelRatio": 1,
+      "inner": [
+        1264,
+        761
+      ],
+      "title": "Chorus",
+      "url": "http://localhost:5178/#/workspace",
+      "electron": "44.7.0"
+    }
+  },
+  "build": {
+    "commit": "da53a92676255f74fbace8e6f6120045d9c24649",
+    "main": "dist/desktop/main.js",
+    "electron": "44.7.0",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4"
+  },
+  "target": {
+    "url": "http://localhost:5178/",
+    "title": ""
+  },
+  "arm": "s1a",
+  "fixture": {
+    "name": "rich.md",
+    "path": "tests/fixtures/reading/rich.md",
+    "section": "F7",
+    "role": "render",
+    "sha256": "50bf89f6c72f7ca9654163338dbb93f698210caeb96081ac8ec57b966a4bc005",
+    "bytes": 449,
+    "lines": 38
+  },
+  "manifestSha": "a75f34d5f699917cd1a535335947b1dc49e6f4adaa7d1781a8d72119db9d63de",
+  "assertions": {
+    "runs": [
+      {
+        "run": 1,
+        "cold": false,
+        "ready": {
+          "state": "ready",
+          "startedAt": 4577.899999976158,
+          "readyAt": 4602.899999976158,
+          "elapsedMs": 25,
+          "blockCount": 20,
+          "engine": "s1a",
+          "b3Ready": null
+        },
+        "snapshot": {
+          "engine": "s1a",
+          "blockCount": 20,
+          "counts": {
+            "headings": 4,
+            "tables": 1,
+            "tableRows": 3,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 5,
+            "code": 2,
+            "taskItems": 2,
+            "lists": 3
+          },
+          "blocks": [
+            {
+              "tag": "DIV",
+              "type": "doc-block",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H1",
+              "type": "doc-block",
+              "text": "B1 标题#",
+              "heading": true,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "普通段落，含 粗体、斜体、inline code 与 内部链接。",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H2",
+              "type": "doc-block",
+              "text": "列表#",
+              "heading": true,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "UL",
+              "type": "doc-block",
+              "text": "一级 二级 - 三级 任务 已完成 未完成",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "一级",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "UL",
+              "type": "doc-block",
+              "text": "二级 - 三级",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "二级 - 三级",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "任务",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "UL",
+              "type": "doc-block",
+              "text": "已完成 未完成",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "已完成",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "未完成",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H2",
+              "type": "doc-block",
+              "text": "表格#",
+              "heading": true,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "doc-block",
+              "text": "名称 值 A 1 B 2",
+              "heading": false,
+              "tableRows": 3,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H2",
+              "type": "doc-block",
+              "text": "代码#",
+              "heading": true,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "doc-block",
+              "text": "const value = '<script>alert(1)</script>'; console.log(value); 复制",
+              "heading": false,
+              "tableRows": 0,
+              "code": true,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "BLOCKQUOTE",
+              "type": "doc-block",
+              "text": "引用块",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "引用块",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "HR",
+              "type": "doc-block",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "结尾段落。",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            }
+          ],
+          "text": "B1 标题# 普通段落，含 粗体、斜体、inline code 与 内部链接。 列表# 一级 二级 - 三级 任务 已完成 未完成 表格# 名称 值 A 1 B 2 代码# const value = '<script>alert(1)</script>'; console.log(value); 复制 引用块 结尾段落。",
+          "domNodes": 739,
+          "heap": 10070846,
+          "pageErrors": [],
+          "cspViolations": [],
+          "window": {
+            "innerWidth": 1264,
+            "innerHeight": 761,
+            "devicePixelRatio": 1
+          }
+        },
+        "wallMs": 72,
+        "pageErrors": [],
+        "consoleErrors": [],
+        "screenshot": "screenshots/rich-s1a-run1.png"
+      },
+      {
+        "run": 2,
+        "cold": false,
+        "ready": {
+          "state": "ready",
+          "startedAt": 4649,
+          "readyAt": 4678.899999976158,
+          "elapsedMs": 29.899999976158142,
+          "blockCount": 20,
+          "engine": "s1a",
+          "b3Ready": null
+        },
+        "snapshot": {
+          "engine": "s1a",
+          "blockCount": 20,
+          "counts": {
+            "headings": 4,
+            "tables": 1,
+            "tableRows": 3,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 5,
+            "code": 2,
+            "taskItems": 2,
+            "lists": 3
+          },
+          "blocks": [
+            {
+              "tag": "DIV",
+              "type": "doc-block",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H1",
+              "type": "doc-block",
+              "text": "B1 标题#",
+              "heading": true,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "普通段落，含 粗体、斜体、inline code 与 内部链接。",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H2",
+              "type": "doc-block",
+              "text": "列表#",
+              "heading": true,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "UL",
+              "type": "doc-block",
+              "text": "一级 二级 - 三级 任务 已完成 未完成",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "一级",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "UL",
+              "type": "doc-block",
+              "text": "二级 - 三级",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "二级 - 三级",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "任务",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "UL",
+              "type": "doc-block",
+              "text": "已完成 未完成",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "已完成",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "未完成",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H2",
+              "type": "doc-block",
+              "text": "表格#",
+              "heading": true,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "doc-block",
+              "text": "名称 值 A 1 B 2",
+              "heading": false,
+              "tableRows": 3,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H2",
+              "type": "doc-block",
+              "text": "代码#",
+              "heading": true,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "doc-block",
+              "text": "const value = '<script>alert(1)</script>'; console.log(value); 复制",
+              "heading": false,
+              "tableRows": 0,
+              "code": true,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "BLOCKQUOTE",
+              "type": "doc-block",
+              "text": "引用块",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "引用块",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "HR",
+              "type": "doc-block",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "结尾段落。",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            }
+          ],
+          "text": "B1 标题# 普通段落，含 粗体、斜体、inline code 与 内部链接。 列表# 一级 二级 - 三级 任务 已完成 未完成 表格# 名称 值 A 1 B 2 代码# const value = '<script>alert(1)</script>'; console.log(value); 复制 引用块 结尾段落。",
+          "domNodes": 739,
+          "heap": 10137806,
+          "pageErrors": [],
+          "cspViolations": [],
+          "window": {
+            "innerWidth": 1264,
+            "innerHeight": 761,
+            "devicePixelRatio": 1
+          }
+        },
+        "wallMs": 75,
+        "pageErrors": [],
+        "consoleErrors": [],
+        "screenshot": "screenshots/rich-s1a-run2.png"
+      },
+      {
+        "run": 3,
+        "cold": false,
+        "ready": {
+          "state": "ready",
+          "startedAt": 4724.600000023842,
+          "readyAt": 4752.700000047684,
+          "elapsedMs": 28.100000023841858,
+          "blockCount": 20,
+          "engine": "s1a",
+          "b3Ready": null
+        },
+        "snapshot": {
+          "engine": "s1a",
+          "blockCount": 20,
+          "counts": {
+            "headings": 4,
+            "tables": 1,
+            "tableRows": 3,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 5,
+            "code": 2,
+            "taskItems": 2,
+            "lists": 3
+          },
+          "blocks": [
+            {
+              "tag": "DIV",
+              "type": "doc-block",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H1",
+              "type": "doc-block",
+              "text": "B1 标题#",
+              "heading": true,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "普通段落，含 粗体、斜体、inline code 与 内部链接。",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H2",
+              "type": "doc-block",
+              "text": "列表#",
+              "heading": true,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "UL",
+              "type": "doc-block",
+              "text": "一级 二级 - 三级 任务 已完成 未完成",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "一级",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "UL",
+              "type": "doc-block",
+              "text": "二级 - 三级",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "二级 - 三级",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "任务",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "UL",
+              "type": "doc-block",
+              "text": "已完成 未完成",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "已完成",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "未完成",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H2",
+              "type": "doc-block",
+              "text": "表格#",
+              "heading": true,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "doc-block",
+              "text": "名称 值 A 1 B 2",
+              "heading": false,
+              "tableRows": 3,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H2",
+              "type": "doc-block",
+              "text": "代码#",
+              "heading": true,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "doc-block",
+              "text": "const value = '<script>alert(1)</script>'; console.log(value); 复制",
+              "heading": false,
+              "tableRows": 0,
+              "code": true,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "BLOCKQUOTE",
+              "type": "doc-block",
+              "text": "引用块",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "引用块",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "HR",
+              "type": "doc-block",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "结尾段落。",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            }
+          ],
+          "text": "B1 标题# 普通段落，含 粗体、斜体、inline code 与 内部链接。 列表# 一级 二级 - 三级 任务 已完成 未完成 表格# 名称 值 A 1 B 2 代码# const value = '<script>alert(1)</script>'; console.log(value); 复制 引用块 结尾段落。",
+          "domNodes": 739,
+          "heap": 10204778,
+          "pageErrors": [],
+          "cspViolations": [],
+          "window": {
+            "innerWidth": 1264,
+            "innerHeight": 761,
+            "devicePixelRatio": 1
+          }
+        },
+        "wallMs": 73,
+        "pageErrors": [],
+        "consoleErrors": [],
+        "screenshot": "screenshots/rich-s1a-run3.png"
+      }
+    ],
+    "hotSwitch": {
+      "ready": {
+        "state": "ready",
+        "startedAt": 4830.5,
+        "readyAt": 4861,
+        "elapsedMs": 30.5,
+        "blockCount": 20,
+        "engine": "s1a",
+        "b3Ready": null
+      },
+      "snapshot": {
+        "engine": "s1a",
+        "blockCount": 20,
+        "counts": {
+          "headings": 4,
+          "tables": 1,
+          "tableRows": 3,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 5,
+          "code": 2,
+          "taskItems": 2,
+          "lists": 3
+        },
+        "blocks": [
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H1",
+            "type": "doc-block",
+            "text": "B1 标题#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "普通段落，含 粗体、斜体、inline code 与 内部链接。",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "doc-block",
+            "text": "列表#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "UL",
+            "type": "doc-block",
+            "text": "一级 二级 - 三级 任务 已完成 未完成",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "一级",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "UL",
+            "type": "doc-block",
+            "text": "二级 - 三级",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "二级 - 三级",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "任务",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "UL",
+            "type": "doc-block",
+            "text": "已完成 未完成",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "已完成",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "未完成",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "doc-block",
+            "text": "表格#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "名称 值 A 1 B 2",
+            "heading": false,
+            "tableRows": 3,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "doc-block",
+            "text": "代码#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "const value = '<script>alert(1)</script>'; console.log(value); 复制",
+            "heading": false,
+            "tableRows": 0,
+            "code": true,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "BLOCKQUOTE",
+            "type": "doc-block",
+            "text": "引用块",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "引用块",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "HR",
+            "type": "doc-block",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "结尾段落。",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          }
+        ],
+        "text": "B1 标题# 普通段落，含 粗体、斜体、inline code 与 内部链接。 列表# 一级 二级 - 三级 任务 已完成 未完成 表格# 名称 值 A 1 B 2 代码# const value = '<script>alert(1)</script>'; console.log(value); 复制 引用块 结尾段落。",
+        "domNodes": 742,
+        "heap": 10413066,
+        "pageErrors": [],
+        "cspViolations": [],
+        "window": {
+          "innerWidth": 1264,
+          "innerHeight": 761,
+          "devicePixelRatio": 1
+        }
+      },
+      "cache": null
+    }
+  },
+  "limitations": [],
+  "runs": [
+    {
+      "run": 1,
+      "cold": false,
+      "ready": {
+        "state": "ready",
+        "startedAt": 4577.899999976158,
+        "readyAt": 4602.899999976158,
+        "elapsedMs": 25,
+        "blockCount": 20,
+        "engine": "s1a",
+        "b3Ready": null
+      },
+      "snapshot": {
+        "engine": "s1a",
+        "blockCount": 20,
+        "counts": {
+          "headings": 4,
+          "tables": 1,
+          "tableRows": 3,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 5,
+          "code": 2,
+          "taskItems": 2,
+          "lists": 3
+        },
+        "blocks": [
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H1",
+            "type": "doc-block",
+            "text": "B1 标题#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "普通段落，含 粗体、斜体、inline code 与 内部链接。",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "doc-block",
+            "text": "列表#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "UL",
+            "type": "doc-block",
+            "text": "一级 二级 - 三级 任务 已完成 未完成",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "一级",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "UL",
+            "type": "doc-block",
+            "text": "二级 - 三级",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "二级 - 三级",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "任务",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "UL",
+            "type": "doc-block",
+            "text": "已完成 未完成",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "已完成",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "未完成",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "doc-block",
+            "text": "表格#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "名称 值 A 1 B 2",
+            "heading": false,
+            "tableRows": 3,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "doc-block",
+            "text": "代码#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "const value = '<script>alert(1)</script>'; console.log(value); 复制",
+            "heading": false,
+            "tableRows": 0,
+            "code": true,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "BLOCKQUOTE",
+            "type": "doc-block",
+            "text": "引用块",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "引用块",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "HR",
+            "type": "doc-block",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "结尾段落。",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          }
+        ],
+        "text": "B1 标题# 普通段落，含 粗体、斜体、inline code 与 内部链接。 列表# 一级 二级 - 三级 任务 已完成 未完成 表格# 名称 值 A 1 B 2 代码# const value = '<script>alert(1)</script>'; console.log(value); 复制 引用块 结尾段落。",
+        "domNodes": 739,
+        "heap": 10070846,
+        "pageErrors": [],
+        "cspViolations": [],
+        "window": {
+          "innerWidth": 1264,
+          "innerHeight": 761,
+          "devicePixelRatio": 1
+        }
+      },
+      "wallMs": 72,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "screenshots/rich-s1a-run1.png"
+    },
+    {
+      "run": 2,
+      "cold": false,
+      "ready": {
+        "state": "ready",
+        "startedAt": 4649,
+        "readyAt": 4678.899999976158,
+        "elapsedMs": 29.899999976158142,
+        "blockCount": 20,
+        "engine": "s1a",
+        "b3Ready": null
+      },
+      "snapshot": {
+        "engine": "s1a",
+        "blockCount": 20,
+        "counts": {
+          "headings": 4,
+          "tables": 1,
+          "tableRows": 3,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 5,
+          "code": 2,
+          "taskItems": 2,
+          "lists": 3
+        },
+        "blocks": [
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H1",
+            "type": "doc-block",
+            "text": "B1 标题#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "普通段落，含 粗体、斜体、inline code 与 内部链接。",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "doc-block",
+            "text": "列表#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "UL",
+            "type": "doc-block",
+            "text": "一级 二级 - 三级 任务 已完成 未完成",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "一级",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "UL",
+            "type": "doc-block",
+            "text": "二级 - 三级",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "二级 - 三级",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "任务",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "UL",
+            "type": "doc-block",
+            "text": "已完成 未完成",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "已完成",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "未完成",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "doc-block",
+            "text": "表格#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "名称 值 A 1 B 2",
+            "heading": false,
+            "tableRows": 3,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "doc-block",
+            "text": "代码#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "const value = '<script>alert(1)</script>'; console.log(value); 复制",
+            "heading": false,
+            "tableRows": 0,
+            "code": true,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "BLOCKQUOTE",
+            "type": "doc-block",
+            "text": "引用块",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "引用块",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "HR",
+            "type": "doc-block",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "结尾段落。",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          }
+        ],
+        "text": "B1 标题# 普通段落，含 粗体、斜体、inline code 与 内部链接。 列表# 一级 二级 - 三级 任务 已完成 未完成 表格# 名称 值 A 1 B 2 代码# const value = '<script>alert(1)</script>'; console.log(value); 复制 引用块 结尾段落。",
+        "domNodes": 739,
+        "heap": 10137806,
+        "pageErrors": [],
+        "cspViolations": [],
+        "window": {
+          "innerWidth": 1264,
+          "innerHeight": 761,
+          "devicePixelRatio": 1
+        }
+      },
+      "wallMs": 75,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "screenshots/rich-s1a-run2.png"
+    },
+    {
+      "run": 3,
+      "cold": false,
+      "ready": {
+        "state": "ready",
+        "startedAt": 4724.600000023842,
+        "readyAt": 4752.700000047684,
+        "elapsedMs": 28.100000023841858,
+        "blockCount": 20,
+        "engine": "s1a",
+        "b3Ready": null
+      },
+      "snapshot": {
+        "engine": "s1a",
+        "blockCount": 20,
+        "counts": {
+          "headings": 4,
+          "tables": 1,
+          "tableRows": 3,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 5,
+          "code": 2,
+          "taskItems": 2,
+          "lists": 3
+        },
+        "blocks": [
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H1",
+            "type": "doc-block",
+            "text": "B1 标题#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "普通段落，含 粗体、斜体、inline code 与 内部链接。",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "doc-block",
+            "text": "列表#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "UL",
+            "type": "doc-block",
+            "text": "一级 二级 - 三级 任务 已完成 未完成",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "一级",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "UL",
+            "type": "doc-block",
+            "text": "二级 - 三级",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "二级 - 三级",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "任务",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "UL",
+            "type": "doc-block",
+            "text": "已完成 未完成",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "已完成",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "未完成",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "doc-block",
+            "text": "表格#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "名称 值 A 1 B 2",
+            "heading": false,
+            "tableRows": 3,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "doc-block",
+            "text": "代码#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "const value = '<script>alert(1)</script>'; console.log(value); 复制",
+            "heading": false,
+            "tableRows": 0,
+            "code": true,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "BLOCKQUOTE",
+            "type": "doc-block",
+            "text": "引用块",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "引用块",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "HR",
+            "type": "doc-block",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "结尾段落。",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          }
+        ],
+        "text": "B1 标题# 普通段落，含 粗体、斜体、inline code 与 内部链接。 列表# 一级 二级 - 三级 任务 已完成 未完成 表格# 名称 值 A 1 B 2 代码# const value = '<script>alert(1)</script>'; console.log(value); 复制 引用块 结尾段落。",
+        "domNodes": 739,
+        "heap": 10204778,
+        "pageErrors": [],
+        "cspViolations": [],
+        "window": {
+          "innerWidth": 1264,
+          "innerHeight": 761,
+          "devicePixelRatio": 1
+        }
+      },
+      "wallMs": 73,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "screenshots/rich-s1a-run3.png"
+    }
+  ],
+  "createdAt": "2026-11-22T04:08:11.420Z",
+  "readySelfTest": "ready-self-test-s1a.json",
+  "hotSwitch": {
+    "ready": {
+      "state": "ready",
+      "startedAt": 4830.5,
+      "readyAt": 4861,
+      "elapsedMs": 30.5,
+      "blockCount": 20,
+      "engine": "s1a",
+      "b3Ready": null
+    },
+    "snapshot": {
+      "engine": "s1a",
+      "blockCount": 20,
+      "counts": {
+        "headings": 4,
+        "tables": 1,
+        "tableRows": 3,
+        "math": 0,
+        "mathMarkup": 0,
+        "mermaid": 0,
+        "mermaidRaw": 0,
+        "images": 0,
+        "links": 5,
+        "code": 2,
+        "taskItems": 2,
+        "lists": 3
+      },
+      "blocks": [
+        {
+          "tag": "DIV",
+          "type": "doc-block",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "H1",
+          "type": "doc-block",
+          "text": "B1 标题#",
+          "heading": true,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "P",
+          "type": "doc-block",
+          "text": "普通段落，含 粗体、斜体、inline code 与 内部链接。",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "H2",
+          "type": "doc-block",
+          "text": "列表#",
+          "heading": true,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "UL",
+          "type": "doc-block",
+          "text": "一级 二级 - 三级 任务 已完成 未完成",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "P",
+          "type": "doc-block",
+          "text": "一级",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "UL",
+          "type": "doc-block",
+          "text": "二级 - 三级",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "P",
+          "type": "doc-block",
+          "text": "二级 - 三级",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "P",
+          "type": "doc-block",
+          "text": "任务",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "UL",
+          "type": "doc-block",
+          "text": "已完成 未完成",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "P",
+          "type": "doc-block",
+          "text": "已完成",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "P",
+          "type": "doc-block",
+          "text": "未完成",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "H2",
+          "type": "doc-block",
+          "text": "表格#",
+          "heading": true,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "doc-block",
+          "text": "名称 值 A 1 B 2",
+          "heading": false,
+          "tableRows": 3,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "H2",
+          "type": "doc-block",
+          "text": "代码#",
+          "heading": true,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "doc-block",
+          "text": "const value = '<script>alert(1)</script>'; console.log(value); 复制",
+          "heading": false,
+          "tableRows": 0,
+          "code": true,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "BLOCKQUOTE",
+          "type": "doc-block",
+          "text": "引用块",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "P",
+          "type": "doc-block",
+          "text": "引用块",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "HR",
+          "type": "doc-block",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "P",
+          "type": "doc-block",
+          "text": "结尾段落。",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        }
+      ],
+      "text": "B1 标题# 普通段落，含 粗体、斜体、inline code 与 内部链接。 列表# 一级 二级 - 三级 任务 已完成 未完成 表格# 名称 值 A 1 B 2 代码# const value = '<script>alert(1)</script>'; console.log(value); 复制 引用块 结尾段落。",
+      "domNodes": 742,
+      "heap": 10413066,
+      "pageErrors": [],
+      "cspViolations": [],
+      "window": {
+        "innerWidth": 1264,
+        "innerHeight": 761,
+        "devicePixelRatio": 1
+      }
+    },
+    "cache": null
+  },
+  "signature": [
+    "f9a1c975a506cf03f1696d0f4f89b6fc2d7a82e627e20bfea70bf9cd59e53a3f",
+    "f9a1c975a506cf03f1696d0f4f89b6fc2d7a82e627e20bfea70bf9cd59e53a3f",
+    "f9a1c975a506cf03f1696d0f4f89b6fc2d7a82e627e20bfea70bf9cd59e53a3f"
+  ],
+  "status": "measured"
+}

@@ -1,0 +1,518 @@
+{
+  "schema": "exp-002-b4-result/v3",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "mode": "real",
+  "credential": {
+    "gpuWebgl": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+    "electron": "44.7.0",
+    "devicePixelRatio": 1,
+    "inner": [
+      1264,
+      761
+    ],
+    "title": "Chorus",
+    "url": "http://127.0.0.1:5178/#/workspace"
+  },
+  "env": {
+    "schema": "exp-002-b4-env/v2",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4",
+    "protocol": "v0.5",
+    "mode": "real",
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.19.0",
+    "electron": "44.7.0",
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "cwd": "D:\\AAA_Project\\Chorus",
+    "window": {
+      "width": 1264,
+      "height": 761,
+      "scale": 1
+    },
+    "capturedAt": "2026-11-22T14:13:33.132Z",
+    "credential": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+      "electron": "44.7.0",
+      "devicePixelRatio": 1,
+      "inner": [
+        1264,
+        761
+      ],
+      "title": "Chorus",
+      "url": "http://127.0.0.1:5178/#/workspace"
+    }
+  },
+  "build": {
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "electron": "44.7.0",
+    "main": "dist/desktop/main.js",
+    "evidenceRoot": "evidence/EXP-002/B4"
+  },
+  "target": {
+    "url": "http://127.0.0.1:5178/",
+    "title": ""
+  },
+  "fixture": {
+    "name": "src-module-layout-audit.md",
+    "path": "docs/architecture/src-module-layout-audit.md",
+    "section": "F2",
+    "role": "render",
+    "sha256": "a1660cc17a443c55aba1067b05efbac8099a92c8f34eb285a802fc52277eefb6",
+    "bytes": 32043,
+    "lines": 390
+  },
+  "manifestSha": "a75f34d5f699917cd1a535335947b1dc49e6f4adaa7d1781a8d72119db9d63de",
+  "protocolVersion": "v0.5",
+  "arm": "s1a",
+  "r1Mode": "full",
+  "r1Coverage": {
+    "total": 58,
+    "touched": 58,
+    "materialized": 58,
+    "unmaterialized": 0
+  },
+  "r1Result": {
+    "mode": "full",
+    "windowingEffective": false,
+    "coverage": {
+      "total": 58,
+      "touched": 58,
+      "materialized": 58,
+      "unmaterialized": 0
+    },
+    "counts": {
+      "headings": 28,
+      "tables": 11,
+      "tableRows": 107,
+      "code": 2,
+      "math": 0,
+      "mermaid": 0,
+      "links": 36,
+      "images": 0,
+      "lists": 9,
+      "tasks": 0
+    }
+  },
+  "p1Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 197.30000007152557,
+      "state": "ready",
+      "coldMethod": "new-process"
+    }
+  ],
+  "p2Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 31.40000009536743,
+      "wallMs": 66,
+      "state": "ready",
+      "cache": null
+    }
+  ],
+  "p3Samples": [
+    {
+      "run": 1,
+      "phases": {
+        "afterOpen": {
+          "phase": "after-open",
+          "heap": 9188666,
+          "dom": 1913,
+          "blockCount": 107,
+          "windowTotal": 0
+        },
+        "duringScroll": [
+          {
+            "at": 0,
+            "phase": "during-scroll",
+            "heap": 9188666,
+            "dom": 1913,
+            "time": 531,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 20,
+            "phase": "during-scroll",
+            "heap": 9188666,
+            "dom": 1913,
+            "time": 547.4000000953674,
+            "windowRange": null,
+            "materialized": 0
+          },
+          {
+            "at": 40,
+            "phase": "during-scroll",
+            "heap": 9188666,
+            "dom": 1913,
+            "time": 563.8000000715256,
+            "windowRange": null,
+            "materialized": 0
+          }
+        ],
+        "stable": {
+          "phase": "stable",
+          "heap": 9630169,
+          "dom": 1913,
+          "blockCount": 107
+        },
+        "afterTabSwitch": {
+          "phase": "after-tab-switch",
+          "heap": 9882797,
+          "dom": 1913,
+          "blockCount": 107
+        }
+      }
+    }
+  ],
+  "assertions": {
+    "runs": [
+      {
+        "run": 1,
+        "ready": {
+          "state": "ready",
+          "startedAt": 317.10000002384186,
+          "readyAt": 514.4000000953674,
+          "elapsedMs": 197.30000007152557,
+          "path": "docs/architecture/src-module-layout-audit.md",
+          "engine": "s1a",
+          "wallMs": 197.30000007152557
+        },
+        "initial": {
+          "engine": "s1a",
+          "path": "docs/architecture/src-module-layout-audit.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 107,
+          "counts": {
+            "headings": 28,
+            "tables": 11,
+            "tableRows": 107,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 36,
+            "code": 4,
+            "taskItems": 0,
+            "lists": 9
+          },
+          "text": "src 模块目录组织审计与重构方案# 状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-implementer（唯一 src owner）、dev-reviewer（评审重构 diff）、reviewer、后续架构/索引 owner。 关联：../../AGENTS.md §0.5 L12（文件粒度/棘轮）、../../docs/conventions/directory-organization.md（目录契约）、../../docs/design/0015-module-ownership-and-index.md（文件夹=索引锚点）、../../src/README.md（模块清单，已过时）、../../team/module-owners.md、../../scripts/check-granularity.mjs、../../scripts/check-layout.mjs、../architecture/overview.md。 1. 结论摘要# 规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。 根因不是“大家不守规范”，是规范没有可执行边界：模块根目录被当作“文件夹语义单元”，文件只是“实现细节”，于是每个功能抽一个文件平铺在模块根；没有“目录直接文件上限/嵌套 README/导入图”守卫，平铺是理性选择。 有 3 个模块级循环依赖：daemon ↔ desktop、daemon ↔ runtime、report ↔ benchmarks；它们不是抽象问题，已经让重构变难（任何移动都可能踩环）。重构必须同时修依赖方向。 目标形态：模块根只放入口（main.ts/preload.ts/index.ts），其余按子角色文件夹承载语义；新建 src/contracts/ 放跨模块协议/DTO；dev-server 从 desktop 移到 daemon/http（它本质是 daemon 的 HTTP 传输层）；command-store/decision 协议上移，消除 runtime→daemon。 先改守卫，后重构：守卫先以债务基线/告警模式上线（现有违规 WARN、新增违规 FAIL），保证重构期间“新平铺”立刻可见；每完成一个模块重构就从基线移除该项，最后切严格模式。不先重构——没有守卫就无法证明“已达标”，也无法阻止重构过程再次平铺。 P0 只做：守卫基线 + src/contracts/ + runtime 拆分 + daemon 拆分 + desktop 拆分（含 3 个循环修复）；tasks/benchmarks/report/cli、renderer 子拆分、tests 镜像、文档同步放 P1。 未验证：大规模移动的测试导入 churn、rename-only diff 是否可评审、Electron/dev-server 移动后 smoke、与 task-83 等并行改动的冲突，见 §9。 2. 现状事实（2026-11-19 只读核验）# 2.1 总量与守卫# 指标 值 来源 src TypeScript 文件 123 个 / 12,251 行 文件枚举 tests 文件 50 个 / 7,656 行 AGENTS §4 基线 50 files / 399 tests（2026-11-19） 现有守卫 check-granularity：src ≤300 行、tests ≤400 行、src/* 有 README；check-layout：根白名单/一级目录 README/docs 索引/关键文件 scripts/*.mjs 守卫实测 两者 exit 0（结构性违规不被发现） 2026-11-19 实跑输出 未实现 嵌套目录 README、每目录直接文件上限、五段",
+          "domNodes": 1913,
+          "heap": 9188666,
+          "pageErrors": [],
+          "cspViolations": []
+        },
+        "r1": {
+          "mode": "full",
+          "windowingEffective": false,
+          "coverage": {
+            "total": 58,
+            "touched": 58,
+            "materialized": 58,
+            "unmaterialized": 0
+          },
+          "counts": {
+            "headings": 28,
+            "tables": 11,
+            "tableRows": 107,
+            "code": 2,
+            "math": 0,
+            "mermaid": 0,
+            "links": 36,
+            "images": 0,
+            "lists": 9,
+            "tasks": 0
+          }
+        },
+        "scroll": {
+          "total": 58,
+          "touched": 58,
+          "materialized": 58,
+          "unmaterialized": 0,
+          "counts": {
+            "headings": 28,
+            "tables": 11,
+            "tableRows": 107,
+            "code": 2,
+            "math": 0,
+            "mermaid": 0,
+            "links": 36,
+            "images": 0,
+            "lists": 9,
+            "tasks": 0
+          }
+        },
+        "hot": {
+          "state": "ready",
+          "startedAt": 1616,
+          "readyAt": 1647.4000000953674,
+          "elapsedMs": 31.40000009536743,
+          "path": "docs/architecture/src-module-layout-audit.md",
+          "engine": "s1a"
+        },
+        "afterSwitch": {
+          "engine": "s1a",
+          "path": "docs/architecture/src-module-layout-audit.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 107,
+          "counts": {
+            "headings": 28,
+            "tables": 11,
+            "tableRows": 107,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 36,
+            "code": 4,
+            "taskItems": 0,
+            "lists": 9
+          },
+          "text": "src 模块目录组织审计与重构方案# 状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-implementer（唯一 src owner）、dev-reviewer（评审重构 diff）、reviewer、后续架构/索引 owner。 关联：../../AGENTS.md §0.5 L12（文件粒度/棘轮）、../../docs/conventions/directory-organization.md（目录契约）、../../docs/design/0015-module-ownership-and-index.md（文件夹=索引锚点）、../../src/README.md（模块清单，已过时）、../../team/module-owners.md、../../scripts/check-granularity.mjs、../../scripts/check-layout.mjs、../architecture/overview.md。 1. 结论摘要# 规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。 根因不是“大家不守规范”，是规范没有可执行边界：模块根目录被当作“文件夹语义单元”，文件只是“实现细节”，于是每个功能抽一个文件平铺在模块根；没有“目录直接文件上限/嵌套 README/导入图”守卫，平铺是理性选择。 有 3 个模块级循环依赖：daemon ↔ desktop、daemon ↔ runtime、report ↔ benchmarks；它们不是抽象问题，已经让重构变难（任何移动都可能踩环）。重构必须同时修依赖方向。 目标形态：模块根只放入口（main.ts/preload.ts/index.ts），其余按子角色文件夹承载语义；新建 src/contracts/ 放跨模块协议/DTO；dev-server 从 desktop 移到 daemon/http（它本质是 daemon 的 HTTP 传输层）；command-store/decision 协议上移，消除 runtime→daemon。 先改守卫，后重构：守卫先以债务基线/告警模式上线（现有违规 WARN、新增违规 FAIL），保证重构期间“新平铺”立刻可见；每完成一个模块重构就从基线移除该项，最后切严格模式。不先重构——没有守卫就无法证明“已达标”，也无法阻止重构过程再次平铺。 P0 只做：守卫基线 + src/contracts/ + runtime 拆分 + daemon 拆分 + desktop 拆分（含 3 个循环修复）；tasks/benchmarks/report/cli、renderer 子拆分、tests 镜像、文档同步放 P1。 未验证：大规模移动的测试导入 churn、rename-only diff 是否可评审、Electron/dev-server 移动后 smoke、与 task-83 等并行改动的冲突，见 §9。 2. 现状事实（2026-11-19 只读核验）# 2.1 总量与守卫# 指标 值 来源 src TypeScript 文件 123 个 / 12,251 行 文件枚举 tests 文件 50 个 / 7,656 行 AGENTS §4 基线 50 files / 399 tests（2026-11-19） 现有守卫 check-granularity：src ≤300 行、tests ≤400 行、src/* 有 README；check-layout：根白名单/一级目录 README/docs 索引/关键文件 scripts/*.mjs 守卫实测 两者 exit 0（结构性违规不被发现） 2026-11-19 实跑输出 未实现 嵌套目录 README、每目录直接文件上限、五段",
+          "domNodes": 1913,
+          "heap": 9882797,
+          "pageErrors": [],
+          "cspViolations": []
+        }
+      }
+    ],
+    "r1": {
+      "mode": "full",
+      "windowingEffective": false,
+      "coverage": {
+        "total": 58,
+        "touched": 58,
+        "materialized": 58,
+        "unmaterialized": 0
+      },
+      "counts": {
+        "headings": 28,
+        "tables": 11,
+        "tableRows": 107,
+        "code": 2,
+        "math": 0,
+        "mermaid": 0,
+        "links": 36,
+        "images": 0,
+        "lists": 9,
+        "tasks": 0
+      }
+    },
+    "p1": [
+      {
+        "run": 1,
+        "elapsedMs": 197.30000007152557,
+        "state": "ready",
+        "coldMethod": "new-process"
+      }
+    ],
+    "p2": [
+      {
+        "run": 1,
+        "elapsedMs": 31.40000009536743,
+        "wallMs": 66,
+        "state": "ready",
+        "cache": null
+      }
+    ],
+    "p3": [
+      {
+        "run": 1,
+        "phases": {
+          "afterOpen": {
+            "phase": "after-open",
+            "heap": 9188666,
+            "dom": 1913,
+            "blockCount": 107,
+            "windowTotal": 0
+          },
+          "duringScroll": [
+            {
+              "at": 0,
+              "phase": "during-scroll",
+              "heap": 9188666,
+              "dom": 1913,
+              "time": 531,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 20,
+              "phase": "during-scroll",
+              "heap": 9188666,
+              "dom": 1913,
+              "time": 547.4000000953674,
+              "windowRange": null,
+              "materialized": 0
+            },
+            {
+              "at": 40,
+              "phase": "during-scroll",
+              "heap": 9188666,
+              "dom": 1913,
+              "time": 563.8000000715256,
+              "windowRange": null,
+              "materialized": 0
+            }
+          ],
+          "stable": {
+            "phase": "stable",
+            "heap": 9630169,
+            "dom": 1913,
+            "blockCount": 107
+          },
+          "afterTabSwitch": {
+            "phase": "after-tab-switch",
+            "heap": 9882797,
+            "dom": 1913,
+            "blockCount": 107
+          }
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "P3 B threshold evaluated in summary-v05; single run raw samples only."
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "ready": {
+        "state": "ready",
+        "startedAt": 317.10000002384186,
+        "readyAt": 514.4000000953674,
+        "elapsedMs": 197.30000007152557,
+        "path": "docs/architecture/src-module-layout-audit.md",
+        "engine": "s1a",
+        "wallMs": 197.30000007152557
+      },
+      "initial": {
+        "engine": "s1a",
+        "path": "docs/architecture/src-module-layout-audit.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 107,
+        "counts": {
+          "headings": 28,
+          "tables": 11,
+          "tableRows": 107,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 36,
+          "code": 4,
+          "taskItems": 0,
+          "lists": 9
+        },
+        "text": "src 模块目录组织审计与重构方案# 状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-implementer（唯一 src owner）、dev-reviewer（评审重构 diff）、reviewer、后续架构/索引 owner。 关联：../../AGENTS.md §0.5 L12（文件粒度/棘轮）、../../docs/conventions/directory-organization.md（目录契约）、../../docs/design/0015-module-ownership-and-index.md（文件夹=索引锚点）、../../src/README.md（模块清单，已过时）、../../team/module-owners.md、../../scripts/check-granularity.mjs、../../scripts/check-layout.mjs、../architecture/overview.md。 1. 结论摘要# 规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。 根因不是“大家不守规范”，是规范没有可执行边界：模块根目录被当作“文件夹语义单元”，文件只是“实现细节”，于是每个功能抽一个文件平铺在模块根；没有“目录直接文件上限/嵌套 README/导入图”守卫，平铺是理性选择。 有 3 个模块级循环依赖：daemon ↔ desktop、daemon ↔ runtime、report ↔ benchmarks；它们不是抽象问题，已经让重构变难（任何移动都可能踩环）。重构必须同时修依赖方向。 目标形态：模块根只放入口（main.ts/preload.ts/index.ts），其余按子角色文件夹承载语义；新建 src/contracts/ 放跨模块协议/DTO；dev-server 从 desktop 移到 daemon/http（它本质是 daemon 的 HTTP 传输层）；command-store/decision 协议上移，消除 runtime→daemon。 先改守卫，后重构：守卫先以债务基线/告警模式上线（现有违规 WARN、新增违规 FAIL），保证重构期间“新平铺”立刻可见；每完成一个模块重构就从基线移除该项，最后切严格模式。不先重构——没有守卫就无法证明“已达标”，也无法阻止重构过程再次平铺。 P0 只做：守卫基线 + src/contracts/ + runtime 拆分 + daemon 拆分 + desktop 拆分（含 3 个循环修复）；tasks/benchmarks/report/cli、renderer 子拆分、tests 镜像、文档同步放 P1。 未验证：大规模移动的测试导入 churn、rename-only diff 是否可评审、Electron/dev-server 移动后 smoke、与 task-83 等并行改动的冲突，见 §9。 2. 现状事实（2026-11-19 只读核验）# 2.1 总量与守卫# 指标 值 来源 src TypeScript 文件 123 个 / 12,251 行 文件枚举 tests 文件 50 个 / 7,656 行 AGENTS §4 基线 50 files / 399 tests（2026-11-19） 现有守卫 check-granularity：src ≤300 行、tests ≤400 行、src/* 有 README；check-layout：根白名单/一级目录 README/docs 索引/关键文件 scripts/*.mjs 守卫实测 两者 exit 0（结构性违规不被发现） 2026-11-19 实跑输出 未实现 嵌套目录 README、每目录直接文件上限、五段",
+        "domNodes": 1913,
+        "heap": 9188666,
+        "pageErrors": [],
+        "cspViolations": []
+      },
+      "r1": {
+        "mode": "full",
+        "windowingEffective": false,
+        "coverage": {
+          "total": 58,
+          "touched": 58,
+          "materialized": 58,
+          "unmaterialized": 0
+        },
+        "counts": {
+          "headings": 28,
+          "tables": 11,
+          "tableRows": 107,
+          "code": 2,
+          "math": 0,
+          "mermaid": 0,
+          "links": 36,
+          "images": 0,
+          "lists": 9,
+          "tasks": 0
+        }
+      },
+      "scroll": {
+        "total": 58,
+        "touched": 58,
+        "materialized": 58,
+        "unmaterialized": 0,
+        "counts": {
+          "headings": 28,
+          "tables": 11,
+          "tableRows": 107,
+          "code": 2,
+          "math": 0,
+          "mermaid": 0,
+          "links": 36,
+          "images": 0,
+          "lists": 9,
+          "tasks": 0
+        }
+      },
+      "hot": {
+        "state": "ready",
+        "startedAt": 1616,
+        "readyAt": 1647.4000000953674,
+        "elapsedMs": 31.40000009536743,
+        "path": "docs/architecture/src-module-layout-audit.md",
+        "engine": "s1a"
+      },
+      "afterSwitch": {
+        "engine": "s1a",
+        "path": "docs/architecture/src-module-layout-audit.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 107,
+        "counts": {
+          "headings": 28,
+          "tables": 11,
+          "tableRows": 107,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 36,
+          "code": 4,
+          "taskItems": 0,
+          "lists": 9
+        },
+        "text": "src 模块目录组织审计与重构方案# 状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-implementer（唯一 src owner）、dev-reviewer（评审重构 diff）、reviewer、后续架构/索引 owner。 关联：../../AGENTS.md §0.5 L12（文件粒度/棘轮）、../../docs/conventions/directory-organization.md（目录契约）、../../docs/design/0015-module-ownership-and-index.md（文件夹=索引锚点）、../../src/README.md（模块清单，已过时）、../../team/module-owners.md、../../scripts/check-granularity.mjs、../../scripts/check-layout.mjs、../architecture/overview.md。 1. 结论摘要# 规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。 根因不是“大家不守规范”，是规范没有可执行边界：模块根目录被当作“文件夹语义单元”，文件只是“实现细节”，于是每个功能抽一个文件平铺在模块根；没有“目录直接文件上限/嵌套 README/导入图”守卫，平铺是理性选择。 有 3 个模块级循环依赖：daemon ↔ desktop、daemon ↔ runtime、report ↔ benchmarks；它们不是抽象问题，已经让重构变难（任何移动都可能踩环）。重构必须同时修依赖方向。 目标形态：模块根只放入口（main.ts/preload.ts/index.ts），其余按子角色文件夹承载语义；新建 src/contracts/ 放跨模块协议/DTO；dev-server 从 desktop 移到 daemon/http（它本质是 daemon 的 HTTP 传输层）；command-store/decision 协议上移，消除 runtime→daemon。 先改守卫，后重构：守卫先以债务基线/告警模式上线（现有违规 WARN、新增违规 FAIL），保证重构期间“新平铺”立刻可见；每完成一个模块重构就从基线移除该项，最后切严格模式。不先重构——没有守卫就无法证明“已达标”，也无法阻止重构过程再次平铺。 P0 只做：守卫基线 + src/contracts/ + runtime 拆分 + daemon 拆分 + desktop 拆分（含 3 个循环修复）；tasks/benchmarks/report/cli、renderer 子拆分、tests 镜像、文档同步放 P1。 未验证：大规模移动的测试导入 churn、rename-only diff 是否可评审、Electron/dev-server 移动后 smoke、与 task-83 等并行改动的冲突，见 §9。 2. 现状事实（2026-11-19 只读核验）# 2.1 总量与守卫# 指标 值 来源 src TypeScript 文件 123 个 / 12,251 行 文件枚举 tests 文件 50 个 / 7,656 行 AGENTS §4 基线 50 files / 399 tests（2026-11-19） 现有守卫 check-granularity：src ≤300 行、tests ≤400 行、src/* 有 README；check-layout：根白名单/一级目录 README/docs 索引/关键文件 scripts/*.mjs 守卫实测 两者 exit 0（结构性违规不被发现） 2026-11-19 实跑输出 未实现 嵌套目录 README、每目录直接文件上限、五段",
+        "domNodes": 1913,
+        "heap": 9882797,
+        "pageErrors": [],
+        "cspViolations": []
+      }
+    }
+  ],
+  "createdAt": "2026-11-22T14:13:35.082Z"
+}

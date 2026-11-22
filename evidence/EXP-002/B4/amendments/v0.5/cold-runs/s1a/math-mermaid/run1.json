@@ -1,0 +1,482 @@
+{
+  "schema": "exp-002-b4-result/v3",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "mode": "real",
+  "credential": {
+    "gpuWebgl": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+    "electron": "44.7.0",
+    "devicePixelRatio": 1,
+    "inner": [
+      1264,
+      761
+    ],
+    "title": "Chorus",
+    "url": "http://127.0.0.1:5178/#/workspace"
+  },
+  "env": {
+    "schema": "exp-002-b4-env/v2",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4",
+    "protocol": "v0.5",
+    "mode": "real",
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.19.0",
+    "electron": "44.7.0",
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "cwd": "D:\\AAA_Project\\Chorus",
+    "window": {
+      "width": 1264,
+      "height": 761,
+      "scale": 1
+    },
+    "capturedAt": "2026-11-22T14:14:24.663Z",
+    "credential": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+      "electron": "44.7.0",
+      "devicePixelRatio": 1,
+      "inner": [
+        1264,
+        761
+      ],
+      "title": "Chorus",
+      "url": "http://127.0.0.1:5178/#/workspace"
+    }
+  },
+  "build": {
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "electron": "44.7.0",
+    "main": "dist/desktop/main.js",
+    "evidenceRoot": "evidence/EXP-002/B4"
+  },
+  "target": {
+    "url": "http://127.0.0.1:5178/",
+    "title": ""
+  },
+  "fixture": {
+    "name": "math-mermaid.md",
+    "path": "tests/fixtures/reading/math-mermaid.md",
+    "section": "F8",
+    "role": "render",
+    "sha256": "7165f5a97de69c9da6b0357c06575c399ceed691db6ad32065e36a597c076952",
+    "bytes": 237,
+    "lines": 22
+  },
+  "manifestSha": "a75f34d5f699917cd1a535335947b1dc49e6f4adaa7d1781a8d72119db9d63de",
+  "protocolVersion": "v0.5",
+  "arm": "s1a",
+  "r1Mode": "full",
+  "r1Coverage": {
+    "total": 6,
+    "touched": 6,
+    "materialized": 6,
+    "unmaterialized": 0
+  },
+  "r1Result": {
+    "mode": "full",
+    "windowingEffective": false,
+    "coverage": {
+      "total": 6,
+      "touched": 6,
+      "materialized": 6,
+      "unmaterialized": 0
+    },
+    "counts": {
+      "headings": 1,
+      "tables": 1,
+      "tableRows": 3,
+      "code": 2,
+      "math": 0,
+      "mermaid": 0,
+      "links": 1,
+      "images": 0,
+      "lists": 0,
+      "tasks": 0
+    }
+  },
+  "p1Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 79.19999992847443,
+      "state": "ready",
+      "coldMethod": "new-process"
+    }
+  ],
+  "p2Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 31.799999952316284,
+      "wallMs": 66,
+      "state": "ready",
+      "cache": null
+    }
+  ],
+  "p3Samples": [
+    {
+      "run": 1,
+      "phases": {
+        "afterOpen": {
+          "phase": "after-open",
+          "heap": 8031235,
+          "dom": 679,
+          "blockCount": 6,
+          "windowTotal": 0
+        },
+        "duringScroll": [
+          {
+            "at": 0,
+            "phase": "during-scroll",
+            "heap": 8031235,
+            "dom": 679,
+            "time": 407,
+            "windowRange": null,
+            "materialized": 0
+          }
+        ],
+        "stable": {
+          "phase": "stable",
+          "heap": 8089348,
+          "dom": 679,
+          "blockCount": 6
+        },
+        "afterTabSwitch": {
+          "phase": "after-tab-switch",
+          "heap": 8210672,
+          "dom": 679,
+          "blockCount": 6
+        }
+      }
+    }
+  ],
+  "assertions": {
+    "runs": [
+      {
+        "run": 1,
+        "ready": {
+          "state": "ready",
+          "startedAt": 310.7000000476837,
+          "readyAt": 389.89999997615814,
+          "elapsedMs": 79.19999992847443,
+          "path": "tests/fixtures/reading/math-mermaid.md",
+          "engine": "s1a",
+          "wallMs": 79.19999992847443
+        },
+        "initial": {
+          "engine": "s1a",
+          "path": "tests/fixtures/reading/math-mermaid.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 6,
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 3,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 1,
+            "code": 4,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "text": "Math / Mermaid 降级样本# 行内公式 $a^2 + b^2 = c^2$ 与块级公式： $$ E = mc^2 $$ graph TD A --> B 复制 公式 说明 $x$ inline $$y$$ block const math = '$z$'; 复制",
+          "domNodes": 679,
+          "heap": 8031235,
+          "pageErrors": [],
+          "cspViolations": []
+        },
+        "r1": {
+          "mode": "full",
+          "windowingEffective": false,
+          "coverage": {
+            "total": 6,
+            "touched": 6,
+            "materialized": 6,
+            "unmaterialized": 0
+          },
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 3,
+            "code": 2,
+            "math": 0,
+            "mermaid": 0,
+            "links": 1,
+            "images": 0,
+            "lists": 0,
+            "tasks": 0
+          }
+        },
+        "scroll": {
+          "total": 6,
+          "touched": 6,
+          "materialized": 6,
+          "unmaterialized": 0,
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 3,
+            "code": 2,
+            "math": 0,
+            "mermaid": 0,
+            "links": 1,
+            "images": 0,
+            "lists": 0,
+            "tasks": 0
+          }
+        },
+        "hot": {
+          "state": "ready",
+          "startedAt": 1450.6000000238419,
+          "readyAt": 1482.3999999761581,
+          "elapsedMs": 31.799999952316284,
+          "path": "tests/fixtures/reading/math-mermaid.md",
+          "engine": "s1a"
+        },
+        "afterSwitch": {
+          "engine": "s1a",
+          "path": "tests/fixtures/reading/math-mermaid.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 6,
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 3,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 1,
+            "code": 4,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "text": "Math / Mermaid 降级样本# 行内公式 $a^2 + b^2 = c^2$ 与块级公式： $$ E = mc^2 $$ graph TD A --> B 复制 公式 说明 $x$ inline $$y$$ block const math = '$z$'; 复制",
+          "domNodes": 679,
+          "heap": 8210672,
+          "pageErrors": [],
+          "cspViolations": []
+        }
+      }
+    ],
+    "r1": {
+      "mode": "full",
+      "windowingEffective": false,
+      "coverage": {
+        "total": 6,
+        "touched": 6,
+        "materialized": 6,
+        "unmaterialized": 0
+      },
+      "counts": {
+        "headings": 1,
+        "tables": 1,
+        "tableRows": 3,
+        "code": 2,
+        "math": 0,
+        "mermaid": 0,
+        "links": 1,
+        "images": 0,
+        "lists": 0,
+        "tasks": 0
+      }
+    },
+    "p1": [
+      {
+        "run": 1,
+        "elapsedMs": 79.19999992847443,
+        "state": "ready",
+        "coldMethod": "new-process"
+      }
+    ],
+    "p2": [
+      {
+        "run": 1,
+        "elapsedMs": 31.799999952316284,
+        "wallMs": 66,
+        "state": "ready",
+        "cache": null
+      }
+    ],
+    "p3": [
+      {
+        "run": 1,
+        "phases": {
+          "afterOpen": {
+            "phase": "after-open",
+            "heap": 8031235,
+            "dom": 679,
+            "blockCount": 6,
+            "windowTotal": 0
+          },
+          "duringScroll": [
+            {
+              "at": 0,
+              "phase": "during-scroll",
+              "heap": 8031235,
+              "dom": 679,
+              "time": 407,
+              "windowRange": null,
+              "materialized": 0
+            }
+          ],
+          "stable": {
+            "phase": "stable",
+            "heap": 8089348,
+            "dom": 679,
+            "blockCount": 6
+          },
+          "afterTabSwitch": {
+            "phase": "after-tab-switch",
+            "heap": 8210672,
+            "dom": 679,
+            "blockCount": 6
+          }
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "P3 B threshold evaluated in summary-v05; single run raw samples only."
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "ready": {
+        "state": "ready",
+        "startedAt": 310.7000000476837,
+        "readyAt": 389.89999997615814,
+        "elapsedMs": 79.19999992847443,
+        "path": "tests/fixtures/reading/math-mermaid.md",
+        "engine": "s1a",
+        "wallMs": 79.19999992847443
+      },
+      "initial": {
+        "engine": "s1a",
+        "path": "tests/fixtures/reading/math-mermaid.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 6,
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 3,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 1,
+          "code": 4,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "text": "Math / Mermaid 降级样本# 行内公式 $a^2 + b^2 = c^2$ 与块级公式： $$ E = mc^2 $$ graph TD A --> B 复制 公式 说明 $x$ inline $$y$$ block const math = '$z$'; 复制",
+        "domNodes": 679,
+        "heap": 8031235,
+        "pageErrors": [],
+        "cspViolations": []
+      },
+      "r1": {
+        "mode": "full",
+        "windowingEffective": false,
+        "coverage": {
+          "total": 6,
+          "touched": 6,
+          "materialized": 6,
+          "unmaterialized": 0
+        },
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 3,
+          "code": 2,
+          "math": 0,
+          "mermaid": 0,
+          "links": 1,
+          "images": 0,
+          "lists": 0,
+          "tasks": 0
+        }
+      },
+      "scroll": {
+        "total": 6,
+        "touched": 6,
+        "materialized": 6,
+        "unmaterialized": 0,
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 3,
+          "code": 2,
+          "math": 0,
+          "mermaid": 0,
+          "links": 1,
+          "images": 0,
+          "lists": 0,
+          "tasks": 0
+        }
+      },
+      "hot": {
+        "state": "ready",
+        "startedAt": 1450.6000000238419,
+        "readyAt": 1482.3999999761581,
+        "elapsedMs": 31.799999952316284,
+        "path": "tests/fixtures/reading/math-mermaid.md",
+        "engine": "s1a"
+      },
+      "afterSwitch": {
+        "engine": "s1a",
+        "path": "tests/fixtures/reading/math-mermaid.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 6,
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 3,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 1,
+          "code": 4,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "text": "Math / Mermaid 降级样本# 行内公式 $a^2 + b^2 = c^2$ 与块级公式： $$ E = mc^2 $$ graph TD A --> B 复制 公式 说明 $x$ inline $$y$$ block const math = '$z$'; 复制",
+        "domNodes": 679,
+        "heap": 8210672,
+        "pageErrors": [],
+        "cspViolations": []
+      }
+    }
+  ],
+  "createdAt": "2026-11-22T14:14:26.439Z"
+}

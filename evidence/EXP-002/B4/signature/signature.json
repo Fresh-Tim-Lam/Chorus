@@ -1,0 +1,284 @@
+{
+  "schema": "exp-002-b4-signature/v1",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "manifestSha": [
+    {
+      "name": "preview-and-citation.md",
+      "path": "docs/architecture/memoria-markdown/preview-and-citation.md",
+      "section": "F1",
+      "role": "render",
+      "sha256": "229f1f7b0019fc8e657d977e44d490cbd4dc948dffa9d21ba496b32332576443",
+      "bytes": 32711,
+      "lines": 368
+    },
+    {
+      "name": "src-module-layout-audit.md",
+      "path": "docs/architecture/src-module-layout-audit.md",
+      "section": "F2",
+      "role": "render",
+      "sha256": "a1660cc17a443c55aba1067b05efbac8099a92c8f34eb285a802fc52277eefb6",
+      "bytes": 32043,
+      "lines": 390
+    },
+    {
+      "name": "multi-workspace.md",
+      "path": "docs/architecture/multi-workspace.md",
+      "section": "F3",
+      "role": "render",
+      "sha256": "a72db0864fd40e81f313ee3a5eed8b46b9f4b1fcf34d3035a524f2f8794f7d54",
+      "bytes": 40386,
+      "lines": 427
+    },
+    {
+      "name": "04_第4章_结构化设计方法.md",
+      "path": "research/archive/se-intro/教材/04_第4章_结构化设计方法.md",
+      "section": "F4",
+      "role": "render",
+      "sha256": "7dc508d779514e8e898ae3ca3d76ef52a285cc1a566766c6e75deb5ef598df5a",
+      "bytes": 177153,
+      "lines": 2558
+    },
+    {
+      "name": "05_第5章_面向对象方法与UML.md",
+      "path": "research/archive/se-intro/教材/05_第5章_面向对象方法与UML.md",
+      "section": "F5",
+      "role": "render",
+      "sha256": "3f1ee3e2256c82733641b49bd1a5c96236b5d7dabc4d1be5df11687ccca59c3e",
+      "bytes": 90754,
+      "lines": 1524
+    },
+    {
+      "name": "10_第10章_软件测试方法.md",
+      "path": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+      "section": "F6",
+      "role": "render",
+      "sha256": "e76f9837510c0d25af5fbd3eed46538d6dac58f5479b7ac615652d2a3352c40f",
+      "bytes": 127860,
+      "lines": 1775
+    },
+    {
+      "name": "rich.md",
+      "path": "tests/fixtures/reading/rich.md",
+      "section": "F7",
+      "role": "render",
+      "sha256": "50bf89f6c72f7ca9654163338dbb93f698210caeb96081ac8ec57b966a4bc005",
+      "bytes": 449,
+      "lines": 38
+    },
+    {
+      "name": "math-mermaid.md",
+      "path": "tests/fixtures/reading/math-mermaid.md",
+      "section": "F8",
+      "role": "render",
+      "sha256": "7165f5a97de69c9da6b0357c06575c399ceed691db6ad32065e36a597c076952",
+      "bytes": 237,
+      "lines": 22
+    },
+    {
+      "name": "images.md",
+      "path": "tests/fixtures/reading/images.md",
+      "section": "F9",
+      "role": "render",
+      "sha256": "5e7fbd8d5296c2e4f12dca8d010c4844e6773bad1c265d8a889a40502adf7f8a",
+      "bytes": 329,
+      "lines": 24
+    },
+    {
+      "name": "xss.md",
+      "path": "tests/fixtures/reading/xss.md",
+      "section": "F10",
+      "role": "security-only",
+      "sha256": "7537cbf1b9aa3fd46745b3622ac0bc9dd08d637e9e4daee65379ad7ca1240b30",
+      "bytes": 1412,
+      "lines": 47
+    }
+  ],
+  "arms": {
+    "s1a": {
+      "preview-and-citation.md": {
+        "fixtureSha256": "229f1f7b0019fc8e657d977e44d490cbd4dc948dffa9d21ba496b32332576443",
+        "fixtures": "docs/architecture/memoria-markdown/preview-and-citation.md",
+        "signatures": [
+          "8ccadc723731de232056e144bf31799ed4ddf7308c7935963c23e26fdcb08f96",
+          "8ccadc723731de232056e144bf31799ed4ddf7308c7935963c23e26fdcb08f96",
+          "8ccadc723731de232056e144bf31799ed4ddf7308c7935963c23e26fdcb08f96"
+        ],
+        "stable": true
+      },
+      "src-module-layout-audit.md": {
+        "fixtureSha256": "a1660cc17a443c55aba1067b05efbac8099a92c8f34eb285a802fc52277eefb6",
+        "fixtures": "docs/architecture/src-module-layout-audit.md",
+        "signatures": [
+          "47314b77f0ec86bc24dc7f51aac7d242bf2603be4a4d994e8feb0b19a049b00e",
+          "47314b77f0ec86bc24dc7f51aac7d242bf2603be4a4d994e8feb0b19a049b00e",
+          "47314b77f0ec86bc24dc7f51aac7d242bf2603be4a4d994e8feb0b19a049b00e"
+        ],
+        "stable": true
+      },
+      "multi-workspace.md": {
+        "fixtureSha256": "a72db0864fd40e81f313ee3a5eed8b46b9f4b1fcf34d3035a524f2f8794f7d54",
+        "fixtures": "docs/architecture/multi-workspace.md",
+        "signatures": [
+          "44b4540b8f971ae1f473d5c14aee9b78a2c621e2d78e247f3afda56bf251fd3a",
+          "44b4540b8f971ae1f473d5c14aee9b78a2c621e2d78e247f3afda56bf251fd3a",
+          "44b4540b8f971ae1f473d5c14aee9b78a2c621e2d78e247f3afda56bf251fd3a"
+        ],
+        "stable": true
+      },
+      "04_第4章_结构化设计方法.md": {
+        "fixtureSha256": "7dc508d779514e8e898ae3ca3d76ef52a285cc1a566766c6e75deb5ef598df5a",
+        "fixtures": "research/archive/se-intro/教材/04_第4章_结构化设计方法.md",
+        "signatures": [
+          "dee067252be7242301f9252ab4504245980978f7c787802281578b7fa48a6fbe",
+          "dee067252be7242301f9252ab4504245980978f7c787802281578b7fa48a6fbe",
+          "dee067252be7242301f9252ab4504245980978f7c787802281578b7fa48a6fbe"
+        ],
+        "stable": true
+      },
+      "05_第5章_面向对象方法与UML.md": {
+        "fixtureSha256": "3f1ee3e2256c82733641b49bd1a5c96236b5d7dabc4d1be5df11687ccca59c3e",
+        "fixtures": "research/archive/se-intro/教材/05_第5章_面向对象方法与UML.md",
+        "signatures": [
+          "c1bf5f307c8f83fdc3b1693dcc4ba3ed66178ed83dfe6a13396f483111920487",
+          "c1bf5f307c8f83fdc3b1693dcc4ba3ed66178ed83dfe6a13396f483111920487",
+          "c1bf5f307c8f83fdc3b1693dcc4ba3ed66178ed83dfe6a13396f483111920487"
+        ],
+        "stable": true
+      },
+      "10_第10章_软件测试方法.md": {
+        "fixtureSha256": "e76f9837510c0d25af5fbd3eed46538d6dac58f5479b7ac615652d2a3352c40f",
+        "fixtures": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+        "signatures": [
+          "f8b296a0c4f8a85ff0e6d63345a4409f8ecaa01748a220d2e631863b4de355ce",
+          "f8b296a0c4f8a85ff0e6d63345a4409f8ecaa01748a220d2e631863b4de355ce",
+          "f8b296a0c4f8a85ff0e6d63345a4409f8ecaa01748a220d2e631863b4de355ce"
+        ],
+        "stable": true
+      },
+      "rich.md": {
+        "fixtureSha256": "50bf89f6c72f7ca9654163338dbb93f698210caeb96081ac8ec57b966a4bc005",
+        "fixtures": "tests/fixtures/reading/rich.md",
+        "signatures": [
+          "f9a1c975a506cf03f1696d0f4f89b6fc2d7a82e627e20bfea70bf9cd59e53a3f",
+          "f9a1c975a506cf03f1696d0f4f89b6fc2d7a82e627e20bfea70bf9cd59e53a3f",
+          "f9a1c975a506cf03f1696d0f4f89b6fc2d7a82e627e20bfea70bf9cd59e53a3f"
+        ],
+        "stable": true
+      },
+      "math-mermaid.md": {
+        "fixtureSha256": "7165f5a97de69c9da6b0357c06575c399ceed691db6ad32065e36a597c076952",
+        "fixtures": "tests/fixtures/reading/math-mermaid.md",
+        "signatures": [
+          "4075d1fdc6ffe4e1742bbb1c24d0a25db957e871b388b0d34bc2cc18a6ad584e",
+          "4075d1fdc6ffe4e1742bbb1c24d0a25db957e871b388b0d34bc2cc18a6ad584e",
+          "4075d1fdc6ffe4e1742bbb1c24d0a25db957e871b388b0d34bc2cc18a6ad584e"
+        ],
+        "stable": true
+      },
+      "images.md": {
+        "fixtureSha256": "5e7fbd8d5296c2e4f12dca8d010c4844e6773bad1c265d8a889a40502adf7f8a",
+        "fixtures": "tests/fixtures/reading/images.md",
+        "signatures": [
+          "3e4f355761bfa81cbff35880e5d72fbcf400dc04af64a93fefcc8d28dfb90561",
+          "3e4f355761bfa81cbff35880e5d72fbcf400dc04af64a93fefcc8d28dfb90561",
+          "3e4f355761bfa81cbff35880e5d72fbcf400dc04af64a93fefcc8d28dfb90561"
+        ],
+        "stable": true
+      }
+    },
+    "memoria-vendor": {
+      "preview-and-citation.md": {
+        "fixtureSha256": "229f1f7b0019fc8e657d977e44d490cbd4dc948dffa9d21ba496b32332576443",
+        "fixtures": "docs/architecture/memoria-markdown/preview-and-citation.md",
+        "signatures": [
+          "ad0b5e8cccb2f2556e0d64f3dde2e69dd37d0406586a166d97c09efbe1faa8e8",
+          "ad0b5e8cccb2f2556e0d64f3dde2e69dd37d0406586a166d97c09efbe1faa8e8",
+          "ad0b5e8cccb2f2556e0d64f3dde2e69dd37d0406586a166d97c09efbe1faa8e8"
+        ],
+        "stable": true
+      },
+      "src-module-layout-audit.md": {
+        "fixtureSha256": "a1660cc17a443c55aba1067b05efbac8099a92c8f34eb285a802fc52277eefb6",
+        "fixtures": "docs/architecture/src-module-layout-audit.md",
+        "signatures": [
+          "ce24cd62beccb3ca84f0697cb733248a36107cc9f6cc3d5bdd68bebb7b669adc",
+          "ce24cd62beccb3ca84f0697cb733248a36107cc9f6cc3d5bdd68bebb7b669adc",
+          "ce24cd62beccb3ca84f0697cb733248a36107cc9f6cc3d5bdd68bebb7b669adc"
+        ],
+        "stable": true
+      },
+      "multi-workspace.md": {
+        "fixtureSha256": "a72db0864fd40e81f313ee3a5eed8b46b9f4b1fcf34d3035a524f2f8794f7d54",
+        "fixtures": "docs/architecture/multi-workspace.md",
+        "signatures": [
+          "2f9a828d89cb0961d1c968bbad8f371bd8f1fb3f68587b2dc6860b25dda2fe0d",
+          "2f9a828d89cb0961d1c968bbad8f371bd8f1fb3f68587b2dc6860b25dda2fe0d",
+          "2f9a828d89cb0961d1c968bbad8f371bd8f1fb3f68587b2dc6860b25dda2fe0d"
+        ],
+        "stable": true
+      },
+      "04_第4章_结构化设计方法.md": {
+        "fixtureSha256": "7dc508d779514e8e898ae3ca3d76ef52a285cc1a566766c6e75deb5ef598df5a",
+        "fixtures": "research/archive/se-intro/教材/04_第4章_结构化设计方法.md",
+        "signatures": [
+          "2e714305c9964a1dff3bbbb7fefecbe06edc54d888caecec9c2091cd56a15370",
+          "2e714305c9964a1dff3bbbb7fefecbe06edc54d888caecec9c2091cd56a15370",
+          "2e714305c9964a1dff3bbbb7fefecbe06edc54d888caecec9c2091cd56a15370"
+        ],
+        "stable": true
+      },
+      "05_第5章_面向对象方法与UML.md": {
+        "fixtureSha256": "3f1ee3e2256c82733641b49bd1a5c96236b5d7dabc4d1be5df11687ccca59c3e",
+        "fixtures": "research/archive/se-intro/教材/05_第5章_面向对象方法与UML.md",
+        "signatures": [
+          "eddb1c370b527c17b5092959f90f1adc5182038d8e8ba6d7479462a01bbd2afc",
+          "eddb1c370b527c17b5092959f90f1adc5182038d8e8ba6d7479462a01bbd2afc",
+          "eddb1c370b527c17b5092959f90f1adc5182038d8e8ba6d7479462a01bbd2afc"
+        ],
+        "stable": true
+      },
+      "10_第10章_软件测试方法.md": {
+        "fixtureSha256": "e76f9837510c0d25af5fbd3eed46538d6dac58f5479b7ac615652d2a3352c40f",
+        "fixtures": "research/archive/se-intro/教材/10_第10章_软件测试方法.md",
+        "signatures": [
+          "8955f3660715164afee9954f09746fe5d7d9a9b91d6bb708d8daafdcbc196cf9",
+          "8955f3660715164afee9954f09746fe5d7d9a9b91d6bb708d8daafdcbc196cf9",
+          "8955f3660715164afee9954f09746fe5d7d9a9b91d6bb708d8daafdcbc196cf9"
+        ],
+        "stable": true
+      },
+      "rich.md": {
+        "fixtureSha256": "50bf89f6c72f7ca9654163338dbb93f698210caeb96081ac8ec57b966a4bc005",
+        "fixtures": "tests/fixtures/reading/rich.md",
+        "signatures": [
+          "0afcbab8af935d9b395bdd93000b0f9759adce42a5703b9041fbefaa4ac005f4",
+          "0afcbab8af935d9b395bdd93000b0f9759adce42a5703b9041fbefaa4ac005f4",
+          "0afcbab8af935d9b395bdd93000b0f9759adce42a5703b9041fbefaa4ac005f4"
+        ],
+        "stable": true
+      },
+      "math-mermaid.md": {
+        "fixtureSha256": "7165f5a97de69c9da6b0357c06575c399ceed691db6ad32065e36a597c076952",
+        "fixtures": "tests/fixtures/reading/math-mermaid.md",
+        "signatures": [
+          "9564fa15c2e3719ecd61fd1c68042153cdb561d908ff3e61733553f03999a2a1",
+          "9564fa15c2e3719ecd61fd1c68042153cdb561d908ff3e61733553f03999a2a1",
+          "9564fa15c2e3719ecd61fd1c68042153cdb561d908ff3e61733553f03999a2a1"
+        ],
+        "stable": true
+      },
+      "images.md": {
+        "fixtureSha256": "5e7fbd8d5296c2e4f12dca8d010c4844e6773bad1c265d8a889a40502adf7f8a",
+        "fixtures": "tests/fixtures/reading/images.md",
+        "signatures": [
+          "777951b2634d023393e760d9a3728b6f7352239056c937f1c3485a94f3d7b1ea",
+          "777951b2634d023393e760d9a3728b6f7352239056c937f1c3485a94f3d7b1ea",
+          "777951b2634d023393e760d9a3728b6f7352239056c937f1c3485a94f3d7b1ea"
+        ],
+        "stable": true
+      }
+    }
+  }
+}

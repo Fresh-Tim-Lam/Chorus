@@ -1,0 +1,1175 @@
+{
+  "schema": "exp-002-b4-result/v3",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "protocolVersion": "v0.5",
+  "mode": "real",
+  "credential": {
+    "gpuWebgl": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+    "electron": "44.7.0",
+    "devicePixelRatio": 1,
+    "inner": [
+      1264,
+      761
+    ],
+    "title": "Chorus",
+    "url": "http://127.0.0.1:5178/#/workspace"
+  },
+  "env": {
+    "schema": "exp-002-b4-env/v2",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4",
+    "protocol": "v0.5",
+    "mode": "real",
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.19.0",
+    "electron": "44.7.0",
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "cwd": "D:\\AAA_Project\\Chorus",
+    "window": {
+      "width": 1264,
+      "height": 761,
+      "scale": 1
+    },
+    "capturedAt": "2026-11-22T14:14:32.480Z",
+    "credential": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+      "electron": "44.7.0",
+      "devicePixelRatio": 1,
+      "inner": [
+        1264,
+        761
+      ],
+      "title": "Chorus",
+      "url": "http://127.0.0.1:5178/#/workspace"
+    }
+  },
+  "build": {
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "electron": "44.7.0",
+    "main": "dist/desktop/main.js",
+    "evidenceRoot": "evidence/EXP-002/B4"
+  },
+  "target": {
+    "url": "http://127.0.0.1:5178/",
+    "title": ""
+  },
+  "fixture": {
+    "name": "images.md",
+    "path": "tests/fixtures/reading/images.md",
+    "section": "F9",
+    "role": "render",
+    "sha256": "5e7fbd8d5296c2e4f12dca8d010c4844e6773bad1c265d8a889a40502adf7f8a",
+    "bytes": 329,
+    "lines": 24
+  },
+  "manifestSha": "a75f34d5f699917cd1a535335947b1dc49e6f4adaa7d1781a8d72119db9d63de",
+  "arm": "s1a",
+  "coldMethod": "new-process",
+  "r1Mode": "full",
+  "r1Coverage": {
+    "total": 12,
+    "touched": 12,
+    "materialized": 12,
+    "unmaterialized": 0
+  },
+  "r1Result": {
+    "mode": "full",
+    "windowingEffective": false,
+    "coverage": {
+      "total": 12,
+      "touched": 12,
+      "materialized": 12,
+      "unmaterialized": 0
+    },
+    "counts": {
+      "headings": 1,
+      "tables": 0,
+      "tableRows": 0,
+      "code": 0,
+      "math": 0,
+      "mermaid": 0,
+      "links": 1,
+      "images": 0,
+      "lists": 0,
+      "tasks": 0
+    }
+  },
+  "p1Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 77.20000004768372,
+      "state": "ready",
+      "coldMethod": "new-process"
+    },
+    {
+      "run": 1,
+      "elapsedMs": 79.29999995231628,
+      "state": "ready",
+      "coldMethod": "new-process"
+    },
+    {
+      "run": 1,
+      "elapsedMs": 72.79999995231628,
+      "state": "ready",
+      "coldMethod": "new-process"
+    }
+  ],
+  "p1ColdRuns": [
+    {
+      "run": 1,
+      "elapsedMs": 77.20000004768372,
+      "state": "ready",
+      "coldMethod": "new-process"
+    },
+    {
+      "run": 1,
+      "elapsedMs": 79.29999995231628,
+      "state": "ready",
+      "coldMethod": "new-process"
+    },
+    {
+      "run": 1,
+      "elapsedMs": 72.79999995231628,
+      "state": "ready",
+      "coldMethod": "new-process"
+    }
+  ],
+  "p2Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 27.399999976158142,
+      "wallMs": 67,
+      "state": "ready",
+      "cache": null
+    },
+    {
+      "run": 1,
+      "elapsedMs": 30.600000023841858,
+      "wallMs": 63,
+      "state": "ready",
+      "cache": null
+    },
+    {
+      "run": 1,
+      "elapsedMs": 31,
+      "wallMs": 64,
+      "state": "ready",
+      "cache": null
+    }
+  ],
+  "p3Samples": [
+    {
+      "run": 1,
+      "phases": {
+        "afterOpen": {
+          "phase": "after-open",
+          "heap": 7981560,
+          "dom": 669,
+          "blockCount": 12,
+          "windowTotal": 0
+        },
+        "duringScroll": [
+          {
+            "at": 0,
+            "phase": "during-scroll",
+            "heap": 7981560,
+            "dom": 669,
+            "time": 405.60000002384186,
+            "windowRange": null,
+            "materialized": 0
+          }
+        ],
+        "stable": {
+          "phase": "stable",
+          "heap": 8044066,
+          "dom": 669,
+          "blockCount": 12
+        },
+        "afterTabSwitch": {
+          "phase": "after-tab-switch",
+          "heap": 8162018,
+          "dom": 669,
+          "blockCount": 12
+        }
+      }
+    },
+    {
+      "run": 1,
+      "phases": {
+        "afterOpen": {
+          "phase": "after-open",
+          "heap": 7945860,
+          "dom": 669,
+          "blockCount": 12,
+          "windowTotal": 0
+        },
+        "duringScroll": [
+          {
+            "at": 0,
+            "phase": "during-scroll",
+            "heap": 7945860,
+            "dom": 669,
+            "time": 398.5,
+            "windowRange": null,
+            "materialized": 0
+          }
+        ],
+        "stable": {
+          "phase": "stable",
+          "heap": 8008366,
+          "dom": 669,
+          "blockCount": 12
+        },
+        "afterTabSwitch": {
+          "phase": "after-tab-switch",
+          "heap": 8126294,
+          "dom": 669,
+          "blockCount": 12
+        }
+      }
+    },
+    {
+      "run": 1,
+      "phases": {
+        "afterOpen": {
+          "phase": "after-open",
+          "heap": 7960688,
+          "dom": 669,
+          "blockCount": 12,
+          "windowTotal": 0
+        },
+        "duringScroll": [
+          {
+            "at": 0,
+            "phase": "during-scroll",
+            "heap": 7960688,
+            "dom": 669,
+            "time": 402.8000000715256,
+            "windowRange": null,
+            "materialized": 0
+          }
+        ],
+        "stable": {
+          "phase": "stable",
+          "heap": 8023202,
+          "dom": 669,
+          "blockCount": 12
+        },
+        "afterTabSwitch": {
+          "phase": "after-tab-switch",
+          "heap": 8145834,
+          "dom": 669,
+          "blockCount": 12
+        }
+      }
+    }
+  ],
+  "assertions": {
+    "runs": [
+      {
+        "run": 1,
+        "ready": {
+          "state": "ready",
+          "startedAt": 311.10000002384186,
+          "readyAt": 388.3000000715256,
+          "elapsedMs": 77.20000004768372,
+          "path": "tests/fixtures/reading/images.md",
+          "engine": "s1a",
+          "wallMs": 77.20000004768372
+        },
+        "initial": {
+          "engine": "s1a",
+          "path": "tests/fixtures/reading/images.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 12,
+          "counts": {
+            "headings": 1,
+            "tables": 0,
+            "tableRows": 0,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 1,
+            "code": 0,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "text": "图片安全样本# 本地相对图片： ![local](./missing-image.png) 缺失图片： ![missing](./not-found.png) 非法路径： ![traversal](../../../../etc/passwd) 外链图片： ![remote](https://example.invalid/a.png) data URL 图片： ![data](data:image/png;base64,iVBORw0KGgo=) 图片后正文仍可读。",
+          "domNodes": 669,
+          "heap": 7981560,
+          "pageErrors": [],
+          "cspViolations": []
+        },
+        "r1": {
+          "mode": "full",
+          "windowingEffective": false,
+          "coverage": {
+            "total": 12,
+            "touched": 12,
+            "materialized": 12,
+            "unmaterialized": 0
+          },
+          "counts": {
+            "headings": 1,
+            "tables": 0,
+            "tableRows": 0,
+            "code": 0,
+            "math": 0,
+            "mermaid": 0,
+            "links": 1,
+            "images": 0,
+            "lists": 0,
+            "tasks": 0
+          }
+        },
+        "scroll": {
+          "total": 12,
+          "touched": 12,
+          "materialized": 12,
+          "unmaterialized": 0,
+          "counts": {
+            "headings": 1,
+            "tables": 0,
+            "tableRows": 0,
+            "code": 0,
+            "math": 0,
+            "mermaid": 0,
+            "links": 1,
+            "images": 0,
+            "lists": 0,
+            "tasks": 0
+          }
+        },
+        "hot": {
+          "state": "ready",
+          "startedAt": 1461.7000000476837,
+          "readyAt": 1489.1000000238419,
+          "elapsedMs": 27.399999976158142,
+          "path": "tests/fixtures/reading/images.md",
+          "engine": "s1a"
+        },
+        "afterSwitch": {
+          "engine": "s1a",
+          "path": "tests/fixtures/reading/images.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 12,
+          "counts": {
+            "headings": 1,
+            "tables": 0,
+            "tableRows": 0,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 1,
+            "code": 0,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "text": "图片安全样本# 本地相对图片： ![local](./missing-image.png) 缺失图片： ![missing](./not-found.png) 非法路径： ![traversal](../../../../etc/passwd) 外链图片： ![remote](https://example.invalid/a.png) data URL 图片： ![data](data:image/png;base64,iVBORw0KGgo=) 图片后正文仍可读。",
+          "domNodes": 669,
+          "heap": 8162018,
+          "pageErrors": [],
+          "cspViolations": []
+        }
+      },
+      {
+        "run": 1,
+        "ready": {
+          "state": "ready",
+          "startedAt": 302.5,
+          "readyAt": 381.7999999523163,
+          "elapsedMs": 79.29999995231628,
+          "path": "tests/fixtures/reading/images.md",
+          "engine": "s1a",
+          "wallMs": 79.29999995231628
+        },
+        "initial": {
+          "engine": "s1a",
+          "path": "tests/fixtures/reading/images.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 12,
+          "counts": {
+            "headings": 1,
+            "tables": 0,
+            "tableRows": 0,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 1,
+            "code": 0,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "text": "图片安全样本# 本地相对图片： ![local](./missing-image.png) 缺失图片： ![missing](./not-found.png) 非法路径： ![traversal](../../../../etc/passwd) 外链图片： ![remote](https://example.invalid/a.png) data URL 图片： ![data](data:image/png;base64,iVBORw0KGgo=) 图片后正文仍可读。",
+          "domNodes": 669,
+          "heap": 7945860,
+          "pageErrors": [],
+          "cspViolations": []
+        },
+        "r1": {
+          "mode": "full",
+          "windowingEffective": false,
+          "coverage": {
+            "total": 12,
+            "touched": 12,
+            "materialized": 12,
+            "unmaterialized": 0
+          },
+          "counts": {
+            "headings": 1,
+            "tables": 0,
+            "tableRows": 0,
+            "code": 0,
+            "math": 0,
+            "mermaid": 0,
+            "links": 1,
+            "images": 0,
+            "lists": 0,
+            "tasks": 0
+          }
+        },
+        "scroll": {
+          "total": 12,
+          "touched": 12,
+          "materialized": 12,
+          "unmaterialized": 0,
+          "counts": {
+            "headings": 1,
+            "tables": 0,
+            "tableRows": 0,
+            "code": 0,
+            "math": 0,
+            "mermaid": 0,
+            "links": 1,
+            "images": 0,
+            "lists": 0,
+            "tasks": 0
+          }
+        },
+        "hot": {
+          "state": "ready",
+          "startedAt": 1442.7999999523163,
+          "readyAt": 1473.3999999761581,
+          "elapsedMs": 30.600000023841858,
+          "path": "tests/fixtures/reading/images.md",
+          "engine": "s1a"
+        },
+        "afterSwitch": {
+          "engine": "s1a",
+          "path": "tests/fixtures/reading/images.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 12,
+          "counts": {
+            "headings": 1,
+            "tables": 0,
+            "tableRows": 0,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 1,
+            "code": 0,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "text": "图片安全样本# 本地相对图片： ![local](./missing-image.png) 缺失图片： ![missing](./not-found.png) 非法路径： ![traversal](../../../../etc/passwd) 外链图片： ![remote](https://example.invalid/a.png) data URL 图片： ![data](data:image/png;base64,iVBORw0KGgo=) 图片后正文仍可读。",
+          "domNodes": 669,
+          "heap": 8126294,
+          "pageErrors": [],
+          "cspViolations": []
+        }
+      },
+      {
+        "run": 1,
+        "ready": {
+          "state": "ready",
+          "startedAt": 313.3000000715256,
+          "readyAt": 386.10000002384186,
+          "elapsedMs": 72.79999995231628,
+          "path": "tests/fixtures/reading/images.md",
+          "engine": "s1a",
+          "wallMs": 72.79999995231628
+        },
+        "initial": {
+          "engine": "s1a",
+          "path": "tests/fixtures/reading/images.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 12,
+          "counts": {
+            "headings": 1,
+            "tables": 0,
+            "tableRows": 0,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 1,
+            "code": 0,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "text": "图片安全样本# 本地相对图片： ![local](./missing-image.png) 缺失图片： ![missing](./not-found.png) 非法路径： ![traversal](../../../../etc/passwd) 外链图片： ![remote](https://example.invalid/a.png) data URL 图片： ![data](data:image/png;base64,iVBORw0KGgo=) 图片后正文仍可读。",
+          "domNodes": 669,
+          "heap": 7960688,
+          "pageErrors": [],
+          "cspViolations": []
+        },
+        "r1": {
+          "mode": "full",
+          "windowingEffective": false,
+          "coverage": {
+            "total": 12,
+            "touched": 12,
+            "materialized": 12,
+            "unmaterialized": 0
+          },
+          "counts": {
+            "headings": 1,
+            "tables": 0,
+            "tableRows": 0,
+            "code": 0,
+            "math": 0,
+            "mermaid": 0,
+            "links": 1,
+            "images": 0,
+            "lists": 0,
+            "tasks": 0
+          }
+        },
+        "scroll": {
+          "total": 12,
+          "touched": 12,
+          "materialized": 12,
+          "unmaterialized": 0,
+          "counts": {
+            "headings": 1,
+            "tables": 0,
+            "tableRows": 0,
+            "code": 0,
+            "math": 0,
+            "mermaid": 0,
+            "links": 1,
+            "images": 0,
+            "lists": 0,
+            "tasks": 0
+          }
+        },
+        "hot": {
+          "state": "ready",
+          "startedAt": 1455.7000000476837,
+          "readyAt": 1486.7000000476837,
+          "elapsedMs": 31,
+          "path": "tests/fixtures/reading/images.md",
+          "engine": "s1a"
+        },
+        "afterSwitch": {
+          "engine": "s1a",
+          "path": "tests/fixtures/reading/images.md",
+          "rendered": "markdown",
+          "b3": null,
+          "windowing": null,
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 12,
+          "counts": {
+            "headings": 1,
+            "tables": 0,
+            "tableRows": 0,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 1,
+            "code": 0,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "text": "图片安全样本# 本地相对图片： ![local](./missing-image.png) 缺失图片： ![missing](./not-found.png) 非法路径： ![traversal](../../../../etc/passwd) 外链图片： ![remote](https://example.invalid/a.png) data URL 图片： ![data](data:image/png;base64,iVBORw0KGgo=) 图片后正文仍可读。",
+          "domNodes": 669,
+          "heap": 8145834,
+          "pageErrors": [],
+          "cspViolations": []
+        }
+      }
+    ],
+    "r1": {
+      "mode": "full",
+      "windowingEffective": false,
+      "coverage": {
+        "total": 12,
+        "touched": 12,
+        "materialized": 12,
+        "unmaterialized": 0
+      },
+      "counts": {
+        "headings": 1,
+        "tables": 0,
+        "tableRows": 0,
+        "code": 0,
+        "math": 0,
+        "mermaid": 0,
+        "links": 1,
+        "images": 0,
+        "lists": 0,
+        "tasks": 0
+      }
+    },
+    "p1": [
+      {
+        "run": 1,
+        "elapsedMs": 77.20000004768372,
+        "state": "ready",
+        "coldMethod": "new-process"
+      },
+      {
+        "run": 1,
+        "elapsedMs": 79.29999995231628,
+        "state": "ready",
+        "coldMethod": "new-process"
+      },
+      {
+        "run": 1,
+        "elapsedMs": 72.79999995231628,
+        "state": "ready",
+        "coldMethod": "new-process"
+      }
+    ],
+    "p2": [
+      {
+        "run": 1,
+        "elapsedMs": 27.399999976158142,
+        "wallMs": 67,
+        "state": "ready",
+        "cache": null
+      },
+      {
+        "run": 1,
+        "elapsedMs": 30.600000023841858,
+        "wallMs": 63,
+        "state": "ready",
+        "cache": null
+      },
+      {
+        "run": 1,
+        "elapsedMs": 31,
+        "wallMs": 64,
+        "state": "ready",
+        "cache": null
+      }
+    ],
+    "p3": [
+      {
+        "run": 1,
+        "phases": {
+          "afterOpen": {
+            "phase": "after-open",
+            "heap": 7981560,
+            "dom": 669,
+            "blockCount": 12,
+            "windowTotal": 0
+          },
+          "duringScroll": [
+            {
+              "at": 0,
+              "phase": "during-scroll",
+              "heap": 7981560,
+              "dom": 669,
+              "time": 405.60000002384186,
+              "windowRange": null,
+              "materialized": 0
+            }
+          ],
+          "stable": {
+            "phase": "stable",
+            "heap": 8044066,
+            "dom": 669,
+            "blockCount": 12
+          },
+          "afterTabSwitch": {
+            "phase": "after-tab-switch",
+            "heap": 8162018,
+            "dom": 669,
+            "blockCount": 12
+          }
+        }
+      },
+      {
+        "run": 1,
+        "phases": {
+          "afterOpen": {
+            "phase": "after-open",
+            "heap": 7945860,
+            "dom": 669,
+            "blockCount": 12,
+            "windowTotal": 0
+          },
+          "duringScroll": [
+            {
+              "at": 0,
+              "phase": "during-scroll",
+              "heap": 7945860,
+              "dom": 669,
+              "time": 398.5,
+              "windowRange": null,
+              "materialized": 0
+            }
+          ],
+          "stable": {
+            "phase": "stable",
+            "heap": 8008366,
+            "dom": 669,
+            "blockCount": 12
+          },
+          "afterTabSwitch": {
+            "phase": "after-tab-switch",
+            "heap": 8126294,
+            "dom": 669,
+            "blockCount": 12
+          }
+        }
+      },
+      {
+        "run": 1,
+        "phases": {
+          "afterOpen": {
+            "phase": "after-open",
+            "heap": 7960688,
+            "dom": 669,
+            "blockCount": 12,
+            "windowTotal": 0
+          },
+          "duringScroll": [
+            {
+              "at": 0,
+              "phase": "during-scroll",
+              "heap": 7960688,
+              "dom": 669,
+              "time": 402.8000000715256,
+              "windowRange": null,
+              "materialized": 0
+            }
+          ],
+          "stable": {
+            "phase": "stable",
+            "heap": 8023202,
+            "dom": 669,
+            "blockCount": 12
+          },
+          "afterTabSwitch": {
+            "phase": "after-tab-switch",
+            "heap": 8145834,
+            "dom": 669,
+            "blockCount": 12
+          }
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "R1-windowed first cold run; P1/P3 3 new-process runs; P2 hot switch per run."
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "ready": {
+        "state": "ready",
+        "startedAt": 311.10000002384186,
+        "readyAt": 388.3000000715256,
+        "elapsedMs": 77.20000004768372,
+        "path": "tests/fixtures/reading/images.md",
+        "engine": "s1a",
+        "wallMs": 77.20000004768372
+      },
+      "initial": {
+        "engine": "s1a",
+        "path": "tests/fixtures/reading/images.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 12,
+        "counts": {
+          "headings": 1,
+          "tables": 0,
+          "tableRows": 0,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 1,
+          "code": 0,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "text": "图片安全样本# 本地相对图片： ![local](./missing-image.png) 缺失图片： ![missing](./not-found.png) 非法路径： ![traversal](../../../../etc/passwd) 外链图片： ![remote](https://example.invalid/a.png) data URL 图片： ![data](data:image/png;base64,iVBORw0KGgo=) 图片后正文仍可读。",
+        "domNodes": 669,
+        "heap": 7981560,
+        "pageErrors": [],
+        "cspViolations": []
+      },
+      "r1": {
+        "mode": "full",
+        "windowingEffective": false,
+        "coverage": {
+          "total": 12,
+          "touched": 12,
+          "materialized": 12,
+          "unmaterialized": 0
+        },
+        "counts": {
+          "headings": 1,
+          "tables": 0,
+          "tableRows": 0,
+          "code": 0,
+          "math": 0,
+          "mermaid": 0,
+          "links": 1,
+          "images": 0,
+          "lists": 0,
+          "tasks": 0
+        }
+      },
+      "scroll": {
+        "total": 12,
+        "touched": 12,
+        "materialized": 12,
+        "unmaterialized": 0,
+        "counts": {
+          "headings": 1,
+          "tables": 0,
+          "tableRows": 0,
+          "code": 0,
+          "math": 0,
+          "mermaid": 0,
+          "links": 1,
+          "images": 0,
+          "lists": 0,
+          "tasks": 0
+        }
+      },
+      "hot": {
+        "state": "ready",
+        "startedAt": 1461.7000000476837,
+        "readyAt": 1489.1000000238419,
+        "elapsedMs": 27.399999976158142,
+        "path": "tests/fixtures/reading/images.md",
+        "engine": "s1a"
+      },
+      "afterSwitch": {
+        "engine": "s1a",
+        "path": "tests/fixtures/reading/images.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 12,
+        "counts": {
+          "headings": 1,
+          "tables": 0,
+          "tableRows": 0,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 1,
+          "code": 0,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "text": "图片安全样本# 本地相对图片： ![local](./missing-image.png) 缺失图片： ![missing](./not-found.png) 非法路径： ![traversal](../../../../etc/passwd) 外链图片： ![remote](https://example.invalid/a.png) data URL 图片： ![data](data:image/png;base64,iVBORw0KGgo=) 图片后正文仍可读。",
+        "domNodes": 669,
+        "heap": 8162018,
+        "pageErrors": [],
+        "cspViolations": []
+      }
+    },
+    {
+      "run": 1,
+      "ready": {
+        "state": "ready",
+        "startedAt": 302.5,
+        "readyAt": 381.7999999523163,
+        "elapsedMs": 79.29999995231628,
+        "path": "tests/fixtures/reading/images.md",
+        "engine": "s1a",
+        "wallMs": 79.29999995231628
+      },
+      "initial": {
+        "engine": "s1a",
+        "path": "tests/fixtures/reading/images.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 12,
+        "counts": {
+          "headings": 1,
+          "tables": 0,
+          "tableRows": 0,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 1,
+          "code": 0,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "text": "图片安全样本# 本地相对图片： ![local](./missing-image.png) 缺失图片： ![missing](./not-found.png) 非法路径： ![traversal](../../../../etc/passwd) 外链图片： ![remote](https://example.invalid/a.png) data URL 图片： ![data](data:image/png;base64,iVBORw0KGgo=) 图片后正文仍可读。",
+        "domNodes": 669,
+        "heap": 7945860,
+        "pageErrors": [],
+        "cspViolations": []
+      },
+      "r1": {
+        "mode": "full",
+        "windowingEffective": false,
+        "coverage": {
+          "total": 12,
+          "touched": 12,
+          "materialized": 12,
+          "unmaterialized": 0
+        },
+        "counts": {
+          "headings": 1,
+          "tables": 0,
+          "tableRows": 0,
+          "code": 0,
+          "math": 0,
+          "mermaid": 0,
+          "links": 1,
+          "images": 0,
+          "lists": 0,
+          "tasks": 0
+        }
+      },
+      "scroll": {
+        "total": 12,
+        "touched": 12,
+        "materialized": 12,
+        "unmaterialized": 0,
+        "counts": {
+          "headings": 1,
+          "tables": 0,
+          "tableRows": 0,
+          "code": 0,
+          "math": 0,
+          "mermaid": 0,
+          "links": 1,
+          "images": 0,
+          "lists": 0,
+          "tasks": 0
+        }
+      },
+      "hot": {
+        "state": "ready",
+        "startedAt": 1442.7999999523163,
+        "readyAt": 1473.3999999761581,
+        "elapsedMs": 30.600000023841858,
+        "path": "tests/fixtures/reading/images.md",
+        "engine": "s1a"
+      },
+      "afterSwitch": {
+        "engine": "s1a",
+        "path": "tests/fixtures/reading/images.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 12,
+        "counts": {
+          "headings": 1,
+          "tables": 0,
+          "tableRows": 0,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 1,
+          "code": 0,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "text": "图片安全样本# 本地相对图片： ![local](./missing-image.png) 缺失图片： ![missing](./not-found.png) 非法路径： ![traversal](../../../../etc/passwd) 外链图片： ![remote](https://example.invalid/a.png) data URL 图片： ![data](data:image/png;base64,iVBORw0KGgo=) 图片后正文仍可读。",
+        "domNodes": 669,
+        "heap": 8126294,
+        "pageErrors": [],
+        "cspViolations": []
+      }
+    },
+    {
+      "run": 1,
+      "ready": {
+        "state": "ready",
+        "startedAt": 313.3000000715256,
+        "readyAt": 386.10000002384186,
+        "elapsedMs": 72.79999995231628,
+        "path": "tests/fixtures/reading/images.md",
+        "engine": "s1a",
+        "wallMs": 72.79999995231628
+      },
+      "initial": {
+        "engine": "s1a",
+        "path": "tests/fixtures/reading/images.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 12,
+        "counts": {
+          "headings": 1,
+          "tables": 0,
+          "tableRows": 0,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 1,
+          "code": 0,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "text": "图片安全样本# 本地相对图片： ![local](./missing-image.png) 缺失图片： ![missing](./not-found.png) 非法路径： ![traversal](../../../../etc/passwd) 外链图片： ![remote](https://example.invalid/a.png) data URL 图片： ![data](data:image/png;base64,iVBORw0KGgo=) 图片后正文仍可读。",
+        "domNodes": 669,
+        "heap": 7960688,
+        "pageErrors": [],
+        "cspViolations": []
+      },
+      "r1": {
+        "mode": "full",
+        "windowingEffective": false,
+        "coverage": {
+          "total": 12,
+          "touched": 12,
+          "materialized": 12,
+          "unmaterialized": 0
+        },
+        "counts": {
+          "headings": 1,
+          "tables": 0,
+          "tableRows": 0,
+          "code": 0,
+          "math": 0,
+          "mermaid": 0,
+          "links": 1,
+          "images": 0,
+          "lists": 0,
+          "tasks": 0
+        }
+      },
+      "scroll": {
+        "total": 12,
+        "touched": 12,
+        "materialized": 12,
+        "unmaterialized": 0,
+        "counts": {
+          "headings": 1,
+          "tables": 0,
+          "tableRows": 0,
+          "code": 0,
+          "math": 0,
+          "mermaid": 0,
+          "links": 1,
+          "images": 0,
+          "lists": 0,
+          "tasks": 0
+        }
+      },
+      "hot": {
+        "state": "ready",
+        "startedAt": 1455.7000000476837,
+        "readyAt": 1486.7000000476837,
+        "elapsedMs": 31,
+        "path": "tests/fixtures/reading/images.md",
+        "engine": "s1a"
+      },
+      "afterSwitch": {
+        "engine": "s1a",
+        "path": "tests/fixtures/reading/images.md",
+        "rendered": "markdown",
+        "b3": null,
+        "windowing": null,
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 12,
+        "counts": {
+          "headings": 1,
+          "tables": 0,
+          "tableRows": 0,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 1,
+          "code": 0,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "text": "图片安全样本# 本地相对图片： ![local](./missing-image.png) 缺失图片： ![missing](./not-found.png) 非法路径： ![traversal](../../../../etc/passwd) 外链图片： ![remote](https://example.invalid/a.png) data URL 图片： ![data](data:image/png;base64,iVBORw0KGgo=) 图片后正文仍可读。",
+        "domNodes": 669,
+        "heap": 8145834,
+        "pageErrors": [],
+        "cspViolations": []
+      }
+    }
+  ],
+  "createdAt": "2026-11-22T14:14:43.297Z"
+}

@@ -1,0 +1,939 @@
+{
+  "schema": "exp-002-b4-result/v2",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "mode": "real",
+  "credential": {
+    "gpuWebgl": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+    "devicePixelRatio": 1,
+    "inner": [
+      1264,
+      761
+    ],
+    "title": "Chorus",
+    "url": "http://localhost:5178/#/workspace",
+    "electron": "44.7.0"
+  },
+  "env": {
+    "schema": "exp-002-b4-env/v1",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4",
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.19.0",
+    "electron": "44.7.0",
+    "commit": "da53a92676255f74fbace8e6f6120045d9c24649",
+    "cwd": "D:\\AAA_Project\\Chorus",
+    "mode": "real",
+    "window": {
+      "width": 1264,
+      "height": 761,
+      "scale": 1
+    },
+    "network": "offline/loopback-only",
+    "hardware": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36"
+    },
+    "capturedAt": "2026-11-22T04:08:06.328Z",
+    "credential": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+      "devicePixelRatio": 1,
+      "inner": [
+        1264,
+        761
+      ],
+      "title": "Chorus",
+      "url": "http://localhost:5178/#/workspace",
+      "electron": "44.7.0"
+    }
+  },
+  "build": {
+    "commit": "da53a92676255f74fbace8e6f6120045d9c24649",
+    "main": "dist/desktop/main.js",
+    "electron": "44.7.0",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4"
+  },
+  "target": {
+    "url": "http://localhost:5178/",
+    "title": ""
+  },
+  "arm": "s1a",
+  "fixture": {
+    "name": "math-mermaid.md",
+    "path": "tests/fixtures/reading/math-mermaid.md",
+    "section": "F8",
+    "role": "render",
+    "sha256": "7165f5a97de69c9da6b0357c06575c399ceed691db6ad32065e36a597c076952",
+    "bytes": 237,
+    "lines": 22
+  },
+  "manifestSha": "a75f34d5f699917cd1a535335947b1dc49e6f4adaa7d1781a8d72119db9d63de",
+  "assertions": {
+    "runs": [
+      {
+        "run": 1,
+        "cold": false,
+        "ready": {
+          "state": "ready",
+          "startedAt": 4867.600000023842,
+          "readyAt": 4894.600000023842,
+          "elapsedMs": 27,
+          "blockCount": 6,
+          "engine": "s1a",
+          "b3Ready": null
+        },
+        "snapshot": {
+          "engine": "s1a",
+          "blockCount": 6,
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 3,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 1,
+            "code": 4,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "blocks": [
+            {
+              "tag": "H1",
+              "type": "doc-block",
+              "text": "Math / Mermaid 降级样本#",
+              "heading": true,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "行内公式 $a^2 + b^2 = c^2$ 与块级公式：",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "$$ E = mc^2 $$",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "doc-block",
+              "text": "graph TD A --> B 复制",
+              "heading": false,
+              "tableRows": 0,
+              "code": true,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "doc-block",
+              "text": "公式 说明 $x$ inline $$y$$ block",
+              "heading": false,
+              "tableRows": 3,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "doc-block",
+              "text": "const math = '$z$'; 复制",
+              "heading": false,
+              "tableRows": 0,
+              "code": true,
+              "math": false,
+              "mermaid": false
+            }
+          ],
+          "text": "Math / Mermaid 降级样本# 行内公式 $a^2 + b^2 = c^2$ 与块级公式： $$ E = mc^2 $$ graph TD A --> B 复制 公式 说明 $x$ inline $$y$$ block const math = '$z$'; 复制",
+          "domNodes": 700,
+          "heap": 10413066,
+          "pageErrors": [],
+          "cspViolations": [],
+          "window": {
+            "innerWidth": 1264,
+            "innerHeight": 761,
+            "devicePixelRatio": 1
+          }
+        },
+        "wallMs": 72,
+        "pageErrors": [],
+        "consoleErrors": [],
+        "screenshot": "screenshots/math-mermaid-s1a-run1.png"
+      },
+      {
+        "run": 2,
+        "cold": false,
+        "ready": {
+          "state": "ready",
+          "startedAt": 4941,
+          "readyAt": 4970.200000047684,
+          "elapsedMs": 29.200000047683716,
+          "blockCount": 6,
+          "engine": "s1a",
+          "b3Ready": null
+        },
+        "snapshot": {
+          "engine": "s1a",
+          "blockCount": 6,
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 3,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 1,
+            "code": 4,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "blocks": [
+            {
+              "tag": "H1",
+              "type": "doc-block",
+              "text": "Math / Mermaid 降级样本#",
+              "heading": true,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "行内公式 $a^2 + b^2 = c^2$ 与块级公式：",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "$$ E = mc^2 $$",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "doc-block",
+              "text": "graph TD A --> B 复制",
+              "heading": false,
+              "tableRows": 0,
+              "code": true,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "doc-block",
+              "text": "公式 说明 $x$ inline $$y$$ block",
+              "heading": false,
+              "tableRows": 3,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "doc-block",
+              "text": "const math = '$z$'; 复制",
+              "heading": false,
+              "tableRows": 0,
+              "code": true,
+              "math": false,
+              "mermaid": false
+            }
+          ],
+          "text": "Math / Mermaid 降级样本# 行内公式 $a^2 + b^2 = c^2$ 与块级公式： $$ E = mc^2 $$ graph TD A --> B 复制 公式 说明 $x$ inline $$y$$ block const math = '$z$'; 复制",
+          "domNodes": 700,
+          "heap": 10539206,
+          "pageErrors": [],
+          "cspViolations": [],
+          "window": {
+            "innerWidth": 1264,
+            "innerHeight": 761,
+            "devicePixelRatio": 1
+          }
+        },
+        "wallMs": 74,
+        "pageErrors": [],
+        "consoleErrors": [],
+        "screenshot": "screenshots/math-mermaid-s1a-run2.png"
+      },
+      {
+        "run": 3,
+        "cold": false,
+        "ready": {
+          "state": "ready",
+          "startedAt": 5018.300000071526,
+          "readyAt": 5045,
+          "elapsedMs": 26.699999928474426,
+          "blockCount": 6,
+          "engine": "s1a",
+          "b3Ready": null
+        },
+        "snapshot": {
+          "engine": "s1a",
+          "blockCount": 6,
+          "counts": {
+            "headings": 1,
+            "tables": 1,
+            "tableRows": 3,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 1,
+            "code": 4,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "blocks": [
+            {
+              "tag": "H1",
+              "type": "doc-block",
+              "text": "Math / Mermaid 降级样本#",
+              "heading": true,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "行内公式 $a^2 + b^2 = c^2$ 与块级公式：",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "doc-block",
+              "text": "$$ E = mc^2 $$",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "doc-block",
+              "text": "graph TD A --> B 复制",
+              "heading": false,
+              "tableRows": 0,
+              "code": true,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "doc-block",
+              "text": "公式 说明 $x$ inline $$y$$ block",
+              "heading": false,
+              "tableRows": 3,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "doc-block",
+              "text": "const math = '$z$'; 复制",
+              "heading": false,
+              "tableRows": 0,
+              "code": true,
+              "math": false,
+              "mermaid": false
+            }
+          ],
+          "text": "Math / Mermaid 降级样本# 行内公式 $a^2 + b^2 = c^2$ 与块级公式： $$ E = mc^2 $$ graph TD A --> B 复制 公式 说明 $x$ inline $$y$$ block const math = '$z$'; 复制",
+          "domNodes": 700,
+          "heap": 10597426,
+          "pageErrors": [],
+          "cspViolations": [],
+          "window": {
+            "innerWidth": 1264,
+            "innerHeight": 761,
+            "devicePixelRatio": 1
+          }
+        },
+        "wallMs": 74,
+        "pageErrors": [],
+        "consoleErrors": [],
+        "screenshot": "screenshots/math-mermaid-s1a-run3.png"
+      }
+    ],
+    "hotSwitch": {
+      "ready": {
+        "state": "ready",
+        "startedAt": 5132.200000047684,
+        "readyAt": 5161.300000071526,
+        "elapsedMs": 29.100000023841858,
+        "blockCount": 6,
+        "engine": "s1a",
+        "b3Ready": null
+      },
+      "snapshot": {
+        "engine": "s1a",
+        "blockCount": 6,
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 3,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 1,
+          "code": 4,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "blocks": [
+          {
+            "tag": "H1",
+            "type": "doc-block",
+            "text": "Math / Mermaid 降级样本#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "行内公式 $a^2 + b^2 = c^2$ 与块级公式：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "$$ E = mc^2 $$",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "graph TD A --> B 复制",
+            "heading": false,
+            "tableRows": 0,
+            "code": true,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "公式 说明 $x$ inline $$y$$ block",
+            "heading": false,
+            "tableRows": 3,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "const math = '$z$'; 复制",
+            "heading": false,
+            "tableRows": 0,
+            "code": true,
+            "math": false,
+            "mermaid": false
+          }
+        ],
+        "text": "Math / Mermaid 降级样本# 行内公式 $a^2 + b^2 = c^2$ 与块级公式： $$ E = mc^2 $$ graph TD A --> B 复制 公式 说明 $x$ inline $$y$$ block const math = '$z$'; 复制",
+        "domNodes": 703,
+        "heap": 10793146,
+        "pageErrors": [],
+        "cspViolations": [],
+        "window": {
+          "innerWidth": 1264,
+          "innerHeight": 761,
+          "devicePixelRatio": 1
+        }
+      },
+      "cache": null
+    }
+  },
+  "limitations": [],
+  "runs": [
+    {
+      "run": 1,
+      "cold": false,
+      "ready": {
+        "state": "ready",
+        "startedAt": 4867.600000023842,
+        "readyAt": 4894.600000023842,
+        "elapsedMs": 27,
+        "blockCount": 6,
+        "engine": "s1a",
+        "b3Ready": null
+      },
+      "snapshot": {
+        "engine": "s1a",
+        "blockCount": 6,
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 3,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 1,
+          "code": 4,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "blocks": [
+          {
+            "tag": "H1",
+            "type": "doc-block",
+            "text": "Math / Mermaid 降级样本#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "行内公式 $a^2 + b^2 = c^2$ 与块级公式：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "$$ E = mc^2 $$",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "graph TD A --> B 复制",
+            "heading": false,
+            "tableRows": 0,
+            "code": true,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "公式 说明 $x$ inline $$y$$ block",
+            "heading": false,
+            "tableRows": 3,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "const math = '$z$'; 复制",
+            "heading": false,
+            "tableRows": 0,
+            "code": true,
+            "math": false,
+            "mermaid": false
+          }
+        ],
+        "text": "Math / Mermaid 降级样本# 行内公式 $a^2 + b^2 = c^2$ 与块级公式： $$ E = mc^2 $$ graph TD A --> B 复制 公式 说明 $x$ inline $$y$$ block const math = '$z$'; 复制",
+        "domNodes": 700,
+        "heap": 10413066,
+        "pageErrors": [],
+        "cspViolations": [],
+        "window": {
+          "innerWidth": 1264,
+          "innerHeight": 761,
+          "devicePixelRatio": 1
+        }
+      },
+      "wallMs": 72,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "screenshots/math-mermaid-s1a-run1.png"
+    },
+    {
+      "run": 2,
+      "cold": false,
+      "ready": {
+        "state": "ready",
+        "startedAt": 4941,
+        "readyAt": 4970.200000047684,
+        "elapsedMs": 29.200000047683716,
+        "blockCount": 6,
+        "engine": "s1a",
+        "b3Ready": null
+      },
+      "snapshot": {
+        "engine": "s1a",
+        "blockCount": 6,
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 3,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 1,
+          "code": 4,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "blocks": [
+          {
+            "tag": "H1",
+            "type": "doc-block",
+            "text": "Math / Mermaid 降级样本#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "行内公式 $a^2 + b^2 = c^2$ 与块级公式：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "$$ E = mc^2 $$",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "graph TD A --> B 复制",
+            "heading": false,
+            "tableRows": 0,
+            "code": true,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "公式 说明 $x$ inline $$y$$ block",
+            "heading": false,
+            "tableRows": 3,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "const math = '$z$'; 复制",
+            "heading": false,
+            "tableRows": 0,
+            "code": true,
+            "math": false,
+            "mermaid": false
+          }
+        ],
+        "text": "Math / Mermaid 降级样本# 行内公式 $a^2 + b^2 = c^2$ 与块级公式： $$ E = mc^2 $$ graph TD A --> B 复制 公式 说明 $x$ inline $$y$$ block const math = '$z$'; 复制",
+        "domNodes": 700,
+        "heap": 10539206,
+        "pageErrors": [],
+        "cspViolations": [],
+        "window": {
+          "innerWidth": 1264,
+          "innerHeight": 761,
+          "devicePixelRatio": 1
+        }
+      },
+      "wallMs": 74,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "screenshots/math-mermaid-s1a-run2.png"
+    },
+    {
+      "run": 3,
+      "cold": false,
+      "ready": {
+        "state": "ready",
+        "startedAt": 5018.300000071526,
+        "readyAt": 5045,
+        "elapsedMs": 26.699999928474426,
+        "blockCount": 6,
+        "engine": "s1a",
+        "b3Ready": null
+      },
+      "snapshot": {
+        "engine": "s1a",
+        "blockCount": 6,
+        "counts": {
+          "headings": 1,
+          "tables": 1,
+          "tableRows": 3,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 1,
+          "code": 4,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "blocks": [
+          {
+            "tag": "H1",
+            "type": "doc-block",
+            "text": "Math / Mermaid 降级样本#",
+            "heading": true,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "行内公式 $a^2 + b^2 = c^2$ 与块级公式：",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "doc-block",
+            "text": "$$ E = mc^2 $$",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "graph TD A --> B 复制",
+            "heading": false,
+            "tableRows": 0,
+            "code": true,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "公式 说明 $x$ inline $$y$$ block",
+            "heading": false,
+            "tableRows": 3,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "doc-block",
+            "text": "const math = '$z$'; 复制",
+            "heading": false,
+            "tableRows": 0,
+            "code": true,
+            "math": false,
+            "mermaid": false
+          }
+        ],
+        "text": "Math / Mermaid 降级样本# 行内公式 $a^2 + b^2 = c^2$ 与块级公式： $$ E = mc^2 $$ graph TD A --> B 复制 公式 说明 $x$ inline $$y$$ block const math = '$z$'; 复制",
+        "domNodes": 700,
+        "heap": 10597426,
+        "pageErrors": [],
+        "cspViolations": [],
+        "window": {
+          "innerWidth": 1264,
+          "innerHeight": 761,
+          "devicePixelRatio": 1
+        }
+      },
+      "wallMs": 74,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "screenshots/math-mermaid-s1a-run3.png"
+    }
+  ],
+  "createdAt": "2026-11-22T04:08:11.720Z",
+  "readySelfTest": "ready-self-test-s1a.json",
+  "hotSwitch": {
+    "ready": {
+      "state": "ready",
+      "startedAt": 5132.200000047684,
+      "readyAt": 5161.300000071526,
+      "elapsedMs": 29.100000023841858,
+      "blockCount": 6,
+      "engine": "s1a",
+      "b3Ready": null
+    },
+    "snapshot": {
+      "engine": "s1a",
+      "blockCount": 6,
+      "counts": {
+        "headings": 1,
+        "tables": 1,
+        "tableRows": 3,
+        "math": 0,
+        "mathMarkup": 0,
+        "mermaid": 0,
+        "mermaidRaw": 0,
+        "images": 0,
+        "links": 1,
+        "code": 4,
+        "taskItems": 0,
+        "lists": 0
+      },
+      "blocks": [
+        {
+          "tag": "H1",
+          "type": "doc-block",
+          "text": "Math / Mermaid 降级样本#",
+          "heading": true,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "P",
+          "type": "doc-block",
+          "text": "行内公式 $a^2 + b^2 = c^2$ 与块级公式：",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "P",
+          "type": "doc-block",
+          "text": "$$ E = mc^2 $$",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "doc-block",
+          "text": "graph TD A --> B 复制",
+          "heading": false,
+          "tableRows": 0,
+          "code": true,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "doc-block",
+          "text": "公式 说明 $x$ inline $$y$$ block",
+          "heading": false,
+          "tableRows": 3,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "doc-block",
+          "text": "const math = '$z$'; 复制",
+          "heading": false,
+          "tableRows": 0,
+          "code": true,
+          "math": false,
+          "mermaid": false
+        }
+      ],
+      "text": "Math / Mermaid 降级样本# 行内公式 $a^2 + b^2 = c^2$ 与块级公式： $$ E = mc^2 $$ graph TD A --> B 复制 公式 说明 $x$ inline $$y$$ block const math = '$z$'; 复制",
+      "domNodes": 703,
+      "heap": 10793146,
+      "pageErrors": [],
+      "cspViolations": [],
+      "window": {
+        "innerWidth": 1264,
+        "innerHeight": 761,
+        "devicePixelRatio": 1
+      }
+    },
+    "cache": null
+  },
+  "signature": [
+    "4075d1fdc6ffe4e1742bbb1c24d0a25db957e871b388b0d34bc2cc18a6ad584e",
+    "4075d1fdc6ffe4e1742bbb1c24d0a25db957e871b388b0d34bc2cc18a6ad584e",
+    "4075d1fdc6ffe4e1742bbb1c24d0a25db957e871b388b0d34bc2cc18a6ad584e"
+  ],
+  "status": "measured"
+}

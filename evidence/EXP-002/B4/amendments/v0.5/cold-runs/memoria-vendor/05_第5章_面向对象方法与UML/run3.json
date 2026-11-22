@@ -1,0 +1,824 @@
+{
+  "schema": "exp-002-b4-result/v3",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "mode": "real",
+  "credential": {
+    "gpuWebgl": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+    "electron": "44.7.0",
+    "devicePixelRatio": 1,
+    "inner": [
+      1264,
+      761
+    ],
+    "title": "Chorus",
+    "url": "http://127.0.0.1:5178/#/workspace"
+  },
+  "env": {
+    "schema": "exp-002-b4-env/v2",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4",
+    "protocol": "v0.5",
+    "mode": "real",
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.19.0",
+    "electron": "44.7.0",
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "cwd": "D:\\AAA_Project\\Chorus",
+    "window": {
+      "width": 1264,
+      "height": 761,
+      "scale": 1
+    },
+    "capturedAt": "2026-11-22T14:12:19.084Z",
+    "credential": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+      "electron": "44.7.0",
+      "devicePixelRatio": 1,
+      "inner": [
+        1264,
+        761
+      ],
+      "title": "Chorus",
+      "url": "http://127.0.0.1:5178/#/workspace"
+    }
+  },
+  "build": {
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "electron": "44.7.0",
+    "main": "dist/desktop/main.js",
+    "evidenceRoot": "evidence/EXP-002/B4"
+  },
+  "target": {
+    "url": "http://127.0.0.1:5178/",
+    "title": ""
+  },
+  "fixture": {
+    "name": "05_第5章_面向对象方法与UML.md",
+    "path": "research/archive/se-intro/教材/05_第5章_面向对象方法与UML.md",
+    "section": "F5",
+    "role": "render",
+    "sha256": "3f1ee3e2256c82733641b49bd1a5c96236b5d7dabc4d1be5df11687ccca59c3e",
+    "bytes": 90754,
+    "lines": 1524
+  },
+  "manifestSha": "a75f34d5f699917cd1a535335947b1dc49e6f4adaa7d1781a8d72119db9d63de",
+  "protocolVersion": "v0.5",
+  "arm": "memoria-vendor",
+  "r1Mode": "windowed",
+  "r1Coverage": {
+    "total": 484,
+    "touched": 484,
+    "materialized": 484,
+    "unmaterialized": 0
+  },
+  "r1Result": {
+    "mode": "windowed",
+    "windowingEffective": true,
+    "coverage": {
+      "total": 484,
+      "touched": 484,
+      "materialized": 484,
+      "unmaterialized": 0
+    },
+    "counts": {
+      "headings": 54,
+      "tables": 13,
+      "tableRows": 162,
+      "code": 111,
+      "math": 1,
+      "mermaid": 0,
+      "links": 0,
+      "images": 0,
+      "lists": 20,
+      "tasks": 0
+    }
+  },
+  "p1Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 392.5,
+      "state": "ready",
+      "coldMethod": "new-process"
+    }
+  ],
+  "p2Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 30.09999990463257,
+      "wallMs": 63,
+      "state": "ready",
+      "cache": null
+    }
+  ],
+  "p3Samples": [
+    {
+      "run": 1,
+      "phases": {
+        "afterOpen": {
+          "phase": "after-open",
+          "heap": 20803982,
+          "dom": 5912,
+          "blockCount": 484,
+          "windowTotal": 484
+        },
+        "duringScroll": [
+          {
+            "at": 0,
+            "phase": "during-scroll",
+            "heap": 20803982,
+            "dom": 5912,
+            "time": 737.5,
+            "windowRange": "0-27",
+            "materialized": 28
+          },
+          {
+            "at": 25,
+            "phase": "during-scroll",
+            "heap": 20803982,
+            "dom": 5915,
+            "time": 753.5,
+            "windowRange": "0-43",
+            "materialized": 44
+          },
+          {
+            "at": 50,
+            "phase": "during-scroll",
+            "heap": 21153280,
+            "dom": 5837,
+            "time": 778.7000000476837,
+            "windowRange": "30-70",
+            "materialized": 41
+          },
+          {
+            "at": 75,
+            "phase": "during-scroll",
+            "heap": 21153280,
+            "dom": 5918,
+            "time": 806.3999999761581,
+            "windowRange": "54-89",
+            "materialized": 36
+          },
+          {
+            "at": 100,
+            "phase": "during-scroll",
+            "heap": 21153280,
+            "dom": 5918,
+            "time": 811.6000000238419,
+            "windowRange": "54-89",
+            "materialized": 36
+          },
+          {
+            "at": 125,
+            "phase": "during-scroll",
+            "heap": 21502290,
+            "dom": 5909,
+            "time": 848,
+            "windowRange": "105-141",
+            "materialized": 37
+          },
+          {
+            "at": 150,
+            "phase": "during-scroll",
+            "heap": 21502290,
+            "dom": 5909,
+            "time": 855.3999999761581,
+            "windowRange": "105-141",
+            "materialized": 37
+          },
+          {
+            "at": 175,
+            "phase": "during-scroll",
+            "heap": 21502290,
+            "dom": 5888,
+            "time": 884.7000000476837,
+            "windowRange": "161-200",
+            "materialized": 40
+          },
+          {
+            "at": 200,
+            "phase": "during-scroll",
+            "heap": 21502290,
+            "dom": 5888,
+            "time": 894.8999999761581,
+            "windowRange": "161-200",
+            "materialized": 40
+          },
+          {
+            "at": 225,
+            "phase": "during-scroll",
+            "heap": 17262129,
+            "dom": 5826,
+            "time": 923,
+            "windowRange": "203-244",
+            "materialized": 42
+          },
+          {
+            "at": 250,
+            "phase": "during-scroll",
+            "heap": 17262129,
+            "dom": 5826,
+            "time": 937.1000000238419,
+            "windowRange": "203-244",
+            "materialized": 42
+          },
+          {
+            "at": 275,
+            "phase": "during-scroll",
+            "heap": 17262129,
+            "dom": 5976,
+            "time": 962,
+            "windowRange": "253-291",
+            "materialized": 39
+          },
+          {
+            "at": 300,
+            "phase": "during-scroll",
+            "heap": 17582797,
+            "dom": 6004,
+            "time": 992.3999999761581,
+            "windowRange": "281-315",
+            "materialized": 35
+          },
+          {
+            "at": 325,
+            "phase": "during-scroll",
+            "heap": 17582797,
+            "dom": 6004,
+            "time": 995.7999999523163,
+            "windowRange": "281-315",
+            "materialized": 35
+          },
+          {
+            "at": 350,
+            "phase": "during-scroll",
+            "heap": 17582797,
+            "dom": 5828,
+            "time": 1033.1000000238419,
+            "windowRange": "329-370",
+            "materialized": 42
+          },
+          {
+            "at": 375,
+            "phase": "during-scroll",
+            "heap": 17582797,
+            "dom": 5828,
+            "time": 1038.3999999761581,
+            "windowRange": "329-370",
+            "materialized": 42
+          },
+          {
+            "at": 400,
+            "phase": "during-scroll",
+            "heap": 16660962,
+            "dom": 5827,
+            "time": 1069.5,
+            "windowRange": "376-418",
+            "materialized": 43
+          },
+          {
+            "at": 425,
+            "phase": "during-scroll",
+            "heap": 16660962,
+            "dom": 5827,
+            "time": 1079.2000000476837,
+            "windowRange": "376-418",
+            "materialized": 43
+          },
+          {
+            "at": 450,
+            "phase": "during-scroll",
+            "heap": 16660962,
+            "dom": 5827,
+            "time": 1106.3999999761581,
+            "windowRange": "438-470",
+            "materialized": 33
+          },
+          {
+            "at": 475,
+            "phase": "during-scroll",
+            "heap": 16768953,
+            "dom": 5827,
+            "time": 1120.7000000476837,
+            "windowRange": "438-470",
+            "materialized": 33
+          }
+        ],
+        "stable": {
+          "phase": "stable",
+          "heap": 17124160,
+          "dom": 5828,
+          "blockCount": 484
+        },
+        "afterTabSwitch": {
+          "phase": "after-tab-switch",
+          "heap": 17295979,
+          "dom": 5828,
+          "blockCount": 484
+        }
+      }
+    }
+  ],
+  "assertions": {
+    "runs": [
+      {
+        "run": 1,
+        "ready": {
+          "state": "ready",
+          "startedAt": 326.7999999523163,
+          "readyAt": 719.2999999523163,
+          "elapsedMs": 392.5,
+          "path": "research/archive/se-intro/教材/05_第5章_面向对象方法与UML.md",
+          "engine": "memoria-vendor",
+          "wallMs": 392.5
+        },
+        "initial": {
+          "engine": "memoria-vendor",
+          "path": "research/archive/se-intro/教材/05_第5章_面向对象方法与UML.md",
+          "rendered": "markdown",
+          "b3": "true",
+          "windowing": "on",
+          "windowTotal": 484,
+          "windowMaterialized": 28,
+          "windowPlaceholders": 456,
+          "blockCount": 484,
+          "counts": {
+            "headings": 3,
+            "tables": 0,
+            "tableRows": 0,
+            "math": 1,
+            "mathMarkup": 1,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 0,
+            "code": 0,
+            "taskItems": 0,
+            "lists": 1
+          },
+          "text": "面向对象方法与 UML 面向对象（Object-Oriented，OO）方法以对象概念为基础，是一种围绕真实世界的概念来组织模型的软件开发方法。 面向对象方法的研究开始于20世纪60年代初，挪威开发的Simula编程语言第一次引入了类和对象的概念。1980年出现的Smalltalk-80标志着面向对象程序设计进入了实用阶段。20世纪80年代中期，人们开始注重面向对象分析与设计的研究，逐步形成了面向对象方法学，其中比较有代表性的有Grady Booch的面向对象开发方法、James Rumbaugh等人提出的对象建模技术（Object Modeling Technology，OMT）和Ivar Jacobson的面向对象软件工程（Object-Oriented Software Engineering，OOSE）。20世纪90年代中期，Grady Booch、James Rumbaugh、Ivar Jacobson这三位面向对象领域的大师将各自的方法结合起来，并吸收了其他流派的优势，定义了面向对象分析和设计的图形化建模语言，即现在的统一建模语言（Unified Modeling Language，UML）。 面向对象方法的基本原则是尽可能模拟人类习惯的思维方式，使开发软件的方法与过程尽可能接近人类认识世界和解决问题的方法与过程。目前，面向对象方法已经成熟并广泛应用，特别是对于人机交互系统的开发，采用面向对象方法比采用结构化开发方法更具有优势。 5.1 面向对象的概念与开发方法 现实世界是由各种对象组成的，如建筑物、人、汽车、动物、植物等。复杂的对象可以由简单的对象组成。现实世界中的对象无论是有生命的还是无生命的，都具有各自的属性，如形状、颜色、重量等；对外界都呈现出各自的行为，如人可以走路、说话、唱歌，汽车可以启动、加速、减速、刹车、停止，树木会随着季节的变化而改变颜色。 在研究对象时主要考虑对象的属性和行为，有些不同的对象会呈现相同或相似的属性和行为，如轿车、卡车、面包车。通常将属性及行为相同或相似的对象归为一类。类可以看成是对象的抽象，代表了此类对象所具有的共有属性和行为。在面向对象的程序设计中，每个对象都属于某个特定的类，就如同[[structured-programming|结构化程序设计]]中每个变量都属于某个数据类型一样。类声明不仅包括数据（属性），还包括行为（功能）。 Coad 和 Yourdon 给出的 “面向对象” 的定义如下： 面 向 对 象 对 象 类 继 承 消 息 通 信 面向对象 = 对象 + 类 + 继承 + [[message-communication|消息通信]] 如果一个系统是使用上述 4 个概念设计和实现的，则可认为这个系统是面向对象的。面向对象程序的基本组成单位是类。程序在运行时由类生成对象，对象之间通过发送消息进行通信，互相协作完成相应的功能。对象是面向对象程序的核心。 5.1.1 对象 对象是包含现实世界物体特征的抽象实体，它反映了系统为之保存信息和（或）与它交互的能力。对象是一些属性及服务的封装体，在程序设计领域，可以用“对象＝数据＋作用于这些数据上的操作”这一公式来表达。 例如，Student 对象的数据可能有姓名、性别、出生日期、家庭住址、电话号码等，其操作可能是对这些数据的赋值及更改。我们使用图 5-1 所示的图形符号表示对象。 [image: 图 5-1 对象的图形表示] 图 5-1 对象的图形表示 对象与后面讲的类具有几乎完全相同的表示形式，主要差别是对象的名字下面要加一条下划线。对象名有下列3种表示格式： 1）第一种格式是对象名在前，类名在后，中间用冒号连接，形如： 对象名：类名 2）第二种格式形如： ：类名 这种格式用于尚未给对象命名的情况，[[\\h:red|注意，类名前的冒号不能省略]]。 3）第三种格式形如： 对象名 这种格式不带类名（即省略类名），图 5-1 中的对象名采用的即是此格式。 对象有两个层次的概念： 1）现实生活中对象指的是客观世界的实体，可以是可见的有形对象，如人、学生、汽车、房屋等；也可以是抽象的逻辑对象，如银行账号、生日等。 2）程序中对象就是一组变量和相关方法的集合，其中变量表明对象的状态，方法表明对象所具有的行为。 可以将程序中的对象分为 5 类：物理对象，角色，事件，交互，规格说明。每个应用系统可以拥有某几种或所有对象，但不必特意对每个对象进行分类。 物理对象（physical object）——物理对象是最易识别的对象，通常可以在问题领域的描述中找到，它们的属性可以标识和测量。例如，大学课程注册系统中的学生对象；网络管理系统中的各种网络物理资源对象（如开关、CPU 和打印机）。 角色（role）——一个实体的角色也可以抽象成一个单独的对",
+          "domNodes": 5912,
+          "heap": 20803982,
+          "pageErrors": [],
+          "cspViolations": []
+        },
+        "r1": {
+          "mode": "windowed",
+          "windowingEffective": true,
+          "coverage": {
+            "total": 484,
+            "touched": 484,
+            "materialized": 484,
+            "unmaterialized": 0
+          },
+          "counts": {
+            "headings": 54,
+            "tables": 13,
+            "tableRows": 162,
+            "code": 111,
+            "math": 1,
+            "mermaid": 0,
+            "links": 0,
+            "images": 0,
+            "lists": 20,
+            "tasks": 0
+          }
+        },
+        "scroll": {
+          "total": 484,
+          "touched": 484,
+          "materialized": 484,
+          "unmaterialized": 0,
+          "counts": {
+            "headings": 54,
+            "tables": 13,
+            "tableRows": 162,
+            "code": 111,
+            "math": 1,
+            "mermaid": 0,
+            "links": 0,
+            "images": 0,
+            "lists": 20,
+            "tasks": 0
+          }
+        },
+        "hot": {
+          "state": "ready",
+          "startedAt": 2798.2000000476837,
+          "readyAt": 2828.2999999523163,
+          "elapsedMs": 30.09999990463257,
+          "path": "research/archive/se-intro/教材/05_第5章_面向对象方法与UML.md",
+          "engine": "memoria-vendor"
+        },
+        "afterSwitch": {
+          "engine": "memoria-vendor",
+          "path": "research/archive/se-intro/教材/05_第5章_面向对象方法与UML.md",
+          "rendered": "markdown",
+          "b3": "true",
+          "windowing": "on",
+          "windowTotal": 484,
+          "windowMaterialized": 44,
+          "windowPlaceholders": 440,
+          "blockCount": 484,
+          "counts": {
+            "headings": 3,
+            "tables": 0,
+            "tableRows": 0,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 6,
+            "images": 0,
+            "links": 0,
+            "code": 0,
+            "taskItems": 0,
+            "lists": 0
+          },
+          "text": "图 5-28 顺序图中的符号 顺序图中的对象用一个矩形框表示，框内标有对象名（对象名的表示格式与对象图中相同）。从表示对象的矩形框向下的垂直虚线是对象的“生命线”，用于表示在某段时间内该对象是存在的。 对象间的通信用对象生命线之间的水平消息线来表示，消息箭头的形状表明消息的类型（如图 5-29 所示）。当收到消息时，接收对象立即开始执行活动，即对象被激活了。激活用对象生命线上的细长矩形框表示（如图 5-28 所示）。消息通常用消息名和参数表来标识。 [image: 图 5-29 消息的类型] <details> <summary>flowchart</summary> graph LR A[\"简单\"] --> B[\"异步\"] B --> C[\"同步\"] C --> D[\"同步且立即返回\"] </details> 图 5-29 消息的类型 图 5-30 为银行储蓄系统中取款用例的顺序图。 [image: 图 5-30 取款用例的顺序图] <details> <summary>flowchart</summary> graph LR A[\"1:inputWithdrawInfo()\"] --> B[\"2:withdraw(accountNo:String,amount:Double)\"] B --> C[\"3:checkBalance(accountNo:String,amount:Double)\"] C --> D[\"4:requestPassword()\"] D --> E[\"5:checkPassword(pwd:String)\"] E --> F[\"6:return true\"] F --> G[\"7:compInterest()\"] G --> H[\"8:compBalance()\"] H --> I[\"9:addRecord(accountNo:String,amount:Double,interest:Double)\"] I --> J[\"10:return true\"] J --> K[\"11:return true\"] K --> L[\"储户\"] </details> 图 5-30 取款用例的顺序图 2. 通信图 通信图是[[\\h:#cfe2ff:#084298|顺序图的一种变化形式]]，用于描述相互协作的对象间的交互关系和链接关系。图 5-31 是与图 5-30 对应的通信图。通信图中的消息用一个箭头上标有消息名的[[\\h:#fff3cd:#5c4700|实线]]表示。 [image: 图 5-31 取款用例的通信图] <details> <summary>flowchart</summary> graph TD A[\"业务员\"] -->|inputWithdrawInfo| B[\"form:Windows\"] B -->|requestPassword| C[\"9:addRecord\\n\\nWithdrawRecord\"] C -->|return true| D[\"6:return ture\"] C -->|return true| E[\"5:checkPassword(pwd:String)\"] C -->|return true| F[\"3:checkBalance(accountNo:String,amount:Double)\\n7:compInterest()\\n8:compBalance()\"] D -->|return true| G[\"6:return true\"] E -->|return true| H[\"3:checkBalance(accountNo:String,amount:Double)\\n7:compInterest()\\n8:compBalance()\"] F -->|return true| H H -->|return true| I[\"11:return true\"] I -->|return true| J[\"5:checkPassword(pwd:String)\"] J -->|return true| K[\"6:return ture\"] K -->|return true| L[\"6:return true\"] </details> 图 5-31 取款用例的通信图 虽然顺序图和通信图都描述对象间的交互关系，但它们的侧重点不同：顺序图着重表现交互的[[\\h:#cfe2ff:#084298|时间顺序]]，通信图则着重表现交互对象的[[\\h:#cfe2ff:#084298|静态链接关系]]。 5.5.4 状态图 状态图描述一个[[\\h:#cfe2ff:#084298|特定对象]]的所有可能的状态以及引起状态转换的事件。大多数面向对象技术都用状态图表示[[\\h:#cfe",
+          "domNodes": 5828,
+          "heap": 17295979,
+          "pageErrors": [],
+          "cspViolations": []
+        }
+      }
+    ],
+    "r1": {
+      "mode": "windowed",
+      "windowingEffective": true,
+      "coverage": {
+        "total": 484,
+        "touched": 484,
+        "materialized": 484,
+        "unmaterialized": 0
+      },
+      "counts": {
+        "headings": 54,
+        "tables": 13,
+        "tableRows": 162,
+        "code": 111,
+        "math": 1,
+        "mermaid": 0,
+        "links": 0,
+        "images": 0,
+        "lists": 20,
+        "tasks": 0
+      }
+    },
+    "p1": [
+      {
+        "run": 1,
+        "elapsedMs": 392.5,
+        "state": "ready",
+        "coldMethod": "new-process"
+      }
+    ],
+    "p2": [
+      {
+        "run": 1,
+        "elapsedMs": 30.09999990463257,
+        "wallMs": 63,
+        "state": "ready",
+        "cache": null
+      }
+    ],
+    "p3": [
+      {
+        "run": 1,
+        "phases": {
+          "afterOpen": {
+            "phase": "after-open",
+            "heap": 20803982,
+            "dom": 5912,
+            "blockCount": 484,
+            "windowTotal": 484
+          },
+          "duringScroll": [
+            {
+              "at": 0,
+              "phase": "during-scroll",
+              "heap": 20803982,
+              "dom": 5912,
+              "time": 737.5,
+              "windowRange": "0-27",
+              "materialized": 28
+            },
+            {
+              "at": 25,
+              "phase": "during-scroll",
+              "heap": 20803982,
+              "dom": 5915,
+              "time": 753.5,
+              "windowRange": "0-43",
+              "materialized": 44
+            },
+            {
+              "at": 50,
+              "phase": "during-scroll",
+              "heap": 21153280,
+              "dom": 5837,
+              "time": 778.7000000476837,
+              "windowRange": "30-70",
+              "materialized": 41
+            },
+            {
+              "at": 75,
+              "phase": "during-scroll",
+              "heap": 21153280,
+              "dom": 5918,
+              "time": 806.3999999761581,
+              "windowRange": "54-89",
+              "materialized": 36
+            },
+            {
+              "at": 100,
+              "phase": "during-scroll",
+              "heap": 21153280,
+              "dom": 5918,
+              "time": 811.6000000238419,
+              "windowRange": "54-89",
+              "materialized": 36
+            },
+            {
+              "at": 125,
+              "phase": "during-scroll",
+              "heap": 21502290,
+              "dom": 5909,
+              "time": 848,
+              "windowRange": "105-141",
+              "materialized": 37
+            },
+            {
+              "at": 150,
+              "phase": "during-scroll",
+              "heap": 21502290,
+              "dom": 5909,
+              "time": 855.3999999761581,
+              "windowRange": "105-141",
+              "materialized": 37
+            },
+            {
+              "at": 175,
+              "phase": "during-scroll",
+              "heap": 21502290,
+              "dom": 5888,
+              "time": 884.7000000476837,
+              "windowRange": "161-200",
+              "materialized": 40
+            },
+            {
+              "at": 200,
+              "phase": "during-scroll",
+              "heap": 21502290,
+              "dom": 5888,
+              "time": 894.8999999761581,
+              "windowRange": "161-200",
+              "materialized": 40
+            },
+            {
+              "at": 225,
+              "phase": "during-scroll",
+              "heap": 17262129,
+              "dom": 5826,
+              "time": 923,
+              "windowRange": "203-244",
+              "materialized": 42
+            },
+            {
+              "at": 250,
+              "phase": "during-scroll",
+              "heap": 17262129,
+              "dom": 5826,
+              "time": 937.1000000238419,
+              "windowRange": "203-244",
+              "materialized": 42
+            },
+            {
+              "at": 275,
+              "phase": "during-scroll",
+              "heap": 17262129,
+              "dom": 5976,
+              "time": 962,
+              "windowRange": "253-291",
+              "materialized": 39
+            },
+            {
+              "at": 300,
+              "phase": "during-scroll",
+              "heap": 17582797,
+              "dom": 6004,
+              "time": 992.3999999761581,
+              "windowRange": "281-315",
+              "materialized": 35
+            },
+            {
+              "at": 325,
+              "phase": "during-scroll",
+              "heap": 17582797,
+              "dom": 6004,
+              "time": 995.7999999523163,
+              "windowRange": "281-315",
+              "materialized": 35
+            },
+            {
+              "at": 350,
+              "phase": "during-scroll",
+              "heap": 17582797,
+              "dom": 5828,
+              "time": 1033.1000000238419,
+              "windowRange": "329-370",
+              "materialized": 42
+            },
+            {
+              "at": 375,
+              "phase": "during-scroll",
+              "heap": 17582797,
+              "dom": 5828,
+              "time": 1038.3999999761581,
+              "windowRange": "329-370",
+              "materialized": 42
+            },
+            {
+              "at": 400,
+              "phase": "during-scroll",
+              "heap": 16660962,
+              "dom": 5827,
+              "time": 1069.5,
+              "windowRange": "376-418",
+              "materialized": 43
+            },
+            {
+              "at": 425,
+              "phase": "during-scroll",
+              "heap": 16660962,
+              "dom": 5827,
+              "time": 1079.2000000476837,
+              "windowRange": "376-418",
+              "materialized": 43
+            },
+            {
+              "at": 450,
+              "phase": "during-scroll",
+              "heap": 16660962,
+              "dom": 5827,
+              "time": 1106.3999999761581,
+              "windowRange": "438-470",
+              "materialized": 33
+            },
+            {
+              "at": 475,
+              "phase": "during-scroll",
+              "heap": 16768953,
+              "dom": 5827,
+              "time": 1120.7000000476837,
+              "windowRange": "438-470",
+              "materialized": 33
+            }
+          ],
+          "stable": {
+            "phase": "stable",
+            "heap": 17124160,
+            "dom": 5828,
+            "blockCount": 484
+          },
+          "afterTabSwitch": {
+            "phase": "after-tab-switch",
+            "heap": 17295979,
+            "dom": 5828,
+            "blockCount": 484
+          }
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "P3 B threshold evaluated in summary-v05; single run raw samples only."
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "ready": {
+        "state": "ready",
+        "startedAt": 326.7999999523163,
+        "readyAt": 719.2999999523163,
+        "elapsedMs": 392.5,
+        "path": "research/archive/se-intro/教材/05_第5章_面向对象方法与UML.md",
+        "engine": "memoria-vendor",
+        "wallMs": 392.5
+      },
+      "initial": {
+        "engine": "memoria-vendor",
+        "path": "research/archive/se-intro/教材/05_第5章_面向对象方法与UML.md",
+        "rendered": "markdown",
+        "b3": "true",
+        "windowing": "on",
+        "windowTotal": 484,
+        "windowMaterialized": 28,
+        "windowPlaceholders": 456,
+        "blockCount": 484,
+        "counts": {
+          "headings": 3,
+          "tables": 0,
+          "tableRows": 0,
+          "math": 1,
+          "mathMarkup": 1,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 0,
+          "code": 0,
+          "taskItems": 0,
+          "lists": 1
+        },
+        "text": "面向对象方法与 UML 面向对象（Object-Oriented，OO）方法以对象概念为基础，是一种围绕真实世界的概念来组织模型的软件开发方法。 面向对象方法的研究开始于20世纪60年代初，挪威开发的Simula编程语言第一次引入了类和对象的概念。1980年出现的Smalltalk-80标志着面向对象程序设计进入了实用阶段。20世纪80年代中期，人们开始注重面向对象分析与设计的研究，逐步形成了面向对象方法学，其中比较有代表性的有Grady Booch的面向对象开发方法、James Rumbaugh等人提出的对象建模技术（Object Modeling Technology，OMT）和Ivar Jacobson的面向对象软件工程（Object-Oriented Software Engineering，OOSE）。20世纪90年代中期，Grady Booch、James Rumbaugh、Ivar Jacobson这三位面向对象领域的大师将各自的方法结合起来，并吸收了其他流派的优势，定义了面向对象分析和设计的图形化建模语言，即现在的统一建模语言（Unified Modeling Language，UML）。 面向对象方法的基本原则是尽可能模拟人类习惯的思维方式，使开发软件的方法与过程尽可能接近人类认识世界和解决问题的方法与过程。目前，面向对象方法已经成熟并广泛应用，特别是对于人机交互系统的开发，采用面向对象方法比采用结构化开发方法更具有优势。 5.1 面向对象的概念与开发方法 现实世界是由各种对象组成的，如建筑物、人、汽车、动物、植物等。复杂的对象可以由简单的对象组成。现实世界中的对象无论是有生命的还是无生命的，都具有各自的属性，如形状、颜色、重量等；对外界都呈现出各自的行为，如人可以走路、说话、唱歌，汽车可以启动、加速、减速、刹车、停止，树木会随着季节的变化而改变颜色。 在研究对象时主要考虑对象的属性和行为，有些不同的对象会呈现相同或相似的属性和行为，如轿车、卡车、面包车。通常将属性及行为相同或相似的对象归为一类。类可以看成是对象的抽象，代表了此类对象所具有的共有属性和行为。在面向对象的程序设计中，每个对象都属于某个特定的类，就如同[[structured-programming|结构化程序设计]]中每个变量都属于某个数据类型一样。类声明不仅包括数据（属性），还包括行为（功能）。 Coad 和 Yourdon 给出的 “面向对象” 的定义如下： 面 向 对 象 对 象 类 继 承 消 息 通 信 面向对象 = 对象 + 类 + 继承 + [[message-communication|消息通信]] 如果一个系统是使用上述 4 个概念设计和实现的，则可认为这个系统是面向对象的。面向对象程序的基本组成单位是类。程序在运行时由类生成对象，对象之间通过发送消息进行通信，互相协作完成相应的功能。对象是面向对象程序的核心。 5.1.1 对象 对象是包含现实世界物体特征的抽象实体，它反映了系统为之保存信息和（或）与它交互的能力。对象是一些属性及服务的封装体，在程序设计领域，可以用“对象＝数据＋作用于这些数据上的操作”这一公式来表达。 例如，Student 对象的数据可能有姓名、性别、出生日期、家庭住址、电话号码等，其操作可能是对这些数据的赋值及更改。我们使用图 5-1 所示的图形符号表示对象。 [image: 图 5-1 对象的图形表示] 图 5-1 对象的图形表示 对象与后面讲的类具有几乎完全相同的表示形式，主要差别是对象的名字下面要加一条下划线。对象名有下列3种表示格式： 1）第一种格式是对象名在前，类名在后，中间用冒号连接，形如： 对象名：类名 2）第二种格式形如： ：类名 这种格式用于尚未给对象命名的情况，[[\\h:red|注意，类名前的冒号不能省略]]。 3）第三种格式形如： 对象名 这种格式不带类名（即省略类名），图 5-1 中的对象名采用的即是此格式。 对象有两个层次的概念： 1）现实生活中对象指的是客观世界的实体，可以是可见的有形对象，如人、学生、汽车、房屋等；也可以是抽象的逻辑对象，如银行账号、生日等。 2）程序中对象就是一组变量和相关方法的集合，其中变量表明对象的状态，方法表明对象所具有的行为。 可以将程序中的对象分为 5 类：物理对象，角色，事件，交互，规格说明。每个应用系统可以拥有某几种或所有对象，但不必特意对每个对象进行分类。 物理对象（physical object）——物理对象是最易识别的对象，通常可以在问题领域的描述中找到，它们的属性可以标识和测量。例如，大学课程注册系统中的学生对象；网络管理系统中的各种网络物理资源对象（如开关、CPU 和打印机）。 角色（role）——一个实体的角色也可以抽象成一个单独的对",
+        "domNodes": 5912,
+        "heap": 20803982,
+        "pageErrors": [],
+        "cspViolations": []
+      },
+      "r1": {
+        "mode": "windowed",
+        "windowingEffective": true,
+        "coverage": {
+          "total": 484,
+          "touched": 484,
+          "materialized": 484,
+          "unmaterialized": 0
+        },
+        "counts": {
+          "headings": 54,
+          "tables": 13,
+          "tableRows": 162,
+          "code": 111,
+          "math": 1,
+          "mermaid": 0,
+          "links": 0,
+          "images": 0,
+          "lists": 20,
+          "tasks": 0
+        }
+      },
+      "scroll": {
+        "total": 484,
+        "touched": 484,
+        "materialized": 484,
+        "unmaterialized": 0,
+        "counts": {
+          "headings": 54,
+          "tables": 13,
+          "tableRows": 162,
+          "code": 111,
+          "math": 1,
+          "mermaid": 0,
+          "links": 0,
+          "images": 0,
+          "lists": 20,
+          "tasks": 0
+        }
+      },
+      "hot": {
+        "state": "ready",
+        "startedAt": 2798.2000000476837,
+        "readyAt": 2828.2999999523163,
+        "elapsedMs": 30.09999990463257,
+        "path": "research/archive/se-intro/教材/05_第5章_面向对象方法与UML.md",
+        "engine": "memoria-vendor"
+      },
+      "afterSwitch": {
+        "engine": "memoria-vendor",
+        "path": "research/archive/se-intro/教材/05_第5章_面向对象方法与UML.md",
+        "rendered": "markdown",
+        "b3": "true",
+        "windowing": "on",
+        "windowTotal": 484,
+        "windowMaterialized": 44,
+        "windowPlaceholders": 440,
+        "blockCount": 484,
+        "counts": {
+          "headings": 3,
+          "tables": 0,
+          "tableRows": 0,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 6,
+          "images": 0,
+          "links": 0,
+          "code": 0,
+          "taskItems": 0,
+          "lists": 0
+        },
+        "text": "图 5-28 顺序图中的符号 顺序图中的对象用一个矩形框表示，框内标有对象名（对象名的表示格式与对象图中相同）。从表示对象的矩形框向下的垂直虚线是对象的“生命线”，用于表示在某段时间内该对象是存在的。 对象间的通信用对象生命线之间的水平消息线来表示，消息箭头的形状表明消息的类型（如图 5-29 所示）。当收到消息时，接收对象立即开始执行活动，即对象被激活了。激活用对象生命线上的细长矩形框表示（如图 5-28 所示）。消息通常用消息名和参数表来标识。 [image: 图 5-29 消息的类型] <details> <summary>flowchart</summary> graph LR A[\"简单\"] --> B[\"异步\"] B --> C[\"同步\"] C --> D[\"同步且立即返回\"] </details> 图 5-29 消息的类型 图 5-30 为银行储蓄系统中取款用例的顺序图。 [image: 图 5-30 取款用例的顺序图] <details> <summary>flowchart</summary> graph LR A[\"1:inputWithdrawInfo()\"] --> B[\"2:withdraw(accountNo:String,amount:Double)\"] B --> C[\"3:checkBalance(accountNo:String,amount:Double)\"] C --> D[\"4:requestPassword()\"] D --> E[\"5:checkPassword(pwd:String)\"] E --> F[\"6:return true\"] F --> G[\"7:compInterest()\"] G --> H[\"8:compBalance()\"] H --> I[\"9:addRecord(accountNo:String,amount:Double,interest:Double)\"] I --> J[\"10:return true\"] J --> K[\"11:return true\"] K --> L[\"储户\"] </details> 图 5-30 取款用例的顺序图 2. 通信图 通信图是[[\\h:#cfe2ff:#084298|顺序图的一种变化形式]]，用于描述相互协作的对象间的交互关系和链接关系。图 5-31 是与图 5-30 对应的通信图。通信图中的消息用一个箭头上标有消息名的[[\\h:#fff3cd:#5c4700|实线]]表示。 [image: 图 5-31 取款用例的通信图] <details> <summary>flowchart</summary> graph TD A[\"业务员\"] -->|inputWithdrawInfo| B[\"form:Windows\"] B -->|requestPassword| C[\"9:addRecord\\n\\nWithdrawRecord\"] C -->|return true| D[\"6:return ture\"] C -->|return true| E[\"5:checkPassword(pwd:String)\"] C -->|return true| F[\"3:checkBalance(accountNo:String,amount:Double)\\n7:compInterest()\\n8:compBalance()\"] D -->|return true| G[\"6:return true\"] E -->|return true| H[\"3:checkBalance(accountNo:String,amount:Double)\\n7:compInterest()\\n8:compBalance()\"] F -->|return true| H H -->|return true| I[\"11:return true\"] I -->|return true| J[\"5:checkPassword(pwd:String)\"] J -->|return true| K[\"6:return ture\"] K -->|return true| L[\"6:return true\"] </details> 图 5-31 取款用例的通信图 虽然顺序图和通信图都描述对象间的交互关系，但它们的侧重点不同：顺序图着重表现交互的[[\\h:#cfe2ff:#084298|时间顺序]]，通信图则着重表现交互对象的[[\\h:#cfe2ff:#084298|静态链接关系]]。 5.5.4 状态图 状态图描述一个[[\\h:#cfe2ff:#084298|特定对象]]的所有可能的状态以及引起状态转换的事件。大多数面向对象技术都用状态图表示[[\\h:#cfe",
+        "domNodes": 5828,
+        "heap": 17295979,
+        "pageErrors": [],
+        "cspViolations": []
+      }
+    }
+  ],
+  "createdAt": "2026-11-22T14:12:22.217Z"
+}

@@ -1,0 +1,482 @@
+{
+  "schema": "exp-002-b4-result/v3",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "mode": "real",
+  "credential": {
+    "gpuWebgl": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+    "electron": "44.7.0",
+    "devicePixelRatio": 1,
+    "inner": [
+      1264,
+      761
+    ],
+    "title": "Chorus",
+    "url": "http://127.0.0.1:5178/#/workspace"
+  },
+  "env": {
+    "schema": "exp-002-b4-env/v2",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4",
+    "protocol": "v0.5",
+    "mode": "real",
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.19.0",
+    "electron": "44.7.0",
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "cwd": "D:\\AAA_Project\\Chorus",
+    "window": {
+      "width": 1264,
+      "height": 761,
+      "scale": 1
+    },
+    "capturedAt": "2026-11-22T14:12:41.743Z",
+    "credential": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+      "electron": "44.7.0",
+      "devicePixelRatio": 1,
+      "inner": [
+        1264,
+        761
+      ],
+      "title": "Chorus",
+      "url": "http://127.0.0.1:5178/#/workspace"
+    }
+  },
+  "build": {
+    "commit": "ad11898315ecb9d243e4106170624de1d7d58abf",
+    "electron": "44.7.0",
+    "main": "dist/desktop/main.js",
+    "evidenceRoot": "evidence/EXP-002/B4"
+  },
+  "target": {
+    "url": "http://127.0.0.1:5178/",
+    "title": ""
+  },
+  "fixture": {
+    "name": "rich.md",
+    "path": "tests/fixtures/reading/rich.md",
+    "section": "F7",
+    "role": "render",
+    "sha256": "50bf89f6c72f7ca9654163338dbb93f698210caeb96081ac8ec57b966a4bc005",
+    "bytes": 449,
+    "lines": 38
+  },
+  "manifestSha": "a75f34d5f699917cd1a535335947b1dc49e6f4adaa7d1781a8d72119db9d63de",
+  "protocolVersion": "v0.5",
+  "arm": "memoria-vendor",
+  "r1Mode": "windowed",
+  "r1Coverage": {
+    "total": 12,
+    "touched": 12,
+    "materialized": 12,
+    "unmaterialized": 0
+  },
+  "r1Result": {
+    "mode": "windowed",
+    "windowingEffective": false,
+    "coverage": {
+      "total": 12,
+      "touched": 12,
+      "materialized": 12,
+      "unmaterialized": 0
+    },
+    "counts": {
+      "headings": 4,
+      "tables": 1,
+      "tableRows": 6,
+      "code": 1,
+      "math": 0,
+      "mermaid": 0,
+      "links": 1,
+      "images": 0,
+      "lists": 4,
+      "tasks": 2
+    }
+  },
+  "p1Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 137.39999997615814,
+      "state": "ready",
+      "coldMethod": "new-process"
+    }
+  ],
+  "p2Samples": [
+    {
+      "run": 1,
+      "elapsedMs": 30.800000071525574,
+      "wallMs": 65,
+      "state": "ready",
+      "cache": null
+    }
+  ],
+  "p3Samples": [
+    {
+      "run": 1,
+      "phases": {
+        "afterOpen": {
+          "phase": "after-open",
+          "heap": 13221477,
+          "dom": 816,
+          "blockCount": 12,
+          "windowTotal": 0
+        },
+        "duringScroll": [
+          {
+            "at": 0,
+            "phase": "during-scroll",
+            "heap": 13221477,
+            "dom": 816,
+            "time": 496.10000002384186,
+            "windowRange": null,
+            "materialized": 0
+          }
+        ],
+        "stable": {
+          "phase": "stable",
+          "heap": 13294307,
+          "dom": 816,
+          "blockCount": 12
+        },
+        "afterTabSwitch": {
+          "phase": "after-tab-switch",
+          "heap": 13413467,
+          "dom": 816,
+          "blockCount": 12
+        }
+      }
+    }
+  ],
+  "assertions": {
+    "runs": [
+      {
+        "run": 1,
+        "ready": {
+          "state": "ready",
+          "startedAt": 341.5,
+          "readyAt": 478.89999997615814,
+          "elapsedMs": 137.39999997615814,
+          "path": "tests/fixtures/reading/rich.md",
+          "engine": "memoria-vendor",
+          "wallMs": 137.39999997615814
+        },
+        "initial": {
+          "engine": "memoria-vendor",
+          "path": "tests/fixtures/reading/rich.md",
+          "rendered": "markdown",
+          "b3": "true",
+          "windowing": "off",
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 12,
+          "counts": {
+            "headings": 4,
+            "tables": 1,
+            "tableRows": 3,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 1,
+            "code": 1,
+            "taskItems": 2,
+            "lists": 4
+          },
+          "text": "B1 标题 普通段落，含 粗体、斜体、inline code 与 内部链接。 列表 一级 二级 三级 任务 已完成 未完成 表格 名称 值 A 1 B 2 代码 const value = '<script>alert(1)</script>'; console.log(value); 引用块 结尾段落。",
+          "domNodes": 816,
+          "heap": 13221477,
+          "pageErrors": [],
+          "cspViolations": []
+        },
+        "r1": {
+          "mode": "windowed",
+          "windowingEffective": false,
+          "coverage": {
+            "total": 12,
+            "touched": 12,
+            "materialized": 12,
+            "unmaterialized": 0
+          },
+          "counts": {
+            "headings": 4,
+            "tables": 1,
+            "tableRows": 6,
+            "code": 1,
+            "math": 0,
+            "mermaid": 0,
+            "links": 1,
+            "images": 0,
+            "lists": 4,
+            "tasks": 2
+          }
+        },
+        "scroll": {
+          "total": 12,
+          "touched": 12,
+          "materialized": 12,
+          "unmaterialized": 0,
+          "counts": {
+            "headings": 4,
+            "tables": 1,
+            "tableRows": 6,
+            "code": 1,
+            "math": 0,
+            "mermaid": 0,
+            "links": 1,
+            "images": 0,
+            "lists": 4,
+            "tasks": 2
+          }
+        },
+        "hot": {
+          "state": "ready",
+          "startedAt": 1548.1999999284744,
+          "readyAt": 1579,
+          "elapsedMs": 30.800000071525574,
+          "path": "tests/fixtures/reading/rich.md",
+          "engine": "memoria-vendor"
+        },
+        "afterSwitch": {
+          "engine": "memoria-vendor",
+          "path": "tests/fixtures/reading/rich.md",
+          "rendered": "markdown",
+          "b3": "true",
+          "windowing": "off",
+          "windowTotal": 0,
+          "windowMaterialized": 0,
+          "windowPlaceholders": 0,
+          "blockCount": 12,
+          "counts": {
+            "headings": 4,
+            "tables": 1,
+            "tableRows": 3,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 1,
+            "code": 1,
+            "taskItems": 2,
+            "lists": 4
+          },
+          "text": "B1 标题 普通段落，含 粗体、斜体、inline code 与 内部链接。 列表 一级 二级 三级 任务 已完成 未完成 表格 名称 值 A 1 B 2 代码 const value = '<script>alert(1)</script>'; console.log(value); 引用块 结尾段落。",
+          "domNodes": 816,
+          "heap": 13413467,
+          "pageErrors": [],
+          "cspViolations": []
+        }
+      }
+    ],
+    "r1": {
+      "mode": "windowed",
+      "windowingEffective": false,
+      "coverage": {
+        "total": 12,
+        "touched": 12,
+        "materialized": 12,
+        "unmaterialized": 0
+      },
+      "counts": {
+        "headings": 4,
+        "tables": 1,
+        "tableRows": 6,
+        "code": 1,
+        "math": 0,
+        "mermaid": 0,
+        "links": 1,
+        "images": 0,
+        "lists": 4,
+        "tasks": 2
+      }
+    },
+    "p1": [
+      {
+        "run": 1,
+        "elapsedMs": 137.39999997615814,
+        "state": "ready",
+        "coldMethod": "new-process"
+      }
+    ],
+    "p2": [
+      {
+        "run": 1,
+        "elapsedMs": 30.800000071525574,
+        "wallMs": 65,
+        "state": "ready",
+        "cache": null
+      }
+    ],
+    "p3": [
+      {
+        "run": 1,
+        "phases": {
+          "afterOpen": {
+            "phase": "after-open",
+            "heap": 13221477,
+            "dom": 816,
+            "blockCount": 12,
+            "windowTotal": 0
+          },
+          "duringScroll": [
+            {
+              "at": 0,
+              "phase": "during-scroll",
+              "heap": 13221477,
+              "dom": 816,
+              "time": 496.10000002384186,
+              "windowRange": null,
+              "materialized": 0
+            }
+          ],
+          "stable": {
+            "phase": "stable",
+            "heap": 13294307,
+            "dom": 816,
+            "blockCount": 12
+          },
+          "afterTabSwitch": {
+            "phase": "after-tab-switch",
+            "heap": 13413467,
+            "dom": 816,
+            "blockCount": 12
+          }
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "P3 B threshold evaluated in summary-v05; single run raw samples only."
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "ready": {
+        "state": "ready",
+        "startedAt": 341.5,
+        "readyAt": 478.89999997615814,
+        "elapsedMs": 137.39999997615814,
+        "path": "tests/fixtures/reading/rich.md",
+        "engine": "memoria-vendor",
+        "wallMs": 137.39999997615814
+      },
+      "initial": {
+        "engine": "memoria-vendor",
+        "path": "tests/fixtures/reading/rich.md",
+        "rendered": "markdown",
+        "b3": "true",
+        "windowing": "off",
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 12,
+        "counts": {
+          "headings": 4,
+          "tables": 1,
+          "tableRows": 3,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 1,
+          "code": 1,
+          "taskItems": 2,
+          "lists": 4
+        },
+        "text": "B1 标题 普通段落，含 粗体、斜体、inline code 与 内部链接。 列表 一级 二级 三级 任务 已完成 未完成 表格 名称 值 A 1 B 2 代码 const value = '<script>alert(1)</script>'; console.log(value); 引用块 结尾段落。",
+        "domNodes": 816,
+        "heap": 13221477,
+        "pageErrors": [],
+        "cspViolations": []
+      },
+      "r1": {
+        "mode": "windowed",
+        "windowingEffective": false,
+        "coverage": {
+          "total": 12,
+          "touched": 12,
+          "materialized": 12,
+          "unmaterialized": 0
+        },
+        "counts": {
+          "headings": 4,
+          "tables": 1,
+          "tableRows": 6,
+          "code": 1,
+          "math": 0,
+          "mermaid": 0,
+          "links": 1,
+          "images": 0,
+          "lists": 4,
+          "tasks": 2
+        }
+      },
+      "scroll": {
+        "total": 12,
+        "touched": 12,
+        "materialized": 12,
+        "unmaterialized": 0,
+        "counts": {
+          "headings": 4,
+          "tables": 1,
+          "tableRows": 6,
+          "code": 1,
+          "math": 0,
+          "mermaid": 0,
+          "links": 1,
+          "images": 0,
+          "lists": 4,
+          "tasks": 2
+        }
+      },
+      "hot": {
+        "state": "ready",
+        "startedAt": 1548.1999999284744,
+        "readyAt": 1579,
+        "elapsedMs": 30.800000071525574,
+        "path": "tests/fixtures/reading/rich.md",
+        "engine": "memoria-vendor"
+      },
+      "afterSwitch": {
+        "engine": "memoria-vendor",
+        "path": "tests/fixtures/reading/rich.md",
+        "rendered": "markdown",
+        "b3": "true",
+        "windowing": "off",
+        "windowTotal": 0,
+        "windowMaterialized": 0,
+        "windowPlaceholders": 0,
+        "blockCount": 12,
+        "counts": {
+          "headings": 4,
+          "tables": 1,
+          "tableRows": 3,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 1,
+          "code": 1,
+          "taskItems": 2,
+          "lists": 4
+        },
+        "text": "B1 标题 普通段落，含 粗体、斜体、inline code 与 内部链接。 列表 一级 二级 三级 任务 已完成 未完成 表格 名称 值 A 1 B 2 代码 const value = '<script>alert(1)</script>'; console.log(value); 引用块 结尾段落。",
+        "domNodes": 816,
+        "heap": 13413467,
+        "pageErrors": [],
+        "cspViolations": []
+      }
+    }
+  ],
+  "createdAt": "2026-11-22T14:12:43.618Z"
+}

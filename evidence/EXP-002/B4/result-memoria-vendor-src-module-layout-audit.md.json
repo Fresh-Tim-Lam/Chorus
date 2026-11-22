@@ -1,0 +1,5099 @@
+{
+  "schema": "exp-002-b4-result/v2",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "mode": "real",
+  "credential": {
+    "gpuWebgl": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+    "devicePixelRatio": 1,
+    "inner": [
+      1264,
+      761
+    ],
+    "title": "Chorus",
+    "url": "http://localhost:5178/#/workspace",
+    "electron": "44.7.0"
+  },
+  "env": {
+    "schema": "exp-002-b4-env/v1",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4",
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.19.0",
+    "electron": "44.7.0",
+    "commit": "da53a92676255f74fbace8e6f6120045d9c24649",
+    "cwd": "D:\\AAA_Project\\Chorus",
+    "mode": "real",
+    "window": {
+      "width": 1264,
+      "height": 761,
+      "scale": 1
+    },
+    "network": "offline/loopback-only",
+    "hardware": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36"
+    },
+    "capturedAt": "2026-11-22T04:08:28.090Z",
+    "credential": {
+      "gpuWebgl": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+      "devicePixelRatio": 1,
+      "inner": [
+        1264,
+        761
+      ],
+      "title": "Chorus",
+      "url": "http://localhost:5178/#/workspace",
+      "electron": "44.7.0"
+    }
+  },
+  "build": {
+    "commit": "da53a92676255f74fbace8e6f6120045d9c24649",
+    "main": "dist/desktop/main.js",
+    "electron": "44.7.0",
+    "evidenceRoot": "evidence/EXP-002/B4",
+    "expId": "EXP-002",
+    "phase": "B4"
+  },
+  "target": {
+    "url": "http://localhost:5178/",
+    "title": ""
+  },
+  "arm": "memoria-vendor",
+  "fixture": {
+    "name": "src-module-layout-audit.md",
+    "path": "docs/architecture/src-module-layout-audit.md",
+    "section": "F2",
+    "role": "render",
+    "sha256": "a1660cc17a443c55aba1067b05efbac8099a92c8f34eb285a802fc52277eefb6",
+    "bytes": 32043,
+    "lines": 390
+  },
+  "manifestSha": "a75f34d5f699917cd1a535335947b1dc49e6f4adaa7d1781a8d72119db9d63de",
+  "assertions": {
+    "runs": [
+      {
+        "run": 1,
+        "cold": false,
+        "ready": {
+          "state": "ready",
+          "startedAt": 2332.5999999046326,
+          "readyAt": 2359,
+          "elapsedMs": 26.40000009536743,
+          "blockCount": 58,
+          "engine": "memoria-vendor",
+          "b3Ready": "true"
+        },
+        "snapshot": {
+          "engine": "memoria-vendor",
+          "blockCount": 58,
+          "counts": {
+            "headings": 5,
+            "tables": 2,
+            "tableRows": 20,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 8,
+            "code": 0,
+            "taskItems": 0,
+            "lists": 1
+          },
+          "blocks": [
+            {
+              "tag": "H1",
+              "type": "",
+              "text": "src 模块目录组织审计与重构方案",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "p",
+              "text": "状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-imp",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H2",
+              "type": "",
+              "text": "1. 结论摘要",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "LI",
+              "type": "li",
+              "text": "规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H2",
+              "type": "",
+              "text": "2. 现状事实（2026-11-19 只读核验）",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H3",
+              "type": "",
+              "text": "2.1 总量与守卫",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "THEAD",
+              "type": "thead",
+              "text": "指标 值 来源",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H3",
+              "type": "",
+              "text": "2.2 逐模块现状",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "THEAD",
+              "type": "thead",
+              "text": "模块 直接 .ts 行数 职责混杂点 对外 import（出） 被谁 import（入） 测试引用",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            }
+          ],
+          "text": "src 模块目录组织审计与重构方案 状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-implementer（唯一 src owner）、dev-reviewer（评审重构 diff）、reviewer、后续架构/索引 owner。 关联：../../AGENTS.md §0.5 L12（文件粒度/棘轮）、../../docs/conventions/directory-organization.md（目录契约）、../../docs/design/0015-module-ownership-and-index.md（文件夹=索引锚点）、../../src/README.md（模块清单，已过时）、../../team/module-owners.md、../../scripts/check-granularity.mjs、../../scripts/check-layout.mjs、../architecture/overview.md。 1. 结论摘要 规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。 根因不是“大家不守规范”，是规范没有可执行边界：模块根目录被当作“文件夹语义单元”，文件只是“实现细节”，于是每个功能抽一个文件平铺在模块根；没有“目录直接文件上限/嵌套 README/导入图”守卫，平铺是理性选择。 有 3 个模块级循环依赖：daemon ↔ desktop、daemon ↔ runtime、report ↔ benchmarks；它们不是抽象问题，已经让重构变难（任何移动都可能踩环）。重构必须同时修依赖方向。 目标形态：模块根只放入口（main.ts/preload.ts/index.ts），其余按子角色文件夹承载语义；新建 src/contracts/ 放跨模块协议/DTO；dev-server 从 desktop 移到 daemon/http（它本质是 daemon 的 HTTP 传输层）；command-store/decision 协议上移，消除 runtime→daemon。 先改守卫，后重构：守卫先以债务基线/告警模式上线（现有违规 WARN、新增违规 FAIL），保证重构期间“新平铺”立刻可见；每完成一个模块重构就从基线移除该项，最后切严格模式。不先重构——没有守卫就无法证明“已达标”，也无法阻止重构过程再次平铺。 P0 只做：守卫基线 + src/contracts/ + runtime 拆分 + daemon 拆分 + desktop 拆分（含 3 个循环修复）；tasks/benchmarks/report/cli、renderer 子拆分、tests 镜像、文档同步放 P1。 未验证：大规模移动的测试导入 churn、rename-only diff 是否可评审、Electron/dev-server 移动后 smoke、与 task-83 等并行改动的冲突，见 §9。 2. 现状事实（2026-11-19 只读核验） 2.1 总量与守卫 指标 值 来源 src TypeScript 文件 123 个 / 12,251 行 文件枚举 tests 文件 50 个 / 7,656 行 AGENTS §4 基线 50 files / 399 tests（2026-11-19） 现有守卫 check-granularity：src ≤300 行、tests ≤400 行、src/* 有 README；check-layout：根白名单/一级目录 README/docs 索引/关键文件 scripts/*.mjs 守卫实测 两者 exit 0（结构性违规不被发现） 2026-11-19 实跑输出 未实现 嵌套目录 README、每目录直接文件上限、五段语料存在性、行数棘轮、导入图/循环依赖、旧路径 shim 规则、src/README 索引完整性 守卫源码 2.2 逐模块现状 模块 直接 .ts 行数 职责混杂点 对外 import（出） 被谁 import（入） 测试引用 daemon 28 3,770 HTTP 路由（api/read/runtime/decision/annotation）+ 持久化 store（command/decision/annotation/workspace）+ 进程生命周期（control/spawn/startup/recovery/drain/supervisor）+ 配置/路径/身份 + DTO runtime(12)、tasks(4)、desktop(1) desktop(9)、runtime(5) 40 处 runtime 13 1,946 DSH session 适配（dsh/lead-session/env/errors）+ 派发/队列/结果（dispatcher/queue/results）+ 切片编排（slice/slice-events/fast/slow/worker-prompt）+ decision client daemon(5)、tasks(2) daemon(12)、desktop(1) 28 处 desktop 10 1,041 Electron 生命周期（main/bootstrap/app-data/single-instance/startup-check）+ daemon 客户端（daemon-session/daemon-close）+ HTTP dev server（dev-server）+ preload/devtools daemon(9)、runtime(1) daemon(1) 25 处 tasks 4 618 任务板状态机（task-board）+ 跨进程锁（board-lock）+ JSONL 仓库（task-store）+ 路径校验（workspace-path） metrics(2) daemon(4)、runtime(2)、benchmarks(1)、cli(2) 12 处 benchmarks 3 470 基准 runner + 任务加载 + 指标重算 config(1)、metrics(2)、report(1)、tasks(1) cli(1)、report(1) 1 处 report 2 365 报告数据装配 + 静态 HTML 渲染 benchmarks(1) benchmarks(1)、cli(1) 0 cli 2 294 CLI 入口 + chorus task 子命令 benchmarks(1)、report(1)、tasks(2) —（外部 bin） 0 config 1 126 运行时配置加载/校验 — benchmarks(1) 1 处 document 2（root） 57 文件总量 已按子角色文件夹拆分（ast/compiler/contract/formats/position/render/source-map/validate），几乎每个子目录有 README 内部为主 desktop renderer 等 37 处 metrics 1 37 事件日志 — benchmarks(2)、tasks(2) — mechanisms/team/traces/review/policy 0 0 只有 README 骨架（未实现） — — — desktop/renderer 16 个直接 JS — 壳/路由/视图/会话/文件/决策/批注混在模块根；ui/ 已分层（24 个 JS） — — 多处 desktop/assets 2 — 缺 README（assets/ui 有） — — —",
+          "domNodes": 2187,
+          "heap": 14612708,
+          "pageErrors": [],
+          "cspViolations": [],
+          "window": {
+            "innerWidth": 1264,
+            "innerHeight": 761,
+            "devicePixelRatio": 1
+          }
+        },
+        "wallMs": 74,
+        "pageErrors": [],
+        "consoleErrors": [],
+        "screenshot": "screenshots/src-module-layout-audit-memoria-vendor-run1.png"
+      },
+      {
+        "run": 2,
+        "cold": false,
+        "ready": {
+          "state": "ready",
+          "startedAt": 2407.5999999046326,
+          "readyAt": 2433,
+          "elapsedMs": 25.40000009536743,
+          "blockCount": 58,
+          "engine": "memoria-vendor",
+          "b3Ready": "true"
+        },
+        "snapshot": {
+          "engine": "memoria-vendor",
+          "blockCount": 58,
+          "counts": {
+            "headings": 5,
+            "tables": 2,
+            "tableRows": 20,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 8,
+            "code": 0,
+            "taskItems": 0,
+            "lists": 1
+          },
+          "blocks": [
+            {
+              "tag": "H1",
+              "type": "",
+              "text": "src 模块目录组织审计与重构方案",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "p",
+              "text": "状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-imp",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H2",
+              "type": "",
+              "text": "1. 结论摘要",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "LI",
+              "type": "li",
+              "text": "规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H2",
+              "type": "",
+              "text": "2. 现状事实（2026-11-19 只读核验）",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H3",
+              "type": "",
+              "text": "2.1 总量与守卫",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "THEAD",
+              "type": "thead",
+              "text": "指标 值 来源",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H3",
+              "type": "",
+              "text": "2.2 逐模块现状",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "THEAD",
+              "type": "thead",
+              "text": "模块 直接 .ts 行数 职责混杂点 对外 import（出） 被谁 import（入） 测试引用",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            }
+          ],
+          "text": "src 模块目录组织审计与重构方案 状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-implementer（唯一 src owner）、dev-reviewer（评审重构 diff）、reviewer、后续架构/索引 owner。 关联：../../AGENTS.md §0.5 L12（文件粒度/棘轮）、../../docs/conventions/directory-organization.md（目录契约）、../../docs/design/0015-module-ownership-and-index.md（文件夹=索引锚点）、../../src/README.md（模块清单，已过时）、../../team/module-owners.md、../../scripts/check-granularity.mjs、../../scripts/check-layout.mjs、../architecture/overview.md。 1. 结论摘要 规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。 根因不是“大家不守规范”，是规范没有可执行边界：模块根目录被当作“文件夹语义单元”，文件只是“实现细节”，于是每个功能抽一个文件平铺在模块根；没有“目录直接文件上限/嵌套 README/导入图”守卫，平铺是理性选择。 有 3 个模块级循环依赖：daemon ↔ desktop、daemon ↔ runtime、report ↔ benchmarks；它们不是抽象问题，已经让重构变难（任何移动都可能踩环）。重构必须同时修依赖方向。 目标形态：模块根只放入口（main.ts/preload.ts/index.ts），其余按子角色文件夹承载语义；新建 src/contracts/ 放跨模块协议/DTO；dev-server 从 desktop 移到 daemon/http（它本质是 daemon 的 HTTP 传输层）；command-store/decision 协议上移，消除 runtime→daemon。 先改守卫，后重构：守卫先以债务基线/告警模式上线（现有违规 WARN、新增违规 FAIL），保证重构期间“新平铺”立刻可见；每完成一个模块重构就从基线移除该项，最后切严格模式。不先重构——没有守卫就无法证明“已达标”，也无法阻止重构过程再次平铺。 P0 只做：守卫基线 + src/contracts/ + runtime 拆分 + daemon 拆分 + desktop 拆分（含 3 个循环修复）；tasks/benchmarks/report/cli、renderer 子拆分、tests 镜像、文档同步放 P1。 未验证：大规模移动的测试导入 churn、rename-only diff 是否可评审、Electron/dev-server 移动后 smoke、与 task-83 等并行改动的冲突，见 §9。 2. 现状事实（2026-11-19 只读核验） 2.1 总量与守卫 指标 值 来源 src TypeScript 文件 123 个 / 12,251 行 文件枚举 tests 文件 50 个 / 7,656 行 AGENTS §4 基线 50 files / 399 tests（2026-11-19） 现有守卫 check-granularity：src ≤300 行、tests ≤400 行、src/* 有 README；check-layout：根白名单/一级目录 README/docs 索引/关键文件 scripts/*.mjs 守卫实测 两者 exit 0（结构性违规不被发现） 2026-11-19 实跑输出 未实现 嵌套目录 README、每目录直接文件上限、五段语料存在性、行数棘轮、导入图/循环依赖、旧路径 shim 规则、src/README 索引完整性 守卫源码 2.2 逐模块现状 模块 直接 .ts 行数 职责混杂点 对外 import（出） 被谁 import（入） 测试引用 daemon 28 3,770 HTTP 路由（api/read/runtime/decision/annotation）+ 持久化 store（command/decision/annotation/workspace）+ 进程生命周期（control/spawn/startup/recovery/drain/supervisor）+ 配置/路径/身份 + DTO runtime(12)、tasks(4)、desktop(1) desktop(9)、runtime(5) 40 处 runtime 13 1,946 DSH session 适配（dsh/lead-session/env/errors）+ 派发/队列/结果（dispatcher/queue/results）+ 切片编排（slice/slice-events/fast/slow/worker-prompt）+ decision client daemon(5)、tasks(2) daemon(12)、desktop(1) 28 处 desktop 10 1,041 Electron 生命周期（main/bootstrap/app-data/single-instance/startup-check）+ daemon 客户端（daemon-session/daemon-close）+ HTTP dev server（dev-server）+ preload/devtools daemon(9)、runtime(1) daemon(1) 25 处 tasks 4 618 任务板状态机（task-board）+ 跨进程锁（board-lock）+ JSONL 仓库（task-store）+ 路径校验（workspace-path） metrics(2) daemon(4)、runtime(2)、benchmarks(1)、cli(2) 12 处 benchmarks 3 470 基准 runner + 任务加载 + 指标重算 config(1)、metrics(2)、report(1)、tasks(1) cli(1)、report(1) 1 处 report 2 365 报告数据装配 + 静态 HTML 渲染 benchmarks(1) benchmarks(1)、cli(1) 0 cli 2 294 CLI 入口 + chorus task 子命令 benchmarks(1)、report(1)、tasks(2) —（外部 bin） 0 config 1 126 运行时配置加载/校验 — benchmarks(1) 1 处 document 2（root） 57 文件总量 已按子角色文件夹拆分（ast/compiler/contract/formats/position/render/source-map/validate），几乎每个子目录有 README 内部为主 desktop renderer 等 37 处 metrics 1 37 事件日志 — benchmarks(2)、tasks(2) — mechanisms/team/traces/review/policy 0 0 只有 README 骨架（未实现） — — — desktop/renderer 16 个直接 JS — 壳/路由/视图/会话/文件/决策/批注混在模块根；ui/ 已分层（24 个 JS） — — 多处 desktop/assets 2 — 缺 README（assets/ui 有） — — —",
+          "domNodes": 2187,
+          "heap": 14866972,
+          "pageErrors": [],
+          "cspViolations": [],
+          "window": {
+            "innerWidth": 1264,
+            "innerHeight": 761,
+            "devicePixelRatio": 1
+          }
+        },
+        "wallMs": 74,
+        "pageErrors": [],
+        "consoleErrors": [],
+        "screenshot": "screenshots/src-module-layout-audit-memoria-vendor-run2.png"
+      },
+      {
+        "run": 3,
+        "cold": false,
+        "ready": {
+          "state": "ready",
+          "startedAt": 2482.5,
+          "readyAt": 2508.7999999523163,
+          "elapsedMs": 26.299999952316284,
+          "blockCount": 58,
+          "engine": "memoria-vendor",
+          "b3Ready": "true"
+        },
+        "snapshot": {
+          "engine": "memoria-vendor",
+          "blockCount": 58,
+          "counts": {
+            "headings": 5,
+            "tables": 2,
+            "tableRows": 20,
+            "math": 0,
+            "mathMarkup": 0,
+            "mermaid": 0,
+            "mermaidRaw": 0,
+            "images": 0,
+            "links": 8,
+            "code": 0,
+            "taskItems": 0,
+            "lists": 1
+          },
+          "blocks": [
+            {
+              "tag": "H1",
+              "type": "",
+              "text": "src 模块目录组织审计与重构方案",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "P",
+              "type": "p",
+              "text": "状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-imp",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H2",
+              "type": "",
+              "text": "1. 结论摘要",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "LI",
+              "type": "li",
+              "text": "规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H2",
+              "type": "",
+              "text": "2. 现状事实（2026-11-19 只读核验）",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H3",
+              "type": "",
+              "text": "2.1 总量与守卫",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "THEAD",
+              "type": "thead",
+              "text": "指标 值 来源",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "H3",
+              "type": "",
+              "text": "2.2 逐模块现状",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "THEAD",
+              "type": "thead",
+              "text": "模块 直接 .ts 行数 职责混杂点 对外 import（出） 被谁 import（入） 测试引用",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            },
+            {
+              "tag": "DIV",
+              "type": "md-window-placeholder",
+              "text": "",
+              "heading": false,
+              "tableRows": 0,
+              "code": false,
+              "math": false,
+              "mermaid": false
+            }
+          ],
+          "text": "src 模块目录组织审计与重构方案 状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-implementer（唯一 src owner）、dev-reviewer（评审重构 diff）、reviewer、后续架构/索引 owner。 关联：../../AGENTS.md §0.5 L12（文件粒度/棘轮）、../../docs/conventions/directory-organization.md（目录契约）、../../docs/design/0015-module-ownership-and-index.md（文件夹=索引锚点）、../../src/README.md（模块清单，已过时）、../../team/module-owners.md、../../scripts/check-granularity.mjs、../../scripts/check-layout.mjs、../architecture/overview.md。 1. 结论摘要 规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。 根因不是“大家不守规范”，是规范没有可执行边界：模块根目录被当作“文件夹语义单元”，文件只是“实现细节”，于是每个功能抽一个文件平铺在模块根；没有“目录直接文件上限/嵌套 README/导入图”守卫，平铺是理性选择。 有 3 个模块级循环依赖：daemon ↔ desktop、daemon ↔ runtime、report ↔ benchmarks；它们不是抽象问题，已经让重构变难（任何移动都可能踩环）。重构必须同时修依赖方向。 目标形态：模块根只放入口（main.ts/preload.ts/index.ts），其余按子角色文件夹承载语义；新建 src/contracts/ 放跨模块协议/DTO；dev-server 从 desktop 移到 daemon/http（它本质是 daemon 的 HTTP 传输层）；command-store/decision 协议上移，消除 runtime→daemon。 先改守卫，后重构：守卫先以债务基线/告警模式上线（现有违规 WARN、新增违规 FAIL），保证重构期间“新平铺”立刻可见；每完成一个模块重构就从基线移除该项，最后切严格模式。不先重构——没有守卫就无法证明“已达标”，也无法阻止重构过程再次平铺。 P0 只做：守卫基线 + src/contracts/ + runtime 拆分 + daemon 拆分 + desktop 拆分（含 3 个循环修复）；tasks/benchmarks/report/cli、renderer 子拆分、tests 镜像、文档同步放 P1。 未验证：大规模移动的测试导入 churn、rename-only diff 是否可评审、Electron/dev-server 移动后 smoke、与 task-83 等并行改动的冲突，见 §9。 2. 现状事实（2026-11-19 只读核验） 2.1 总量与守卫 指标 值 来源 src TypeScript 文件 123 个 / 12,251 行 文件枚举 tests 文件 50 个 / 7,656 行 AGENTS §4 基线 50 files / 399 tests（2026-11-19） 现有守卫 check-granularity：src ≤300 行、tests ≤400 行、src/* 有 README；check-layout：根白名单/一级目录 README/docs 索引/关键文件 scripts/*.mjs 守卫实测 两者 exit 0（结构性违规不被发现） 2026-11-19 实跑输出 未实现 嵌套目录 README、每目录直接文件上限、五段语料存在性、行数棘轮、导入图/循环依赖、旧路径 shim 规则、src/README 索引完整性 守卫源码 2.2 逐模块现状 模块 直接 .ts 行数 职责混杂点 对外 import（出） 被谁 import（入） 测试引用 daemon 28 3,770 HTTP 路由（api/read/runtime/decision/annotation）+ 持久化 store（command/decision/annotation/workspace）+ 进程生命周期（control/spawn/startup/recovery/drain/supervisor）+ 配置/路径/身份 + DTO runtime(12)、tasks(4)、desktop(1) desktop(9)、runtime(5) 40 处 runtime 13 1,946 DSH session 适配（dsh/lead-session/env/errors）+ 派发/队列/结果（dispatcher/queue/results）+ 切片编排（slice/slice-events/fast/slow/worker-prompt）+ decision client daemon(5)、tasks(2) daemon(12)、desktop(1) 28 处 desktop 10 1,041 Electron 生命周期（main/bootstrap/app-data/single-instance/startup-check）+ daemon 客户端（daemon-session/daemon-close）+ HTTP dev server（dev-server）+ preload/devtools daemon(9)、runtime(1) daemon(1) 25 处 tasks 4 618 任务板状态机（task-board）+ 跨进程锁（board-lock）+ JSONL 仓库（task-store）+ 路径校验（workspace-path） metrics(2) daemon(4)、runtime(2)、benchmarks(1)、cli(2) 12 处 benchmarks 3 470 基准 runner + 任务加载 + 指标重算 config(1)、metrics(2)、report(1)、tasks(1) cli(1)、report(1) 1 处 report 2 365 报告数据装配 + 静态 HTML 渲染 benchmarks(1) benchmarks(1)、cli(1) 0 cli 2 294 CLI 入口 + chorus task 子命令 benchmarks(1)、report(1)、tasks(2) —（外部 bin） 0 config 1 126 运行时配置加载/校验 — benchmarks(1) 1 处 document 2（root） 57 文件总量 已按子角色文件夹拆分（ast/compiler/contract/formats/position/render/source-map/validate），几乎每个子目录有 README 内部为主 desktop renderer 等 37 处 metrics 1 37 事件日志 — benchmarks(2)、tasks(2) — mechanisms/team/traces/review/policy 0 0 只有 README 骨架（未实现） — — — desktop/renderer 16 个直接 JS — 壳/路由/视图/会话/文件/决策/批注混在模块根；ui/ 已分层（24 个 JS） — — 多处 desktop/assets 2 — 缺 README（assets/ui 有） — — —",
+          "domNodes": 2187,
+          "heap": 15028032,
+          "pageErrors": [],
+          "cspViolations": [],
+          "window": {
+            "innerWidth": 1264,
+            "innerHeight": 761,
+            "devicePixelRatio": 1
+          }
+        },
+        "wallMs": 76,
+        "pageErrors": [],
+        "consoleErrors": [],
+        "screenshot": "screenshots/src-module-layout-audit-memoria-vendor-run3.png"
+      }
+    ],
+    "hotSwitch": {
+      "ready": {
+        "state": "ready",
+        "startedAt": 2637.1999999284744,
+        "readyAt": 2667,
+        "elapsedMs": 29.800000071525574,
+        "blockCount": 58,
+        "engine": "memoria-vendor",
+        "b3Ready": "true"
+      },
+      "snapshot": {
+        "engine": "memoria-vendor",
+        "blockCount": 58,
+        "counts": {
+          "headings": 5,
+          "tables": 2,
+          "tableRows": 20,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 8,
+          "code": 0,
+          "taskItems": 0,
+          "lists": 1
+        },
+        "blocks": [
+          {
+            "tag": "H1",
+            "type": "",
+            "text": "src 模块目录组织审计与重构方案",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "p",
+            "text": "状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-imp",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "",
+            "text": "1. 结论摘要",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "LI",
+            "type": "li",
+            "text": "规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "",
+            "text": "2. 现状事实（2026-11-19 只读核验）",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H3",
+            "type": "",
+            "text": "2.1 总量与守卫",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "THEAD",
+            "type": "thead",
+            "text": "指标 值 来源",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H3",
+            "type": "",
+            "text": "2.2 逐模块现状",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "THEAD",
+            "type": "thead",
+            "text": "模块 直接 .ts 行数 职责混杂点 对外 import（出） 被谁 import（入） 测试引用",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          }
+        ],
+        "text": "src 模块目录组织审计与重构方案 状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-implementer（唯一 src owner）、dev-reviewer（评审重构 diff）、reviewer、后续架构/索引 owner。 关联：../../AGENTS.md §0.5 L12（文件粒度/棘轮）、../../docs/conventions/directory-organization.md（目录契约）、../../docs/design/0015-module-ownership-and-index.md（文件夹=索引锚点）、../../src/README.md（模块清单，已过时）、../../team/module-owners.md、../../scripts/check-granularity.mjs、../../scripts/check-layout.mjs、../architecture/overview.md。 1. 结论摘要 规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。 根因不是“大家不守规范”，是规范没有可执行边界：模块根目录被当作“文件夹语义单元”，文件只是“实现细节”，于是每个功能抽一个文件平铺在模块根；没有“目录直接文件上限/嵌套 README/导入图”守卫，平铺是理性选择。 有 3 个模块级循环依赖：daemon ↔ desktop、daemon ↔ runtime、report ↔ benchmarks；它们不是抽象问题，已经让重构变难（任何移动都可能踩环）。重构必须同时修依赖方向。 目标形态：模块根只放入口（main.ts/preload.ts/index.ts），其余按子角色文件夹承载语义；新建 src/contracts/ 放跨模块协议/DTO；dev-server 从 desktop 移到 daemon/http（它本质是 daemon 的 HTTP 传输层）；command-store/decision 协议上移，消除 runtime→daemon。 先改守卫，后重构：守卫先以债务基线/告警模式上线（现有违规 WARN、新增违规 FAIL），保证重构期间“新平铺”立刻可见；每完成一个模块重构就从基线移除该项，最后切严格模式。不先重构——没有守卫就无法证明“已达标”，也无法阻止重构过程再次平铺。 P0 只做：守卫基线 + src/contracts/ + runtime 拆分 + daemon 拆分 + desktop 拆分（含 3 个循环修复）；tasks/benchmarks/report/cli、renderer 子拆分、tests 镜像、文档同步放 P1。 未验证：大规模移动的测试导入 churn、rename-only diff 是否可评审、Electron/dev-server 移动后 smoke、与 task-83 等并行改动的冲突，见 §9。 2. 现状事实（2026-11-19 只读核验） 2.1 总量与守卫 指标 值 来源 src TypeScript 文件 123 个 / 12,251 行 文件枚举 tests 文件 50 个 / 7,656 行 AGENTS §4 基线 50 files / 399 tests（2026-11-19） 现有守卫 check-granularity：src ≤300 行、tests ≤400 行、src/* 有 README；check-layout：根白名单/一级目录 README/docs 索引/关键文件 scripts/*.mjs 守卫实测 两者 exit 0（结构性违规不被发现） 2026-11-19 实跑输出 未实现 嵌套目录 README、每目录直接文件上限、五段语料存在性、行数棘轮、导入图/循环依赖、旧路径 shim 规则、src/README 索引完整性 守卫源码 2.2 逐模块现状 模块 直接 .ts 行数 职责混杂点 对外 import（出） 被谁 import（入） 测试引用 daemon 28 3,770 HTTP 路由（api/read/runtime/decision/annotation）+ 持久化 store（command/decision/annotation/workspace）+ 进程生命周期（control/spawn/startup/recovery/drain/supervisor）+ 配置/路径/身份 + DTO runtime(12)、tasks(4)、desktop(1) desktop(9)、runtime(5) 40 处 runtime 13 1,946 DSH session 适配（dsh/lead-session/env/errors）+ 派发/队列/结果（dispatcher/queue/results）+ 切片编排（slice/slice-events/fast/slow/worker-prompt）+ decision client daemon(5)、tasks(2) daemon(12)、desktop(1) 28 处 desktop 10 1,041 Electron 生命周期（main/bootstrap/app-data/single-instance/startup-check）+ daemon 客户端（daemon-session/daemon-close）+ HTTP dev server（dev-server）+ preload/devtools daemon(9)、runtime(1) daemon(1) 25 处 tasks 4 618 任务板状态机（task-board）+ 跨进程锁（board-lock）+ JSONL 仓库（task-store）+ 路径校验（workspace-path） metrics(2) daemon(4)、runtime(2)、benchmarks(1)、cli(2) 12 处 benchmarks 3 470 基准 runner + 任务加载 + 指标重算 config(1)、metrics(2)、report(1)、tasks(1) cli(1)、report(1) 1 处 report 2 365 报告数据装配 + 静态 HTML 渲染 benchmarks(1) benchmarks(1)、cli(1) 0 cli 2 294 CLI 入口 + chorus task 子命令 benchmarks(1)、report(1)、tasks(2) —（外部 bin） 0 config 1 126 运行时配置加载/校验 — benchmarks(1) 1 处 document 2（root） 57 文件总量 已按子角色文件夹拆分（ast/compiler/contract/formats/position/render/source-map/validate），几乎每个子目录有 README 内部为主 desktop renderer 等 37 处 metrics 1 37 事件日志 — benchmarks(2)、tasks(2) — mechanisms/team/traces/review/policy 0 0 只有 README 骨架（未实现） — — — desktop/renderer 16 个直接 JS — 壳/路由/视图/会话/文件/决策/批注混在模块根；ui/ 已分层（24 个 JS） — — 多处 desktop/assets 2 — 缺 README（assets/ui 有） — — —",
+        "domNodes": 2190,
+        "heap": 18059284,
+        "pageErrors": [],
+        "cspViolations": [],
+        "window": {
+          "innerWidth": 1264,
+          "innerHeight": 761,
+          "devicePixelRatio": 1
+        }
+      },
+      "cache": null
+    }
+  },
+  "limitations": [],
+  "runs": [
+    {
+      "run": 1,
+      "cold": false,
+      "ready": {
+        "state": "ready",
+        "startedAt": 2332.5999999046326,
+        "readyAt": 2359,
+        "elapsedMs": 26.40000009536743,
+        "blockCount": 58,
+        "engine": "memoria-vendor",
+        "b3Ready": "true"
+      },
+      "snapshot": {
+        "engine": "memoria-vendor",
+        "blockCount": 58,
+        "counts": {
+          "headings": 5,
+          "tables": 2,
+          "tableRows": 20,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 8,
+          "code": 0,
+          "taskItems": 0,
+          "lists": 1
+        },
+        "blocks": [
+          {
+            "tag": "H1",
+            "type": "",
+            "text": "src 模块目录组织审计与重构方案",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "p",
+            "text": "状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-imp",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "",
+            "text": "1. 结论摘要",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "LI",
+            "type": "li",
+            "text": "规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "",
+            "text": "2. 现状事实（2026-11-19 只读核验）",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H3",
+            "type": "",
+            "text": "2.1 总量与守卫",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "THEAD",
+            "type": "thead",
+            "text": "指标 值 来源",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H3",
+            "type": "",
+            "text": "2.2 逐模块现状",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "THEAD",
+            "type": "thead",
+            "text": "模块 直接 .ts 行数 职责混杂点 对外 import（出） 被谁 import（入） 测试引用",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          }
+        ],
+        "text": "src 模块目录组织审计与重构方案 状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-implementer（唯一 src owner）、dev-reviewer（评审重构 diff）、reviewer、后续架构/索引 owner。 关联：../../AGENTS.md §0.5 L12（文件粒度/棘轮）、../../docs/conventions/directory-organization.md（目录契约）、../../docs/design/0015-module-ownership-and-index.md（文件夹=索引锚点）、../../src/README.md（模块清单，已过时）、../../team/module-owners.md、../../scripts/check-granularity.mjs、../../scripts/check-layout.mjs、../architecture/overview.md。 1. 结论摘要 规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。 根因不是“大家不守规范”，是规范没有可执行边界：模块根目录被当作“文件夹语义单元”，文件只是“实现细节”，于是每个功能抽一个文件平铺在模块根；没有“目录直接文件上限/嵌套 README/导入图”守卫，平铺是理性选择。 有 3 个模块级循环依赖：daemon ↔ desktop、daemon ↔ runtime、report ↔ benchmarks；它们不是抽象问题，已经让重构变难（任何移动都可能踩环）。重构必须同时修依赖方向。 目标形态：模块根只放入口（main.ts/preload.ts/index.ts），其余按子角色文件夹承载语义；新建 src/contracts/ 放跨模块协议/DTO；dev-server 从 desktop 移到 daemon/http（它本质是 daemon 的 HTTP 传输层）；command-store/decision 协议上移，消除 runtime→daemon。 先改守卫，后重构：守卫先以债务基线/告警模式上线（现有违规 WARN、新增违规 FAIL），保证重构期间“新平铺”立刻可见；每完成一个模块重构就从基线移除该项，最后切严格模式。不先重构——没有守卫就无法证明“已达标”，也无法阻止重构过程再次平铺。 P0 只做：守卫基线 + src/contracts/ + runtime 拆分 + daemon 拆分 + desktop 拆分（含 3 个循环修复）；tasks/benchmarks/report/cli、renderer 子拆分、tests 镜像、文档同步放 P1。 未验证：大规模移动的测试导入 churn、rename-only diff 是否可评审、Electron/dev-server 移动后 smoke、与 task-83 等并行改动的冲突，见 §9。 2. 现状事实（2026-11-19 只读核验） 2.1 总量与守卫 指标 值 来源 src TypeScript 文件 123 个 / 12,251 行 文件枚举 tests 文件 50 个 / 7,656 行 AGENTS §4 基线 50 files / 399 tests（2026-11-19） 现有守卫 check-granularity：src ≤300 行、tests ≤400 行、src/* 有 README；check-layout：根白名单/一级目录 README/docs 索引/关键文件 scripts/*.mjs 守卫实测 两者 exit 0（结构性违规不被发现） 2026-11-19 实跑输出 未实现 嵌套目录 README、每目录直接文件上限、五段语料存在性、行数棘轮、导入图/循环依赖、旧路径 shim 规则、src/README 索引完整性 守卫源码 2.2 逐模块现状 模块 直接 .ts 行数 职责混杂点 对外 import（出） 被谁 import（入） 测试引用 daemon 28 3,770 HTTP 路由（api/read/runtime/decision/annotation）+ 持久化 store（command/decision/annotation/workspace）+ 进程生命周期（control/spawn/startup/recovery/drain/supervisor）+ 配置/路径/身份 + DTO runtime(12)、tasks(4)、desktop(1) desktop(9)、runtime(5) 40 处 runtime 13 1,946 DSH session 适配（dsh/lead-session/env/errors）+ 派发/队列/结果（dispatcher/queue/results）+ 切片编排（slice/slice-events/fast/slow/worker-prompt）+ decision client daemon(5)、tasks(2) daemon(12)、desktop(1) 28 处 desktop 10 1,041 Electron 生命周期（main/bootstrap/app-data/single-instance/startup-check）+ daemon 客户端（daemon-session/daemon-close）+ HTTP dev server（dev-server）+ preload/devtools daemon(9)、runtime(1) daemon(1) 25 处 tasks 4 618 任务板状态机（task-board）+ 跨进程锁（board-lock）+ JSONL 仓库（task-store）+ 路径校验（workspace-path） metrics(2) daemon(4)、runtime(2)、benchmarks(1)、cli(2) 12 处 benchmarks 3 470 基准 runner + 任务加载 + 指标重算 config(1)、metrics(2)、report(1)、tasks(1) cli(1)、report(1) 1 处 report 2 365 报告数据装配 + 静态 HTML 渲染 benchmarks(1) benchmarks(1)、cli(1) 0 cli 2 294 CLI 入口 + chorus task 子命令 benchmarks(1)、report(1)、tasks(2) —（外部 bin） 0 config 1 126 运行时配置加载/校验 — benchmarks(1) 1 处 document 2（root） 57 文件总量 已按子角色文件夹拆分（ast/compiler/contract/formats/position/render/source-map/validate），几乎每个子目录有 README 内部为主 desktop renderer 等 37 处 metrics 1 37 事件日志 — benchmarks(2)、tasks(2) — mechanisms/team/traces/review/policy 0 0 只有 README 骨架（未实现） — — — desktop/renderer 16 个直接 JS — 壳/路由/视图/会话/文件/决策/批注混在模块根；ui/ 已分层（24 个 JS） — — 多处 desktop/assets 2 — 缺 README（assets/ui 有） — — —",
+        "domNodes": 2187,
+        "heap": 14612708,
+        "pageErrors": [],
+        "cspViolations": [],
+        "window": {
+          "innerWidth": 1264,
+          "innerHeight": 761,
+          "devicePixelRatio": 1
+        }
+      },
+      "wallMs": 74,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "screenshots/src-module-layout-audit-memoria-vendor-run1.png"
+    },
+    {
+      "run": 2,
+      "cold": false,
+      "ready": {
+        "state": "ready",
+        "startedAt": 2407.5999999046326,
+        "readyAt": 2433,
+        "elapsedMs": 25.40000009536743,
+        "blockCount": 58,
+        "engine": "memoria-vendor",
+        "b3Ready": "true"
+      },
+      "snapshot": {
+        "engine": "memoria-vendor",
+        "blockCount": 58,
+        "counts": {
+          "headings": 5,
+          "tables": 2,
+          "tableRows": 20,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 8,
+          "code": 0,
+          "taskItems": 0,
+          "lists": 1
+        },
+        "blocks": [
+          {
+            "tag": "H1",
+            "type": "",
+            "text": "src 模块目录组织审计与重构方案",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "p",
+            "text": "状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-imp",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "",
+            "text": "1. 结论摘要",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "LI",
+            "type": "li",
+            "text": "规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "",
+            "text": "2. 现状事实（2026-11-19 只读核验）",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H3",
+            "type": "",
+            "text": "2.1 总量与守卫",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "THEAD",
+            "type": "thead",
+            "text": "指标 值 来源",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H3",
+            "type": "",
+            "text": "2.2 逐模块现状",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "THEAD",
+            "type": "thead",
+            "text": "模块 直接 .ts 行数 职责混杂点 对外 import（出） 被谁 import（入） 测试引用",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          }
+        ],
+        "text": "src 模块目录组织审计与重构方案 状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-implementer（唯一 src owner）、dev-reviewer（评审重构 diff）、reviewer、后续架构/索引 owner。 关联：../../AGENTS.md §0.5 L12（文件粒度/棘轮）、../../docs/conventions/directory-organization.md（目录契约）、../../docs/design/0015-module-ownership-and-index.md（文件夹=索引锚点）、../../src/README.md（模块清单，已过时）、../../team/module-owners.md、../../scripts/check-granularity.mjs、../../scripts/check-layout.mjs、../architecture/overview.md。 1. 结论摘要 规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。 根因不是“大家不守规范”，是规范没有可执行边界：模块根目录被当作“文件夹语义单元”，文件只是“实现细节”，于是每个功能抽一个文件平铺在模块根；没有“目录直接文件上限/嵌套 README/导入图”守卫，平铺是理性选择。 有 3 个模块级循环依赖：daemon ↔ desktop、daemon ↔ runtime、report ↔ benchmarks；它们不是抽象问题，已经让重构变难（任何移动都可能踩环）。重构必须同时修依赖方向。 目标形态：模块根只放入口（main.ts/preload.ts/index.ts），其余按子角色文件夹承载语义；新建 src/contracts/ 放跨模块协议/DTO；dev-server 从 desktop 移到 daemon/http（它本质是 daemon 的 HTTP 传输层）；command-store/decision 协议上移，消除 runtime→daemon。 先改守卫，后重构：守卫先以债务基线/告警模式上线（现有违规 WARN、新增违规 FAIL），保证重构期间“新平铺”立刻可见；每完成一个模块重构就从基线移除该项，最后切严格模式。不先重构——没有守卫就无法证明“已达标”，也无法阻止重构过程再次平铺。 P0 只做：守卫基线 + src/contracts/ + runtime 拆分 + daemon 拆分 + desktop 拆分（含 3 个循环修复）；tasks/benchmarks/report/cli、renderer 子拆分、tests 镜像、文档同步放 P1。 未验证：大规模移动的测试导入 churn、rename-only diff 是否可评审、Electron/dev-server 移动后 smoke、与 task-83 等并行改动的冲突，见 §9。 2. 现状事实（2026-11-19 只读核验） 2.1 总量与守卫 指标 值 来源 src TypeScript 文件 123 个 / 12,251 行 文件枚举 tests 文件 50 个 / 7,656 行 AGENTS §4 基线 50 files / 399 tests（2026-11-19） 现有守卫 check-granularity：src ≤300 行、tests ≤400 行、src/* 有 README；check-layout：根白名单/一级目录 README/docs 索引/关键文件 scripts/*.mjs 守卫实测 两者 exit 0（结构性违规不被发现） 2026-11-19 实跑输出 未实现 嵌套目录 README、每目录直接文件上限、五段语料存在性、行数棘轮、导入图/循环依赖、旧路径 shim 规则、src/README 索引完整性 守卫源码 2.2 逐模块现状 模块 直接 .ts 行数 职责混杂点 对外 import（出） 被谁 import（入） 测试引用 daemon 28 3,770 HTTP 路由（api/read/runtime/decision/annotation）+ 持久化 store（command/decision/annotation/workspace）+ 进程生命周期（control/spawn/startup/recovery/drain/supervisor）+ 配置/路径/身份 + DTO runtime(12)、tasks(4)、desktop(1) desktop(9)、runtime(5) 40 处 runtime 13 1,946 DSH session 适配（dsh/lead-session/env/errors）+ 派发/队列/结果（dispatcher/queue/results）+ 切片编排（slice/slice-events/fast/slow/worker-prompt）+ decision client daemon(5)、tasks(2) daemon(12)、desktop(1) 28 处 desktop 10 1,041 Electron 生命周期（main/bootstrap/app-data/single-instance/startup-check）+ daemon 客户端（daemon-session/daemon-close）+ HTTP dev server（dev-server）+ preload/devtools daemon(9)、runtime(1) daemon(1) 25 处 tasks 4 618 任务板状态机（task-board）+ 跨进程锁（board-lock）+ JSONL 仓库（task-store）+ 路径校验（workspace-path） metrics(2) daemon(4)、runtime(2)、benchmarks(1)、cli(2) 12 处 benchmarks 3 470 基准 runner + 任务加载 + 指标重算 config(1)、metrics(2)、report(1)、tasks(1) cli(1)、report(1) 1 处 report 2 365 报告数据装配 + 静态 HTML 渲染 benchmarks(1) benchmarks(1)、cli(1) 0 cli 2 294 CLI 入口 + chorus task 子命令 benchmarks(1)、report(1)、tasks(2) —（外部 bin） 0 config 1 126 运行时配置加载/校验 — benchmarks(1) 1 处 document 2（root） 57 文件总量 已按子角色文件夹拆分（ast/compiler/contract/formats/position/render/source-map/validate），几乎每个子目录有 README 内部为主 desktop renderer 等 37 处 metrics 1 37 事件日志 — benchmarks(2)、tasks(2) — mechanisms/team/traces/review/policy 0 0 只有 README 骨架（未实现） — — — desktop/renderer 16 个直接 JS — 壳/路由/视图/会话/文件/决策/批注混在模块根；ui/ 已分层（24 个 JS） — — 多处 desktop/assets 2 — 缺 README（assets/ui 有） — — —",
+        "domNodes": 2187,
+        "heap": 14866972,
+        "pageErrors": [],
+        "cspViolations": [],
+        "window": {
+          "innerWidth": 1264,
+          "innerHeight": 761,
+          "devicePixelRatio": 1
+        }
+      },
+      "wallMs": 74,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "screenshots/src-module-layout-audit-memoria-vendor-run2.png"
+    },
+    {
+      "run": 3,
+      "cold": false,
+      "ready": {
+        "state": "ready",
+        "startedAt": 2482.5,
+        "readyAt": 2508.7999999523163,
+        "elapsedMs": 26.299999952316284,
+        "blockCount": 58,
+        "engine": "memoria-vendor",
+        "b3Ready": "true"
+      },
+      "snapshot": {
+        "engine": "memoria-vendor",
+        "blockCount": 58,
+        "counts": {
+          "headings": 5,
+          "tables": 2,
+          "tableRows": 20,
+          "math": 0,
+          "mathMarkup": 0,
+          "mermaid": 0,
+          "mermaidRaw": 0,
+          "images": 0,
+          "links": 8,
+          "code": 0,
+          "taskItems": 0,
+          "lists": 1
+        },
+        "blocks": [
+          {
+            "tag": "H1",
+            "type": "",
+            "text": "src 模块目录组织审计与重构方案",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "P",
+            "type": "p",
+            "text": "状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-imp",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "",
+            "text": "1. 结论摘要",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "LI",
+            "type": "li",
+            "text": "规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H2",
+            "type": "",
+            "text": "2. 现状事实（2026-11-19 只读核验）",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H3",
+            "type": "",
+            "text": "2.1 总量与守卫",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "THEAD",
+            "type": "thead",
+            "text": "指标 值 来源",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "H3",
+            "type": "",
+            "text": "2.2 逐模块现状",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "THEAD",
+            "type": "thead",
+            "text": "模块 直接 .ts 行数 职责混杂点 对外 import（出） 被谁 import（入） 测试引用",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          },
+          {
+            "tag": "DIV",
+            "type": "md-window-placeholder",
+            "text": "",
+            "heading": false,
+            "tableRows": 0,
+            "code": false,
+            "math": false,
+            "mermaid": false
+          }
+        ],
+        "text": "src 模块目录组织审计与重构方案 状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-implementer（唯一 src owner）、dev-reviewer（评审重构 diff）、reviewer、后续架构/索引 owner。 关联：../../AGENTS.md §0.5 L12（文件粒度/棘轮）、../../docs/conventions/directory-organization.md（目录契约）、../../docs/design/0015-module-ownership-and-index.md（文件夹=索引锚点）、../../src/README.md（模块清单，已过时）、../../team/module-owners.md、../../scripts/check-granularity.mjs、../../scripts/check-layout.mjs、../architecture/overview.md。 1. 结论摘要 规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。 根因不是“大家不守规范”，是规范没有可执行边界：模块根目录被当作“文件夹语义单元”，文件只是“实现细节”，于是每个功能抽一个文件平铺在模块根；没有“目录直接文件上限/嵌套 README/导入图”守卫，平铺是理性选择。 有 3 个模块级循环依赖：daemon ↔ desktop、daemon ↔ runtime、report ↔ benchmarks；它们不是抽象问题，已经让重构变难（任何移动都可能踩环）。重构必须同时修依赖方向。 目标形态：模块根只放入口（main.ts/preload.ts/index.ts），其余按子角色文件夹承载语义；新建 src/contracts/ 放跨模块协议/DTO；dev-server 从 desktop 移到 daemon/http（它本质是 daemon 的 HTTP 传输层）；command-store/decision 协议上移，消除 runtime→daemon。 先改守卫，后重构：守卫先以债务基线/告警模式上线（现有违规 WARN、新增违规 FAIL），保证重构期间“新平铺”立刻可见；每完成一个模块重构就从基线移除该项，最后切严格模式。不先重构——没有守卫就无法证明“已达标”，也无法阻止重构过程再次平铺。 P0 只做：守卫基线 + src/contracts/ + runtime 拆分 + daemon 拆分 + desktop 拆分（含 3 个循环修复）；tasks/benchmarks/report/cli、renderer 子拆分、tests 镜像、文档同步放 P1。 未验证：大规模移动的测试导入 churn、rename-only diff 是否可评审、Electron/dev-server 移动后 smoke、与 task-83 等并行改动的冲突，见 §9。 2. 现状事实（2026-11-19 只读核验） 2.1 总量与守卫 指标 值 来源 src TypeScript 文件 123 个 / 12,251 行 文件枚举 tests 文件 50 个 / 7,656 行 AGENTS §4 基线 50 files / 399 tests（2026-11-19） 现有守卫 check-granularity：src ≤300 行、tests ≤400 行、src/* 有 README；check-layout：根白名单/一级目录 README/docs 索引/关键文件 scripts/*.mjs 守卫实测 两者 exit 0（结构性违规不被发现） 2026-11-19 实跑输出 未实现 嵌套目录 README、每目录直接文件上限、五段语料存在性、行数棘轮、导入图/循环依赖、旧路径 shim 规则、src/README 索引完整性 守卫源码 2.2 逐模块现状 模块 直接 .ts 行数 职责混杂点 对外 import（出） 被谁 import（入） 测试引用 daemon 28 3,770 HTTP 路由（api/read/runtime/decision/annotation）+ 持久化 store（command/decision/annotation/workspace）+ 进程生命周期（control/spawn/startup/recovery/drain/supervisor）+ 配置/路径/身份 + DTO runtime(12)、tasks(4)、desktop(1) desktop(9)、runtime(5) 40 处 runtime 13 1,946 DSH session 适配（dsh/lead-session/env/errors）+ 派发/队列/结果（dispatcher/queue/results）+ 切片编排（slice/slice-events/fast/slow/worker-prompt）+ decision client daemon(5)、tasks(2) daemon(12)、desktop(1) 28 处 desktop 10 1,041 Electron 生命周期（main/bootstrap/app-data/single-instance/startup-check）+ daemon 客户端（daemon-session/daemon-close）+ HTTP dev server（dev-server）+ preload/devtools daemon(9)、runtime(1) daemon(1) 25 处 tasks 4 618 任务板状态机（task-board）+ 跨进程锁（board-lock）+ JSONL 仓库（task-store）+ 路径校验（workspace-path） metrics(2) daemon(4)、runtime(2)、benchmarks(1)、cli(2) 12 处 benchmarks 3 470 基准 runner + 任务加载 + 指标重算 config(1)、metrics(2)、report(1)、tasks(1) cli(1)、report(1) 1 处 report 2 365 报告数据装配 + 静态 HTML 渲染 benchmarks(1) benchmarks(1)、cli(1) 0 cli 2 294 CLI 入口 + chorus task 子命令 benchmarks(1)、report(1)、tasks(2) —（外部 bin） 0 config 1 126 运行时配置加载/校验 — benchmarks(1) 1 处 document 2（root） 57 文件总量 已按子角色文件夹拆分（ast/compiler/contract/formats/position/render/source-map/validate），几乎每个子目录有 README 内部为主 desktop renderer 等 37 处 metrics 1 37 事件日志 — benchmarks(2)、tasks(2) — mechanisms/team/traces/review/policy 0 0 只有 README 骨架（未实现） — — — desktop/renderer 16 个直接 JS — 壳/路由/视图/会话/文件/决策/批注混在模块根；ui/ 已分层（24 个 JS） — — 多处 desktop/assets 2 — 缺 README（assets/ui 有） — — —",
+        "domNodes": 2187,
+        "heap": 15028032,
+        "pageErrors": [],
+        "cspViolations": [],
+        "window": {
+          "innerWidth": 1264,
+          "innerHeight": 761,
+          "devicePixelRatio": 1
+        }
+      },
+      "wallMs": 76,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "screenshots/src-module-layout-audit-memoria-vendor-run3.png"
+    }
+  ],
+  "createdAt": "2026-11-22T04:08:30.988Z",
+  "readySelfTest": "ready-self-test-memoria-vendor.json",
+  "hotSwitch": {
+    "ready": {
+      "state": "ready",
+      "startedAt": 2637.1999999284744,
+      "readyAt": 2667,
+      "elapsedMs": 29.800000071525574,
+      "blockCount": 58,
+      "engine": "memoria-vendor",
+      "b3Ready": "true"
+    },
+    "snapshot": {
+      "engine": "memoria-vendor",
+      "blockCount": 58,
+      "counts": {
+        "headings": 5,
+        "tables": 2,
+        "tableRows": 20,
+        "math": 0,
+        "mathMarkup": 0,
+        "mermaid": 0,
+        "mermaidRaw": 0,
+        "images": 0,
+        "links": 8,
+        "code": 0,
+        "taskItems": 0,
+        "lists": 1
+      },
+      "blocks": [
+        {
+          "tag": "H1",
+          "type": "",
+          "text": "src 模块目录组织审计与重构方案",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "P",
+          "type": "p",
+          "text": "状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-imp",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "H2",
+          "type": "",
+          "text": "1. 结论摘要",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "LI",
+          "type": "li",
+          "text": "规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "H2",
+          "type": "",
+          "text": "2. 现状事实（2026-11-19 只读核验）",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "H3",
+          "type": "",
+          "text": "2.1 总量与守卫",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "THEAD",
+          "type": "thead",
+          "text": "指标 值 来源",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "H3",
+          "type": "",
+          "text": "2.2 逐模块现状",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "THEAD",
+          "type": "thead",
+          "text": "模块 直接 .ts 行数 职责混杂点 对外 import（出） 被谁 import（入） 测试引用",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        },
+        {
+          "tag": "DIV",
+          "type": "md-window-placeholder",
+          "text": "",
+          "heading": false,
+          "tableRows": 0,
+          "code": false,
+          "math": false,
+          "mermaid": false
+        }
+      ],
+      "text": "src 模块目录组织审计与重构方案 状态：审计+方案（proposed，2026-11-19），只读审计，不改 src；P0/P1 为建议排期。 用途：回答用户“src 很多文件夹没有按规范组织、规范不到位”：给出逐模块现状（直接文件数/职责混杂/依赖面/测试依赖）、目标目录树与逐文件移动映射、迁移顺序与兼容策略、机器守卫建议（先改守卫还是先重构）、P0/P1 切分与每步验收；明确“当前 check-granularity 只查 src/* 直系 README”这一规范缺口。 目标读者：Lead、dev-implementer（唯一 src owner）、dev-reviewer（评审重构 diff）、reviewer、后续架构/索引 owner。 关联：../../AGENTS.md §0.5 L12（文件粒度/棘轮）、../../docs/conventions/directory-organization.md（目录契约）、../../docs/design/0015-module-ownership-and-index.md（文件夹=索引锚点）、../../src/README.md（模块清单，已过时）、../../team/module-owners.md、../../scripts/check-granularity.mjs、../../scripts/check-layout.mjs、../architecture/overview.md。 1. 结论摘要 规范确实没到位，而且守卫在“报绿”：pnpm check 当前通过（实测 check-granularity/check-layout 均 exit 0），但 src/daemon 28 个直接 .ts、src/runtime 13 个、src/desktop 10 个平铺；check-granularity.mjs 只查 src/* 直系目录 README 与单文件行数，不查嵌套目录 README、不查每目录直接文件数、没有实现 L12 声称的“存量行数只减不增”棘轮。 根因不是“大家不守规范”，是规范没有可执行边界：模块根目录被当作“文件夹语义单元”，文件只是“实现细节”，于是每个功能抽一个文件平铺在模块根；没有“目录直接文件上限/嵌套 README/导入图”守卫，平铺是理性选择。 有 3 个模块级循环依赖：daemon ↔ desktop、daemon ↔ runtime、report ↔ benchmarks；它们不是抽象问题，已经让重构变难（任何移动都可能踩环）。重构必须同时修依赖方向。 目标形态：模块根只放入口（main.ts/preload.ts/index.ts），其余按子角色文件夹承载语义；新建 src/contracts/ 放跨模块协议/DTO；dev-server 从 desktop 移到 daemon/http（它本质是 daemon 的 HTTP 传输层）；command-store/decision 协议上移，消除 runtime→daemon。 先改守卫，后重构：守卫先以债务基线/告警模式上线（现有违规 WARN、新增违规 FAIL），保证重构期间“新平铺”立刻可见；每完成一个模块重构就从基线移除该项，最后切严格模式。不先重构——没有守卫就无法证明“已达标”，也无法阻止重构过程再次平铺。 P0 只做：守卫基线 + src/contracts/ + runtime 拆分 + daemon 拆分 + desktop 拆分（含 3 个循环修复）；tasks/benchmarks/report/cli、renderer 子拆分、tests 镜像、文档同步放 P1。 未验证：大规模移动的测试导入 churn、rename-only diff 是否可评审、Electron/dev-server 移动后 smoke、与 task-83 等并行改动的冲突，见 §9。 2. 现状事实（2026-11-19 只读核验） 2.1 总量与守卫 指标 值 来源 src TypeScript 文件 123 个 / 12,251 行 文件枚举 tests 文件 50 个 / 7,656 行 AGENTS §4 基线 50 files / 399 tests（2026-11-19） 现有守卫 check-granularity：src ≤300 行、tests ≤400 行、src/* 有 README；check-layout：根白名单/一级目录 README/docs 索引/关键文件 scripts/*.mjs 守卫实测 两者 exit 0（结构性违规不被发现） 2026-11-19 实跑输出 未实现 嵌套目录 README、每目录直接文件上限、五段语料存在性、行数棘轮、导入图/循环依赖、旧路径 shim 规则、src/README 索引完整性 守卫源码 2.2 逐模块现状 模块 直接 .ts 行数 职责混杂点 对外 import（出） 被谁 import（入） 测试引用 daemon 28 3,770 HTTP 路由（api/read/runtime/decision/annotation）+ 持久化 store（command/decision/annotation/workspace）+ 进程生命周期（control/spawn/startup/recovery/drain/supervisor）+ 配置/路径/身份 + DTO runtime(12)、tasks(4)、desktop(1) desktop(9)、runtime(5) 40 处 runtime 13 1,946 DSH session 适配（dsh/lead-session/env/errors）+ 派发/队列/结果（dispatcher/queue/results）+ 切片编排（slice/slice-events/fast/slow/worker-prompt）+ decision client daemon(5)、tasks(2) daemon(12)、desktop(1) 28 处 desktop 10 1,041 Electron 生命周期（main/bootstrap/app-data/single-instance/startup-check）+ daemon 客户端（daemon-session/daemon-close）+ HTTP dev server（dev-server）+ preload/devtools daemon(9)、runtime(1) daemon(1) 25 处 tasks 4 618 任务板状态机（task-board）+ 跨进程锁（board-lock）+ JSONL 仓库（task-store）+ 路径校验（workspace-path） metrics(2) daemon(4)、runtime(2)、benchmarks(1)、cli(2) 12 处 benchmarks 3 470 基准 runner + 任务加载 + 指标重算 config(1)、metrics(2)、report(1)、tasks(1) cli(1)、report(1) 1 处 report 2 365 报告数据装配 + 静态 HTML 渲染 benchmarks(1) benchmarks(1)、cli(1) 0 cli 2 294 CLI 入口 + chorus task 子命令 benchmarks(1)、report(1)、tasks(2) —（外部 bin） 0 config 1 126 运行时配置加载/校验 — benchmarks(1) 1 处 document 2（root） 57 文件总量 已按子角色文件夹拆分（ast/compiler/contract/formats/position/render/source-map/validate），几乎每个子目录有 README 内部为主 desktop renderer 等 37 处 metrics 1 37 事件日志 — benchmarks(2)、tasks(2) — mechanisms/team/traces/review/policy 0 0 只有 README 骨架（未实现） — — — desktop/renderer 16 个直接 JS — 壳/路由/视图/会话/文件/决策/批注混在模块根；ui/ 已分层（24 个 JS） — — 多处 desktop/assets 2 — 缺 README（assets/ui 有） — — —",
+      "domNodes": 2190,
+      "heap": 18059284,
+      "pageErrors": [],
+      "cspViolations": [],
+      "window": {
+        "innerWidth": 1264,
+        "innerHeight": 761,
+        "devicePixelRatio": 1
+      }
+    },
+    "cache": null
+  },
+  "signature": [
+    "ce24cd62beccb3ca84f0697cb733248a36107cc9f6cc3d5bdd68bebb7b669adc",
+    "ce24cd62beccb3ca84f0697cb733248a36107cc9f6cc3d5bdd68bebb7b669adc",
+    "ce24cd62beccb3ca84f0697cb733248a36107cc9f6cc3d5bdd68bebb7b669adc"
+  ],
+  "status": "measured"
+}

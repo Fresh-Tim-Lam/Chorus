@@ -1,0 +1,421 @@
+{
+  "schema": "exp-002-b4-reviewer-verdict/v1",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "reviewer": "dev-reviewer",
+  "independent": true,
+  "verdict": "blocked",
+  "technicalStatus": "failed",
+  "checks": {
+    "R1": {
+      "rate": 0.8,
+      "passed": 48,
+      "applicable": 60,
+      "pass": false,
+      "checks": [
+        [
+          "preview-and-citation.md:C0:headings>=5",
+          true
+        ],
+        [
+          "preview-and-citation.md:C0:tables>=1",
+          true
+        ],
+        [
+          "preview-and-citation.md:C0:code>=1",
+          true
+        ],
+        [
+          "preview-and-citation.md:C0:links>=1",
+          true
+        ],
+        [
+          "preview-and-citation.md:C1:headings>=5",
+          true
+        ],
+        [
+          "preview-and-citation.md:C1:tables>=1",
+          true
+        ],
+        [
+          "preview-and-citation.md:C1:code>=1",
+          false
+        ],
+        [
+          "preview-and-citation.md:C1:links>=1",
+          true
+        ],
+        [
+          "src-module-layout-audit.md:C0:headings>=5",
+          true
+        ],
+        [
+          "src-module-layout-audit.md:C0:tables>=1",
+          true
+        ],
+        [
+          "src-module-layout-audit.md:C0:code>=1",
+          true
+        ],
+        [
+          "src-module-layout-audit.md:C1:headings>=5",
+          true
+        ],
+        [
+          "src-module-layout-audit.md:C1:tables>=1",
+          true
+        ],
+        [
+          "src-module-layout-audit.md:C1:code>=1",
+          false
+        ],
+        [
+          "multi-workspace.md:C0:headings>=5",
+          true
+        ],
+        [
+          "multi-workspace.md:C0:tables>=1",
+          true
+        ],
+        [
+          "multi-workspace.md:C0:code>=1",
+          true
+        ],
+        [
+          "multi-workspace.md:C1:headings>=5",
+          false
+        ],
+        [
+          "multi-workspace.md:C1:tables>=1",
+          true
+        ],
+        [
+          "multi-workspace.md:C1:code>=1",
+          false
+        ],
+        [
+          "04_第4章_结构化设计方法.md:C0:headings>=10",
+          true
+        ],
+        [
+          "04_第4章_结构化设计方法.md:C0:tables>=1",
+          true
+        ],
+        [
+          "04_第4章_结构化设计方法.md:C0:code>=1",
+          true
+        ],
+        [
+          "04_第4章_结构化设计方法.md:C1:headings>=10",
+          false
+        ],
+        [
+          "04_第4章_结构化设计方法.md:C1:tables>=1",
+          true
+        ],
+        [
+          "04_第4章_结构化设计方法.md:C1:code>=1",
+          false
+        ],
+        [
+          "05_第5章_面向对象方法与UML.md:C0:headings>=10",
+          true
+        ],
+        [
+          "05_第5章_面向对象方法与UML.md:C0:tables>=1",
+          true
+        ],
+        [
+          "05_第5章_面向对象方法与UML.md:C0:code>=1",
+          true
+        ],
+        [
+          "05_第5章_面向对象方法与UML.md:C1:headings>=10",
+          false
+        ],
+        [
+          "05_第5章_面向对象方法与UML.md:C1:tables>=1",
+          false
+        ],
+        [
+          "05_第5章_面向对象方法与UML.md:C1:code>=1",
+          false
+        ],
+        [
+          "10_第10章_软件测试方法.md:C0:headings>=5",
+          true
+        ],
+        [
+          "10_第10章_软件测试方法.md:C0:tables>=1",
+          true
+        ],
+        [
+          "10_第10章_软件测试方法.md:C0:code>=1",
+          true
+        ],
+        [
+          "10_第10章_软件测试方法.md:C1:headings>=5",
+          false
+        ],
+        [
+          "10_第10章_软件测试方法.md:C1:tables>=1",
+          true
+        ],
+        [
+          "10_第10章_软件测试方法.md:C1:code>=1",
+          false
+        ],
+        [
+          "rich.md:C0:headings>=4",
+          true
+        ],
+        [
+          "rich.md:C0:tables>=1",
+          true
+        ],
+        [
+          "rich.md:C0:code>=1",
+          true
+        ],
+        [
+          "rich.md:C0:lists>=2",
+          true
+        ],
+        [
+          "rich.md:C0:taskItems>=2",
+          true
+        ],
+        [
+          "rich.md:C0:links>=1",
+          true
+        ],
+        [
+          "rich.md:C1:headings>=4",
+          true
+        ],
+        [
+          "rich.md:C1:tables>=1",
+          true
+        ],
+        [
+          "rich.md:C1:code>=1",
+          true
+        ],
+        [
+          "rich.md:C1:lists>=2",
+          true
+        ],
+        [
+          "rich.md:C1:taskItems>=2",
+          true
+        ],
+        [
+          "rich.md:C1:links>=1",
+          true
+        ],
+        [
+          "math-mermaid.md:C0:tables>=1",
+          true
+        ],
+        [
+          "math-mermaid.md:C0:code>=1",
+          true
+        ],
+        [
+          "math-mermaid.md:C1:tables>=1",
+          true
+        ],
+        [
+          "math-mermaid.md:C1:code>=1",
+          true
+        ],
+        [
+          "math-mermaid.md:C1:math>=1",
+          true
+        ],
+        [
+          "math-mermaid.md:C1:mermaid>=1",
+          true
+        ],
+        [
+          "images.md:C0:headings>=1",
+          true
+        ],
+        [
+          "images.md:C0:links>=1",
+          true
+        ],
+        [
+          "images.md:C1:headings>=1",
+          true
+        ],
+        [
+          "images.md:C1:links>=1",
+          false
+        ]
+      ],
+      "method": "DOM facts at initial viewport; C1 windowing materializes only visible blocks, so offscreen headings/tables/code are undercounted. Raw rate 80% is not a product-pass/fail until windowing-aware full-document checks are added; blocked as measurement-inconclusive."
+    },
+    "R2": {
+      "pass": true,
+      "failures": [],
+      "readyPass": true,
+      "signaturePass": true
+    },
+    "R3": {
+      "self": {
+        "schema": "exp-002-b4-signature-self-test/v1",
+        "evidenceRoot": "evidence/EXP-002/B4",
+        "expId": "EXP-002",
+        "phase": "B4",
+        "cases": {
+          "G-a": true,
+          "G-b": true,
+          "G-d": true,
+          "G-e": true,
+          "G-c": true,
+          "synthetic-G-a..G-e": true
+        },
+        "pass": true
+      },
+      "sabotage": {
+        "schema": "exp-002-b4-sabotage/v1",
+        "evidenceRoot": "evidence/EXP-002/B4",
+        "expId": "EXP-002",
+        "phase": "B4",
+        "ok": true,
+        "cases": [
+          {
+            "id": "no-normalize-random-id",
+            "expected": "FAIL",
+            "badPath": "diff",
+            "actual": "diff",
+            "detected": true,
+            "note": "random MJX/block ids must be stripped; bad comparator would diff equal content"
+          },
+          {
+            "id": "schema-error-as-match",
+            "expected": "FAIL",
+            "badPathWouldPass": true,
+            "guardedStatus": "schema_error",
+            "actual": "FAIL",
+            "detected": true,
+            "note": "missing projection field must be schema_error, never match"
+          }
+        ]
+      }
+    },
+    "R4": {
+      "manifestPass": true
+    },
+    "R5": "all conclusions bound to evidence/EXP-002/B4; runner temp in artifacts/work"
+  },
+  "credentials": {
+    "gpuWebgl": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chorus/0.0.0 Chrome/152.0.7977.130 Electron/44.7.0 Safari/537.36",
+    "devicePixelRatio": 1,
+    "inner": [
+      1264,
+      761
+    ],
+    "title": "Chorus",
+    "url": "http://localhost:5178/#/workspace",
+    "electron": "44.7.0"
+  },
+  "mode": "real",
+  "b3": {
+    "source": "artifacts/experiments/EXP-002/b3-metrics.json",
+    "rerun": false,
+    "e2c1": {
+      "samples": 1,
+      "exact": 0,
+      "block": 1,
+      "falseExact": 0,
+      "mismatch": 0,
+      "token": "@tests/fixtures/reading/rich.md#L8",
+      "textPreserved": true,
+      "sha256Prefix": "50bf89f6c72f7ca9",
+      "precision": "block",
+      "staleDetection": "not-measured",
+      "pass": true
+    },
+    "e2c2": {
+      "samples": 2,
+      "aligned": 2,
+      "alignmentRate": 1,
+      "sourceToPreviewLine": "17",
+      "previewToSourceLine": "12",
+      "echoSuppressed": 0,
+      "loops": 0,
+      "pass": true
+    },
+    "e2p3": {
+      "fixture": "tests/fixtures/reading/window-large.md",
+      "blocks": 165,
+      "materializedInitial": 50,
+      "materializedAfterScroll": 83,
+      "placeholdersInitial": 115,
+      "placeholdersAfterScroll": 82,
+      "materializeRatio": 0.30303030303030304,
+      "c0Baseline": "not-measured",
+      "note": "单次滚动初测；相对 C0 阈值、heap/DOM≤2×C0 需 B4 多 fixture 采集",
+      "pass": "inconclusive"
+    },
+    "conclusion": "initial-pass",
+    "protocolThreshold": "30 selections; false-exact=0; exact+block>=95%; stale=100%",
+    "meetsProtocol": false
+  },
+  "t1": {
+    "typecheck": {
+      "tail": "pnpm.exe : $ tsc -p tsconfig.json --noEmit\nAt C:\\Users\\Lam Tim\\AppData\\Local\\pnpm\\bin\\pnpm.ps1:14 char:3\n+   & \"$basedir/../global/v11/933b1afb8467659abb23695dcb8cd7f3bad564cb2 ...\n+   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    + CategoryInfo          : NotSpecified: ($ tsc -p tsconfig.json --noEmit:String) [], RemoteException\n    + FullyQualifiedErrorId : NativeCommandError\n ",
+      "seconds": 2,
+      "exit": 0
+    },
+    "build": {
+      "tail": "pnpm.exe : $ tsc -p tsconfig.json\nAt C:\\Users\\Lam Tim\\AppData\\Local\\pnpm\\bin\\pnpm.ps1:14 char:3\n+   & \"$basedir/../global/v11/933b1afb8467659abb23695dcb8cd7f3bad564cb2 ...\n+   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    + CategoryInfo          : NotSpecified: ($ tsc -p tsconfig.json:String) [], RemoteException\n    + FullyQualifiedErrorId : NativeCommandError\n ",
+      "seconds": 2.4,
+      "exit": 0
+    },
+    "check": {
+      "tail": "+   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    + CategoryInfo          : NotSpecified: ($ node scripts/...-src-layout.mjs:String) [], RemoteException\n    + FullyQualifiedErrorId : NativeCommandError\n \nversion OK: 0.0.0\nlayout check FAILED（1 项）：\n  - 根目录越权条目：evidence（应归位到对应子目录或更新白名单并说明理由）\n[ELIFECYCLE] Command failed with exit code 1.",
+      "seconds": 0.8,
+      "exit": 1
+    },
+    "test": {
+      "tail": " ✓ tests/unit/document/document-file-navigation.test.ts (1 test) 3ms\n ✓ tests/unit/n1-runner.test.ts (1 test) 248ms\n\n Test Files  99 passed (99)\n      Tests  706 passed (706)\n   Start at  12:07:44\n   Duration  5.78s (transform 6.24s, setup 0ms, collect 18.88s, tests 14.78s, environment 38ms, prepare 32.81s)\n",
+      "seconds": 7,
+      "exit": 0
+    }
+  },
+  "t1Pass": false,
+  "l6": "pending-user",
+  "stopConditions": [
+    "E2-R1 below 0.90 (80%)",
+    "E2-P3 heap/DOM >2×C0 or >120k nodes",
+    "E2-T1 gate failed: pnpm check root evidence entry not whitelisted"
+  ],
+  "blockers": [
+    "user L6 not completed",
+    "P1 values are first-open in one process per arm; strict per-fixture cold-start definition not met (measurement limitation)",
+    "B3 E2-C1 is initial/partial (not 30 selections/stale 100); B4 consumes as provided, does not rerun",
+    "E2-T1 gate failed: pnpm check reports root entry evidence not whitelisted (evidence path migration needs check-layout allowance)"
+  ],
+  "conclusion": "B4 blocked: user L6 pending; R1 windowing-aware measurement incomplete; P3 >2x threshold; T1 check failed (evidence whitelist); P1 strict cold not established; B3 E2-C1 initial/partial. No B4/EXP accept.",
+  "evidence": [
+    "b4-metrics.json",
+    "b4-report.md",
+    "manifest-before.json",
+    "manifest-after.json",
+    "env.json",
+    "result-*.json",
+    "screenshots/",
+    "ready-self-test/",
+    "signature/",
+    "sabotage/",
+    "security/",
+    "l6.json",
+    "limitations.md"
+  ],
+  "createdAt": "2026-11-22T04:11:26.240Z"
+}

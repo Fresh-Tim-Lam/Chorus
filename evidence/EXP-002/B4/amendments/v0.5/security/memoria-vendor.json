@@ -1,0 +1,19 @@
+{
+  "schema": "exp-002-b4-security/v2",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "mode": "real",
+  "arm": "memoria-vendor",
+  "ready": true,
+  "xssGlobal": null,
+  "scripts": 0,
+  "eventAttrs": 0,
+  "iframes": 0,
+  "svg": 0,
+  "unsafeUrls": 0,
+  "cspViolations": [],
+  "pageErrors": [],
+  "pass": true,
+  "createdAt": "2026-11-22T14:10:44.518Z"
+}
