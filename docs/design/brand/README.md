@@ -1,4 +1,4 @@
-﻿# docs/design/brand/ — 品牌与视觉设计（设计小组）
+# docs/design/brand/ — 品牌与视觉设计（设计小组）
 
 > **用途**：Chorus 的品牌、图标、视觉语言、桌面壳品牌资产的**唯一设计源**；由设计小组产出，用户选择，Lead 只做协调与验收。
 > **目标读者**：用户、设计小组、Lead、桌面壳实现者。
@@ -29,6 +29,7 @@
 | [`sidebar-toggle-and-evidence-link-fix.md`](sidebar-toggle-and-evidence-link-fix.md) | **Activity 展缩 + 证据链接（task-191）**：顶部 36px toggle/DOM/aria/窄窗 forced/Activity 保持折叠；DecisionPage 证据复用 `.agent-file-list/.agent-file-link` + 文件图标/截断/tooltip | 设计审计 2026-11-21（待 dev 实现；批注 open） |
 | [`activity-expand-and-hover-fix.md`](activity-expand-and-hover-fix.md) | **Activity 点击展开 + hover（task-193）**：collapsed 点 Activity 自动展开+owner；expanded 只切；窄窗 forced 不展开；hover/focus/selected/disabled/badge 状态 token；PRI-14 | 设计审计 2026-11-22（待 dev 实现；批注 open） |
 | [`toc-sticky-and-freeform-inline-fix.md`](toc-sticky-and-freeform-inline-fix.md) | **FilePage TOC + 自由填写（task-197）**：TOC sticky rail/折叠/窄窗/aria；freeform textarea 常驻、输入即选中、A/B/C 保留草稿 | 设计审计 2026-11-22（待 dev 实现；批注 open） |
+| [`preview-source-split-placement.md`](preview-source-split-placement.md) | **FilePage 源码/预览/分栏（task-234）**：顶部 reader toolbar 三控件；删除底部源码 details；窄窗/TOC/键盘/tooltip | 设计审计 2026-11-23（待 dev 实现；批注 open） |
 | [`frontend-tooltip-hover-v1.md`](frontend-tooltip-hover-v1.md) | **UI Chrome v1.0（task-159，confirmed）**：PRI-14 唯一 tooltip；原生 `title=` 存量审计；hover 允许/禁止清单；Activity/tab/truncated/icon 迁移 | v1.0 已确认 2026-11-21 |
 | [`intent-contract-ia-v08.md`](intent-contract-ia-v08.md) | **Intent Contract v1.1（task-147，confirmed）**：A1–A7 继承；主区双页、每种 PageType 唯一、Dual 双类型、File tabs、Agent 原地更新；B1–B5 为必然结果；user quote“双页可存在，Agent 类型最多一个”；hash 见 §12 | 已确认 2026-11-21（Page 规则） |
 | [`intent-contract-ia-v07.md`](intent-contract-ia-v07.md) | **Intent Contract v1.0（task-144/145，confirmed）**：主区 Contract、单 Agent、文件树 context、A1–A7；作为 v1.1 的 confirmed 基线 | 已确认 2026-11-20（历史基线） |
