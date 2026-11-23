@@ -1,12 +1,11 @@
 /** DecisionRequest 输入校验（S3-3d）：只接受结构化字段，校验长度/选项/敏感信息；视觉交互另行设计。 */
 import { DECISION_ACTIONS, DECISION_CATEGORIES, DECISION_KINDS, DECISION_RISK_LEVELS } from './protocol.js';
+import { validateEvidence } from './evidence-location-validation.js';
 import type {
   DecisionAction,
   DecisionCancelInput,
   DecisionCategory,
   DecisionDefaultAction,
-  DecisionEvidence,
-  DecisionEvidenceLocator,
   DecisionInput,
   DecisionKind,
   DecisionOption,
@@ -57,16 +56,10 @@ const MAX_OPTION_LABEL = 120;
 const MAX_OPTION_DETAIL = 500;
 const MAX_RECOMMENDATION = 500;
 const MAX_RISK_TEXT = 1000;
-const MAX_EVIDENCE = 10;
-const MAX_EVIDENCE_LABEL = 120;
-const MAX_EVIDENCE_EXCERPT = 1000;
-const MAX_EVIDENCE_PATH = 500;
 const MAX_NOTE = 2000;
 const MAX_CANCEL_REASON = 1000;
 const MAX_ACTOR = 100;
 const MAX_OPTIONS = 8;
-const MAX_LINE = 1_000_000;
-const BLOCK_ID_RE = /^[A-Za-z0-9._:-]{1,120}$/;
 
 function fail<T>(detail: string): DecisionValidation<T> {
   return { ok: false, detail };
@@ -140,7 +133,7 @@ export function validateDecisionInput(value: unknown, now: number): DecisionVali
     if (value.risk.reversible !== undefined && typeof value.risk.reversible !== 'boolean') return fail('risk.reversible must be boolean');
     risk = { level: level as DecisionRisk['level'], ...(impact ? { impact } : {}), ...(notes ? { notes } : {}), ...(value.risk.reversible === undefined ? {} : { reversible: value.risk.reversible as boolean }) };
   }
-  const evidenceValidation = validateEvidence(value.evidence);
+  const evidenceValidation = validateEvidence(value.evidence, category === 'test' ? 'test' : 'product');
   if (!evidenceValidation.ok) return evidenceValidation;
   let expiresAt: number | undefined;
   if (value.expiresAt !== undefined) {
@@ -209,51 +202,6 @@ function validateOptions(value: unknown): DecisionValidation<DecisionOption[]> {
   }
   return { ok: true, value: options };
 }
-
-function validateEvidence(value: unknown): DecisionValidation<DecisionEvidence[]> {
-  if (value === undefined) return { ok: true, value: [] };
-  if (!Array.isArray(value) || value.length > MAX_EVIDENCE) return fail(`evidence must be an array of <=${MAX_EVIDENCE}`);
-  const evidence: DecisionEvidence[] = [];
-  for (const [index, item] of value.entries()) {
-    if (!isRecord(item)) return fail(`evidence[${index}] must be an object`);
-    const label = readString(item, 'label', 1, MAX_EVIDENCE_LABEL);
-    if (label === null) return fail(`evidence[${index}].label must be 1..${MAX_EVIDENCE_LABEL} chars`);
-    const pathValue = readOptionalString(item, 'path', MAX_EVIDENCE_PATH);
-    const excerpt = readOptionalString(item, 'excerpt', MAX_EVIDENCE_EXCERPT);
-    if (pathValue === null || excerpt === null) return fail(`evidence[${index}] path/excerpt too long`);
-    const location = validateEvidenceLocation(item.location, index);
-    if (!location.ok) return location;
-    evidence.push({ label, ...(pathValue ? { path: pathValue } : {}), ...(excerpt ? { excerpt } : {}), ...(location.value === undefined ? {} : { location: location.value }) });
-  }
-  return { ok: true, value: evidence };
-}
-
-function readLineNumber(value: unknown): number | null {
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > MAX_LINE) return null;
-  return value;
-}
-
-/** 行/块定位：非法锚点直接失败（不静默丢弃，避免伪造定位）。 */
-function validateEvidenceLocation(value: unknown, index: number): DecisionValidation<DecisionEvidenceLocator | undefined> {
-  if (value === undefined) return { ok: true, value: undefined };
-  if (!isRecord(value)) return fail(`evidence[${index}].location must be an object`);
-  const startLine = value.startLine === undefined ? undefined : readLineNumber(value.startLine);
-  const endLine = value.endLine === undefined ? undefined : readLineNumber(value.endLine);
-  if (value.startLine !== undefined && startLine === null) return fail(`evidence[${index}].location.startLine must be a positive integer`);
-  if (value.endLine !== undefined && endLine === null) return fail(`evidence[${index}].location.endLine must be a positive integer`);
-  if (endLine !== undefined && endLine !== null && (startLine === undefined || startLine === null)) return fail(`evidence[${index}].location.endLine requires startLine`);
-  if (typeof startLine === 'number' && typeof endLine === 'number' && endLine < startLine) return fail(`evidence[${index}].location.endLine must be >= startLine`);
-  let blockId: string | undefined;
-  if (value.blockId !== undefined) {
-    if (typeof value.blockId !== 'string' || !BLOCK_ID_RE.test(value.blockId)) return fail(`evidence[${index}].location.blockId must match ${BLOCK_ID_RE}`);
-    blockId = value.blockId;
-  }
-  const start = typeof startLine === 'number' ? startLine : undefined;
-  const end = typeof endLine === 'number' ? endLine : undefined;
-  if (start === undefined && blockId === undefined) return fail(`evidence[${index}].location requires startLine or blockId`);
-  return { ok: true, value: { ...(start === undefined ? {} : { startLine: start }), ...(end === undefined ? {} : { endLine: end }), ...(blockId === undefined ? {} : { blockId }) } };
-}
-
 
 export function validateDecisionResolve(value: unknown): DecisionValidation<DecisionResolveInput> {
   if (!isRecord(value)) return fail('body must be a JSON object');

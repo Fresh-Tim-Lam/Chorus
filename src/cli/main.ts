@@ -11,7 +11,7 @@ import { runBenchmark } from '../benchmarks/runner.js';
 import { writeReport } from '../report/html.js';
 import { runTaskCommand } from './task-command.js';
 import { runPreReadCommand } from './pre-read/command.js';
-import { runEvidenceCommand } from './evidence/command.js';
+import { runEvidenceCommand } from './evidence/command.js'; import { runDecisionCommand } from './decision/command.js';
 import { parseBenchmarkArgs } from './args/benchmark-args.js';
 
 function main(): void {
@@ -20,6 +20,7 @@ function main(): void {
     runTaskCommand(rest);
     return;
   }
+  if (command === 'decision') { void runDecisionCommand(rest); return; }
   if (command === 'evidence') {
     const result = runEvidenceCommand(rest);
     for (const line of result.stdout) console.log(line);
@@ -50,6 +51,7 @@ function main(): void {
     console.error('       chorus report --run <run-dir> [--tasks FILE]');
     console.error('       chorus task create --title <t> [--acceptance <a>] [--write-scope <p>]...');
     console.error('       chorus pre-read summary submit|approve|deprecate|list ...');
+    console.error('       chorus decision create --file <decision.json> [--base-url URL]');
     console.error('       chorus evidence rebind --path <workspace-relative-path> [--root DIR]');
     console.error('       chorus task list [--json] | show <id> | claim <id> --agent <n> | complete <id> --agent <n> --evidence <p>...');
     process.exitCode = 2;

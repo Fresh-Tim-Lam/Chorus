@@ -124,7 +124,7 @@ describe('decision validation', () => {
         options: [{ id: 'a', label: '发布' }, { id: 'b', label: '等待' }],
         recommendation: { optionId: 'a', why: '用户等待中' },
         risk: { level: 'high', irreversible: false },
-        evidence: [{ label: '测试报告', path: 'artifacts/report.md' }],
+        evidence: [{ label: '测试报告', path: 'artifacts/report.md', location: { startLine: 1 } }],
         expiresAt: 2000,
       },
       1000,

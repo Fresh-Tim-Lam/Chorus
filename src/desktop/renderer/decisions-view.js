@@ -100,7 +100,7 @@ function evidenceBlock(evidence, workspaceId = '') {
     const path = normalizeEvidencePath(anchor.path);
     const label = escapeHtml(item.label ?? item.path ?? '证据');
     const content = path && workspaceId ? `<button class="agent-file-link" type="button"${evidenceLinkAttrs(path, workspaceId, anchor.location, item.excerpt, item.label, item.binding)}><span class="agent-file-link-icon" aria-hidden="true">${icon('evidence-file', 16)}</span><span class="agent-file-link-text">${label}</span>${evidenceBadge(anchor.location)}</button>` : `${label}${path ? '' : '<span class="muted decision-evidence-unavailable" data-evidence-unavailable data-testid="decision-evidence-unavailable">路径不可用</span>'}`;
-    return `<li>${content}${item.excerpt ? `<p class="muted">${escapeHtml(item.excerpt)}</p>` : ''}</li>`;
+    return `<li>${content}${item.legacyLocateByExcerpt === true ? '<span class="muted decision-evidence-legacy-shape" data-evidence-legacy-shape data-testid="decision-evidence-legacy-shape">历史形状测试证据</span>' : ''}${item.excerpt ? `<p class="muted">${escapeHtml(item.excerpt)}</p>` : ''}</li>`;
   }).join('')}</ul>`;
 }
 

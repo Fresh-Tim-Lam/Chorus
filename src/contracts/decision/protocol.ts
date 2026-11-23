@@ -40,7 +40,7 @@ export interface DecisionEvidence {
   label: string;
   path?: string;
   excerpt?: string;
-  location?: DecisionEvidenceLocator;
+  location?: DecisionEvidenceLocator; legacyLocateByExcerpt?: true; // D-140：仅 test 历史形状证据可标记；产品必须有 location
 }
 
 export interface DecisionRequestedBy {
