@@ -200,7 +200,7 @@ chorus decision evidence --citation '@docs/x.md#L12-L30'
 7. **tests**：裸 path 拒绝、带行号通过、legacy 读取标记、URL 拒绝、`path#L` 解析、越界不 clamp、跨工作区包装、excerpt 不参与定位。
 8. **docs**：本文件 + Part B 交叉链接；索引更新。
 
-## 9. 待用户/Lead 确认
+## 9. 用户/Lead 确认（D-114，全部按推荐）
 
 | # | 问题 | 推荐 |
 |---|---|---|
@@ -215,4 +215,4 @@ chorus decision evidence --citation '@docs/x.md#L12-L30'
 
 | 日期 | 版本 | 变更 | 作者 |
 |---|---|---|---|
-| 2026-11-23 | v1 | 首版（task-249）：excerpt 降级为历史兼容/展示；新证据 path⇒location 硬约束与 `schema_error`；legacy 标记与只读 fallback；URL/纯文本规则；workspace/evidenceRoot 关系；authoring 流程（UI/CLI/agent）；P0/P1/回滚；dev 清单；EL1–EL6 待确认 | product-architect |
+| 2026-11-23 | v1 | 首版（task-249）：excerpt 降级为历史兼容/展示；新证据 path⇒location 硬约束与 `schema_error`；legacy 标记与只读 fallback；URL/纯文本规则；workspace/evidenceRoot 关系；authoring 流程（UI/CLI/agent）；P0/P1/回滚；dev 清单；EL1–EL6 已由 D-114 全部按推荐确认 | product-architect |
