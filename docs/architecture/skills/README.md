@@ -2,8 +2,8 @@
 
 > **用途**：定义 **Chorus 自有的可复用程序性知识（Skill）** 与 **实验（EXP）消费方式**：Skill 注册/版本/状态/证据/reviewer verdict，EXP 如何在预注册中声明使用 Skill；明确**不是 DSH `~/.agents/skills` 宿主技能**。首个 Skill：`cdp-real-machine-evaluation`（见 [`cdp-real-machine-evaluation.md`](cdp-real-machine-evaluation.md)）。
 > **目标读者**：Lead、用户、dev-implementer、dev-reviewer、实验负责人、后续 runtime/skill loader 实现者。
-> **关联文档**：[`../concepts/skill-tool-agent-capability.md`](../concepts/skill-tool-agent-capability.md)（Skill/Tool/Agent/Capability 定义）、[`../../experiments/exp-002-memoria-preview-protocol.md`](../../experiments/exp-002-memoria-preview-protocol.md)（首个验证消费者）、[`../../experiments/experiment-log.md`](../../experiments/experiment-log.md)、[`../../research/memoria-cdp/report.md`](../../research/memoria-cdp/report.md)、[`../../conventions/review-protocol.md`](../../conventions/review-protocol.md)、[`../../../AGENTS.md`](../../../AGENTS.md) §4/§7、[`../../design/0013-agent-skill-and-worklog.md`](../../design/0013-agent-skill-and-worklog.md)（团队 skill 提议）。
-> **状态**：机制设计 v0.2（2026-11-22，product-architect，task-215/216；task-217 证据根迁移）；**SK1–SK6 已拍板**（见 §10）；**只文档，未实现**；首个 skill 仍为 `draft`，**尚未 bootstrap 成 `active`**；EXP-002 的 `uses_skills` 正式登记**等 B4 文档收口后再做**（当前未登记，避免与 B4 写域冲突）。
+> **关联文档**：[`../concepts/skill-tool-agent-capability.md`](../concepts/skill-tool-agent-capability.md)（Skill/Tool/Agent/Capability 定义）、[`cdp-real-machine-evaluation-bootstrap.md`](cdp-real-machine-evaluation-bootstrap.md)（首个 Skill bootstrap 证据链/verdict）、[`../../experiments/exp-002-memoria-preview-protocol.md`](../../experiments/exp-002-memoria-preview-protocol.md)（首个验证消费者）、[`../../experiments/experiment-log.md`](../../experiments/experiment-log.md)、[`../../research/memoria-cdp/report.md`](../../research/memoria-cdp/report.md)、[`../../conventions/review-protocol.md`](../../conventions/review-protocol.md)、[`../../../AGENTS.md`](../../../AGENTS.md) §4/§7、[`../../design/0013-agent-skill-and-worklog.md`](../../design/0013-agent-skill-and-worklog.md)（团队 skill 提议）。
+> **状态**：机制设计 v0.3（2026-11-23，product-architect，task-215/216/217/240）；**SK1–SK6 已拍板**（见 §10）；**只文档，未实现**；首个 skill `cdp-real-machine-evaluation` **已 bootstrap 为 `active`（仅 P0 文档/命令模板，无 runner/loader/自动注入）**，见 [`cdp-real-machine-evaluation-bootstrap.md`](cdp-real-machine-evaluation-bootstrap.md)；EXP-002 的 `uses_skills` 正式登记仍待 EXP 负责人补（当前未登记）。
 
 ## 1. 职责
 
@@ -59,7 +59,9 @@
 
 | skill id | version | status | owner | 触发 | 输出 | 使用方 |
 |---|---|---|---|---|---|---|
-| [`cdp-real-machine-evaluation`](cdp-real-machine-evaluation.md) | v0.2 | **draft（未 bootstrap）** | product-architect（author）；dev-reviewer 独立评审（SK4） | 需要 CDP 真机/浏览器验收证据的 UI/渲染/交互/实验 B4 | evidence JSON/截图/DOM/签名自证/sabotage/ready 自测/reviewer verdict；默认证据根 `evidence/<exp>/<phase>/` | **EXP-002（首个验证消费者；`uses_skills` 待 B4 收口后正式登记）** |
+| [`cdp-real-machine-evaluation`](cdp-real-machine-evaluation.md) | v0.2 | **active（bootstrap；P0 文档/命令模板）** | product-architect（author）；dev-reviewer 独立评审（SK4） | 需要 CDP 真机/浏览器验收证据的 UI/渲染/交互/实验 B4 | evidence JSON/截图/DOM/签名自证/sabotage/ready 自测/reviewer verdict；默认证据根 `evidence/<exp>/<phase>/` | **EXP-002（首个验证消费者；`uses_skills` 正式登记仍待补）** |
+
+> bootstrap 证据/verdict：见 [`cdp-real-machine-evaluation-bootstrap.md`](cdp-real-machine-evaluation-bootstrap.md)（B4 v0.13 reviewer accept、EXP-002 accept D-108、失败模式复盘、缺口）。active 仅表示可被显式引用为 P0 方法；**不表示 runtime 已实现/EXP-002 已登记/用户已验收产品**。
 
 > 注册表规则（已拍板）：SK1 先 docs、runtime 另切片；SK2 首个 Skill 晋升需 EXP-002 + dev-reviewer + 失败模式复盘；SK3 CDP 真机实验强制 `uses_skills`；SK4 reviewer=dev-reviewer；SK5 不桥接 DSH；SK6 P0 只文档/命令模板、不做 runner。
 
@@ -88,7 +90,7 @@ interface ChorusSkillRecord {
 ```
 
 - 生命周期：`candidate`（≥1 次实践）→ `draft`（本文）→ `review`（非作者评审）→ `active`（可被任务/EXP 显式引用）→ `deprecated`（保留原因）。
-- **晋升门槛（SK2 已拍板）**：正常仍 ≥2 成功 + ≥1 失败复盘 + 证据 + reviewer；**首个 Skill 例外**：必须 **EXP-002 B4 完成 + dev-reviewer verdict + 失败模式复盘** 才能 `active`；当前仍 `draft`，未 bootstrap。
+- **晋升门槛（SK2 已拍板）**：正常仍 ≥2 成功 + ≥1 失败复盘 + 证据 + reviewer；**首个 Skill 例外**：必须 **EXP-002 B4 完成 + dev-reviewer verdict + 失败模式复盘** 才能 `active`；**2026-11-23 已按 bootstrap 证据升为 active（P0 文档/命令模板）**，见 bootstrap 文档；缺口/回退见其 §5/§8。
 - **SK4 已拍板**：reviewer 由 dev-reviewer 独立评审，作者不得自评。
 - **SK6 已拍板**：P0 Skill 只文档/命令模板，不做可执行 runner；runner 归实验/工具/后续切片。
 - 版本：内容变更 `v0.x+1`；破坏性变更说明兼容/迁移；`active` 后旧版本保留，引用必须带 version。
@@ -116,7 +118,7 @@ skill_evidence_refs: []    # 由实验执行后回填
 - EXP 的 reviewer verdict（实验复核）与 Skill 的 reviewer verdict（方法合规）分开；两者都不能替代 L6 用户验收。
 - **SK3 已拍板**：CDP 真机实验**强制**在预注册声明 `uses_skills`；无记录不得声称使用/符合 skill。
 - **SK5 已拍板**：**不桥接 DSH 宿主 skill**；Chorus Skill 项目资产独立，P1 再议导入也不得混同。
-- **EXP-002 登记时机**：EXP-002 B4 的 `uses_skills` **正式登记等 B4 文档收口后再做**（当前 B4 正在写 `docs/experiments`，本任务不改该目录，避免写域冲突）；当前仅为**拟绑定**，不是已登记。
+- **EXP-002 登记时机**：EXP-002 B4 已收口，但 `docs/experiments` 的 `uses_skills` 正式登记**仍待 EXP 负责人/Lead 补**（本任务只写 skills，不改实验目录；当前仅为**拟绑定**，不是已登记）。
 - 首个验证消费者：**EXP-002 B4** 拟声明 `uses_skills: [cdp-real-machine-evaluation@v0.2]`；Skill 只覆盖 CDP/真机证据纪律，不改变 EXP-002 的 B/C 臂、E2 指标、停止条件。
 
 ## 9. 证据与状态规则
@@ -131,18 +133,19 @@ skill_evidence_refs: []    # 由实验执行后回填
 | # | 决定 | 影响/状态 |
 |---|---|---|
 | **SK1** | 先 docs；runtime 另切片 | 当前只在 `docs/architecture/skills/`，不建 loader/自动注入 |
-| **SK2** | 首个 Skill bootstrap 需 EXP-002 + dev-reviewer + 失败模式复盘 | Skill 仍 `draft`，**未 active**；满足后才晋升 |
-| **SK3** | CDP 真机实验强制 `uses_skills` | EXP 协议必须登记；当前 EXP-002 尚未正式登记（等 B4 收口） |
+| **SK2** | 首个 Skill bootstrap 需 EXP-002 + dev-reviewer + 失败模式复盘 | **2026-11-23 已 bootstrap 为 active（P0 文档/命令模板）**；证据见 bootstrap 文档 |
+| **SK3** | CDP 真机实验强制 `uses_skills` | EXP 协议必须登记；EXP-002 尚未正式登记（待 EXP 负责人补） |
 | **SK4** | reviewer = dev-reviewer | 作者不得自评；verdict 见 skill 文档 §8 |
 | **SK5** | 不桥接 DSH 宿主 skill | Chorus Skill 独立资产；不写/不依赖 `~/.agents/skills` |
 | **SK6** | P0 只文档/命令模板，不做 runner | Skill 不执行；runner 归实验/工具/后续切片 |
 
-> 状态总结：**机制已确认；首个 Skill `draft`、未 bootstrap；EXP-002 B4 的 `uses_skills` 正式登记待 B4 收口后补，当前没有“已 active/已登记”事实。**
+> 状态总结：**机制已确认；首个 Skill 已于 2026-11-23 bootstrap 为 active（仅 P0 文档/命令模板）**；runtime/loader 仍未实现；EXP-002 的 `uses_skills` 正式登记仍待补；“active”不等于 EXP 已登记或用户验收。
 
 ## 变更记录
 
 | 日期 | 版本 | 变更 | 作者 |
 |---|---|---|---|
 | 2026-11-22 | v0 | 首版（task-215）：Chorus Skill 注册表/职责/边界/依赖/设计取舍/约束、记录字段与生命周期、EXP 消费模板、证据规则、待拍板；首个 skill 登记为 draft | product-architect |
-| 2026-11-22 | v0.1 | task-216：SK1–SK6 全部标为 **[已拍板]**（docs 先行/runtime 另切片、首个 skill 晋升门槛、CDP 强制 uses_skills、reviewer=dev-reviewer、不桥接 DSH、P0 无 runner）；skill 仍 draft 未 bootstrap；EXP-002 的 uses_skills 等 B4 收口后登记（当前拟绑定，未改 docs/experiments） | product-architect |
-| 2026-11-22 | v0.2 | task-217：默认证据根改为 `evidence/<exp-id>/<phase>/`（CDP6，不得默认 artifacts）；EXP 消费模板/证据规则同步；skill 版本 v0.2；CDP3/CDP4 在 skill 内标“Lead 按解释记录，待用户复核” | slow-leader |
+| 2026-11-22 | v0.1 | task-216：SK1–SK6 全部标为 **[已拍板]**；skill 仍 draft 未 bootstrap；EXP-002 uses_skills 等 B4 收口后登记 | product-architect |
+| 2026-11-22 | v0.2 | task-217：默认证据根改为 `evidence/<exp-id>/<phase>/`（CDP6）；EXP 消费模板/证据规则同步；skill 版本 v0.2；CDP3/CDP4 在 skill 内标“Lead 按解释记录，待用户复核” | slow-leader |
+| 2026-11-23 | v0.3 | task-240：首个 Skill bootstrap 为 **active（P0 文档/命令模板）**；新增 `cdp-real-machine-evaluation-bootstrap.md`（证据链/SK2/R1–R5/失败模式/缺口/kill switch/reviewer/引用）；EXP-002 `uses_skills` 仍待登记 | product-architect |

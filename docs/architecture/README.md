@@ -82,8 +82,9 @@
 | [`agent/decision-workspace-scope.md`](agent/decision-workspace-scope.md) | 跨工作区拍板契约：**控制面枚举 root、读各自 decisions.jsonl、按 (workspaceId,id) 包装合并**；所有工作区名字/真实计数/筛选；在线 resolve、离线仅看；不改 schema/journal、renderer 不写 JSONL；W1–W8 | 契约 v2 | product-architect |
 | [`agent/acceptance-decision-loop.md`](agent/acceptance-decision-loop.md) | **验收项事件闭环（task-202/203）**：用户变更→task.completed→agent 生成 Acceptance Decision（kind `acceptance` + payload）→进 Decisions 屏/DecisionPage；user 唯一审批，completed≠accepted；blocking 条件化/CDP 预检/失败 todo/过期 SLA/步骤结果 P0-P1；AD1–AD12 | 设计 v1 | product-architect |
 | [`agent/pre-read-seminar-brief.md`](agent/pre-read-seminar-brief.md) | 研讨素材：目标/必答问题、五层、Protocol/摘要/skill/上下文/例子、E1–E6 触发、边界、Q2/Q3/协议实验、议程、Top 14 分歧 | 研讨素材 v0.3 | product-architect |
-| [`skills/README.md`](skills/README.md) | **Chorus 自有 Skill/EXP 机制**：注册表、Skill 生命周期/字段/证据/reviewer verdict、EXP `uses_skills` 消费；明确不是 DSH `~/.agents/skills` | 机制 v0（未实现） | product-architect |
-| [`skills/cdp-real-machine-evaluation.md`](skills/cdp-real-machine-evaluation.md) | **首个 Skill（draft）**：CDP 真机评估；触发/输入/输出、R1–R5、真机 `gpu.webgl` 凭证、禁 sleep/getBBox/unsafe-inline/假通过、证据/self-test/sabotage/reviewer verdict、EXP-002 首个消费者 | Skill v0.1（draft） | product-architect |
+| [`skills/README.md`](skills/README.md) | **Chorus 自有 Skill/EXP 机制**（v0.3）：注册表、Skill 生命周期/字段/证据/reviewer verdict、EXP `uses_skills` 消费；明确不是 DSH `~/.agents/skills` | 机制 v0.3（文档，未实现） | product-architect |
+| [`skills/cdp-real-machine-evaluation.md`](skills/cdp-real-machine-evaluation.md) | **首个 Skill（active/bootstrap）**：CDP 真机评估；触发/输入/输出、R1–R5、真机 `gpu.webgl` 凭证、禁 sleep/getBBox/unsafe-inline/假通过、证据/self-test/sabotage/reviewer verdict、EXP-002 首个消费者 | Skill v0.2（active；P0 文档/命令模板） | product-architect |
+| [`skills/cdp-real-machine-evaluation-bootstrap.md`](skills/cdp-real-machine-evaluation-bootstrap.md) | **首个 Skill bootstrap 证据链**：B4 v0.13 signoff/EXP-002 accept/reviewer/失败模式复盘、R1–R5 矩阵、缺口、active 适用范围、kill switch/回退、后续 EXP 引用 | bootstrap v1（active） | product-architect |
 | [`memoria-markdown/README.md`](memoria-markdown/README.md) | Memoria Markdown 阅读迁移方案入口：内核已完成与阅读缺口、最小切片、风险/待拍板 | 方案 v0.1（2026-11-22，未实现，待拍板） | markdown-porter |
 | [`memoria-markdown/migration-plan.md`](memoria-markdown/migration-plan.md) | Memoria v0.4.18 内核/阅读栈盘点、Chorus `src/document` 基线、差距矩阵、选项、slice 计划、许可/性能/测试/集成点、风险与待拍板 | 方案 v0.1（2026-11-22，未实现） | markdown-porter |
 | [`memoria-markdown/preview-and-citation.md`](memoria-markdown/preview-and-citation.md) | 预览/源码双栏、选区引用与 AOCI/KP 关系：A/B/C 路线对比、C 混合推荐、sourceMap 回源、citations 与 BKL-01 | 方案 v0.1（2026-11-22，未实现，待拍板 Q1–Q7） | slow-leader |
@@ -109,4 +110,5 @@
 | 2026-11-22 | `agent/` 新增 `acceptance-decision-loop.md`（验收项事件闭环：acceptance kind/payload、task.completed 触发、user 唯一审批、completed≠accepted、DecisionPage 预留、AD1–AD8 待拍板）（product-architect，task-202）。 |
 | 2026-11-22 | `agent/` task-203 修订 acceptance：blocking 条件化、可选 CDP 预检（仅证据）、失败/过期幂等 todo 且不自动 reopen、过期 SLA/续期、P0 内存勾选 vs P1 步骤结果持久化+stale；AD9–AD12（product-architect，task-203）。 |
 | 2026-11-22 | 新增 `skills/` 索引：Chorus 自有 Skill/EXP 机制与首个 Skill `cdp-real-machine-evaluation`（draft；CDP 真机评估 R1–R5、EXP-002 首个消费者）（product-architect，task-215）。 |
+| 2026-11-23 | `skills/` task-240：首个 Skill bootstrap 为 **active（P0 文档/命令模板）**；新增 `cdp-real-machine-evaluation-bootstrap.md` 证据链/verdict/缺口/kill switch；EXP-002 `uses_skills` 仍待登记（product-architect，task-240）。 |
 | 2026-11-22 | 新增 `memoria-markdown/` 索引（Markdown 阅读迁移方案：内核已移植、阅读缺口、S1a/S1b/S2/S3 切片、8 项待拍板；**方案未实现**，作为实现迁移方案类，不改变本目录五类现状事实职责）（markdown-porter，task-175）。 |
