@@ -1,6 +1,7 @@
 # FilePage 阅读视图工具条：源码 / 预览 / 分栏（task-234）
 
 > **状态**：设计/审计，未改 src、未 commit；批注 `ann-mwrxqh0i-aeb9e7b7` 保持 open。
+> **task-238 覆盖**：TOC 从左侧 rail 改为顶栏下拉；Split 改为**源码左 / 预览右**；布局/换行以 [`toc-dropdown-and-split-wrap.md`](toc-dropdown-and-split-wrap.md) 为准，本文的 TOC rail/左右顺序部分已被覆盖。
 > **用户原话**：“怎么还是把查看源码放在最下面，都说了得像memoria一样有 源码/预览/分栏”。
 > **读取源**（直接读，不是 Lead 转述）：
 > - `src/desktop/renderer/reading/memoria-preview/b3/views.js`：`VIEW_BUTTONS = [preview, source, split]`；把 `.file-view-switch` 插进 `.content-submeta`；`viewHost` 三态 `preview/source/split`；split 由 vendor + split sync 驱动。

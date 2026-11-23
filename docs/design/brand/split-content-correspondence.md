@@ -1,6 +1,7 @@
 # 分栏内容对应：预览 ↔ 源码（task-236）
 
 > **状态**：设计/审计，未改 src、未 commit；不重开 EXP-002，用户已通过分栏布局，本次只补“内容对应”。
+> **task-238 覆盖顺序**：Split 改为**源码左 / 预览右**；本文的“左 Preview / 右 Source”布局描述由 [`toc-dropdown-and-split-wrap.md`](toc-dropdown-and-split-wrap.md) 覆盖；同步语义/锚点/验收不变。
 > **用户要求**：分栏要像 Memoria 一样“预览内容和源码内容对应”；明确要求查看 Memoria 实现。
 > **原型/现状**：布局见 [`preview-source-split-placement/index.html`](../../../artifacts/design/preview-source-split-placement/index.html) 的 `split-mode.png`；当前 Chorus 同步实现是 block 级近似，不是本文定义的“内容对应”。
 

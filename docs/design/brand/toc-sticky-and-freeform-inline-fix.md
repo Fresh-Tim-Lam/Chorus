@@ -1,6 +1,7 @@
 # FilePage TOC 固定展缩 + 自由填写输入即选中（task-197）
 
 > **状态**：设计/审计，未改 src、未 commit；两条新批注保持 open。
+> **task-238 覆盖**：TOC 已改为顶栏下拉（不占横向空间），本文件的 sticky rail/折叠方案被 [`toc-dropdown-and-split-wrap.md`](toc-dropdown-and-split-wrap.md) 取代；freeform 部分不受影响。
 > **批注**：
 > - `ann-mwr4q2in-dcf251c2`：FilePage `.file-doc-toc` 往下滚后看不到，应固定可见并支持展开/折叠。
 > - `ann-mwr4rc9y-a2fb3992`：拍板 composer 自由填写不需要先选中才能写；直接输入即自动选中自由填写，写完仍可改选 A/B/C；切换保留草稿，切回恢复；不能因未选中禁用/清空 textarea。
