@@ -217,7 +217,7 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
     if (target?.closest('[data-decision-edit-open]')) { openEdit(); return; }
     if (target?.closest('[data-decision-edit-cancel]')) { cancelEdit(); return; }
     if (target?.closest('[data-decision-amend-open]')) { amend.open(); return; }
-    if (target?.closest('[data-decision-amend-cancel]')) { amend.cancel(); return; }
+    if (target?.closest('[data-amend-cancel]')) { amend.cancel(); return; }
     if (target?.closest('[data-amend-confirm-cancel]')) { amend.cancelConfirm(); return; }
     if (target?.closest('[data-amend-confirm-accept], [data-amend-submit]')) { void amend.submit(); return; }
     const anchor = target?.closest('[data-decision-evidence-path]') ?? null;

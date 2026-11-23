@@ -44,7 +44,7 @@ export function amendFormMarkup(decision, availability = {}) {
     ${notices.join('')}
     <fieldset class="decision-composer-options" data-amend-options><legend>更正后的拍板</legend>${values.map((value) => optionRow(decision, value, draft, disabled)).join('')}</fieldset>
     <label class="c-field"><span>自由填写文本（≤2000；选中自由填写时必填）</span><textarea class="c-textarea decision-compose-textarea" data-amend-note rows="3" maxlength="2000"${lock(disabled)}>${escapeHtml(draft.note)}</textarea></label>
-    <label class="c-field"><span>摘要（补充说明，≤4000）</span><textarea class="c-textarea" data-amend-summary rows="3" maxlength="4000"${lock(disabled)}>${escapeHtml(draft.summary)}</textarea></label>
+    <p class="decision-amend-summary-readonly" data-amend-summary-readonly><span class="muted">原摘要（只读，不在更正范围内）：</span>${escapeHtml(decision.summary ?? '')}</p>
     <p class="decision-amend-error" data-amend-error role="alert"></p>
     ${confirmPanel(decision)}
     <div class="decision-compose-actions decision-amend-actions"><button class="c-button c-button--primary" type="button" data-amend-submit data-testid="decision-amend-submit"${lock(disabled)}>提交更正</button><button class="c-button c-button--secondary" type="button" data-amend-cancel data-testid="decision-amend-cancel">取消</button><span class="muted" id="decision-amend-hint-${id}">Ctrl/Cmd+Enter 提交；Esc 取消</span></div>

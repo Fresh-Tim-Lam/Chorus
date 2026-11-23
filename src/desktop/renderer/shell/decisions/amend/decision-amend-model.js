@@ -3,7 +3,6 @@ import { composerMapping, FREEFORM } from '../decision-page-shared.js';
 
 const APPROVE = '__approve__';
 const MAX_NOTE = 2000;
-const MAX_SUMMARY = 4000;
 
 const trim = (value) => (typeof value === 'string' ? value.trim() : '');
 
@@ -72,9 +71,6 @@ export function validateAmendDraft(decision, draft) {
   const option = trim(draft?.option);
   if (option === '') errors.option = '请选择更正后的拍板选项或自由填写';
   if (option === FREEFORM && trim(draft?.note) === '') errors.note = '自由填写需要填写文本';
-  const summary = trim(draft?.summary);
-  if (summary === '') errors.summary = '摘要不能为空';
-  else if (summary.length > MAX_SUMMARY) errors.summary = `摘要不超过 ${MAX_SUMMARY} 字`;
   if (option !== '' && option !== FREEFORM && option !== APPROVE && !(decision?.options ?? []).some((item) => item.id === option)) errors.option = '选项不存在';
   return errors;
 }
@@ -93,7 +89,6 @@ export function buildAmendRequest(decision, draft, { workspaceId = '', confirmed
   };
   if (mapped.optionId !== undefined) request.optionId = mapped.optionId;
   if (mapped.action === 'request_changes' && mapped.note !== undefined) request.note = mapped.note;
-  if (trim(draft?.summary) !== trim(decision?.summary)) request.summary = trim(draft.summary);
   if (confirmed) request.confirm = 'affects-execution';
   if (note.length > MAX_NOTE) return null;
   return request;

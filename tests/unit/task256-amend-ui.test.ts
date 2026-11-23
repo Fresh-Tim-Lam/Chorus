@@ -75,7 +75,7 @@ describe('T1/T2/T3/T4/T5/T6 更正按钮可见性矩阵', () => {
     expect(amendAvailability(legacy, ctx)).toMatchObject({ visible: true, disabled: false, legacy: true });
   });
 
-  it('表单预填当前拍板；摘要/选项变更进入白名单请求，confirm 只在显式确认后发送', () => {
+  it('表单预填当前拍板；选项/自由填写变更进入白名单请求，摘要只读不写入，confirm 只在显式确认后发送', () => {
     const draft = draftFromDecision(resolved);
     expect(draft).toEqual({ option: 'A', note: '原备注', summary: '原摘要' });
     expect(validateAmendDraft(resolved, draft)).toEqual({});
@@ -85,7 +85,8 @@ describe('T1/T2/T3/T4/T5/T6 更正按钮可见性矩阵', () => {
     expect(before).not.toHaveProperty('note');
     expect(before).not.toHaveProperty('summary');
     const changed = { ...draft, option: 'B', note: '新备注', summary: '新摘要' };
-    expect(buildAmendRequest(resolved, changed, { confirmed: true })).toMatchObject({ action: 'choose', optionId: 'B', summary: '新摘要', confirm: 'affects-execution' });
+    expect(buildAmendRequest(resolved, changed, { confirmed: true })).toMatchObject({ action: 'choose', optionId: 'B', confirm: 'affects-execution' });
+    expect(buildAmendRequest(resolved, changed, { confirmed: true })).not.toHaveProperty('summary');
     expect(buildAmendRequest(resolved, changed, { confirmed: false })).not.toHaveProperty('confirm');
   });
 
@@ -106,7 +107,7 @@ describe('T1/T2/T3/T4/T5/T6 更正按钮可见性矩阵', () => {
     expect(html).toContain('data-amend-form');
     expect(html).toContain('data-amend-option');
     expect(html).toContain('data-amend-note');
-    expect(html).toContain('data-amend-summary');
+    expect(html).toContain('data-amend-summary-readonly');
     expect(html).toContain('data-amend-confirm');
     expect(html).toContain('确认更正并通知团队');
     expect(html).toContain('data-amend-cancel');
@@ -186,7 +187,7 @@ describe('T8/T16 渲染层/IPC 接线与取消零写入', () => {
     expect(page).toContain('data-decision-amend-open');
     expect(page).toContain('data-amend-confirm-accept');
     expect(page).toContain('data-amend-confirm-cancel');
-    expect(page).toContain('data-decision-amend-cancel');
+    expect(page).toContain('data-amend-cancel');
     expect(read('src/desktop/renderer/shell/decisions/amend/decision-amend-form.js')).toContain('Ctrl/Cmd+Enter 提交；Esc 取消');
     expect(page).toContain('event.key === \'Escape\'');
     expect(page).toContain('aria-busy');

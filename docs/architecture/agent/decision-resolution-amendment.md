@@ -384,7 +384,7 @@ amend 成功 append 后（同一临界区之后）
 | **RA2** | Lead/user 是否可把 `landed` 显式回滚到 `not_landed`？ | **可**，append revision + reason；不自动降级 | landed 后仍需人工显式回滚才能更正 |
 | **RA3** | 跨工作区是否严格只读？ | **是**，只在所属/当前 workspace 在线时可更正 | 与 resolve 不对称是有意安全边界 |
 | **RA4** | 自动落地信号的充分条件 | `task.completed` + 显式 decisionRef + 完成证据；P1 加 `acceptance.approved`；仅 task.claimed 到 in_progress | 决定 landed 判定宽严 |
-| **RA5** | `summary` 是否随更正一起改？ | **允许**，全文替换并写 `previousSummary` | 用户明确列了摘要 |
+| **RA5** | `summary` 是否随更正一起改？ | **不允许**（D-135 覆盖）：摘要只读展示，不进入更正白名单，不写 previousSummary | 用户点检时明确质疑“那个摘要是啥，为什么给我修改” |
 | **RA6** | 事件落点与命名 | metrics `decision.amended` 先登记 + renderer `chorus:decision-amended`；正文不进日志 | 团队据此重执行 |
 | **RA7** | 是否要求服务端 `confirm:'affects-execution'` | **要求**，缺即 400 | 与 UI 二次确认形成双保险 |
 
