@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { computeWindowRange, selectVisibleBlockIndices, WINDOW_THRESHOLD } from '../../src/desktop/renderer/reading/memoria-preview/windowing.js';
-import { blockToLine, createEchoGuard, lineToBlock } from '../../src/desktop/renderer/reading/memoria-preview/split-sync.js';
+import { blockFraction, blockToLine, capturePreviewAnchor, captureSourceAnchor, createEchoGuard, createPaneEcho, lineFromBlockFraction, lineToBlock } from '../../src/desktop/renderer/reading/memoria-preview/split-sync.js';
 import { buildCitation, citationText, citationToken, isCitationStale, sha256Hex, sha256Prefix } from '../../src/desktop/renderer/reading/memoria-preview/citation.js';
 import { READER_VIEWS, readerToolbarMarkup } from '../../src/desktop/renderer/reading/memoria-preview/b3/reader-toolbar.js';
 
@@ -49,11 +49,39 @@ describe('EXP-002 B3 Split 同步', () => {
     { id: 'b3', start: 11, end: 11 },
   ];
 
-  it('lineToBlock / blockToLine 双向 block 级映射', () => {
-    expect(lineToBlock(blocks, 6)).toMatchObject({ id: 'b2', fraction: 0.25 });
+  it('lineToBlock / blockToLine 使用 end-start+1 分母并夹取边界', () => {
+    expect(lineToBlock(blocks, 6)).toMatchObject({ id: 'b2', fraction: 0.2 });
+    expect(blockFraction(9, 5, 9)).toBe(0.8);
+    expect(lineFromBlockFraction(5, 9, 0.8)).toBe(9);
+    expect(lineFromBlockFraction(5, 9, 1)).toBe(9);
+    expect(lineFromBlockFraction(5, 9, 0)).toBe(5);
     expect(lineToBlock(blocks, 2)).toMatchObject({ id: 'b1' });
     expect(blockToLine(blocks, 'b2', 0.5)).toBe(7);
     expect(blockToLine(blocks, 'b3')).toBe(11);
+  });
+
+  it('per-pane echo 只消费同 pane 的同位置 scroll，300ms 后失效', () => {
+    let now = 0;
+    const echo = createPaneEcho(() => now);
+    echo.record('source', 120);
+    expect(echo.consume('preview', 120)).toBe(false);
+    expect(echo.consume('source', 122)).toBe(true);
+    expect(echo.consume('source', 120)).toBe(false);
+    echo.record('preview', 50);
+    now = 301;
+    expect(echo.consume('preview', 50)).toBe(false);
+  });
+
+  it('S1a bridge 写 canonical block/line 属性；vendor 保留 unmapped', () => {
+    const reading = read('src/document/render/reading.ts');
+    expect(reading).toContain('data-chorus-block-id');
+    expect(reading).toContain('data-chorus-block-kind');
+    expect(reading).toContain('data-src-start-line');
+    expect(reading).toContain('data-src-end-line');
+    const lineAttrs = read('src/document/vendor/memoria-preview/line-attrs.ts');
+    expect(lineAttrs).toContain('data-chorus-unmapped');
+    expect(typeof capturePreviewAnchor).toBe('function');
+    expect(typeof captureSourceAnchor).toBe('function');
   });
 
   it('echo guard 可抑制程序化滚动回声并计数', () => {
@@ -137,11 +165,13 @@ describe('EXP-002 B3 视图与门禁', () => {
     const views = read('src/desktop/renderer/reading/memoria-preview/b3/views.js');
     expect(views).toContain('mountReaderToolbar');
     expect(views).toContain('mountSplitSync');
+    expect(views).toContain('capturePreviewAnchor');
+    expect(views).toContain('lastSplitAnchor');
     expect(views).not.toContain("insertAdjacentHTML('beforeend'");
     expect(views).toContain('largeFile');
     expect(views).toContain("'大文件请用预览/源码'");
     expect(views).toContain('min-width: 900px');
-    expect(views).toContain('分栏（未同步）');
+    expect(views).toContain('分栏（未同步：缺少映射）');
     const css = read('src/desktop/renderer/shell/shell.css');
     expect(css).toContain('.file-reader-toolbar');
     expect(css).toContain('.file-view[data-view-mode="source"] .file-doc-toc-rail');

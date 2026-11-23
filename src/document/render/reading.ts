@@ -11,6 +11,8 @@ import { buildHeadingIds, extractToc, type TocEntry } from './toc.js';
 function blockAttrs(block: BlockNode): string {
   return (
     `data-block-id="${escapeHtml(block.id)}"` +
+    ` data-chorus-block-id="${escapeHtml(block.id)}" data-chorus-block-kind="${escapeHtml(block.type)}"` +
+    ` data-src-start-line="${block.range.startLine}" data-src-end-line="${block.range.endLine}"` +
     ` data-src-start="${block.range.startLine}" data-src-end="${block.range.endLine}"` +
     ` data-src-start-offset="${block.range.startOffset}" data-src-end-offset="${block.range.endOffset}"`
   );

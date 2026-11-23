@@ -1,22 +1,36 @@
 /**
- * EXP-002 B3 Split 同步：源码行 ↔ 预览 block 双向锚定、回声抑制、布局二次锚定。
- * 只做 block 级精度；块内按行比例，不声称 inline 精确。
+ * B3 Split 内容对应：源码行 ↔ 预览 block 锚定。
+ * 顶部可见行 + 块内比例（end-start+1）；300ms 按 pane echo、rAF lock、render-in-flight、
+ * 用户输入取消补差；只做 L1 行+块内比例，不声称 inline 精确。
  */
 export function readBlockRanges(article) {
   return Array.from(article?.children ?? [])
     .filter((node) => node.hasAttribute?.('data-chorus-block-id'))
     .map((node) => ({
       id: node.getAttribute('data-chorus-block-id') ?? '',
+      kind: node.getAttribute('data-chorus-block-kind') ?? '',
       start: Number(node.getAttribute('data-src-start-line') ?? 1) || 1,
       end: Number(node.getAttribute('data-src-end-line') ?? node.getAttribute('data-src-start-line') ?? 1) || 1,
       node,
     }));
 }
 
+const clamp01 = (value) => Math.max(0, Math.min(1, Number(value) || 0));
+
+export function blockFraction(line, start, end) {
+  return clamp01((Number(line) - Number(start)) / (Number(end) - Number(start) + 1));
+}
+
+export function lineFromBlockFraction(start, end, fraction) {
+  const begin = Number(start) || 1;
+  const finish = Math.max(begin, Number(end) || begin);
+  return begin + Math.min(finish - begin, Math.floor(clamp01(fraction) * (finish - begin + 1)));
+}
+
 export function lineToBlock(blocks, line) {
   if (!blocks.length) return null;
   const value = Math.max(1, Number(line) || 1);
-  for (const block of blocks) if (value >= block.start && value <= block.end) return { ...block, fraction: block.end > block.start ? (value - block.start) / (block.end - block.start) : 0 };
+  for (const block of blocks) if (value >= block.start && value <= block.end) return { ...block, fraction: blockFraction(value, block.start, block.end) };
   const nearest = blocks.reduce((best, block) => (Math.abs(block.start - value) < Math.abs(best.start - value) ? block : best), blocks[0]);
   return { ...nearest, fraction: 0 };
 }
@@ -24,7 +38,23 @@ export function lineToBlock(blocks, line) {
 export function blockToLine(blocks, blockId, fraction = 0) {
   const block = blocks.find((item) => item.id === blockId) ?? blocks[0];
   if (!block) return 1;
-  return block.start + Math.round((block.end - block.start) * Math.max(0, Math.min(1, fraction)));
+  return lineFromBlockFraction(block.start, block.end, fraction);
+}
+
+/** 每 pane 一条 300ms echo；记录程序化滚动后的实际 scrollTop，消费一次同位置 scroll。 */
+export function createPaneEcho(now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()), durationMs = 300) {
+  const slots = new Map();
+  return {
+    record(pane, top) { slots.set(pane, { top: Number(top) || 0, until: now() + durationMs }); },
+    consume(pane, top) {
+      const slot = slots.get(pane);
+      if (!slot || now() > slot.until) { slots.delete(pane); return false; }
+      if (Math.abs((Number(top) || 0) - slot.top) <= 2) { slots.delete(pane); return true; }
+      return false;
+    },
+    get recorded() { return slots.size; },
+    clear() { slots.clear(); },
+  };
 }
 
 export function createEchoGuard(now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())) {
@@ -32,7 +62,7 @@ export function createEchoGuard(now = () => (typeof performance !== 'undefined' 
   let echoed = 0;
   let lastSource = '';
   return {
-    suppress(durationMs = 140) { until = now() + durationMs; },
+    suppress(durationMs = 300) { until = now() + durationMs; },
     isSuppressed() { return now() < until; },
     recordEcho(source) { echoed += 1; lastSource = source; },
     get echoed() { return echoed; },
@@ -40,90 +70,181 @@ export function createEchoGuard(now = () => (typeof performance !== 'undefined' 
   };
 }
 
-function paneOffset(previewPane, node) {
-  const paneRect = previewPane.getBoundingClientRect();
-  const nodeRect = node.getBoundingClientRect();
-  return nodeRect.top - paneRect.top + previewPane.scrollTop;
+function paneTop(pane) {
+  return pane.getBoundingClientRect().top;
 }
 
-/** 绑定 source pane 与 preview pane；返回控制器，便于测试统计。 */
-export function mountSplitSync({ sourcePane, previewPane, article, lineHeight = 20 }) {
-  const blocks = readBlockRanges(article);
-  const guard = createEchoGuard();
-  let anchored = 0;
+export function captureSourceAnchor(sourcePane) {
+  const top = paneTop(sourcePane);
+  const lines = Array.from(sourcePane?.querySelectorAll?.('[data-src-line]') ?? []);
+  const line = lines.find((node) => node.getBoundingClientRect().bottom > top + 0.5) ?? lines[0];
+  if (!line) return null;
+  return { origin: 'source', line: Number(line.getAttribute('data-src-line')) || 1, offset: line.getBoundingClientRect().top - top };
+}
+
+export function capturePreviewAnchor(previewPane, blocks = []) {
+  const top = paneTop(previewPane);
+  const block = blocks.find((item) => item.node.getBoundingClientRect().bottom > top + 0.5) ?? blocks[0];
+  if (!block) return null;
+  const rect = block.node.getBoundingClientRect();
+  const offset = rect.top - top;
+  const fraction = block.end >= block.start ? clamp01(-offset / Math.max(1, rect.height)) : 0;
+  return { origin: 'preview', line: lineFromBlockFraction(block.start, block.end, fraction), offset, blockId: block.id, blockStart: block.start, blockEnd: block.end, fraction };
+}
+
+export function scrollSourceToAnchor(sourcePane, anchor) {
+  if (!sourcePane || !anchor) return 0;
+  const line = sourcePane.querySelector(`[data-src-line="${anchor.line}"]`);
+  if (!line) return 0;
+  const top = paneTop(sourcePane);
+  const targetOffset = anchor.origin === 'source' ? anchor.offset : 0;
+  const next = Math.max(0, sourcePane.scrollTop + line.getBoundingClientRect().top - top - targetOffset);
+  sourcePane.scrollTop = next;
+  return sourcePane.scrollTop;
+}
+
+export function scrollPreviewToAnchor(previewPane, blocks, anchor) {
+  if (!previewPane || !anchor || !blocks.length) return 0;
+  const same = anchor.origin === 'preview' ? blocks.find((block) => block.id === anchor.blockId) : null;
+  const target = same ?? lineToBlock(blocks, anchor.line);
+  if (!target) return 0;
+  const rect = target.node.getBoundingClientRect();
+  const fraction = same ? anchor.fraction : blockFraction(anchor.line, target.start, target.end);
+  const targetOffset = same ? anchor.offset : -fraction * Math.max(1, rect.height);
+  let next = previewPane.scrollTop + rect.top - paneTop(previewPane) - targetOffset;
+  if (anchor.line <= 1 && next < 0) next = 0;
+  previewPane.scrollTop = Math.max(0, next);
+  return previewPane.scrollTop;
+}
+
+/** preview 模式 body 是滚动容器；按同一 block+frac 还原顶部行，不依赖 previewPane 自身滚动。 */
+export function scrollPreviewToAnchorInBody(previewPane, blocks, anchor) {
+  if (!previewPane || !anchor || !blocks.length) return 0;
+  const scroller = previewPane.closest?.('[data-file-reader-body]') ?? previewPane;
+  const same = anchor.origin === 'preview' ? blocks.find((block) => block.id === anchor.blockId) : null;
+  const target = same ?? lineToBlock(blocks, anchor.line);
+  if (!target) return 0;
+  const rect = target.node.getBoundingClientRect();
+  const fraction = same ? anchor.fraction : blockFraction(anchor.line, target.start, target.end);
+  const targetOffset = same ? anchor.offset : -fraction * Math.max(1, rect.height);
+  let next = scroller.scrollTop + rect.top - scroller.getBoundingClientRect().top - targetOffset;
+  if (anchor.line <= 1 && next < 0) next = 0;
+  scroller.scrollTop = Math.max(0, next);
+  return scroller.scrollTop;
+}
+
+export function mountSplitSync({ sourcePane, previewPane, article }) {
+  if (!sourcePane || !previewPane || !article) return null;
+  let blocks = readBlockRanges(article);
+  let lock = false;
+  let renderInFlight = false;
   let destroyed = false;
-  const setState = (source, line) => {
-    article.dataset.syncSource = source;
-    article.dataset.syncLine = String(line);
+  let lastAnchor = null;
+  let userInterrupted = false;
+  let anchored = 0;
+  let timers = [];
+  let observer = null;
+  const echo = createPaneEcho();
+  const clearTimers = () => { for (const timer of timers) clearTimeout(timer); timers = []; };
+  const setDebug = () => {
+    article.dataset.syncSource = lastAnchor?.origin ?? '';
+    article.dataset.syncLine = String(lastAnchor?.line ?? '');
     article.dataset.syncAnchored = String(anchored);
-    article.dataset.syncEchoSuppressed = String(guard.echoed);
-    previewPane.dataset.syncSource = source;
+    article.dataset.syncEchoSuppressed = String(echoed);
+    article.dataset.syncTopSource = String(topLine('source'));
+    article.dataset.syncTopPreview = String(topLine('preview'));
+    previewPane.dataset.syncSource = lastAnchor?.origin ?? '';
+    sourcePane.dataset.syncSource = lastAnchor?.origin ?? '';
   };
-  const scrollPreviewToLine = (line) => {
-    const match = lineToBlock(blocks, line);
-    if (!match) return;
-    const top = paneOffset(previewPane, match.node) + match.fraction * (match.node.getBoundingClientRect().height || 0);
-    previewPane.scrollTop = Math.max(0, top - previewPane.clientHeight * 0.12);
-    setState('source', line);
+  const topLine = (pane) => {
+    if (pane === 'source') return captureSourceAnchor(sourcePane)?.line ?? 1;
+    return capturePreviewAnchor(previewPane, blocks)?.line ?? 1;
   };
-  const scrollSourceToLine = (line) => {
-    sourcePane.scrollTop = Math.max(0, (line - 1) * lineHeight);
-    setState('preview', line);
+  let echoed = 0;
+  const markEcho = (pane, top) => { echo.record(pane, top); echoed += 1; };
+  const restore = (anchor) => {
+    if (!anchor) return;
+    if (anchor.origin === 'source') markEcho('preview', scrollPreviewToAnchor(previewPane, blocks, anchor));
+    else markEcho('source', scrollSourceToAnchor(sourcePane, anchor));
   };
-  const sourceLineAtCenter = () => {
-    const top = sourcePane.scrollTop + Math.min(sourcePane.clientHeight * 0.2, 80);
-    return Math.max(1, Math.round(top / lineHeight) + 1);
+  const capture = (pane) => pane === 'source' ? captureSourceAnchor(sourcePane) : capturePreviewAnchor(previewPane, blocks);
+  const syncFromPane = (pane) => {
+    if (destroyed || lock || renderInFlight) return;
+    const element = pane === 'source' ? sourcePane : previewPane;
+    if (echo.consume(pane, element.scrollTop)) return;
+    const anchor = capture(pane);
+    if (!anchor) return;
+    lastAnchor = anchor;
+    lock = true;
+    restore(anchor);
+    anchored += 1;
+    setDebug();
+    requestAnimationFrame(() => { lock = false; });
   };
-  const previewLineAtTop = () => {
-    const paneTop = previewPane.getBoundingClientRect().top + 24;
-    let best = blocks[0];
-    let bestDistance = Infinity;
-    for (const block of blocks) {
-      const rect = block.node.getBoundingClientRect();
-      const distance = Math.abs(rect.top - paneTop);
-      if (distance < bestDistance) { bestDistance = distance; best = block; }
+  const onSourceScroll = () => syncFromPane('source');
+  const onPreviewScroll = () => syncFromPane('preview');
+  const interrupt = () => {
+    userInterrupted = true;
+    clearTimers();
+  };
+  const onInput = (event) => {
+    if (event.type === 'keydown' && !['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End', ' '].includes(event.key)) return;
+    interrupt();
+  };
+  const scheduleReanchor = () => {
+    clearTimers();
+    const delays = [80, 260, 700, 1500];
+    for (const delayMs of delays) {
+      timers.push(setTimeout(() => {
+        if (destroyed || userInterrupted || !lastAnchor) return;
+        blocks = readBlockRanges(article);
+        restore(lastAnchor);
+        setDebug();
+      }, delayMs));
     }
-    return blockToLine(blocks, best?.id, 0);
   };
-  const onSourceScroll = () => {
-    if (destroyed) return;
-    if (guard.isSuppressed()) { guard.recordEcho('source'); return; }
-    const line = sourceLineAtCenter();
-    scrollPreviewToLine(line);
-    guard.suppress();
-    anchored += 1;
-  };
-  const onPreviewScroll = () => {
-    if (destroyed) return;
-    if (guard.isSuppressed()) { guard.recordEcho('preview'); return; }
-    const line = previewLineAtTop();
-    scrollSourceToLine(line);
-    guard.suppress();
-    anchored += 1;
-  };
+  const onResize = () => { if (!destroyed && !userInterrupted) { blocks = readBlockRanges(article); scheduleReanchor(); } };
   sourcePane.addEventListener('scroll', onSourceScroll, { passive: true });
   previewPane.addEventListener('scroll', onPreviewScroll, { passive: true });
-  const reanchor = () => {
-    if (destroyed) return;
-    if (guard.isSuppressed()) { guard.suppress(); return; }
-    const line = previewLineAtTop();
-    scrollSourceToLine(line);
-    guard.suppress();
-    article.dataset.syncReanchored = String((Number(article.dataset.syncReanchored) || 0) + 1);
-  };
-  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { if (!guard.isSuppressed()) requestAnimationFrame(reanchor); }) : null;
-  observer?.observe(previewPane);
-  observer?.observe(article);
+  for (const pane of [sourcePane, previewPane]) {
+    pane.addEventListener('wheel', interrupt, { passive: true });
+    pane.addEventListener('pointerdown', interrupt, { passive: true });
+    pane.addEventListener('touchstart', interrupt, { passive: true });
+    pane.addEventListener('keydown', onInput);
+  }
+  if (typeof ResizeObserver === 'function') { observer = new ResizeObserver(onResize); observer.observe(previewPane); observer.observe(article); }
+  setDebug();
   return {
-    blocks,
-    syncFromLine: scrollPreviewToLine,
-    syncFromPreview: onPreviewScroll,
-    get echoed() { return guard.echoed; },
+    refresh() { blocks = readBlockRanges(article); setDebug(); },
+    capture,
+    restore,
+    scrollToAnchor(anchor) {
+      lastAnchor = anchor;
+      markEcho('source', scrollSourceToAnchor(sourcePane, anchor));
+      markEcho('preview', scrollPreviewToAnchor(previewPane, blocks, anchor));
+      setDebug();
+    },
+    scrollToLine(line) { this.scrollToAnchor({ origin: 'preview', line }); },
+    setRenderInFlight(value) { renderInFlight = Boolean(value); },
+    scheduleReanchor,
+    get blocks() { return blocks; },
     get anchored() { return anchored; },
+    get echoed() { return echoed; },
+    get lastAnchor() { return lastAnchor; },
+    get topSourceLine() { return topLine('source'); },
+    get topPreviewLine() { return topLine('preview'); },
+    get stats() { return { topSource: topLine('source'), topPreview: topLine('preview'), anchored, echoed, unmapped: Array.from(article.querySelectorAll('[data-chorus-unmapped="true"]')).length }; },
     destroy() {
       destroyed = true;
+      clearTimers();
       sourcePane.removeEventListener('scroll', onSourceScroll);
       previewPane.removeEventListener('scroll', onPreviewScroll);
+      for (const pane of [sourcePane, previewPane]) {
+        pane.removeEventListener('wheel', interrupt);
+        pane.removeEventListener('pointerdown', interrupt);
+        pane.removeEventListener('touchstart', interrupt);
+        pane.removeEventListener('keydown', onInput);
+      }
       observer?.disconnect();
     },
   };

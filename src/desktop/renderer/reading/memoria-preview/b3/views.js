@@ -3,7 +3,7 @@
  * 三控件由 reader-toolbar 统一渲染；vendor 只决定窗口化/同步/引用能力。
  */
 import { createWindowedPreview } from '../windowing.js';
-import { mountSplitSync } from '../split-sync.js';
+import { capturePreviewAnchor, captureSourceAnchor, mountSplitSync, readBlockRanges, scrollPreviewToAnchor, scrollPreviewToAnchorInBody, scrollSourceToAnchor } from '../split-sync.js';
 import { isCitationStale, mountSelectionCitation, sha256Hex, sha256Prefix } from '../citation.js';
 import { mountReaderToolbar } from './reader-toolbar.js';
 
@@ -57,6 +57,8 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
   let enhanced = false;
   let userChanged = false;
   let autoFellBack = false;
+  let lastSplitAnchor = null;
+  let pendingEntryAnchor = null;
   const narrowQuery = window.matchMedia?.('(min-width: 900px)');
   const isNarrow = () => narrowQuery ? !narrowQuery.matches : window.innerWidth < 900;
   const splitReason = () => largeFile ? '大文件请用预览/源码' : isNarrow() ? '窗口较窄，分栏需≥900' : '';
@@ -75,7 +77,12 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
     if (meta.blocked) { status(meta.reason ?? '当前不可用', 'neutral'); refreshToolbar(false); return false; }
     if (next === 'split' && splitReason()) { status(splitReason(), 'neutral'); refreshToolbar(false); return false; }
     if (meta.user) userChanged = true;
+    let leavingAnchor = null;
+    if (next === 'split' && !splitMounted) {
+      pendingEntryAnchor = mode === 'source' ? captureSourceAnchor(sourcePane) : capturePreviewAnchor(previewPane, readBlockRanges(article));
+    }
     if (next !== 'split' && splitMounted) {
+      leavingAnchor = splitController?.lastAnchor ?? null;
       splitController?.destroy();
       splitController = null;
       splitMounted = false;
@@ -85,6 +92,11 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
     element.dataset.viewMode = next;
     viewHost.dataset.viewMode = next;
     if (next === 'split') await initSplit();
+    if (leavingAnchor) {
+      lastSplitAnchor = leavingAnchor;
+      if (next === 'preview') scrollPreviewToAnchorInBody(previewPane, readBlockRanges(article), leavingAnchor);
+      if (next === 'source') scrollSourceToAnchor(sourcePane, leavingAnchor);
+    }
     refreshToolbar(true);
     return true;
   };
@@ -92,19 +104,23 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
     if (splitMounted) return;
     splitMounted = true;
     ensureSource();
-    if (vendor) {
-      if (windowController?.active) {
-        windowController.destroy();
-        windowController = null;
-        await enhance(article);
-        citationController?.destroy();
-        citationController = mountCitation();
-      }
-      splitController = mountSplitSync({ sourcePane, previewPane, article, lineHeight: 20 });
-      status('分栏同步已开启（block 级）', 'success');
-    } else {
-      status('分栏（未同步）', 'neutral');
+    if (vendor && windowController?.active) {
+      windowController.destroy();
+      windowController = null;
+      await enhance(article);
+      citationController?.destroy();
+      citationController = mountCitation();
     }
+    const blocks = readBlockRanges(article);
+    splitController = mountSplitSync({ sourcePane, previewPane, article });
+    if (!blocks.length) {
+      status('分栏（未同步：缺少映射）', 'neutral');
+      return;
+    }
+    if (pendingEntryAnchor) splitController.scrollToAnchor(pendingEntryAnchor);
+    pendingEntryAnchor = null;
+    splitController.scheduleReanchor();
+    status('分栏同步已开启（block 级）', 'success');
   };
   const mountCitation = () => mountSelectionCitation({
     article,
@@ -224,7 +240,7 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
       return {
         mode,
         windowing: windowController?.stats?.() ?? null,
-        split: vendor && splitController ? { anchored: splitController.anchored, echoed: splitController.echoed } : null,
+        split: splitController ? splitController.stats : null,
         citation: element.dataset.lastCitation ? JSON.parse(element.dataset.lastCitation) : null,
       };
     },
