@@ -1,0 +1,110 @@
+{
+  "schema": "exp-002-b4-amendment/v1",
+  "evidenceRoot": "evidence/EXP-002/B4",
+  "expId": "EXP-002",
+  "phase": "B4",
+  "protocolVersion": "v0.6 + amendment v0.7",
+  "amendmentVersion": "v0.14",
+  "createdAt": "2026-11-23T10:50:00+08:00",
+  "taskId": "task-242",
+  "authority": "reviewer",
+  "reviewer": "dev-reviewer",
+  "mode": "limitations-correction-only",
+  "purpose": "Correct the stale B4 limitations.md conflict with v0.13 without overwriting old evidence or changing the formal verdict.",
+  "authoritative": {
+    "amendment": {
+      "path": "evidence/EXP-002/B4/amendments/v0.13/amendment.json",
+      "sha256": "3fc8851fd20838b0e1c1659a78867905742727f9346358f64e99ebbeb971c2f5"
+    },
+    "reviewerVerdict": {
+      "path": "evidence/EXP-002/B4/reviewer-verdict.json",
+      "sha256": "69eaa4586fda13280d8f215466ac2e8c3322a29d1151d72a380d0a075cd34b28",
+      "verdict": "accept",
+      "b4Signoff": true,
+      "canEnterExpAdjudication": true,
+      "expAccept": false
+    },
+    "b4Report": {
+      "path": "evidence/EXP-002/B4/b4-report.md",
+      "sha256": "e1a4e2ba3fe663fad6c1e63e0317964abe5dfe97b91bfffd987b573839bcfd7e"
+    }
+  },
+  "supersedes": {
+    "path": "evidence/EXP-002/B4/limitations.md",
+    "sha256": "224e3f39ee6d5b5948d2bbb398f0e07f14a70b60886279c82fd566b01e2111df",
+    "disposition": "historical snapshot retained; no longer authoritative for current B4 limitations",
+    "notOverwritten": true
+  },
+  "changes": [
+    {
+      "path": "amendments/v0.14/limitations-correction.md",
+      "kind": "limitations-correction",
+      "action": "append",
+      "authority": "reviewer",
+      "reason": "Old limitations.md conflicts with v0.13 accepted B4; current limitations list must be explicit.",
+      "sha256": "c07e6d6a649913d2650fbce546aaed77b721b0f3ea75f4f28881f9b9b15428a8"
+    }
+  ],
+  "currentLimitations": [
+    {
+      "id": "L6",
+      "status": "completed-human",
+      "source": "evidence/EXP-002/B4/amendments/v0.6/l6-user.json",
+      "note": "用户 sample-2 偏好 B；不再写 pending-user"
+    },
+    {
+      "id": "P1/P2",
+      "status": "final-same-build-rerun",
+      "build": "998bab6a (app source tree same as ae41a13)",
+      "note": "task-232; 9 fixture C0/C1, cold×3, hot×3, all thresholds"
+    },
+    {
+      "id": "T1",
+      "status": "pass",
+      "detail": "100 files / 721 tests; typecheck/build/check OK"
+    },
+    {
+      "id": "R2/R3/S1",
+      "status": "v0.5-historical-pass",
+      "note": "环境/构建链/安全策略/依赖实质变化时必须重新验证；不得写成当前环境无条件通过"
+    },
+    {
+      "id": "B3",
+      "status": "approve-citation-only",
+      "note": "B3 E2-C1 仅 citation；无 GPU 凭证，credential.gpuWebgl=null/not-recorded；不得当作 B4 GPU 证据"
+    },
+    {
+      "id": "CDP3",
+      "status": "pending-user-review",
+      "text": "真机失败时不允许用无头替代真机验收；无头只能记 inconclusive/开发 smoke"
+    },
+    {
+      "id": "CDP4",
+      "status": "pending-user-review",
+      "text": "script-src 禁 unsafe-inline/unsafe-eval；style-src unsafe-inline 暂留但不视为安全通过；CSP 阻止记 blocked"
+    },
+    {
+      "id": "EXP_ACCEPT",
+      "status": "lead-decision",
+      "note": "B4 accept 不等于 EXP accept；expAccept=false"
+    }
+  ],
+  "verdictUnchanged": {
+    "b4Verdict": "accept",
+    "technicalStatus": "pass",
+    "b4Signoff": true,
+    "canEnterExpAdjudication": true,
+    "expAccept": false
+  },
+  "doesNotOverride": [
+    "evidence/EXP-002/B4/reviewer-verdict.json",
+    "evidence/EXP-002/B4/amendments/v0.13/amendment.json",
+    "evidence/EXP-002/B4/amendments/v0.13/reviewer-review.json",
+    "evidence/EXP-002/B4/limitations.md"
+  ],
+  "notes": [
+    "Correction only; old limitations.md is preserved unchanged.",
+    "v0.13 reviewer-verdict/amendment remains authoritative for B4 status.",
+    "No src/design/AGENTS modification; no commit."
+  ]
+}
