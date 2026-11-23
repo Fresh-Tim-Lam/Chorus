@@ -3,6 +3,9 @@
  * 顶部可见行 + 块内比例（end-start+1）；300ms 按 pane echo、rAF lock、render-in-flight、
  * 用户输入取消补差；只做 L1 行+块内比例，不声称 inline 精确。
  */
+import { clamp01, lineFromBlockFraction, lineToBlock, blockFraction } from './split-anchors.js';
+import { animatePaneScroll, prefersReducedMotion } from './split-scroll.js';
+
 export function readBlockRanges(article) {
   return Array.from(article?.children ?? [])
     .filter((node) => node.hasAttribute?.('data-chorus-block-id'))
@@ -13,32 +16,6 @@ export function readBlockRanges(article) {
       end: Number(node.getAttribute('data-src-end-line') ?? node.getAttribute('data-src-start-line') ?? 1) || 1,
       node,
     }));
-}
-
-const clamp01 = (value) => Math.max(0, Math.min(1, Number(value) || 0));
-
-export function blockFraction(line, start, end) {
-  return clamp01((Number(line) - Number(start)) / (Number(end) - Number(start) + 1));
-}
-
-export function lineFromBlockFraction(start, end, fraction) {
-  const begin = Number(start) || 1;
-  const finish = Math.max(begin, Number(end) || begin);
-  return begin + Math.min(finish - begin, Math.floor(clamp01(fraction) * (finish - begin + 1)));
-}
-
-export function lineToBlock(blocks, line) {
-  if (!blocks.length) return null;
-  const value = Math.max(1, Number(line) || 1);
-  for (const block of blocks) if (value >= block.start && value <= block.end) return { ...block, fraction: blockFraction(value, block.start, block.end) };
-  const nearest = blocks.reduce((best, block) => (Math.abs(block.start - value) < Math.abs(best.start - value) ? block : best), blocks[0]);
-  return { ...nearest, fraction: 0 };
-}
-
-export function blockToLine(blocks, blockId, fraction = 0) {
-  const block = blocks.find((item) => item.id === blockId) ?? blocks[0];
-  if (!block) return 1;
-  return lineFromBlockFraction(block.start, block.end, fraction);
 }
 
 /** 每 pane 一条 300ms echo；记录程序化滚动后的实际 scrollTop，消费一次同位置 scroll。 */
@@ -155,8 +132,15 @@ export function mountSplitSync({ sourcePane, previewPane, article }) {
   let anchored = 0;
   let timers = [];
   let observer = null;
+  let smoothRun = null;
+  let animating = false;
   const echo = createPaneEcho();
   const clearTimers = () => { for (const timer of timers) clearTimeout(timer); timers = []; };
+  const cancelSmooth = () => {
+    smoothRun?.cancel();
+    smoothRun = null;
+    animating = false;
+  };
   const setDebug = () => {
     article.dataset.syncSource = lastAnchor?.origin ?? '';
     article.dataset.syncLine = String(lastAnchor?.line ?? '');
@@ -180,7 +164,7 @@ export function mountSplitSync({ sourcePane, previewPane, article }) {
   };
   const capture = (pane) => pane === 'source' ? captureSourceAnchor(sourcePane) : capturePreviewAnchor(previewPane, blocks);
   const syncFromPane = (pane) => {
-    if (destroyed || lock || renderInFlight) return;
+    if (destroyed || lock || renderInFlight || animating) return;
     const element = pane === 'source' ? sourcePane : previewPane;
     if (echo.consume(pane, element.scrollTop)) return;
     const anchor = capture(pane);
@@ -197,6 +181,8 @@ export function mountSplitSync({ sourcePane, previewPane, article }) {
   const interrupt = () => {
     userInterrupted = true;
     clearTimers();
+    if (animating) article.dataset.smoothState = 'interrupted';
+    cancelSmooth();
   };
   const onInput = (event) => {
     if (event.type === 'keydown' && !['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End', ' '].includes(event.key)) return;
@@ -223,6 +209,47 @@ export function mountSplitSync({ sourcePane, previewPane, article }) {
     pane.addEventListener('touchstart', interrupt, { passive: true });
     pane.addEventListener('keydown', onInput);
   }
+  const applyAnchorFinal = (anchor, sourceTarget, previewTarget) => {
+    sourcePane.scrollTop = sourceTarget;
+    previewPane.scrollTop = previewTarget;
+    markEcho('source', sourcePane.scrollTop);
+    markEcho('preview', previewPane.scrollTop);
+    lastAnchor = anchor;
+    setDebug();
+  };
+  const smoothToAnchor = (anchor, options = {}) => {
+    if (destroyed || !anchor) return null;
+    cancelSmooth();
+    clearTimers();
+    const sourceTarget = sourceTargetForAnchor(sourcePane, anchor);
+    const previewTarget = previewTargetForAnchor(previewPane, blocks, anchor);
+    if (sourceTarget === null || previewTarget === null) return null;
+    lastAnchor = anchor;
+    const reduced = options.reducedMotion ?? prefersReducedMotion(window);
+    const distance = Math.max(Math.abs(sourceTarget - sourcePane.scrollTop), Math.abs(previewTarget - previewPane.scrollTop));
+    const durationMs = reduced ? 0 : Math.max(0, Number(options.durationMs) || Math.max(320, Math.min(760, 300 + distance * 0.28)));
+    article.dataset.smoothState = 'running';
+    article.dataset.smoothReduced = String(reduced);
+    article.dataset.smoothDuration = String(Math.round(durationMs));
+    if (reduced || durationMs <= 0) {
+      applyAnchorFinal(anchor, sourceTarget, previewTarget);
+      article.dataset.smoothState = 'done';
+      article.dataset.smoothFrames = '0';
+      return { durationMs: 0, frames: 0, reduced: true };
+    }
+    animating = true;
+    smoothRun = animatePaneScroll({
+      sourcePane, previewPane, sourceTarget, previewTarget, durationMs,
+      onDone: ({ frames }) => {
+        smoothRun = null;
+        animating = false;
+        applyAnchorFinal(anchor, sourceTarget, previewTarget);
+        article.dataset.smoothState = 'done';
+        article.dataset.smoothFrames = String(frames);
+      },
+    });
+    return { durationMs, frames: 0, reduced: false };
+  };
   if (typeof ResizeObserver === 'function') { observer = new ResizeObserver(onResize); observer.observe(previewPane); observer.observe(article); }
   setDebug();
   return {
@@ -230,12 +257,16 @@ export function mountSplitSync({ sourcePane, previewPane, article }) {
     capture,
     restore,
     scrollToAnchor(anchor) {
+      cancelSmooth();
       lastAnchor = anchor;
       markEcho('source', scrollSourceToAnchor(sourcePane, anchor));
       markEcho('preview', scrollPreviewToAnchor(previewPane, blocks, anchor));
       setDebug();
     },
     scrollToLine(line) { this.scrollToAnchor({ origin: 'preview', line }); },
+    smoothToAnchor,
+    smoothToLine(line, options) { return smoothToAnchor({ origin: 'preview', line }, options); },
+    cancelSmooth,
     setRenderInFlight(value) { renderInFlight = Boolean(value); },
     scheduleReanchor,
     get blocks() { return blocks; },
@@ -248,6 +279,7 @@ export function mountSplitSync({ sourcePane, previewPane, article }) {
     destroy() {
       destroyed = true;
       clearTimers();
+      cancelSmooth();
       sourcePane.removeEventListener('scroll', onSourceScroll);
       previewPane.removeEventListener('scroll', onPreviewScroll);
       for (const pane of [sourcePane, previewPane]) {

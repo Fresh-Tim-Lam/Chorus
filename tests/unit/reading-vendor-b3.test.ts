@@ -3,7 +3,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { computeWindowRange, selectVisibleBlockIndices, WINDOW_THRESHOLD } from '../../src/desktop/renderer/reading/memoria-preview/windowing.js';
-import { blockFraction, blockToLine, capturePreviewAnchor, captureSourceAnchor, createEchoGuard, createPaneEcho, lineFromBlockFraction, lineToBlock } from '../../src/desktop/renderer/reading/memoria-preview/split-sync.js';
+import { blockFraction, blockToLine, lineFromBlockFraction, lineToBlock } from '../../src/desktop/renderer/reading/memoria-preview/split-anchors.js';
+import { capturePreviewAnchor, captureSourceAnchor, createEchoGuard, createPaneEcho } from '../../src/desktop/renderer/reading/memoria-preview/split-sync.js';
+import { prefersReducedMotion, smoothScrollProgress } from '../../src/desktop/renderer/reading/memoria-preview/split-scroll.js';
 import { buildCitation, citationText, citationToken, isCitationStale, sha256Hex, sha256Prefix } from '../../src/desktop/renderer/reading/memoria-preview/citation.js';
 import { READER_VIEWS, readerToolbarMarkup } from '../../src/desktop/renderer/reading/memoria-preview/b3/reader-toolbar.js';
 
@@ -70,6 +72,28 @@ describe('EXP-002 B3 Split 同步', () => {
     echo.record('preview', 50);
     now = 301;
     expect(echo.consume('preview', 50)).toBe(false);
+  });
+
+  it('split 目录平滑滚动使用 easeOutCubic、可中断且尊重 reduced-motion', () => {
+    expect(smoothScrollProgress(0)).toBe(0);
+    expect(smoothScrollProgress(0.5)).toBeCloseTo(0.875);
+    expect(smoothScrollProgress(1)).toBe(1);
+    expect(prefersReducedMotion({ matchMedia: () => ({ matches: true }) })).toBe(true);
+    expect(prefersReducedMotion({ matchMedia: () => ({ matches: false }) })).toBe(false);
+    const sync = read('src/desktop/renderer/reading/memoria-preview/split-sync.js');
+    expect(sync).toContain('smoothToAnchor');
+    expect(sync).toContain('smoothToLine');
+    expect(sync).toContain('cancelSmooth');
+    expect(sync).toContain('animating');
+    expect(sync).toContain('smoothFrames');
+    expect(sync).toContain("article.dataset.smoothState = 'interrupted'");
+    const scroller = read('src/desktop/renderer/reading/memoria-preview/split-scroll.js');
+    expect(scroller).toContain('requestAnimationFrame');
+    expect(scroller).toContain('cancelAnimationFrame');
+    expect(scroller).toContain('onDone?.({ frames })');
+    const views = read('src/desktop/renderer/reading/memoria-preview/b3/views.js');
+    expect(views).toContain('splitController.smoothToLine(line)');
+    expect(read('src/desktop/renderer/shell/content/file-content.js')).toContain("behavior: 'smooth'");
   });
 
   it('S1a bridge 写 canonical block/line 属性；vendor 保留 unmapped', () => {
@@ -178,7 +202,7 @@ describe('EXP-002 B3 视图与门禁', () => {
     expect(views).toContain('mountReaderToolbar');
     expect(views).toContain('mountSplitSync');
     expect(views).toContain('scrollToHeading');
-    expect(views).toContain('splitController.scrollToLine');
+    expect(views).toContain('splitController.smoothToLine');
     expect(views).toContain('capturePreviewAnchor');
     expect(views).toContain('lastSplitAnchor');
     expect(views).not.toContain("insertAdjacentHTML('beforeend'");
@@ -196,7 +220,7 @@ describe('EXP-002 B3 视图与门禁', () => {
   });
 
   it('B3 模块 ≤300 行', () => {
-    for (const file of ['windowing.js', 'split-sync.js', 'citation.js']) {
+    for (const file of ['windowing.js', 'split-sync.js', 'split-scroll.js', 'split-anchors.js', 'citation.js']) {
       expect(read(`src/desktop/renderer/reading/memoria-preview/${file}`).split('\n').length - 1, file).toBeLessThanOrEqual(300);
     }
     expect(read('src/desktop/renderer/reading/memoria-preview/b3/views.js').split('\n').length - 1).toBeLessThanOrEqual(300);

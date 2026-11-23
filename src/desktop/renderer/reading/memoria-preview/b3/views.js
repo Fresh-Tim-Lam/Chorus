@@ -235,7 +235,7 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
     if (mode === 'split' && splitController) {
       const block = heading.closest('[data-chorus-block-id]');
       const line = Number(block?.getAttribute('data-src-start-line'));
-      if (Number.isFinite(line)) { splitController.scrollToLine(line); return true; }
+      if (Number.isFinite(line)) { splitController.smoothToLine(line); return true; }
     }
     heading.scrollIntoView({ block: 'start', behavior: 'smooth' });
     return true;
