@@ -209,7 +209,7 @@ export function mountTabManager(options) {
     refitArchitecture();
     // 同一文件 tab 已存在（含 restored）时把 locate 交给目标侧 view；新 tab 由 mount 时消费 tab.locate。
     const locateRegion = result?.targetSide ? (result.targetSide === 'right' ? 'B' : 'A') : sourceRegion;
-    if (item?.kind === 'file') contentViews.get(locateRegion + ':' + activeTabFor(getState(), locateRegion)?.id)?.locateEvidence?.({ location: item.locate ?? null, excerpt: item.excerpt ?? '', section: item.section ?? '' });
+    if (item?.kind === 'file') contentViews.get(locateRegion + ':' + activeTabFor(getState(), locateRegion)?.id)?.locateEvidence?.({ location: item.locate ?? null, excerpt: item.excerpt ?? '', section: item.section ?? '', ...(item.binding ? { binding: item.binding } : {}) });
     return result;
   };
 

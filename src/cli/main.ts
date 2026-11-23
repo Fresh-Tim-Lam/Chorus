@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 /**
  * Chorus CLIï¼ˆN1 éª¨æž¶ï¼‰ã€‚
  *
@@ -11,12 +11,20 @@ import { runBenchmark } from '../benchmarks/runner.js';
 import { writeReport } from '../report/html.js';
 import { runTaskCommand } from './task-command.js';
 import { runPreReadCommand } from './pre-read/command.js';
+import { runEvidenceCommand } from './evidence/command.js';
 import { parseBenchmarkArgs } from './args/benchmark-args.js';
 
 function main(): void {
   const [command, ...rest] = process.argv.slice(2);
   if (command === 'task') {
     runTaskCommand(rest);
+    return;
+  }
+  if (command === 'evidence') {
+    const result = runEvidenceCommand(rest);
+    for (const line of result.stdout) console.log(line);
+    for (const line of result.stderr) console.error(line);
+    if (result.exitCode !== 0) process.exitCode = result.exitCode;
     return;
   }
   if (command === 'pre-read') {
@@ -42,6 +50,7 @@ function main(): void {
     console.error('       chorus report --run <run-dir> [--tasks FILE]');
     console.error('       chorus task create --title <t> [--acceptance <a>] [--write-scope <p>]...');
     console.error('       chorus pre-read summary submit|approve|deprecate|list ...');
+    console.error('       chorus evidence rebind --path <workspace-relative-path> [--root DIR]');
     console.error('       chorus task list [--json] | show <id> | claim <id> --agent <n> | complete <id> --agent <n> --evidence <p>...');
     process.exitCode = 2;
     return;

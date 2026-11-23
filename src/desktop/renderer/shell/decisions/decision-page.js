@@ -10,6 +10,7 @@ import { composerMapping, editErrorCopy, errorCopy, FREEFORM } from './decision-
 import { amendAvailability } from './amend/decision-amend-model.js';
 import { amendFormMarkup } from './amend/decision-amend-form.js';
 import { createAmendController } from './amend/decision-amend.js';
+import { onEvidenceRebound } from './binding/evidence-rebind-bridge.js';
 
 export { evidenceOpenIntent };
 export { errorCopy, editErrorCopy, composerMapping, composerOptionValues } from './decision-page-shared.js';
@@ -289,6 +290,10 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
     }
     if (event.key === 'Escape') setMessage('');
   });
+  const offRebound = onEvidenceRebound((payload) => {
+    const ids = Array.isArray(payload?.decisionIds) ? payload.decisionIds : [];
+    if (ids.length === 0 || ids.includes(tab.decisionId)) void load();
+  });
   load();
-  return { element, destroy: () => { destroyed = true; } };
+  return { element, destroy: () => { destroyed = true; offRebound(); } };
 }

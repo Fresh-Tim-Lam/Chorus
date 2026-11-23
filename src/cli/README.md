@@ -37,3 +37,4 @@
 
 - [pre-read/README.md](pre-read/README.md): owner-only summary CLI (A3).
 - [args/README.md](args/README.md): bench/report flags parser.
+- [evidence/README.md](evidence/README.md): D-138 `chorus evidence rebind` 程序化重绑命令。

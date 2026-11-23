@@ -91,6 +91,11 @@ export function resolveEvidenceRef(ref, content = '', { blockLines = null } = {}
   const fileSha256 = sha256HexSync(content);
   const fromLine = binding.location?.startLine ?? null;
   if (binding.fileSha256 === fileSha256) {
+    // D-138 overlay 会写入持久 rebound 元数据；即使文件已稳定，也保留“已重绑”可见提示。
+    if (binding.status === 'rebound') {
+      const message = binding.message ?? `证据已重绑到第 ${binding.toLine ?? fromLine ?? '?'} 行（原第 ${binding.fromLine ?? '?'} 行）。`;
+      return reboundResult(ref, 'rebound', normalizeEvidenceLocation(binding.location), message, binding.fromLine ?? fromLine, binding.toLine ?? fromLine);
+    }
     return reboundResult(ref, 'exact', normalizeEvidenceLocation(binding.location), '证据文件未变化。', fromLine, fromLine);
   }
   if (ref.excerptHash && ref.excerptHash !== excerptHash(ref.excerpt)) {

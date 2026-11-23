@@ -6,6 +6,11 @@ export interface EvidenceBinding {
   location: DecisionEvidenceLocator;
   fileSha256: string;
   excerptHash: string;
+  status?: 'rebound';
+  fromLine?: number | null;
+  toLine?: number | null;
+  message?: string;
+  reboundAt?: number;
   unbound?: boolean;
   unboundReason?: string;
 }

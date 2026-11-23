@@ -3,6 +3,7 @@ import { ipcMain } from 'electron';
 import { detectDaemon } from '../../daemon/lifecycle/daemon-control.js';
 import { DecisionsAggregator } from './decisions-aggregate.js';
 import { registerDecisionsIpc } from './decisions-ipc.js';
+import { installEvidenceReboundForwarder } from '../app/evidence-rebound-forwarder.js';
 import { loadWorkspaceRegistry, type WorkspaceRegistration } from './workspace-registry.js';
 
 export interface InstallDecisionsControlPlaneOptions {
@@ -22,5 +23,6 @@ export function installDecisionsControlPlane(options: InstallDecisionsControlPla
     },
   });
   registerDecisionsIpc({ ipcMain, aggregator });
+  installEvidenceReboundForwarder();
   return aggregator;
 }

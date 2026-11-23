@@ -4,6 +4,7 @@ import { attachHorizontalWheel } from '../../ui/scroll/horizontal-wheel.js';
 import { decisionsClient } from './decisions-client.js';
 import { isTestDecision } from '../../../../contracts/decision/category-runtime.ts';
 import { ALL_WORKSPACES, matchesStatus, workspaceStatusMessage, workspaceStripMarkup } from './workspace-strip.js';
+import { onEvidenceRebound } from './binding/evidence-rebind-bridge.js';
 
 const FILTERS = [
   { id: 'all', label: '全部' },
@@ -200,6 +201,7 @@ export function mountDecisionsSidebar({ store, openDecision, onToast = () => und
   });
   window.addEventListener('chorus:decision-resolved', () => { void load(); });
   window.addEventListener('chorus:decision-edited', () => { void load(); });
+  onEvidenceRebound(() => { void load(); });
   store.subscribe(syncPanel);
   syncPanel();
   void load();
