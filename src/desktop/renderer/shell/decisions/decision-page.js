@@ -57,7 +57,11 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
     element.dataset.amending = String(amendMode);
     const context = workspace ? `<div class="decision-page-workspace" data-decision-page-workspace><strong>${escapeHtml(workspace.workspaceName)}</strong><span class="decision-workspace-state is-${workspace.daemonStatus}">${workspace.online ? '在线' : '离线 · 可看不可拍'}</span></div>` : '';
     const editEntry = pending && !editMode ? `<div class="decision-edit-entry" data-decision-edit-entry><button class="c-button c-button--secondary" type="button" data-decision-edit-open data-testid="decision-edit-open"${online() ? '' : ' disabled aria-disabled="true" data-tooltip="工作区离线，暂不可修改"'}>编辑拍板内容</button>${online() ? '' : '<span class="muted">工作区离线，暂不可修改。</span>'}</div>` : '';
-    const detail = editMode ? editFormMarkup(decision) : amendMode ? amendFormMarkup(decision, amendState) : `${renderDecisionDetail(decision, { actions: false, showOptions: !pending, workspaceId: tab.workspaceId ?? '', editSlot: editEntry + amendEntryMarkup(amendState) })}${pending ? composerMarkup(decision, { offline: !online() }) : ''}`;
+    const detailSlot = editMode || amendMode ? '' : editEntry + amendEntryMarkup(amendState);
+    const detailMarkup = renderDecisionDetail(decision, { actions: false, showOptions: !pending, workspaceId: tab.workspaceId ?? '', editSlot: detailSlot });
+    const detail = editMode ? editFormMarkup(decision)
+      : amendMode ? `${detailMarkup}${amendFormMarkup(decision, amendState)}`
+        : `${detailMarkup}${pending ? composerMarkup(decision, { offline: !online() }) : ''}`;
     element.innerHTML = `<div class="decision-page-shell" data-decision-page-body>${context}${detail}<p class="decision-page-message" data-decision-page-message role="status" aria-live="polite">${escapeHtml(message)}</p></div>`;
     if (pending) element.setAttribute('data-decision-pending', 'true');
     else element.removeAttribute('data-decision-pending');

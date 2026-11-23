@@ -117,6 +117,20 @@ describe('T1/T2/T3/T4/T5/T6 更正按钮可见性矩阵', () => {
     expect(disabled).toContain('disabled aria-disabled="true"');
     expect(disabled).toContain('工作区离线，可查看不可更正');
   });
+
+  it('ann-mwt42n3z：更正模式保留详情，局部表单与动作区复用 composer 位置', () => {
+    const page = read('src/desktop/renderer/shell/decisions/decision-page.js');
+    expect(page).toContain('const detailSlot = editMode || amendMode ?');
+    expect(page).toContain('amendMode ? `${detailMarkup}${amendFormMarkup(decision, amendState)}`');
+    const form = read('src/desktop/renderer/shell/decisions/amend/decision-amend-form.js');
+    expect(form).toContain('class="decision-composer decision-amend-form"');
+    expect(form).toContain('class="decision-compose-actions decision-amend-actions"');
+    const html = amendFormMarkup(resolved, amendAvailability(resolved, ctx));
+    expect(html).toContain('data-amend-form');
+    expect(html).toContain('data-amend-submit');
+    expect(html).toContain('data-amend-cancel');
+    expect(html).toContain('data-amend-confirm');
+  });
 });
 
 describe('T5/T6/T9 控制面：在线代理、离线只读、跨区只读', () => {
