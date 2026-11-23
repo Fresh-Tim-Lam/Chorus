@@ -1,18 +1,18 @@
 {
   "design-lead": {
-    "model": "deepseek-flash",
+    "model": "hy4-flash",
     "reasoningEffort": "off"
   },
   "dev-implementer": {
-    "model": "deepseek-flash",
-    "reasoningEffort": "high"
+    "model": "hy4-flash",
+    "reasoningEffort": "off"
   },
   "dev-reviewer": {
-    "model": "deepseek-flash",
+    "model": "hy4-flash",
     "reasoningEffort": "off"
   },
   "docs-curator": {
-    "model": "deepseek-flash",
+    "model": "hy4-flash",
     "reasoningEffort": "off"
   },
   "frontend-tester": {
@@ -20,35 +20,35 @@
     "reasoningEffort": "off"
   },
   "lead": {
-    "model": "deepseek-flash",
+    "model": "hy4-flash",
     "reasoningEffort": "off"
   },
   "markdown-porter": {
-    "model": "deepseek-flash",
+    "model": "hy4-flash",
     "reasoningEffort": "off"
   },
   "open-source-researcher": {
-    "model": "deepseek-flash",
+    "model": "hy4-flash",
     "reasoningEffort": "off"
   },
   "product-architect": {
-    "model": "deepseek-flash",
+    "model": "hy4-flash",
     "reasoningEffort": "off"
   },
   "slow-leader": {
-    "model": "deepseek-flash",
+    "model": "hy4-flash",
     "reasoningEffort": "off"
   },
   "team-architect": {
-    "model": "deepseek-flash",
+    "model": "hy4-flash",
     "reasoningEffort": "off"
   },
   "todo-curator": {
-    "model": "deepseek-flash",
+    "model": "hy4-flash",
     "reasoningEffort": "off"
   },
   "visual-designer": {
-    "model": "deepseek-flash",
+    "model": "hy4-flash",
     "reasoningEffort": "off"
   }
 }
