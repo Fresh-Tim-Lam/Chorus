@@ -1,6 +1,7 @@
-﻿# 拍板看板 MVP：UI 设计与交互草案（v0.1）
+# 拍板看板 MVP：UI 设计与交互草案（v0.1）
 
 > **任务**：task-176 / task-179 / task-180 / task-189。目标是把 22 条 pending decision（D-0001..D-0022，13 阻塞 / 9 可后置）变成用户可审阅、**选项 + 自由文本 + 单提交**的**拍板看板**，不再淹没在会话里。
+> **task-246 覆盖**：pending 增加“编辑拍板内容”（新 revision/审计）；证据链接不再只是审计线索，带 path+line/block 打开 FilePage 并定位。详见 [`decision-edit-and-evidence-locate.md`](decision-edit-and-evidence-locate.md)。
 > **状态**：**task-179/180/189/197 已更新**：task-179 删除独立 action 按钮改单提交；task-180 改为 A/B/C + 自由填写同一 radio group；task-189 将 textarea 内嵌进自由填写 card；task-197 改为 textarea 常驻、直接输入即选中自由填写、A/B/C 切换保留草稿；并加工作区第二维筛选；task-177 已按 v0.11 收编为 DecisionPage（普通 PageType）。本文的列表/详情/API/键盘/aria 设计继续有效；位置/页面归属以 [`frontend-main-state.md`](frontend-main-state.md) §10.7 和 [`frontend-layout-unified-v11.md`](frontend-layout-unified-v11.md) 为准。本文只写设计，不写 `src/`，不 commit。
 > **读取源**（设计判断依据，非 Lead 转述）：
 > 1. `.chorus/decisions.jsonl` 当前 22 条 pending 真数据（字段、blocking/options/recommendation/risk/evidence 实测）。

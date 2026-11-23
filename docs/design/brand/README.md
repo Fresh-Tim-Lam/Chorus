@@ -32,6 +32,7 @@
 | [`preview-source-split-placement.md`](preview-source-split-placement.md) | **FilePage 源码/预览/分栏（task-234）**：顶部 reader toolbar 三控件；删除底部源码 details；窄窗/TOC/键盘/tooltip | 设计审计 2026-11-23（待 dev 实现；批注 open） |
 | [`split-content-correspondence.md`](split-content-correspondence.md) | **分栏内容对应（task-236）**：顶部行+块内比例的预览↔源码同步；回声抑制/精确锚点/懒物化/S1a 边界 | 设计审计 2026-11-23（待 dev 实现；用户已通过分栏布局） |
 | [`toc-dropdown-and-split-wrap.md`](toc-dropdown-and-split-wrap.md) | **TOC 顶栏下拉 + Split 源码左/预览右 + 换行（task-238）**：TOC 不占横向；pane 顺序；长行折行/代码表格公式例外 | 设计审计 2026-11-23（待 dev 实现；批注 open） |
+| [`decision-edit-and-evidence-locate.md`](decision-edit-and-evidence-locate.md) | **pending 拍板编辑 + 证据打开定位（task-246）**：可编辑字段/revision 审计/resolved 只读；path+line/block 定位/安全校验/无 anchor/citation 兼容 | 设计审计 2026-11-23（待 dev 实现；批注 open） |
 | [`frontend-tooltip-hover-v1.md`](frontend-tooltip-hover-v1.md) | **UI Chrome v1.0（task-159，confirmed）**：PRI-14 唯一 tooltip；原生 `title=` 存量审计；hover 允许/禁止清单；Activity/tab/truncated/icon 迁移 | v1.0 已确认 2026-11-21 |
 | [`intent-contract-ia-v08.md`](intent-contract-ia-v08.md) | **Intent Contract v1.1（task-147，confirmed）**：A1–A7 继承；主区双页、每种 PageType 唯一、Dual 双类型、File tabs、Agent 原地更新；B1–B5 为必然结果；user quote“双页可存在，Agent 类型最多一个”；hash 见 §12 | 已确认 2026-11-21（Page 规则） |
 | [`intent-contract-ia-v07.md`](intent-contract-ia-v07.md) | **Intent Contract v1.0（task-144/145，confirmed）**：主区 Contract、单 Agent、文件树 context、A1–A7；作为 v1.1 的 confirmed 基线 | 已确认 2026-11-20（历史基线） |
