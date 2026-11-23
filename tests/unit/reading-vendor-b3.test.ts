@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { computeWindowRange, selectVisibleBlockIndices, WINDOW_THRESHOLD } from '../../src/desktop/renderer/reading/memoria-preview/windowing.js';
 import { blockToLine, createEchoGuard, lineToBlock } from '../../src/desktop/renderer/reading/memoria-preview/split-sync.js';
 import { buildCitation, citationText, citationToken, isCitationStale, sha256Hex, sha256Prefix } from '../../src/desktop/renderer/reading/memoria-preview/citation.js';
+import { READER_VIEWS, readerToolbarMarkup } from '../../src/desktop/renderer/reading/memoria-preview/b3/reader-toolbar.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (relative: string): string => readFileSync(path.join(root, relative), 'utf8');
@@ -111,15 +112,41 @@ describe('EXP-002 B3 选区引用', () => {
 });
 
 describe('EXP-002 B3 视图与门禁', () => {
-  it('FilePage 有 Preview|Source|Split 且保持 S1a 默认路径', () => {
-    const views = read('src/desktop/renderer/reading/memoria-preview/b3/views.js');
-    expect(views).toContain("['preview', '预览']");
-    expect(views).toContain("['source', '源码']");
-    expect(views).toContain("['split', '分栏']");
-    expect(views).toContain('mountSplitSync');
+  it('reader toolbar 顺序源码/预览/分栏、aria-pressed、data-tooltip 且无原生 title', () => {
+    expect(READER_VIEWS.map((view) => view.id)).toEqual(['source', 'preview', 'split']);
+    expect(READER_VIEWS.map((view) => view.label)).toEqual(['源码', '预览', '分栏']);
+    const html = readerToolbarMarkup({ lines: 12, size: '1.2 KB' });
+    expect(html.indexOf('data-file-view="source"')).toBeLessThan(html.indexOf('data-file-view="preview"'));
+    expect(html.indexOf('data-file-view="preview"')).toBeLessThan(html.indexOf('data-file-view="split"'));
+    expect(html).toContain('role="group" aria-label="阅读视图"');
+    expect(html).toContain('data-file-view="preview" aria-label="Markdown 预览" aria-pressed="true" tabindex="0"');
+    expect(html).toContain('data-file-view="source" aria-label="源码视图" aria-pressed="false" tabindex="-1"');
+    expect(html).toContain('data-tooltip="分栏"');
+    expect(html).not.toMatch(/\stitle="/);
+    expect(html).toContain('data-testid="file-lines"');
+  });
+
+  it('FilePage 顶部 toolbar + body，删除底部 details；三控件对 S1a 也可见', () => {
     const filePage = read('src/desktop/renderer/shell/content/file-content.js');
-    expect(filePage).toContain("previewEngine === 'memoria-vendor'");
+    expect(filePage).toContain('readerToolbarMarkup');
+    expect(filePage).toContain('data-file-reader-body');
+    expect(filePage).not.toContain('file-doc-source');
+    expect(filePage).not.toContain('查看源码');
+    expect(filePage).toContain('vendor: previewEngine === \'memoria-vendor\'');
     expect(filePage).toContain('enhanceVendorPreview(article)');
+    const views = read('src/desktop/renderer/reading/memoria-preview/b3/views.js');
+    expect(views).toContain('mountReaderToolbar');
+    expect(views).toContain('mountSplitSync');
+    expect(views).not.toContain("insertAdjacentHTML('beforeend'");
+    expect(views).toContain('largeFile');
+    expect(views).toContain("'大文件请用预览/源码'");
+    expect(views).toContain('min-width: 900px');
+    expect(views).toContain('分栏（未同步）');
+    const css = read('src/desktop/renderer/shell/shell.css');
+    expect(css).toContain('.file-reader-toolbar');
+    expect(css).toContain('.file-view[data-view-mode="source"] .file-doc-toc-rail');
+    expect(css).toContain('.file-view[data-view-mode="split"] .file-doc-toc-rail');
+    expect(css).toContain('.file-doc-source { display:none !important; }');
   });
 
   it('B3 模块 ≤300 行', () => {
@@ -127,5 +154,7 @@ describe('EXP-002 B3 视图与门禁', () => {
       expect(read(`src/desktop/renderer/reading/memoria-preview/${file}`).split('\n').length - 1, file).toBeLessThanOrEqual(300);
     }
     expect(read('src/desktop/renderer/reading/memoria-preview/b3/views.js').split('\n').length - 1).toBeLessThanOrEqual(300);
+    expect(read('src/desktop/renderer/reading/memoria-preview/b3/reader-toolbar.js').split('\n').length - 1).toBeLessThanOrEqual(300);
+    expect(read('src/desktop/renderer/shell/content/file-content.js').split('\n').length - 1).toBeLessThanOrEqual(300);
   });
 });

@@ -1,16 +1,11 @@
 /**
  * EXP-002 B3 FilePage 视图控制器：Preview|Source|Split、窗口化、Split 同步、选区引用。
- * 仅 flag=memoria-vendor 时启用窗口化/同步/引用；S1a 保持普通预览。
+ * 三控件由 reader-toolbar 统一渲染；vendor 只决定窗口化/同步/引用能力。
  */
 import { createWindowedPreview } from '../windowing.js';
 import { mountSplitSync } from '../split-sync.js';
 import { isCitationStale, mountSelectionCitation, sha256Hex, sha256Prefix } from '../citation.js';
-
-const VIEW_BUTTONS = [
-  ['preview', '预览'],
-  ['source', '源码'],
-  ['split', '分栏'],
-];
+import { mountReaderToolbar } from './reader-toolbar.js';
 
 function sourceLineMarkup(content) {
   return String(content ?? '').split('\n').map((line, index) => `<div class="file-source-line" data-src-line="${index + 1}"><span class="file-source-gutter">${index + 1}</span><span class="file-source-text">${escapeLine(line)}</span></div>`).join('');
@@ -20,76 +15,97 @@ function escapeLine(line) {
   return String(line).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-export function mountB3Views({ element, article, content, path, vendor = false, shaPrefix = '', fileSha256 = '', enhance = async () => undefined, status = () => undefined }) {
+export function mountB3Views({ element, article, content, path, vendor = false, shaPrefix = '', fileSha256 = '', largeFile = false, enhance = async () => undefined, status = () => undefined }) {
   if (!element || !article) return null;
-  const previewPane = document.createElement('div');
-  previewPane.className = 'file-preview-pane';
-  previewPane.dataset.previewPane = '';
-  previewPane.dataset.testid = 'file-preview-pane';
-  article.replaceWith(previewPane);
-  previewPane.append(article);
-
-  const sourcePane = document.createElement('div');
-  sourcePane.className = 'file-source-pane';
-  sourcePane.dataset.sourcePane = '';
-  sourcePane.dataset.testid = 'file-source-pane';
-  sourcePane.dataset.rendered = 'false';
-
-  const viewHost = document.createElement('div');
-  viewHost.className = 'file-view';
-  viewHost.dataset.viewMode = 'preview';
-  viewHost.dataset.testid = 'file-view';
-  previewPane.replaceWith(viewHost);
-  viewHost.append(previewPane, sourcePane);
-
-  const submeta = element.querySelector('.content-submeta');
-  if (submeta && !submeta.querySelector('[data-file-view]')) {
-    submeta.insertAdjacentHTML('beforeend', `<div class="file-view-switch" data-file-view-switch role="group" aria-label="阅读视图">${VIEW_BUTTONS.map(([mode, label], index) => `<button type="button" class="file-view-button${index === 0 ? ' is-active' : ''}" data-file-view="${mode}" aria-pressed="${index === 0}">${label}</button>`).join('')}</div>`);
+  let previewPane = article.closest('.file-preview-pane');
+  if (!previewPane) {
+    previewPane = document.createElement('div');
+    previewPane.className = 'file-preview-pane';
+    previewPane.dataset.previewPane = '';
+    previewPane.dataset.testid = 'file-preview-pane';
+    const layout = element.querySelector('.file-doc-layout');
+    if (layout) { layout.replaceWith(previewPane); previewPane.append(layout); } else { article.replaceWith(previewPane); previewPane.append(article); }
   }
+  let viewHost = element.querySelector('[data-testid="file-view"]');
+  if (!viewHost) {
+    viewHost = document.createElement('div');
+    viewHost.className = 'file-view';
+    viewHost.dataset.viewMode = 'preview';
+    viewHost.dataset.testid = 'file-view';
+    previewPane.replaceWith(viewHost);
+    viewHost.append(previewPane);
+  }
+  let sourcePane = viewHost.querySelector('[data-source-pane]');
+  if (!sourcePane) {
+    sourcePane = document.createElement('div');
+    sourcePane.className = 'file-source-pane';
+    sourcePane.dataset.sourcePane = '';
+    sourcePane.dataset.testid = 'file-source-pane';
+    sourcePane.dataset.rendered = 'false';
+    viewHost.append(sourcePane);
+  }
+  viewHost.dataset.viewMode = 'preview';
+  element.dataset.viewMode = 'preview';
 
   let mode = 'preview';
   let windowController = null;
   let splitController = null;
+  let splitMounted = false;
   let citationController = null;
   let staleTimer = null;
   let destroyed = false;
   let enhanced = false;
+  let userChanged = false;
+  let autoFellBack = false;
+  const narrowQuery = window.matchMedia?.('(min-width: 900px)');
+  const isNarrow = () => narrowQuery ? !narrowQuery.matches : window.innerWidth < 900;
+  const splitReason = () => largeFile ? '大文件请用预览/源码' : isNarrow() ? '窗口较窄，分栏需≥900' : '';
   const ensureSource = () => {
     if (sourcePane.dataset.rendered === 'true') return;
     sourcePane.innerHTML = `<pre class="file-source-lines" data-testid="file-source" aria-label="源码">${sourceLineMarkup(content)}</pre>`;
     sourcePane.dataset.rendered = 'true';
   };
-
-  const setMode = async (next) => {
-    if (destroyed || !['preview', 'source', 'split'].includes(next)) return;
+  const toolbar = mountReaderToolbar({
+    element,
+    onChange: (next, meta = {}) => { void choose(next, meta); },
+  });
+  const refreshToolbar = (announce = false) => toolbar?.update({ mode, splitDisabled: Boolean(splitReason()), splitReason: splitReason(), announce });
+  const choose = async (next, meta = {}) => {
+    if (destroyed || !['preview', 'source', 'split'].includes(next)) return false;
+    if (meta.blocked) { status(meta.reason ?? '当前不可用', 'neutral'); refreshToolbar(false); return false; }
+    if (next === 'split' && splitReason()) { status(splitReason(), 'neutral'); refreshToolbar(false); return false; }
+    if (meta.user) userChanged = true;
+    if (next !== 'split' && splitMounted) {
+      splitController?.destroy();
+      splitController = null;
+      splitMounted = false;
+    }
     if (next !== 'preview') ensureSource();
     mode = next;
     element.dataset.viewMode = next;
     viewHost.dataset.viewMode = next;
-    for (const button of element.querySelectorAll('[data-file-view]')) {
-      const active = button.getAttribute('data-file-view') === next;
-      button.classList.toggle('is-active', active);
-      button.setAttribute('aria-pressed', String(active));
-    }
     if (next === 'split') await initSplit();
-    if (next !== 'split') splitController?.destroy();
-    if (next !== 'split') splitController = null;
+    refreshToolbar(true);
+    return true;
   };
-
   const initSplit = async () => {
-    if (!vendor || splitController) return;
+    if (splitMounted) return;
+    splitMounted = true;
     ensureSource();
-    if (windowController?.active) {
-      windowController.destroy();
-      windowController = null;
-      await enhance(article);
-      citationController?.destroy();
-      citationController = mountCitation();
+    if (vendor) {
+      if (windowController?.active) {
+        windowController.destroy();
+        windowController = null;
+        await enhance(article);
+        citationController?.destroy();
+        citationController = mountCitation();
+      }
+      splitController = mountSplitSync({ sourcePane, previewPane, article, lineHeight: 20 });
+      status('分栏同步已开启（block 级）', 'success');
+    } else {
+      status('分栏（未同步）', 'neutral');
     }
-    splitController = mountSplitSync({ sourcePane, previewPane, article, lineHeight: 20 });
-    status('分栏同步已开启（block 级）', 'success');
   };
-
   const mountCitation = () => mountSelectionCitation({
     article,
     path,
@@ -101,7 +117,6 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
       watchCitationStale();
     },
   });
-
   const showCitationStale = () => {
     if (previewPane.querySelector('[data-testid="citation-stale"]')) return;
     const stale = document.createElement('div');
@@ -111,7 +126,6 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
     previewPane.prepend(stale);
     element.dataset.citationStale = 'true';
   };
-
   const validateCitation = async () => {
     const record = globalThis.__CHORUS_LAST_CITATION__;
     if (!record?.path || !record.fileSha256) return { stale: false, reason: 'no-citation' };
@@ -128,12 +142,10 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
     }
   };
   globalThis.__CHORUS_VALIDATE_CITATION__ = validateCitation;
-
   const watchCitationStale = () => {
     clearInterval(staleTimer);
     staleTimer = setInterval(() => { void validateCitation(); }, 2000);
   };
-
   const enhanceVisible = async (node) => {
     if (!vendor || destroyed) return;
     try {
@@ -145,7 +157,6 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
       status('该段增强失败，已保留原文显示', 'neutral');
     }
   };
-
   if (vendor) {
     try {
       windowController = createWindowedPreview(article, {
@@ -165,37 +176,45 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
       element.dataset.previewWindowingError = String(error);
     }
   }
-
   const finishEnhance = async () => {
     if (enhanced || destroyed) return;
     enhanced = true;
     if (vendor) {
-    citationController = mountCitation();
-    const previous = globalThis.__CHORUS_LAST_CITATION__;
-    if (previous?.path === path && isCitationStale(previous, fileSha256).stale) {
-      const stale = document.createElement('div');
-      stale.className = 'file-citation-stale';
-      stale.dataset.testid = 'citation-stale';
-      stale.textContent = '引用已过期：文件内容已变化';
-      previewPane.prepend(stale);
-      element.dataset.citationStale = 'true';
+      citationController = mountCitation();
+      const previous = globalThis.__CHORUS_LAST_CITATION__;
+      if (previous?.path === path && isCitationStale(previous, fileSha256).stale) {
+        const stale = document.createElement('div');
+        stale.className = 'file-citation-stale';
+        stale.dataset.testid = 'citation-stale';
+        stale.textContent = '引用已过期：文件内容已变化';
+        previewPane.prepend(stale);
+        element.dataset.citationStale = 'true';
+      }
     }
-  }
     if (mode === 'split') await initSplit();
+    refreshToolbar(false);
     element.dataset.b3Ready = 'true';
   };
-
-  const onClick = (event) => {
-    const target = event.target instanceof Element ? event.target : null;
-    const button = target?.closest('[data-file-view]');
-    if (!button) return;
-    event.preventDefault();
-    void setMode(button.getAttribute('data-file-view') ?? 'preview');
+  const onResize = () => {
+    const reason = splitReason();
+    if (reason && mode === 'split') {
+      autoFellBack = true;
+      status(reason, 'neutral');
+      void choose('preview', { user: false });
+      return;
+    }
+    if (!reason && autoFellBack && mode === 'preview' && !userChanged) {
+      autoFellBack = false;
+      void choose('split', { user: false });
+      return;
+    }
+    refreshToolbar(false);
   };
-  submeta?.addEventListener('click', onClick);
-
+  narrowQuery?.addEventListener?.('change', onResize);
+  window.addEventListener('resize', onResize);
+  refreshToolbar(false);
   return {
-    setMode,
+    setMode: (next) => choose(next, { user: true }),
     finishEnhance,
     get mode() { return mode; },
     get windowController() { return windowController; },
@@ -213,7 +232,9 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
       destroyed = true;
       clearInterval(staleTimer);
       if (globalThis.__CHORUS_VALIDATE_CITATION__ === validateCitation) delete globalThis.__CHORUS_VALIDATE_CITATION__;
-      submeta?.removeEventListener('click', onClick);
+      narrowQuery?.removeEventListener?.('change', onResize);
+      window.removeEventListener('resize', onResize);
+      toolbar?.destroy();
       windowController?.destroy();
       splitController?.destroy();
       citationController?.destroy();

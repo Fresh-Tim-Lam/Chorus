@@ -5,6 +5,7 @@ import { resolveReadingEngine, READING_ENGINE_MEMORIA } from '../../reading/memo
 import { enhanceVendorPreview, renderMemoriaVendorPreview } from '../../reading/memoria-preview/loader.js';
 import { cacheKey as previewCacheKey, getCachedPreview, setCachedPreview } from '../../reading/memoria-preview/cache.js';
 import { mountB3ForFile } from '../../reading/memoria-preview/b3/views.js';
+import { mountLargeFileView, readerToolbarMarkup } from '../../reading/memoria-preview/b3/reader-toolbar.js';
 
 const DOCUMENT_MODULE_URL = '/document/index.js';
 const LARGE_MARKDOWN_BYTES = 256 * 1024;
@@ -99,7 +100,8 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
     const docModule = await loadDocumentModule();
     const bytes = typeof payload?.size === 'number' ? payload.size : new TextEncoder().encode(view.content).length;
     if (bytes > LARGE_MARKDOWN_BYTES) {
-      renderSourceFallback(view, { title: '大文件降级为源码阅读', detail: `文件 ${formatBytes(bytes)} 超过 ${formatBytes(LARGE_MARKDOWN_BYTES)} 阅读预算；已保留完整源码，不阻塞打开。` }, 'file-large-document');
+      mountLargeFileView({ element, content: view.content, lines: view.lines, size: formatBytes(view.size) });
+      element.dataset.rendered = 'markdown-source-large'; element.dataset.largeDocument = 'true';
       return;
     }
     let result;
@@ -150,21 +152,19 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
       : '';
     const layoutClass = result.toc?.length ? 'file-doc-layout' : 'file-doc-layout file-doc-layout--single';
     const tocState = result.toc?.length ? (tocExpanded ? 'expanded' : 'collapsed') : 'none';
-    element.innerHTML = `<div class="content-submeta"><span data-testid="file-lines">${view.lines} 行</span><span>${formatBytes(view.size)}</span><span>只读</span></div><div class="${layoutClass}" data-toc-state="${tocState}">${toc}<article class="file-markdown doc-reading" data-testid="file-markdown" data-preview-engine="${previewEngine}">${previewHtml}</article></div><details class="file-doc-source"><summary>查看源码</summary><pre class="content-code" data-testid="file-code"></pre></details>`;
-    const code = element.querySelector('[data-testid="file-code"]');
-    if (code) code.textContent = view.content === '' ? '（空文件）' : view.content;
-    if (previewEngine === 'memoria-vendor') {
-      const article = element.querySelector('[data-testid="file-markdown"]');
-      try {
-        b3Controller = await mountB3ForFile({
-          element, article, content: view.content, path, vendor: true,
-          enhance: (node) => enhanceVendorPreview(node), status: setStatus,
-        });
-      } catch (error) {
-        element.dataset.b3Error = String(error);
-        console.warn('[reading] B3 views failed; fallback flat preview:', error);
-      }
+    const toolbar = readerToolbarMarkup({ lines: view.lines, size: formatBytes(view.size) });
+    element.innerHTML = `${toolbar}<div class="file-reader-body" data-file-reader-body><div class="file-view" data-view-mode="preview" data-testid="file-view"><div class="${layoutClass}" data-toc-state="${tocState}">${toc}<article class="file-markdown doc-reading" data-testid="file-markdown" data-preview-engine="${previewEngine}">${previewHtml}</article></div></div></div>`;
+    const article = element.querySelector('[data-testid="file-markdown"]');
+    try {
+      b3Controller = await mountB3ForFile({
+        element, article, content: view.content, path, vendor: previewEngine === 'memoria-vendor', largeFile: bytes > LARGE_MARKDOWN_BYTES,
+        enhance: (node) => enhanceVendorPreview(node), status: setStatus,
+      });
+    } catch (error) {
+      element.dataset.b3Error = String(error);
+      console.warn('[reading] B3 views failed; fallback flat preview:', error);
     }
+    if (!needsVendorEnhance) await b3Controller?.finishEnhance?.();
     if (needsVendorEnhance) {
       const article = element.querySelector('[data-testid="file-markdown"]');
       const enhanced = await enhanceVendorPreview(article);

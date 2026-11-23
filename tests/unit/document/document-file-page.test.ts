@@ -16,7 +16,9 @@ describe('FilePage Markdown 阅读接线', () => {
     expect(viewer).toContain('data-testid="file-toc"');
     expect(viewer).toContain('renderTocHtml');
     expect(viewer).toContain('data-testid="file-code"');
-    expect(viewer).toContain('查看源码');
+    expect(viewer).toContain('readerToolbarMarkup');
+    expect(viewer).toContain('data-file-reader-body');
+    expect(viewer).not.toContain('查看源码');
   });
 
   it('has code copy, TOC jump and safe internal link delegation', () => {
@@ -30,10 +32,10 @@ describe('FilePage Markdown 阅读接线', () => {
     expect(contentView).toContain('mountFileContent(tab, { workspace, onOpenFile, onReady, onError })');
   });
 
-  it('degrades >256KiB to source with a visible note and styles the reading layout', () => {
+  it('degrades >256KiB to source with reader controls and styles the reading layout', () => {
     expect(viewer).toContain('const LARGE_MARKDOWN_BYTES = 256 * 1024');
-    expect(viewer).toContain('大文件降级为源码阅读');
-    expect(viewer).toContain('不阻塞打开');
+    expect(viewer).toContain('mountLargeFileView');
+    expect(viewer).toContain("element.dataset.rendered = 'markdown-source-large'");
     expect(shellCss).toContain('.file-doc-layout');
     expect(shellCss).toContain('.doc-table-wrap');
     expect(shellCss).toContain('.doc-copy-code');
