@@ -163,7 +163,8 @@
 ### 3.3 分栏
 
 - 点击 `分栏`：隐藏 TOC；body 变 2 列：**左预览 / 右源码**（与 Memoria/架构文档一致）。
-- 两 pane 各自滚动；同步滚动仅在 bridge/vendor 能力存在时开启，否则**不伪造同步**，显示“分栏（未同步）”状态或 tooltip。
+- 两 pane 各自滚动；同步语义/实现另见 [`split-content-correspondence.md`](split-content-correspondence.md)（本文件只定位置与布局）。
+- 当前同步仅 vendor block 级近似；S1a 未同步边界、精确锚点、块内比例、回声抑制以 task-236 文档为准。
 - >256 KiB 不 Split（沿用架构约束）：按钮 `aria-disabled` + tooltip “大文件请用预览/源码”，不进入错误布局。
 - 高度：两 pane 占满 body；不固定 `72vh` 截断；各自 `min-height:0; overflow:auto`。
 
@@ -253,3 +254,4 @@
 - 窄窗阈值：本设计 **900**（Chorus 壳阈值）；Memoria 是内容区 720。最终以 dev 实测 + 用户点检。
 - Split 左右顺序：本设计左 Preview / 右 Source（架构文档同）；若用户要左源右预览需确认。
 - 大文件阈值：沿用 256 KiB；超过不 Split。
+
