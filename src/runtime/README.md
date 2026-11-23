@@ -1,6 +1,6 @@
-# src/runtime/ — 宿主接入层（S3-3a 单 Lead 只读 session + S3-3c 单 worker 切片）
+# src/runtime/ — 宿主接入层（S3-3a 单 Lead 只读 session + S3-3c 单 worker 切片 + D28 pool 底座）
 
-> **用途**：把 Chorus 的「命令 → 真实执行」接到 DSH runtime：构造单个 Lead session、跑单轮、回收子进程，并把结果落盘给 daemon/UI 消费。**S3-3a 强制只读沙箱（P0 修复）**：用户命令不能执行 shell 或写工作区文件；**S3-3c 单 worker 垂直切片**：一条消息先由快 leader（现有 Lead session）路由，answer 直接回答或 delegate 给一个独立 worker session（不覆盖 lead-session），不再需要 Lead 手工中继；多 worker/6 角色仍未做（S3-3b-3b）。
+> **用途**：把 Chorus 的「命令 → 真实执行」接到 DSH runtime：构造单个 Lead session、跑单轮、回收子进程，并把结果落盘给 daemon/UI 消费。**S3-3a 强制只读沙箱（P0 修复）**：用户命令不能执行 shell 或写工作区文件；**S3-3c 单 worker 垂直切片**：一条消息先由快 leader（现有 Lead session）路由，answer 直接回答或 delegate 给一个独立 worker session（不覆盖 lead-session），不再需要 Lead 手工中继；**D28 pool 底座**只读冻结 roster 并提供 6 角色 session 适配器，但未接 UI / 命令派发，未启用真实调度。
 > **目标读者**：runtime owner、daemon/UI 实现者、S3-3b 实现者、审计者。
 > **关联文档**：[`../../docs/design/0004-cluster-native-orchestrator.md`](../../docs/design/0004-cluster-native-orchestrator.md)、[`../../docs/design/0005-sdk-worker-spike.md`](../../docs/design/0005-sdk-worker-spike.md)、[`../../docs/migration/dsh-transition-2026-11-18/session-rebuild-plan.md`](../../docs/migration/dsh-transition-2026-11-18/session-rebuild-plan.md)、[`../daemon/README.md`](../daemon/README.md)（API 契约）。
 
@@ -67,3 +67,4 @@ B3 已按审计目标树纯移动，runtime 根无常驻源码。
 - [`queue/`](queue/README.md)：语义索引；实现归 `dispatch/runtime-queue.ts`，不单独分队列。
 - [`slice/`](slice/README.md)：单 worker 切片编排与提示词。
 - [`decision/`](decision/README.md)：agent 侧 decision client。
+- [`pool/`](pool/README.md)：D28 六角色 worker pool 底座（只读 roster / 独立 sessionFile / 复用与关闭）。

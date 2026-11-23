@@ -1,9 +1,10 @@
 /**
- * DSH Lead runtime 适配器（S3-3a + fix2）：单个 Lead session 的只读单轮执行。
+ * DSH Lead runtime 适配器（S3-3a + fix2；D28 additive provider/model）：单个 session 的只读单轮执行。
  *
- * 用 `@deepseek-ai/dsh-sdk-client` 的 `DeepSeekHarness` 起 profile=sdk 的 dsh runtime 子进程，
- * provider=deepseek-official / model=deepseek-v4-flash / maxTokens=4096，dshHome 固定在工作区的
- * `.chorus/runtime/dsh-home`。只做「单轮 → 结果 → close」；不建 6 角色 session（S3-3b）。
+ * 用 `@deepseek-ai/dsh-sdk-client` 的 `DeepSeekHarness` 起 profile=sdk 的 dsh runtime 子进程。
+ * provider/model 默认保持旧 Lead 值（deepseek-official / deepseek-v4-flash），也可由调用方显式覆盖；
+ * maxTokens=4096，dshHome 固定在工作区的 `.chorus/runtime/dsh-home`。只做「单轮 → 结果 → close」；
+ * 6 角色 session 的创建/复用由 pool 底座负责（D28），此处不主动创建多角色。
  * 安全/兼容：env 策略见 `runtime-env.ts`——强制 read-only、清洗宿主危险 DSH_PERMISSION_MODE，
  * **Electron 宿主追加 ELECTRON_RUN_AS_NODE=1**（SDK 用 process.execPath=electron.exe spawn，需以 Node 模式执行）；
  * key 只从进程环境或仓库根 `.env` 读取，仅用于子进程环境，绝不打印/写日志，错误信息统一 redact；
@@ -82,6 +83,9 @@ export type HarnessFactory = (launch: DshHarnessLaunchOptions) => Promise<Harnes
 export interface DshRuntimeOptions {
   /** 仓库根（dshHome 相对根、.env 位置）。 */
   repoRoot: string;
+  /** Provider/model 由调用方显式提供；缺省保持旧 Lead 默认，不在 pool 内硬编码。 */
+  provider?: string;
+  model?: string;
   dshHome?: string;
   /** 进程环境（默认 process.env；测试可注入）。 */
   env?: NodeJS.ProcessEnv;
@@ -144,6 +148,8 @@ export class DshRuntime implements LeadRuntime {
   private readonly maxTokens: number;
   private readonly harnessFactory: HarnessFactory;
   private readonly electronHost: boolean;
+  private readonly provider: string;
+  private readonly model: string;
   private harness: HarnessLike | null = null;
   private secrets: string[] = [];
   private permissionInfo = { permissionMode: DSH_READ_ONLY_MODE as string, hostPermissionMode: null as string | null, overridden: false, electronHost: false, electronRunAsNode: false };
@@ -162,6 +168,8 @@ export class DshRuntime implements LeadRuntime {
     this.maxTokens = options.maxTokens ?? DSH_LEAD_DEFAULTS.maxTokens;
     this.harnessFactory = options.harnessFactory ?? defaultHarnessFactory;
     this.electronHost = options.electronHost ?? detectElectronHost();
+    this.provider = options.provider ?? DSH_LEAD_DEFAULTS.provider;
+    this.model = options.model ?? DSH_LEAD_DEFAULTS.model;
     this.permissionInfo = { ...this.permissionInfo, electronHost: this.electronHost, electronRunAsNode: this.electronHost };
   }
   /** 启动信息（不含 key），用于报告/审计；permissionMode 恒为 read-only。 */
@@ -170,8 +178,8 @@ export class DshRuntime implements LeadRuntime {
       dshHome: this.dshHome,
       sessionFile: this.sessionFile,
       profile: DSH_LEAD_DEFAULTS.profile,
-      provider: DSH_LEAD_DEFAULTS.provider,
-      model: DSH_LEAD_DEFAULTS.model,
+      provider: this.provider,
+      model: this.model,
       maxTokens: this.maxTokens,
       closed: this.closed,
       startedAt: this.startedAt,
@@ -252,8 +260,8 @@ export class DshRuntime implements LeadRuntime {
     const launch: DshHarnessLaunchOptions = {
       profile: DSH_LEAD_DEFAULTS.profile,
       dshHome: this.dshHome,
-      provider: DSH_LEAD_DEFAULTS.provider,
-      model: DSH_LEAD_DEFAULTS.model,
+      provider: this.provider,
+      model: this.model,
       maxTokens: this.maxTokens,
       initializeTimeoutMs: DSH_LEAD_DEFAULTS.initializeTimeoutMs,
       requestTimeoutMs: Math.max(timeoutMs, DSH_LEAD_DEFAULTS.timeoutMs),
