@@ -50,8 +50,9 @@ export function mountReaderToolbar({ element, onChange = () => undefined }) {
   const tocPopover = tocControl?.querySelector('[data-file-toc-popover]');
   const tocLinks = Array.from(tocPopover?.querySelectorAll('[data-toc-link]') ?? []);
   let tocOpen = false;
+  const tocVisible = () => mode === 'preview' || mode === 'split';
   const setTocOpen = (open, focusFirst = false) => {
-    tocOpen = Boolean(open) && mode === 'preview' && Boolean(tocControl);
+    tocOpen = Boolean(open) && tocVisible() && Boolean(tocControl);
     tocPopover?.toggleAttribute('hidden', !tocOpen);
     tocTrigger?.setAttribute('aria-expanded', String(tocOpen));
     tocTrigger?.setAttribute('aria-label', tocOpen ? '关闭目录' : '打开目录');
@@ -99,8 +100,8 @@ export function mountReaderToolbar({ element, onChange = () => undefined }) {
       }
     }
     if (tocControl) {
-      tocControl.hidden = mode !== 'preview';
-      if (mode !== 'preview') setTocOpen(false);
+      tocControl.hidden = !tocVisible();
+      if (mode === 'source') setTocOpen(false);
     }
     if (live && next.announce !== false) {
       const label = READER_VIEWS.find((view) => view.id === mode)?.label ?? mode;

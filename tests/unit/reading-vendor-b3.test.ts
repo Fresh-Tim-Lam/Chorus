@@ -159,11 +159,16 @@ describe('EXP-002 B3 视图与门禁', () => {
     expect(withToc).toContain('aria-haspopup="true"');
     expect(withToc).toContain('data-testid="file-toc"');
     expect(withToc).toContain('file-toc-popover');
+    const toolbar = read('src/desktop/renderer/reading/memoria-preview/b3/reader-toolbar.js');
+    expect(toolbar).toContain("const tocVisible = () => mode === 'preview' || mode === 'split'");
+    expect(toolbar).toContain('tocControl.hidden = !tocVisible()');
+    expect(toolbar).toContain("if (mode === 'source') setTocOpen(false)");
   });
 
   it('FilePage 顶部 toolbar + body，删除底部 details；三控件对 S1a 也可见', () => {
     const filePage = read('src/desktop/renderer/shell/content/file-content.js');
     expect(filePage).toContain('readerToolbarMarkup');
+    expect(filePage).toContain('scrollToHeading');
     expect(filePage).toContain('data-file-reader-body');
     expect(filePage).not.toContain('file-doc-source');
     expect(filePage).not.toContain('查看源码');
@@ -172,6 +177,8 @@ describe('EXP-002 B3 视图与门禁', () => {
     const views = read('src/desktop/renderer/reading/memoria-preview/b3/views.js');
     expect(views).toContain('mountReaderToolbar');
     expect(views).toContain('mountSplitSync');
+    expect(views).toContain('scrollToHeading');
+    expect(views).toContain('splitController.scrollToLine');
     expect(views).toContain('capturePreviewAnchor');
     expect(views).toContain('lastSplitAnchor');
     expect(views).not.toContain("insertAdjacentHTML('beforeend'");

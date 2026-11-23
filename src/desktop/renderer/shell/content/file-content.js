@@ -214,6 +214,7 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
     if (tocLink) {
       event.preventDefault();
       const id = tocLink.getAttribute('data-toc-link') ?? '';
+      if (b3Controller?.scrollToHeading?.(id)) return;
       const heading = Array.from(element.querySelectorAll('[id]')).find((node) => node.id === id);
       heading?.scrollIntoView({ block: 'start', behavior: 'smooth' });
       return;

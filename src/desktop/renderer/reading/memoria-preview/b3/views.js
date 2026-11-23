@@ -229,8 +229,20 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
   narrowQuery?.addEventListener?.('change', onResize);
   window.addEventListener('resize', onResize);
   refreshToolbar(false);
+  const scrollToHeading = (headingId) => {
+    const heading = Array.from(article.querySelectorAll('[id]')).find((node) => node.id === headingId);
+    if (!heading) return false;
+    if (mode === 'split' && splitController) {
+      const block = heading.closest('[data-chorus-block-id]');
+      const line = Number(block?.getAttribute('data-src-start-line'));
+      if (Number.isFinite(line)) { splitController.scrollToLine(line); return true; }
+    }
+    heading.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    return true;
+  };
   return {
     setMode: (next) => choose(next, { user: true }),
+    scrollToHeading,
     finishEnhance,
     get mode() { return mode; },
     get windowController() { return windowController; },
