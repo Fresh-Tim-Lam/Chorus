@@ -1,13 +1,15 @@
 /**
  * EXP-002 B1 feature flag：reading.engine。
- * 默认 s1a；memoria-vendor 只允许显式实验开启，不在启动时加载 vendor。
+ * 默认 memoria-vendor（EXP-002 生产化决定）；s1a 保留为显式回滚。
+ * 显式回滚路径：localStorage、?reading.engine=、window.__CHORUS_READING_ENGINE__、
+ * preload 的 CHORUS_READING_ENGINE，或握手 state/bridge 的 readingEngine。
  */
 export const READING_ENGINE_S1A = 's1a';
 export const READING_ENGINE_MEMORIA = 'memoria-vendor';
-export const DEFAULT_READING_ENGINE = READING_ENGINE_S1A;
+export const DEFAULT_READING_ENGINE = READING_ENGINE_MEMORIA;
 
 export function normalizeReadingEngine(value) {
-  return value === READING_ENGINE_MEMORIA ? READING_ENGINE_MEMORIA : READING_ENGINE_S1A;
+  return value === READING_ENGINE_S1A ? READING_ENGINE_S1A : READING_ENGINE_MEMORIA;
 }
 
 export function resolveReadingEngine(win = globalThis) {

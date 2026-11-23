@@ -1,7 +1,7 @@
 /**
  * EXP-002 v0.7 C0-math 实验臂：S1a 阅读 + 与 C1 同版本/同配置 MathJax + v0.7 公式方言。
  * 仅当实验 profile 显式开启（localStorage.chorus.reading.mathBaseline=s1a-math 或全局同值）才增强；
- * 默认关；不加载 vendor preview renderer/bridge，不改 S1a 默认阅读路径。
+ * 默认关；默认阅读引擎为 memoria-vendor，本实验仅在显式 s1a 回滚路径下可用。
  */
 import { loadMathJax } from './memoria-preview/loader.js';
 

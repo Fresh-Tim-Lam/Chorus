@@ -92,28 +92,39 @@ export function capturePreviewAnchor(previewPane, blocks = []) {
   return { origin: 'preview', line: lineFromBlockFraction(block.start, block.end, fraction), offset, blockId: block.id, blockStart: block.start, blockEnd: block.end, fraction };
 }
 
-export function scrollSourceToAnchor(sourcePane, anchor) {
-  if (!sourcePane || !anchor) return 0;
+export function sourceTargetForAnchor(sourcePane, anchor) {
+  if (!sourcePane || !anchor) return null;
   const line = sourcePane.querySelector(`[data-src-line="${anchor.line}"]`);
-  if (!line) return 0;
+  if (!line) return null;
   const top = paneTop(sourcePane);
   const targetOffset = anchor.origin === 'source' ? anchor.offset : 0;
-  const next = Math.max(0, sourcePane.scrollTop + line.getBoundingClientRect().top - top - targetOffset);
-  sourcePane.scrollTop = next;
-  return sourcePane.scrollTop;
+  return Math.max(0, sourcePane.scrollTop + line.getBoundingClientRect().top - top - targetOffset);
 }
 
-export function scrollPreviewToAnchor(previewPane, blocks, anchor) {
-  if (!previewPane || !anchor || !blocks.length) return 0;
+export function previewTargetForAnchor(previewPane, blocks, anchor) {
+  if (!previewPane || !anchor || !blocks.length) return null;
   const same = anchor.origin === 'preview' ? blocks.find((block) => block.id === anchor.blockId) : null;
   const target = same ?? lineToBlock(blocks, anchor.line);
-  if (!target) return 0;
+  if (!target) return null;
   const rect = target.node.getBoundingClientRect();
   const fraction = same ? anchor.fraction : blockFraction(anchor.line, target.start, target.end);
   const targetOffset = same ? anchor.offset : -fraction * Math.max(1, rect.height);
   let next = previewPane.scrollTop + rect.top - paneTop(previewPane) - targetOffset;
   if (anchor.line <= 1 && next < 0) next = 0;
-  previewPane.scrollTop = Math.max(0, next);
+  return Math.max(0, next);
+}
+
+export function scrollSourceToAnchor(sourcePane, anchor) {
+  const target = sourceTargetForAnchor(sourcePane, anchor);
+  if (target === null) return 0;
+  sourcePane.scrollTop = target;
+  return sourcePane.scrollTop;
+}
+
+export function scrollPreviewToAnchor(previewPane, blocks, anchor) {
+  const target = previewTargetForAnchor(previewPane, blocks, anchor);
+  if (target === null) return 0;
+  previewPane.scrollTop = target;
   return previewPane.scrollTop;
 }
 

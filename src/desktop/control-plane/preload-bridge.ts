@@ -22,7 +22,7 @@ export function createChorusBridge(): ChorusBridge {
       appName: 'Chorus',
       version: process.env.CHORUS_APP_VERSION ?? '0.0.0',
       platform: process.platform,
-      readingEngine: process.env.CHORUS_READING_ENGINE === 'memoria-vendor' ? 'memoria-vendor' : 's1a',
+      readingEngine: process.env.CHORUS_READING_ENGINE === 's1a' ? 's1a' : 'memoria-vendor',
       runtime: Object.freeze({
         electron: process.versions.electron ?? '',
         chrome: process.versions.chrome ?? '',

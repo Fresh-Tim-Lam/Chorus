@@ -3,7 +3,7 @@
 ## 职责
 
 - 存放 B1/EXP-002 实验阅读引擎按需加载的第三方本地脚本；当前包含 marked v15.0.12、MathJax 3.2.2、Mermaid 11.16.0。
-- 由 `/assets/reading/...` 只读路由提供，不进入默认 S1a 加载路径。
+- 由 `/assets/reading/...` 只读路由提供；默认 vendor 按需加载，显式 s1a 回滚时不加载。
 
 ## 边界
 

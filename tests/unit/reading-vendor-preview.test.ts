@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { renderMemoriaPreview, type MarkedLike } from '../../src/document/vendor/memoria-preview/index.js';
 import { safeHref } from '../../src/document/vendor/memoria-preview/dom-utils.js';
-import { resolveReadingEngine } from '../../src/desktop/renderer/reading/memoria-preview/flag.js';
+import { DEFAULT_READING_ENGINE, resolveReadingEngine } from '../../src/desktop/renderer/reading/memoria-preview/flag.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (relative: string): string => readFileSync(path.join(root, relative), 'utf8');
@@ -114,14 +114,16 @@ describe('EXP-002 B1 XSS / 安全清洗', () => {
 });
 
 describe('EXP-002 B1 feature flag / 按需加载约束', () => {
-  it('默认 s1a；query/global/localStorage 可显式开启实验臂', () => {
-    expect(resolveReadingEngine({ location: { href: 'http://localhost/' } })).toBe('s1a');
-    expect(resolveReadingEngine({ location: { href: 'http://localhost/?readingEngine=memoria-vendor' } })).toBe('memoria-vendor');
-    expect(resolveReadingEngine({ __CHORUS_READING_ENGINE__: 'memoria-vendor', location: { href: 'http://localhost/' } })).toBe('memoria-vendor');
-    expect(resolveReadingEngine({ location: { href: 'http://localhost/' }, localStorage: { getItem: () => 'memoria-vendor' } })).toBe('memoria-vendor');
-    expect(resolveReadingEngine({ chorus: { desktop: { readingEngine: 'memoria-vendor' } }, location: { href: 'http://localhost/' } })).toBe('memoria-vendor');
-    expect(resolveReadingEngine({ chorus: { desktop: { readingEngine: 's1a' } }, localStorage: { getItem: () => 'memoria-vendor' }, location: { href: 'http://localhost/' } })).toBe('memoria-vendor');
-    expect(resolveReadingEngine({ location: { href: 'http://localhost/' }, localStorage: { getItem: () => 'bogus' } })).toBe('s1a');
+  it('默认 memoria-vendor；query/global/localStorage/env bridge 可显式回退 s1a', () => {
+    expect(DEFAULT_READING_ENGINE).toBe('memoria-vendor');
+    expect(resolveReadingEngine({ location: { href: 'http://localhost/' } })).toBe('memoria-vendor');
+    expect(resolveReadingEngine({ location: { href: 'http://localhost/?reading.engine=s1a' } })).toBe('s1a');
+    expect(resolveReadingEngine({ location: { href: 'http://localhost/?readingEngine=s1a' } })).toBe('s1a');
+    expect(resolveReadingEngine({ __CHORUS_READING_ENGINE__: 's1a', location: { href: 'http://localhost/' } })).toBe('s1a');
+    expect(resolveReadingEngine({ location: { href: 'http://localhost/' }, localStorage: { getItem: () => 's1a' } })).toBe('s1a');
+    expect(resolveReadingEngine({ chorus: { desktop: { readingEngine: 's1a' } }, location: { href: 'http://localhost/' } })).toBe('s1a');
+    expect(resolveReadingEngine({ chorus: { desktop: { readingEngine: 'memoria-vendor' } }, localStorage: { getItem: () => 's1a' }, location: { href: 'http://localhost/' } })).toBe('s1a');
+    expect(resolveReadingEngine({ location: { href: 'http://localhost/' }, localStorage: { getItem: () => 'bogus' } })).toBe('memoria-vendor');
   });
 
   it('loader 只允许本地白名单，不写内联/eval', () => {
@@ -133,7 +135,10 @@ describe('EXP-002 B1 feature flag / 按需加载约束', () => {
     expect(loader).not.toContain('document.write(');
     expect(loader).toContain('highlightCode');
     expect(loader).toContain('ALLOWED_PREFIXES');
-    expect(read('src/desktop/control-plane/preload-bridge.ts')).toContain('CHORUS_READING_ENGINE');
+    const preload = read('src/desktop/control-plane/preload-bridge.ts');
+    expect(preload).toContain('CHORUS_READING_ENGINE');
+    expect(preload).toContain("CHORUS_READING_ENGINE === 's1a' ? 's1a' : 'memoria-vendor'");
+    expect(preload).not.toContain("CHORUS_READING_ENGINE === 'memoria-vendor' ? 'memoria-vendor' : 's1a'");
   });
 
   it('FilePage 仅显式 flag 才调用 vendor；失败回退 S1a', () => {

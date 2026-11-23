@@ -2,7 +2,7 @@
 
 ## 职责
 
-- `flag.js`：解析 `reading.engine`（默认 `s1a`；实验 `memoria-vendor`）。
+- `flag.js`：解析 `reading.engine`（默认 `memoria-vendor`；`s1a` 为显式回滚）。
 - `loader.js`：本地脚本白名单 + 按需加载 marked/entry + 超时/失败；无内联脚本、无 eval。
 
 ## 边界
@@ -21,6 +21,6 @@
 
 ## 约束
 
-- 默认工程路径不触发任何加载；安全/性能不通过即回退。
+- 默认 vendor 按需加载；显式 `s1a` 不加载 vendor；加载/安全/性能失败回退 S1a。
 
 - [3/README.md](b3/README.md)：B3 视图控制器（窗口化/Split/选区）。
