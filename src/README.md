@@ -20,6 +20,8 @@
 | [`metrics/`](metrics/README.md) | 事件日志、G 指标计算、基线、窗口切片 | 部分实现（event-log；指标在 benchmarks） |
 | [`traces/`](traces/README.md) | 痕迹存取、schema 校验、TTL、注入预算 | 骨架 |
 | [`review/`](review/README.md) | quorum、盲评 payload、verdict 汇总、审计抽样 | 骨架 |
+| [`audit/`](audit/README.md) | 派发/版本漂移审计 A1–A8 与注入 selftest | 已实现（A1/A2/A3/A6/A7/A8；A4/A5 skipped） |
+| [`context/`](context/README.md) | 上下文预算阈值与 handoff packet 的构建/校验/恢复 | 首版 |
 | [`policy/`](policy/README.md) | 策略表加载 / 校验 / 变更记录（M5） | 骨架 |
 | [`cli/`](cli/README.md) | 命令行入口（`chorus`） | 骨架 |
 | [`desktop/`](desktop/README.md) | Electron dev 壳：主进程、daemon 客户端；**UI-34 旧规则退场+最终验收**（activity bar 2 入口 + Workspace Agent/Files 左栏 + Architecture 工作区列表 + 可手动折叠侧栏 + 双 pane/右键移动/合并/容量/窄窗 + Agent 架构 declared 占位 + File/Agent detail 只读内容；B5 已拆 app/shell/daemon；HTTP 归 daemon/http） | 部分实现（UI-34） |
