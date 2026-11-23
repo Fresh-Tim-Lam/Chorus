@@ -14,4 +14,5 @@ export const decisionsClient = {
   resolve: (request) => requireBridge().resolve(request),
   update: (request) => requireBridge().update(request),
   amend: (request) => requireBridge().amend(request),
+  ackEvidenceReview: (request) => requireBridge().ackEvidenceReview(request),
 };

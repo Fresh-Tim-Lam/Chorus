@@ -4,13 +4,14 @@ import { attachHorizontalWheel } from '../../ui/scroll/horizontal-wheel.js';
 import { decisionsClient } from './decisions-client.js';
 import { isTestDecision } from '../../../../contracts/decision/category-runtime.ts';
 import { ALL_WORKSPACES, matchesStatus, workspaceStatusMessage, workspaceStripMarkup } from './workspace-strip.js';
-import { onEvidenceRebound } from './binding/evidence-rebind-bridge.js';
+import { onEvidenceRebound, onEvidenceReviewRequired } from './binding/evidence-rebind-bridge.js';
 
 const FILTERS = [
   { id: 'all', label: '全部' },
   { id: 'blocking', label: '阻塞' },
   { id: 'later', label: '可后置' },
   { id: 'resolved', label: '已决' },
+  { id: 'review', label: '需重审' },
   { id: 'test', label: '测试' },
 ];
 const KIND_LABELS = { choose: '选择', approve: '批准', reject: '拒绝', request_changes: '修改' };
@@ -24,8 +25,9 @@ function rowMarkup(item, selected) {
   const decision = item.decision;
   const blocking = decision.blocking === true;
   const offline = item.workspaceOnline !== true;
+  const review = decision.evidenceReviewState === 're-review';
   return `<button class="decision-row${selected ? ' is-selected' : ''}${blocking ? ' is-blocking' : ''}" type="button" role="option" aria-selected="${selected}" tabindex="${selected ? '0' : '-1'}" data-decision-id="${escapeHtml(decision.id)}" data-decision-key="${escapeHtml(keyOf(item))}" data-workspace-id="${escapeHtml(item.workspaceId)}" data-workspace-key="${escapeHtml(item.workspaceKey)}" data-testid="${escapeHtml(rowTestId(decision))}">
-    <span class="decision-row-head"><span class="decision-row-id">${escapeHtml(decision.id)}</span><span class="decision-row-workspace${offline ? ' is-offline' : ''}" title="${escapeHtml(item.workspaceName)}">${escapeHtml(item.workspaceName)}${offline ? ' · 离线' : ''}</span>${blocking ? '<span class="decision-row-tag is-blocking">阻塞</span>' : '<span class="decision-row-tag">可后置</span>'}${isTestDecision(decision) ? '<span class="decision-row-tag is-test">测试</span>' : ''}<span class="decision-row-risk">${escapeHtml(riskLabel(decision))}</span></span>
+    <span class="decision-row-head"><span class="decision-row-id">${escapeHtml(decision.id)}</span><span class="decision-row-workspace${offline ? ' is-offline' : ''}" title="${escapeHtml(item.workspaceName)}">${escapeHtml(item.workspaceName)}${offline ? ' · 离线' : ''}</span>${blocking ? '<span class="decision-row-tag is-blocking">阻塞</span>' : '<span class="decision-row-tag">可后置</span>'}${isTestDecision(decision) ? '<span class="decision-row-tag is-test">测试</span>' : ''}${review ? '<span class="decision-row-tag is-review" data-decision-review-badge>需重审</span>' : ''}<span class="decision-row-risk">${escapeHtml(riskLabel(decision))}</span></span>
     <span class="decision-row-title">${escapeHtml(decision.title)}</span>
     <span class="decision-row-meta">${escapeHtml(decision.kind)}${KIND_LABELS[decision.kind] ? ` · ${KIND_LABELS[decision.kind]}` : ''} · ${escapeHtml(requesterOf(decision))} · ${escapeHtml(decision.status === 'pending' ? '待决' : decision.status)}</span>
   </button>`;
@@ -48,6 +50,7 @@ export function mountDecisionsSidebar({ store, openDecision, onToast = () => und
   let detachWorkspaceWheel = () => undefined;
   const pendingItems = () => items.filter((item) => item.decision.status === 'pending' && !isTestDecision(item.decision));
   const blockingItems = () => pendingItems().filter((item) => item.decision.blocking === true);
+  const reviewItems = () => items.filter((item) => !isTestDecision(item.decision) && item.decision.evidenceReviewState === 're-review');
   const workspaceFor = (key) => workspaces.find((workspace) => workspace.workspaceKey === key) ?? null;
   const selectedWorkspaceMeta = () => workspaceFor(selectedWorkspace);
   const selectedItems = () => selectedWorkspace === ALL_WORKSPACES ? items : items.filter((item) => item.workspaceKey === selectedWorkspace);
@@ -60,7 +63,8 @@ export function mountDecisionsSidebar({ store, openDecision, onToast = () => und
     const blocking = blockingItems().length;
     const badge = document.querySelector('[data-decisions-badge]');
     if (badge) { badge.textContent = String(pending); badge.dataset.count = String(pending); badge.hidden = pending === 0; }
-    if (activity) activity.setAttribute('aria-label', `拍板，${pending} 个待决，${blocking} 个阻塞`);
+    const review = reviewItems().length;
+    if (activity) activity.setAttribute('aria-label', `拍板，${pending} 个待决，${blocking} 个阻塞，${review} 个需重审`);
   };
   const syncPanel = () => {
     const active = store.getState().activity === 'decisions';
@@ -88,7 +92,7 @@ export function mountDecisionsSidebar({ store, openDecision, onToast = () => und
     else if (error && items.length === 0) body = `<div class="decision-state is-error" data-testid="decisions-error" role="alert">${escapeHtml(error)}<button class="decision-retry" type="button" data-decision-retry>重试</button></div>`;
     else if (selectedWorkspace !== ALL_WORKSPACES && selectedMeta?.daemonStatus === 'unreadable') body = `<div class="decision-state is-error" data-testid="decisions-unreadable" role="alert">工作区「${escapeHtml(selectedMeta.workspaceName)}」不可读，无法显示拍板。</div>`;
     else if (selectedWorkspace !== ALL_WORKSPACES && selectedMeta?.daemonStatus === 'conflict') body = `<div class="decision-state is-error" data-testid="decisions-conflict" role="alert">工作区「${escapeHtml(selectedMeta.workspaceName)}」ID 冲突，不合并、不可拍板。</div>`;
-    else if (visible.length === 0) body = `<div class="decision-state" data-testid="decisions-empty">${filter === 'resolved' ? '暂无已决决策。' : filter === 'blocking' ? '暂无阻塞决策。' : filter === 'test' ? '暂无测试拍板。' : '暂无待决决策。'}</div>`;
+    else if (visible.length === 0) body = `<div class="decision-state" data-testid="decisions-empty">${filter === 'resolved' ? '暂无已决决策。' : filter === 'blocking' ? '暂无阻塞决策。' : filter === 'test' ? '暂无测试拍板。' : filter === 'review' ? '暂无需重审决策。' : '暂无待决决策。'}</div>`;
     else if (filter === 'all') {
       const blocking = visible.filter((item) => item.decision.blocking === true);
       const later = visible.filter((item) => item.decision.blocking !== true);
@@ -97,8 +101,9 @@ export function mountDecisionsSidebar({ store, openDecision, onToast = () => und
     const statsUnavailable = selectedWorkspace !== ALL_WORKSPACES && (selectedMeta?.daemonStatus === 'unreadable' || selectedMeta?.daemonStatus === 'conflict');
     const statsPending = statsUnavailable ? '—' : selectedWorkspace === ALL_WORKSPACES ? pendingItems().length : pendingItems().filter((item) => item.workspaceKey === selectedWorkspace).length;
     const statsBlocking = statsUnavailable ? '—' : selectedWorkspace === ALL_WORKSPACES ? blockingItems().length : blockingItems().filter((item) => item.workspaceKey === selectedWorkspace).length;
+    const statsReview = statsUnavailable ? '—' : selectedWorkspace === ALL_WORKSPACES ? reviewItems().length : reviewItems().filter((item) => item.workspaceKey === selectedWorkspace).length;
     const workspaceStrip = workspaceStripMarkup({ workspaces, items, filter, selectedKey: selectedWorkspace, activeWorkspaceId });
-    panel.innerHTML = `<div class="sidebar-decision-head"><div><div class="sidebar-heading" role="heading" aria-level="2">拍板</div><p class="sidebar-decision-stats" data-decision-stats>${statsPending} 待决 · ${statsBlocking} 阻塞</p></div><button class="sidebar-decision-refresh" type="button" data-decision-refresh aria-label="刷新拍板列表" title="刷新拍板列表">↻</button></div>${workspaceStrip}<div class="sidebar-decision-filters" data-decision-filters role="group" aria-label="拍板筛选">${filterMarkup}</div><div class="sidebar-decision-list" data-decision-list role="listbox" aria-label="决策列表">${body}</div><p class="decision-message" data-decision-sidebar-message role="status" aria-live="polite"></p>`;
+    panel.innerHTML = `<div class="sidebar-decision-head"><div><div class="sidebar-heading" role="heading" aria-level="2">拍板</div><p class="sidebar-decision-stats" data-decision-stats>${statsPending} 待决 · ${statsBlocking} 阻塞 · ${statsReview} 需重审</p></div><button class="sidebar-decision-refresh" type="button" data-decision-refresh aria-label="刷新拍板列表" title="刷新拍板列表">↻</button></div>${workspaceStrip}<div class="sidebar-decision-filters" data-decision-filters role="group" aria-label="拍板筛选">${filterMarkup}</div><div class="sidebar-decision-list" data-decision-list role="listbox" aria-label="决策列表">${body}</div><p class="decision-message" data-decision-sidebar-message role="status" aria-live="polite"></p>`;
     syncBadge();
     syncPanel();
     detachWorkspaceWheel();
@@ -202,6 +207,7 @@ export function mountDecisionsSidebar({ store, openDecision, onToast = () => und
   window.addEventListener('chorus:decision-resolved', () => { void load(); });
   window.addEventListener('chorus:decision-edited', () => { void load(); });
   onEvidenceRebound(() => { void load(); });
+  onEvidenceReviewRequired(() => { void load(); });
   store.subscribe(syncPanel);
   syncPanel();
   void load();

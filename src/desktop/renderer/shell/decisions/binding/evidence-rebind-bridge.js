@@ -23,3 +23,10 @@ export function onEvidenceRebound(listener) {
   if (typeof bridge?.onEvidenceRebound !== 'function') return () => undefined;
   return bridge.onEvidenceRebound(listener);
 }
+
+/** D-139：证据变化导致消费方需重审；事件只表示需要重审，不表示已完成。 */
+export function onEvidenceReviewRequired(listener) {
+  const bridge = typeof window === 'undefined' ? null : window.chorus;
+  if (typeof bridge?.onEvidenceReviewRequired !== 'function') return () => undefined;
+  return bridge.onEvidenceReviewRequired(listener);
+}

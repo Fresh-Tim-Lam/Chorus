@@ -11,6 +11,7 @@ import type { DecisionRecord, DecisionResolveInput, DecisionUpdateInput } from '
 import { isTestDecision } from '../../contracts/decision/category-runtime.js';
 import { parseResolveRequest, parseUpdateRequest } from './decisions-requests.js';
 import { amendDecision, type AmendResult } from './decisions-amend.js';
+import { ackEvidenceReview as proxyEvidenceReviewAck, type ReviewAckResult } from './decisions-review.js';
 import { decisionFailure, proxyDecisionWrite, type DecisionProxyFailure } from './decisions-proxy.js';
 import { DecisionStore } from '../../daemon/decisions/decision-store.js';
 import { readJsonObjectTolerant } from '../../runtime/dispatch/jsonl.js';
@@ -295,4 +296,5 @@ export class DecisionsAggregator {
   async amend(request: unknown): Promise<AmendResult> {
     return amendDecision(this.options, this, this.registry.activeId, request);
   }
+  async ackEvidenceReview(request: unknown): Promise<ReviewAckResult> { return proxyEvidenceReviewAck(this.options, this, this.registry.activeId, request); }
 }

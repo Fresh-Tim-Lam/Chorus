@@ -104,7 +104,8 @@ export interface DecisionRecord extends DecisionInput {
   updatedAt: number;
   resolution?: DecisionResolution;
   cancellation?: DecisionCancellation;
-  lastEdit?: DecisionEdit;
+  lastEdit?: DecisionEdit; evidenceReviewState?: 're-review';
+  evidenceReview?: { affected: Array<{ index: number; path: string; status: string; fromLine: number | null; toLine: number | null; refHash: string; reason?: string }>; at?: number };
 }
 
 /** pending 内容修正：只允许白名单字段；不改 status/kind/blocking/expiry/evidence。 */

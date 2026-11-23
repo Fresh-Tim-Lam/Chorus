@@ -10,7 +10,7 @@ import { composerMapping, editErrorCopy, errorCopy, FREEFORM } from './decision-
 import { amendAvailability } from './amend/decision-amend-model.js';
 import { amendFormMarkup } from './amend/decision-amend-form.js';
 import { createAmendController } from './amend/decision-amend.js';
-import { onEvidenceRebound } from './binding/evidence-rebind-bridge.js';
+import { acknowledgeEvidenceReview, onDecisionReviewEvents, reviewNoticeMarkup } from './binding/review-ack.js';
 
 export { evidenceOpenIntent };
 export { errorCopy, editErrorCopy, composerMapping, composerOptionValues } from './decision-page-shared.js';
@@ -59,12 +59,14 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
     element.dataset.amending = String(amendMode);
     const context = workspace ? `<div class="decision-page-workspace" data-decision-page-workspace><strong>${escapeHtml(workspace.workspaceName)}</strong><span class="decision-workspace-state is-${workspace.daemonStatus}">${workspace.online ? '在线' : '离线 · 可看不可拍'}</span></div>` : '';
     const editEntry = pending && !editMode ? `<div class="decision-edit-entry" data-decision-edit-entry><button class="c-button c-button--secondary" type="button" data-decision-edit-open data-testid="decision-edit-open"${online() ? '' : ' disabled aria-disabled="true" data-tooltip="工作区离线，暂不可修改"'}>编辑拍板内容</button>${online() ? '' : '<span class="muted">工作区离线，暂不可修改。</span>'}</div>` : '';
+    const reviewDisabled = !online() || tab.workspaceId !== activeWorkspaceId;
+    const reviewNotice = reviewNoticeMarkup(decision, { disabled: reviewDisabled, reason: reviewDisabled ? (online() ? '跨工作区只读' : '工作区离线') : '' });
     const detailSlot = editMode || amendMode ? '' : editEntry + amendEntryMarkup(amendState);
     const detailMarkup = renderDecisionDetail(decision, { actions: false, showOptions: !pending, workspaceId: tab.workspaceId ?? '', editSlot: detailSlot });
     const detail = editMode ? editFormMarkup(decision)
       : amendMode ? `${detailMarkup}${amendFormMarkup(decision, amendState)}`
         : `${detailMarkup}${pending ? composerMarkup(decision, { offline: !online() }) : ''}`;
-    element.innerHTML = `<div class="decision-page-shell" data-decision-page-body>${context}${detail}<p class="decision-page-message" data-decision-page-message role="status" aria-live="polite">${escapeHtml(message)}</p></div>`;
+    element.innerHTML = `<div class="decision-page-shell" data-decision-page-body>${context}${reviewNotice}${detail}<p class="decision-page-message" data-decision-page-message role="status" aria-live="polite">${escapeHtml(message)}</p></div>`;
     if (pending) element.setAttribute('data-decision-pending', 'true');
     else element.removeAttribute('data-decision-pending');
     if (editMode) focusFirstField(element.querySelector('[data-decision-edit-form]'));
@@ -222,6 +224,7 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
     if (target?.closest('[data-amend-cancel]')) { amend.cancel(); return; }
     if (target?.closest('[data-amend-confirm-cancel]')) { amend.cancelConfirm(); return; }
     if (target?.closest('[data-amend-confirm-accept], [data-amend-submit]')) { void amend.submit(); return; }
+    if (target?.closest('[data-review-ack]')) { void acknowledgeEvidenceReview({ decision, workspaceId: tab.workspaceId, activeWorkspaceId, online: online(), setMessage, reload: load }); return; }
     const anchor = target?.closest('[data-decision-evidence-path]') ?? null;
     if (!anchor) return;
     if (!decision) return;
@@ -290,10 +293,7 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
     }
     if (event.key === 'Escape') setMessage('');
   });
-  const offRebound = onEvidenceRebound((payload) => {
-    const ids = Array.isArray(payload?.decisionIds) ? payload.decisionIds : [];
-    if (ids.length === 0 || ids.includes(tab.decisionId)) void load();
-  });
+  const offReviewEvents = onDecisionReviewEvents(tab.decisionId, () => { void load(); });
   load();
-  return { element, destroy: () => { destroyed = true; offRebound(); } };
+  return { element, destroy: () => { destroyed = true; offReviewEvents(); } };
 }

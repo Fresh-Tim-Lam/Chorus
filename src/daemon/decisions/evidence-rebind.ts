@@ -7,7 +7,7 @@ import { EventEmitter } from 'node:events';
 import path from 'node:path';
 import type { DecisionEvidence } from '../../contracts/decision/validation.js';
 import type { EvidenceRef, EvidenceResolveResult, EvidenceResolveStatus } from '../../contracts/decision/evidence-binding.js';
-import { EVIDENCE_REBOUND_CHANNEL } from '../../contracts/decision/evidence-channels.js';
+import { EVIDENCE_REBOUND_CHANNEL, EVIDENCE_REVIEW_REQUIRED_CHANNEL } from '../../contracts/decision/evidence-channels.js';
 import { withBoardLock } from '../../tasks/board-lock.js';
 import { DecisionStore } from './decision-store.js';
 import {
@@ -15,6 +15,7 @@ import {
   EVIDENCE_BINDING_SCHEMA,
   evidenceBindingsLockFile,
   refHash,
+  workspaceIdForRoot,
   type EvidenceBindingRecord,
 } from './evidence-binding-overlay.js';
 
@@ -27,6 +28,12 @@ export interface EvidenceReboundPayload {
   decisionIds: string[];
   skipped: number;
   source: string;
+  reviewRequired: boolean;
+  consumerIds: string[];
+}
+
+export interface EvidenceReviewRequiredPayload extends EvidenceReboundPayload {
+  at: number;
 }
 
 export interface RebindOptions {
@@ -57,6 +64,17 @@ export function emitEvidenceRebound(payload: EvidenceReboundPayload): void {
   emitter.emit(EVIDENCE_REBOUND_CHANNEL, payload);
   const emitterProcess = process as unknown as { emit?: (event: string, ...args: unknown[]) => boolean };
   if (typeof emitterProcess.emit === 'function') emitterProcess.emit(EVIDENCE_REBOUND_CHANNEL, payload);
+}
+
+export function onEvidenceReviewRequired(listener: (payload: EvidenceReviewRequiredPayload) => void): () => void {
+  emitter.on(EVIDENCE_REVIEW_REQUIRED_CHANNEL, listener);
+  return () => emitter.off(EVIDENCE_REVIEW_REQUIRED_CHANNEL, listener);
+}
+
+export function emitEvidenceReviewRequired(payload: EvidenceReviewRequiredPayload): void {
+  emitter.emit(EVIDENCE_REVIEW_REQUIRED_CHANNEL, payload);
+  const emitterProcess = process as unknown as { emit?: (event: string, ...args: unknown[]) => boolean };
+  if (typeof emitterProcess.emit === 'function') emitterProcess.emit(EVIDENCE_REVIEW_REQUIRED_CHANNEL, payload);
 }
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
@@ -126,7 +144,7 @@ function resolveForRebind(ref: EvidenceRef, content: string, blockLines: Record<
 /** 扫描工作区所有决策中引用该文件的证据并传播重绑。 */
 export function rebindEvidenceRefsForFile(options: RebindOptions): RebindSummary {
   const rootDir = path.resolve(options.rootDir);
-  const workspaceId = options.workspaceId ?? (path.basename(rootDir) || 'workspace');
+  const workspaceId = options.workspaceId ?? workspaceIdForRoot(rootDir);
   const now = options.now ?? Date.now;
   const at = now();
   const targetPath = cleanPath(options.path);
@@ -135,7 +153,7 @@ export function rebindEvidenceRefsForFile(options: RebindOptions): RebindSummary
     const store = new DecisionStore({ rootDir, now, lockTimeoutMs: options.lockTimeoutMs });
     const decisions = store.read().decisions;
     const blockLines = options.blockLines ?? blockLinesFromContent(options.newContent);
-    const payload: EvidenceReboundPayload = { workspaceId, path: targetPath, rebound: [], stale: [], unbound: [], decisionIds: [], skipped: 0, source: options.source ?? 'test' };
+    const payload: EvidenceReboundPayload = { workspaceId, path: targetPath, rebound: [], stale: [], unbound: [], decisionIds: [], skipped: 0, source: options.source ?? 'test', reviewRequired: false, consumerIds: [] };
     let records = 0;
     for (const decision of decisions) {
       for (const [index, raw] of (decision.evidence ?? []).entries()) {
@@ -166,6 +184,8 @@ export function rebindEvidenceRefsForFile(options: RebindOptions): RebindSummary
           source: options.source ?? 'test',
           nextRef,
           reason: resolved.message,
+          reviewRequired: true,
+          consumerIds: [decision.id],
         };
         appendEvidenceBinding(rootDir, record);
         records += 1;
@@ -175,7 +195,12 @@ export function rebindEvidenceRefsForFile(options: RebindOptions): RebindSummary
       }
     }
     payload.decisionIds = [...new Set([...payload.rebound, ...payload.stale, ...payload.unbound])];
-    if (payload.decisionIds.length > 0) emitEvidenceRebound(payload);
+    payload.consumerIds = payload.decisionIds;
+    payload.reviewRequired = payload.decisionIds.length > 0;
+    if (payload.decisionIds.length > 0) {
+      emitEvidenceRebound(payload);
+      emitEvidenceReviewRequired({ ...payload, at });
+    }
     return { ...payload, at, records };
   });
 }

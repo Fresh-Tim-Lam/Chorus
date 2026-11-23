@@ -7,6 +7,7 @@ const STATUS_ORDER = { online: 0, offline: 1, unreadable: 2, conflict: 3 };
 
 export function matchesStatus(decision, filter) {
   if (filter === 'test') return isTestDecision(decision);
+  if (filter === 'review') return !isTestDecision(decision) && decision.evidenceReviewState === 're-review';
   if (isTestDecision(decision)) return false;
   if (filter === 'resolved') return decision.status !== 'pending';
   if (decision.status !== 'pending') return false;

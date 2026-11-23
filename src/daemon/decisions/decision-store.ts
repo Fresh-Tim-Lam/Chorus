@@ -15,7 +15,7 @@ import { buildUpdateRecord } from './decision-update.js';
 import { buildAmendRecord } from './decision-amend.js';
 import { withDerivedExecution } from './decision-execution.js';
 import { withDerivedCategory } from '../../contracts/decision/category-runtime.js';
-import { latestBindingMap, readEvidenceBindings, workspaceIdForRoot, withEvidenceBindings } from './evidence-binding-overlay.js';
+import { latestBindingMap, readEvidenceBindings, readEvidenceReviews, workspaceIdForRoot, withEvidenceBindings, withEvidenceReviewState } from './evidence-binding-overlay.js';
 import {
   DECISION_SCHEMA,
   type DecisionCancelInput,
@@ -104,9 +104,15 @@ export class DecisionStore {
       }
     }
     const now = this.now();
-    const bindings = latestBindingMap(readEvidenceBindings(this.rootDir).records);
+    const bindingSource = readEvidenceBindings(this.rootDir).records;
+    const bindings = latestBindingMap(bindingSource);
+    const reviews = readEvidenceReviews(this.rootDir);
     const workspaceId = workspaceIdForRoot(this.rootDir);
-    const decisions = [...latest.values()].map((record) => this.effective(withDerivedCategory(withEvidenceBindings(record, workspaceId, bindings)), now));
+    const decisions = [...latest.values()].map((record) => {
+      const bound = withEvidenceBindings(record, workspaceId, bindings);
+      const reviewed = withEvidenceReviewState(bound, workspaceId, bindingSource, reviews);
+      return this.effective(withDerivedCategory(reviewed), now);
+    });
     return { decisions, skippedLines, missing: false };
   }
 
