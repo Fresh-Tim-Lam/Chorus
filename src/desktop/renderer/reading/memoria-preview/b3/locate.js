@@ -3,7 +3,7 @@
  * 只复用 split-sync/split-scroll 的既有能力，不引入新滚动算法。
  */
 import { lineBadge, normalizeEvidenceLocation } from '../../../shell/decisions/evidence-location.js';
-import { findExcerptMatches, excerptLocateMessage, findSectionHeading, sectionLocateMessage } from '../../../shell/decisions/evidence-intent.js';
+import { findExcerptMatches, excerptLocateMessage, findSectionHeading, sectionLocateMessage, findTokenLine, tokenLocateMessage } from '../../../shell/decisions/evidence-intent.js';
 import { readBlockRanges } from '../split-sync.js';
 
 export const HIGHLIGHT_MS = 1600;
@@ -96,14 +96,17 @@ function resetToTop({ article, previewPane, sourcePane }) {
  * - 行号越界/块不存在 → 不 clamp，明确提示（不伪造定位）；
  * - 唯一摘录匹配 → 同样走行定位管线；
  * - location 缺失且摘录无唯一匹配 → 按 label 章节号找同名标题，命中即按标题行走同一管线；
- * - 章节无/多匹配 → 可见提示，不伪造、不 clamp；成功 → 临时高亮 1.6s。
+ * - 章节也无/多匹配 → 用 label+excerpt 的通用 token 找唯一高分行；
+ * - 每一级无/多匹配都给可见提示，不伪造、不 clamp；成功 → 临时高亮 1.6s。
  */
-export function locateInViews({ article, previewPane, sourcePane, mode, splitController, location = null, excerpt = '', section = '', content = '', status = () => undefined }) {
+export function locateInViews({ article, previewPane, sourcePane, mode, splitController, location = null, excerpt = '', section = '', label = '', content = '', status = () => undefined }) {
   const sourceLines = typeof content === 'string' && content !== '' ? content.split('\n') : [];
   const normalized = normalizeEvidenceLocation(location);
   let line = normalized ? resolveLocateLine(article, normalized) : null;
   let excerptNote = null;
   let sectionNote = null;
+  let sectionAttempted = false;
+  let tokenNote = null;
   if (line === null && typeof excerpt === 'string' && excerpt.trim() !== '') {
     const matches = findExcerptMatches(content, excerpt);
     const note = excerptLocateMessage(matches);
@@ -112,15 +115,24 @@ export function locateInViews({ article, previewPane, sourcePane, mode, splitCon
   }
   // 章节兜底：只在 location 缺失且 excerpt 未唯一定位时才尝试；显式行号/唯一摘录的优先级不变。
   if (line === null && typeof section === 'string' && section.trim() !== '') {
+    sectionAttempted = true;
     const matches = findSectionHeading(content, section);
     const note = sectionLocateMessage(matches);
     sectionNote = note;
     if (note.located) line = matches.startLine;
   }
+  // 通用 token 兜底：只对没有显式章节号的旧证据生效。
+  // 若证据明确写了 §x.y 但该章节未唯一命中，不能用其他 token 把它救到另一个位置——那是假定位。
+  if (line === null && !sectionAttempted && typeof content === 'string' && content !== '') {
+    const matches = findTokenLine(content, label, excerpt);
+    const note = tokenLocateMessage(matches);
+    tokenNote = note;
+    if (note.located) line = matches.startLine;
+  }
   if (line === null) {
     resetToTop({ article, previewPane, sourcePane });
     if (article?.dataset) article.dataset.evidenceLocateMode = 'none';
-    const note = sectionNote?.message ? sectionNote : excerptNote;
+    const note = sectionNote?.message ? sectionNote : tokenNote?.message ? tokenNote : excerptNote;
     return { located: false, line: null, mode, message: note?.message ?? '该证据没有行号锚点；已打开文件顶部。', tone: note?.tone ?? 'neutral' };
   }
   // 源码行渲染在 sourcePane（article 只有 preview block）；用源码文本行数判定越界，绝不 clamp。
@@ -136,12 +148,12 @@ export function locateInViews({ article, previewPane, sourcePane, mode, splitCon
     // 兜底命中的专用文案已含精确行号，必须优先于通用「已定位到第 N 行」，
     // 且返回值就是上层 apply 写入状态行的唯一文案，避免被通用文案二次覆盖。
     // 章节兜底优先于摘录：摘录无匹配时其文案是失败提示，不能盖掉成功的章节定位。
-    const note = sectionNote?.located ? sectionNote : excerptNote?.located ? excerptNote : null;
+    const note = sectionNote?.located ? sectionNote : excerptNote?.located ? excerptNote : tokenNote?.located ? tokenNote : null;
     const message = note ? note.message : `已定位到第 ${line} 行${lineBadge(normalized) ? ` · ${lineBadge(normalized)}` : ''}`;
     if (note?.located) status(message, 'success');
     return {
       located: true, line, mode, clear, message, tone: 'ok',
-      ...(sectionNote?.located ? { section: true } : excerptNote ? { excerpt: true } : {}),
+      ...(sectionNote?.located ? { section: true } : excerptNote?.located ? { excerpt: true } : tokenNote?.located ? { token: true } : {}),
     };
   };
   // 平滑滚动期间窗口化 preview 会重建 block 节点：动画结束后按当前 DOM 重新取节点再标记，否则标记会落在被替换的旧节点上。
@@ -161,7 +173,7 @@ export function locateInViews({ article, previewPane, sourcePane, mode, splitCon
 /** FilePage 定位入口：未 ready（vendor 增强中）时排队，ready 后由 flush 执行，不要求用户再点一次。 */
 export function createLocateController({ getContext, onLocated = () => undefined, status = () => undefined }) {
   let pending = null;
-  const build = (request) => ({ ...getContext(), location: request?.location ?? null, excerpt: request?.excerpt ?? '', section: request?.section ?? '' });
+  const build = (request) => ({ ...getContext(), location: request?.location ?? null, excerpt: request?.excerpt ?? '', section: request?.section ?? '', label: request?.label ?? '' });
   return {
     locateEvidence(request) {
       const options = build(request);

@@ -78,6 +78,7 @@ export function normalizePageTab(input, currentWorkspaceId) {
     ...(input.locate && typeof input.locate === 'object' ? input.locate : {}),
     ...(typeof input.excerpt === 'string' && input.excerpt.trim() !== '' ? { excerpt: input.excerpt } : {}),
     ...(typeof input.section === 'string' && input.section.trim() !== '' ? { section: input.section } : {}),
+    ...(typeof input.label === 'string' && input.label.trim() !== '' ? { label: input.label } : {}),
   });
   return {
     id: pageTabId.file(workspaceId, path),
@@ -106,8 +107,9 @@ export function normalizeLocateIntent(value) {
   const location = locateOf(value.location ?? value);
   const excerpt = typeof value.excerpt === 'string' && value.excerpt.trim() !== '' ? value.excerpt.trim().slice(0, 1000) : '';
   const section = typeof value.section === 'string' && value.section.trim() !== '' ? value.section.trim().slice(0, 100) : '';
+  const label = typeof value.label === 'string' && value.label.trim() !== '' ? value.label.trim().slice(0, 300) : '';
   if (!location && !excerpt && !section) return null;
-  return { ...(location ? { location } : {}), ...(excerpt ? { excerpt } : {}), ...(section ? { section } : {}) };
+  return { ...(location ? { location } : {}), ...(excerpt ? { excerpt } : {}), ...(section ? { section } : {}), ...(label ? { label } : {}) };
 }
 
 export function pageIdentityOf(tab) {

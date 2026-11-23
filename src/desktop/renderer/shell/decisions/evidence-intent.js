@@ -1,6 +1,6 @@
 /**
- * 决策证据 → FilePage 打开意图：path 安全 + legacy anchor 解析 + excerpt 兜底 + 在线/当前工作区判定。
- * 纯函数（无 DOM）；唯一匹配的 excerpt 交给渲染层做行定位，多/无匹配只提示，绝不静默。
+ * 决策证据 → FilePage 打开意图：path 安全 + legacy anchor 解析 + excerpt/章节/关键词兜底 + 在线/当前工作区判定。
+ * 纯函数（无 DOM）；旧证据没有 location 时按通用兼容链找唯一位置，多/无匹配只提示，绝不静默或硬编码。
  */
 import { normalizeEvidencePath } from './evidence-path.js';
 import { normalizeEvidenceLocation, splitLegacyAnchor } from './evidence-location.js';
@@ -124,6 +124,61 @@ export function sectionLocateMessage(result) {
   return { located: false, tone: 'warn', message: `文件中未找到章节 ${key} 对应的标题（文件可能已变化）；已打开文件顶部，请人工核对。` };
 }
 
+/**
+ * 通用关键词兜底：从 label + excerpt 提取可识别中文/英文/数字 token，去掉常见噪声。
+ * 不硬编码任何 decision id / path / 章节；同一套规则适用于所有旧证据。
+ */
+const TOKEN_NOISE = new Set([
+  '证据', '文档', '文件', '参考', '说明', '请求', '决策', '章节', '见', 'disable', 'request', 'evidence', 'section',
+]);
+const TOKEN_RE = /[A-Za-z][A-Za-z0-9_-]{2,}|[\u4e00-\u9fff]{2,}|\d+(?:\.\d+)+/g;
+
+export function evidenceTokens(label, excerpt) {
+  const raw = `${typeof label === 'string' ? label : ''} ${typeof excerpt === 'string' ? excerpt : ''}`;
+  const tokens = [];
+  for (const match of raw.match(TOKEN_RE) ?? []) {
+    const token = match.toLowerCase();
+    if (TOKEN_NOISE.has(token)) continue;
+    if (!tokens.includes(token)) tokens.push(token);
+    if (tokens.length >= 12) break;
+  }
+  return tokens;
+}
+
+/**
+ * 在目标文件中按证据 token 找唯一高分行；标题行有额外权重。
+ * 只有至少 2 个不同 token 命中且最高分 >=3、且唯一行才定位；0/多/低分只给可见提示。
+ */
+export function findTokenLine(content, label, excerpt) {
+  const tokens = evidenceTokens(label, excerpt);
+  if (tokens.length < 2) return { tokens, count: 0, startLine: null, score: 0, matched: [] };
+  const lines = String(content ?? '').split('\n');
+  const hits = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const lower = lines[i].toLowerCase();
+    const matched = tokens.filter((token) => lower.includes(token));
+    if (matched.length < 2) continue;
+    const heading = /^#{1,6}[ \t]+/.test(lines[i]) ? 1 : 0;
+    hits.push({ line: i + 1, score: matched.length + heading, matched });
+  }
+  if (hits.length === 0) return { tokens, count: 0, startLine: null, score: 0, matched: [] };
+  const topScore = Math.max(...hits.map((hit) => hit.score));
+  const top = hits.filter((hit) => hit.score === topScore);
+  const acceptable = topScore >= 3 && top[0].matched.length >= 2;
+  if (!acceptable) return { tokens, count: top.length, startLine: null, score: topScore, matched: top[0].matched };
+  if (top.length !== 1) return { tokens, count: top.length, startLine: null, score: topScore, matched: top[0].matched };
+  return { tokens, count: 1, startLine: top[0].line, score: topScore, matched: top[0].matched };
+}
+
+/** 关键词兜底提示：唯一高分定位；0/多/低分明确说明，不伪造、不 clamp。 */
+export function tokenLocateMessage(result) {
+  if (!result?.tokens || result.tokens.length < 2) return { located: false, tone: 'warn', message: '证据关键词不足，无法唯一确定位置；已打开文件顶部，请人工核对。' };
+  if (result.count === 1 && result.startLine) return { located: true, tone: 'ok', message: `按证据关键词唯一定位到第 ${result.startLine} 行。` };
+  if (result.count === 1) return { located: false, tone: 'warn', message: '证据关键词匹配分数不足，无法唯一定位；已打开文件顶部，请人工核对。' };
+  if (result.count > 1) return { located: false, tone: 'warn', message: `证据关键词匹配到 ${result.count} 个高分位置，无法唯一定位；已打开文件顶部，请人工核对。` };
+  return { located: false, tone: 'warn', message: '文件中未找到与证据关键词唯一对应的位置；已打开文件顶部，请人工核对。' };
+}
+
 /** 决策证据记录的打开决策：安全 path + 在线/当前工作区 + anchor 解析才产出 FilePage 请求。 */
 export function evidenceOpenIntent({ artifactPath = '', artifactWorkspace = '', tabWorkspaceId = '', activeWorkspaceId = '', online = false, artifactLocation = null, excerpt = '', label = '', section = '' } = {}) {
   const anchor = evidenceAnchor(artifactPath, artifactLocation);
@@ -140,6 +195,7 @@ export function evidenceOpenIntent({ artifactPath = '', artifactWorkspace = '', 
     title: basename(path),
     ...(anchor.location === null ? {} : { locate: anchor.location }),
     ...(typeof excerpt === 'string' && excerpt.trim() !== '' ? { excerpt: excerpt.trim() } : {}),
+    ...(typeof label === 'string' && label.trim() !== '' ? { label: label.trim() } : {}),
     ...(resolvedSection ? { section: resolvedSection } : {}),
   };
   const notice = anchor.invalidAnchor ? { tone: 'warn', message: '该证据的行号锚点无效，已打开文件但未定位；请人工核对。' } : null;

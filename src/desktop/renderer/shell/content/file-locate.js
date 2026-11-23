@@ -13,6 +13,7 @@ export function normalizeLocateRequest(value) {
     location: location ?? null,
     excerpt: typeof source.excerpt === 'string' ? source.excerpt : '',
     section: typeof source.section === 'string' ? source.section : '',
+    ...(typeof source.label === 'string' ? { label: source.label } : {}),
   };
 }
 

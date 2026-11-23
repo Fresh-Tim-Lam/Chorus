@@ -102,7 +102,7 @@ describe('task-255 D-0022 同形：excerpt 无匹配 → label 章节兜底', ()
 
   it('无同名 heading 时可见提示、不定位、不 clamp', () => {
     const statuses: [string, string][] = [];
-    const result = locateInViews({ ...context(), location: null, excerpt: EXCERPT, section: '9.9', status: (text, tone) => statuses.push([text, tone]) });
+    const result = locateInViews({ ...context(), location: null, excerpt: '', label: 'unrelated foobar', section: '9.9', status: (text, tone) => statuses.push([text, tone]) });
     expect(result.located).toBe(false);
     expect(result.line).toBeNull();
     expect(result.message).toContain('未找到章节 §9.9');
@@ -111,7 +111,7 @@ describe('task-255 D-0022 同形：excerpt 无匹配 → label 章节兜底', ()
   });
 
   it('多同名 heading 时可见计数提示，不任选其一', () => {
-    const result = locateInViews({ ...context(), content: `${CONTENT}\n${HEADING}`, location: null, excerpt: EXCERPT, section: '3.6' });
+    const result = locateInViews({ ...context(), content: `${CONTENT}\n${HEADING}`, location: null, excerpt: '', label: 'unrelated foobar', section: '3.6' });
     expect(result).toMatchObject({ located: false, line: null, tone: 'warn' });
     expect(result.message).toContain('2 个标题');
   });
