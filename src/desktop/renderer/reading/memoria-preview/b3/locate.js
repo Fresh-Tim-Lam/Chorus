@@ -3,7 +3,7 @@
  * 只复用 split-sync/split-scroll 的既有能力，不引入新滚动算法。
  */
 import { lineBadge, normalizeEvidenceLocation } from '../../../shell/decisions/evidence-location.js';
-import { findExcerptMatches, excerptLocateMessage, findSectionHeading, sectionLocateMessage, findTokenLine, tokenLocateMessage } from '../../../shell/decisions/evidence-intent.js';
+import { findExcerptMatches, excerptLocateMessage, findSectionHeading, sectionLocateMessage, findTokenLine, tokenLocateMessage, findHeadingLine, headingLocateMessage } from '../../../shell/decisions/evidence-intent.js';
 import { readBlockRanges } from '../split-sync.js';
 
 export const HIGHLIGHT_MS = 1600;
@@ -106,6 +106,7 @@ export function locateInViews({ article, previewPane, sourcePane, mode, splitCon
   let excerptNote = null;
   let sectionNote = null;
   let sectionAttempted = false;
+  let headingNote = null;
   let tokenNote = null;
   if (line === null && typeof excerpt === 'string' && excerpt.trim() !== '') {
     const matches = findExcerptMatches(content, excerpt);
@@ -121,6 +122,13 @@ export function locateInViews({ article, previewPane, sourcePane, mode, splitCon
     sectionNote = note;
     if (note.located) line = matches.startLine;
   }
+  // 标题级 label 兜底：处理 options P2 / protocols P7 这类只有标题能识别的旧证据。
+  if (line === null && !sectionAttempted && typeof content === 'string' && content !== '') {
+    const matches = findHeadingLine(content, label);
+    const note = headingLocateMessage(matches);
+    headingNote = note;
+    if (note.located) line = matches.startLine;
+  }
   // 通用 token 兜底：只对没有显式章节号的旧证据生效。
   // 若证据明确写了 §x.y 但该章节未唯一命中，不能用其他 token 把它救到另一个位置——那是假定位。
   if (line === null && !sectionAttempted && typeof content === 'string' && content !== '') {
@@ -132,7 +140,7 @@ export function locateInViews({ article, previewPane, sourcePane, mode, splitCon
   if (line === null) {
     resetToTop({ article, previewPane, sourcePane });
     if (article?.dataset) article.dataset.evidenceLocateMode = 'none';
-    const note = sectionNote?.message ? sectionNote : tokenNote?.message ? tokenNote : excerptNote;
+    const note = sectionNote?.message ? sectionNote : tokenNote?.message ? tokenNote : headingNote?.message ? headingNote : excerptNote;
     return { located: false, line: null, mode, message: note?.message ?? '该证据没有行号锚点；已打开文件顶部。', tone: note?.tone ?? 'neutral' };
   }
   // 源码行渲染在 sourcePane（article 只有 preview block）；用源码文本行数判定越界，绝不 clamp。
@@ -148,12 +156,12 @@ export function locateInViews({ article, previewPane, sourcePane, mode, splitCon
     // 兜底命中的专用文案已含精确行号，必须优先于通用「已定位到第 N 行」，
     // 且返回值就是上层 apply 写入状态行的唯一文案，避免被通用文案二次覆盖。
     // 章节兜底优先于摘录：摘录无匹配时其文案是失败提示，不能盖掉成功的章节定位。
-    const note = sectionNote?.located ? sectionNote : excerptNote?.located ? excerptNote : tokenNote?.located ? tokenNote : null;
+    const note = sectionNote?.located ? sectionNote : excerptNote?.located ? excerptNote : headingNote?.located ? headingNote : tokenNote?.located ? tokenNote : null;
     const message = note ? note.message : `已定位到第 ${line} 行${lineBadge(normalized) ? ` · ${lineBadge(normalized)}` : ''}`;
     if (note?.located) status(message, 'success');
     return {
       located: true, line, mode, clear, message, tone: 'ok',
-      ...(sectionNote?.located ? { section: true } : excerptNote?.located ? { excerpt: true } : tokenNote?.located ? { token: true } : {}),
+      ...(sectionNote?.located ? { section: true } : excerptNote?.located ? { excerpt: true } : headingNote?.located ? { heading: true } : tokenNote?.located ? { token: true } : {}),
     };
   };
   // 平滑滚动期间窗口化 preview 会重建 block 节点：动画结束后按当前 DOM 重新取节点再标记，否则标记会落在被替换的旧节点上。

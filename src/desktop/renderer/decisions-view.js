@@ -147,7 +147,6 @@ export function renderDecisionDetail(decision, { actions = true, showOptions = t
   return `<section class="c-panel decision-detail" data-testid="decision-detail" data-decision-id="${escapeHtml(decision.id)}">
     <header class="decision-detail__head">
       <div><span class="command-id">${escapeHtml(decision.id)}</span><h2>${escapeHtml(decision.title)}</h2></div>
-      ${editSlot}
       <div>${decisionStatusBadge(decision.status, { label: STATUS_LABELS[decision.status] ?? decision.status, attrs: { 'data-decision-status': decision.status } })}${executionBadge(decision)}${decision.blocking ? ' <span class="c-badge c-badge--bad">阻塞</span>' : ''}</div>
     </header>
     <p class="decision-summary">${escapeHtml(decision.summary)}</p>
@@ -162,6 +161,7 @@ export function renderDecisionDetail(decision, { actions = true, showOptions = t
     ${showOptions && (decision.options ?? []).length > 0 ? `<div class="decision-options"><strong>选项</strong><ul>${optionRows(decision)}</ul></div>` : ''}
     <div class="decision-evidence-wrap"><strong>证据</strong>${evidenceBlock(decision.evidence, workspaceId)}</div>
     ${resolutionBlock(decision)}
+    ${editSlot}
     ${amendmentBlock(decision)}
     ${actions ? actionRows(decision) : ''}
   </section>`;

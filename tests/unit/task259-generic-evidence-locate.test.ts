@@ -8,6 +8,10 @@ import {
   evidenceTokens,
   findTokenLine,
   tokenLocateMessage,
+  sectionFromLabel,
+  findSectionHeading,
+  findHeadingLine,
+  headingLocateMessage,
 } from '../../src/desktop/renderer/shell/decisions/evidence-intent.js';
 import { locateInViews } from '../../src/desktop/renderer/reading/memoria-preview/b3/locate.js';
 import { normalizeLocateIntent, normalizePageTab } from '../../src/desktop/renderer/shell/main-state/tab-id.js';
@@ -95,8 +99,8 @@ describe('task-259 locateInViews 兼容链', () => {
     });
     expect(result.located).toBe(true);
     expect(result.line).toBe(7);
-    expect(result.message).toContain('按证据关键词唯一定位到第 7 行');
-    expect(result).toMatchObject({ token: true });
+    expect(result.message).toContain('按证据标签标题唯一定位到第 7 行');
+    expect(result).toMatchObject({ heading: true });
     expect(statuses.at(-1)?.[0]).toBe(result.message);
   });
 
@@ -138,5 +142,26 @@ describe('task-259 label 全链路保留', () => {
     const tab = normalizePageTab({ kind: 'file', workspaceId: 'chorus', path: 'docs/a.md', locate });
     expect(tab?.locate).toEqual(locate);
     expect(normalizeLocateRequest({ label: 'metrics kind 说明' })).toMatchObject({ label: 'metrics kind 说明' });
+  });
+});
+
+describe('task-259 更多旧证据形制', () => {
+  it('显式单级 §7 / §3 章节号可定位', () => {
+    const doc = ['# Gate', '', '## 6. previous', '', '## 7. stale audit', '', 'body'].join('\n');
+    expect(sectionFromLabel('gate §7')).toBe('7');
+    const matches = findSectionHeading(doc, '7');
+    expect(matches).toMatchObject({ count: 1, startLine: 5 });
+    const result = locateInViews({ ...context(doc), section: '7', label: 'gate §7' });
+    expect(result).toMatchObject({ located: true, line: 5 });
+    expect(result.message).toContain('按证据章节 §7');
+  });
+
+  it('标题级 P2 编号可唯一定位', () => {
+    const doc = ['# Options', '', '## 1. decided', '', '## 6. state (P2/P4 pending)', '', 'body'].join('\n');
+    const matches = findHeadingLine(doc, 'options P2');
+    expect(matches).toMatchObject({ count: 1, startLine: 5 });
+    expect(headingLocateMessage(matches)).toMatchObject({ located: true });
+    const result = locateInViews({ ...context(doc), label: 'options P2' });
+    expect(result).toMatchObject({ located: true, line: 5 });
   });
 });

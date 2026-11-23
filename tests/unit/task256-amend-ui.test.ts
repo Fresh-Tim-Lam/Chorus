@@ -17,6 +17,7 @@ import {
   validateAmendDraft,
 } from '../../src/desktop/renderer/shell/decisions/amend/decision-amend-model.js';
 import { amendFormMarkup } from '../../src/desktop/renderer/shell/decisions/amend/decision-amend-form.js';
+import { renderDecisionDetail } from '../../src/desktop/renderer/decisions-view.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (rel: string) => readFileSync(path.join(repoRoot, rel), 'utf8');
@@ -204,5 +205,20 @@ describe('T8/T16 渲染层/IPC 接线与取消零写入', () => {
     const page = read('src/desktop/renderer/shell/decisions/decision-page.js');
     expect(page).toContain('amend.cancel()');
     expect(page).toContain('amend.cancelConfirm()');
+  });
+
+  it('更正入口放在用户拍板结果之后，不再放详情头部', () => {
+    const html = renderDecisionDetail(resolved, {
+      actions: false,
+      showOptions: false,
+      workspaceId: 'chorus',
+      editSlot: '<div data-testid="amend-slot">更正拍板</div>',
+    });
+    const resolution = html.indexOf('class="decision-resolution"');
+    const slot = html.indexOf('data-testid="amend-slot"');
+    const header = html.indexOf('class="decision-detail__head"');
+    expect(resolution).toBeGreaterThan(-1);
+    expect(slot).toBeGreaterThan(resolution);
+    expect(header).toBeLessThan(resolution);
   });
 });

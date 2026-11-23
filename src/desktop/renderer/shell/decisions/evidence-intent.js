@@ -88,13 +88,13 @@ export function excerptLocateMessage(result) {
 }
 
 /**
- * 从证据 label 解析章节号：优先 `§` 显式标记，其次被空白/括号包围的多级编号。
- * 只认带点号的编号（3.6），避免把年份、决策编号等当章节；解析不出返回 null，绝不猜测。
+ * 从证据 label 解析章节号：优先 `§` 显式标记（支持 3 与 3.6），其次被空白/括号包围的多级编号。
+ * 裸写单级数字仍不猜（可能是年份/编号）；只有 §3 这种显式标记才允许单级章节，解析不出返回 null。
  */
 export function sectionFromLabel(label) {
   if (typeof label !== 'string') return null;
   const text = normalizeExcerptText(label);
-  const explicit = /§\s*(\d+(?:\.\d+)+)(?![\d.])/.exec(text);
+  const explicit = /§\s*(\d+(?:\.\d+)*)(?![\d.])/.exec(text);
   if (explicit) return explicit[1];
   const bare = /(?:^|[\s（([【])(\d+(?:\.\d+)+)(?![\d.])(?=$|[\s）)\]】】，,。：:])/.exec(text);
   return bare?.[1] ?? null;
@@ -107,7 +107,7 @@ export function findSectionHeading(content, section) {
   const lines = String(content ?? '').split('\n');
   const hits = [];
   for (let i = 0; i < lines.length; i += 1) {
-    const match = /^#{1,6}[ \t]+(\d+(?:\.\d+)+)(?![\d.])(?=[ \t　]|$)/.exec(lines[i]);
+    const match = /^#{1,6}[ \t]+(\d+(?:\.\d+)*)(?!\d|\.\d)(?=[ \t　]|[.．]|$)/.exec(lines[i]);
     if (match?.[1] === key) hits.push(i + 1);
     if (hits.length > MAX_HITS) break;
   }
@@ -131,7 +131,7 @@ export function sectionLocateMessage(result) {
 const TOKEN_NOISE = new Set([
   '证据', '文档', '文件', '参考', '说明', '请求', '决策', '章节', '见', 'disable', 'request', 'evidence', 'section',
 ]);
-const TOKEN_RE = /[A-Za-z][A-Za-z0-9_-]{2,}|[\u4e00-\u9fff]{2,}|\d+(?:\.\d+)+/g;
+const TOKEN_RE = /[A-Za-z]\d+\b|[A-Za-z][A-Za-z0-9_-]{2,}|[\u4e00-\u9fff]{2,}|\d+(?:\.\d+)+/g;
 
 export function evidenceTokens(label, excerpt) {
   const raw = `${typeof label === 'string' ? label : ''} ${typeof excerpt === 'string' ? excerpt : ''}`;
@@ -177,6 +177,37 @@ export function tokenLocateMessage(result) {
   if (result.count === 1) return { located: false, tone: 'warn', message: '证据关键词匹配分数不足，无法唯一定位；已打开文件顶部，请人工核对。' };
   if (result.count > 1) return { located: false, tone: 'warn', message: `证据关键词匹配到 ${result.count} 个高分位置，无法唯一定位；已打开文件顶部，请人工核对。` };
   return { located: false, tone: 'warn', message: '文件中未找到与证据关键词唯一对应的位置；已打开文件顶部，请人工核对。' };
+}
+
+/**
+ * 标题级 label 匹配：处理 `options P2` / `protocols P7` 这类旧证据。
+ * 只扫 ATX 标题；P2/Q8 这类编号 token 有额外权重；0/多个标题只提示，不猜。
+ */
+export function findHeadingLine(content, label) {
+  const tokens = evidenceTokens(String(label ?? ''), '');
+  if (tokens.length === 0) return { tokens, count: 0, startLine: null, score: 0 };
+  const lines = String(content ?? '').split('\n');
+  const hits = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    if (!/^#{1,6}[ \t]+/.test(lines[i])) continue;
+    const lower = lines[i].toLowerCase();
+    const matched = tokens.filter((token) => lower.includes(token));
+    if (matched.length === 0) continue;
+    const idBoost = matched.some((token) => /^[a-z]\d+$/.test(token)) ? 2 : 0;
+    hits.push({ line: i + 1, score: matched.length + idBoost, matched });
+  }
+  if (hits.length === 0) return { tokens, count: 0, startLine: null, score: 0 };
+  const topScore = Math.max(...hits.map((hit) => hit.score));
+  const top = hits.filter((hit) => hit.score === topScore);
+  if (top.length !== 1) return { tokens, count: top.length, startLine: null, score: topScore };
+  return { tokens, count: 1, startLine: top[0].line, score: topScore };
+}
+
+export function headingLocateMessage(result) {
+  if (!result?.tokens || result.tokens.length === 0) return { located: false, tone: 'warn', message: '证据标签没有可定位关键词；已打开文件顶部，请人工核对。' };
+  if (result.count === 1 && result.startLine) return { located: true, tone: 'ok', message: `按证据标签标题唯一定位到第 ${result.startLine} 行。` };
+  if (result.count > 1) return { located: false, tone: 'warn', message: `证据标签匹配到 ${result.count} 个标题，无法唯一定位；已打开文件顶部，请人工核对。` };
+  return { located: false, tone: 'warn', message: '文件中未找到与证据标签对应的标题；已打开文件顶部，请人工核对。' };
 }
 
 /** 决策证据记录的打开决策：安全 path + 在线/当前工作区 + anchor 解析才产出 FilePage 请求。 */
