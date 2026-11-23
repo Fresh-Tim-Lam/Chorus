@@ -54,6 +54,11 @@
 - 变更：`reading.engine` 默认 `s1a` → 增加实验臂 `memoria-vendor`（**默认 off**，仅实验分支）
 - 灰度范围：EXP-002 实验分支/实验 profile；14 个 fixtures（6 真实 + 4 合成 + 4 课程派生）+ 外部只读公式源（P3 大文件）；不进入主线默认
 - 预注册 amendment：**[`exp-002-v0.7-amendment.md`](exp-002-v0.7-amendment.md)**（C0-math 能力等价公式 P3 基线 + 反引号公式方言；不覆盖 v0.6、不改阈值）
+- **Skill 引用（追溯登记，2026-11-23，task-243）**：
+  `uses_skills: [{id: cdp-real-machine-evaluation, version: v0.2, mode: real, evidence_root: evidence/EXP-002/B4}]`
+  - 依据 SK3 在 **B4 v0.13 收口后**补登记；**不是新实验口径**，不重开 EXP，不改假设/臂/指标/阈值/stop/accept。
+  - Skill 仅 **P0 方法引用**（CDP 真机证据纪律），无 runner/loader/自动注入；Skill active/bootstrap ≠ EXP accept。
+  - 引用：B4 v0.13（`evidence/EXP-002/B4/amendments/v0.13/amendment.json`、`reviewer-verdict.json`）、B3（`evidence/EXP-002/B3/`）、L6（v0.13 `completed-human` + sample-2 选 B/公式错渲染 R1 输入）、D-108（`todo/decisions.md`）、skills bootstrap（`docs/architecture/skills/cdp-real-machine-evaluation-bootstrap.md`）。
 - 新决策自由度（Δ）：仅“阅读/预览渲染引擎选择”的实验比较；不改变任务派发/评审/模型/预算/写域
 - 预期收益：B 在公式/图表/表格/图片/双栏/选区上复现 Memoria 效果，且安全/性能/引用精度不劣于 S1a；否则回滚 S1a
 - 预注册指标与阈值（实验级，详见协议）：
@@ -87,6 +92,7 @@
 - 证据：`evidence/EXP-002/B4/amendments/v0.13/`、`evidence/EXP-002/B3/`、`evidence/EXP-002/B4/amendments/v0.12/` 及前序 amendments；append-only。
 - 结论：**accept**；仅代表 B 通过预注册产品能力实验门槛，是**能力候选**，不等于生产默认替换；是否替换/并存由用户后续决定。
 - 决策：保持 `reading.engine=s1a` 为默认；保留 feature flag 与 vendor 资产；回滚 = flag 回 `s1a` / 移除 vendor，不迁移数据。依据 D-108。
+- **Skill 引用（追溯登记，2026-11-23）**：`uses_skills: cdp-real-machine-evaluation@v0.2 mode=real evidence_root=evidence/EXP-002/B4`；B4 v0.13 收口后补记，仅 P0 方法引用，不改变本结果/阈值/accept；详见协议 §13。
 
 ### EXP-001 N1 基线：orchestrator 垂直切片（baseline，非机制变更）
 
@@ -160,3 +166,4 @@
 | 2026-11-22 | EXP-002 协议 **v0.6（task-224）**：P3 改位置×速度矩阵（slow/normal/fast；12 cells + after-open/switch-back；每 cell 3 样本；B 阈值不变）；新增外部只读公式语料 NC-08/06/04/03 + 4 个课程派生 fixture 规则（只节选/带源 sha/范围/不改课程目录/不整本复制）；登记 L6 sample2 用户选 B 但复合公式错渲染为 R1 输入；测试基线 100/715（slow-leader） |
 | 2026-11-22 | EXP-002 **v0.7 amendment（task-225）**：公式文档 P3 采用 **C0-math=S1a+MathJax** 能力等价基线（C1 vendor；B 阈值不变；并列原 C0；非公式仍 C0）；定义反引号包裹公式方言与 `\$` 字面美元、fence/code span/转义优先级（R1 输入，不放宽 P3）；L6 sample2 用户原话/选择 B+公式错渲染记录；不覆盖 v0.6；测试基线 100/717（slow-leader） |
 | 2026-11-23 | EXP-002 **accept（Lead 裁决 D-108）**：B4 v0.13 signoff，R1/P1/P2/P3/B3/L6/T1 全过；accept 仅能力候选，默认仍 `s1a`，替换/并存另由用户决定；回滚开关 `reading.engine=s1a` |
+| 2026-11-23 | EXP-002 **Skill 引用追溯登记（task-243）**：补 `uses_skills: cdp-real-machine-evaluation@v0.2 mode=real evidence_root=evidence/EXP-002/B4`；B4 v0.13 已收口后补记，不是新实验口径；Skill 仅 P0 方法引用，不改假设/臂/指标/阈值/stop/accept；引用 B4/B3/L6/D-108/bootstrap |

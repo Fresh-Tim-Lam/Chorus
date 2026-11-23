@@ -410,6 +410,28 @@ node artifacts/experiments/EXP-002/sabotage.mjs --case <case> --evidence-root ev
 | P1 用单进程首开冒充冷开 | per-fixture 冷开 3 次；P2 hot switch 分开；不混算 |
 | T1 证据被覆盖 | 修正走 evidence amendments；原证据保留；commit 6207baf 仅登记修复 |
 
+## 13. Skill 引用（追溯登记）
+
+> **追溯登记（2026-11-23，task-243；B4 已收口后补记）**：本节不是新实验口径，不重开 EXP-002，不改变任何假设/臂/指标/阈值/stop/accept，也不重新生成/覆盖证据。依据 SK3“CDP 真机实验强制声明 `uses_skills`”补登记。
+
+```yaml
+uses_skills:
+  - id: cdp-real-machine-evaluation
+    version: v0.2
+    mode: real
+    evidence_root: evidence/EXP-002/B4
+```
+
+- **Skill 边界**：`cdp-real-machine-evaluation` 仅为 **P0 方法/程序性知识引用**（零依赖 CDP、就绪三态、保真签名、自证/sabotage、证据分级）；**不是 runner/loader、不自动注入、不替 EXP 拍板**。EXP-002 的假设、臂、指标、阈值、stop/rollback、accept/reject 仍由本协议与 Lead/用户裁决；Skill 的 active/bootstrap 不等于 EXP accept。
+- **证据引用（只读）**：
+  - B4 v0.13：`evidence/EXP-002/B4/amendments/v0.13/amendment.json`、`evidence/EXP-002/B4/reviewer-verdict.json`（reviewer accept、b4Signoff、独立 reviewer）。
+  - B3：`evidence/EXP-002/B3/`（citation/sourceMap；B4 只消费）。
+  - L6：v0.13 amendment 的 `completed-human`；sample-2 用户选 B 但复合公式错渲染，作为 R1 输入（v0.6/v0.7 已记录）。
+  - D-108：`todo/decisions.md` D-108（EXP-002 accept 仅能力候选，默认仍 `s1a`，回滚 `reading.engine=s1a`）。
+  - Skill/bootstrap：`docs/architecture/skills/cdp-real-machine-evaluation.md` v0.2、`docs/architecture/skills/cdp-real-machine-evaluation-bootstrap.md`（active/bootstrap 证据链）。
+- **状态说明**：本登记于 B4 v0.13 收口、D-108 裁决之后补记；属**追溯合规登记**，不改变原预注册时间线，不构成新的实验/阈值修订；后续 Skill 版本变化需按 SK3 重新登记，不得静默改 version。
+- **证据根**：`evidence/EXP-002/B4`（正式证据；`artifacts/` 不作证据）。本登记只写 `docs/experiments`，不改 `evidence/`。
+
 ## 变更记录
 
 | 日期 | 变更 |
@@ -420,3 +442,4 @@ node artifacts/experiments/EXP-002/sabotage.mjs --case <case> --evidence-root ev
 | 2026-11-22 | v0.4（task-218）：B4 复核暴露量具问题；新增 **windowing-aware R1**（R1-windowed 滚动触达全部块 + R1-full 诊断，分开记录，不混算）；**P3 多阶段采样**（每 fixture 3 次×打开/滚动/稳定/切页；peak+p95；A/B/C 选项，推荐 B 双阈值，待 Lead/用户确认；单点不结论）；**P1 per-fixture 冷开**与 P2 hot switch 分开（阈值沿用 v0.3）；登记 T1 已由 Lead commit `6207baf` 修 check-layout 并重跑 `pnpm check` OK，证据修正走 evidence amendments；停止条件随之更新（R1-windowed/P3 单点/P1-P2 混算/缺 r1/p3 字段等） |
 | 2026-11-22 | v0.5：用户拍板 P3 采用 **B 口径**（阶段 p95>2×C0 fail、peak>3×C0 stop/调查、硬失败必停）；A/C 仅诊断。协议按 B 判定，B4 需按 v0.4/v0.5 量具重跑；旧单点 P3/首屏 R1 结果标 superseded，不覆盖。 |
 | 2026-11-22 | v0.6（task-224）：用户澄清 P3 重点是**大文件不同位置**（滚动瞬时峰值不是重点），并补充**滚动速度 slow/normal/fast**；P3 改为**位置×速度矩阵**（P3 子集 ≤6 fixture；3 次运行；12 cells + after-open/switch-back；每 cell 采 visiblePlaceholders/materializeLatency/heap/DOM/typeset/TOC/Split 漂移），**B 阈值不变、不新增/不放宽**；新增外部只读高密度公式语料 NC-08/06/04/03（sha/行数/大小）与 4 个课程派生 fixture 规则（只节选+meta+源 sha/范围，不改课程目录/不整本复制）；登记 L6 sample2 用户选 B 但复合公式错渲染为 R1 输入（交 dev 修复，不改阈值）；测试基线 100/715。 |
+| 2026-11-23 | **Skill 引用追溯登记（task-243）**：补 `uses_skills: cdp-real-machine-evaluation v0.2 mode=real evidence_root=evidence/EXP-002/B4`；B4 v0.13 已收口后补记，不是新实验口径；Skill 仅 P0 方法引用，不改 EXP 假设/臂/指标/阈值/stop/accept；引用 B4 v0.13/B3/L6/D-108/skills bootstrap。 |
