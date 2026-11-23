@@ -42,8 +42,8 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
     sourcePane.dataset.sourcePane = '';
     sourcePane.dataset.testid = 'file-source-pane';
     sourcePane.dataset.rendered = 'false';
-    viewHost.append(sourcePane);
   }
+  viewHost.prepend(sourcePane);
   viewHost.dataset.viewMode = 'preview';
   element.dataset.viewMode = 'preview';
 

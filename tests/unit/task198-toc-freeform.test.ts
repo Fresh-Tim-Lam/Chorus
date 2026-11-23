@@ -9,40 +9,34 @@ const fileContent = readFileSync(path.join(root, 'src/desktop/renderer/shell/con
 const decisionPage = readFileSync(path.join(root, 'src/desktop/renderer/shell/decisions/decision-page.js'), 'utf8');
 const shellCss = readFileSync(path.join(root, 'src/desktop/renderer/shell/shell.css'), 'utf8');
 
-describe('UI-70 FilePage TOC sticky rail', () => {
-  it('renders sticky rail/head/toggle and a separate internally scrolling TOC body', () => {
-    expect(fileContent).toContain('file-doc-toc-rail');
-    expect(fileContent).toContain('data-file-toc-toggle');
-    expect(fileContent).toContain('aria-controls="file-doc-toc-list"');
-    expect(fileContent).toContain('aria-expanded="${tocExpanded}"');
-    expect(fileContent).toContain('data-tooltip="${toggleLabel}"');
-    expect(fileContent).toContain('data-testid="file-toc"');
-    expect(fileContent.indexOf('data-file-toc-toggle')).toBeLessThan(fileContent.indexOf('file-doc-toc-label'));
-    expect(fileContent).toMatch(/file-doc-toc-head"><button class="file-doc-toc-toggle"/);
-    expect(fileContent).toContain('data-toc-state');
-    expect(fileContent).toContain("window.matchMedia?.('(max-width: 899px)')");
-    expect(fileContent).toContain('nav.hidden = !expanded');
-    expect(fileContent).toContain("getElementById('chorus-tooltip')");
-    expect(fileContent).toContain("event.key !== 'Enter' && event.key !== ' '");
-    expect(fileContent).toContain("window.addEventListener('resize'");
-    expect(fileContent).toContain('applyTocState');
-    expect(fileContent).not.toContain('title="折叠目录"');
-    expect(fileContent).not.toContain('title="展开目录"');
+describe('UI-70 FilePage TOC topbar dropdown', () => {
+  it('renders toolbar TOC trigger/popover, no left rail', () => {
+    expect(fileContent).not.toContain('file-doc-toc-rail');
+    expect(fileContent).toContain('tocBody');
+    expect(fileContent).toContain('readerToolbarMarkup');
+    const toolbar = readFileSync(path.join(root, 'src/desktop/renderer/reading/memoria-preview/b3/reader-toolbar.js'), 'utf8');
+    expect(toolbar).toContain('data-file-toc-trigger');
+    expect(toolbar).toContain('aria-controls="file-doc-toc-menu"');
+    expect(toolbar).toContain('aria-haspopup="true"');
+    expect(toolbar).toContain('data-file-toc-popover');
+    expect(toolbar).toContain('data-testid="file-toc"');
+    expect(toolbar).toContain('aria-expanded');
+    expect(toolbar).not.toContain('title="折叠目录"');
+    expect(toolbar).not.toContain('title="展开目录"');
+    expect(toolbar).toContain("event.key === 'Escape'");
+    expect(toolbar).toContain("addEventListener('pointerdown'");
+    expect(toolbar).toContain("['ArrowDown', 'ArrowUp', 'Home', 'End']");
   });
 
-  it('CSS pins the rail, keeps the body scrollable, and collapses to 44px without overlay', () => {
-    expect(shellCss).toContain('.file-doc-toc-rail');
-    expect(shellCss).toMatch(/\.file-doc-toc-rail \{[^}]*position: sticky;/s);
-    expect(shellCss).toContain('top: var(--file-doc-toc-top)');
-    expect(shellCss).toContain('max-height: calc(100dvh - var(--file-doc-toc-top) - 24px)');
-    expect(shellCss).toContain('align-items: start');
-    expect(shellCss).toContain('flex: 1 0 auto');
-    expect(shellCss).toContain('--file-doc-toc-width: 210px');
-    expect(shellCss).toContain('--file-doc-toc-width: 44px');
-    expect(shellCss).toMatch(/\.file-doc-toc \{[^}]*flex: 1;[^}]*overflow: auto;/s);
-    expect(shellCss).toContain("data-toc-state='collapsed'] .file-doc-toc-head { justify-content: flex-start;");
-    expect(shellCss).toContain('@media (max-width: 899px)');
-    expect(shellCss).toContain('scroll-margin-top: calc(var(--file-doc-toc-top, 12px) + 8px)');
+  it('CSS floats a clamped popover and removes the rail column', () => {
+    expect(shellCss).toContain('.file-toc-popover');
+    expect(shellCss).toContain('width:280px');
+    expect(shellCss).toMatch(/max-width:min\(280px, calc\(100vw - 24px\)\)/);
+    expect(shellCss).toContain('.file-toc-popover[hidden]');
+    expect(shellCss).toContain('.file-toc-control[hidden]');
+    expect(shellCss).toContain('.file-doc-toc-rail { display:none !important; }');
+    expect(shellCss).toContain('.file-doc-layout, .file-doc-layout--single { display:block;');
+    expect(shellCss).toContain('@media (max-width:899px) { .file-toc-popover { left:auto; right:0; } }');
   });
 });
 

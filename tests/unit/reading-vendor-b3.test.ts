@@ -152,6 +152,13 @@ describe('EXP-002 B3 视图与门禁', () => {
     expect(html).toContain('data-tooltip="分栏"');
     expect(html).not.toMatch(/\stitle="/);
     expect(html).toContain('data-testid="file-lines"');
+    expect(html).not.toContain('data-file-toc-trigger');
+    const withToc = readerToolbarMarkup({ lines: 5, size: '1 KB', tocBody: '<ul class="doc-toc-list"><li class="doc-toc-item"><a data-toc-link="h1">H1</a></li></ul>' });
+    expect(withToc).toContain('data-file-toc-trigger');
+    expect(withToc).toContain('aria-controls="file-doc-toc-menu"');
+    expect(withToc).toContain('aria-haspopup="true"');
+    expect(withToc).toContain('data-testid="file-toc"');
+    expect(withToc).toContain('file-toc-popover');
   });
 
   it('FilePage 顶部 toolbar + body，删除底部 details；三控件对 S1a 也可见', () => {
@@ -172,10 +179,12 @@ describe('EXP-002 B3 视图与门禁', () => {
     expect(views).toContain("'大文件请用预览/源码'");
     expect(views).toContain('min-width: 900px');
     expect(views).toContain('分栏（未同步：缺少映射）');
+    expect(views).toContain('viewHost.prepend(sourcePane)');
     const css = read('src/desktop/renderer/shell/shell.css');
     expect(css).toContain('.file-reader-toolbar');
-    expect(css).toContain('.file-view[data-view-mode="source"] .file-doc-toc-rail');
-    expect(css).toContain('.file-view[data-view-mode="split"] .file-doc-toc-rail');
+    expect(css).toContain('.file-toc-popover');
+    expect(css).toContain('.file-view[data-view-mode="split"] > .file-source-pane');
+    expect(css).toContain('.file-source-lines { white-space:pre-wrap');
     expect(css).toContain('.file-doc-source { display:none !important; }');
   });
 

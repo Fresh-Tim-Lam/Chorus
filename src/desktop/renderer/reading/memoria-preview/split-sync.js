@@ -203,7 +203,7 @@ export function mountSplitSync({ sourcePane, previewPane, article }) {
       }, delayMs));
     }
   };
-  const onResize = () => { if (!destroyed && !userInterrupted) { blocks = readBlockRanges(article); scheduleReanchor(); } };
+  const onResize = () => { if (!destroyed) { userInterrupted = false; blocks = readBlockRanges(article); scheduleReanchor(); } };
   sourcePane.addEventListener('scroll', onSourceScroll, { passive: true });
   previewPane.addEventListener('scroll', onPreviewScroll, { passive: true });
   for (const pane of [sourcePane, previewPane]) {

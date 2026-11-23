@@ -68,7 +68,7 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
   element.dataset.path = path;
   let destroyed = false;
   let b3Controller = null;
-  let tocExpanded = !window.matchMedia?.('(max-width: 899px)').matches;
+
 
   const setStatus = (text, tone = 'neutral') => {
     const status = document.querySelector('[data-files-status]');
@@ -145,15 +145,9 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
     }
     element.dataset.previewEngine = previewEngine;
     const tocHtml = typeof docModule.renderTocHtml === 'function' ? docModule.renderTocHtml(result.toc ?? []) : '';
-    const tocBody = tocHtml.replace(/^<nav\b[^>]*>/, '').replace(/<\/nav>\s*$/, '').replace(/<p class="doc-toc-title">[\s\S]*?<\/p>/, '');
-    const toggleLabel = tocExpanded ? '折叠目录' : '展开目录';
-    const toc = result.toc?.length
-      ? `<aside class="file-doc-toc-rail" data-file-toc-rail><div class="file-doc-toc-head"><button class="file-doc-toc-toggle" type="button" data-file-toc-toggle data-testid="file-toc-toggle" aria-controls="file-doc-toc-list" aria-expanded="${tocExpanded}" aria-label="${toggleLabel}" data-tooltip="${toggleLabel}">${tocExpanded ? '‹' : '›'}</button><span class="file-doc-toc-label">目录</span></div><nav class="file-doc-toc" id="file-doc-toc-list" data-testid="file-toc" aria-label="文档目录"${tocExpanded ? '' : ' hidden'}>${tocBody}</nav></aside>`
-      : '';
-    const layoutClass = result.toc?.length ? 'file-doc-layout' : 'file-doc-layout file-doc-layout--single';
-    const tocState = result.toc?.length ? (tocExpanded ? 'expanded' : 'collapsed') : 'none';
-    const toolbar = readerToolbarMarkup({ lines: view.lines, size: formatBytes(view.size) });
-    element.innerHTML = `${toolbar}<div class="file-reader-body" data-file-reader-body><div class="file-view" data-view-mode="preview" data-testid="file-view"><div class="${layoutClass}" data-toc-state="${tocState}">${toc}<article class="file-markdown doc-reading" data-testid="file-markdown" data-preview-engine="${previewEngine}">${previewHtml}</article></div></div></div>`;
+    const tocBody = result.toc?.length ? tocHtml.replace(/^<nav\b[^>]*>/, '').replace(/<\/nav>\s*$/, '').replace(/<p class="doc-toc-(?:title|empty)">[\s\S]*?<\/p>/g, '') : '';
+    const toolbar = readerToolbarMarkup({ lines: view.lines, size: formatBytes(view.size), tocBody });
+    element.innerHTML = `${toolbar}<div class="file-reader-body" data-file-reader-body><div class="file-view" data-view-mode="preview" data-testid="file-view"><div class="file-doc-layout file-doc-layout--single"><article class="file-markdown doc-reading" data-testid="file-markdown" data-preview-engine="${previewEngine}">${previewHtml}</article></div></div></div>`;
     const article = element.querySelector('[data-testid="file-markdown"]');
     try {
       b3Controller = await mountB3ForFile({
@@ -194,43 +188,9 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
     renderPlainText(view);
   };
 
-  const applyTocState = () => {
-    const layout = element.querySelector('.file-doc-layout');
-    const nav = layout?.querySelector('[data-testid="file-toc"]');
-    const toggle = layout?.querySelector('[data-file-toc-toggle]');
-    if (!layout || !toggle) return;
-    const expanded = tocExpanded;
-    layout.dataset.tocState = expanded ? 'expanded' : 'collapsed';
-    toggle.setAttribute('aria-expanded', String(expanded));
-    toggle.setAttribute('aria-label', expanded ? '折叠目录' : '展开目录');
-    toggle.setAttribute('data-tooltip', expanded ? '折叠目录' : '展开目录');
-    const tooltipHost = document.getElementById('chorus-tooltip');
-    if (tooltipHost && !tooltipHost.hidden) tooltipHost.textContent = expanded ? '折叠目录' : '展开目录';
-    toggle.textContent = expanded ? '‹' : '›';
-    if (nav instanceof HTMLElement) nav.hidden = !expanded;
-  };
-  const narrowQuery = window.matchMedia?.('(max-width: 899px)');
-  const onNarrowChange = (event) => {
-    if (!event.matches) return;
-    tocExpanded = false;
-    applyTocState();
-  };
-  narrowQuery?.addEventListener?.('change', onNarrowChange);
-  const onViewportResize = () => {
-    if (narrowQuery?.matches) onNarrowChange({ matches: true });
-  };
-  window.addEventListener('resize', onViewportResize);
-
   const handleMarkdownClick = (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
-    const tocToggle = target.closest('[data-file-toc-toggle]');
-    if (tocToggle) {
-      const layout = element.querySelector('.file-doc-layout');
-      tocExpanded = layout?.dataset.tocState !== 'expanded';
-      applyTocState();
-      return;
-    }
     const copyButton = target.closest('[data-copy-code]');
     if (copyButton) {
       const code = copyButton.closest('.doc-code')?.querySelector('code')?.textContent ?? '';
@@ -283,18 +243,11 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
       }
     }
   };
-  element.addEventListener('keydown', (event) => {
-    const toggle = event.target instanceof Element ? event.target.closest('[data-file-toc-toggle]') : null;
-    if (!toggle) return;
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    toggle.click();
-  });
   element.addEventListener('click', (event) => {
     const retry = event.target instanceof Element ? event.target.closest('[data-file-retry]') : null;
     if (retry) load();
     else handleMarkdownClick(event);
   });
   load();
-  return { element, destroy: () => { destroyed = true; narrowQuery?.removeEventListener?.('change', onNarrowChange); window.removeEventListener('resize', onViewportResize); } };
+  return { element, destroy: () => { destroyed = true; } };
 }

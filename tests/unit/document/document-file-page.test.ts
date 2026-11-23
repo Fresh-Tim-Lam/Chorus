@@ -13,7 +13,7 @@ describe('FilePage Markdown 阅读接线', () => {
     expect(viewer).toContain("const DOCUMENT_MODULE_URL = '/document/index.js'");
     expect(viewer).toContain('compileDocument(view.content, { sourcePath: path })');
     expect(viewer).toContain('file-markdown');
-    expect(viewer).toContain('data-testid="file-toc"');
+    expect(viewer).toContain('tocBody');
     expect(viewer).toContain('renderTocHtml');
     expect(viewer).toContain('data-testid="file-code"');
     expect(viewer).toContain('readerToolbarMarkup');

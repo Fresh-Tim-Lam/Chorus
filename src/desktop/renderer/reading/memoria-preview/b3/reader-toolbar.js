@@ -8,12 +8,13 @@ export const READER_VIEWS = [
   { id: 'split', label: '分栏', aria: '分栏（源码与预览）' },
 ];
 
-export function readerToolbarMarkup({ lines, size } = {}) {
+export function readerToolbarMarkup({ lines, size, tocBody = '' } = {}) {
   const buttons = READER_VIEWS.map((view) => {
     const active = view.id === 'preview';
     return `<button type="button" class="file-view-button${active ? ' is-active' : ''}" data-file-view="${view.id}" aria-label="${view.aria}" aria-pressed="${active}" tabindex="${active ? '0' : '-1'}" data-tooltip="${view.label}">${view.label}</button>`;
   }).join('');
-  return `<div class="file-reader-toolbar" data-file-reader-toolbar><div class="file-reader-meta"><span data-testid="file-lines">${lines ?? 0} 行</span><span>${size ?? ''}</span><span>只读</span></div><div class="file-view-switch" role="group" aria-label="阅读视图" data-file-view-switch>${buttons}</div><span class="visually-hidden" data-view-live aria-live="polite"></span></div>`;
+  const toc = tocBody ? `<div class="file-toc-control" data-file-toc-control><button class="file-toc-trigger" type="button" data-file-toc-trigger data-testid="file-toc-trigger" aria-expanded="false" aria-controls="file-doc-toc-menu" aria-haspopup="true" aria-label="打开目录" data-tooltip="目录"><span>目录</span><span class="file-toc-chevron" aria-hidden="true">▾</span></button><div class="file-toc-popover" id="file-doc-toc-menu" data-testid="file-toc" data-file-toc-popover hidden><nav aria-label="文档目录">${tocBody}</nav></div></div>` : '';
+  return `<div class="file-reader-toolbar" data-file-reader-toolbar><div class="file-reader-meta"><span data-testid="file-lines">${lines ?? 0} 行</span><span>${size ?? ''}</span><span>只读</span></div>${toc}<div class="file-view-switch" role="group" aria-label="阅读视图" data-file-view-switch>${buttons}</div><span class="visually-hidden" data-view-live aria-live="polite"></span></div>`;
 }
 
 /** >256KiB Markdown 只看源码：三控件仍渲染，预览/分栏禁用并说明原因。 */
@@ -44,7 +45,43 @@ export function mountReaderToolbar({ element, onChange = () => undefined }) {
   let mode = 'preview';
   let splitDisabled = false;
   let splitReason = '';
-
+  const tocControl = element.querySelector('[data-file-toc-control]');
+  const tocTrigger = tocControl?.querySelector('[data-file-toc-trigger]');
+  const tocPopover = tocControl?.querySelector('[data-file-toc-popover]');
+  const tocLinks = Array.from(tocPopover?.querySelectorAll('[data-toc-link]') ?? []);
+  let tocOpen = false;
+  const setTocOpen = (open, focusFirst = false) => {
+    tocOpen = Boolean(open) && mode === 'preview' && Boolean(tocControl);
+    tocPopover?.toggleAttribute('hidden', !tocOpen);
+    tocTrigger?.setAttribute('aria-expanded', String(tocOpen));
+    tocTrigger?.setAttribute('aria-label', tocOpen ? '关闭目录' : '打开目录');
+    tocTrigger?.setAttribute('data-tooltip', tocOpen ? '关闭目录' : '目录');
+    const tooltipHost = document.getElementById('chorus-tooltip');
+    if (tocOpen && tooltipHost) tooltipHost.hidden = true;
+    if (tocOpen && focusFirst) tocLinks[0]?.focus();
+    if (!tocOpen && document.activeElement && tocPopover?.contains(document.activeElement)) tocTrigger?.focus();
+  };
+  if (tocControl) {
+    tocTrigger?.addEventListener('click', () => setTocOpen(!tocOpen));
+    tocTrigger?.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown') { event.preventDefault(); setTocOpen(true, true); }
+      if (event.key === 'Escape') { event.preventDefault(); setTocOpen(false); }
+    });
+    tocPopover?.addEventListener('click', (event) => { if (event.target instanceof Element && event.target.closest('[data-toc-link]')) setTocOpen(false); });
+    tocPopover?.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') { event.preventDefault(); setTocOpen(false); return; }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) || !tocLinks.length) return;
+      event.preventDefault();
+      const index = tocLinks.indexOf(document.activeElement);
+      const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? tocLinks.length - 1 : event.key === 'ArrowDown' ? (Math.max(-1, index) + 1) % tocLinks.length : (index - 1 + tocLinks.length) % tocLinks.length;
+      tocLinks[nextIndex]?.focus();
+    });
+    tocControl.addEventListener('focusout', (event) => {
+      if (tocOpen && event.relatedTarget instanceof Node && !tocControl.contains(event.relatedTarget)) setTocOpen(false);
+    });
+  }
+  const onOutsidePointer = (event) => { if (tocOpen && !tocControl?.contains(event.target)) setTocOpen(false); };
+  document.addEventListener('pointerdown', onOutsidePointer);
   const update = (next = {}) => {
     if (next.mode) mode = next.mode;
     splitDisabled = Boolean(next.splitDisabled);
@@ -60,6 +97,10 @@ export function mountReaderToolbar({ element, onChange = () => undefined }) {
         button.setAttribute('data-tooltip', splitDisabled ? splitReason : '分栏');
         button.classList.toggle('is-disabled', splitDisabled);
       }
+    }
+    if (tocControl) {
+      tocControl.hidden = mode !== 'preview';
+      if (mode !== 'preview') setTocOpen(false);
     }
     if (live && next.announce !== false) {
       const label = READER_VIEWS.find((view) => view.id === mode)?.label ?? mode;
@@ -106,6 +147,7 @@ export function mountReaderToolbar({ element, onChange = () => undefined }) {
     destroy() {
       group.removeEventListener('click', onClick);
       group.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onOutsidePointer);
     },
   };
 }

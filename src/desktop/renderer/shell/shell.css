@@ -1940,3 +1940,44 @@ button.arch-node:hover {
 .file-view[data-view-mode="split"] { align-items:stretch; min-height:0; }
 .file-view[data-view-mode="split"] .file-preview-pane,
 .file-view[data-view-mode="split"] .file-source-pane { align-self:stretch; height:100%; max-height:100%; min-height:0; overflow:auto; }
+
+/* task-239 TOC dropdown + split source-first + wrap */
+.file-doc-toc-rail { display:none !important; }
+.file-doc-layout, .file-doc-layout--single { display:block; padding:0 0 24px; }
+.file-reader-toolbar { position:relative; flex-wrap:nowrap; min-width:0; }
+.file-reader-meta { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.file-view-switch { flex:none; }
+.file-toc-control { position:relative; flex:none; }
+.file-toc-control[hidden] { display:none; }
+.file-toc-trigger { display:inline-flex; align-items:center; gap:5px; min-height:24px; padding:2px 8px; border:1px solid var(--color-border); border-radius:var(--radius-sm); color:var(--color-text-secondary); background:transparent; font-size:var(--fs-2xs); cursor:pointer; }
+@media (hover:hover) { .file-toc-trigger:hover { color:var(--color-text-primary); background:var(--state-hover-bg); } }
+.file-toc-trigger[aria-expanded="true"] { color:var(--color-highlight); border-color:var(--color-highlight); background:var(--state-selected-bg); }
+.file-toc-trigger:focus-visible { outline:2px solid var(--color-focus-ring); outline-offset:2px; }
+.file-toc-chevron { transition:transform 120ms ease; }
+.file-toc-trigger[aria-expanded="true"] .file-toc-chevron { transform:rotate(180deg); }
+.file-toc-popover { position:absolute; left:0; top:calc(100% + 4px); z-index:var(--z-popover, 40); width:280px; max-width:min(280px, calc(100vw - 24px)); max-height:min(60vh, 420px); overflow-y:auto; overflow-x:hidden; padding:6px; border:1px solid var(--color-border-strong); border-radius:var(--radius-md); background:var(--color-bg-raised); box-shadow:var(--shadow-2, 0 10px 30px rgba(0,0,0,.35)); }
+.file-toc-popover[hidden] { display:none; }
+.file-toc-popover .doc-toc-list { margin:0; padding:0; list-style:none; }
+.file-toc-popover .doc-toc-item a { display:block; padding:4px 7px; border-radius:var(--radius-xs); color:var(--color-text-secondary); text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.file-toc-popover .doc-toc-item a:hover, .file-toc-popover .doc-toc-item a:focus-visible { color:var(--color-highlight); background:var(--state-hover-bg); outline:none; }
+@media (max-width:899px) { .file-toc-popover { left:auto; right:0; } }
+.file-reader-body, .file-view { min-width:0; max-width:100%; overflow-x:hidden; }
+.file-view[data-view-mode="split"] { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; height:100%; min-height:0; min-width:0; padding:0 14px 14px; box-sizing:border-box; }
+.file-view[data-view-mode="split"] > .file-source-pane { border-right:1px solid var(--color-border); padding-right:12px; }
+.file-view[data-view-mode="split"] > .file-source-pane,
+.file-view[data-view-mode="split"] > .file-preview-pane { min-width:0; min-height:0; overflow-y:auto; overflow-x:hidden; }
+.file-source-pane { min-width:0; max-width:100%; overflow-x:hidden; }
+.file-source-lines { white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere; min-width:0; }
+.file-source-line { min-width:0; }
+.file-source-text { flex:1 1 auto; min-width:0; white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere; }
+.doc-reading { min-width:0; max-width:100%; overflow-wrap:anywhere; word-break:break-word; }
+.doc-reading p, .doc-reading li, .doc-reading blockquote, .doc-reading h1, .doc-reading h2, .doc-reading h3, .doc-reading h4, .doc-reading a { overflow-wrap:anywhere; word-break:break-word; }
+.doc-reading img, .doc-reading video { max-width:100%; height:auto; }
+.doc-reading .doc-code pre, .doc-reading pre { white-space:pre; overflow-x:auto; max-width:100%; }
+.doc-reading .doc-table-wrap { overflow-x:auto; max-width:100%; }
+.doc-reading mjx-container[display="true"] { overflow-x:auto; max-width:100%; }
+.doc-reading .mermaid, .doc-reading .doc-mermaid { max-width:100%; overflow-x:auto; }
+
+.file-doc-layout, .file-doc-layout--single { padding:0 14px 24px; }
+
+.file-toc-popover .doc-toc-title, .file-toc-popover .doc-toc-empty { display:none; }
