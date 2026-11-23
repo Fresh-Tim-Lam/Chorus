@@ -31,6 +31,7 @@ import { beginDraining, onDrainRequested } from './lifecycle/drain-state.js';
 import { drainRunningCommands } from './lifecycle/drain.js';
 import { delegateStopToSupervisor } from './supervisor/supervisor-control.js';
 import { parseArgv, resolveConfig, type CliConfig } from './lifecycle/daemon-config.js';
+import { startDaemonEvidenceWatcher } from './evidence/evidence-watch.js';
 
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -146,11 +147,9 @@ async function runForeground(config: CliConfig): Promise<number> {
     startedAt: new Date().toISOString(),
     drainTimeoutMs: config.drainTimeoutMs,
   };
-  writeDaemonInfo(config.workspaceRoot, info);
-  appendDaemonEvent(config.workspaceRoot, { event: 'listening', pid: info.pid, port: info.port, url: info.url, version: info.version, interrupted });
-  console.log(JSON.stringify(info, null, 2));
-
-  let stopping = false;
+  writeDaemonInfo(config.workspaceRoot, info); appendDaemonEvent(config.workspaceRoot, { event: 'listening', pid: info.pid, port: info.port, url: info.url, version: info.version, interrupted });
+  const evidenceWatcher = startDaemonEvidenceWatcher(config, log);
+  console.log(JSON.stringify(info, null, 2)); let stopping = false;
   const shutdown = async (signal: string): Promise<void> => {
     if (stopping) {
       process.exit(1);
@@ -181,6 +180,7 @@ async function runForeground(config: CliConfig): Promise<number> {
       } else {
         log(`drain ${outcome.drained ? 'complete' : 'timeout'} waitedMs=${outcome.waitedMs}`);
       }
+      evidenceWatcher.close();
       server.server.closeAllConnections?.();
       await server.close();
     } finally {
