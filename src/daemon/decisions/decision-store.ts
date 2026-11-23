@@ -9,7 +9,11 @@
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { withBoardLock } from '../../tasks/board-lock.js';
+import { decisionsFile, decisionsLockFile, isDecisionRecord, nextDecisionId } from './decision-store-io.js';
+import type { DecisionAmendInput, DecisionRecordAmendable } from '../../contracts/decision/amendment.js';
 import { buildUpdateRecord } from './decision-update.js';
+import { buildAmendRecord } from './decision-amend.js';
+import { withDerivedExecution } from './decision-execution.js';
 import {
   DECISION_SCHEMA,
   type DecisionCancelInput,
@@ -19,9 +23,6 @@ import {
   type DecisionStatus,
   type DecisionUpdateInput,
 } from '../../contracts/decision/validation.js';
-
-export const DECISIONS_RELATIVE = ['.chorus', 'decisions.jsonl'] as const;
-const LOCK_RELATIVE = ['.chorus', 'decisions.lock'] as const;
 
 export interface DecisionStoreOptions {
   rootDir: string;
@@ -39,7 +40,7 @@ export interface DecisionCreateResult {
   idempotent: boolean;
 }
 
-export type DecisionFailureCode = 'not-found' | 'not-pending' | 'expired' | 'invalid-action' | 'option-required' | 'option-not-found' | 'revision-conflict' | 'invalid-options' | 'invalid-update';
+export type DecisionFailureCode = 'not-found' | 'not-pending' | 'expired' | 'invalid-action' | 'option-required' | 'option-not-found' | 'revision-conflict' | 'invalid-options' | 'invalid-update' | 'not-resolved' | 'execution-started' | 'already-landed' | 'confirmation-required' | 'invalid-amendment';
 
 export interface DecisionMutationSuccess {
   ok: true;
@@ -59,39 +60,6 @@ export interface DecisionReadResult {
   decisions: DecisionRecord[];
   skippedLines: number;
   missing: boolean;
-}
-
-function decisionsFile(rootDir: string): string {
-  return path.join(path.resolve(rootDir), ...DECISIONS_RELATIVE);
-}
-
-function decisionsLockFile(rootDir: string): string {
-  return path.join(path.resolve(rootDir), ...LOCK_RELATIVE);
-}
-
-function isDecisionRecord(value: unknown): value is DecisionRecord {
-  if (typeof value !== 'object' || value === null) return false;
-  const record = value as Record<string, unknown>;
-  return record.schema === DECISION_SCHEMA
-    && typeof record.id === 'string'
-    && typeof record.idempotencyKey === 'string'
-    && typeof record.title === 'string'
-    && typeof record.summary === 'string'
-    && typeof record.kind === 'string'
-    && typeof record.blocking === 'boolean'
-    && typeof record.revision === 'number'
-    && typeof record.createdAt === 'number'
-    && typeof record.updatedAt === 'number'
-    && (record.status === 'pending' || record.status === 'resolved' || record.status === 'cancelled' || record.status === 'expired');
-}
-
-function nextDecisionId(records: DecisionRecord[]): string {
-  let max = 0;
-  for (const record of records) {
-    const match = /^D-(\d+)$/.exec(record.id);
-    if (match?.[1]) max = Math.max(max, Number.parseInt(match[1], 10));
-  }
-  return `D-${String(max + 1).padStart(4, '0')}`;
 }
 
 export class DecisionStore {
@@ -184,15 +152,29 @@ export class DecisionStore {
         return { ok: false, code: 'option-not-found', detail: `option not found: ${input.optionId}`, decision: current };
       }
       const now = this.now();
-      const record: DecisionRecord = {
+      const record: DecisionRecordAmendable = {
         ...current,
         revision: current.revision + 1,
         status: 'resolved',
         updatedAt: now,
         resolution: { action: input.action, ...(input.optionId === undefined ? {} : { optionId: input.optionId }), ...(input.note === undefined ? {} : { note: input.note }), actor, at: now, revision: current.revision + 1 },
+        executionState: 'not_landed',
+        execution: { state: 'not_landed', source: 'resolve-default', changedAt: now },
       };
       this.append(record);
       return { ok: true, decision: record };
+    });
+  }
+
+  /** task-256：resolved 且未 landed 的用户拍板更正（append-only、revision 乐观锁）。 */
+  amend(id: string, input: DecisionAmendInput): DecisionMutation {
+    return withBoardLock({ path: this.lockFile, timeoutMs: this.lockTimeoutMs }, () => {
+      const current = this.read().decisions.find((record) => record.id === id);
+      if (!current) return { ok: false, code: 'not-found', detail: `decision not found: ${id}` };
+      const result = buildAmendRecord(current, input, this.now());
+      if (!result.ok) return result;
+      this.append(result.decision);
+      return { ok: true, decision: result.decision };
     });
   }
 
@@ -231,10 +213,11 @@ export class DecisionStore {
   }
 
   private effective(record: DecisionRecord, now: number): DecisionRecord {
-    if (record.status === 'pending' && typeof record.expiresAt === 'number' && record.expiresAt <= now) {
-      return { ...record, status: 'expired' };
+    const derived = withDerivedExecution(record);
+    if (derived.status === 'pending' && typeof derived.expiresAt === 'number' && derived.expiresAt <= now) {
+      return { ...derived, status: 'expired' };
     }
-    return record;
+    return derived;
   }
 
   private append(record: DecisionRecord): void {

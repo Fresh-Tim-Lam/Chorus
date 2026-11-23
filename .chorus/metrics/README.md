@@ -18,7 +18,7 @@
 | 字段 | 必填 | 说明 |
 |---|---|---|
 | `ts` | 是 | Unix epoch 毫秒（数字）；B0-1 CLI 与 EventLog 使用真实时间 |
-| `kind` | 是 | 任务板：`task.created` / `task.claimed` / `task.completed` / `task.completion_rejected`；基准/机制事件沿用 `task_created` / `claim` / `complete` / `review_verdict` 等，迁移期两种并存但同一写入方必须固定一种 |
+| `kind` | 是 | 任务板：`task.created` / `task.claimed` / `task.completed` / `task.completion_rejected`；基准/机制事件沿用 `task_created` / `claim` / `complete` / `review_verdict` 等，迁移期两种并存但同一写入方必须固定一种；决策拍板更正：`decision.amended`（task-256 / D-125 RA6，含 `previousRevision`/`revision`/`requiresReexecution`，**不写 note/summary 正文**）与投递失败诊断 `amendment.event-delivery-failed` |
 | `task` | 视事件 | 任务 id；机制状态变更可省略 |
 | `agent` / `owner` | 视事件 | 事件主体成员；两种字段名迁移期并存，新事件用 `agent` |
 | `class` | 视事件 | `task class`，取值见 `metrics.yaml` |

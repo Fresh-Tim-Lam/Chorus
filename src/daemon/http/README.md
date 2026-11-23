@@ -31,3 +31,4 @@ daemon/workspace、decisions、annotations、commands；contracts DTO；runtime 
 - `server.ts`：loopback HTTP server（← 原 desktop/dev-server.ts）
 
 - [landing/README.md](landing/README.md)：landing HTML/CSP nonce 注入。
+- [decisions/README.md](decisions/README.md)：决策写路由拆分（pending PATCH / resolved amend 分派）。

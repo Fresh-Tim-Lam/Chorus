@@ -1,4 +1,4 @@
-﻿/** UI-65 renderer 决策数据客户端：只走 preload IPC（控制面聚合/在线 resolve），不读 JSONL。 */
+/** UI-65 renderer 决策数据客户端：只走 preload IPC（控制面聚合/在线 resolve），不读 JSONL。 */
 function bridge() {
   return globalThis.window?.chorus?.decisions ?? null;
 }
@@ -13,4 +13,5 @@ export const decisionsClient = {
   listAll: () => requireBridge().listAll(),
   resolve: (request) => requireBridge().resolve(request),
   update: (request) => requireBridge().update(request),
+  amend: (request) => requireBridge().amend(request),
 };

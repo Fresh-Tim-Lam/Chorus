@@ -11,15 +11,14 @@ import { decisionStatusBadge } from './ui/status.js';
 import { normalizeEvidencePath } from './shell/decisions/evidence-path.js';
 import { lineBadge, linePhrase, locateToken } from './shell/decisions/evidence-location.js';
 import { evidenceAnchor } from './shell/decisions/evidence-intent.js';
+import { amendmentBlock, executionBadge } from './shell/decisions/execution-view.js';
 const ACTION_LABELS = { approve: '批准', reject: '拒绝', choose: '选择', request_changes: '要求修改' };
 const KIND_LABELS = { approve: '批准', choose: '选择', confirm: '确认', escalate: '上报' };
 const STATUS_LABELS = { pending: '待决', resolved: '已决', expired: '已过期', cancelled: '已取消' };
-
 function decisionsOf(data) {
   if (Array.isArray(data)) return data;
   return Array.isArray(data?.decisions) ? data.decisions : [];
 }
-
 function pendingOf(list) {
   return list.filter((decision) => decision.status === 'pending');
 }
@@ -31,7 +30,7 @@ function historyOf(list) {
 function listCard(decision, selected) {
   const risk = decision.risk ? `<span class="decision-risk-inline">风险 ${escapeHtml(decision.risk.level)}${decision.risk.reversible === false ? ' · 不可逆' : ''}</span>` : '';
   return `<button type="button" class="c-list-row decision-card${selected ? ' is-selected' : ''}" data-decision-select data-decision-id="${escapeHtml(decision.id)}" data-decision-status="${escapeHtml(decision.status)}">
-    <span class="decision-card__head"><span class="command-id">${escapeHtml(decision.id)}</span>${decisionStatusBadge(decision.status, { label: STATUS_LABELS[decision.status] ?? decision.status })}${decision.blocking ? '<span class="c-badge c-badge--bad">阻塞</span>' : ''}</span>
+    <span class="decision-card__head"><span class="command-id">${escapeHtml(decision.id)}</span>${decisionStatusBadge(decision.status, { label: STATUS_LABELS[decision.status] ?? decision.status })}${executionBadge(decision)}${decision.blocking ? '<span class="c-badge c-badge--bad">阻塞</span>' : ''}</span>
     <span class="decision-card__title">${escapeHtml(decision.title)}</span>
     <span class="decision-card__summary">${escapeHtml(decision.summary)}</span>
     <span class="decision-card__meta">${escapeHtml(KIND_LABELS[decision.kind] ?? decision.kind)} · ${formatTime(decision.createdAt)}${risk}</span>
@@ -149,7 +148,7 @@ export function renderDecisionDetail(decision, { actions = true, showOptions = t
     <header class="decision-detail__head">
       <div><span class="command-id">${escapeHtml(decision.id)}</span><h2>${escapeHtml(decision.title)}</h2></div>
       ${editSlot}
-      <div>${decisionStatusBadge(decision.status, { label: STATUS_LABELS[decision.status] ?? decision.status, attrs: { 'data-decision-status': decision.status } })}${decision.blocking ? ' <span class="c-badge c-badge--bad">阻塞</span>' : ''}</div>
+      <div>${decisionStatusBadge(decision.status, { label: STATUS_LABELS[decision.status] ?? decision.status, attrs: { 'data-decision-status': decision.status } })}${executionBadge(decision)}${decision.blocking ? ' <span class="c-badge c-badge--bad">阻塞</span>' : ''}</div>
     </header>
     <p class="decision-summary">${escapeHtml(decision.summary)}</p>
     ${kvList([
@@ -163,6 +162,7 @@ export function renderDecisionDetail(decision, { actions = true, showOptions = t
     ${showOptions && (decision.options ?? []).length > 0 ? `<div class="decision-options"><strong>选项</strong><ul>${optionRows(decision)}</ul></div>` : ''}
     <div class="decision-evidence-wrap"><strong>证据</strong>${evidenceBlock(decision.evidence, workspaceId)}</div>
     ${resolutionBlock(decision)}
+    ${amendmentBlock(decision)}
     ${actions ? actionRows(decision) : ''}
   </section>`;
 }

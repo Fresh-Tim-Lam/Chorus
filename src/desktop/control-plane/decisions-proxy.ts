@@ -33,9 +33,9 @@ async function readJson(response: Response): Promise<Record<string, unknown>> {
 }
 
 /** POST/PATCH 到 daemon；HTTP 非 2xx 原样透传 status/code/最新 decision。 */
-export async function proxyDecisionWrite(options: DecisionProxyOptions, url: string, workspaceId: string, decisionId: string, method: 'POST' | 'PATCH', payload: Record<string, unknown>, failureCode: string): Promise<{ ok: true; workspaceId: string; decision: DecisionRecord } | DecisionProxyFailure> {
+export async function proxyDecisionWrite(options: DecisionProxyOptions, url: string, workspaceId: string, decisionId: string, method: 'POST' | 'PATCH', payload: Record<string, unknown>, failureCode: string, suffixOverride?: string): Promise<{ ok: true; workspaceId: string; decision: DecisionRecord } | DecisionProxyFailure> {
   const fetchImpl = options.fetchImpl ?? fetch;
-  const suffix = method === 'POST' ? '/resolve' : '';
+  const suffix = suffixOverride ?? (method === 'POST' ? '/resolve' : '');
   let response: Response;
   try {
     response = await fetchImpl(`${url}/api/decisions/${encodeURIComponent(decisionId)}${suffix}`, {

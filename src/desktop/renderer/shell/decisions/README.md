@@ -51,6 +51,12 @@
 - 证据文件链接复用 AgentPage .agent-file-list / .agent-file-link（icon + text + data-tooltip 全路径），无 href/原生 title/旧 .decision-evidence a；点击仍由 DecisionPage 打开 FilePage。
 - [edit/](edit/README.md)：pending 内容编辑（字段模型/表单/controller）与 composer，从 decision-page.js 拆出。
 
+## task-256 追加（已决未落地拍板更正）
+
+- [amend/](amend/README.md)：更正可见性矩阵（pending 不显示 / not_landed 与 in_progress 显示 / landed 隐藏 / 离线与跨区只读）、composer 映射复用、summary 字段、inline 二次确认（in_progress 强提示返工风险），取消零写入零事件。
+- `decision-page-shared.js`：从 DecisionPage 拆出错误文案与 composer 映射，保持旧导出名；`decision-page.js` 只做装配与事件 `chorus:decision-amended`。
+- `decisions-view.js` 显示 executionState 徽标与 `previousResolution`/`amendment` 摘要；legacy 显示「历史默认」提示。
+
 ## task-255 追加（旧证据章节兜底）
 
 - evidence-intent.js：`sectionFromLabel` 从 label 解析 `§3.6`/`3.6`，`findSectionHeading` 在文件内容中找 `### 3.6 …` 标题行；0 个/多个只回报 count，给可见提示，不伪造、不 clamp。

@@ -26,3 +26,8 @@ DecisionRequest/DecisionResolution 等协议形状与纯校验；供 daemon 决�
 
 - [`protocol.ts`](protocol.ts)：DecisionRequest/Record/Resolution 类型与常量（← `daemon/decision-protocol.ts`）。
 - [`validation.ts`](validation.ts)：输入纯校验与 re-export（← `daemon/decision-validation.ts`）。
+
+## task-256 追加（拍板更正协议）
+
+- `amendment.ts`：additive `DecisionExecutionStateValue`/`DecisionExecution`/`ExecutionEvidenceRef`/`DecisionResolutionAmendment`/`DecisionAmendInput` 与 `DecisionRecordAmendable`（扩展 `DecisionRecord`，不改 `DecisionStatus`、不增加 protocol.ts 行数）。
+- `amend-validation.ts`：resolved 更正输入白名单 + `confirm:'affects-execution'` 强制 + 敏感信息检查；只读字段出现即失败，不静默忽略。

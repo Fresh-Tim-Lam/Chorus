@@ -16,13 +16,12 @@ import {
   type DecisionStatus,
 } from '../../contracts/decision/validation.js';
 import { DecisionStore } from '../decisions/decision-store.js';
-import { handleDecisionUpdate } from './decision-update-route.js';
-
+import { handleDecisionUpdate } from './decisions/decision-update-route.js';
+import { dispatchDecisionAmend } from './decisions/decision-amend-dispatch.js';
 export interface DecisionRouteResult {
   status: number;
   body: unknown;
 }
-
 export interface DecisionRouteOptions {
   pathname: string;
   method: string;
@@ -107,7 +106,7 @@ export async function handleDecisionRoutes(options: DecisionRouteOptions): Promi
     return { status: result.idempotent ? 200 : 201, body: result };
   }
 
-  const match = /^\/api\/decisions\/([^/]+)(?:\/(resolve|cancel|wait))?$/.exec(options.pathname);
+  const match = /^\/api\/decisions\/([^/]+)(?:\/(resolve|cancel|wait|amend))?$/.exec(options.pathname);
   if (!match) return error(404, 'not-found');
   const id = decodeId(match[1] ?? '');
   if (id === null) return error(400, 'bad-request');
@@ -134,6 +133,8 @@ export async function handleDecisionRoutes(options: DecisionRouteOptions): Promi
     const decision = store.get(id);
     return decision ? { status: 200, body: decision } : error(404, 'decision-not-found');
   }
+
+  if (sub === 'amend') return dispatchDecisionAmend(options, id, store);
 
   if (sub === 'wait') {
     if (!isReadMethod(options.method)) return error(405, 'method-not-allowed');

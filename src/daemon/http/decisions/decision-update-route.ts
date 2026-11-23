@@ -1,9 +1,9 @@
 /** PATCH /api/decisions/:id：用户修正 pending 内容（agent 403、draining 503、冲突 409、过期 410）。 */
 import type { IncomingMessage } from 'node:http';
-import { readJsonBody } from './api-http.js';
-import { validateDecisionUpdate } from '../../contracts/decision/validation.js';
-import type { DecisionMutation } from '../decisions/decision-store.js';
-import type { DecisionStore } from '../decisions/decision-store.js';
+import { readJsonBody } from '../api-http.js';
+import { validateDecisionUpdate } from '../../../contracts/decision/validation.js';
+import type { DecisionMutation } from '../../decisions/decision-store.js';
+import type { DecisionStore } from '../../decisions/decision-store.js';
 
 export interface DecisionRouteResult {
   status: number;

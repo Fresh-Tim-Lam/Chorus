@@ -25,3 +25,9 @@ append-only/last-write-wins；敏感信息不落日志；B4 纯移动。
 ## 文件
 
 - `decision-store.ts`（← 原 daemon/decision-store.ts）
+
+## task-256 追加（已决未落地更正）
+
+- `decision-amend.ts`：`buildAmendRecord` + 指标事件构造；只改 resolution 白名单与 summary，保留 `previousResolution`/revision+1/固定理由，append-only。
+- `decision-execution.ts`：legacy 读取派生 `not_landed`（不回填）与任务/人工信号推进；优先级 human-override > execution-evidence > task-signal；landed 不自动降级；`landedEvidence` 裸 path 拒绝。
+- `decision-store.ts` 仅新增薄包装 `amend()` 与 derive 调用，协议/路由仍在外层；journal 路径/记录判定拆到 `decision-store-io.ts`。

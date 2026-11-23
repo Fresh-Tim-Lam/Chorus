@@ -9,6 +9,7 @@ import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import type { DecisionRecord, DecisionResolveInput, DecisionUpdateInput } from '../../contracts/decision/validation.js';
 import { parseResolveRequest, parseUpdateRequest } from './decisions-requests.js';
+import { amendDecision, type AmendResult } from './decisions-amend.js';
 import { decisionFailure, proxyDecisionWrite, type DecisionProxyFailure } from './decisions-proxy.js';
 import { DecisionStore } from '../../daemon/decisions/decision-store.js';
 import { readJsonObjectTolerant } from '../../runtime/dispatch/jsonl.js';
@@ -75,6 +76,7 @@ export type ResolveResult =
   | { ok: false; code: string; status: number; detail: string; decision?: DecisionRecord };
 
 export type UpdateResult = ResolveResult;
+export type { AmendResult } from './decisions-amend.js';
 
 export interface AggregatorOptions {
   detectDaemon: (root: string) => Promise<WorkspaceDaemonProbe | null>;
@@ -255,7 +257,7 @@ export class DecisionsAggregator {
   }
 
   /** ???? workspace ? daemon URL;??/???/???????,????? */
-  private async resolveWorkspace(workspaceId: string, decisionId: string): Promise<{ ok: true; url: string; workspaceId: string } | { ok: false; failure: DecisionProxyFailure }> {
+  async resolveWorkspace(workspaceId: string, decisionId: string): Promise<{ ok: true; url: string; workspaceId: string } | { ok: false; failure: DecisionProxyFailure }> {
     const snapshot = await this.listAll();
     const workspace = snapshot.workspaces.find((entry) => entry.workspaceId === workspaceId && !entry.conflict);
     if (!workspace) {
@@ -286,5 +288,10 @@ export class DecisionsAggregator {
     const target = await this.resolveWorkspace(parsed.value.workspaceId, parsed.value.decisionId);
     if (!target.ok) return target.failure;
     return proxyDecisionWrite(this.options, target.url, target.workspaceId, parsed.value.decisionId, 'PATCH', { ...parsed.value }, 'update-failed');
+  }
+
+  /** task-256：resolved+未落地更正；仅当前 workspace 且在线可写，跨区只读。 */
+  async amend(request: unknown): Promise<AmendResult> {
+    return amendDecision(this.options, this, this.registry.activeId, request);
   }
 }
