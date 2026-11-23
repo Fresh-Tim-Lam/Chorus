@@ -1,18 +1,4 @@
-/**
- * Chorus desktop dev server（S1-1 静态壳 + S2-1 daemon API）：loopback HTTP。
- *
- * 路由：
- * - `GET /health`             → 200 `chorus-desktop-ok`（壳与验收探针用）
- * - `GET /api/state`          → 只读壳状态 JSON（app 身份 / 工作区 / 端口 / 平台）
- * - `/api/*`（其余）          → 交给 `src/daemon/api.ts`：workspace/tasks/team/timeline/commands
- * - `GET /` `GET /index.html` → 渲染 `renderer/index.html`，注入 `__CHORUS_STATE_JSON__`
- *                               与 `__CHORUS_PORT__` 后返回
- * - `GET /assets/*`           → `src/desktop/assets/` 下的品牌资产（只读）
- * - `GET /document/*.js`      → 构建产物 `dist/document/`（只读浏览器 ESM；task-62）
- * - 其余（`/styles.css` `/app.js` 等）→ `renderer/` 下的静态文件
- *
- * 端口从 5178 起，被占用时自动递增（最多 20 次）；只绑定回环地址，不对外监听。
- */
+/** Chorus desktop dev server：loopback HTTP、静态 renderer/assets、dist document/contracts ESM、daemon API。 */
 import { readFileSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -176,6 +162,17 @@ function createRequestHandler(
         reply(404, 'not found', 'text/plain; charset=utf-8');
         return;
       }
+      reply(200, body, 'text/javascript; charset=utf-8');
+      return;
+    }
+    // D-136：renderer 只取构建后的共享纯 JS；*.ts 请求映射到同名 dist/*.js。
+    if (pathname.startsWith('/contracts/')) {
+      const raw = pathname.slice('/contracts/'.length);
+      const relative = raw.endsWith('.ts') ? `${raw.slice(0, -3)}.js` : raw;
+      const contractsDir = path.resolve(options.rendererDir, '..', '..', '..', 'dist', 'contracts');
+      const file = relative.endsWith('.js') ? resolveInsideRoot(contractsDir, relative) : undefined;
+      const body = file ? readIfFile(file) : undefined;
+      if (!file || !body) { reply(404, 'not found', 'text/plain; charset=utf-8'); return; }
       reply(200, body, 'text/javascript; charset=utf-8');
       return;
     }

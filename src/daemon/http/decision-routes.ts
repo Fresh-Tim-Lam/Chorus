@@ -1,10 +1,4 @@
-/**
- * 决策 HTTP 路由（S3-3d）：从 api.ts 抽出的独立路由模块。
- *
- * 端点：`POST/GET /api/decisions`、`GET/PATCH /api/decisions/:id`、`POST .../resolve`、
- * `POST .../cancel`、`GET .../wait?timeoutMs=`。全部 JSON；resolve 与 PATCH 只接受 actor=user
- * （agent 不能拍板/改内容），写操作在 draining 期间 503；wait 为有界长轮询/客户端 polling helper。
- */
+/** 决策 HTTP 路由（S3-3d）：POST/GET decisions、GET/PATCH :id、resolve/cancel/wait；写操作 actor=user，draining 503。 */
 import type { IncomingMessage } from 'node:http';
 import { readJsonBody } from './api-http.js';
 import {
@@ -16,6 +10,7 @@ import {
   type DecisionStatus,
 } from '../../contracts/decision/validation.js';
 import { DecisionStore } from '../decisions/decision-store.js';
+import { isTestDecision } from '../../contracts/decision/category-runtime.js';
 import { handleDecisionUpdate } from './decisions/decision-update-route.js';
 import { dispatchDecisionAmend } from './decisions/decision-amend-dispatch.js';
 export interface DecisionRouteResult {
@@ -93,7 +88,8 @@ export async function handleDecisionRoutes(options: DecisionRouteOptions): Promi
       const status = parseStatus(options.url.searchParams.get('status'));
       if (status === null) return error(400, 'invalid-status', `status must be one of ${DECISION_STATUSES.join('/')}`);
       const decisions = store.list(status === undefined ? {} : { status });
-      return { status: 200, body: { decisions, pending: decisions.filter((decision) => decision.status === 'pending').length } };
+      const visible = decisions.filter((decision) => !isTestDecision(decision));
+      return { status: 200, body: { decisions, pending: visible.filter((decision) => decision.status === 'pending').length } };
     }
     if (options.method !== 'POST') return error(405, 'method-not-allowed');
     const draining = writeDraining();

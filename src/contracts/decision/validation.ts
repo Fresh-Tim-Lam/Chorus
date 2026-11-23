@@ -1,17 +1,9 @@
-/**
- * DecisionRequest 协议与输入校验（S3-3d）。
- *
- * 结构化决策内容由 agent 写入；这里只接受结构化字段，不做“自由文本就当决策”。
- * 校验长度/选项唯一/kind 与参数匹配/敏感信息；将来视觉/交互由设计团队重做，协议保持稳定。
- */
-import {
-  DECISION_ACTIONS,
-  DECISION_KINDS,
-  DECISION_RISK_LEVELS,
-} from './protocol.js';
+/** DecisionRequest 输入校验（S3-3d）：只接受结构化字段，校验长度/选项/敏感信息；视觉交互另行设计。 */
+import { DECISION_ACTIONS, DECISION_CATEGORIES, DECISION_KINDS, DECISION_RISK_LEVELS } from './protocol.js';
 import type {
   DecisionAction,
   DecisionCancelInput,
+  DecisionCategory,
   DecisionDefaultAction,
   DecisionEvidence,
   DecisionEvidenceLocator,
@@ -26,6 +18,7 @@ import type {
 
 export {
   DECISION_ACTIONS,
+  DECISION_CATEGORIES,
   DECISION_KINDS,
   DECISION_RISK_LEVELS,
   DECISION_SCHEMA,
@@ -34,6 +27,7 @@ export {
 export { validateDecisionUpdate } from './update-validation.js';
 export type {
   DecisionAction,
+  DecisionCategory,
   DecisionCancellation,
   DecisionCancelInput,
   DecisionDefaultAction,
@@ -99,6 +93,8 @@ function readOptionalString(record: Record<string, unknown>, key: string, max: n
 export function validateDecisionInput(value: unknown, now: number): DecisionValidation<DecisionInput> {
   if (!isRecord(value)) return fail('body must be a JSON object');
   if (containsSensitiveData(value)) return fail('decision contains key/secret-like content');
+  const category = value.category === undefined ? 'product' : value.category;
+  if (typeof category !== 'string' || !(DECISION_CATEGORIES as readonly string[]).includes(category)) return fail(`category must be one of ${DECISION_CATEGORIES.join('/')}`);
   const idempotencyKey = readString(value, 'idempotencyKey', 1, MAX_KEY);
   if (idempotencyKey === null) return fail(`idempotencyKey must be 1..${MAX_KEY} chars`);
   const title = readString(value, 'title', 1, MAX_TITLE);
@@ -167,6 +163,7 @@ export function validateDecisionInput(value: unknown, now: number): DecisionVali
   return {
     ok: true,
     value: {
+      category: category as DecisionCategory,
       idempotencyKey,
       title,
       summary,

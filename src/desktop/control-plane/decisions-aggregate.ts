@@ -8,6 +8,7 @@
 import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import type { DecisionRecord, DecisionResolveInput, DecisionUpdateInput } from '../../contracts/decision/validation.js';
+import { isTestDecision } from '../../contracts/decision/category-runtime.js';
 import { parseResolveRequest, parseUpdateRequest } from './decisions-requests.js';
 import { amendDecision, type AmendResult } from './decisions-amend.js';
 import { decisionFailure, proxyDecisionWrite, type DecisionProxyFailure } from './decisions-proxy.js';
@@ -186,7 +187,7 @@ function aggregate(read: WorkspaceRead[], activeId: string, now: () => number): 
     const duplicate = readable.length > 0 && idCounts.get(entry.workspaceId)! > 1;
     const conflict = duplicate;
     const readableEntry = entry.readable && !conflict;
-    const pending = readableEntry ? entry.decisions.filter((decision) => decision.status === 'pending') : null;
+    const pending = readableEntry ? entry.decisions.filter((decision) => decision.status === 'pending' && !isTestDecision(decision)) : null;
     const workspaceKey = conflict ? `${entry.workspaceId}#${rootLabel(entry.registration.root)}` : entry.workspaceId;
     const status: WorkspaceDaemonStatus = !entry.readable ? 'unreadable' : conflict ? 'conflict' : entry.online ? 'online' : 'offline';
     workspaces.push({

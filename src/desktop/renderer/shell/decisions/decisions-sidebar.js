@@ -2,6 +2,7 @@
 import { escapeHtml } from '../../render-utils.js';
 import { attachHorizontalWheel } from '../../ui/scroll/horizontal-wheel.js';
 import { decisionsClient } from './decisions-client.js';
+import { isTestDecision } from '../../../../contracts/decision/category-runtime.ts';
 import { ALL_WORKSPACES, matchesStatus, workspaceStatusMessage, workspaceStripMarkup } from './workspace-strip.js';
 
 const FILTERS = [
@@ -9,6 +10,7 @@ const FILTERS = [
   { id: 'blocking', label: '阻塞' },
   { id: 'later', label: '可后置' },
   { id: 'resolved', label: '已决' },
+  { id: 'test', label: '测试' },
 ];
 const KIND_LABELS = { choose: '选择', approve: '批准', reject: '拒绝', request_changes: '修改' };
 
@@ -22,7 +24,7 @@ function rowMarkup(item, selected) {
   const blocking = decision.blocking === true;
   const offline = item.workspaceOnline !== true;
   return `<button class="decision-row${selected ? ' is-selected' : ''}${blocking ? ' is-blocking' : ''}" type="button" role="option" aria-selected="${selected}" tabindex="${selected ? '0' : '-1'}" data-decision-id="${escapeHtml(decision.id)}" data-decision-key="${escapeHtml(keyOf(item))}" data-workspace-id="${escapeHtml(item.workspaceId)}" data-workspace-key="${escapeHtml(item.workspaceKey)}" data-testid="${escapeHtml(rowTestId(decision))}">
-    <span class="decision-row-head"><span class="decision-row-id">${escapeHtml(decision.id)}</span><span class="decision-row-workspace${offline ? ' is-offline' : ''}" title="${escapeHtml(item.workspaceName)}">${escapeHtml(item.workspaceName)}${offline ? ' · 离线' : ''}</span>${blocking ? '<span class="decision-row-tag is-blocking">阻塞</span>' : '<span class="decision-row-tag">可后置</span>'}<span class="decision-row-risk">${escapeHtml(riskLabel(decision))}</span></span>
+    <span class="decision-row-head"><span class="decision-row-id">${escapeHtml(decision.id)}</span><span class="decision-row-workspace${offline ? ' is-offline' : ''}" title="${escapeHtml(item.workspaceName)}">${escapeHtml(item.workspaceName)}${offline ? ' · 离线' : ''}</span>${blocking ? '<span class="decision-row-tag is-blocking">阻塞</span>' : '<span class="decision-row-tag">可后置</span>'}${isTestDecision(decision) ? '<span class="decision-row-tag is-test">测试</span>' : ''}<span class="decision-row-risk">${escapeHtml(riskLabel(decision))}</span></span>
     <span class="decision-row-title">${escapeHtml(decision.title)}</span>
     <span class="decision-row-meta">${escapeHtml(decision.kind)}${KIND_LABELS[decision.kind] ? ` · ${KIND_LABELS[decision.kind]}` : ''} · ${escapeHtml(requesterOf(decision))} · ${escapeHtml(decision.status === 'pending' ? '待决' : decision.status)}</span>
   </button>`;
@@ -43,7 +45,7 @@ export function mountDecisionsSidebar({ store, openDecision, onToast = () => und
   let loading = false;
   let error = '';
   let detachWorkspaceWheel = () => undefined;
-  const pendingItems = () => items.filter((item) => item.decision.status === 'pending');
+  const pendingItems = () => items.filter((item) => item.decision.status === 'pending' && !isTestDecision(item.decision));
   const blockingItems = () => pendingItems().filter((item) => item.decision.blocking === true);
   const workspaceFor = (key) => workspaces.find((workspace) => workspace.workspaceKey === key) ?? null;
   const selectedWorkspaceMeta = () => workspaceFor(selectedWorkspace);
@@ -85,7 +87,7 @@ export function mountDecisionsSidebar({ store, openDecision, onToast = () => und
     else if (error && items.length === 0) body = `<div class="decision-state is-error" data-testid="decisions-error" role="alert">${escapeHtml(error)}<button class="decision-retry" type="button" data-decision-retry>重试</button></div>`;
     else if (selectedWorkspace !== ALL_WORKSPACES && selectedMeta?.daemonStatus === 'unreadable') body = `<div class="decision-state is-error" data-testid="decisions-unreadable" role="alert">工作区「${escapeHtml(selectedMeta.workspaceName)}」不可读，无法显示拍板。</div>`;
     else if (selectedWorkspace !== ALL_WORKSPACES && selectedMeta?.daemonStatus === 'conflict') body = `<div class="decision-state is-error" data-testid="decisions-conflict" role="alert">工作区「${escapeHtml(selectedMeta.workspaceName)}」ID 冲突，不合并、不可拍板。</div>`;
-    else if (visible.length === 0) body = `<div class="decision-state" data-testid="decisions-empty">${filter === 'resolved' ? '暂无已决决策。' : filter === 'blocking' ? '暂无阻塞决策。' : '暂无待决决策。'}</div>`;
+    else if (visible.length === 0) body = `<div class="decision-state" data-testid="decisions-empty">${filter === 'resolved' ? '暂无已决决策。' : filter === 'blocking' ? '暂无阻塞决策。' : filter === 'test' ? '暂无测试拍板。' : '暂无待决决策。'}</div>`;
     else if (filter === 'all') {
       const blocking = visible.filter((item) => item.decision.blocking === true);
       const later = visible.filter((item) => item.decision.blocking !== true);

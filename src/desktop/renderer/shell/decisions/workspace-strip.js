@@ -1,10 +1,13 @@
 /** UI-65：拍板左栏工作区条与两轴计数（纯数据/HTML fragment，DOM 状态由 decisions-sidebar 持有）。 */
 import { escapeHtml } from '../../render-utils.js';
+import { isTestDecision } from '../../../../contracts/decision/category-runtime.ts';
 
 export const ALL_WORKSPACES = 'all';
 const STATUS_ORDER = { online: 0, offline: 1, unreadable: 2, conflict: 3 };
 
 export function matchesStatus(decision, filter) {
+  if (filter === 'test') return isTestDecision(decision);
+  if (isTestDecision(decision)) return false;
   if (filter === 'resolved') return decision.status !== 'pending';
   if (decision.status !== 'pending') return false;
   if (filter === 'blocking') return decision.blocking === true;

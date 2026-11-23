@@ -1,12 +1,10 @@
-/**
- * DecisionRequest 协议类型与常量（S3-3d）。
- *
- * 结构化决策内容由 agent 写入；协议保持稳定，视觉/交互由设计团队后续重做。
- * 校验与持久化分别在 decision-validation.ts / decision-store.ts。
- */
+/** DecisionRequest 协议类型与常量（S3-3d）；结构化内容由 agent 写入，校验/持久化在 validation/store。 */
 export const DECISION_SCHEMA = 'chorus/decision/v1';
 export const DECISION_KINDS = ['approve', 'choose', 'confirm', 'escalate'] as const;
 export type DecisionKind = (typeof DECISION_KINDS)[number];
+/** D-136：product=用户产品拍板；test=验收/探针/harness 拍板。缺省 product。 */
+export const DECISION_CATEGORIES = ['product', 'test'] as const;
+export type DecisionCategory = (typeof DECISION_CATEGORIES)[number];
 export const DECISION_STATUSES = ['pending', 'resolved', 'expired', 'cancelled'] as const;
 export type DecisionStatus = (typeof DECISION_STATUSES)[number];
 export const DECISION_ACTIONS = ['approve', 'reject', 'choose', 'request_changes'] as const;
@@ -59,6 +57,7 @@ export interface DecisionDefaultAction {
 }
 
 export interface DecisionInput {
+  category?: DecisionCategory;
   idempotencyKey: string;
   title: string;
   summary: string;

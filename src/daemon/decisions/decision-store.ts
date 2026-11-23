@@ -14,6 +14,7 @@ import type { DecisionAmendInput, DecisionRecordAmendable } from '../../contract
 import { buildUpdateRecord } from './decision-update.js';
 import { buildAmendRecord } from './decision-amend.js';
 import { withDerivedExecution } from './decision-execution.js';
+import { withDerivedCategory } from '../../contracts/decision/category-runtime.js';
 import {
   DECISION_SCHEMA,
   type DecisionCancelInput,
@@ -102,7 +103,7 @@ export class DecisionStore {
       }
     }
     const now = this.now();
-    const decisions = [...latest.values()].map((record) => this.effective(record, now));
+    const decisions = [...latest.values()].map((record) => this.effective(withDerivedCategory(record), now));
     return { decisions, skippedLines, missing: false };
   }
 
