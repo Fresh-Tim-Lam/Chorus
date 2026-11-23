@@ -14,6 +14,7 @@ export function normalizeLocateRequest(value) {
     excerpt: typeof source.excerpt === 'string' ? source.excerpt : '',
     section: typeof source.section === 'string' ? source.section : '',
     ...(typeof source.label === 'string' ? { label: source.label } : {}),
+    ...(source.binding && typeof source.binding === 'object' ? { binding: source.binding } : {}),
   };
 }
 
@@ -53,7 +54,7 @@ export function createFileLocate({ element, status = () => undefined, getControl
       pending = { location: null, excerpt: '', section: '' };
       return request;
     },
-    hasPending() { return Boolean(pending.location || pending.excerpt || pending.section); },
+    hasPending() { return Boolean(pending.location || pending.excerpt || pending.section || pending.binding); },
     apply,
     run,
     locateEvidence(request = {}) { return run(normalizeLocateRequest(request)); },

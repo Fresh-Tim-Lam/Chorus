@@ -211,7 +211,7 @@ export function headingLocateMessage(result) {
 }
 
 /** 决策证据记录的打开决策：安全 path + 在线/当前工作区 + anchor 解析才产出 FilePage 请求。 */
-export function evidenceOpenIntent({ artifactPath = '', artifactWorkspace = '', tabWorkspaceId = '', activeWorkspaceId = '', online = false, artifactLocation = null, excerpt = '', label = '', section = '' } = {}) {
+export function evidenceOpenIntent({ artifactPath = '', artifactWorkspace = '', tabWorkspaceId = '', activeWorkspaceId = '', online = false, artifactLocation = null, excerpt = '', label = '', section = '', artifactBinding = null } = {}) {
   const anchor = evidenceAnchor(artifactPath, artifactLocation);
   const path = normalizeEvidencePath(anchor.path);
   const resolvedSection = (typeof section === 'string' && section.trim()) || sectionFromLabel(label);
@@ -228,6 +228,7 @@ export function evidenceOpenIntent({ artifactPath = '', artifactWorkspace = '', 
     ...(typeof excerpt === 'string' && excerpt.trim() !== '' ? { excerpt: excerpt.trim() } : {}),
     ...(typeof label === 'string' && label.trim() !== '' ? { label: label.trim() } : {}),
     ...(resolvedSection ? { section: resolvedSection } : {}),
+    ...(artifactBinding && typeof artifactBinding === 'object' ? { binding: { ...artifactBinding, section: artifactBinding.section ?? resolvedSection ?? '' } } : {}),
   };
   const notice = anchor.invalidAnchor ? { tone: 'warn', message: '该证据的行号锚点无效，已打开文件但未定位；请人工核对。' } : null;
   return { action: 'open', file, ...(notice === null ? {} : { notice }) };

@@ -4,6 +4,7 @@
  */
 import { lineBadge, normalizeEvidenceLocation } from '../../../shell/decisions/evidence-location.js';
 import { findExcerptMatches, excerptLocateMessage, findSectionHeading, sectionLocateMessage, findTokenLine, tokenLocateMessage, findHeadingLine, headingLocateMessage } from '../../../shell/decisions/evidence-intent.js';
+import { resolveEvidenceRef } from '../../../shell/decisions/evidence-binding.js';
 import { readBlockRanges } from '../split-sync.js';
 
 export const HIGHLIGHT_MS = 1600;
@@ -99,10 +100,25 @@ function resetToTop({ article, previewPane, sourcePane }) {
  * - 章节也无/多匹配 → 用 label+excerpt 的通用 token 找唯一高分行；
  * - 每一级无/多匹配都给可见提示，不伪造、不 clamp；成功 → 临时高亮 1.6s。
  */
-export function locateInViews({ article, previewPane, sourcePane, mode, splitController, location = null, excerpt = '', section = '', label = '', content = '', status = () => undefined }) {
+export function locateInViews({ article, previewPane, sourcePane, mode, splitController, location = null, excerpt = '', section = '', label = '', content = '', binding = null, blockLines = null, status = () => undefined }) {
   const sourceLines = typeof content === 'string' && content !== '' ? content.split('\n') : [];
-  const normalized = normalizeEvidenceLocation(location);
+  const derivedBlockLines = blockLines ?? Object.fromEntries(
+    Array.from(article?.querySelectorAll?.('[data-chorus-block-id]') ?? [])
+      .map((node) => [node.getAttribute('data-chorus-block-id'), Number(node.getAttribute('data-src-start-line'))])
+      .filter(([id, lineNo]) => Boolean(id) && Number.isFinite(lineNo) && lineNo > 0),
+  );
+  const bindingResult = binding ? resolveEvidenceRef(binding, content, { blockLines: derivedBlockLines }) : null;
+  const bindingFailed = Boolean(bindingResult && ['stale', 'unbound'].includes(bindingResult.status));
+  if (bindingFailed) {
+    resetToTop({ article, previewPane, sourcePane });
+    if (article?.dataset) article.dataset.evidenceLocateMode = 'none';
+    return { located: false, line: null, mode, message: bindingResult.message, tone: 'warn', binding: bindingResult.status };
+  }
+  const effectiveLocation = bindingResult?.location ?? location;
+  const normalized = normalizeEvidenceLocation(effectiveLocation);
   let line = normalized ? resolveLocateLine(article, normalized) : null;
+  let bindingNote = bindingResult?.status === 'rebound' ? { located: true, message: bindingResult.message } : null;
+  if (!bindingNote && line !== null && bindingResult?.status === 'exact' && bindingResult.message) bindingNote = { located: false, message: bindingResult.message };
   let excerptNote = null;
   let sectionNote = null;
   let sectionAttempted = false;
@@ -140,7 +156,7 @@ export function locateInViews({ article, previewPane, sourcePane, mode, splitCon
   if (line === null) {
     resetToTop({ article, previewPane, sourcePane });
     if (article?.dataset) article.dataset.evidenceLocateMode = 'none';
-    const note = sectionNote?.message ? sectionNote : tokenNote?.message ? tokenNote : headingNote?.message ? headingNote : excerptNote;
+    const note = bindingNote?.message ? bindingNote : sectionNote?.message ? sectionNote : tokenNote?.message ? tokenNote : headingNote?.message ? headingNote : excerptNote;
     return { located: false, line: null, mode, message: note?.message ?? '该证据没有行号锚点；已打开文件顶部。', tone: note?.tone ?? 'neutral' };
   }
   // 源码行渲染在 sourcePane（article 只有 preview block）；用源码文本行数判定越界，绝不 clamp。
@@ -156,11 +172,12 @@ export function locateInViews({ article, previewPane, sourcePane, mode, splitCon
     // 兜底命中的专用文案已含精确行号，必须优先于通用「已定位到第 N 行」，
     // 且返回值就是上层 apply 写入状态行的唯一文案，避免被通用文案二次覆盖。
     // 章节兜底优先于摘录：摘录无匹配时其文案是失败提示，不能盖掉成功的章节定位。
-    const note = sectionNote?.located ? sectionNote : excerptNote?.located ? excerptNote : headingNote?.located ? headingNote : tokenNote?.located ? tokenNote : null;
+    const note = bindingNote?.located ? bindingNote : sectionNote?.located ? sectionNote : excerptNote?.located ? excerptNote : headingNote?.located ? headingNote : tokenNote?.located ? tokenNote : null;
     const message = note ? note.message : `已定位到第 ${line} 行${lineBadge(normalized) ? ` · ${lineBadge(normalized)}` : ''}`;
     if (note?.located) status(message, 'success');
     return {
       located: true, line, mode, clear, message, tone: 'ok',
+      ...(bindingNote?.located ? { binding: true, rebound: bindingResult?.status === 'rebound' } : {}),
       ...(sectionNote?.located ? { section: true } : excerptNote?.located ? { excerpt: true } : headingNote?.located ? { heading: true } : tokenNote?.located ? { token: true } : {}),
     };
   };
@@ -181,7 +198,7 @@ export function locateInViews({ article, previewPane, sourcePane, mode, splitCon
 /** FilePage 定位入口：未 ready（vendor 增强中）时排队，ready 后由 flush 执行，不要求用户再点一次。 */
 export function createLocateController({ getContext, onLocated = () => undefined, status = () => undefined }) {
   let pending = null;
-  const build = (request) => ({ ...getContext(), location: request?.location ?? null, excerpt: request?.excerpt ?? '', section: request?.section ?? '', label: request?.label ?? '' });
+  const build = (request) => ({ ...getContext(), location: request?.location ?? null, excerpt: request?.excerpt ?? '', section: request?.section ?? '', label: request?.label ?? '', binding: request?.binding ?? null, blockLines: request?.blockLines ?? null });
   return {
     locateEvidence(request) {
       const options = build(request);

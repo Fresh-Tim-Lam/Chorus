@@ -79,6 +79,7 @@ export function normalizePageTab(input, currentWorkspaceId) {
     ...(typeof input.excerpt === 'string' && input.excerpt.trim() !== '' ? { excerpt: input.excerpt } : {}),
     ...(typeof input.section === 'string' && input.section.trim() !== '' ? { section: input.section } : {}),
     ...(typeof input.label === 'string' && input.label.trim() !== '' ? { label: input.label } : {}),
+    ...(input.binding && typeof input.binding === 'object' ? { binding: input.binding } : {}),
   });
   return {
     id: pageTabId.file(workspaceId, path),
@@ -108,8 +109,18 @@ export function normalizeLocateIntent(value) {
   const excerpt = typeof value.excerpt === 'string' && value.excerpt.trim() !== '' ? value.excerpt.trim().slice(0, 1000) : '';
   const section = typeof value.section === 'string' && value.section.trim() !== '' ? value.section.trim().slice(0, 100) : '';
   const label = typeof value.label === 'string' && value.label.trim() !== '' ? value.label.trim().slice(0, 300) : '';
-  if (!location && !excerpt && !section) return null;
-  return { ...(location ? { location } : {}), ...(excerpt ? { excerpt } : {}), ...(section ? { section } : {}), ...(label ? { label } : {}) };
+  const rawBinding = value.binding && typeof value.binding === 'object' && !Array.isArray(value.binding) ? value.binding : null;
+  const binding = rawBinding ? {
+    ...(typeof rawBinding.path === 'string' ? { path: rawBinding.path } : {}),
+    ...(locateOf(rawBinding.location) ? { location: locateOf(rawBinding.location) } : {}),
+    ...(typeof rawBinding.fileSha256 === 'string' ? { fileSha256: rawBinding.fileSha256 } : {}),
+    ...(typeof rawBinding.excerptHash === 'string' ? { excerptHash: rawBinding.excerptHash } : {}),
+    ...(typeof rawBinding.excerpt === 'string' ? { excerpt: rawBinding.excerpt } : {}),
+    ...(typeof rawBinding.label === 'string' ? { label: rawBinding.label } : {}),
+    ...(rawBinding.binding && typeof rawBinding.binding === 'object' ? { binding: rawBinding.binding } : {}),
+  } : null;
+  if (!location && !excerpt && !section && !binding) return null;
+  return { ...(location ? { location } : {}), ...(excerpt ? { excerpt } : {}), ...(section ? { section } : {}), ...(label ? { label } : {}), ...(binding ? { binding } : {}) };
 }
 
 export function pageIdentityOf(tab) {

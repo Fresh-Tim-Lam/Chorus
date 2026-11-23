@@ -2,6 +2,7 @@
 import { escapeHtml } from '../../render-utils.js';
 import { renderDecisionDetail } from '../../decisions-view.js';
 import { evidenceOpenIntent } from './evidence-intent.js';
+import { evidenceRefFromAnchor } from './evidence-binding.js';
 import { decisionsClient } from './decisions-client.js';
 import { editFormMarkup, focusFirstField } from './edit/decision-edit-form.js';
 import { createEditController } from './edit/decision-edit.js';
@@ -227,6 +228,7 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
     const startLine = anchor.getAttribute('data-decision-evidence-start-line');
     const endLine = anchor.getAttribute('data-decision-evidence-end-line');
     const blockId = anchor.getAttribute('data-decision-evidence-block-id');
+    const artifactBinding = evidenceRefFromAnchor(anchor);
     const intent = evidenceOpenIntent({
       artifactPath: anchor.getAttribute('data-decision-evidence-path') ?? '',
       artifactWorkspace: anchor.getAttribute('data-decision-evidence-workspace') ?? '',
@@ -236,6 +238,7 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
       artifactLocation: startLine || endLine || blockId ? { ...(startLine ? { startLine: Number(startLine) } : {}), ...(endLine ? { endLine: Number(endLine) } : {}), ...(blockId ? { blockId } : {}) } : null,
       excerpt: anchor.getAttribute('data-decision-evidence-excerpt') ?? '',
       label: anchor.getAttribute('data-decision-evidence-label') ?? '',
+      artifactBinding,
     });
     if (intent.action !== 'open') { setMessage(intent.message, intent.tone); return; }
     try {
