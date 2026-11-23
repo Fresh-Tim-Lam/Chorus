@@ -33,6 +33,8 @@
 | [`split-content-correspondence.md`](split-content-correspondence.md) | **分栏内容对应（task-236）**：顶部行+块内比例的预览↔源码同步；回声抑制/精确锚点/懒物化/S1a 边界 | 设计审计 2026-11-23（待 dev 实现；用户已通过分栏布局） |
 | [`toc-dropdown-and-split-wrap.md`](toc-dropdown-and-split-wrap.md) | **TOC 顶栏下拉 + Split 源码左/预览右 + 换行（task-238）**：TOC 不占横向；pane 顺序；长行折行/代码表格公式例外 | 设计审计 2026-11-23（待 dev 实现；批注 open） |
 | [`decision-edit-and-evidence-locate.md`](decision-edit-and-evidence-locate.md) | **pending 拍板编辑 + 证据打开定位（task-246）**：可编辑字段/revision 审计/resolved 只读；path+line/block 定位/安全校验/无 anchor/citation 兼容 | 设计审计 2026-11-23（待 dev 实现；批注 open） |
+| [`team-collaboration-owner-analysis.md`](team-collaboration-owner-analysis.md) | **协作 / 组织架构 Owner 辩证分析（task-137）**：逐条评价 Lead owner 模型；是否有专人；owner 上下文治理 / 交接 / 冲突升级；条件同意与替代方案 | 治理草案 2026-11-23（待用户 / Lead 拍板） |
+| [`design-source-read-protocol.md`](design-source-read-protocol.md) | **设计源阅读与交接协议 v1.0（task-163）**：Lead 必给原始源路径 / URL；design-lead 必写 read evidence；歧义原文转发；事实 / 推断 / 待拍板三分；缺源可退回；AGENTS 指针建议 | 协议草案 2026-11-23（待用户拍板；不改 AGENTS） |
 | [`frontend-tooltip-hover-v1.md`](frontend-tooltip-hover-v1.md) | **UI Chrome v1.0（task-159，confirmed）**：PRI-14 唯一 tooltip；原生 `title=` 存量审计；hover 允许/禁止清单；Activity/tab/truncated/icon 迁移 | v1.0 已确认 2026-11-21 |
 | [`intent-contract-ia-v08.md`](intent-contract-ia-v08.md) | **Intent Contract v1.1（task-147，confirmed）**：A1–A7 继承；主区双页、每种 PageType 唯一、Dual 双类型、File tabs、Agent 原地更新；B1–B5 为必然结果；user quote“双页可存在，Agent 类型最多一个”；hash 见 §12 | 已确认 2026-11-21（Page 规则） |
 | [`intent-contract-ia-v07.md`](intent-contract-ia-v07.md) | **Intent Contract v1.0（task-144/145，confirmed）**：主区 Contract、单 Agent、文件树 context、A1–A7；作为 v1.1 的 confirmed 基线 | 已确认 2026-11-20（历史基线） |
