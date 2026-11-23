@@ -1,0 +1,11 @@
+{
+  "docs-curator": {
+    "model": "hy4-flash"
+  },
+  "open-source-researcher": {
+    "model": "hy4-flash"
+  },
+  "todo-curator": {
+    "model": "hy4-flash"
+  }
+}
