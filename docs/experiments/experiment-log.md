@@ -94,6 +94,39 @@
 - 决策：保持 `reading.engine=s1a` 为默认；保留 feature flag 与 vendor 资产；回滚 = flag 回 `s1a` / 移除 vendor，不迁移数据。依据 D-108。
 - **Skill 引用（追溯登记，2026-11-23）**：`uses_skills: cdp-real-machine-evaluation@v0.2 mode=real evidence_root=evidence/EXP-002/B4`；B4 v0.13 收口后补记，仅 P0 方法引用，不改变本结果/阈值/accept；详见协议 §13。
 
+### EXP-003 Pre-Read Gate 触发时机与内容分层（planned）
+
+- 状态：**planned**（只预注册，未开跑）
+- 日期：2026-11-23 → 待 Q1–Q8 拍板与 event kind 登记
+- 负责人：Lead（accountable）；metrics owner 登记事件；dev-reviewer 盲评；用户拍板待决参数
+- 类型：机制/参数实验（Pre-Read Gate 触发策略与注入内容层），结论 `accept` 才允许改 `.chorus/metrics.yaml` 策略表
+- 机制/策略槽：`pre_read.trigger` / `pre_read.content_layer`（命名待 metrics owner 确认；不是 M1–M6）
+- 变更：无产品默认变更；只在实验 runner 中切换臂
+- 灰度范围：N1 冻结任务子集；每臂 9 任务 × 3 重复（最小），臂交替执行
+- 新决策自由度（Δ）：触发时机与内容分层由实验 runner 决定；不改变任务派发/评审/预算/写域
+- 预注册协议：[`pre-read-gate-experiment.md`](pre-read-gate-experiment.md)
+- 触发臂：A0 `per_task` 对照；A1 `per_event`；A2 `heartbeat`；A3 `after_compaction`；A4 `hybrid`。最小跑 A0/A1/A3；扩展 A2/A4
+- 内容臂：B0 `index`；B1 `full`；B2 `memory`（版本化摘要 + source hash + clause_refs，stale fail closed）
+- 控制变量：同模型/provider/reasoning、同任务集、同预算、同 agent 数/并发、必读文档 sha 冻结；中途变更则本次作废另开 run
+- 预注册指标与阈值（详细公式见协议）：协议违规率（主，越低越好）、stale-read 率（越低越好）、任务成功率（越高越好）、上下文成本与 gate 延迟（约束，不当效果）、盲评抽检（一致性）；量化阈值见协议 §8 Q3–Q5，未拍板前不得开跑
+- 安全指标（不得恶化）：G03 证据覆盖率不降、G05 写域冲突=0、无越权写/无数据破坏
+- 反作弊/配对设计：臂交替、每臂独立会话、评审 blind 不看臂标签、不用“读了多少”当效果、不构造复合 F 排名个人
+- 事件口径：需 metrics owner 先登记 `pre_read.gate_evaluated` / `pre_read.stale_detected` / `pre_read.protocol_violation`（或复用现有同义 kind）；未登记不得进入 running；新 kind 由单一事实源 `.chorus/metrics/README.md` 管理
+- kill switch：实验 runner 停跑；产品默认不变；accept 后若改表必须带 `experiment: EXP-003` 与旧值
+- 停止条件：预算/墙钟超限、事件 schema_error、任务板一致性违规、必读 sha 漂移未记录、数据污染/用户数据风险、blind 被破坏
+- 证据路径建议：`evidence/EXP-003/`（正式，append-only）；`artifacts/experiments/EXP-003/`（runner 临时）
+- 判定规则：accept=至少一个触发臂协议违规率稳定优于 A0 且无主指标恶化，且 Q3–Q5 通过；reject=显著恶化或触发停止条件；inconclusive=样本不足/区间跨 0/事件口径不成立。只有 accept 才允许改策略表
+- 待拍板参数：Q1 阶段 A 跑哪些臂；Q2 每臂任务/重复数；Q3 协议违规率目标；Q4 上下文成本上界；Q5 延迟上界；Q6 是否组合内容层；Q7 accept 后是否立即改默认；Q8 event kind 登记责任人
+
+### 结果（实验结束后填）
+
+- 数据：待填
+- 结论：待填
+- 回归检查：待填
+- 决策：待填
+- 回滚动作：待填
+- 复盘：待填
+
 ### EXP-001 N1 基线：orchestrator 垂直切片（baseline，非机制变更）
 
 - 状态：decided（N1 垂直切片 accept；真实团队 baseline 尚未建立）
@@ -167,3 +200,4 @@
 | 2026-11-22 | EXP-002 **v0.7 amendment（task-225）**：公式文档 P3 采用 **C0-math=S1a+MathJax** 能力等价基线（C1 vendor；B 阈值不变；并列原 C0；非公式仍 C0）；定义反引号包裹公式方言与 `\$` 字面美元、fence/code span/转义优先级（R1 输入，不放宽 P3）；L6 sample2 用户原话/选择 B+公式错渲染记录；不覆盖 v0.6；测试基线 100/717（slow-leader） |
 | 2026-11-23 | EXP-002 **accept（Lead 裁决 D-108）**：B4 v0.13 signoff，R1/P1/P2/P3/B3/L6/T1 全过；accept 仅能力候选，默认仍 `s1a`，替换/并存另由用户决定；回滚开关 `reading.engine=s1a` |
 | 2026-11-23 | EXP-002 **Skill 引用追溯登记（task-243）**：补 `uses_skills: cdp-real-machine-evaluation@v0.2 mode=real evidence_root=evidence/EXP-002/B4`；B4 v0.13 已收口后补记，不是新实验口径；Skill 仅 P0 方法引用，不改假设/臂/指标/阈值/stop/accept；引用 B4/B3/L6/D-108/bootstrap |
+| 2026-11-23 | 预注册 **EXP-003 Pre-Read Gate 触发时机与内容分层（task-167）**：协议 [`pre-read-gate-experiment.md`](pre-read-gate-experiment.md)；最小 A0/A1/A3 + B0/B1/B2；新 event kind 先由 metrics owner 登记，stable 指标判定；Q1–Q8 待拍板，未开跑 |
