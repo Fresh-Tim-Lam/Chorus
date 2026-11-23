@@ -1,5 +1,5 @@
 /** pending 拍板内容编辑表单：只渲染白名单字段；option id/数量/顺序与 evidence/kind/blocking 只读。 */
-import { escapeHtml } from '../../render-utils.js';
+import { escapeHtml } from '../../../render-utils.js';
 import { EDIT_LIMITS, NONE_RECOMMENDATION, RISK_LEVELS, errorKey } from './decision-edit-model.js';
 
 const str = (value) => (typeof value === 'string' ? value : '');

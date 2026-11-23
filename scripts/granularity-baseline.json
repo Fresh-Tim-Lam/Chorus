@@ -47,7 +47,7 @@
     "src/desktop/renderer/app.js": 225,
     "src/desktop/renderer/command-view.js": 114,
     "src/desktop/renderer/decisions-ui.js": 142,
-    "src/desktop/renderer/decisions-view.js": 187,
+    "src/desktop/renderer/decisions-view.js": 214,
     "src/desktop/renderer/dev-annotator.js": 294,
     "src/desktop/renderer/files-screen.js": 32,
     "src/desktop/renderer/files-workbench.js": 239,

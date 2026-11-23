@@ -1,6 +1,7 @@
 /** UI-40 Page：单类型同类型 tabs + 可序列化现场；不包含任何渲染数据。 */
 import {
   MAX_TABS_PER_PAGE,
+  normalizeLocateIntent,
   normalizePageTab,
   pageIdentityOf,
   PAGE_SCENE_VERSION,
@@ -164,6 +165,9 @@ export function withTab(page, tab, options = {}) {
   }
   const existing = page.tabs.find((candidate) => candidate.id === normalized.id);
   if (existing) {
+    // 同一文件 tab 已存在：激活并把新定位意图交给已有 view（不新建重复 tab）。
+    const locate = normalizeLocateIntent(normalized.locate);
+    if (locate) return { page: syncScene({ ...page, activeTabId: existing.id }), status: 'relocated', tab: existing, locate };
     return { page: syncScene({ ...page, activeTabId: existing.id }), status: 'focused', tab: existing };
   }
   if (page.tabs.length >= MAX_TABS_PER_PAGE) return { page, status: 'limit' };

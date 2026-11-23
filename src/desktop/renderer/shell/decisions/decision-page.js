@@ -1,24 +1,15 @@
 /** UI-65 DecisionPage：单一选项 radio group + 控制面 IPC 拍板；离线只读、成功只读保留 tab。 */
 import { escapeHtml } from '../../render-utils.js';
 import { renderDecisionDetail } from '../../decisions-view.js';
-import { normalizeEvidencePath } from './evidence-path.js';
+import { evidenceOpenIntent } from './evidence-intent.js';
 import { decisionsClient } from './decisions-client.js';
-import { editFormMarkup, focusFirstField } from './decision-edit-form.js';
-import { createEditController } from './decision-edit.js';
+import { editFormMarkup, focusFirstField } from './edit/decision-edit-form.js';
+import { createEditController } from './edit/decision-edit.js';
 
 const APPROVE_KINDS = new Set(['approve', 'confirm', 'escalate']);
 const FREEFORM = '__freeform__';
-const basename = (filePath) => filePath.split('/').pop() || filePath;
 
-/** 证据文件点击的纯决策：安全路径 + 可读 workspace 才产出 FilePage 请求。 */
-export function evidenceOpenIntent({ artifactPath = '', artifactWorkspace = '', tabWorkspaceId = '', activeWorkspaceId = '', online = false } = {}) {
-  const path = normalizeEvidencePath(artifactPath);
-  if (!path) return { action: null, message: '该证据路径不可打开。', tone: 'error' };
-  const workspaceId = artifactWorkspace || tabWorkspaceId || '';
-  if (!online) return { action: null, message: '该工作区文件暂不可打开：daemon 离线。', tone: 'warn' };
-  if (activeWorkspaceId && workspaceId !== activeWorkspaceId) return { action: null, message: '该工作区文件暂不可打开（P0 仅当前工作区可读）。', tone: 'warn' };
-  return { action: 'open', file: { kind: 'file', workspaceId, path, title: basename(path) } };
-}
+export { evidenceOpenIntent };
 
 export function errorCopy(error) {
   if (error?.code === 'workspace-offline' || error?.status === 503) return '该工作区 daemon 离线，无法拍板；可查看，但不会写入或伪造成功。';
@@ -66,7 +57,7 @@ export function composerOptionValues(decision) {
   return values;
 }
 
-import { composerMarkup } from './decision-composer.js';
+import { composerMarkup } from './edit/decision-composer.js';
 export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady = () => undefined, onError = () => undefined } = {}) {
   const element = document.createElement('section');
   element.className = 'content-pane decision-page';
@@ -245,16 +236,22 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
     if (!anchor) return;
     if (!decision) return;
     event.preventDefault();
+    const startLine = anchor.getAttribute('data-decision-evidence-start-line');
+    const endLine = anchor.getAttribute('data-decision-evidence-end-line');
+    const blockId = anchor.getAttribute('data-decision-evidence-block-id');
     const intent = evidenceOpenIntent({
       artifactPath: anchor.getAttribute('data-decision-evidence-path') ?? '',
       artifactWorkspace: anchor.getAttribute('data-decision-evidence-workspace') ?? '',
       tabWorkspaceId: tab.workspaceId ?? '',
       activeWorkspaceId,
       online: online(),
+      artifactLocation: startLine || endLine || blockId ? { ...(startLine ? { startLine: Number(startLine) } : {}), ...(endLine ? { endLine: Number(endLine) } : {}), ...(blockId ? { blockId } : {}) } : null,
+      excerpt: anchor.getAttribute('data-decision-evidence-excerpt') ?? '',
     });
     if (intent.action !== 'open') { setMessage(intent.message, intent.tone); return; }
     try {
       onOpenFile(intent.file);
+      if (intent.notice) setMessage(intent.notice.message, intent.notice.tone);
     } catch (error) {
       setMessage(`文件页打开失败：${error instanceof Error ? error.message : String(error)}`, 'error');
     }

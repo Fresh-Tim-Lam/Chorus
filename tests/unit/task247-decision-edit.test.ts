@@ -6,7 +6,7 @@ import { describe, expect, it, afterEach } from 'vitest';
 import { validateDecisionInput, validateDecisionUpdate } from '../../src/contracts/decision/validation.js';
 import { DecisionStore } from '../../src/daemon/decisions/decision-store.js';
 import { handleDecisionRoutes } from '../../src/daemon/http/decision-routes.js';
-import { buildUpdatePatch, EDIT_FIELDS, hasPatchFields, validateEditDraft, draftFromDecision } from '../../src/desktop/renderer/shell/decisions/decision-edit-model.js';
+import { buildUpdatePatch, EDIT_FIELDS, hasPatchFields, validateEditDraft, draftFromDecision } from '../../src/desktop/renderer/shell/decisions/edit/decision-edit-model.js';
 import { editErrorCopy } from '../../src/desktop/renderer/shell/decisions/decision-page.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -157,7 +157,7 @@ describe('task-247 renderer 纯逻辑 + 契约接线', () => {
     expect(page).toContain('data-decision-edit-open');
     expect(page).toContain('chorus:decision-edited');
     expect(page).toContain('editErrorCopy');
-    const form = read('src/desktop/renderer/shell/decisions/decision-edit-form.js');
+    const form = read('src/desktop/renderer/shell/decisions/edit/decision-edit-form.js');
     expect(form).toContain('data-decision-edit-form');
     expect(form).toContain('选项 id 只读');
     expect(form).not.toContain('data-decision-edit-field="kind"');

@@ -140,7 +140,7 @@ export function trigger(state, payload = {}, options = {}) {
       [targetSide]: activeTarget,
       [sourceSide]: { ...sourcePage, status: 'background' },
       activeSide: targetSide,
-    }, merged.status === 'focused' ? 'focused' : 'opened', withRestoration({ tab: merged.tab, targetSide, sourceSide, archive: target.archive }, merged.restored));
+    }, merged.status === 'relocated' ? 'relocated' : merged.status === 'focused' ? 'focused' : 'opened', withRestoration({ tab: merged.tab, targetSide, sourceSide, archive: target.archive }, merged.restored));
   }
   return beginTransition(state, { sourceSide, targetSide, targetType, targetView: target.tab, targetPage: target.page, archive: target.archive });
 }

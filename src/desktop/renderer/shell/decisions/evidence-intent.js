@@ -1,0 +1,108 @@
+/**
+ * 决策证据 → FilePage 打开意图：path 安全 + legacy anchor 解析 + excerpt 兜底 + 在线/当前工作区判定。
+ * 纯函数（无 DOM）；唯一匹配的 excerpt 交给渲染层做行定位，多/无匹配只提示，绝不静默。
+ */
+import { normalizeEvidencePath } from './evidence-path.js';
+import { normalizeEvidenceLocation, splitLegacyAnchor } from './evidence-location.js';
+
+const basename = (filePath) => filePath.split('/').pop() || filePath;
+const EXCERPT_MAX = 1000;
+const MIN_NEEDLE = 4;
+const MAX_NEEDLE = 240;
+const MAX_HITS = 50;
+
+/** 从 evidence 记录或 DOM dataset 得到 {path, location, invalidAnchor}；anchor 永不塞进 path。 */
+export function evidenceAnchor(rawPath, rawLocation) {
+  const legacy = splitLegacyAnchor(rawPath);
+  const fromLegacy = legacy.location && !legacy.location.invalid ? legacy.location : null;
+  const invalidLegacyAnchor = Boolean(legacy.location?.invalid);
+  const fromField = normalizeEvidenceLocation(rawLocation);
+  return {
+    path: legacy.path,
+    location: fromField ?? fromLegacy,
+    invalidAnchor: invalidLegacyAnchor || (rawLocation !== undefined && rawLocation !== null && !fromField),
+  };
+}
+
+/** 与渲染层一致的空白折叠：换行/多空格折叠为单空格，便于跨行边界匹配。 */
+export function normalizeExcerptText(text) {
+  return String(text ?? '').replace(/\s+/g, ' ').trim();
+}
+
+/** excerpt → needle：折叠空白并截断；过短（<4 字）返回 null，不足以免歧义。 */
+export function excerptNeedle(excerpt) {
+  if (typeof excerpt !== 'string') return null;
+  const flattened = normalizeExcerptText(excerpt.slice(0, EXCERPT_MAX));
+  return flattened.length < MIN_NEEDLE ? null : flattened.slice(0, MAX_NEEDLE);
+}
+
+/** 内容 → 折叠文本 + 每个折叠字符对应的原始 1-based 行号；换行同样折叠成单个空格。 */
+function flattenWithLines(raw) {
+  let text = '';
+  const lineOf = [];
+  let line = 1;
+  let i = 0;
+  while (i < raw.length) {
+    const ch = raw[i];
+    if (/\s/.test(ch)) {
+      // 连续空白（含换行）折叠为一个空格；换行推进行号，便于跨行摘录仍映射到起始行。
+      while (i < raw.length && /\s/.test(raw[i])) {
+        if (raw[i] === '\n') line += 1;
+        i += 1;
+      }
+      if (text.length > 0 && !text.endsWith(' ')) { text += ' '; lineOf.push(line); }
+      continue;
+    }
+    text += ch;
+    lineOf.push(line);
+    i += 1;
+  }
+  return { text: text.trimEnd(), lineOf };
+}
+
+/** 在 content 中查找 needle；`count` 为出现次数，0 表示文件已无该摘录。 */
+export function findExcerptMatches(content, excerpt) {
+  const needle = excerptNeedle(excerpt);
+  if (!needle) return { needle: null, count: 0, startLine: null, endLine: null };
+  const { text, lineOf } = flattenWithLines(String(content ?? ''));
+  const hits = [];
+  let from = 0;
+  while (hits.length < MAX_HITS) {
+    const hit = text.indexOf(needle, from);
+    if (hit < 0) break;
+    hits.push(hit);
+    from = hit + 1;
+  }
+  if (hits.length === 0) return { needle, count: 0, startLine: null, endLine: null };
+  const startLine = lineOf[hits[0]] ?? 1;
+  const endLine = lineOf[hits[0] + needle.length - 1] ?? startLine;
+  return { needle, count: hits.length, startLine, endLine: Math.max(startLine, endLine) };
+}
+
+/** locate 提示文案：唯一匹配/多匹配/无匹配/摘录过短分别给出明确原因。 */
+export function excerptLocateMessage(result) {
+  if (!result || !result.needle) return { located: false, tone: 'neutral', message: '该证据没有行号锚点，摘录过短无法唯一定位；已打开文件顶部。' };
+  if (result.count === 1) return { located: true, tone: 'ok', message: `按证据摘录唯一定位到第 ${result.startLine} 行。` };
+  if (result.count > 1) return { located: false, tone: 'warn', message: `证据摘录在文件中出现 ${result.count} 次，无法唯一确定位置；已打开文件顶部，请人工核对。` };
+  return { located: false, tone: 'warn', message: '文件中未找到该证据摘录（文件可能已变化）；已打开文件顶部，请人工核对。' };
+}
+
+/** 决策证据记录的打开决策：安全 path + 在线/当前工作区 + anchor 解析才产出 FilePage 请求。 */
+export function evidenceOpenIntent({ artifactPath = '', artifactWorkspace = '', tabWorkspaceId = '', activeWorkspaceId = '', online = false, artifactLocation = null, excerpt = '' } = {}) {
+  const anchor = evidenceAnchor(artifactPath, artifactLocation);
+  const path = normalizeEvidencePath(anchor.path);
+  if (!path) return { action: null, message: '该证据路径不可打开。', tone: 'error' };
+  const workspaceId = artifactWorkspace || tabWorkspaceId || '';
+  if (!online) return { action: null, message: '该工作区文件暂不可打开：daemon 离线。', tone: 'warn' };
+  if (activeWorkspaceId && workspaceId !== activeWorkspaceId) return { action: null, message: '该工作区文件暂不可打开（P0 仅当前工作区可读）。', tone: 'warn' };
+  const file = {
+    kind: 'file',
+    workspaceId,
+    path,
+    title: basename(path),
+    ...(anchor.location === null ? {} : { locate: anchor.location }),
+    ...(typeof excerpt === 'string' && excerpt.trim() !== '' ? { excerpt: excerpt.trim() } : {}),
+  };
+  const notice = anchor.invalidAnchor ? { tone: 'warn', message: '该证据的行号锚点无效，已打开文件但未定位；请人工核对。' } : null;
+  return { action: 'open', file, ...(notice === null ? {} : { notice }) };
+}

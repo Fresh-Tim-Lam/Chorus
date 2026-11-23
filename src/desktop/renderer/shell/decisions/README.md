@@ -49,3 +49,4 @@
 ## task-192 追加（UI-68）
 
 - 证据文件链接复用 AgentPage .agent-file-list / .agent-file-link（icon + text + data-tooltip 全路径），无 href/原生 title/旧 .decision-evidence a；点击仍由 DecisionPage 打开 FilePage。
+- [edit/](edit/README.md)：pending 内容编辑（字段模型/表单/controller）与 composer，从 decision-page.js 拆出。

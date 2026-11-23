@@ -73,13 +73,39 @@ export function normalizePageTab(input, currentWorkspaceId) {
   const workspaceId = cleanWorkspace(input.workspaceId) || parts?.workspaceId || cleanWorkspace(currentWorkspaceId);
   const path = typeof input.path === 'string' && input.path ? input.path : parts?.path ?? '';
   if (!workspaceId || !path) return null;
+  // locate 与顶层 excerpt 合并成一个意图：同 tab 重定位时需要一起带过去。
+  const locateIntent = normalizeLocateIntent({
+    ...(input.locate && typeof input.locate === 'object' ? input.locate : {}),
+    ...(typeof input.excerpt === 'string' && input.excerpt.trim() !== '' ? { excerpt: input.excerpt } : {}),
+  });
   return {
     id: pageTabId.file(workspaceId, path),
     type,
     workspaceId,
     path,
     title: input.title ?? (path.split('/').pop() || path),
+    ...(locateIntent ? { locate: locateIntent } : {}),
   };
+}
+
+function locateOf(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const { startLine, endLine, blockId } = value;
+  const location = {
+    ...(typeof startLine === 'number' && Number.isInteger(startLine) && startLine >= 1 ? { startLine } : {}),
+    ...(typeof endLine === 'number' && Number.isInteger(endLine) && endLine >= 1 ? { endLine } : {}),
+    ...(typeof blockId === 'string' && blockId ? { blockId } : {}),
+  };
+  return Object.keys(location).length ? location : null;
+}
+
+/** 只保留可重现的定位意图；tab id 不受 locate 影响（同一文件只有一条 tab）。 */
+export function normalizeLocateIntent(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const location = locateOf(value.location ?? value);
+  const excerpt = typeof value.excerpt === 'string' && value.excerpt.trim() !== '' ? value.excerpt.trim().slice(0, 1000) : '';
+  if (!location && !excerpt) return null;
+  return { ...(location ? { location } : {}), ...(excerpt ? { excerpt } : {}) };
 }
 
 export function pageIdentityOf(tab) {

@@ -1,5 +1,5 @@
 /** UI-65 DecisionPage ?? composer:?? radio group(??/??/????)+ ????? */
-import { escapeHtml } from '../../render-utils.js';
+import { escapeHtml } from '../../../render-utils.js';
 
 const APPROVE_KINDS = new Set(['approve', 'confirm', 'escalate']);
 const FREEFORM = '__freeform__';

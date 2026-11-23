@@ -7,7 +7,7 @@ import { composerMapping } from '../../src/desktop/renderer/shell/decisions/deci
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const fileContent = readFileSync(path.join(root, 'src/desktop/renderer/shell/content/file-content.js'), 'utf8');
 const decisionPage = readFileSync(path.join(root, 'src/desktop/renderer/shell/decisions/decision-page.js'), 'utf8');
-const decisionComposer = readFileSync(path.join(root, 'src/desktop/renderer/shell/decisions/decision-composer.js'), 'utf8');
+const decisionComposer = readFileSync(path.join(root, 'src/desktop/renderer/shell/decisions/edit/decision-composer.js'), 'utf8');
 const shellCss = readFileSync(path.join(root, 'src/desktop/renderer/shell/shell.css'), 'utf8');
 
 describe('UI-70 FilePage TOC topbar dropdown', () => {

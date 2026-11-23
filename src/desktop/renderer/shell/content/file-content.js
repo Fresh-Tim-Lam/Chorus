@@ -6,6 +6,7 @@ import { enhanceVendorPreview, renderMemoriaVendorPreview } from '../../reading/
 import { cacheKey as previewCacheKey, getCachedPreview, setCachedPreview } from '../../reading/memoria-preview/cache.js';
 import { mountB3ForFile } from '../../reading/memoria-preview/b3/views.js';
 import { mountLargeFileView, readerToolbarMarkup } from '../../reading/memoria-preview/b3/reader-toolbar.js';
+import { createFileLocate } from './file-locate.js';
 
 const DOCUMENT_MODULE_URL = '/document/index.js';
 const LARGE_MARKDOWN_BYTES = 256 * 1024;
@@ -70,12 +71,19 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
   let b3Controller = null;
 
 
+  /** 文件页自己的可见状态行：定位成功/越界/无锚点/多匹配都必须让用户看见，不能只写 dataset。 */
   const setStatus = (text, tone = 'neutral') => {
-    const status = document.querySelector('[data-files-status]');
-    if (status) {
-      status.textContent = text;
-      status.dataset.tone = tone;
+    let status = element.querySelector('[data-file-locate-status]');
+    if (!status) {
+      status = document.createElement('p');
+      status.className = 'c-files-status';
+      status.dataset.fileLocateStatus = '';
+      status.dataset.testid = 'file-locate-status';
+      status.setAttribute('aria-live', 'polite');
+      element.append(status);
     }
+    status.textContent = text;
+    status.dataset.tone = tone;
   };
   const renderLoading = () => {
     element.innerHTML = `<div class="content-state" data-testid="file-loading">加载文件…</div>`;
@@ -152,7 +160,7 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
     try {
       b3Controller = await mountB3ForFile({
         element, article, content: view.content, path, vendor: previewEngine === 'memoria-vendor', largeFile: bytes > LARGE_MARKDOWN_BYTES,
-        enhance: (node) => enhanceVendorPreview(node), status: setStatus,
+        enhance: (node) => enhanceVendorPreview(node), status: setStatus, onLocated: applyLocateResult,
       });
     } catch (error) {
       element.dataset.b3Error = String(error);
@@ -229,13 +237,26 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
     }
   };
 
+  /** tab.locate/excerpt 在首次 mount 且渲染完成后消费；排队/上报逻辑在 file-locate.js。 */
+  const locator = createFileLocate({ element, status: setStatus, getController: () => b3Controller, initial: tab.locate, initialExcerpt: tab.excerpt ?? '' });
+  const applyLocateResult = (result) => locator.apply(result);
+  const locateEvidence = (request = {}) => locator.locateEvidence(request);
+  let lastContent = '';
   const load = async () => {
     renderLoading();
     try {
       const payload = await api.getWorkspaceFile(path);
+      lastContent = typeof payload?.content === 'string' ? payload.content : '';
       if (!destroyed) {
         await renderPayload(payload);
-        if (!destroyed) onReady(payload);
+        if (!destroyed) {
+          if (locator.hasPending()) {
+            const request = locator.takePending();
+            tab.locate = null; tab.excerpt = '';
+            locator.run(request);
+          }
+          onReady(payload);
+        }
       }
     } catch (error) {
       if (!destroyed) {
@@ -250,5 +271,5 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
     else handleMarkdownClick(event);
   });
   load();
-  return { element, destroy: () => { destroyed = true; } };
+  return { element, locateEvidence, get content() { return lastContent; }, destroy: () => { destroyed = true; } };
 }

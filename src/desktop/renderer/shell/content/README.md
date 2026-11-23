@@ -34,3 +34,9 @@
 - 新文件源码 ≤300 行；测试 ≤400 行；
 - 不显示 declared 之外的 live/status；不打印 secret；只读、无写操作；
 - 文件内容使用 textContent 渲染，避免 XSS；错误/二进制/过大都有可断言状态。
+## 文件
+
+- `content-view.js`：tab → 内容模块工厂。
+- `file-content.js`：FilePage 只读文件（markdown/text/binary/error/large）。
+- `agent-detail-content.js`：Agent 详情（overview/session/files）。
+- `file-locate.js`：证据定位结果上报（可见状态行 + dataset + 未 ready 排队），不实现滚动算法。

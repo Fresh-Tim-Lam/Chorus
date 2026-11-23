@@ -6,6 +6,7 @@ import { createWindowedPreview } from '../windowing.js';
 import { capturePreviewAnchor, captureSourceAnchor, mountSplitSync, readBlockRanges, scrollPreviewToAnchor, scrollPreviewToAnchorInBody, scrollSourceToAnchor } from '../split-sync.js';
 import { isCitationStale, mountSelectionCitation, sha256Hex, sha256Prefix } from '../citation.js';
 import { mountReaderToolbar } from './reader-toolbar.js';
+import { createLocateController } from './locate.js';
 
 function sourceLineMarkup(content) {
   return String(content ?? '').split('\n').map((line, index) => `<div class="file-source-line" data-src-line="${index + 1}"><span class="file-source-gutter">${index + 1}</span><span class="file-source-text">${escapeLine(line)}</span></div>`).join('');
@@ -15,7 +16,7 @@ function escapeLine(line) {
   return String(line).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-export function mountB3Views({ element, article, content, path, vendor = false, shaPrefix = '', fileSha256 = '', largeFile = false, enhance = async () => undefined, status = () => undefined }) {
+export function mountB3Views({ element, article, content, path, vendor = false, shaPrefix = '', fileSha256 = '', largeFile = false, enhance = async () => undefined, status = () => undefined, onLocated = () => undefined }) {
   if (!element || !article) return null;
   let previewPane = article.closest('.file-preview-pane');
   if (!previewPane) {
@@ -210,6 +211,8 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
     if (mode === 'split') await initSplit();
     refreshToolbar(false);
     element.dataset.b3Ready = 'true';
+    const flushed = locator.flush();
+    if (flushed?.located) status(flushed.message, 'ok');
   };
   const onResize = () => {
     const reason = splitReason();
@@ -240,9 +243,18 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
     heading.scrollIntoView({ block: 'start', behavior: 'smooth' });
     return true;
   };
+  /** 证据定位入口（排队/执行由 locate.js 的 controller 负责，避免 views 继续膨胀）。 */
+  const locator = createLocateController({
+    getContext: () => ({ article, previewPane, sourcePane, mode, splitController, content, enhanced: enhanced || !vendor }),
+    onLocated,
+    status,
+  });
   return {
     setMode: (next) => choose(next, { user: true }),
     scrollToHeading,
+    locateEvidence: locator.locateEvidence,
+    flushPendingLocate: locator.flush,
+    get pendingLocate() { return locator.pending; },
     finishEnhance,
     get mode() { return mode; },
     get windowController() { return windowController; },
