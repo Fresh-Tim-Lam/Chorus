@@ -9,6 +9,7 @@
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { withBoardLock } from '../../tasks/board-lock.js';
+import { buildUpdateRecord } from './decision-update.js';
 import {
   DECISION_SCHEMA,
   type DecisionCancelInput,
@@ -16,6 +17,7 @@ import {
   type DecisionRecord,
   type DecisionResolveInput,
   type DecisionStatus,
+  type DecisionUpdateInput,
 } from '../../contracts/decision/validation.js';
 
 export const DECISIONS_RELATIVE = ['.chorus', 'decisions.jsonl'] as const;
@@ -37,7 +39,7 @@ export interface DecisionCreateResult {
   idempotent: boolean;
 }
 
-export type DecisionFailureCode = 'not-found' | 'not-pending' | 'expired' | 'invalid-action' | 'option-required' | 'option-not-found';
+export type DecisionFailureCode = 'not-found' | 'not-pending' | 'expired' | 'invalid-action' | 'option-required' | 'option-not-found' | 'revision-conflict' | 'invalid-options' | 'invalid-update';
 
 export interface DecisionMutationSuccess {
   ok: true;
@@ -192,6 +194,21 @@ export class DecisionStore {
       this.append(record);
       return { ok: true, decision: record };
     });
+  }
+
+  /**
+   * ???? pending ??:append ? revision + lastEdit;???/?????? code,??????
+   */
+  update(id: string, input: DecisionUpdateInput): DecisionMutation {
+    const run = withBoardLock({ path: this.lockFile, timeoutMs: this.lockTimeoutMs }, (): DecisionMutation => {
+      const current = this.read().decisions.find((record) => record.id === id);
+      if (!current) return { ok: false, code: 'not-found', detail: 'decision not found: ' + id };
+      const result = buildUpdateRecord(current, input, this.now());
+      if (!result.ok) return result;
+      this.append(result.decision);
+      return { ok: true, decision: result.decision };
+    });
+    return run ?? { ok: false, code: 'invalid-update', detail: 'lock unavailable' };
   }
 
   /** agent 取消自己的 pending；记录原因与 actor。 */

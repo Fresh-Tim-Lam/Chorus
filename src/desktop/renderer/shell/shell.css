@@ -1981,3 +1981,16 @@ button.arch-node:hover {
 .file-doc-layout, .file-doc-layout--single { padding:0 14px 24px; }
 
 .file-toc-popover .doc-toc-title, .file-toc-popover .doc-toc-empty { display:none; }
+
+/* task-247 pending ?????? */
+.decision-edit-entry { display:flex; align-items:center; gap:8px; margin:12px 0 0; flex-wrap:wrap; }
+.decision-detail__head .decision-edit-entry { margin:0 0 0 auto; }
+.decision-edit-form { display:flex; flex-direction:column; gap:12px; padding:16px; border:1px solid var(--color-border-strong); border-radius:var(--radius-md); background:var(--color-bg-raised); min-width:0; max-width:100%; }
+.decision-edit-notice { margin:0; color:var(--color-text-secondary); font-size:var(--fs-2xs); }
+.decision-edit-option { display:flex; flex-direction:column; gap:8px; margin:0; padding:10px; border:1px solid var(--color-border); border-radius:var(--radius-sm); min-width:0; }
+.decision-edit-option legend { display:flex; gap:8px; align-items:baseline; padding:0 4px; }
+.decision-edit-block { display:flex; flex-direction:column; gap:8px; min-width:0; }
+.decision-edit-field-error { margin:2px 0 0; color:var(--color-danger); font-size:var(--fs-2xs); }
+.decision-edit-error { margin:0; color:var(--color-danger); font-size:var(--fs-2xs); }
+.decision-edit-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.decision-edit-form .c-input, .decision-edit-form .c-textarea, .decision-edit-form .c-select { width:100%; max-width:100%; box-sizing:border-box; }

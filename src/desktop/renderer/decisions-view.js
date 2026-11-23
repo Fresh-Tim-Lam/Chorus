@@ -116,11 +116,12 @@ export function renderDecisionCard(decision, selected = false) {
   return listCard(decision, selected);
 }
 
-export function renderDecisionDetail(decision, { actions = true, showOptions = true, workspaceId = '' } = {}) {
+export function renderDecisionDetail(decision, { actions = true, showOptions = true, workspaceId = '', editSlot = '' } = {}) {
   if (!decision) return emptyState('选择一个决策', '从左侧列表选择待决/历史决策查看详情。');
   return `<section class="c-panel decision-detail" data-testid="decision-detail" data-decision-id="${escapeHtml(decision.id)}">
     <header class="decision-detail__head">
       <div><span class="command-id">${escapeHtml(decision.id)}</span><h2>${escapeHtml(decision.title)}</h2></div>
+      ${editSlot}
       <div>${decisionStatusBadge(decision.status, { label: STATUS_LABELS[decision.status] ?? decision.status, attrs: { 'data-decision-status': decision.status } })}${decision.blocking ? ' <span class="c-badge c-badge--bad">阻塞</span>' : ''}</div>
     </header>
     <p class="decision-summary">${escapeHtml(decision.summary)}</p>
@@ -128,7 +129,7 @@ export function renderDecisionDetail(decision, { actions = true, showOptions = t
       ['kind', KIND_LABELS[decision.kind] ?? decision.kind],
       ['requestedBy', decision.requestedBy?.member ?? decision.requestedBy?.task ?? decision.requestedBy?.command ?? '—'],
       ['createdAt', formatTime(decision.createdAt)],
-      ['revision', decision.revision],
+      ['revision', decision.revision + (decision.lastEdit ? ' · 用户修改 ' + formatTime(decision.lastEdit.at) : '')],
     ])}
     ${recommendationBlock(decision)}
     ${riskBlock(decision.risk)}

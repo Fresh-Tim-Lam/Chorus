@@ -14,6 +14,7 @@ import type {
   DecisionCancelInput,
   DecisionDefaultAction,
   DecisionEvidence,
+  DecisionEvidenceLocator,
   DecisionInput,
   DecisionKind,
   DecisionOption,
@@ -30,12 +31,15 @@ export {
   DECISION_SCHEMA,
   DECISION_STATUSES,
 } from './protocol.js';
+export { validateDecisionUpdate } from './update-validation.js';
 export type {
   DecisionAction,
   DecisionCancellation,
   DecisionCancelInput,
   DecisionDefaultAction,
+  DecisionEdit,
   DecisionEvidence,
+  DecisionEvidenceLocator,
   DecisionInput,
   DecisionKind,
   DecisionOption,
@@ -46,6 +50,7 @@ export type {
   DecisionResolution,
   DecisionRisk,
   DecisionStatus,
+  DecisionUpdateInput,
 } from './protocol.js';
 
 export type DecisionValidation<T> = { ok: true; value: T } | { ok: false; detail: string };
@@ -66,6 +71,8 @@ const MAX_NOTE = 2000;
 const MAX_CANCEL_REASON = 1000;
 const MAX_ACTOR = 100;
 const MAX_OPTIONS = 8;
+const MAX_LINE = 1_000_000;
+const BLOCK_ID_RE = /^[A-Za-z0-9._:-]{1,120}$/;
 
 function fail<T>(detail: string): DecisionValidation<T> {
   return { ok: false, detail };
@@ -89,7 +96,93 @@ function readOptionalString(record: Record<string, unknown>, key: string, max: n
   return trimmed.length <= max ? trimmed : null;
 }
 
-/** 拒绝 key/敏感信息的结构化扫描（不做“看起来像”的自由文本豁免）。 */
+export function validateDecisionInput(value: unknown, now: number): DecisionValidation<DecisionInput> {
+  if (!isRecord(value)) return fail('body must be a JSON object');
+  if (containsSensitiveData(value)) return fail('decision contains key/secret-like content');
+  const idempotencyKey = readString(value, 'idempotencyKey', 1, MAX_KEY);
+  if (idempotencyKey === null) return fail(`idempotencyKey must be 1..${MAX_KEY} chars`);
+  const title = readString(value, 'title', 1, MAX_TITLE);
+  if (title === null) return fail(`title must be 1..${MAX_TITLE} chars`);
+  const summary = readString(value, 'summary', 1, MAX_SUMMARY);
+  if (summary === null) return fail(`summary must be 1..${MAX_SUMMARY} chars`);
+  const kind = value.kind;
+  if (typeof kind !== 'string' || !(DECISION_KINDS as readonly string[]).includes(kind)) return fail(`kind must be one of ${DECISION_KINDS.join('/')}`);
+  if (typeof value.blocking !== 'boolean') return fail('blocking must be boolean');
+  const requestedByValue = value.requestedBy;
+  let requestedBy: DecisionRequestedBy | undefined;
+  if (requestedByValue !== undefined) {
+    if (!isRecord(requestedByValue)) return fail('requestedBy must be an object');
+    const member = readOptionalString(requestedByValue, 'member', 200);
+    const task = readOptionalString(requestedByValue, 'task', 200);
+    const command = readOptionalString(requestedByValue, 'command', 200);
+    if (member === null || task === null || command === null) return fail('requestedBy fields must be <=200 chars');
+    requestedBy = { ...(member ? { member } : {}), ...(task ? { task } : {}), ...(command ? { command } : {}) };
+    if (Object.keys(requestedBy).length === 0) return fail('requestedBy must contain member/task/command');
+  }
+  const optionsValidation = validateOptions(value.options);
+  if (!optionsValidation.ok) return optionsValidation;
+  const options = optionsValidation.value;
+  if (kind === 'choose' && options.length === 0) return fail('kind=choose requires options');
+  const optionIds = new Set(options.map((option) => option.id));
+  let recommendation: DecisionRecommendation | undefined;
+  if (value.recommendation !== undefined) {
+    if (!isRecord(value.recommendation)) return fail('recommendation must be an object');
+    const optionId = readString(value.recommendation, 'optionId', 1, MAX_OPTION_ID);
+    const why = readString(value.recommendation, 'why', 1, MAX_RECOMMENDATION);
+    if (optionId === null || why === null) return fail('recommendation requires optionId and why');
+    if (!optionIds.has(optionId)) return fail('recommendation.optionId must exist in options');
+    recommendation = { optionId, why };
+  }
+  let risk: DecisionRisk | undefined;
+  if (value.risk !== undefined) {
+    if (!isRecord(value.risk)) return fail('risk must be an object');
+    const level = value.risk.level;
+    if (typeof level !== 'string' || !(DECISION_RISK_LEVELS as readonly string[]).includes(level)) return fail(`risk.level must be one of ${DECISION_RISK_LEVELS.join('/')}`);
+    const impact = readOptionalString(value.risk, 'impact', MAX_RISK_TEXT);
+    const notes = readOptionalString(value.risk, 'notes', MAX_RISK_TEXT);
+    if (impact === null || notes === null) return fail('risk impact/notes too long');
+    if (value.risk.reversible !== undefined && typeof value.risk.reversible !== 'boolean') return fail('risk.reversible must be boolean');
+    risk = { level: level as DecisionRisk['level'], ...(impact ? { impact } : {}), ...(notes ? { notes } : {}), ...(value.risk.reversible === undefined ? {} : { reversible: value.risk.reversible as boolean }) };
+  }
+  const evidenceValidation = validateEvidence(value.evidence);
+  if (!evidenceValidation.ok) return evidenceValidation;
+  let expiresAt: number | undefined;
+  if (value.expiresAt !== undefined) {
+    if (typeof value.expiresAt !== 'number' || !Number.isFinite(value.expiresAt)) return fail('expiresAt must be an epoch ms number');
+    if (value.expiresAt <= now) return fail('expiresAt must be in the future');
+    expiresAt = value.expiresAt;
+  }
+  let defaultAction: DecisionDefaultAction | undefined;
+  if (value.defaultAction !== undefined) {
+    if (!isRecord(value.defaultAction)) return fail('defaultAction must be an object');
+    const action = value.defaultAction.action;
+    if (action !== 'approve' && action !== 'reject' && action !== 'choose') return fail('defaultAction.action must be approve/reject/choose');
+    const authorizedBy = readString(value.defaultAction, 'authorizedBy', 1, 200);
+    if (authorizedBy === null) return fail('defaultAction requires authorizedBy (explicit prior user authorization)');
+    const optionId = readOptionalString(value.defaultAction, 'optionId', MAX_OPTION_ID);
+    if (optionId === null) return fail('defaultAction.optionId too long');
+    if (action === 'choose' && (!optionId || !optionIds.has(optionId))) return fail('defaultAction.choose requires a valid optionId');
+    defaultAction = { action, authorizedBy, ...(optionId ? { optionId } : {}) };
+  }
+  return {
+    ok: true,
+    value: {
+      idempotencyKey,
+      title,
+      summary,
+      kind: kind as DecisionKind,
+      blocking: value.blocking,
+      ...(requestedBy === undefined ? {} : { requestedBy }),
+      ...(options.length === 0 ? {} : { options }),
+      ...(recommendation === undefined ? {} : { recommendation }),
+      ...(risk === undefined ? {} : { risk }),
+      ...(evidenceValidation.value.length === 0 ? {} : { evidence: evidenceValidation.value }),
+      ...(expiresAt === undefined ? {} : { expiresAt }),
+      ...(defaultAction === undefined ? {} : { defaultAction }),
+    },
+  };
+}
+
 export function containsSensitiveData(value: unknown): boolean {
   const text = JSON.stringify(value ?? '');
   return /sk-[A-Za-z0-9_-]{8,}/.test(text)
@@ -131,105 +224,39 @@ function validateEvidence(value: unknown): DecisionValidation<DecisionEvidence[]
     const pathValue = readOptionalString(item, 'path', MAX_EVIDENCE_PATH);
     const excerpt = readOptionalString(item, 'excerpt', MAX_EVIDENCE_EXCERPT);
     if (pathValue === null || excerpt === null) return fail(`evidence[${index}] path/excerpt too long`);
-    evidence.push({ label, ...(pathValue ? { path: pathValue } : {}), ...(excerpt ? { excerpt } : {}) });
+    const location = validateEvidenceLocation(item.location, index);
+    if (!location.ok) return location;
+    evidence.push({ label, ...(pathValue ? { path: pathValue } : {}), ...(excerpt ? { excerpt } : {}), ...(location.value === undefined ? {} : { location: location.value }) });
   }
   return { ok: true, value: evidence };
 }
 
-export function validateDecisionInput(value: unknown, now: number): DecisionValidation<DecisionInput> {
-  if (!isRecord(value)) return fail('body must be a JSON object');
-  if (containsSensitiveData(value)) return fail('decision contains key/secret-like content');
-  const idempotencyKey = readString(value, 'idempotencyKey', 1, MAX_KEY);
-  if (idempotencyKey === null) return fail(`idempotencyKey must be 1..${MAX_KEY} chars`);
-  const title = readString(value, 'title', 1, MAX_TITLE);
-  if (title === null) return fail(`title must be 1..${MAX_TITLE} chars`);
-  const summary = readString(value, 'summary', 1, MAX_SUMMARY);
-  if (summary === null) return fail(`summary must be 1..${MAX_SUMMARY} chars`);
-  const kind = value.kind;
-  if (typeof kind !== 'string' || !(DECISION_KINDS as readonly string[]).includes(kind)) return fail(`kind must be one of ${DECISION_KINDS.join('/')}`);
-  if (typeof value.blocking !== 'boolean') return fail('blocking must be boolean');
-
-  const requestedByValue = value.requestedBy;
-  let requestedBy: DecisionRequestedBy | undefined;
-  if (requestedByValue !== undefined) {
-    if (!isRecord(requestedByValue)) return fail('requestedBy must be an object');
-    const member = readOptionalString(requestedByValue, 'member', 200);
-    const task = readOptionalString(requestedByValue, 'task', 200);
-    const command = readOptionalString(requestedByValue, 'command', 200);
-    if (member === null || task === null || command === null) return fail('requestedBy fields must be <=200 chars');
-    requestedBy = { ...(member ? { member } : {}), ...(task ? { task } : {}), ...(command ? { command } : {}) };
-    if (Object.keys(requestedBy).length === 0) return fail('requestedBy must contain member/task/command');
-  }
-
-  const optionsValidation = validateOptions(value.options);
-  if (!optionsValidation.ok) return optionsValidation;
-  const options = optionsValidation.value;
-  if (kind === 'choose' && options.length === 0) return fail('kind=choose requires options');
-  const optionIds = new Set(options.map((option) => option.id));
-
-  let recommendation: DecisionRecommendation | undefined;
-  if (value.recommendation !== undefined) {
-    if (!isRecord(value.recommendation)) return fail('recommendation must be an object');
-    const optionId = readString(value.recommendation, 'optionId', 1, MAX_OPTION_ID);
-    const why = readString(value.recommendation, 'why', 1, MAX_RECOMMENDATION);
-    if (optionId === null || why === null) return fail('recommendation requires optionId and why');
-    if (!optionIds.has(optionId)) return fail('recommendation.optionId must exist in options');
-    recommendation = { optionId, why };
-  }
-
-  let risk: DecisionRisk | undefined;
-  if (value.risk !== undefined) {
-    if (!isRecord(value.risk)) return fail('risk must be an object');
-    const level = value.risk.level;
-    if (typeof level !== 'string' || !(DECISION_RISK_LEVELS as readonly string[]).includes(level)) return fail(`risk.level must be one of ${DECISION_RISK_LEVELS.join('/')}`);
-    const impact = readOptionalString(value.risk, 'impact', MAX_RISK_TEXT);
-    const notes = readOptionalString(value.risk, 'notes', MAX_RISK_TEXT);
-    if (impact === null || notes === null) return fail('risk impact/notes too long');
-    if (value.risk.reversible !== undefined && typeof value.risk.reversible !== 'boolean') return fail('risk.reversible must be boolean');
-    risk = { level: level as DecisionRisk['level'], ...(impact ? { impact } : {}), ...(notes ? { notes } : {}), ...(value.risk.reversible === undefined ? {} : { reversible: value.risk.reversible as boolean }) };
-  }
-
-  const evidenceValidation = validateEvidence(value.evidence);
-  if (!evidenceValidation.ok) return evidenceValidation;
-
-  let expiresAt: number | undefined;
-  if (value.expiresAt !== undefined) {
-    if (typeof value.expiresAt !== 'number' || !Number.isFinite(value.expiresAt)) return fail('expiresAt must be an epoch ms number');
-    if (value.expiresAt <= now) return fail('expiresAt must be in the future');
-    expiresAt = value.expiresAt;
-  }
-
-  let defaultAction: DecisionDefaultAction | undefined;
-  if (value.defaultAction !== undefined) {
-    if (!isRecord(value.defaultAction)) return fail('defaultAction must be an object');
-    const action = value.defaultAction.action;
-    if (action !== 'approve' && action !== 'reject' && action !== 'choose') return fail('defaultAction.action must be approve/reject/choose');
-    const authorizedBy = readString(value.defaultAction, 'authorizedBy', 1, 200);
-    if (authorizedBy === null) return fail('defaultAction requires authorizedBy (explicit prior user authorization)');
-    const optionId = readOptionalString(value.defaultAction, 'optionId', MAX_OPTION_ID);
-    if (optionId === null) return fail('defaultAction.optionId too long');
-    if (action === 'choose' && (!optionId || !optionIds.has(optionId))) return fail('defaultAction.choose requires a valid optionId');
-    defaultAction = { action, authorizedBy, ...(optionId ? { optionId } : {}) };
-  }
-
-  return {
-    ok: true,
-    value: {
-      idempotencyKey,
-      title,
-      summary,
-      kind: kind as DecisionKind,
-      blocking: value.blocking,
-      ...(requestedBy === undefined ? {} : { requestedBy }),
-      ...(options.length === 0 ? {} : { options }),
-      ...(recommendation === undefined ? {} : { recommendation }),
-      ...(risk === undefined ? {} : { risk }),
-      ...(evidenceValidation.value.length === 0 ? {} : { evidence: evidenceValidation.value }),
-      ...(expiresAt === undefined ? {} : { expiresAt }),
-      ...(defaultAction === undefined ? {} : { defaultAction }),
-    },
-  };
+function readLineNumber(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > MAX_LINE) return null;
+  return value;
 }
+
+/** 行/块定位：非法锚点直接失败（不静默丢弃，避免伪造定位）。 */
+function validateEvidenceLocation(value: unknown, index: number): DecisionValidation<DecisionEvidenceLocator | undefined> {
+  if (value === undefined) return { ok: true, value: undefined };
+  if (!isRecord(value)) return fail(`evidence[${index}].location must be an object`);
+  const startLine = value.startLine === undefined ? undefined : readLineNumber(value.startLine);
+  const endLine = value.endLine === undefined ? undefined : readLineNumber(value.endLine);
+  if (value.startLine !== undefined && startLine === null) return fail(`evidence[${index}].location.startLine must be a positive integer`);
+  if (value.endLine !== undefined && endLine === null) return fail(`evidence[${index}].location.endLine must be a positive integer`);
+  if (endLine !== undefined && endLine !== null && (startLine === undefined || startLine === null)) return fail(`evidence[${index}].location.endLine requires startLine`);
+  if (typeof startLine === 'number' && typeof endLine === 'number' && endLine < startLine) return fail(`evidence[${index}].location.endLine must be >= startLine`);
+  let blockId: string | undefined;
+  if (value.blockId !== undefined) {
+    if (typeof value.blockId !== 'string' || !BLOCK_ID_RE.test(value.blockId)) return fail(`evidence[${index}].location.blockId must match ${BLOCK_ID_RE}`);
+    blockId = value.blockId;
+  }
+  const start = typeof startLine === 'number' ? startLine : undefined;
+  const end = typeof endLine === 'number' ? endLine : undefined;
+  if (start === undefined && blockId === undefined) return fail(`evidence[${index}].location requires startLine or blockId`);
+  return { ok: true, value: { ...(start === undefined ? {} : { startLine: start }), ...(end === undefined ? {} : { endLine: end }), ...(blockId === undefined ? {} : { blockId }) } };
+}
+
 
 export function validateDecisionResolve(value: unknown): DecisionValidation<DecisionResolveInput> {
   if (!isRecord(value)) return fail('body must be a JSON object');

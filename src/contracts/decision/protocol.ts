@@ -32,10 +32,17 @@ export interface DecisionRisk {
   notes?: string;
 }
 
+export interface DecisionEvidenceLocator {
+  startLine?: number;
+  endLine?: number;
+  blockId?: string;
+}
+
 export interface DecisionEvidence {
   label: string;
   path?: string;
   excerpt?: string;
+  location?: DecisionEvidenceLocator;
 }
 
 export interface DecisionRequestedBy {
@@ -82,6 +89,13 @@ export interface DecisionCancellation {
   revision: number;
 }
 
+export interface DecisionEdit {
+  actor: 'user';
+  at: number;
+  revision: number;
+  fields: string[];
+}
+
 export interface DecisionRecord extends DecisionInput {
   schema: typeof DECISION_SCHEMA;
   id: string;
@@ -91,6 +105,17 @@ export interface DecisionRecord extends DecisionInput {
   updatedAt: number;
   resolution?: DecisionResolution;
   cancellation?: DecisionCancellation;
+  lastEdit?: DecisionEdit;
+}
+
+/** pending 内容修正：只允许白名单字段；不改 status/kind/blocking/expiry/evidence。 */
+export interface DecisionUpdateInput {
+  expectedRevision: number;
+  title?: string;
+  summary?: string;
+  options?: DecisionOption[];
+  recommendation?: DecisionRecommendation | null;
+  risk?: DecisionRisk | null;
 }
 
 export interface DecisionResolveInput {

@@ -1,9 +1,9 @@
 /**
  * 决策 HTTP 路由（S3-3d）：从 api.ts 抽出的独立路由模块。
  *
- * 端点：`POST/GET /api/decisions`、`GET /api/decisions/:id`、`POST .../resolve`、
- * `POST .../cancel`、`GET .../wait?timeoutMs=`。全部 JSON；resolve 只接受 actor=user
- * （agent 不能拍板），写操作在 draining 期间 503；wait 为有界长轮询/客户端 polling helper。
+ * 端点：`POST/GET /api/decisions`、`GET/PATCH /api/decisions/:id`、`POST .../resolve`、
+ * `POST .../cancel`、`GET .../wait?timeoutMs=`。全部 JSON；resolve 与 PATCH 只接受 actor=user
+ * （agent 不能拍板/改内容），写操作在 draining 期间 503；wait 为有界长轮询/客户端 polling helper。
  */
 import type { IncomingMessage } from 'node:http';
 import { readJsonBody } from './api-http.js';
@@ -12,9 +12,11 @@ import {
   validateDecisionCancel,
   validateDecisionInput,
   validateDecisionResolve,
+  validateDecisionUpdate,
   type DecisionStatus,
 } from '../../contracts/decision/validation.js';
 import { DecisionStore } from '../decisions/decision-store.js';
+import { handleDecisionUpdate } from './decision-update-route.js';
 
 export interface DecisionRouteResult {
   status: number;
@@ -112,6 +114,22 @@ export async function handleDecisionRoutes(options: DecisionRouteOptions): Promi
   const sub = match[2];
 
   if (sub === undefined) {
+    if (options.method === 'PATCH') {
+      const draining = writeDraining();
+      if (draining) return draining;
+      const body = await readBody();
+      if (!body.ok) return body.result;
+      const raw = body.value;
+      if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return error(400, 'invalid-body', 'body must be a JSON object');
+      const actor = (raw as Record<string, unknown>).actor;
+      if (actor !== 'user') return error(403, 'user-only', 'only the user can edit a pending decision; agents must create a new decision');
+      const validated = validateDecisionUpdate(raw);
+      if (!validated.ok) return error(400, 'invalid-update', validated.detail);
+      const result = store.update(id, validated.value);
+      if (result.ok) return { status: 200, body: { decision: result.decision } };
+      const status = result.code === 'not-found' ? 404 : result.code === 'expired' ? 410 : result.code === 'not-pending' || result.code === 'revision-conflict' ? 409 : 400;
+      return { status, body: { error: result.code, detail: result.detail, ...(result.decision === undefined ? {} : { decision: result.decision }) } };
+    }
     if (!isReadMethod(options.method)) return error(405, 'method-not-allowed');
     const decision = store.get(id);
     return decision ? { status: 200, body: decision } : error(404, 'decision-not-found');

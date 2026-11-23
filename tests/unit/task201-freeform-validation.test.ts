@@ -6,17 +6,18 @@ import { composerMapping } from '../../src/desktop/renderer/shell/decisions/deci
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const decisionPage = readFileSync(path.join(root, 'src/desktop/renderer/shell/decisions/decision-page.js'), 'utf8');
+const composer = readFileSync(path.join(root, 'src/desktop/renderer/shell/decisions/decision-composer.js'), 'utf8');
 const shellCss = readFileSync(path.join(root, 'src/desktop/renderer/shell/shell.css'), 'utf8');
 const choose = { kind: 'choose', options: [{ id: 'A', label: 'A' }, { id: 'B', label: 'B' }] };
 
 describe('task-201 自由填写空内容提示', () => {
   it('在 textarea 下方渲染 role=status 的可见提示并关联 aria-describedby', () => {
-    expect(decisionPage).toContain('data-decision-freeform-error');
-    expect(decisionPage).toContain('id="decision-freeform-error-');
-    expect(decisionPage).toContain('role="status" aria-live="polite" hidden');
-    expect(decisionPage).toContain('decision-mapping-');
-    expect(decisionPage).toContain('decision-compose-error-');
-    expect(decisionPage).toContain('decision-freeform-error-');
+    expect(composer).toContain('data-decision-freeform-error');
+    expect(composer).toContain('id="decision-freeform-error-');
+    expect(composer).toContain('role="status" aria-live="polite" hidden');
+    expect(composer).toContain('decision-mapping-');
+    expect(composer).toContain('decision-compose-error-');
+    expect(composer).toContain('decision-freeform-error-');
     expect(shellCss).toContain('.decision-compose-freeform-error');
     expect(shellCss).toContain('.decision-compose-freeform-error[hidden] { display: none; }');
   });
@@ -30,13 +31,14 @@ describe('task-201 自由填写空内容提示', () => {
 
   it('离线/submitting 禁用 textarea，离线提交不进入映射与 API', () => {
     expect(decisionPage).toContain('note.disabled = submitting || !online()');
-    const execute = decisionPage.slice(decisionPage.indexOf('const execute = async () => {'), decisionPage.indexOf('element.addEventListener(\'click\''));
+    const executeStart = decisionPage.indexOf('const execute = async () => {');
+    const execute = decisionPage.slice(executeStart, decisionPage.indexOf("  const edit = createEditController", executeStart));
     expect(execute.indexOf('if (!online())')).toBeLessThan(execute.indexOf('const current = mapping();'));
   });
 
   it('空文本提交不发 API，只显示提示并聚焦 textarea', () => {
-    expect(decisionPage).toContain("if (isFreeform()) {\n        setFreeformError(true);\n        setMessage('请先填写自由填写内容。', 'error');\n        focusFreeform();\n        return;\n      }");
-    const execute = decisionPage.slice(decisionPage.indexOf('const execute = async () => {'), decisionPage.indexOf('element.addEventListener(\'click\''));
+    const executeStart = decisionPage.indexOf('const execute = async () => {');
+    const execute = decisionPage.slice(executeStart, decisionPage.indexOf("  const edit = createEditController", executeStart));
     const emptyBranch = execute.slice(0, execute.indexOf('submitting = true;'));
     expect(emptyBranch).not.toContain('decisionsClient.resolve');
     expect(emptyBranch).toContain('setFreeformError(true)');

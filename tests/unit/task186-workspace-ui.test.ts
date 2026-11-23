@@ -11,7 +11,7 @@ const testDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(testDir, '..', '..');
 const read = (file) => readFileSync(path.join(repoRoot, file), 'utf8');
 const sidebar = read('src/desktop/renderer/shell/decisions/decisions-sidebar.js');
-const page = read('src/desktop/renderer/shell/decisions/decision-page.js');
+const page = read('src/desktop/renderer/shell/decisions/decision-page.js') + read('src/desktop/renderer/shell/decisions/decision-composer.js') + read('src/desktop/renderer/shell/decisions/decision-edit.js');
 const client = read('src/desktop/renderer/shell/decisions/decisions-client.js');
 const strip = read('src/desktop/renderer/shell/decisions/workspace-strip.js');
 const css = read('src/desktop/renderer/ui/../shell/shell.css');

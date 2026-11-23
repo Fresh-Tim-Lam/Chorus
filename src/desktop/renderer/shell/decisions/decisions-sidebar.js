@@ -197,6 +197,7 @@ export function mountDecisionsSidebar({ store, openDecision, onToast = () => und
     }
   });
   window.addEventListener('chorus:decision-resolved', () => { void load(); });
+  window.addEventListener('chorus:decision-edited', () => { void load(); });
   store.subscribe(syncPanel);
   syncPanel();
   void load();

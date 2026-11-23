@@ -10,7 +10,7 @@ import { applyTrigger, TRIGGER_INTENTS } from '../../src/desktop/renderer/shell/
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (file) => readFileSync(path.join(repoRoot, 'src', 'desktop', 'renderer', file), 'utf8');
-const page = read('shell/decisions/decision-page.js');
+const page = read('shell/decisions/decision-page.js') + read('shell/decisions/decision-composer.js');
 const decisionsView = read('decisions-view.js');
 const contentView = read('shell/content/content-view.js');
 const decision = {

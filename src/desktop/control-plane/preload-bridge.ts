@@ -1,6 +1,6 @@
-/** UI-65 preload 白名单桥：只构造 desktop 只读信息 + 两个 decisions IPC 方法。 */
+/** UI-65 preload 白名单桥：只构造 desktop 只读信息 + decisions IPC 方法。 */
 import { ipcRenderer } from 'electron';
-import { DECISIONS_LIST_ALL_CHANNEL, DECISIONS_RESOLVE_CHANNEL } from './decisions-channels.js';
+import { DECISIONS_LIST_ALL_CHANNEL, DECISIONS_RESOLVE_CHANNEL, DECISIONS_UPDATE_CHANNEL } from './decisions-channels.js';
 
 export interface ChorusBridge {
   desktop: Readonly<{
@@ -13,6 +13,7 @@ export interface ChorusBridge {
   decisions: Readonly<{
     listAll: () => Promise<unknown>;
     resolve: (request: unknown) => Promise<unknown>;
+    update: (request: unknown) => Promise<unknown>;
   }>;
 }
 
@@ -32,6 +33,7 @@ export function createChorusBridge(): ChorusBridge {
     decisions: Object.freeze({
       listAll: () => ipcRenderer.invoke(DECISIONS_LIST_ALL_CHANNEL),
       resolve: (request: unknown) => ipcRenderer.invoke(DECISIONS_RESOLVE_CHANNEL, request),
+      update: (request: unknown) => ipcRenderer.invoke(DECISIONS_UPDATE_CHANNEL, request),
     }),
   });
 }

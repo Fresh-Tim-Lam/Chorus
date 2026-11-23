@@ -87,8 +87,8 @@
       "key": "src/daemon/http",
       "owner": "dev-implementer",
       "expiresBatch": "P1",
-      "reason": "B4 目标组 http 直接源码 8 > 软上限 6；P1 按路由职责再拆或保持目标结构",
-      "directFiles": 8
+      "reason": "B4 目标组 http 直接源码 9 > 软上限 6（task-247 新增 decision-update-route）；P1 按路由职责再拆或保持目标结构",
+      "directFiles": 9
     },
     {
       "rule": "G3",

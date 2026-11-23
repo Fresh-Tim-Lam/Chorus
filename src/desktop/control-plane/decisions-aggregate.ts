@@ -7,7 +7,9 @@
  */
 import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
-import type { DecisionRecord, DecisionResolveInput } from '../../contracts/decision/validation.js';
+import type { DecisionRecord, DecisionResolveInput, DecisionUpdateInput } from '../../contracts/decision/validation.js';
+import { parseResolveRequest, parseUpdateRequest } from './decisions-requests.js';
+import { decisionFailure, proxyDecisionWrite, type DecisionProxyFailure } from './decisions-proxy.js';
 import { DecisionStore } from '../../daemon/decisions/decision-store.js';
 import { readJsonObjectTolerant } from '../../runtime/dispatch/jsonl.js';
 import type { WorkspaceRegistration, WorkspaceRegistrySnapshot } from './workspace-registry.js';
@@ -63,9 +65,16 @@ export interface ResolveRequest extends DecisionResolveInput {
   decisionId: string;
 }
 
+export interface UpdateRequest extends DecisionUpdateInput {
+  workspaceId: string;
+  decisionId: string;
+}
+
 export type ResolveResult =
   | { ok: true; workspaceId: string; decision: DecisionRecord }
-  | { ok: false; code: string; status: number; detail: string };
+  | { ok: false; code: string; status: number; detail: string; decision?: DecisionRecord };
+
+export type UpdateResult = ResolveResult;
 
 export interface AggregatorOptions {
   detectDaemon: (root: string) => Promise<WorkspaceDaemonProbe | null>;
@@ -245,49 +254,37 @@ export class DecisionsAggregator {
     return snapshot;
   }
 
+  /** ???? workspace ? daemon URL;??/???/???????,????? */
+  private async resolveWorkspace(workspaceId: string, decisionId: string): Promise<{ ok: true; url: string; workspaceId: string } | { ok: false; failure: DecisionProxyFailure }> {
+    const snapshot = await this.listAll();
+    const workspace = snapshot.workspaces.find((entry) => entry.workspaceId === workspaceId && !entry.conflict);
+    if (!workspace) {
+      const conflict = snapshot.workspaces.some((entry) => entry.workspaceId === workspaceId && entry.conflict);
+      return { ok: false, failure: decisionFailure(conflict ? 'workspace-conflict' : 'workspace-not-found', 404, 'workspace not found: ' + workspaceId) };
+    }
+    if (!workspace.readable) return { ok: false, failure: decisionFailure('workspace-unreadable', 503, 'workspace unreadable: ' + workspace.workspaceName) };
+    const item = snapshot.items.find((entry) => entry.workspaceId === workspaceId && entry.decision.id === decisionId);
+    if (!item) return { ok: false, failure: decisionFailure('not-found', 404, 'decision not found: ' + decisionId) };
+    const url = this.onlineUrls.get(workspaceId);
+    if (!workspace.online || !url) return { ok: false, failure: decisionFailure('workspace-offline', 503, 'workspace offline: ' + workspace.workspaceName) };
+    return { ok: true, url, workspaceId };
+  }
+
   async resolve(request: unknown): Promise<ResolveResult> {
     const parsed = parseResolveRequest(request);
     if (!parsed.ok) return { ok: false, code: 'invalid-request', status: 400, detail: parsed.detail };
     const value = parsed.value;
-    const snapshot = await this.listAll();
-    const workspace = snapshot.workspaces.find((entry) => entry.workspaceId === value.workspaceId && !entry.conflict);
-    if (!workspace) {
-      const conflict = snapshot.workspaces.some((entry) => entry.workspaceId === value.workspaceId && entry.conflict);
-      return { ok: false, code: conflict ? 'workspace-conflict' : 'workspace-not-found', status: 404, detail: `workspace not found: ${value.workspaceId}` };
-    }
-    if (!workspace.readable) return { ok: false, code: 'workspace-unreadable', status: 503, detail: `workspace unreadable: ${workspace.workspaceName}` };
-    const item = snapshot.items.find((entry) => entry.workspaceId === value.workspaceId && entry.decision.id === value.decisionId);
-    if (!item) return { ok: false, code: 'not-found', status: 404, detail: `decision not found: ${value.decisionId}` };
-    if (!workspace.online) return { ok: false, code: 'workspace-offline', status: 503, detail: `workspace offline: ${workspace.workspaceName}` };
-    const url = this.onlineUrls.get(value.workspaceId);
-    if (!url) return { ok: false, code: 'workspace-offline', status: 503, detail: `workspace offline: ${workspace.workspaceName}` };
-    const fetchImpl = this.options.fetchImpl ?? fetch;
-    let response: Response;
-    try {
-      response = await fetchImpl(`${url}/api/decisions/${encodeURIComponent(value.decisionId)}/resolve`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify({ action: value.action, ...(value.optionId === undefined ? {} : { optionId: value.optionId }), ...(value.note === undefined ? {} : { note: value.note }), actor: 'user' }),
-      });
-    } catch (error) {
-      return { ok: false, code: 'workspace-offline', status: 503, detail: `workspace daemon unavailable: ${error instanceof Error ? error.message : String(error)}` };
-    }
-    let body: Record<string, unknown> = {};
-    try { body = (await response.json()) as Record<string, unknown>; } catch { body = {}; }
-    if (!response.ok) return { ok: false, code: typeof body.error === 'string' ? body.error : 'resolve-failed', status: response.status, detail: typeof body.detail === 'string' ? body.detail : `HTTP ${response.status}` };
-    const decision = body.decision as DecisionRecord | undefined;
-    if (!decision || decision.id !== value.decisionId) return { ok: false, code: 'invalid-response', status: 502, detail: 'daemon response is missing decision' };
-    return { ok: true, workspaceId: value.workspaceId, decision };
+    const target = await this.resolveWorkspace(value.workspaceId, value.decisionId);
+    if (!target.ok) return target.failure;
+    return proxyDecisionWrite(this.options, target.url, target.workspaceId, value.decisionId, 'POST', { action: value.action, ...(value.optionId === undefined ? {} : { optionId: value.optionId }), ...(value.note === undefined ? {} : { note: value.note }) }, 'resolve-failed');
   }
-}
 
-function parseResolveRequest(value: unknown): { ok: true; value: ResolveRequest } | { ok: false; detail: string } {
-  if (typeof value !== 'object' || value === null) return { ok: false, detail: 'payload must be an object' };
-  const input = value as Record<string, unknown>;
-  if (typeof input.workspaceId !== 'string' || input.workspaceId.trim() === '') return { ok: false, detail: 'workspaceId required' };
-  if (typeof input.decisionId !== 'string' || input.decisionId.trim() === '') return { ok: false, detail: 'decisionId required' };
-  if (!['approve', 'reject', 'choose', 'request_changes'].includes(String(input.action))) return { ok: false, detail: 'invalid action' };
-  if (input.optionId !== undefined && typeof input.optionId !== 'string') return { ok: false, detail: 'optionId must be string' };
-  if (input.note !== undefined && typeof input.note !== 'string') return { ok: false, detail: 'note must be string' };
-  return { ok: true, value: { workspaceId: input.workspaceId.trim(), decisionId: input.decisionId.trim(), action: input.action as ResolveRequest['action'], ...(typeof input.optionId === 'string' ? { optionId: input.optionId } : {}), ...(typeof input.note === 'string' ? { note: input.note } : {}) } };
+  /** ?? pending ??:? resolve ??? workspace ??/????????? daemon PATCH? */
+  async update(request: unknown): Promise<UpdateResult> {
+    const parsed = parseUpdateRequest(request);
+    if (!parsed.ok) return { ok: false, code: 'invalid-request', status: 400, detail: parsed.detail };
+    const target = await this.resolveWorkspace(parsed.value.workspaceId, parsed.value.decisionId);
+    if (!target.ok) return target.failure;
+    return proxyDecisionWrite(this.options, target.url, target.workspaceId, parsed.value.decisionId, 'PATCH', { ...parsed.value }, 'update-failed');
+  }
 }
