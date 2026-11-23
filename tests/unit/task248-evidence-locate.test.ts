@@ -18,7 +18,9 @@ import {
   normalizeEvidenceLocation,
   splitLegacyAnchor,
 } from '../../src/desktop/renderer/shell/decisions/evidence-location.js';
-import { blockForLine, HIGHLIGHT_MS, markLocated, resolveLocateLine } from '../../src/desktop/renderer/reading/memoria-preview/b3/locate.js';
+import { blockForLine, HIGHLIGHT_MS, locateInViews, markLocated, resolveLocateLine } from '../../src/desktop/renderer/reading/memoria-preview/b3/locate.js';
+import { createFileLocate } from '../../src/desktop/renderer/shell/content/file-locate.js';
+import { renderDecisionDetail } from '../../src/desktop/renderer/decisions-view.js';
 import { normalizeLocateIntent, normalizePageTab } from '../../src/desktop/renderer/shell/main-state/tab-id.js';
 import { withTab, createPageFromTab } from '../../src/desktop/renderer/shell/main-state/page.js';
 
@@ -217,5 +219,87 @@ describe('task-248 渲染层接线', () => {
     expect(anchor.path).toBe('docs/design/brand/x.md');
     expect(anchor.location).toBeNull();
     expect(findExcerptMatches('唯一一段：决策证据定位必须可追溯。\n', record.evidence[0].excerpt).count).toBe(1);
+  });
+});
+
+describe('task-254 三处证据定位 UX 小修', () => {
+  it('越界/无匹配/多匹配等定位失败清空 data-locate-line，保留状态文案与 locateState=missing', () => {
+    const statuses = [];
+    const element = { dataset: {} };
+    const locator = createFileLocate({ element, status: (text, tone) => statuses.push([text, tone]) });
+
+    locator.apply({ located: true, line: 3, mode: 'preview', message: '已定位到第 3 行' });
+    expect(element.dataset.locateLine).toBe('3');
+    expect(element.dataset.locateState).toBe('located');
+
+    // 越界：上一次成功行号必须被清掉，不能残留成 3。
+    locator.apply({ located: false, mode: 'preview', message: '未找到第 179 行（共 129 行）；未做定位。', tone: 'warn' });
+    expect(element.dataset.locateLine).toBeUndefined();
+    expect(element.dataset.locateState).toBe('missing');
+    expect(element.dataset.locateNotice).toBe('未找到第 179 行（共 129 行）；未做定位。');
+    expect(statuses.at(-1)).toEqual(['未找到第 179 行（共 129 行）；未做定位。', 'warn']);
+
+    // 无匹配、多匹配同样清理；再次成功后行号才重新出现。
+    locator.apply({ located: true, line: 7, mode: 'preview', message: '已定位到第 7 行' });
+    expect(element.dataset.locateLine).toBe('7');
+    locator.apply({ located: false, mode: 'preview', message: '文件中未找到该证据摘录；已打开文件顶部。' });
+    expect(element.dataset.locateLine).toBeUndefined();
+    locator.apply({ located: false, mode: 'preview', message: '摘录出现 12 次；已打开文件顶部。' });
+    expect(element.dataset.locateLine).toBeUndefined();
+    expect(element.dataset.locateState).toBe('missing');
+  });
+
+  it('唯一 excerpt 匹配保留专用文案，行号仍正确，且不被通用「已定位到第 N 行」覆盖', () => {
+    const content = ['# 标题', '', '第一段说明。', '唯一一段：决策证据定位必须可追溯。', '', '重复段落。'].join('\n');
+    const node = {
+      dataset: {},
+      getBoundingClientRect: () => ({ top: 0 }),
+      setAttribute() {},
+      removeAttribute() {},
+    };
+    const sourcePane = {
+      scrollTop: 0,
+      scrollTo() {},
+      getBoundingClientRect: () => ({ top: 0 }),
+      querySelector: () => node,
+    };
+    const statuses = [];
+    const excerpt = '唯一一段：决策证据定位必须可追溯。';
+    const result = locateInViews({
+      article: { dataset: {}, children: [] }, previewPane: null, sourcePane, mode: 'source',
+      location: null, excerpt, content, status: (text, tone) => statuses.push([text, tone]),
+    });
+    expect(result.located).toBe(true);
+    expect(result.line).toBe(4);
+    expect(result.message).toContain('按证据摘录唯一定位到第 4 行');
+    expect(result.message).not.toContain('已定位到第 4 行');
+    expect(statuses.at(-1)?.[0]).toBe(result.message);
+
+    // 普通行号锚点仍使用通用文案，专用文案不误伤主路径。
+    const generic = locateInViews({
+      article: { dataset: {}, children: [] }, previewPane: null, sourcePane, mode: 'source',
+      location: { startLine: 4 }, content,
+    });
+    expect(generic.message).toContain('已定位到第 4 行');
+  });
+
+  it('非法路径不可点/不可越界，但在 UI 上有可见「路径不可用」提示', () => {
+    const decision = {
+      id: 'D-254', title: 't', summary: 's', status: 'pending', kind: 'choose',
+      revision: 1, createdAt: 1, updatedAt: 1, options: [],
+      evidence: [{ label: '非法路径', path: '../AGENTS.md' }, { label: '合法证据', path: 'docs/a.md' }],
+    };
+    const html = renderDecisionDetail(decision, { actions: false, workspaceId: 'chorus' });
+    const items = html.match(/<li>[\s\S]*?<\/li>/g) ?? [];
+    const unsafe = items.find((item) => item.includes('非法路径')) ?? '';
+    const safe = items.find((item) => item.includes('合法证据')) ?? '';
+
+    expect(unsafe).toContain('路径不可用');
+    expect(unsafe).toContain('data-testid="decision-evidence-unavailable"');
+    expect(unsafe).not.toContain('<button');
+    expect(unsafe).not.toContain('data-decision-evidence-path');
+    expect(unsafe).not.toContain('../AGENTS.md#L');
+    expect(safe).toContain('data-decision-evidence-path="docs/a.md"');
+    expect(safe).not.toContain('路径不可用');
   });
 });

@@ -123,8 +123,13 @@ export function locateInViews({ article, previewPane, sourcePane, mode, splitCon
   const block = blockForLine(blocks, line);
   const finish = (clear) => {
     if (article?.dataset) article.dataset.evidenceLocatedLine = String(line);
-    if (excerptNote?.located) status(excerptNote.message, 'success');
-    return { located: true, line, mode, clear, ...(excerptNote ? { excerpt: true } : {}), message: `已定位到第 ${line} 行${lineBadge(normalized) ? ` · ${lineBadge(normalized)}` : ''}`, tone: 'ok' };
+    // 唯一摘录匹配的专用文案已含精确行号，必须优先于通用「已定位到第 N 行」，
+    // 且返回值就是上层 apply 写入状态行的唯一文案，避免被通用文案二次覆盖。
+    const message = excerptNote?.located
+      ? excerptNote.message
+      : `已定位到第 ${line} 行${lineBadge(normalized) ? ` · ${lineBadge(normalized)}` : ''}`;
+    if (excerptNote?.located) status(message, 'success');
+    return { located: true, line, mode, clear, ...(excerptNote ? { excerpt: true } : {}), message, tone: 'ok' };
   };
   // 平滑滚动期间窗口化 preview 会重建 block 节点：动画结束后按当前 DOM 重新取节点再标记，否则标记会落在被替换的旧节点上。
   const currentBlockNode = () => blockForLine(readBlockRanges(article), line)?.node ?? null;

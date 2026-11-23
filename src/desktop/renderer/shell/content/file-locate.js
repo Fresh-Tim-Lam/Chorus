@@ -28,6 +28,9 @@ export function createFileLocate({ element, status = () => undefined, getControl
       status(result.message ?? '未定位', result.tone ?? 'warn');
       element.dataset.locateState = 'missing';
       element.dataset.locateNotice = String(result.message ?? '');
+      // 失败时必须清掉上次成功的行号：dataset 消费者不能把旧行号误当作本次定位结果。
+      // 可见状态行与 locateState/locateNotice 不受影响，仍如实呈现本次失败原因。
+      delete element.dataset.locateLine;
     }
     element.dataset.locateMode = String(result.mode ?? element.dataset.viewMode ?? '');
     return result;
