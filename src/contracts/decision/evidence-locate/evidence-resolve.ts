@@ -1,10 +1,20 @@
-// @ts-nocheck -- 由 renderer JS 等价迁移而来，保持原 JS 的宽松索引语义；行为由单测与负控锁定。
 /**
  * 证据定位的单一决策层（纯函数，无 DOM）：集中选择目标行、来源、提示与状态。
  * view 策略服务 FilePage locate；binding 策略服务证据绑定生命周期。
  * 不新增语义：location 优先，显式章节失败后禁止 heading/token 救回。
  */
 import { lineBadge, normalizeEvidenceLocation } from './evidence-anchor.js';
+import type { BindingResultLike, EvidenceBindingResolution, EvidenceRefLike, LocateNote } from './evidence-types.js';
+
+function readRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === 'object' ? (value as Record<string, unknown>) : null;
+}
+function readString(value: unknown): string | null {
+  return typeof value === 'string' ? value : null;
+}
+function readFiniteNumber(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
 import {
   normalizeExcerptText,
   findExcerptMatches, excerptLocateMessage,
@@ -14,7 +24,7 @@ import {
   sha256HexSync, excerptHash,
 } from './evidence-primitives.js';
 
-type Note = { located: boolean; tone: string; message: string } | null;
+type Note = LocateNote | null;
 
 export interface EvidenceResolution {
   status: 'located' | 'missing' | 'out-of-range';
@@ -32,31 +42,44 @@ export interface EvidenceResolution {
   };
 }
 
+export interface EvidenceResolveInput {
+  content?: unknown;
+  location?: unknown;
+  initialLine?: number | null;
+  excerpt?: unknown;
+  section?: unknown;
+  label?: unknown;
+  bindingResult?: unknown;
+}
+
+function readBindingResult(value: unknown): BindingResultLike | null {
+  const record = readRecord(value);
+  if (!record) return null;
+  return { status: readString(record.status) ?? undefined, message: readString(record.message) ?? undefined };
+}
+
 /** view 策略：FilePage 的目标行决策；initialLine 由调用方从 DOM/blockId 解析。 */
 export function resolveEvidenceTarget({
   content = '', location = null, initialLine = null, excerpt = '', section = '', label = '', bindingResult = null,
-}: {
-  content?: unknown; location?: unknown; initialLine?: number | null; excerpt?: unknown;
-  section?: unknown; label?: unknown; bindingResult?: any;
-} = {}): EvidenceResolution {
+}: EvidenceResolveInput = {}): EvidenceResolution {
   const totalLines = typeof content === 'string' && content !== '' ? content.split('\n').length : 0;
   const normalizedLocation = normalizeEvidenceLocation(location);
-  const bindingStatus = bindingResult?.status ?? null;
-  const maybeLine = initialLine as number | null;
-  let line = typeof maybeLine === 'number' && Number.isFinite(maybeLine) ? maybeLine : null;
+  const bindingInfo = readBindingResult(bindingResult);
+  const bindingStatus = bindingInfo?.status ?? null;
+  let line = readFiniteNumber(initialLine);
 
   if (bindingStatus === 'stale' || bindingStatus === 'unbound') {
     return {
       status: 'missing', located: false, line: null, source: bindingStatus,
-      message: bindingResult.message, tone: 'warn', bindingStatus, totalLines,
+      message: bindingInfo?.message ?? '证据状态不可用；已打开文件顶部，请人工核对。', tone: 'warn', bindingStatus, totalLines,
       normalizedLocation, flags: { binding: true, rebound: false, section: false, excerpt: false, heading: false, token: false, reported: false },
     };
   }
 
   const bindingNote: Note = bindingStatus === 'rebound'
-    ? { located: true, tone: 'ok', message: bindingResult.message }
-    : bindingStatus === 'exact' && bindingResult.message
-      ? { located: false, tone: 'neutral', message: bindingResult.message }
+    ? { located: true, tone: 'ok', message: bindingInfo?.message ?? '证据已重绑；已定位到新位置。' }
+    : bindingStatus === 'exact' && bindingInfo?.message
+      ? { located: false, tone: 'neutral', message: bindingInfo.message }
       : null;
 
   let excerptNote: Note = null;
@@ -68,26 +91,26 @@ export function resolveEvidenceTarget({
     const matches = findExcerptMatches(content, excerpt);
     const note = excerptLocateMessage(matches);
     excerptNote = note;
-    if (note.located) line = matches.startLine;
+    if (note.located && matches.startLine !== null) line = matches.startLine;
   }
   if (line === null && typeof section === 'string' && section.trim() !== '') {
     sectionAttempted = true;
     const matches = findSectionHeading(content, section);
     const note = sectionLocateMessage(matches);
     sectionNote = note;
-    if (note.located) line = matches.startLine;
+    if (note.located && matches.startLine !== null) line = matches.startLine;
   }
   if (line === null && !sectionAttempted && typeof content === 'string' && content !== '') {
     const matches = findHeadingLine(content, label);
     const note = headingLocateMessage(matches);
     headingNote = note;
-    if (note.located) line = matches.startLine;
+    if (note.located && matches.startLine !== null) line = matches.startLine;
   }
   if (line === null && !sectionAttempted && typeof content === 'string' && content !== '') {
     const matches = findTokenLine(content, label, excerpt);
     const note = tokenLocateMessage(matches);
     tokenNote = note;
-    if (note.located) line = matches.startLine;
+    if (note.located && matches.startLine !== null) line = matches.startLine;
   }
 
   const successNote = bindingNote?.located ? bindingNote : sectionNote?.located ? sectionNote : excerptNote?.located ? excerptNote : headingNote?.located ? headingNote : tokenNote?.located ? tokenNote : null;
@@ -126,7 +149,7 @@ export function resolveEvidenceTarget({
 }
 
 /** binding 策略：保持 sha→section硬约束→blockId→excerpt 的原有优先级。 */
-function lineExcerptMatches(content: string, excerpt: unknown) {
+function lineExcerptMatches(content: string, excerpt: unknown): { count: number; startLine: number | null; endLine: number | null } {
   const normalized = String(excerpt ?? '').trim();
   if (!normalized) return { count: 0, startLine: null, endLine: null };
   const lines = content.split('\n');
@@ -135,20 +158,45 @@ function lineExcerptMatches(content: string, excerpt: unknown) {
   return { count: 1, startLine: hits[0] ?? null, endLine: hits[0] ?? null };
 }
 
-export function resolveEvidenceBindingTarget(ref: any, content = '', { blockLines = null, excerptMatcher = 'normalized' }: { blockLines?: Record<string, number> | null; excerptMatcher?: 'normalized' | 'line' } = {}) {
-  const hasBinding = Boolean(ref && typeof ref === 'object' && ref.binding && typeof ref.binding === 'object');
-  if (!hasBinding) {
+function readEvidenceRef(value: unknown): EvidenceRefLike {
+  const record = readRecord(value);
+  if (!record) return {};
+  const rawBinding = readRecord(record.binding);
+  const binding = rawBinding ? {
+    status: readString(rawBinding.status) ?? undefined,
+    fileSha256: rawBinding.fileSha256,
+    location: normalizeEvidenceLocation(rawBinding.location) ?? undefined,
+    message: readString(rawBinding.message) ?? undefined,
+    fromLine: readFiniteNumber(rawBinding.fromLine) ?? undefined,
+    toLine: readFiniteNumber(rawBinding.toLine) ?? undefined,
+  } : undefined;
+  return {
+    binding,
+    location: record.location,
+    excerpt: record.excerpt,
+    excerptHash: record.excerptHash,
+    section: readString(record.section) ?? undefined,
+  };
+}
+
+export function resolveEvidenceBindingTarget(
+  refValue: unknown,
+  content = '',
+  { blockLines = null, excerptMatcher = 'normalized' }: { blockLines?: Record<string, number> | null; excerptMatcher?: 'normalized' | 'line' } = {},
+): EvidenceBindingResolution {
+  const ref = readEvidenceRef(refValue);
+  if (!ref.binding) {
     return {
-      status: 'legacy', source: 'legacy', location: normalizeEvidenceLocation(ref?.location),
-      fromLine: null, toLine: null, message: '旧证据无绑定，走兼容定位链。', ref,
+      status: 'legacy', source: 'legacy', location: normalizeEvidenceLocation(ref.location),
+      fromLine: null, toLine: null, message: '旧证据无绑定，走兼容定位链。', ref: refValue,
     };
   }
   const binding = ref.binding;
   const fileSha = sha256HexSync(content);
   const fromLine = binding.location?.startLine ?? null;
-  const result = (status: string, location: any, message: string, toLine: number | null = fromLine) => ({
+  const result = (status: EvidenceBindingResolution['status'], location: unknown, message: string, toLine: number | null = fromLine): EvidenceBindingResolution => ({
     status, source: status === 'exact' || status === 'rebound' ? 'binding' : status,
-    location, fromLine, toLine, message, ref,
+    location, fromLine, toLine, message, ref: refValue,
   });
   if (binding.fileSha256 === fileSha) {
     if (binding.status === 'rebound') {
@@ -163,13 +211,13 @@ export function resolveEvidenceBindingTarget(ref: any, content = '', { blockLine
   if (ref.section && findSectionHeading(content, ref.section).count !== 1) {
     return result('stale', null, `章节 §${ref.section} 未唯一命中；已打开文件顶部，请人工核对。`, null);
   }
-  const blockId = binding.location?.blockId as string | undefined;
+  const blockId = binding.location?.blockId;
   const blockLine = blockId && blockLines ? blockLines[blockId] : undefined;
   if (blockId && typeof blockLine === 'number' && Number.isFinite(blockLine) && blockLine > 0) {
     return result('rebound', { ...binding.location, startLine: blockLine, endLine: blockLine }, `证据已重绑到第 ${blockLine} 行（原第 ${fromLine ?? '?'} 行）。`, blockLine);
   }
   const matches = excerptMatcher === 'line' ? lineExcerptMatches(content, ref.excerpt) : findExcerptMatches(content, ref.excerpt);
-  if (matches.count === 1) {
+  if (matches.count === 1 && matches.startLine !== null) {
     return result('rebound', { ...binding.location, startLine: matches.startLine, endLine: matches.endLine }, `证据已重绑到第 ${matches.startLine} 行（原第 ${fromLine ?? '?'} 行）。`, matches.startLine);
   }
   if (matches.count > 1) {

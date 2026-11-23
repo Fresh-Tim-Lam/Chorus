@@ -1,4 +1,4 @@
-// @ts-nocheck -- 由 renderer JS 等价迁移而来，保持原 JS 的宽松索引语义；行为由单测与负控锁定。
+import type { ExcerptMatchResult, HeadingMatchResult, LocateNote, SectionMatchResult, TokenMatchResult } from './evidence-types.js';
 /** 证据定位的纯原语：摘录 / 章节 / token / heading / SHA。单一 resolver 的共享依赖。 */
 
 const EXCERPT_MAX = 1000;
@@ -22,9 +22,9 @@ function flattenWithLines(raw: string): { text: string; lineOf: number[] } {
   let line = 1;
   let i = 0;
   while (i < raw.length) {
-    const ch = raw[i];
+    const ch = raw[i] ?? '';
     if (/\s/.test(ch)) {
-      while (i < raw.length && /\s/.test(raw[i])) {
+      while (i < raw.length && /\s/.test(raw[i] ?? '')) {
         if (raw[i] === '\n') line += 1;
         i += 1;
       }
@@ -38,7 +38,7 @@ function flattenWithLines(raw: string): { text: string; lineOf: number[] } {
   return { text: text.trimEnd(), lineOf };
 }
 
-export function findExcerptMatches(content: unknown, excerpt: unknown) {
+export function findExcerptMatches(content: unknown, excerpt: unknown): ExcerptMatchResult {
   const needle = excerptNeedle(excerpt);
   if (!needle) return { needle: null, count: 0, startLine: null, endLine: null };
   const { text, lineOf } = flattenWithLines(String(content ?? ''));
@@ -51,12 +51,13 @@ export function findExcerptMatches(content: unknown, excerpt: unknown) {
     from = hit + 1;
   }
   if (hits.length === 0) return { needle, count: 0, startLine: null, endLine: null };
-  const startLine = lineOf[hits[0]] ?? 1;
-  const endLine = lineOf[hits[0] + needle.length - 1] ?? startLine;
+  const first = hits[0] ?? 0;
+  const startLine = lineOf[first] ?? 1;
+  const endLine = lineOf[first + needle.length - 1] ?? startLine;
   return { needle, count: hits.length, startLine, endLine: Math.max(startLine, endLine) };
 }
 
-export function excerptLocateMessage(result: any) {
+export function excerptLocateMessage(result: ExcerptMatchResult | null): LocateNote {
   if (!result || !result.needle) return { located: false, tone: 'neutral', message: '该证据没有行号锚点，摘录过短无法唯一定位；已打开文件顶部。' };
   if (result.count === 1) return { located: true, tone: 'ok', message: `按证据摘录唯一定位到第 ${result.startLine} 行。` };
   if (result.count > 1) return { located: false, tone: 'warn', message: `证据摘录在文件中出现 ${result.count} 次，无法唯一确定位置；已打开文件顶部，请人工核对。` };
@@ -67,26 +68,26 @@ export function sectionFromLabel(label: unknown): string | null {
   if (typeof label !== 'string') return null;
   const text = normalizeExcerptText(label);
   const explicit = /§\s*(\d+(?:\.\d+)*)(?![\d.])/.exec(text);
-  if (explicit) return explicit[1];
+  if (explicit) return explicit[1] ?? null;
   const bare = /(?:^|[\s（([【])(\d+(?:\.\d+)+)(?![\d.])(?=$|[\s）)\]】】，,。：:])/.exec(text);
   return bare?.[1] ?? null;
 }
 
-export function findSectionHeading(content: unknown, section: unknown) {
+export function findSectionHeading(content: unknown, section: unknown): SectionMatchResult {
   const key = typeof section === 'string' ? section.trim() : '';
   if (!key) return { section: null, count: 0, startLine: null };
   const lines = String(content ?? '').split('\n');
   const hits: number[] = [];
   for (let i = 0; i < lines.length; i += 1) {
-    const match = /^#{1,6}[ \t]+(\d+(?:\.\d+)*)(?!\d|\.\d)(?=[ \t　]|[.．]|$)/.exec(lines[i]);
+    const match = /^#{1,6}[ \t]+(\d+(?:\.\d+)*)(?!\d|\.\d)(?=[ \t　]|[.．]|$)/.exec(lines[i] ?? '');
     if (match?.[1] === key) hits.push(i + 1);
     if (hits.length > MAX_HITS) break;
   }
   if (hits.length === 0) return { section: key, count: 0, startLine: null };
-  return { section: key, count: hits.length, startLine: hits[0] };
+  return { section: key, count: hits.length, startLine: hits[0] ?? null };
 }
 
-export function sectionLocateMessage(result: any) {
+export function sectionLocateMessage(result: SectionMatchResult | null): LocateNote {
   if (!result?.section) return { located: false, tone: 'neutral', message: '' };
   const key = `§${result.section}`;
   if (result.count === 1) return { located: true, tone: 'ok', message: `按证据章节 ${key} 定位到标题第 ${result.startLine} 行。` };
@@ -111,28 +112,29 @@ export function evidenceTokens(label: unknown, excerpt: unknown): string[] {
   return tokens;
 }
 
-export function findTokenLine(content: unknown, label: unknown, excerpt: unknown) {
+export function findTokenLine(content: unknown, label: unknown, excerpt: unknown): TokenMatchResult {
   const tokens = evidenceTokens(label, excerpt);
   if (tokens.length < 2) return { tokens, count: 0, startLine: null, score: 0, matched: [] };
   const lines = String(content ?? '').split('\n');
   const hits: Array<{ line: number; score: number; matched: string[] }> = [];
   for (let i = 0; i < lines.length; i += 1) {
-    const lower = lines[i].toLowerCase();
+    const lower = (lines[i] ?? '').toLowerCase();
     const matched = tokens.filter((token) => lower.includes(token));
     if (matched.length < 2) continue;
-    const heading = /^#{1,6}[ \t]+/.test(lines[i]) ? 1 : 0;
+    const heading = /^#{1,6}[ \t]+/.test(lines[i] ?? '') ? 1 : 0;
     hits.push({ line: i + 1, score: matched.length + heading, matched });
   }
   if (hits.length === 0) return { tokens, count: 0, startLine: null, score: 0, matched: [] };
   const topScore = Math.max(...hits.map((hit) => hit.score));
   const top = hits.filter((hit) => hit.score === topScore);
-  const acceptable = topScore >= 3 && top[0].matched.length >= 2;
-  if (!acceptable) return { tokens, count: top.length, startLine: null, score: topScore, matched: top[0].matched };
-  if (top.length !== 1) return { tokens, count: top.length, startLine: null, score: topScore, matched: top[0].matched };
-  return { tokens, count: 1, startLine: top[0].line, score: topScore, matched: top[0].matched };
+  const topHit = top[0];
+  const acceptable = topScore >= 3 && Boolean(topHit && topHit.matched.length >= 2);
+  if (!acceptable) return { tokens, count: top.length, startLine: null, score: topScore, matched: topHit?.matched ?? [] };
+  if (top.length !== 1) return { tokens, count: top.length, startLine: null, score: topScore, matched: topHit?.matched ?? [] };
+  return { tokens, count: 1, startLine: topHit?.line ?? null, score: topScore, matched: topHit?.matched ?? [] };
 }
 
-export function tokenLocateMessage(result: any) {
+export function tokenLocateMessage(result: TokenMatchResult | null): LocateNote {
   if (!result?.tokens || result.tokens.length < 2) return { located: false, tone: 'warn', message: '证据关键词不足，无法唯一确定位置；已打开文件顶部，请人工核对。' };
   if (result.count === 1 && result.startLine) return { located: true, tone: 'ok', message: `按证据关键词唯一定位到第 ${result.startLine} 行。` };
   if (result.count === 1) return { located: false, tone: 'warn', message: '证据关键词匹配分数不足，无法唯一定位；已打开文件顶部，请人工核对。' };
@@ -140,14 +142,14 @@ export function tokenLocateMessage(result: any) {
   return { located: false, tone: 'warn', message: '文件中未找到与证据关键词唯一对应的位置；已打开文件顶部，请人工核对。' };
 }
 
-export function findHeadingLine(content: unknown, label: unknown) {
+export function findHeadingLine(content: unknown, label: unknown): HeadingMatchResult {
   const tokens = evidenceTokens(label, '');
   if (tokens.length === 0) return { tokens, count: 0, startLine: null, score: 0 };
   const lines = String(content ?? '').split('\n');
   const hits: Array<{ line: number; score: number; matched: string[] }> = [];
   for (let i = 0; i < lines.length; i += 1) {
-    if (!/^#{1,6}[ \t]+/.test(lines[i])) continue;
-    const lower = lines[i].toLowerCase();
+    if (!/^#{1,6}[ \t]+/.test(lines[i] ?? '')) continue;
+    const lower = (lines[i] ?? '').toLowerCase();
     const matched = tokens.filter((token) => lower.includes(token));
     if (matched.length === 0) continue;
     const idBoost = matched.some((token) => /^[a-z]\d+$/.test(token)) ? 2 : 0;
@@ -157,10 +159,10 @@ export function findHeadingLine(content: unknown, label: unknown) {
   const topScore = Math.max(...hits.map((hit) => hit.score));
   const top = hits.filter((hit) => hit.score === topScore);
   if (top.length !== 1) return { tokens, count: top.length, startLine: null, score: topScore };
-  return { tokens, count: 1, startLine: top[0].line, score: topScore };
+  return { tokens, count: 1, startLine: top[0]?.line ?? null, score: topScore };
 }
 
-export function headingLocateMessage(result: any) {
+export function headingLocateMessage(result: HeadingMatchResult | null): LocateNote {
   if (!result?.tokens || result.tokens.length === 0) return { located: false, tone: 'warn', message: '证据标签没有可定位关键词；已打开文件顶部，请人工核对。' };
   if (result.count === 1 && result.startLine) return { located: true, tone: 'ok', message: `按证据标签标题唯一定位到第 ${result.startLine} 行。` };
   if (result.count > 1) return { located: false, tone: 'warn', message: `证据标签匹配到 ${result.count} 个标题，无法唯一定位；已打开文件顶部，请人工核对。` };
@@ -195,9 +197,13 @@ export function sha256HexSync(text: unknown): string {
   for (let offset = 0; offset < padded.length; offset += 64) {
     for (let i = 0; i < 16; i += 1) w[i] = view.getUint32(offset + i * 4, false);
     for (let i = 16; i < 64; i += 1) {
-      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
-      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
-      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      const w15 = w[i - 15] ?? 0;
+      const w2 = w[i - 2] ?? 0;
+      const w16 = w[i - 16] ?? 0;
+      const w7 = w[i - 7] ?? 0;
+      const s0 = rotr(w15, 7) ^ rotr(w15, 18) ^ (w15 >>> 3);
+      const s1 = rotr(w2, 17) ^ rotr(w2, 19) ^ (w2 >>> 10);
+      w[i] = (w16 + s0 + w7 + s1) >>> 0;
     }
     let [a, b, c, d, e, f, g, hh] = h as [number, number, number, number, number, number, number, number];
     for (let i = 0; i < 64; i += 1) {
