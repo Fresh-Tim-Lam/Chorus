@@ -238,7 +238,7 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
   };
 
   /** tab.locate/excerpt 在首次 mount 且渲染完成后消费；排队/上报逻辑在 file-locate.js。 */
-  const locator = createFileLocate({ element, status: setStatus, getController: () => b3Controller, initial: tab.locate, initialExcerpt: tab.excerpt ?? '' });
+  const locator = createFileLocate({ element, status: setStatus, getController: () => b3Controller, initial: tab.locate, initialExcerpt: tab.excerpt ?? '', initialSection: tab.section ?? '' });
   const applyLocateResult = (result) => locator.apply(result);
   const locateEvidence = (request = {}) => locator.locateEvidence(request);
   let lastContent = '';

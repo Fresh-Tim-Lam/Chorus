@@ -247,6 +247,7 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
       online: online(),
       artifactLocation: startLine || endLine || blockId ? { ...(startLine ? { startLine: Number(startLine) } : {}), ...(endLine ? { endLine: Number(endLine) } : {}), ...(blockId ? { blockId } : {}) } : null,
       excerpt: anchor.getAttribute('data-decision-evidence-excerpt') ?? '',
+      label: anchor.getAttribute('data-decision-evidence-label') ?? '',
     });
     if (intent.action !== 'open') { setMessage(intent.message, intent.tone); return; }
     try {

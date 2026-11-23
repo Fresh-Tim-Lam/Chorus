@@ -50,3 +50,9 @@
 
 - 证据文件链接复用 AgentPage .agent-file-list / .agent-file-link（icon + text + data-tooltip 全路径），无 href/原生 title/旧 .decision-evidence a；点击仍由 DecisionPage 打开 FilePage。
 - [edit/](edit/README.md)：pending 内容编辑（字段模型/表单/controller）与 composer，从 decision-page.js 拆出。
+
+## task-255 追加（旧证据章节兜底）
+
+- evidence-intent.js：`sectionFromLabel` 从 label 解析 `§3.6`/`3.6`，`findSectionHeading` 在文件内容中找 `### 3.6 …` 标题行；0 个/多个只回报 count，给可见提示，不伪造、不 clamp。
+- 优先级不变：显式 `location` > 唯一 `excerpt` > 章节兜底；章节命中后把标题 startLine 交给既有 smooth/高亮管线，失败分支清 `data-locate-line`。
+- label 经 `data-decision-evidence-label` → `evidenceOpenIntent` → `tab.locate.section` → `locateInViews` 传递；同 tab 重定位也带 section。

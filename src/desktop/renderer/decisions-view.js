@@ -70,20 +70,20 @@ function recommendationBlock(decision) {
 }
 
 /** 证据链接 data attrs：anchor 单独出字段，绝不塞进 path；无 anchor 只留 path。 */
-function evidenceLinkAttrs(path, workspaceId, location, excerpt) {
-  const anchor = evidenceAnchor(path, location);
+function evidenceLinkAttrs(path, workspaceId, location, excerpt, label) {
+  const anchor = evidenceAnchor(path, location), normalized = anchor.location;
   const attrs = [
     `data-decision-evidence-path="${escapeHtml(path)}"`,
     `data-decision-evidence-workspace="${escapeHtml(workspaceId)}"`,
     `data-tooltip="${escapeHtml(locateToken(anchor.path, anchor.location))}"`,
   ];
-  const normalized = anchor.location;
   if (normalized?.startLine !== undefined) attrs.push(`data-decision-evidence-start-line="${normalized.startLine}"`);
   if (normalized?.endLine !== undefined) attrs.push(`data-decision-evidence-end-line="${normalized.endLine}"`);
   if (normalized?.blockId !== undefined) attrs.push(`data-decision-evidence-block-id="${escapeHtml(normalized.blockId)}"`);
   const phrase = linePhrase(normalized);
   attrs.push(`aria-label="打开证据${phrase ? `：${escapeHtml(path)}，${phrase}` : `：${escapeHtml(path)}`}"`);
   if (typeof excerpt === 'string' && excerpt.trim() !== '') attrs.push(`data-decision-evidence-excerpt="${escapeHtml(excerpt.trim())}"`);
+  if (typeof label === 'string' && label.trim() !== '') attrs.push(`data-decision-evidence-label="${escapeHtml(label.trim())}"`);
   return ` ${attrs.join(' ')}`;
 }
 
@@ -100,7 +100,7 @@ function evidenceBlock(evidence, workspaceId = '') {
     const anchor = evidenceAnchor(item.path, item.location);
     const path = normalizeEvidencePath(anchor.path);
     const label = escapeHtml(item.label ?? item.path ?? '证据');
-    const content = path && workspaceId ? `<button class="agent-file-link" type="button"${evidenceLinkAttrs(path, workspaceId, anchor.location, item.excerpt)}><span class="agent-file-link-icon" aria-hidden="true">${icon('evidence-file', 16)}</span><span class="agent-file-link-text">${label}</span>${evidenceBadge(anchor.location)}</button>` : `${label}${path ? '' : '<span class="muted decision-evidence-unavailable" data-evidence-unavailable data-testid="decision-evidence-unavailable">路径不可用</span>'}`;
+    const content = path && workspaceId ? `<button class="agent-file-link" type="button"${evidenceLinkAttrs(path, workspaceId, anchor.location, item.excerpt, item.label)}><span class="agent-file-link-icon" aria-hidden="true">${icon('evidence-file', 16)}</span><span class="agent-file-link-text">${label}</span>${evidenceBadge(anchor.location)}</button>` : `${label}${path ? '' : '<span class="muted decision-evidence-unavailable" data-evidence-unavailable data-testid="decision-evidence-unavailable">路径不可用</span>'}`;
     return `<li>${content}${item.excerpt ? `<p class="muted">${escapeHtml(item.excerpt)}</p>` : ''}</li>`;
   }).join('')}</ul>`;
 }

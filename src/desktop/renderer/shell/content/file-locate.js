@@ -9,12 +9,17 @@ export function normalizeLocateRequest(value) {
   const source = value && typeof value === 'object' ? value : {};
   const inner = source.location && typeof source.location === 'object' ? source.location : null;
   const location = inner ?? (source.startLine !== undefined || source.endLine !== undefined || source.blockId !== undefined ? source : null);
-  return { location: location ?? null, excerpt: typeof source.excerpt === 'string' ? source.excerpt : '' };
+  return {
+    location: location ?? null,
+    excerpt: typeof source.excerpt === 'string' ? source.excerpt : '',
+    section: typeof source.section === 'string' ? source.section : '',
+  };
 }
 
-export function createFileLocate({ element, status = () => undefined, getController = () => null, initial = null, initialExcerpt = '' }) {
+export function createFileLocate({ element, status = () => undefined, getController = () => null, initial = null, initialExcerpt = '', initialSection = '' }) {
   let pending = normalizeLocateRequest(initial);
   if (!pending.excerpt && typeof initialExcerpt === 'string') pending = { ...pending, excerpt: initialExcerpt };
+  if (!pending.section && typeof initialSection === 'string') pending = { ...pending, section: initialSection };
   /** 结果落到 dataset，供验收与 UI 提示读取（pending 只表示已排队，不下结论）。 */
   const apply = (result) => {
     if (!result || result.pending === true) return result;
@@ -44,10 +49,10 @@ export function createFileLocate({ element, status = () => undefined, getControl
     get pending() { return pending; },
     takePending() {
       const request = pending;
-      pending = { location: null, excerpt: '' };
+      pending = { location: null, excerpt: '', section: '' };
       return request;
     },
-    hasPending() { return Boolean(pending.location || pending.excerpt); },
+    hasPending() { return Boolean(pending.location || pending.excerpt || pending.section); },
     apply,
     run,
     locateEvidence(request = {}) { return run(normalizeLocateRequest(request)); },

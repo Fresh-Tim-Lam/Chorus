@@ -87,10 +87,48 @@ export function excerptLocateMessage(result) {
   return { located: false, tone: 'warn', message: '文件中未找到该证据摘录（文件可能已变化）；已打开文件顶部，请人工核对。' };
 }
 
+/**
+ * 从证据 label 解析章节号：优先 `§` 显式标记，其次被空白/括号包围的多级编号。
+ * 只认带点号的编号（3.6），避免把年份、决策编号等当章节；解析不出返回 null，绝不猜测。
+ */
+export function sectionFromLabel(label) {
+  if (typeof label !== 'string') return null;
+  const text = normalizeExcerptText(label);
+  const explicit = /§\s*(\d+(?:\.\d+)+)(?![\d.])/.exec(text);
+  if (explicit) return explicit[1];
+  const bare = /(?:^|[\s（([【])(\d+(?:\.\d+)+)(?![\d.])(?=$|[\s）)\]】】，,。：:])/.exec(text);
+  return bare?.[1] ?? null;
+}
+
+/** 在 Markdown 内容中按章节号找标题行；0 个或 >1 个都只回报 count，由调用方给可见提示，不 clamp、不伪造。 */
+export function findSectionHeading(content, section) {
+  const key = typeof section === 'string' ? section.trim() : '';
+  if (!key) return { section: null, count: 0, startLine: null };
+  const lines = String(content ?? '').split('\n');
+  const hits = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const match = /^#{1,6}[ \t]+(\d+(?:\.\d+)+)(?![\d.])(?=[ \t　]|$)/.exec(lines[i]);
+    if (match?.[1] === key) hits.push(i + 1);
+    if (hits.length > MAX_HITS) break;
+  }
+  if (hits.length === 0) return { section: key, count: 0, startLine: null };
+  return { section: key, count: hits.length, startLine: hits[0] };
+}
+
+/** 章节兜底提示：唯一标题给行号；多标题/无标题明确说明原因，不假装定位成功。 */
+export function sectionLocateMessage(result) {
+  if (!result?.section) return { located: false, tone: 'neutral', message: '' };
+  const key = `§${result.section}`;
+  if (result.count === 1) return { located: true, tone: 'ok', message: `按证据章节 ${key} 定位到标题第 ${result.startLine} 行。` };
+  if (result.count > 1) return { located: false, tone: 'warn', message: `章节 ${key} 在文件中出现 ${result.count} 个标题，无法唯一确定位置；已打开文件顶部，请人工核对。` };
+  return { located: false, tone: 'warn', message: `文件中未找到章节 ${key} 对应的标题（文件可能已变化）；已打开文件顶部，请人工核对。` };
+}
+
 /** 决策证据记录的打开决策：安全 path + 在线/当前工作区 + anchor 解析才产出 FilePage 请求。 */
-export function evidenceOpenIntent({ artifactPath = '', artifactWorkspace = '', tabWorkspaceId = '', activeWorkspaceId = '', online = false, artifactLocation = null, excerpt = '' } = {}) {
+export function evidenceOpenIntent({ artifactPath = '', artifactWorkspace = '', tabWorkspaceId = '', activeWorkspaceId = '', online = false, artifactLocation = null, excerpt = '', label = '', section = '' } = {}) {
   const anchor = evidenceAnchor(artifactPath, artifactLocation);
   const path = normalizeEvidencePath(anchor.path);
+  const resolvedSection = (typeof section === 'string' && section.trim()) || sectionFromLabel(label);
   if (!path) return { action: null, message: '该证据路径不可打开。', tone: 'error' };
   const workspaceId = artifactWorkspace || tabWorkspaceId || '';
   if (!online) return { action: null, message: '该工作区文件暂不可打开：daemon 离线。', tone: 'warn' };
@@ -102,6 +140,7 @@ export function evidenceOpenIntent({ artifactPath = '', artifactWorkspace = '', 
     title: basename(path),
     ...(anchor.location === null ? {} : { locate: anchor.location }),
     ...(typeof excerpt === 'string' && excerpt.trim() !== '' ? { excerpt: excerpt.trim() } : {}),
+    ...(resolvedSection ? { section: resolvedSection } : {}),
   };
   const notice = anchor.invalidAnchor ? { tone: 'warn', message: '该证据的行号锚点无效，已打开文件但未定位；请人工核对。' } : null;
   return { action: 'open', file, ...(notice === null ? {} : { notice }) };
