@@ -24,6 +24,8 @@
 | `evidence/` | 正式证据根：实验/验收/决策绑定、持久、可复核、append-only | 可 commit；修正走 `amendments/` |
 | `logs/` | 调试日志 | 必须 gitignore |
 
+> 语义裁决（D-110）：即使某些 agent 会占用或使用 `evidence/` / `logs/`，也不把二者并入 `.chorus/`。`.chorus/` 是工作区运行数据，不是正式证据或调试日志的家；读写权限由任务 write_scopes 决定，不按“谁使用就归谁”移动目录。
+
 ## 2. 根目录白名单
 
 根目录只允许：`README.md`、`README.en.md`、`AGENT.md`、`AGENTS.md`、`package.json`、`tsconfig.json`、`vitest.config.ts`、`pnpm-workspace.yaml`、`.gitignore`、`.gitattributes`、`.editorconfig`、`.env` / `.env.example`（本地密钥，`.env` gitignore）、LICENSE（待定）、CI 配置目录、以及 §1 的顶层目录（含 `research/`、`evidence/`）。其他文件一律归位到对应子目录。
