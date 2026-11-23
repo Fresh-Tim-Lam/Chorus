@@ -2,12 +2,13 @@
  * D-138：证据文件变更后的程序化重绑传播。
  * 逐条 resolve；rebound 追加 overlay，stale/unbound 追加状态记录；不改写 decisions.jsonl。
  */
-import { createHash } from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import path from 'node:path';
 import type { DecisionEvidence } from '../../contracts/decision/validation.js';
-import type { EvidenceRef, EvidenceResolveResult, EvidenceResolveStatus } from '../../contracts/decision/evidence-binding.js';
+import type { EvidenceRef, EvidenceResolveStatus } from '../../contracts/decision/evidence-binding.js';
 import { EVIDENCE_REBOUND_CHANNEL, EVIDENCE_REVIEW_REQUIRED_CHANNEL } from '../../contracts/decision/evidence-channels.js';
+import { sha256HexSync } from '../../contracts/decision/evidence-locate/evidence-primitives.js';
+import { resolveEvidenceBindingTarget } from '../../contracts/decision/evidence-locate/evidence-resolve.js';
 import { withBoardLock } from '../../tasks/board-lock.js';
 import { DecisionStore } from './decision-store.js';
 import {
@@ -77,7 +78,6 @@ export function emitEvidenceReviewRequired(payload: EvidenceReviewRequiredPayloa
   if (typeof emitterProcess.emit === 'function') emitterProcess.emit(EVIDENCE_REVIEW_REQUIRED_CHANNEL, payload);
 }
 
-const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 const cleanPath = (value: string) => path.posix.normalize(String(value ?? '').replace(/\\/g, '/'));
 
 function blockLinesFromContent(content: string): Record<string, number> {
@@ -98,49 +98,6 @@ function blockLinesFromContent(content: string): Record<string, number> {
   return lines;
 }
 
-function uniqueExcerptLine(content: string, excerpt: string): { count: number; startLine: number | null; endLine: number | null } {
-  const normalized = String(excerpt ?? '').trim();
-  if (!normalized) return { count: 0, startLine: null, endLine: null };
-  const lines = content.split('\n');
-  const hits: number[] = [];
-  for (let i = 0; i < lines.length; i += 1) if (lines[i]?.includes(normalized)) hits.push(i + 1);
-  if (hits.length !== 1) return { count: hits.length, startLine: null, endLine: null };
-  return { count: 1, startLine: hits[0] ?? null, endLine: hits[0] ?? null };
-}
-
-function headingCount(content: string, section: string): number {
-  if (!section) return 1;
-  const key = String(section).replace(/^§\s*/, '');
-  const pattern = new RegExp(`^#{1,6}[ \\t]+${key.replace(/\./g, '\\.')}(?![\\d.])(?=[ \\t　.．]|$)`, 'm');
-  return pattern.test(content) ? 1 : 0;
-}
-
-function resolveForRebind(ref: EvidenceRef, content: string, blockLines: Record<string, number>): EvidenceResolveResult {
-  const binding = ref?.binding;
-  if (!binding || typeof binding !== 'object') {
-    return { status: 'legacy', location: ref?.location ?? null, fromLine: null, toLine: null, message: '旧证据无绑定，走读取兼容链。' };
-  }
-  const fileSha256 = sha256(content);
-  const fromLine = binding.location?.startLine ?? null;
-  if (binding.fileSha256 === fileSha256) {
-    return { status: 'exact', location: binding.location ?? null, fromLine, toLine: fromLine, message: '证据文件未变化。' };
-  }
-  if (ref.section && headingCount(content, ref.section) !== 1) {
-    return { status: 'stale', location: null, fromLine, toLine: null, message: `章节 §${ref.section} 未唯一命中，无法重绑。` };
-  }
-  const blockId = binding.location?.blockId;
-  if (blockId && blockLines[blockId]) {
-    const toLine = blockLines[blockId] as number;
-    return { status: 'rebound', location: { ...binding.location, startLine: toLine, endLine: toLine }, fromLine, toLine, message: `证据已重绑到第 ${toLine} 行（原第 ${fromLine ?? '?'} 行）。` };
-  }
-  const excerpt = uniqueExcerptLine(content, String(ref.excerpt ?? ''));
-  if (excerpt.count === 1 && excerpt.startLine !== null) {
-    return { status: 'rebound', location: { ...binding.location, startLine: excerpt.startLine, endLine: excerpt.startLine }, fromLine, toLine: excerpt.startLine, message: `证据已重绑到第 ${excerpt.startLine} 行（原第 ${fromLine ?? '?'} 行）。` };
-  }
-  if (excerpt.count > 1) return { status: 'stale', location: null, fromLine, toLine: null, message: `证据摘录出现 ${excerpt.count} 次，无法唯一重绑。` };
-  return { status: 'unbound', location: null, fromLine, toLine: null, message: '文件中未找到证据内容，无法重绑。' };
-}
-
 /** 扫描工作区所有决策中引用该文件的证据并传播重绑。 */
 export function rebindEvidenceRefsForFile(options: RebindOptions): RebindSummary {
   const rootDir = path.resolve(options.rootDir);
@@ -148,7 +105,7 @@ export function rebindEvidenceRefsForFile(options: RebindOptions): RebindSummary
   const now = options.now ?? Date.now;
   const at = now();
   const targetPath = cleanPath(options.path);
-  const fileSha256 = sha256(options.newContent);
+  const fileSha256 = sha256HexSync(options.newContent);
   return withBoardLock({ path: evidenceBindingsLockFile(rootDir), timeoutMs: options.lockTimeoutMs }, () => {
     const store = new DecisionStore({ rootDir, now, lockTimeoutMs: options.lockTimeoutMs });
     const decisions = store.read().decisions;
@@ -159,7 +116,7 @@ export function rebindEvidenceRefsForFile(options: RebindOptions): RebindSummary
       for (const [index, raw] of (decision.evidence ?? []).entries()) {
         const ref = raw as EvidenceRef;
         if (cleanPath(ref?.path ?? '') !== targetPath) continue;
-        const resolved = resolveForRebind(ref, options.newContent, blockLines);
+        const resolved = resolveEvidenceBindingTarget(ref, options.newContent, { blockLines, excerptMatcher: 'line' });
         if (resolved.status === 'legacy' || resolved.status === 'exact') {
           payload.skipped += 1;
           continue;
@@ -177,7 +134,7 @@ export function rebindEvidenceRefsForFile(options: RebindOptions): RebindSummary
           path: targetPath,
           previousRefHash: refHash(ref),
           nextRefHash: refHash(nextRef),
-          status: resolved.status,
+          status: resolved.status as EvidenceResolveStatus,
           fromLine: resolved.fromLine,
           toLine: resolved.toLine,
           at,

@@ -2,9 +2,8 @@
  * 证据定位（FilePage 内部消费）：location/excerpt → 目标行 → 现有 smooth 动画 → 1.6s 临时高亮。
  * 只复用 split-sync/split-scroll 的既有能力，不引入新滚动算法。
  */
-import { lineBadge, normalizeEvidenceLocation } from '../../../shell/decisions/evidence-location.js';
-import { findExcerptMatches, excerptLocateMessage, findSectionHeading, sectionLocateMessage, findTokenLine, tokenLocateMessage, findHeadingLine, headingLocateMessage } from '../../../shell/decisions/evidence-intent.js';
-import { resolveEvidenceRef } from '../../../shell/decisions/evidence-binding.js';
+import { normalizeEvidenceLocation } from '../../../shell/decisions/evidence-location.js';
+import { resolveEvidenceTarget, resolveEvidenceBindingTarget } from '../../../../../contracts/decision/evidence-locate/evidence-resolve.ts';
 import { readBlockRanges } from '../split-sync.js';
 
 export const HIGHLIGHT_MS = 1600;
@@ -92,93 +91,41 @@ function resetToTop({ article, previewPane, sourcePane }) {
 }
 
 /**
- * 执行一次定位。返回 `{ located, line, mode, message, tone }`：
- * - 无锚点且无匹配摘录 → 顶部 + 可读提示；
- * - 行号越界/块不存在 → 不 clamp，明确提示（不伪造定位）；
- * - 唯一摘录匹配 → 同样走行定位管线；
- * - location 缺失且摘录无唯一匹配 → 按 label 章节号找同名标题，命中即按标题行走同一管线；
- * - 章节也无/多匹配 → 用 label+excerpt 的通用 token 找唯一高分行；
- * - 每一级无/多匹配都给可见提示，不伪造、不 clamp；成功 → 临时高亮 1.6s。
+ * 执行一次定位。目标行 / 来源 / 文案由单一 resolver 决定；本函数只负责采集 DOM 上下文并驱动滚动 / 高亮。
+ * 返回形状保持 `{ located, line, mode, message, tone }`，额外携带 resolver 给出的来源标记。
  */
 export function locateInViews({ article, previewPane, sourcePane, mode, splitController, location = null, excerpt = '', section = '', label = '', content = '', binding = null, blockLines = null, status = () => undefined }) {
-  const sourceLines = typeof content === 'string' && content !== '' ? content.split('\n') : [];
   const derivedBlockLines = blockLines ?? Object.fromEntries(
     Array.from(article?.querySelectorAll?.('[data-chorus-block-id]') ?? [])
       .map((node) => [node.getAttribute('data-chorus-block-id'), Number(node.getAttribute('data-src-start-line'))])
       .filter(([id, lineNo]) => Boolean(id) && Number.isFinite(lineNo) && lineNo > 0),
   );
-  const bindingResult = binding ? resolveEvidenceRef(binding, content, { blockLines: derivedBlockLines }) : null;
-  const bindingFailed = Boolean(bindingResult && ['stale', 'unbound'].includes(bindingResult.status));
-  if (bindingFailed) {
-    resetToTop({ article, previewPane, sourcePane });
-    if (article?.dataset) article.dataset.evidenceLocateMode = 'none';
-    return { located: false, line: null, mode, message: bindingResult.message, tone: 'warn', binding: bindingResult.status };
-  }
+  const bindingResult = binding ? resolveEvidenceBindingTarget(binding, content, { blockLines: derivedBlockLines }) : null;
   const effectiveLocation = bindingResult?.location ?? location;
   const normalized = normalizeEvidenceLocation(effectiveLocation);
-  let line = normalized ? resolveLocateLine(article, normalized) : null;
-  let bindingNote = bindingResult?.status === 'rebound' ? { located: true, message: bindingResult.message } : null;
-  if (!bindingNote && line !== null && bindingResult?.status === 'exact' && bindingResult.message) bindingNote = { located: false, message: bindingResult.message };
-  let excerptNote = null;
-  let sectionNote = null;
-  let sectionAttempted = false;
-  let headingNote = null;
-  let tokenNote = null;
-  if (line === null && typeof excerpt === 'string' && excerpt.trim() !== '') {
-    const matches = findExcerptMatches(content, excerpt);
-    const note = excerptLocateMessage(matches);
-    excerptNote = note;
-    if (note.located) line = matches.startLine;
-  }
-  // 章节兜底：只在 location 缺失且 excerpt 未唯一定位时才尝试；显式行号/唯一摘录的优先级不变。
-  if (line === null && typeof section === 'string' && section.trim() !== '') {
-    sectionAttempted = true;
-    const matches = findSectionHeading(content, section);
-    const note = sectionLocateMessage(matches);
-    sectionNote = note;
-    if (note.located) line = matches.startLine;
-  }
-  // 标题级 label 兜底：处理 options P2 / protocols P7 这类只有标题能识别的旧证据。
-  if (line === null && !sectionAttempted && typeof content === 'string' && content !== '') {
-    const matches = findHeadingLine(content, label);
-    const note = headingLocateMessage(matches);
-    headingNote = note;
-    if (note.located) line = matches.startLine;
-  }
-  // 通用 token 兜底：只对没有显式章节号的旧证据生效。
-  // 若证据明确写了 §x.y 但该章节未唯一命中，不能用其他 token 把它救到另一个位置——那是假定位。
-  if (line === null && !sectionAttempted && typeof content === 'string' && content !== '') {
-    const matches = findTokenLine(content, label, excerpt);
-    const note = tokenLocateMessage(matches);
-    tokenNote = note;
-    if (note.located) line = matches.startLine;
-  }
-  if (line === null) {
+  const initialLine = normalized ? resolveLocateLine(article, normalized) : null;
+  const decision = resolveEvidenceTarget({ content, location: effectiveLocation, initialLine, excerpt, section, label, bindingResult });
+
+  if (decision.status !== 'located') {
     resetToTop({ article, previewPane, sourcePane });
     if (article?.dataset) article.dataset.evidenceLocateMode = 'none';
-    const note = bindingNote?.message ? bindingNote : sectionNote?.message ? sectionNote : tokenNote?.message ? tokenNote : headingNote?.message ? headingNote : excerptNote;
-    return { located: false, line: null, mode, message: note?.message ?? '该证据没有行号锚点；已打开文件顶部。', tone: note?.tone ?? 'neutral' };
+    return {
+      located: false, line: decision.line, mode, message: decision.message, tone: decision.tone,
+      ...(decision.bindingStatus ? { binding: decision.bindingStatus } : {}),
+      source: decision.source,
+    };
   }
-  // 源码行渲染在 sourcePane（article 只有 preview block）；用源码文本行数判定越界，绝不 clamp。
-  const totalLines = Array.isArray(sourceLines) ? sourceLines.length : 0;
-  if (totalLines > 0 && line > totalLines) {
-    resetToTop({ article, previewPane, sourcePane });
-    return { located: false, line, mode, message: `未找到第 ${line} 行（文件可能已变化，共 ${totalLines} 行）；未做定位。`, tone: 'warn' };
-  }
+
+  const line = decision.line;
   const blocks = readBlockRanges(article);
   const block = blockForLine(blocks, line);
   const finish = (clear) => {
     if (article?.dataset) article.dataset.evidenceLocatedLine = String(line);
-    // 兜底命中的专用文案已含精确行号，必须优先于通用「已定位到第 N 行」，
-    // 且返回值就是上层 apply 写入状态行的唯一文案，避免被通用文案二次覆盖。
-    // 章节兜底优先于摘录：摘录无匹配时其文案是失败提示，不能盖掉成功的章节定位。
-    const note = bindingNote?.located ? bindingNote : sectionNote?.located ? sectionNote : excerptNote?.located ? excerptNote : headingNote?.located ? headingNote : tokenNote?.located ? tokenNote : null;
-    const message = note ? note.message : `已定位到第 ${line} 行${lineBadge(normalized) ? ` · ${lineBadge(normalized)}` : ''}`;
-    if (note?.located) status(message, 'success');
+    if (decision.flags.reported) status(decision.message, 'success');
     return {
-      located: true, line, mode, clear, message, tone: 'ok',
-      ...(bindingNote?.located ? { binding: true, rebound: bindingResult?.status === 'rebound' } : {}),
-      ...(sectionNote?.located ? { section: true } : excerptNote?.located ? { excerpt: true } : headingNote?.located ? { heading: true } : tokenNote?.located ? { token: true } : {}),
+      located: true, line, mode, clear, message: decision.message, tone: decision.tone, source: decision.source,
+      ...(decision.flags.binding ? { binding: true, rebound: decision.flags.rebound } : {}),
+      ...(decision.flags.section ? { section: true } : decision.flags.excerpt ? { excerpt: true } : decision.flags.heading ? { heading: true } : decision.flags.token ? { token: true } : {}),
     };
   };
   // 平滑滚动期间窗口化 preview 会重建 block 节点：动画结束后按当前 DOM 重新取节点再标记，否则标记会落在被替换的旧节点上。
@@ -192,7 +139,7 @@ export function locateInViews({ article, previewPane, sourcePane, mode, splitCon
   if (mode === 'source' && smoothSourceLine({ article, sourcePane, line })) return finish(markAfter(0));
   if (block && smoothPreviewBlock({ article, previewPane, block })) return finish(markAfter(560));
   resetToTop({ article, previewPane, sourcePane });
-  return { located: false, line, mode, message: `未找到第 ${line} 行对应的内容；已打开文件顶部。`, tone: 'warn' };
+  return { located: false, line, mode, message: `未找到第 ${line} 行对应的内容；已打开文件顶部。`, tone: 'warn', source: decision.source };
 }
 
 /** FilePage 定位入口：未 ready（vendor 增强中）时排队，ready 后由 flush 执行，不要求用户再点一次。 */

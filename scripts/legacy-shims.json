@@ -1,5 +1,8 @@
 {
   "schema": "chorus/legacy-shims/v1",
   "note": "B0 起始为空；只登记跨批次例外：旧文件 ≤10 行、只 re-export、@deprecated + owner + expiry。",
-  "shims": []
+  "shims": [
+    { "path": "src/contracts/decision/evidence-locate/evidence-anchor.js", "owner": "session-ddd67ecf", "expiry": "2026-12-31" },
+    { "path": "src/contracts/decision/evidence-locate/evidence-primitives.js", "owner": "session-ddd67ecf", "expiry": "2026-12-31" }
+  ]
 }

@@ -24,6 +24,7 @@ DecisionRequest/DecisionResolution 等协议形状与纯校验；供 daemon 决�
 
 ## 文件
 
+- [`evidence-locate/`](evidence-locate/README.md)：证据锚点 / 原语 / 单一 resolver（view + binding 两策略）。
 - [`protocol.ts`](protocol.ts)：DecisionRequest/Record/Resolution 类型与常量（← `daemon/decision-protocol.ts`）。
 - [`validation.ts`](validation.ts)：输入纯校验与 re-export（← `daemon/decision-validation.ts`）。
 
