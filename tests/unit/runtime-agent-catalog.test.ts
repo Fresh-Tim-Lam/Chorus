@@ -7,10 +7,11 @@ const api = { getTeam: async () => ({ taskTeams: [{ id: 'chorus-dev', name: 'cho
 describe('D-185 runtime agent catalog', () => {
   it('uses the active task team roster instead of the declared catalog', async () => {
     const agents = await loadRuntimeAgentCatalog(api as never, { id: 'chorus', name: 'Chorus' });
-    expect(agents).toHaveLength(12);
-    expect(agents[0]).toMatchObject({ id: 'lead', scope: 'team', source: 'runtime', teamId: 'chorus-dev' });
+    expect(agents).toHaveLength(14);
     const groups = groupAgents(agents, 'Chorus', { currentWorkspaceId: 'chorus' });
+    const sharedGroup = groups.find((group) => group.id === 'shared');
     const workspaceGroup = groups.find((group) => group.id === 'workspace');
+    expect(sharedGroup?.items.map((agent) => agent.id)).toEqual(['lead', 'slow-leader']);
     expect(workspaceGroup?.title).toBe('当前工作区 · Chorus');
     expect(workspaceGroup?.items).toHaveLength(12);
     expect(findAgent('open-source-researcher')?.source).toBe('runtime');

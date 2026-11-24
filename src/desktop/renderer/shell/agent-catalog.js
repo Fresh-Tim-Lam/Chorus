@@ -38,7 +38,8 @@ export async function loadRuntimeAgentCatalog(apiClient, workspace = {}) {
   const team = await apiClient.getTeam();
   const active = team?.taskTeams?.find((candidate) => candidate.id === 'chorus-dev' && candidate.status === 'active') ?? team?.taskTeams?.[0];
   if (!active?.members?.length) return declaredAgentCatalog(workspace);
-  runtimeAgents = active.members.map((id) => ({ id, name: id, role: `${active.id} member`, scope: 'team', teamId: active.id, workspaceId: null, status: active.status, source: AGENT_RUNTIME_SOURCE }));
+  const shared = declaredAgentCatalog(workspace).filter((agent) => agent.scope === 'shared');
+  runtimeAgents = [...shared, ...active.members.map((id) => ({ id, name: id, role: `${active.id} member`, scope: 'team', teamId: active.id, workspaceId: null, status: active.status, source: AGENT_RUNTIME_SOURCE }))];
   return runtimeAgents;
 }
 
