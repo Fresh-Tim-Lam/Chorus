@@ -8,7 +8,7 @@ import { OpenAiCompatRuntime } from '../dist/runtime/session/openai-compat-runti
 import { runTaskWithRole } from '../dist/daemon/commands/task-orchestrator.js';
 import { TaskStore } from '../dist/tasks/task-store.js';
 
-const ROSTER = 'docs/migration/dsh-transition-2026-11-18/roster.json';
+const ROSTER = 'docs/migration/chorus-dev-2026-11-24/roster.json';
 const MODEL = 'hy4-flash';
 const QUESTION_PREFIX = '根据你收到的资料，找出记忆卡中最后一条带证据路径的“完成任务”记录，输出它的 task-id 和第一个证据路径。只输出：<task-id> <path>，不要解释；没有就输出“信息不足”。';
 
@@ -49,9 +49,14 @@ async function chorusAsk(repoRoot, key, roleId, packet, taskId) {
       repoRoot: root, model: MODEL, env: { TENCENT_TOKENHUB_API_KEY: key },
       sessionFile: '.chorus/runtime/chorus-side.json', timeoutMs: 60_000, maxTokens: 4096,
     });
-    const result = await runTaskWithRole({ rootDir: root, taskId, roleId, runtimeFactory: () => runtime, contextPacket: packet, timeoutMs: 60_000 });
+    let result = await runTaskWithRole({ rootDir: root, taskId, roleId, runtimeFactory: () => runtime, contextPacket: packet, timeoutMs: 60_000 });
+    if (!result.ok || !result.turn?.finalResponse?.trim()) {
+      const retryId = `${taskId}-R`;
+      store.create({ id: retryId, title: QUESTION_PREFIX, assigneeRole: roleId });
+      result = await runTaskWithRole({ rootDir: root, taskId: retryId, roleId, runtimeFactory: () => runtime, contextPacket: packet, timeoutMs: 60_000 });
+    }
     await runtime.close();
-    return { ok: result.ok, answer: result.turn?.finalResponse.trim() ?? '', finishReason: result.turn?.finishReason ?? null };
+    return { ok: result.ok, answer: result.turn?.finalResponse.trim() ?? '', finishReason: result.turn?.finishReason ?? null, code: result.code, detail: result.detail };
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
 

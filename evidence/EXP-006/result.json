@@ -1,0 +1,303 @@
+{
+  "schema": "chorus/memory-parity-matrix/v1",
+  "experiment": "EXP-005",
+  "question": "根据你收到的资料，找出记忆卡中最后一条带证据路径的“完成任务”记录，输出它的 task-id 和第一个证据路径。只输出：<task-id> <path>，不要解释；没有就输出“信息不足”。",
+  "rows": [
+    {
+      "roleId": "lead",
+      "memoryCard": "team/memory/lead.md",
+      "question": "根据你收到的资料，找出记忆卡中最后一条带证据路径的“完成任务”记录，输出它的 task-id 和第一个证据路径。只输出：<task-id> <path>，不要解释；没有就输出“信息不足”。",
+      "expected": "task-167 docs/experiments/pre-read-gate-experiment.md",
+      "dshSide": {
+        "answer": "task-167 docs/experiments/pre-read-gate-experiment.md",
+        "finishReason": "stop",
+        "durationMs": 5123
+      },
+      "chorusSide": {
+        "ok": true,
+        "answer": "task-167 docs/experiments/pre-read-gate-experiment.md",
+        "finishReason": "stop"
+      },
+      "noMemory": {
+        "answer": "信息不足",
+        "finishReason": "stop",
+        "durationMs": 1961
+      },
+      "pass": true,
+      "packetSha256": "db2885d3d67b24c3fd633a8cc6f427a547de07665751d7297e26db4d6592ded9",
+      "status": "checked"
+    },
+    {
+      "roleId": "docs-curator",
+      "memoryCard": "team/memory/docs-curator.md",
+      "question": "根据你收到的资料，找出记忆卡中最后一条带证据路径的“完成任务”记录，输出它的 task-id 和第一个证据路径。只输出：<task-id> <path>，不要解释；没有就输出“信息不足”。",
+      "expected": "task-9 docs/working/ideas.md",
+      "dshSide": {
+        "answer": "task-9 docs/working/ideas.md",
+        "finishReason": "stop",
+        "durationMs": 3085
+      },
+      "chorusSide": {
+        "ok": true,
+        "answer": "task-9 docs/working/ideas.md",
+        "finishReason": "stop"
+      },
+      "noMemory": {
+        "answer": "信息不足",
+        "finishReason": "stop",
+        "durationMs": 2068
+      },
+      "pass": true,
+      "packetSha256": "30d442274d0ebebd8514266153a541015d364a01af9b2d858636dbdf9a7ef2cb",
+      "status": "checked"
+    },
+    {
+      "roleId": "dev-implementer",
+      "memoryCard": "team/memory/dev-implementer.md",
+      "question": "根据你收到的资料，找出记忆卡中最后一条带证据路径的“完成任务”记录，输出它的 task-id 和第一个证据路径。只输出：<task-id> <path>，不要解释；没有就输出“信息不足”。",
+      "expected": "task-248 artifacts/experiments/EXP-002/work/task248/TASK248-REPORT.md",
+      "dshSide": {
+        "answer": "task-248 artifacts/experiments/EXP-002/work/task248/TASK248-REPORT.md",
+        "finishReason": "stop",
+        "durationMs": 2985
+      },
+      "chorusSide": {
+        "ok": true,
+        "answer": "task-248 artifacts/experiments/EXP-002/work/task248/TASK248-REPORT.md",
+        "finishReason": "stop"
+      },
+      "noMemory": {
+        "answer": "信息不足",
+        "finishReason": "stop",
+        "durationMs": 2058
+      },
+      "pass": true,
+      "packetSha256": "4c42328a175080cd91ab7ee6ccff34c7669355abda77a7fd0895ffe4d7f6f0e2",
+      "status": "checked"
+    },
+    {
+      "roleId": "dev-reviewer",
+      "memoryCard": "team/memory/dev-reviewer.md",
+      "question": "根据你收到的资料，找出记忆卡中最后一条带证据路径的“完成任务”记录，输出它的 task-id 和第一个证据路径。只输出：<task-id> <path>，不要解释；没有就输出“信息不足”。",
+      "expected": "task-252 .chorus/reviews/frontend/FE-ACCEPTANCE-CHECKLIST.md",
+      "dshSide": {
+        "answer": "task-252 .chorus/reviews/frontend/FE-ACCEPTANCE-CHECKLIST.md",
+        "finishReason": "stop",
+        "durationMs": 4215
+      },
+      "chorusSide": {
+        "ok": true,
+        "answer": "task-252 .chorus/reviews/frontend/FE-ACCEPTANCE-CHECKLIST.md",
+        "finishReason": "stop"
+      },
+      "noMemory": {
+        "answer": "信息不足",
+        "finishReason": "stop",
+        "durationMs": 1825
+      },
+      "pass": true,
+      "packetSha256": "c9b01d4158aa03c3c4f13f913faec18624b2ffdbf292b7a1ec4bb6a98a097922",
+      "status": "checked"
+    },
+    {
+      "roleId": "design-lead",
+      "memoryCard": "team/memory/design-lead.md",
+      "question": "根据你收到的资料，找出记忆卡中最后一条带证据路径的“完成任务”记录，输出它的 task-id 和第一个证据路径。只输出：<task-id> <path>，不要解释；没有就输出“信息不足”。",
+      "expected": "task-246 docs/design/brand/decision-edit-and-evidence-locate.md",
+      "dshSide": {
+        "answer": "task-246 docs/design/brand/decision-edit-and-evidence-locate.md",
+        "finishReason": "stop",
+        "durationMs": 2652
+      },
+      "chorusSide": {
+        "ok": true,
+        "answer": "task-246 docs/design/brand/decision-edit-and-evidence-locate.md",
+        "finishReason": "stop"
+      },
+      "noMemory": {
+        "answer": "信息不足",
+        "finishReason": "stop",
+        "durationMs": 1961
+      },
+      "pass": true,
+      "packetSha256": "011389a5a2f2a2a32713ad5e808e3967016ce8975a1898146263eb8d04b89b31",
+      "status": "checked"
+    },
+    {
+      "roleId": "visual-designer",
+      "memoryCard": "team/memory/visual-designer.md",
+      "question": "根据你收到的资料，找出记忆卡中最后一条带证据路径的“完成任务”记录，输出它的 task-id 和第一个证据路径。只输出：<task-id> <path>，不要解释；没有就输出“信息不足”。",
+      "expected": "task-72 artifacts/brand/ui/README.md",
+      "dshSide": {
+        "answer": "task-72 artifacts/brand/ui/README.md",
+        "finishReason": "stop",
+        "durationMs": 4642
+      },
+      "chorusSide": {
+        "ok": true,
+        "answer": "task-72 artifacts/brand/ui/README.md",
+        "finishReason": "stop"
+      },
+      "noMemory": {
+        "answer": "信息不足",
+        "finishReason": "stop",
+        "durationMs": 1927
+      },
+      "pass": true,
+      "packetSha256": "c9b907434f985b8bfeddce7d51f36a3593f1ce5409602aef4f06ced7c8cdeb0d",
+      "status": "checked"
+    },
+    {
+      "roleId": "todo-curator",
+      "memoryCard": "team/memory/todo-curator.md",
+      "question": "根据你收到的资料，找出记忆卡中最后一条带证据路径的“完成任务”记录，输出它的 task-id 和第一个证据路径。只输出：<task-id> <path>，不要解释；没有就输出“信息不足”。",
+      "expected": "task-206 docs/chronicle/user-words.md",
+      "dshSide": {
+        "answer": "task-206 docs/chronicle/user-words.md",
+        "finishReason": "stop",
+        "durationMs": 3919
+      },
+      "chorusSide": {
+        "ok": true,
+        "answer": "task-206 docs/chronicle/user-words.md",
+        "finishReason": "stop"
+      },
+      "noMemory": {
+        "answer": "信息不足",
+        "finishReason": "stop",
+        "durationMs": 1725
+      },
+      "pass": true,
+      "packetSha256": "5234ddf669ebdc0752c81ef2c42325f4444fb60d6c8ef66bdb91f7d2c8ded3c1",
+      "status": "checked"
+    },
+    {
+      "roleId": "slow-leader",
+      "memoryCard": "team/memory/slow-leader.md",
+      "question": "根据你收到的资料，找出记忆卡中最后一条带证据路径的“完成任务”记录，输出它的 task-id 和第一个证据路径。只输出：<task-id> <path>，不要解释；没有就输出“信息不足”。",
+      "expected": "task-243 docs/experiments/exp-002-memoria-preview-protocol.md",
+      "dshSide": {
+        "answer": "task-243 docs/experiments/exp-002-memoria-preview-protocol.md",
+        "finishReason": "stop",
+        "durationMs": 4147
+      },
+      "chorusSide": {
+        "ok": true,
+        "answer": "task-243 docs/experiments/exp-002-memoria-preview-protocol.md",
+        "finishReason": "stop"
+      },
+      "noMemory": {
+        "answer": "信息不足",
+        "finishReason": "stop",
+        "durationMs": 1827
+      },
+      "pass": true,
+      "packetSha256": "34c7f09d09a48e3e6b104a6f1c226073073526e9f3390313995ce498f4a5590e",
+      "status": "checked"
+    },
+    {
+      "roleId": "markdown-porter",
+      "memoryCard": "team/memory/markdown-porter.md",
+      "question": "根据你收到的资料，找出记忆卡中最后一条带证据路径的“完成任务”记录，输出它的 task-id 和第一个证据路径。只输出：<task-id> <path>，不要解释；没有就输出“信息不足”。",
+      "expected": "task-175 docs/architecture/memoria-markdown/README.md",
+      "dshSide": {
+        "answer": "task-175 docs/architecture/memoria-markdown/README.md",
+        "finishReason": "stop",
+        "durationMs": 3984
+      },
+      "chorusSide": {
+        "ok": true,
+        "answer": "task-175 docs/architecture/memoria-markdown/README.md",
+        "finishReason": "stop"
+      },
+      "noMemory": {
+        "answer": "信息不足",
+        "finishReason": "stop",
+        "durationMs": 2485
+      },
+      "pass": true,
+      "packetSha256": "2731ab0a21bdb1eb2e38e163b53a6e04fd336b6f96a9a81db2f1f2a3a7df56d5",
+      "status": "checked"
+    },
+    {
+      "roleId": "team-architect",
+      "memoryCard": "team/memory/team-architect.md",
+      "question": "根据你收到的资料，找出记忆卡中最后一条带证据路径的“完成任务”记录，输出它的 task-id 和第一个证据路径。只输出：<task-id> <path>，不要解释；没有就输出“信息不足”。",
+      "expected": "task-140 docs/architecture/concepts/README.md",
+      "dshSide": {
+        "answer": "task-140 docs/architecture/concepts/README.md",
+        "finishReason": "stop",
+        "durationMs": 5499
+      },
+      "chorusSide": {
+        "ok": true,
+        "answer": "task-140 docs/architecture/concepts/README.md",
+        "finishReason": "stop"
+      },
+      "noMemory": {
+        "answer": "信息不足",
+        "finishReason": "stop",
+        "durationMs": 2113
+      },
+      "pass": true,
+      "packetSha256": "76d6d28a452454cc8622b565616647b2ef7887430e8907bae78e016f7c8767dd",
+      "status": "checked"
+    },
+    {
+      "roleId": "product-architect",
+      "memoryCard": "team/memory/product-architect.md",
+      "question": "根据你收到的资料，找出记忆卡中最后一条带证据路径的“完成任务”记录，输出它的 task-id 和第一个证据路径。只输出：<task-id> <path>，不要解释；没有就输出“信息不足”。",
+      "expected": "task-249 docs/architecture/agent/decision-evidence-location-authoring.md",
+      "dshSide": {
+        "answer": "task-249 docs/architecture/agent/decision-evidence-location-authoring.md",
+        "finishReason": "stop",
+        "durationMs": 4847
+      },
+      "chorusSide": {
+        "ok": true,
+        "answer": "task-249 docs/architecture/agent/decision-evidence-location-authoring.md",
+        "finishReason": "stop"
+      },
+      "noMemory": {
+        "answer": "信息不足",
+        "finishReason": "stop",
+        "durationMs": 1974
+      },
+      "pass": true,
+      "packetSha256": "5b5a83cd344625a16cfa56f6906045b7a58dd26d128a8a3b018b2197db048c54",
+      "status": "checked"
+    },
+    {
+      "roleId": "open-source-researcher",
+      "memoryCard": "team/memory/open-source-researcher.md",
+      "question": "根据你收到的资料，找出记忆卡中最后一条带证据路径的“完成任务”记录，输出它的 task-id 和第一个证据路径。只输出：<task-id> <path>，不要解释；没有就输出“信息不足”。",
+      "expected": "task-212 docs/research/memoria-cdp/README.md",
+      "dshSide": {
+        "answer": "task-212 docs/research/memoria-cdp/README.md",
+        "finishReason": "stop",
+        "durationMs": 3222
+      },
+      "chorusSide": {
+        "ok": true,
+        "answer": "task-212 docs/research/memoria-cdp/README.md",
+        "finishReason": "stop"
+      },
+      "noMemory": {
+        "answer": "信息不足",
+        "finishReason": "stop",
+        "durationMs": 2123
+      },
+      "pass": true,
+      "packetSha256": "ebf3327934afd302e9685c3280ad49dcca3d5e989c13adf0997f53e9ae3697c5",
+      "status": "checked"
+    }
+  ],
+  "summary": {
+    "total": 12,
+    "checked": 12,
+    "passed": 12,
+    "failed": []
+  },
+  "pass": true,
+  "note": "sampled per-role question with negative control; not full memory equivalence"
+}

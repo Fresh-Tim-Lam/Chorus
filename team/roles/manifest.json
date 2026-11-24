@@ -57,6 +57,30 @@
       "memoryCard": "team/memory/visual-designer.md",
       "writeScopes": ["artifacts/brand/"],
       "requiredReads": ["docs/design/brand/README.md", "artifacts/brand/README.md", "team/roles/visual-designer.md"]
+    },
+    "markdown-porter": {
+      "spec": "team/roles/markdown-porter.md",
+      "memoryCard": "team/memory/markdown-porter.md",
+      "writeScopes": ["src/document/", "tests/unit/document/"],
+      "requiredReads": ["src/document/README.md", "team/roles/markdown-porter.md"]
+    },
+    "team-architect": {
+      "spec": "team/roles/team-architect.md",
+      "memoryCard": "team/memory/team-architect.md",
+      "writeScopes": ["team/", "docs/architecture/", "docs/conventions/"],
+      "requiredReads": ["docs/architecture/README.md", "docs/conventions/lexicon.md", "team/roles/team-architect.md"]
+    },
+    "product-architect": {
+      "spec": "team/roles/product-architect.md",
+      "memoryCard": "team/memory/product-architect.md",
+      "writeScopes": ["docs/design/", "src/contracts/"],
+      "requiredReads": ["docs/design/README.md", "src/contracts/README.md", "team/roles/product-architect.md"]
+    },
+    "open-source-researcher": {
+      "spec": "team/roles/open-source-researcher.md",
+      "memoryCard": "team/memory/open-source-researcher.md",
+      "writeScopes": ["research/", "docs/reference/"],
+      "requiredReads": ["research/README.md", "docs/reference/README.md", "team/roles/open-source-researcher.md"]
     }
   }
 }

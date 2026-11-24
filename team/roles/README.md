@@ -51,3 +51,7 @@ node scripts/role-onboarding.mjs <role> [task-id]
 | slow-leader | [`slow-leader.md`](slow-leader.md) |
 | design-lead | [`design-lead.md`](design-lead.md) |
 | visual-designer | [`visual-designer.md`](visual-designer.md) |
+| markdown-porter | [`markdown-porter.md`](markdown-porter.md) |
+| team-architect | [`team-architect.md`](team-architect.md) |
+| product-architect | [`product-architect.md`](product-architect.md) |
+| open-source-researcher | [`open-source-researcher.md`](open-source-researcher.md) |

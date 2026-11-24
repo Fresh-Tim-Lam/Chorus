@@ -67,6 +67,8 @@
 | [`TEAM-ROLES-001/README.md`](TEAM-ROLES-001/README.md) | 角色规范、派发接入包与 AGENTS 元规范边界 | D-174/D-175/D-176 | 已产出（2026-11-24） |
 | [`CHORUS-DEV-MIGRATION-001/README.md`](CHORUS-DEV-MIGRATION-001/README.md) | chorus-dev 搬家第一阶段快照与影子迁移计划 | 用户授权 / D-177 | 进行中（未切 active） |
 | [`MEMORY-PARITY-001/README.md`](MEMORY-PARITY-001/README.md) | DSH 过渡团队与 Chorus 同角色记忆一致性抽样对照 | D-179/D-180 | 已产出（2026-11-24） |
+| [`EXP-005/README.md`](EXP-005/README.md) | 6 角色记忆一致性矩阵 | EXP-005 | 已产出（2026-11-24） |
+| [`EXP-006/README.md`](EXP-006/README.md) | 12 人迁移范围记忆一致性矩阵 | D-182/EXP-006 | 已产出（2026-11-24） |
 
 ## 变更记录
 

@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const ROLES = ['lead', 'dev-implementer', 'dev-reviewer', 'docs-curator', 'todo-curator', 'slow-leader', 'design-lead', 'visual-designer'];
+const ROLES = ['lead', 'dev-implementer', 'dev-reviewer', 'docs-curator', 'todo-curator', 'slow-leader', 'design-lead', 'visual-designer', 'markdown-porter', 'team-architect', 'product-architect', 'open-source-researcher'];
 const REQUIRED = ['## 职责', '## 边界', '## 必读', '## 写域', '## 验收', '## 交接'];
 const read = (relative) => readFileSync(path.join(ROOT, relative), 'utf8');
 const findings = [];

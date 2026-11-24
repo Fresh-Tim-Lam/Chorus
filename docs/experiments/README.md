@@ -8,7 +8,7 @@
 
 | 文档 | 用途 |
 |---|---|
-| [`experiment-log.md`](experiment-log.md) | 实验日志：预注册字段、结论、回滚与复盘（EXP-001 decided；EXP-002 accept/能力候选；EXP-004 记忆抽样 completed-sampled；EXP-005 记忆矩阵 completed；含 uses_skills 追溯登记） |
+| [`experiment-log.md`](experiment-log.md) | 实验日志：预注册字段、结论、回滚与复盘（EXP-001 decided；EXP-002 accept/能力候选；EXP-004 记忆抽样 completed-sampled；EXP-005 记忆矩阵 6/6；EXP-006 12 人迁移矩阵 12/12；含 uses_skills 追溯登记） |
 | [`n1-experiment-protocol.md`](n1-experiment-protocol.md) | N1 基线实验协议：环境、资源档位、基准集、指标、复现性与判定 |
 | [`exp-002-memoria-preview-protocol.md`](exp-002-memoria-preview-protocol.md) | EXP-002 协议（v0.6）：B vendor 预览栈 vs S1a；fixtures/指标/CDP/安全/引用；**B4 执行契约 R1–R5 + windowing-aware R1 / P3 位置×速度矩阵 / P1 per-fixture 冷开 + 真机凭证 + 正式证据根 `evidence/EXP-002/B4/`**；真实公式语料/派生 fixture/L6 sample2；**§13 uses_skills 追溯登记**；停止条件/回滚/B1+B4 前置 |
 | [`exp-002-v0.7-amendment.md`](exp-002-v0.7-amendment.md) | EXP-002 **v0.7 amendment**（不覆盖 v0.6）：公式文档 P3 **C0-math=S1a+MathJax 能力等价基线**（C1 vendor；并列原 C0；B 阈值不变）；反引号 `$...$`/`$$...$$` 方言 + `\$` 字面美元 + fence/code span/转义优先级（R1 输入，不放宽 P3）；L6 sample2 记录 |

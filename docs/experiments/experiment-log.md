@@ -127,6 +127,16 @@
 - 回滚动作：待填
 - 复盘：待填
 
+### EXP-006 12 人迁移范围记忆一致性矩阵（completed，2026-11-24）
+
+- **状态**：completed；用户 D-182 决定把当前 runtime 12 人全部纳入迁移，不切 active。
+- **范围**：`docs/migration/chorus-dev-2026-11-24/roster.json` 的 12 名成员 × DSH/Chorus/负控制三组。
+- **结果**：`12/12` 通过；所有 DSH 与 Chorus 答案一致，所有负控制为“信息不足”。
+- **失败与修正**：`open-source-researcher` 首轮 Chorus 侧空返回；重试时因同一 taskId 已被 claim 报 `already-owned`；改为新 `-R` taskId 后通过。失败原因记录为执行瞬态/任务 claim 冲突，不归因于记忆不一致。
+- **复现**：`node scripts/memory-parity-matrix.mjs artifacts/memory-parity-matrix-12-result.json`
+- **证据**：`evidence/EXP-006/`。
+- **边界**：单题矩阵；记忆卡原文代理 DSH 侧；不证明全量记忆等价、服务商团队身份或 active 授权。
+
 ### EXP-005 DSH / Chorus 同角色记忆一致性矩阵（completed，2026-11-24）
 
 - **状态**：completed；产品能力校验，不改 metrics/策略表，不切 chorus-dev active。
@@ -231,3 +241,4 @@
 | 2026-11-23 | 预注册 **EXP-003 Pre-Read Gate 触发时机与内容分层（task-167）**：协议 [`pre-read-gate-experiment.md`](pre-read-gate-experiment.md)；最小 A0/A1/A3 + B0/B1/B2；新 event kind 先由 metrics owner 登记，stable 指标判定；Q1–Q8 待拍板，未开跑 |
 | 2026-11-24 | 记录 **EXP-004 同角色记忆一致性抽样对照（completed-sampled）**：dev-reviewer 单题三方对照，DSH/Chorus 答案一致、负控制信息不足；正式证据 `evidence/MEMORY-PARITY-001/`；不宣称全量记忆等价 |
 | 2026-11-24 | 记录 **EXP-005 DSH/Chorus 同角色记忆一致性矩阵（completed）**：6 角色 × 3 组，6/6 通过；精确问题修正 lead 歧义；正式证据 `evidence/EXP-005/`；不切 active、不证明团队身份 |
+| 2026-11-24 | 用户 D-182 决定 12 人全部迁移；记录 **EXP-006 12 人矩阵（completed）**：12/12 通过，正式证据 `evidence/EXP-006/`；仍不切 active |

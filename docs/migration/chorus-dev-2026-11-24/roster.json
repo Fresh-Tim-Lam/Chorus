@@ -1,0 +1,22 @@
+{
+  "schema": "chorus/migration-roster/v1",
+  "migrationDate": "2026-11-24",
+  "status": "migration-approved",
+  "source": "list_agents 2026-11-24 + user decision D-182",
+  "supersedesForScope": "docs/migration/dsh-transition-2026-11-18/roster.json",
+  "note": "D28 six-member roster remains historical; this roster is the current migration scope.",
+  "members": [
+    { "id": "lead", "name": "Lead", "role": "Lead", "domain": "coordination", "status": "migrating", "writeScopes": ["team/", "todo/", "docs/"], "memoryCard": "team/memory/lead.md" },
+    { "id": "docs-curator", "name": "docs-curator", "role": "Docs Curator", "domain": "docs", "status": "migrating", "writeScopes": ["docs/working/"], "memoryCard": "team/memory/docs-curator.md" },
+    { "id": "dev-implementer", "name": "dev-implementer", "role": "Implementer", "domain": "core", "status": "migrating", "writeScopes": ["src/", "tests/"], "memoryCard": "team/memory/dev-implementer.md" },
+    { "id": "dev-reviewer", "name": "dev-reviewer", "role": "Reviewer", "domain": "review", "status": "migrating", "writeScopes": [".chorus/reviews/"], "memoryCard": "team/memory/dev-reviewer.md" },
+    { "id": "design-lead", "name": "design-lead", "role": "Art Director", "domain": "design", "status": "migrating", "writeScopes": ["docs/design/brand/"], "memoryCard": "team/memory/design-lead.md" },
+    { "id": "visual-designer", "name": "visual-designer", "role": "Visual Designer", "domain": "visual", "status": "migrating", "writeScopes": ["artifacts/brand/"], "memoryCard": "team/memory/visual-designer.md" },
+    { "id": "todo-curator", "name": "todo-curator", "role": "Requirements Curator", "domain": "requirements", "status": "migrating", "writeScopes": ["todo/", "docs/chronicle/"], "memoryCard": "team/memory/todo-curator.md" },
+    { "id": "slow-leader", "name": "slow-leader", "role": "Slow Leader", "domain": "architecture", "status": "migrating", "writeScopes": ["docs/architecture/", "docs/slow-leader/"], "memoryCard": "team/memory/slow-leader.md" },
+    { "id": "markdown-porter", "name": "markdown-porter", "role": "Markdown Porter", "domain": "core", "status": "migrating", "writeScopes": ["src/document/", "tests/unit/document/"], "memoryCard": "team/memory/markdown-porter.md" },
+    { "id": "team-architect", "name": "team-architect", "role": "Team Architect", "domain": "organization", "status": "migrating", "writeScopes": ["team/", "docs/architecture/", "docs/conventions/"], "memoryCard": "team/memory/team-architect.md" },
+    { "id": "product-architect", "name": "product-architect", "role": "Product Architect", "domain": "product", "status": "migrating", "writeScopes": ["docs/design/", "src/contracts/"], "memoryCard": "team/memory/product-architect.md" },
+    { "id": "open-source-researcher", "name": "open-source-researcher", "role": "Open Source Researcher", "domain": "research", "status": "migrating", "writeScopes": ["research/", "docs/reference/"], "memoryCard": "team/memory/open-source-researcher.md" }
+  ]
+}
