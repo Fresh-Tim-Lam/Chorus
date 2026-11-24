@@ -18,7 +18,8 @@
 | [`export-dsh-transition.mjs`](export-dsh-transition.mjs) | DSH 过渡团队迁移快照导出 | Node 内置模块 |
 | [`chorusd-supervisor.mjs`](chorusd-supervisor.mjs) | **S3-3b-3a** chorusd 极小 supervisor：自动拉起 daemon（指数退避 ≤10s）、计划停止不复活、单实例锁/状态/日志；`--ensure`/`--stop`/`--status` | 需先 `pnpm build`（import `dist/daemon/supervisor/supervisor-control.js`）与 `dist/daemon/main.js` |
 | [`launch-chorus.cmd`](launch-chorus.cmd) | 桌面快捷方式入口：构建 → 用 daemon `--ensure` 等健康（单实例，不额外起 supervisor）→ 启动 Electron 壳；`--no-electron` 只做构建与 daemon 检查，`--no-build` 跳过构建 | Node/pnpm、`node_modules\.bin\electron.cmd`、`dist/daemon/main.js` |
-| [`restart-chorus.cmd`](restart-chorus.cmd) | 一键重启：任意目录双击 → 构建 → 停旧 daemon → 复用 launch 入口；可固定到任务栏/桌面快捷方式 | Node/pnpm、`launch-chorus.cmd` |
+| [`restart-chorus.cmd`](restart-chorus.cmd) | 一键重启：任意目录双击 → 构建 → 停旧 Electron 壳 → 停旧 daemon → 复用 launch 入口；可固定到任务栏/桌面快捷方式 | Node/pnpm、`launch-chorus.cmd`、`stop-chorus-shell.ps1` |
+| [`stop-chorus-shell.ps1`](stop-chorus-shell.ps1) | 只结束本仓库路径的 Electron 进程，不影响其他 Electron 应用 | PowerShell 7 |
 
 ## src-layout 守卫（task-95 B0；B6 收口）
 

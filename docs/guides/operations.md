@@ -30,7 +30,7 @@
 | B0-1 任务板 CLI | `node dist/cli/main.js task create/list/show/claim/complete` | 已实现（2026-11-17，待独立评审 verdict） |
 | N1 orchestration 基准 | `pnpm build && node dist/cli/main.js bench --profile orchestration --runs 3 --out benchmarks/n1/results/<id>` | 已跑通（2026-11-16；fake worker、0 token） |
 | 构建（验收 L4） | `pnpm build` | 已执行通过（2026-11-16） |
-| 一键重启桌面壳 + daemon | 双击 `scripts\restart-chorus.cmd`（或 `cmd /c scripts\restart-chorus.cmd`） | 已实现（2026-11-24）；任意工作目录可用，先停旧 daemon 再启动 |
+| 一键重启桌面壳 + daemon | 双击 `scripts\restart-chorus.cmd`（或 `cmd /c scripts\restart-chorus.cmd`） | 已实现（2026-11-24）；任意工作目录可用，先关旧 Electron 壳、再停旧 daemon、最后启动新壳 |
 | 版本同步 | `pnpm version:sync` | 已实现（改完 `src/version.ts` 后执行） |
 
 > `pnpm-workspace.yaml` 设了 `verifyDepsBeforeRun: false`：受限沙箱下 pnpm 的自动 install 会被子进程管道限制拦截；依赖安装由人显式执行，校验命令只跑 node 脚本。
