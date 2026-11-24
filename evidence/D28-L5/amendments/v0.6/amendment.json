@@ -1,0 +1,21 @@
+{
+  "schema": "chorus/evidence-amendment/v1",
+  "evidenceRoot": "evidence/D28-L5",
+  "taskId": "D28-L5",
+  "version": "v0.6",
+  "createdAt": "2026-11-24T12:23:58.4291397+08:00",
+  "supersedes": ["evidence/D28-L5/amendments/v0.5/schedule.json"],
+  "relation": "extends-scope",
+  "reason": "从两角色批量调度扩展到冻结 roster 全部六角色；v0.1-v0.5 仍有效。",
+  "source": {
+    "path": "src/daemon/commands/task-orchestrator.ts",
+    "sha256": "4183670f343ec97e093fe2ee3cfeb2c6838d71c73b313a7db8208c14cc89ff60",
+    "additional": [
+      { "path": "src/cli/task/create.ts", "sha256": "8c19a0bcbfc30513232a26fc962f3a165ce19a21c554842fed4c1e5d8fdd611d" },
+      { "path": "src/cli/task/args.ts", "sha256": "d8a547c07f95bcc9d68ef97ff411730c860cbc7aae4e425786b96da067bc3b02" },
+      { "path": "src/cli/task/run.ts", "sha256": "1994745e1213df2fc22d5e43af7476b6419b789210f38e5ca4dfa4e1fb94bdc9" },
+      { "path": "src/daemon/commands/task-scheduler.ts", "sha256": "23af8abaaed473c972f693cb080f5f0204a443daaf79880598efc4092e0ff952" }
+    ]
+  },
+  "build": { "head": "0ca5eb3d070ef74a687e6b00f8c4304ccd9850f3" }
+}

@@ -42,4 +42,25 @@ describe('D-149 explicit role task execution', () => {
     expect(result).toMatchObject({ ok: false, code: 'incomplete-runtime-result' });
     expect(new TaskStore({ rootDir, now: () => 1 }).get(task.id)?.status).toBe('in_progress');
   });
+
+  it('retries an incomplete result once before completing', async () => {
+    const rootDir = root();
+    const store = new TaskStore({ rootDir, now: () => 1 });
+    const task = store.create({ id: 'T-ROLE-3', title: '截断任务' });
+    let calls = 0;
+    const result = await runTaskWithRole({
+      rootDir, taskId: task.id, roleId: 'lead', now: () => 2,
+      runtimeFactory: () => ({
+        runLeadTurn: async () => {
+          calls += 1;
+          return calls === 1
+            ? { finalResponse: '', finishReason: 'max-tokens', sessionId: 'fake', durationMs: 1, events: 0, notifications: 0, resumed: false, resumeReason: null }
+            : { finalResponse: 'OK', finishReason: 'stop', sessionId: 'fake', durationMs: 1, events: 0, notifications: 0, resumed: false, resumeReason: null };
+        },
+        close: async () => undefined,
+      }),
+    });
+    expect(result).toMatchObject({ ok: true, retried: true });
+    expect(calls).toBe(2);
+  });
 });

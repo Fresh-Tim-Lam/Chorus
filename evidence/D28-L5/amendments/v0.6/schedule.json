@@ -1,0 +1,44 @@
+{
+  "schema": "chorus/l5-task-schedule-result/v1",
+  "evidenceRoot": "evidence/D28-L5",
+  "taskId": "D28-L5",
+  "phase": "L5",
+  "mode": "real-dsh-sdk-cli-schedule-all-roles",
+  "credential": { "source": ".env copied into isolated workspace", "redacted": true },
+  "env": { "provider": "deepseek-official", "model": "deepseek-v4-flash" },
+  "build": { "head": "0ca5eb3d070ef74a687e6b00f8c4304ccd9850f3" },
+  "target": "chorus task schedule --limit 6 --timeout-ms 60000",
+  "fixtures": [
+    { "path": "src/daemon/commands/task-orchestrator.ts", "sha256": "4183670f343ec97e093fe2ee3cfeb2c6838d71c73b313a7db8208c14cc89ff60" },
+    { "path": "src/cli/task/create.ts", "sha256": "8c19a0bcbfc30513232a26fc962f3a165ce19a21c554842fed4c1e5d8fdd611d" },
+    { "path": "src/cli/task/args.ts", "sha256": "d8a547c07f95bcc9d68ef97ff411730c860cbc7aae4e425786b96da067bc3b02" },
+    { "path": "artifacts/runtime-tasks/T-0001.json", "sha256": "4b4d2f1f69ccfc4b37a29dc1f29abf4a94b7b577f28505d254be23cb7532a5f7", "temporaryWorkspace": true },
+    { "path": "artifacts/runtime-tasks/T-0002.json", "sha256": "1edbe314dc22f008ca2cf9f4d31c97b2e92fee8d2b8dbc704502c3affb900307", "temporaryWorkspace": true },
+    { "path": "artifacts/runtime-tasks/T-0003.json", "sha256": "4787f328c238def7da0c2c547332e4addcb9f58f66f7cb270af0af1e2675aa50", "temporaryWorkspace": true },
+    { "path": "artifacts/runtime-tasks/T-0004.json", "sha256": "ad605efbc53de16891190773ef5238e0b1a8cfeda108eab9d83bf00254918ed1", "temporaryWorkspace": true },
+    { "path": "artifacts/runtime-tasks/T-0005.json", "sha256": "7d55c55c30220c16b17240aad7436aae2dc5b702ff0e4078db2c1aa3865a82e6", "temporaryWorkspace": true },
+    { "path": "artifacts/runtime-tasks/T-0006.json", "sha256": "d958278a89ff470dda36becfef0ab5aa552b307a522dc245c78e0e9f6169a7d2", "temporaryWorkspace": true }
+  ],
+  "assertions": [
+    {
+      "name": "six-roles-all-completed",
+      "pass": true,
+      "roles": [
+        { "taskId": "T-0001", "roleId": "lead", "ownerId": "lead", "status": "completed", "sessionId": "session-3b0bcd67a0ff43d9b2ffff86290cf3bd", "durationMs": 9279, "retried": false },
+        { "taskId": "T-0002", "roleId": "dev-implementer", "ownerId": "dev-implementer", "status": "completed", "sessionId": "session-b989681ed17d40e8bd4750ccc9f76684", "durationMs": 8670, "retried": false },
+        { "taskId": "T-0003", "roleId": "dev-reviewer", "ownerId": "dev-reviewer", "status": "completed", "sessionId": "session-5459d6d6c19e4fb49ac35b1ac1d9fa28", "durationMs": 8306, "retried": false },
+        { "taskId": "T-0004", "roleId": "docs-curator", "ownerId": "docs-curator", "status": "completed", "sessionId": "session-58e1d0a3bcf5480ab5dd0bbdc5052651", "durationMs": 7920, "retried": false },
+        { "taskId": "T-0005", "roleId": "design-lead", "ownerId": "design-lead", "status": "completed", "sessionId": "session-63d0b223a3a94369ab3e3a89ade2cc93", "durationMs": 986, "retried": true },
+        { "taskId": "T-0006", "roleId": "visual-designer", "ownerId": "visual-designer", "status": "completed", "sessionId": "session-03204cda26ff4f538a90a736edb38443", "durationMs": 6840, "retried": false }
+      ]
+    }
+  ],
+  "limitations": [
+    "短提示只读任务，不证明真实复杂任务质量",
+    "部分角色输出为“信息不足”，证明的是路由与完成闭环而非内容充分性",
+    "design-lead 使用了一次 max-tokens 短提示重试，retried=true 已保留",
+    "串行调度，非并发批量",
+    "未证明 GUI、团队自举或用户 L6"
+  ],
+  "createdAt": "2026-11-24T12:23:58.4291397+08:00"
+}

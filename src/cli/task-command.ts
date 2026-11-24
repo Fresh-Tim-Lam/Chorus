@@ -4,15 +4,15 @@
  * 退出码：0 成功；1 业务失败；2 用法错误。
  */
 import { TaskStore, type StoredTask } from '../tasks/task-store.js';
-import { isWorkspaceRelativePath } from '../tasks/workspace-path.js';
-import { normalizeDecisionRefs } from '../contracts/decision/execution-signal.js';
 import { applyTaskCompletionSignals } from '../daemon/decisions/task-completion-signal.js';
 import { taskGateHook } from '../daemon/pre-read/gate-runtime.js';
+import { createTaskFromArgs } from './task/create.js';
+import { lastValue, parseArgs, UsageError, type ParsedArgs } from './task/args.js';
 
 const USAGE = [
   'usage: chorus task <command>',
   '',
-  '  create --title <t> [--acceptance <a>] [--write-scope <p>]... [--decision-ref D-0001]...  创建任务',
+  '  create --title <t> [--acceptance <a>] [--write-scope <p>]... [--decision-ref D-0001]... [--assignee-role <role>]  创建任务',
   '  list [--json]                                                 列出任务',
   '  show <task-id>                                                查看任务详情',
   '  claim <task-id> --agent <name>                                认领任务',
@@ -20,47 +20,6 @@ const USAGE = [
   '',
   'exit code: 0 success / 1 business rejection / 2 usage or argument error',
 ].join('\n');
-
-interface ParsedArgs {
-  positionals: string[];
-  values: Map<string, string[]>;
-  booleans: Set<string>;
-}
-
-class UsageError extends Error {}
-
-function parseArgs(argv: string[], valueFlags: string[], booleanFlags: string[]): ParsedArgs {
-  const values = new Map<string, string[]>();
-  const booleans = new Set<string>();
-  const positionals: string[] = [];
-  let index = 0;
-  while (index < argv.length) {
-    const token = argv[index] ?? '';
-    if (token.startsWith('--')) {
-      if (booleanFlags.includes(token)) {
-        booleans.add(token);
-        index += 1;
-        continue;
-      }
-      if (!valueFlags.includes(token)) throw new UsageError(`unknown flag: ${token}`);
-      const value = argv[index + 1];
-      if (value === undefined || value.startsWith('--')) throw new UsageError(`${token} requires a value`);
-      const bucket = values.get(token) ?? [];
-      bucket.push(value);
-      values.set(token, bucket);
-      index += 2;
-      continue;
-    }
-    positionals.push(token);
-    index += 1;
-  }
-  return { positionals, values, booleans };
-}
-
-function lastValue(parsed: ParsedArgs, flag: string): string | undefined {
-  const bucket = parsed.values.get(flag);
-  return bucket?.[bucket.length - 1];
-}
 
 function requireTaskId(parsed: ParsedArgs, command: string): string {
   if (parsed.positionals.length !== 1) throw new UsageError(`${command} requires exactly one <task-id>`);
@@ -72,29 +31,7 @@ function formatTimestamp(ms: number): string {
 }
 
 function createCommand(store: TaskStore, argv: string[]): void {
-  const parsed = parseArgs(argv, ['--title', '--acceptance', '--write-scope', '--decision-ref'], []);
-  if (parsed.positionals.length > 0) {
-    throw new UsageError(`create takes no positional arguments: ${parsed.positionals.join(' ')}`);
-  }
-  const title = lastValue(parsed, '--title');
-  if (!title || title.trim().length === 0) throw new UsageError('create requires a non-empty --title');
-  // 参数语义错误归 usage（exit 2）：非法 write-scope 不应走到 store 再以业务错误（exit 1）收场。
-  const writeScopes = parsed.values.get('--write-scope') ?? [];
-  for (const scope of writeScopes) {
-    if (!isWorkspaceRelativePath(scope)) {
-      throw new UsageError(`--write-scope must be a workspace-relative path: ${scope}`);
-    }
-  }
-  const decisionRefs = normalizeDecisionRefs(parsed.values.get('--decision-ref'));
-  const suppliedRefs = parsed.values.get('--decision-ref') ?? [];
-  if (decisionRefs.length !== suppliedRefs.length) throw new UsageError('--decision-ref must be a decision id like D-0001');
-  const task = store.create({
-    title,
-    acceptance: lastValue(parsed, '--acceptance'),
-    writeScopes,
-    decisionRefs,
-  });
-  console.log(`created ${task.id}: ${task.title}`);
+  createTaskFromArgs(store, argv);
 }
 
 function listCommand(store: TaskStore, argv: string[]): void {

@@ -25,6 +25,10 @@
 
 放在 `task/` 子目录而不是 CLI 根层，既守 G3 根文件数，也让“任务板管理”和“任务执行”职责分离。CLI 只做参数与输出，不复制执行语义。
 
+- [`args.ts`](args.ts)：共享参数解析；
+- [`create.ts`](create.ts)：create 实现，含 `--assignee-role` 冻结 roster 校验；
+- [`run.ts`](run.ts)：run/schedule 分发。
+
 ## 约束
 
 退出码：0 成功、1 执行失败、2 用法错误；不打印 key/token；正式长期证据走 `evidence/`，执行中间结果写 workspace-relative `artifacts/runtime-tasks/`。
