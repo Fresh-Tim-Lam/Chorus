@@ -1,0 +1,19 @@
+{
+  "schema": "chorus/evidence-amendment/v1",
+  "evidenceRoot": "evidence/D28-L5",
+  "taskId": "D28-L5",
+  "version": "v0.4",
+  "createdAt": "2026-11-24T08:37:59.7524423+08:00",
+  "supersedes": ["evidence/D28-L5/amendments/v0.3/role-pool.json"],
+  "relation": "extends-scope",
+  "reason": "补充真实 DSH 显式角色任务执行；v0.1-v0.3 仍有效。",
+  "source": {
+    "path": "src/cli/task/run.ts",
+    "sha256": "47ac55e9ff3f21844a4edfd9312bf53d482cd05bae97658876fadbef8aeedef6",
+    "additional": {
+      "path": "src/daemon/commands/task-orchestrator.ts",
+      "sha256": "cabac438a055de10c22037492cb4a2c486e8c5673ae67e3f5427af78a4e85ade"
+    }
+  },
+  "build": { "head": "649f662f4952a363fd80dc8f4ed619a02bad714a" }
+}

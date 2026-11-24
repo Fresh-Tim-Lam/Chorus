@@ -1,0 +1,52 @@
+{
+  "schema": "chorus/l5-explicit-task-run/v1",
+  "evidenceRoot": "evidence/D28-L5",
+  "taskId": "D28-L5",
+  "phase": "L5",
+  "mode": "real-dsh-sdk-cli",
+  "credential": { "source": ".env copied into isolated workspace", "redacted": true },
+  "env": { "provider": "deepseek-official", "model": "deepseek-v4-flash" },
+  "build": { "head": "649f662f4952a363fd80dc8f4ed619a02bad714a" },
+  "target": "chorus task run --id T-0001 --role dev-implementer",
+  "fixtures": [
+    {
+      "path": "src/cli/task/run.ts",
+      "sha256": "47ac55e9ff3f21844a4edfd9312bf53d482cd05bae97658876fadbef8aeedef6"
+    },
+    {
+      "path": "src/daemon/commands/task-orchestrator.ts",
+      "sha256": "cabac438a055de10c22037492cb4a2c486e8c5673ae67e3f5427af78a4e85ade"
+    },
+    {
+      "path": "artifacts/runtime-tasks/T-0001.json",
+      "sha256": "3d8ceaed12c70ed15f4407aea6e362cfd6cccea11498af2b80316f4c322de37e",
+      "temporaryWorkspace": true
+    }
+  ],
+  "assertions": [
+    {
+      "name": "task-claimed-executed-and-completed",
+      "pass": true,
+      "observed": {
+        "taskId": "T-0001",
+        "roleId": "dev-implementer",
+        "status": "completed",
+        "revision": 2,
+        "attempts": 1,
+        "ownerId": "dev-implementer",
+        "evidencePath": "artifacts/runtime-tasks/T-0001.json",
+        "finishReason": "completed",
+        "sessionId": "session-87d2246f6645440a98bc92d10fe9e5b9",
+        "durationMs": 9269,
+        "toolCalls": 0
+      }
+    }
+  ],
+  "limitations": [
+    "单任务、单角色、只读单轮",
+    "无 UI 与自动选人",
+    "无并发任务调度",
+    "未证明用户 L6"
+  ],
+  "createdAt": "2026-11-24T08:37:59.7524423+08:00"
+}
