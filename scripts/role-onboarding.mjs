@@ -1,5 +1,6 @@
 /** D-175：生成角色派发接入包，让角色规范进入派发上下文。 */
-import { existsSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -61,12 +62,34 @@ export function buildOnboardingPacket({ rootDir = process.cwd(), roleId, taskId 
   ].join('\n');
 }
 
+export function buildDispatchEntry({ rootDir = process.cwd(), roleId, taskId = '', now = () => new Date().toISOString(), proposedMode = 'standard' } = {}) {
+  const manifest = loadManifest(rootDir);
+  const role = manifest.roles[roleId];
+  if (!role) throw new Error(`unknown role: ${roleId}`);
+  const packet = buildOnboardingPacket({ rootDir, roleId, taskId });
+  return {
+    ts: now(), actor: 'lead', phase: 'lead-onboarding', target: roleId,
+    desc: 'role onboarding packet attached; not an actual spawn',
+    ...(taskId ? { task: taskId } : {}),
+    proposedMode, writeScopes: role.writeScopes,
+    onboardingSha256: `sha256:${createHash('sha256').update(packet).digest('hex')}`,
+  };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const role = process.argv[2];
-  const task = process.argv[3] ?? '';
-  if (!role) { console.error('usage: node scripts/role-onboarding.mjs <role> [task-id]'); process.exitCode = 2; }
+  const task = process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3] : '';
+  const append = process.argv.includes('--append-dispatch');
+  if (!role) { console.error('usage: node scripts/role-onboarding.mjs <role> [task-id] [--append-dispatch]'); process.exitCode = 2; }
   else {
-    try { console.log(buildOnboardingPacket({ roleId: role, taskId: task })); }
-    catch (error) { console.error(error instanceof Error ? error.message : String(error)); process.exitCode = 2; }
+    try {
+      const packet = buildOnboardingPacket({ roleId: role, taskId: task });
+      if (append) {
+        const entry = buildDispatchEntry({ roleId: role, taskId: task });
+        appendFileSync(path.join(process.cwd(), 'team/dispatch-log.jsonl'), `${JSON.stringify(entry)}\n`);
+        console.error(`[onboarding] appended lead-onboarding for ${role}: ${entry.onboardingSha256}`);
+      }
+      console.log(packet);
+    } catch (error) { console.error(error instanceof Error ? error.message : String(error)); process.exitCode = 2; }
   }
 }

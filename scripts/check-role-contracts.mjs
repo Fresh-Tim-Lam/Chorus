@@ -37,6 +37,7 @@ for (const role of ROLES) {
   if (manifest.roles[role].spec !== `team/roles/${role}.md`) findings.push(`manifest ${role}.spec 不一致`);
 }
 if (!existsSync(path.join(ROOT, 'scripts/role-onboarding.mjs'))) findings.push('scripts/role-onboarding.mjs 不存在');
+else if (!read('scripts/role-onboarding.mjs').includes('buildDispatchEntry')) findings.push('role-onboarding.mjs 缺 buildDispatchEntry');
 const mission = read('team/mission-contract.md');
 for (const marker of ['开发团队', '运行时任务团队', '用户拍板项']) {
   if (!mission.includes(marker)) findings.push(`team/mission-contract.md 缺 ${marker}`);
