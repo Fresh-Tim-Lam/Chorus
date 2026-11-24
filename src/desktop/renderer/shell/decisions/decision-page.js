@@ -1,5 +1,6 @@
 /** UI-65 DecisionPage：单一选项 radio group + 控制面 IPC 拍板；离线只读、成功只读保留 tab。 */
 import { escapeHtml } from '../../render-utils.js';
+import { openFileReference } from '../content/file-reference.js';
 import { renderDecisionDetail } from '../../decisions-view.js';
 import { evidenceOpenIntent } from './evidence-intent.js';
 import { evidenceRefFromAnchor } from './evidence-binding.js';
@@ -241,7 +242,7 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
     });
     if (intent.action !== 'open') { setMessage(intent.message, intent.tone); return; }
     try {
-      onOpenFile(intent.file);
+      openFileReference(onOpenFile, intent.file);
       if (intent.notice) setMessage(intent.notice.message, intent.notice.tone);
     } catch (error) {
       setMessage(`文件页打开失败：${error instanceof Error ? error.message : String(error)}`, 'error');

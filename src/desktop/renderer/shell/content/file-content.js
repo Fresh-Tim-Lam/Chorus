@@ -7,6 +7,7 @@ import { cacheKey as previewCacheKey, getCachedPreview, setCachedPreview } from 
 import { mountB3ForFile } from '../../reading/memoria-preview/b3/views.js';
 import { mountLargeFileView, readerToolbarMarkup } from '../../reading/memoria-preview/b3/reader-toolbar.js';
 import { createFileLocate } from './file-locate.js';
+import { openFileReference } from './file-reference.js';
 
 const DOCUMENT_MODULE_URL = '/document/index.js';
 const LARGE_MARKDOWN_BYTES = 256 * 1024;
@@ -233,7 +234,7 @@ export function mountFileContent(tab, { workspace = {}, onOpenFile = () => undef
       const href = docLink.getAttribute('data-doc-link') ?? '';
       const resolved = resolveDocLink(path, href);
       if (!resolved) return;
-      onOpenFile({ kind: 'file', workspaceId: tab.workspaceId ?? workspace?.workspace?.id ?? workspace?.id, path: resolved, title: basename(resolved) });
+      openFileReference(onOpenFile, { workspaceId: tab.workspaceId ?? workspace?.workspace?.id ?? workspace?.id, path: resolved, title: basename(resolved) });
     }
   };
 

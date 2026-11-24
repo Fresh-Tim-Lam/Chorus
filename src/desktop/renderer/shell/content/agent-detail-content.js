@@ -4,6 +4,7 @@ import { escapeHtml } from '../../render-utils.js';
 import { loadFamilyCatalog } from '../architecture/architecture-catalog.js';
 import { declaredAgentCatalog } from '../agent-catalog.js';
 import { icon } from '../../ui/primitives.js';
+import { openFileReference } from './file-reference.js';
 const MAX_TEXT_LENGTH = 4000;
 const POLL_MS = 1200;
 const TERMINAL = new Set(['completed', 'failed']);
@@ -235,7 +236,7 @@ export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () =
     const button = event.target instanceof Element ? event.target.closest('[data-agent-file-path]') : null;
     if (!button) return;
     const workspaceId = tab.workspaceId ?? workspace.id ?? 'chorus';
-    onOpenFile({ kind: 'file', workspaceId, path: button.getAttribute('data-agent-file-path') ?? '', title: button.textContent ?? '' });
+    openFileReference(onOpenFile, { workspaceId, path: button.getAttribute('data-agent-file-path') ?? '', title: button.textContent ?? '' });
   });
   void api.getWorkspaceTree('', 1).then((data) => {
     if (disposed || !fileList) return;

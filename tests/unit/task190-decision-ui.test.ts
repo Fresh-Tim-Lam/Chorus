@@ -80,7 +80,7 @@ describe('task-190 UI-67 证据文件页内打开 + 自由填写卡片', () => {
     expect(contentView).toContain('mountDecisionPage(tab, { workspace, onOpenFile, onReady, onError })');
     expect(page).toContain("anchor.getAttribute('data-decision-evidence-path')");
     expect(page).toContain('event.preventDefault()');
-    expect(page).toContain('onOpenFile(intent.file)');
+    expect(page).toContain('openFileReference(onOpenFile, intent.file)');
     expect(page).not.toContain('window.open');
     expect(decisionsView).not.toContain('target="_blank"');
   });

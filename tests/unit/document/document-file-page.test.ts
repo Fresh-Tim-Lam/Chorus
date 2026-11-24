@@ -28,7 +28,7 @@ describe('FilePage Markdown 阅读接线', () => {
     expect(viewer).toContain('scrollIntoView');
     expect(viewer).toContain("a[data-doc-link]");
     expect(viewer).toContain('resolveDocLink(path, href)');
-    expect(viewer).toContain('onOpenFile({ kind: \'file\'');
+    expect(viewer).toContain('openFileReference(onOpenFile,');
     expect(contentView).toContain('mountFileContent(tab, { workspace, onOpenFile, onReady, onError })');
   });
 
