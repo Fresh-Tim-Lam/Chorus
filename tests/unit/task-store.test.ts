@@ -125,9 +125,9 @@ describe('TaskStore persistence', () => {
     }
     expect(store.get('T-0001')?.status).toBe('in_progress');
 
-    const accepted = store.complete('T-0001', 'agent-a', ['src/tasks/task-store.ts', 'src\\tasks\\board.jsonl']);
+    const accepted = store.complete('T-0001', 'agent-a', ['src/tasks/task-store.ts', 'src\\tasks\\workspace-path.ts']);
     expect(accepted.ok).toBe(true);
-    expect(accepted.task?.evidence).toEqual(['src/tasks/task-store.ts', 'src/tasks/board.jsonl']);
+    expect(accepted.task?.evidence).toEqual(['src/tasks/task-store.ts', 'src/tasks/workspace-path.ts']);
   });
 
   it('persists write scopes and completion evidence across restart', () => {

@@ -3,5 +3,5 @@ import { TaskStore } from '../../tasks/task-store.js';
 import { taskGateHook } from '../pre-read/gate-runtime.js';
 
 export function createExecutionTaskStore(rootDir: string, now?: () => number): TaskStore {
-  return new TaskStore({ rootDir, now, gateHook: taskGateHook(rootDir, 'worker') });
+  return new TaskStore({ rootDir, now, gateHook: taskGateHook(rootDir, 'worker'), evidenceRootDir: rootDir });
 }

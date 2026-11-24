@@ -39,6 +39,8 @@ export interface TaskStoreOptions {
   /** 时间来源（测试注入），默认 Date.now；生产路径必须是真实时间。 */
   now?: () => number;
   gateHook?: TaskGateHook;
+  /** 证据文件解析根目录；默认 process.cwd，测试可用仓库根而 board 落临时目录。 */
+  evidenceRootDir?: string;
 }
 
 export interface TaskOperationResult {
@@ -72,6 +74,7 @@ export class TaskStore {
   private readonly lockTimeoutMs: number | undefined;
   private readonly lockStaleMs: number | undefined;
   private readonly gateHook?: TaskGateHook;
+  private readonly evidenceRootDir: string;
   private readonly tasks = new Map<string, StoredTask>();
   private seq = 0;
 
@@ -89,6 +92,7 @@ export class TaskStore {
     this.lockTimeoutMs = options.lockTimeoutMs;
     this.lockStaleMs = options.lockStaleMs;
     this.gateHook = options.gateHook;
+    this.evidenceRootDir = path.resolve(options.evidenceRootDir ?? process.cwd());
     this.now = options.now ?? Date.now;
     this.events = new EventLog(this.eventsFile);
     this.load();
@@ -179,6 +183,9 @@ export class TaskStore {
           return this.rejectCompletion(task, agentId, `invalid-evidence-path:${String(item)}`);
         }
         normalized.push(normalizeWorkspacePath(item));
+      }
+      for (const item of normalized) {
+        if (!existsSync(path.resolve(this.evidenceRootDir, item))) return this.rejectCompletion(task, agentId, `missing-evidence-file:${item}`);
       }
       const gate = this.gateHook?.(task, 'complete');
       if (gate?.blocked) return this.rejectCompletion(task, agentId, `pre-read:${gate.reason ?? 'blocked'}`);

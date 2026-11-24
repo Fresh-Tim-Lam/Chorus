@@ -89,7 +89,7 @@ describe('Pre-Read Gate A1–A5', () => {
   it('A6 blocks claim/complete when the configured source is unreadable', () => {
     const rootDir = root();
     writeConfig(rootDir, roleConfig());
-    const store = new TaskStore({ rootDir, now: () => 1, gateHook: taskGateHook(rootDir, 'worker') });
+    const store = new TaskStore({ rootDir, now: () => 1, gateHook: taskGateHook(rootDir, 'worker'), evidenceRootDir: rootDir });
     const task = store.create({ id: 'T-GATE-1', title: '任务' });
     const claimed = store.claim(task.id, 'worker');
     expect(claimed.ok).toBe(false);
