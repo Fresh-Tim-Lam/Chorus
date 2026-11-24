@@ -49,6 +49,7 @@ L12. 文件粒度：文件夹承载高一级语义，文件只承载一个可命
 | 实验预注册与结论 | [`docs/experiments/experiment-log.md`](docs/experiments/experiment-log.md) | 实验负责人 / Lead |
 | 评审流程细节 | [`docs/conventions/review-protocol.md`](docs/conventions/review-protocol.md) | 评审协调员（Ask First） |
 | 成员与生态位 | 本文件 §2 / §7.3 + 任务板成员表 | Lead |
+| 角色专属规范 | [`team/roles/`](team/roles/README.md)；运行时团队见 [`team/mission-contract.md`](team/mission-contract.md) | 各角色 owner / Lead |
 | 派发记录 | [`team/dispatch-log.jsonl`](team/dispatch-log.jsonl)（append-only） | Lead（追加） |
 | 任务板 | 共享任务系统（后续由 Chorus harness 提供） | 各 owner |
 | 计划 / 决策 / 开放问题 | [`todo/`](todo/README.md)（`plan.md`、`decisions.md`、`requests.md`） | 需求解读角色 |
@@ -119,7 +120,7 @@ L12. 文件粒度：文件夹承载高一级语义，文件只承载一个可命
 | 验收 L3 | 索引：`verify`（索引 / ADR / 模块 README / 测试） | 提交前；**先 `index --write`** | AOCI / 索引事实源 |
 | 验收 L4 | 构建：`pnpm build` | 改了构建链 | 当轮报告 / 证据 |
 | 验收 L5 | 真实 DSH 会话剧本：逐步断言 + 截图/日志 | 任何交互/团队行为改动 | 真实会话证据目录；**mock ≠ 真实会话** |
-| 验收 L6 | 用户点检 | 交互/视觉/团队行为改动，**Agent 不得替代** | 用户确认只写 `evidence/` 与 `todo/plan.md`，不在本文件记状态；已通过项不重复索要 |
+| 验收 L6 | 用户点检 | 交互/视觉/团队行为改动，**Agent 不得替代** | 用户确认只写 `evidence/` 与 `todo/plan.md`，不在本文件记状态；已确认项不重复索要 |
 
 **铁律**：① 索引先于 verify；② 自报全绿必须贴输出；③ mock/单测 ≠ 真实会话；④ 基线数字随新增更新，不得只写「全绿」。
 

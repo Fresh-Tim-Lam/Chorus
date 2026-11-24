@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+/** D-174：角色规范与 AGENTS 元规范边界守卫。 */
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const ROLES = ['lead', 'dev-implementer', 'dev-reviewer', 'docs-curator', 'todo-curator', 'slow-leader', 'design-lead', 'visual-designer'];
+const REQUIRED = ['## 职责', '## 边界', '## 必读', '## 写域', '## 验收', '## 交接'];
+const read = (relative) => readFileSync(path.join(ROOT, relative), 'utf8');
+const findings = [];
+
+function checkRoleContract(role, content) {
+  return REQUIRED.filter((heading) => !content.includes(heading)).map((heading) => `team/roles/${role}.md 缺 ${heading}`);
+}
+
+if (process.argv.includes('--selftest')) {
+  const caught = checkRoleContract('fake', '## 职责\n## 边界\n## 必读\n## 写域\n## 验收\n');
+  if (!caught.some((finding) => finding.includes('## 交接'))) {
+    console.error('role contracts selftest FAILED: missing heading not detected');
+    process.exit(1);
+  }
+  console.log('role contracts selftest OK: missing heading detected');
+  process.exit(0);
+}
+
+const rolesReadme = read('team/roles/README.md');
+for (const role of ROLES) {
+  const file = `team/roles/${role}.md`;
+  if (!existsSync(path.join(ROOT, file))) { findings.push(`${file} 不存在`); continue; }
+  findings.push(...checkRoleContract(role, read(file)));
+  if (!rolesReadme.includes(`${role}.md`)) findings.push(`team/roles/README.md 未索引 ${role}`);
+}
+const mission = read('team/mission-contract.md');
+for (const marker of ['开发团队', '运行时任务团队', '用户拍板项']) {
+  if (!mission.includes(marker)) findings.push(`team/mission-contract.md 缺 ${marker}`);
+}
+const agents = read('AGENTS.md');
+const section = agents.slice(agents.indexOf('## 4.'), agents.indexOf('## 6.'));
+for (const marker of ['当前状态', '已跑通', '已通过', '已实现']) {
+  if (section.includes(marker)) findings.push(`AGENTS §4/§5 不应写过程状态：${marker}`);
+}
+
+if (findings.length) {
+  console.error('role contracts check failed:');
+  for (const finding of findings) console.error(`  - ${finding}`);
+  process.exit(1);
+}
+console.log(`role contracts OK: ${ROLES.length} roles + mission contract; AGENTS remains meta-only`);

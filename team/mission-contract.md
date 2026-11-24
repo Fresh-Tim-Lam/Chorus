@@ -1,0 +1,40 @@
+# Chorus 运行时任务团队 Mission Contract（草稿）
+
+> **用途**：约束 **Chorus 运行时任务团队**，不约束造 Chorus 的开发团队；后者仍看 `AGENTS.md` 与 `team/roles/`。
+> **目标读者**：Chorus 运行时 Lead、任务团队成员、用户。
+> **关联文档**：[`README.md`](README.md)、[`roles/README.md`](roles/README.md)、[`../../AGENTS.md`](../../AGENTS.md)（仅说明不适用运行时团队）、[`../../docs/conventions/lexicon.md`](../../docs/conventions/lexicon.md)。
+> **状态**：draft；`chorus-dev` 当前仍 `status=migrating`，是否切 active 需用户拍板。
+
+## 职责
+
+运行时任务团队负责在 Chorus 内执行具体 mission：任务拆解、角色池执行、证据落盘、验收回链、上下文交接。
+
+## 边界
+
+不把开发团队的 `AGENTS.md` 当运行时团队契约；不在没有 mission 上下文时自举；不把“会话能建”写成“团队已 active”。
+
+## 必读
+
+冻结 roster/manifest、当前 mission 卡、任务板、证据根、runtime 配置；每个成员还读自己对应的角色规范或运行时角色说明。
+
+## 写域
+
+运行时 `.chorus/`、mission evidence、被授权的工作区路径；不得改开发团队元规范或用户决策事实源。
+
+## 验收
+
+六角色真实会话、显式/并发任务执行、证据可复核、失败可见、User checkpoint 单独列出；active 前需用户确认。
+
+## 交接
+
+每次任务完成写 evidence 与 handoff packet；成员状态走 runtime session 文件；语义歧义升级用户而不是自行解释。
+
+## 用户拍板项
+
+```text
+chorus-dev 是否从 migrating 切 active
+运行时代理写域与成员权限
+是否允许完全自主接单
+```
+
+未拍板前本文件只作设计草稿，不作为 active 授权。

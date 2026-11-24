@@ -10,6 +10,8 @@
 |---|---|---|
 | [`dispatch-log.jsonl`](dispatch-log.jsonl) | spawn / message / retire / done / lead-spawn / lead-verdict 流水 | 只追加，不改写 |
 | [`memory/`](memory/README.md) | 每个成员一张有界记忆卡 `<member>.md` | 任务完成 / 退役时追加；注入带「先验证再采信」 |
+| [`roles/`](roles/README.md) | 开发团队各角色专属规范与接入包 | 角色 owner 维护；AGENTS 不替代角色规范 |
+| [`mission-contract.md`](mission-contract.md) | Chorus 运行时任务团队契约草稿；不适用开发团队 | 用户拍板前不作为 active 授权 |
 
 ## 纪律
 

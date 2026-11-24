@@ -20,6 +20,7 @@
 | [`launch-chorus.cmd`](launch-chorus.cmd) | 桌面快捷方式入口：构建 → 用 daemon `--ensure` 等健康（单实例，不额外起 supervisor）→ 启动 Electron 壳；`--no-electron` 只做构建与 daemon 检查，`--no-build` 跳过构建 | Node/pnpm、`node_modules\.bin\electron.cmd`、`dist/daemon/main.js` |
 | [`restart-chorus.cmd`](restart-chorus.cmd) | 一键重启：任意目录双击 → 构建 → 停旧 Electron 壳 → 停旧 daemon → 复用 launch 入口；可固定到任务栏/桌面快捷方式 | Node/pnpm、`launch-chorus.cmd`、`stop-chorus-shell.ps1` |
 | [`stop-chorus-shell.ps1`](stop-chorus-shell.ps1) | 只结束本仓库路径的 Electron 进程，不影响其他 Electron 应用 | PowerShell 7 |
+| [`check-role-contracts.mjs`](check-role-contracts.mjs) | D-174 角色规范守卫：8 个角色文件/必填段落/索引、mission contract、AGENTS 元规范不写过程状态；`--selftest` 注入缺段落 | Node 内置模块 |
 
 ## src-layout 守卫（task-95 B0；B6 收口）
 
