@@ -3,10 +3,15 @@ setlocal
 set "ROOT=%~dp0.."
 cd /d "%ROOT%"
 
+set "SKIP_BUILD="
+if /I "%~1"=="--no-build" set "SKIP_BUILD=1" & shift
+if defined SKIP_BUILD goto :ensure
+
 echo [Chorus] building...
 call pnpm build
 if errorlevel 1 goto :failed
 
+:ensure
 echo [Chorus] ensuring chorusd...
 node "%ROOT%\dist\daemon\main.js" --ensure
 if errorlevel 1 goto :failed
