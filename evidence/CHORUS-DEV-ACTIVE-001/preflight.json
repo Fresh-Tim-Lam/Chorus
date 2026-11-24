@@ -1,0 +1,17 @@
+{
+  "schema": "chorus/one-way-door-preflight/v1",
+  "operation": "chorus-dev migrating -> active",
+  "createdAt": "2026-11-24T20:31:04.0442289+08:00",
+  "head": "5b1c2f3adb2ffae6ef8de6f06ee83ead9c621e01",
+  "workspaceBefore": { "path": ".chorus/workspace.json", "sha256": "2dafbd00dc5de75ffc6def377733601e617101e3af1750a9ecc896a05ff6a6ff" },
+  "checks": {
+    "rollbackPath": "PASS: revert switch commit or restore workspace.before.json; no historical roster deleted",
+    "dirtyTree": "ATTRIBUTED: remaining uncommitted files are DSH runtime artifacts (commands/events/dispatch/memory/trajectory/annotations/decisions) and user words capture; no uncommitted source code after 5b1c2f3",
+    "headRecorded": "PASS",
+    "baselineFrozen": "PASS: evidence/EXP-006 12/12; pnpm test 133/901; check/build clean",
+    "premortem": "PASS: three failure modes with responses in premortem.md",
+    "segments": "PASS: preflight commit, switch commit, post-gate evidence commit",
+    "humanConfirmation": "PASS: user said '切active' on 2026-11-24"
+  },
+  "decision": "GO"
+}

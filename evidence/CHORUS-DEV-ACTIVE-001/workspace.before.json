@@ -1,0 +1,96 @@
+{
+  "schema": "chorus/workspace/v1",
+  "id": "chorus",
+  "name": "Chorus",
+  "root": ".",
+  "status": "active",
+  "developmentTeam": [
+    {
+      "id": "lead",
+      "name": "Lead",
+      "role": "Lead",
+      "domain": "coordination",
+      "status": "active",
+      "source": "dsh-transition-2026-11-18"
+    },
+    {
+      "id": "dev-implementer",
+      "name": "dev-implementer",
+      "role": "Implementer",
+      "domain": "core",
+      "status": "active",
+      "source": "dsh-transition-2026-11-18"
+    },
+    {
+      "id": "dev-reviewer",
+      "name": "dev-reviewer",
+      "role": "Reviewer",
+      "domain": "review",
+      "status": "active",
+      "source": "dsh-transition-2026-11-18"
+    },
+    {
+      "id": "docs-curator",
+      "name": "docs-curator",
+      "role": "Docs Curator",
+      "domain": "docs",
+      "status": "active",
+      "source": "dsh-transition-2026-11-18"
+    },
+    {
+      "id": "design-lead",
+      "name": "design-lead",
+      "role": "Art Director",
+      "domain": "brand",
+      "status": "active",
+      "source": "dsh-transition-2026-11-18"
+    },
+    {
+      "id": "visual-designer",
+      "name": "visual-designer",
+      "role": "Visual Designer",
+      "domain": "visual",
+      "status": "active",
+      "source": "dsh-transition-2026-11-18"
+    },
+    {
+      "id": "todo-curator",
+      "name": "todo-curator",
+      "role": "Requirements Curator",
+      "domain": "requirements",
+      "status": "active",
+      "source": "team-expansion-2026-11-19"
+    },
+    {
+      "id": "slow-leader",
+      "name": "slow-leader",
+      "role": "Slow Leader",
+      "domain": "architecture",
+      "status": "active",
+      "source": "team-expansion-2026-11-19"
+    }
+  ],
+  "taskTeams": [
+    {
+      "id": "chorus-dev",
+      "name": "chorus-dev",
+      "status": "migrating",
+      "source": "dsh-transition-2026-11-18",
+      "members": [
+        "lead",
+        "dev-implementer",
+        "dev-reviewer",
+        "docs-curator",
+        "design-lead",
+        "visual-designer"
+      ],
+      "notes": "S3-1 冻结自 DSH 过渡开发团队；S3-2 用 DSH SDK 重建角色 session 后，由 Lead 裁决把 status 切到 active（迁移清单见 docs/migration/dsh-transition-2026-11-18/）。"
+    }
+  ],
+  "notes": [
+    "S2 种子：当前 developmentTeam 是 DSH 过渡开发团队；taskTeams 初为空，S2 只做只读展示。",
+    "S3 迁移：建立任务团队后导入任务/记忆卡/历史事件并替换本 roster；届时旧 DSH 任务板不再作为真相源。",
+    "本文件是 tracked seed（.chorus/workspace.json），不是运行时临时文件；成员变更需同步 AGENTS.md 团队事实与任务板成员表。",
+    "S3-1 冻结：DSH 过渡团队（6 人）已冻结到 docs/migration/dsh-transition-2026-11-18/（manifest/roster/memory 摘要/task board 快照/dispatch 计数），taskTeams 注册 chorus-dev（status=migrating，6 members）；DSH task board 全量历史、active sessions、工具权限未迁移（见 parity-report）。"
+  ]
+}
