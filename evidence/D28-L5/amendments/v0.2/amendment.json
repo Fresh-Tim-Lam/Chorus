@@ -1,0 +1,16 @@
+{
+  "schema": "chorus/evidence-amendment/v1",
+  "evidenceRoot": "evidence/D28-L5",
+  "taskId": "D28-L5",
+  "version": "v0.2",
+  "createdAt": "2026-11-24T08:29:43.0701002+08:00",
+  "supersedes": ["evidence/D28-L5/result.json"],
+  "relation": "extends-scope",
+  "reason": "补充真实 DSH 角色池并发会话证据；v0.1 单会话证据仍有效。",
+  "source": {
+    "path": "artifacts/real-dsh-smoke/role-pool.mjs",
+    "sha256": "b79a53c870eab360f6659c918f05d5808741df4a94512de59063e9c835b860b7",
+    "temporary": true
+  },
+  "build": { "head": "65b47558d3a276e8c494e19fee50204417c59fa0" }
+}

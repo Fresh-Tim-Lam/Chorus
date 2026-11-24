@@ -1,0 +1,35 @@
+{
+  "schema": "chorus/l5-role-pool-result/v1",
+  "evidenceRoot": "evidence/D28-L5",
+  "taskId": "D28-L5",
+  "phase": "L5",
+  "mode": "real-dsh-sdk-role-pool",
+  "credential": { "source": ".env", "redacted": true },
+  "env": { "provider": "deepseek-official", "model": "deepseek-v4-flash" },
+  "build": { "head": "65b47558d3a276e8c494e19fee50204417c59fa0" },
+  "target": "RolePool with frozen roster, three concurrent read-only role sessions",
+  "fixtures": [
+    {
+      "path": "artifacts/real-dsh-smoke/role-pool.mjs",
+      "sha256": "b79a53c870eab360f6659c918f05d5808741df4a94512de59063e9c835b860b7"
+    }
+  ],
+  "assertions": [
+    {
+      "name": "three-roles-concurrent-read-only",
+      "pass": true,
+      "roles": [
+        { "roleId": "lead", "finalResponse": "LEAD-OK", "finishReason": "completed", "sessionId": "session-769406ad48454021a687119aa7820717", "durationMs": 4650, "permissionMode": "read-only" },
+        { "roleId": "dev-implementer", "finalResponse": "DEV-IMPLEMENTER-OK", "finishReason": "completed", "sessionId": "session-e3da74fdc59e4db3adbc6a53760415de", "durationMs": 5051, "permissionMode": "read-only" },
+        { "roleId": "dev-reviewer", "finalResponse": "DEV-REVIEWER-OK", "finishReason": "completed", "sessionId": "session-1890e63e5a5a475facbfad96ec6027b2", "durationMs": 5412, "permissionMode": "read-only" }
+      ]
+    }
+  ],
+  "limitations": [
+    "仅三角色，非六角色全量",
+    "提示为只读短回复，无工具调用",
+    "未证明 Electron GUI 与任务调度链",
+    "未证明用户 L6"
+  ],
+  "createdAt": "2026-11-24T08:29:43.0701002+08:00"
+}
