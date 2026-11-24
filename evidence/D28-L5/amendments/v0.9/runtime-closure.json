@@ -1,0 +1,54 @@
+{
+  "schema": "chorus/runtime-closure/v1",
+  "evidenceRoot": "evidence/D28-L5",
+  "build": { "head": "c9aa1d3f3532436050bb62e774c0eae8fb9aa7a5" },
+  "items": [
+    {
+      "id": "R1",
+      "title": "stale daemon detection and upgrade",
+      "pass": true,
+      "sources": [
+        { "path": "src/daemon/lifecycle/build/fingerprint.ts", "sha256": "732e4b07b1f9cf162a05b654f7c87d290a2246074d56c22c689ebf754785c569" },
+        { "path": "src/daemon/lifecycle/daemon-control.ts", "sha256": "57bb862b1c74c15db18076d2edcd7f50944ea94b5859d14c5004c1465ff9ed25" }
+      ],
+      "observed": "real stale daemon pid=43856 with missing buildFingerprint was drained and replaced by pid=32728"
+    },
+    {
+      "id": "R2",
+      "title": "old Electron shell restart integrity",
+      "pass": true,
+      "sources": [
+        { "path": "scripts/stop-chorus-shell.ps1", "sha256": "61288930443ba774a8121b2219130be4992ce1de81b30ada9940ab916e2464fc" },
+        { "path": "scripts/restart-chorus.cmd", "sha256": "04028418e4675a1bd1cffe5d89aa2b5b9dace03ae743493891b1f7b61452809f" }
+      ],
+      "observed": "stop-chorus-shell.ps1 terminated 4 stale shell processes; user confirmed withdrawn Tasks UI absent after restart"
+    },
+    {
+      "id": "R3",
+      "title": "task board base closure",
+      "pass": true,
+      "sources": [
+        { "path": "src/tasks/task-store.ts", "sha256": "2a822b53c7aed456b96cc9147015b181a3974a7975f0c62fa6662e10c46f6204" },
+        { "path": "src/metrics/event-recovery.ts", "sha256": "c103c7eefabd40b92cf6300eaf3d37a06241dac524b866ec92e33ba995dcad91" }
+      ],
+      "observed": "evidence existence, recovered completion event idempotence, and stale-snapshot claim/complete lock boundary are covered by tests"
+    },
+    {
+      "id": "R4",
+      "title": "governance audit status alignment",
+      "pass": true,
+      "observed": "AGENTS §5 A1/A2/A3/A6/A7/A8 marked implemented; A4/A5 explicitly skipped, not claimed as passed"
+    }
+  ],
+  "gates": {
+    "pnpm test": "130 files / 896 tests passed",
+    "pnpm check": "OK; shared navigation OK: NAV1-NAV8 clean",
+    "pnpm build": "OK"
+  },
+  "limitations": [
+    "No user L6 or user decision item is resolved here",
+    "No team active self-bootstrap claim",
+    "A4/A5 remain skipped and are not reported as passed"
+  ],
+  "createdAt": "2026-11-24T16:49:24.0280428+08:00"
+}

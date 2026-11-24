@@ -1,0 +1,11 @@
+{
+  "schema": "chorus/evidence-amendment/v1",
+  "evidenceRoot": "evidence/D28-L5",
+  "taskId": "D28-L5",
+  "version": "v0.9",
+  "createdAt": "2026-11-24T16:49:24.0280428+08:00",
+  "supersedes": ["evidence/D28-L5/amendments/v0.8/integration.json"],
+  "relation": "extends-scope",
+  "reason": "补充运行时收尾 R1-R4 的正式证据；v0.1-v0.8 仍有效。",
+  "build": { "head": "c9aa1d3f3532436050bb62e774c0eae8fb9aa7a5" }
+}
