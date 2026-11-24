@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -31,5 +31,25 @@ describe('D-178 OpenAI-compatible runtime', () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+
+  it('archives a legacy DSH session instead of corrupting or overwriting it', async () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'oa-legacy-'));
+    try {
+      mkdirSync(path.join(root, '.chorus', 'runtime'), { recursive: true });
+      const sessionFile = path.join(root, '.chorus', 'runtime', 'lead-session.json');
+      writeFileSync(sessionFile, JSON.stringify({ schema: 'chorus/lead-session/v1', sessionId: 'legacy' }));
+      const runtime = new OpenAiCompatRuntime({
+        repoRoot: root, model: 'hy4-flash', env: { TENCENT_TOKENHUB_API_KEY: 'test-key-123456' },
+        sessionFile: '.chorus/runtime/lead-session.json',
+        fetchImpl: (async () => ({ ok: true, status: 200, text: async () => JSON.stringify({ choices: [{ message: { content: 'OK' }, finish_reason: 'stop' }] }) })) as unknown as typeof fetch,
+        now: () => 1,
+      });
+      const turn = await runtime.runLeadTurn('测试旧 session 迁移');
+      expect(turn.finalResponse).toBe('OK');
+      expect(readdirSync(path.dirname(sessionFile)).some((file) => file.startsWith('lead-session.json.legacy-'))).toBe(true);
+      expect(existsSync(sessionFile)).toBe(true);
+      await runtime.close();
+    } finally { rmSync(root, { recursive: true, force: true }); }
   });
 });

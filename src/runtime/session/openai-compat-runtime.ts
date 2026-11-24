@@ -9,7 +9,7 @@ const DEFAULT_BASE_URL = 'https://tokenhub.tencentmaas.com/v1/chat/completions';
 const DEFAULT_KEY_ENV = 'TENCENT_TOKENHUB_API_KEY';
 
 interface SessionMessage { role: 'system' | 'user' | 'assistant'; content: string }
-interface SessionFile { schema: string; id: string; messages: SessionMessage[]; updatedAt: number }
+interface SessionFile { schema: string; id: string; messages: SessionMessage[]; updatedAt: number; legacySessionArchived?: string }
 
 export interface OpenAiCompatRuntimeOptions {
   repoRoot: string;
@@ -64,11 +64,11 @@ export class OpenAiCompatRuntime implements LeadRuntime {
     if (!existsSync(this.sessionFile)) return { schema: SESSION_SCHEMA, id: `oa-${Date.now()}`, messages: [], updatedAt: 0 };
     try {
       const value = JSON.parse(readFileSync(this.sessionFile, 'utf8')) as SessionFile;
-      if (value?.schema !== SESSION_SCHEMA || !Array.isArray(value.messages)) throw new Error('bad schema');
-      return value;
-    } catch {
-      throw new DshRuntimeError('protocol', `openai session corrupt: ${this.sessionFile}`);
-    }
+      if (value?.schema === SESSION_SCHEMA && Array.isArray(value.messages)) return value;
+    } catch { /* 旧 schema/损坏文件统一归档，不覆盖 */ }
+    const backup = `${this.sessionFile}.legacy-${Date.now()}`;
+    renameSync(this.sessionFile, backup);
+    return { schema: SESSION_SCHEMA, id: `oa-${Date.now()}`, messages: [], updatedAt: 0, legacySessionArchived: backup };
   }
 
   private save(session: SessionFile): void {
