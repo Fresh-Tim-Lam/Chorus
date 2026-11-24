@@ -114,3 +114,13 @@ export function loadRoles(repoRoot: string): RoleDefinition[] {
   }
   return roles;
 }
+
+/** D-162：冻结角色 id 校验的唯一入口，避免 CLI/HTTP 各写一份 roster 映射。 */
+export function isFrozenRoleId(repoRoot: string, roleId: unknown): roleId is string {
+  return typeof roleId === 'string' && loadRoles(repoRoot).some((role) => role.id === roleId);
+}
+
+/** D-162：对外公开的只读角色视图，避免调用方自行 map 完整 RoleDefinition。 */
+export function publicRoleViews(repoRoot: string): Array<Pick<RoleDefinition, 'id' | 'name' | 'role' | 'domain'>> {
+  return loadRoles(repoRoot).map(({ id, name, role, domain }) => ({ id, name, role, domain }));
+}

@@ -57,6 +57,8 @@
 | 运行时消息提交 | `postRuntimeMessage` (`shell/runtime/post-runtime-message.js`) | Agent composer（活跃）；legacy runtime/sessions UI 仅保留 | NAV3：`api.postRuntimeMessage(...)` 只允许 api/helper/legacy | 已收口；D-156 |
 | 决策生命周期事件 | `emitDecision*` (`shell/decisions/events/decision-events.js`) | DecisionPage；sidebar/review ack 只监听 | NAV4：禁止 `new CustomEvent('chorus:decision-')` | 已收口；D-156 |
 | 文件读取 | `api.getWorkspaceFile` (`renderer/api.js`) | FilePage、citation | NAV5：禁止直接 `fetch('/api/workspace/file')` | 已收口；D-156 |
+| 执行 store 装配 | `createExecutionTaskStore` (`daemon/commands/task-store-factory.ts`) | CLI task、orchestrator | NAV6：禁止直接 `taskGateHook(...)` | 已收口；D-162 |
+| 冻结角色校验/视图 | `isFrozenRoleId` / `publicRoleViews` (`runtime/pool/roles.ts`) | CLI create/run、HTTP roles/run | NAV7：禁止直接 `loadRoles(...).map(...)` | 已收口；D-162 |
 
 ## 4. 依赖
 
@@ -81,3 +83,4 @@
 | 日期 | 变更 |
 |---|---|
 | 2026-11-24 | 初版：登记文件打开、定位、决策动作、运行时消息、事件、文件读取；确立 SDB 定义与三层防线。 |
+| 2026-11-24 | A3 第一批：登记执行 store 装配与冻结角色校验，新增 NAV6/NAV7。 |

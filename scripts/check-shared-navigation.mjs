@@ -10,6 +10,9 @@ const FILE_LOCATE = 'src/desktop/renderer/shell/content/file-locate.js';
 const RUNTIME_MESSAGE = 'src/desktop/renderer/shell/runtime/post-runtime-message.js';
 const DECISION_EVENTS = 'src/desktop/renderer/shell/decisions/events/decision-events.js';
 const API = 'src/desktop/renderer/api.js';
+const GATE_RUNTIME = 'src/daemon/pre-read/gate-runtime.ts';
+const TASK_STORE_FACTORY = 'src/daemon/commands/task-store-factory.ts';
+const ROLES = 'src/runtime/pool/roles.ts';
 const LEGACY_RUNTIME_UI = 'src/desktop/renderer/runtime-ui.js';
 const LEGACY_SESSIONS_UI = 'src/desktop/renderer/sessions-ui.js';
 const RULES = [
@@ -18,6 +21,8 @@ const RULES = [
   { id: 'NAV3', re: /api\.postRuntimeMessage\s*\(/, allow: [API, RUNTIME_MESSAGE, LEGACY_RUNTIME_UI, LEGACY_SESSIONS_UI], detail: 'direct runtime message; use postRuntimeMessage()' },
   { id: 'NAV4', re: /new CustomEvent\(['"]chorus:decision-/, allow: [DECISION_EVENTS], detail: 'hand-built decision event; use emitDecision*()' },
   { id: 'NAV5', re: /fetch\(['"`]\/api\/workspace\/file/, allow: [], detail: 'direct workspace file fetch; use api.getWorkspaceFile()' },
+  { id: 'NAV6', re: /taskGateHook\s*\(/, allow: [GATE_RUNTIME, TASK_STORE_FACTORY], detail: 'direct gate hook wiring; use createExecutionTaskStore()' },
+  { id: 'NAV7', re: /loadRoles\([^)]*\)\.map\s*\(/, allow: [ROLES], detail: 'direct role view mapping; use publicRoleViews()/isFrozenRoleId()' },
 ];
 
 function walk(dir) {
@@ -47,14 +52,16 @@ function selftest() {
     'api.postRuntimeMessage("x", "user");',
     "new CustomEvent('chorus:decision-resolved');",
     "fetch('/api/workspace/file?path=x');",
+    "taskGateHook(rootDir, 'worker');",
+    'loadRoles(rootDir).map((role) => role.id);',
   ].join('\n'));
-  const expected = ['NAV1', 'NAV2', 'NAV3', 'NAV4', 'NAV5'];
+  const expected = ['NAV1', 'NAV2', 'NAV3', 'NAV4', 'NAV5', 'NAV6', 'NAV7'];
   const missing = expected.filter((id) => !caught.some((finding) => finding.includes(id)));
   if (missing.length) {
     console.error(`shared navigation selftest FAILED: ${missing.join(', ')}`);
     process.exit(1);
   }
-  console.log('shared navigation selftest OK: NAV1-NAV5 detected');
+  console.log('shared navigation selftest OK: NAV1-NAV7 detected');
   process.exit(0);
 }
 
@@ -65,4 +72,4 @@ if (findings.length) {
   for (const finding of findings) console.error(`  - ${finding}`);
   process.exit(1);
 }
-console.log('shared navigation OK: NAV1-NAV5 clean');
+console.log('shared navigation OK: NAV1-NAV7 clean');

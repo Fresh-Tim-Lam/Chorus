@@ -5,7 +5,7 @@
  */
 import { TaskStore, type StoredTask } from '../tasks/task-store.js';
 import { applyTaskCompletionSignals } from '../daemon/decisions/task-completion-signal.js';
-import { taskGateHook } from '../daemon/pre-read/gate-runtime.js';
+import { createExecutionTaskStore } from '../daemon/commands/task-store-factory.js';
 import { createTaskFromArgs } from './task/create.js';
 import { lastValue, parseArgs, UsageError, type ParsedArgs } from './task/args.js';
 
@@ -138,7 +138,7 @@ export function runTaskCommand(argv: string[]): void {
     return;
   }
   try {
-    const store = new TaskStore({ gateHook: taskGateHook(process.cwd(), 'worker') });
+    const store = createExecutionTaskStore(process.cwd());
     handler(store, rest);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

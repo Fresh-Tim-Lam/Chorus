@@ -2,7 +2,7 @@
 import { createDefaultSliceFactories } from '../../daemon/commands/slice-factories.js';
 import { runTaskWithRole } from '../../daemon/commands/task-orchestrator.js';
 import { MAX_SCHEDULE_CONCURRENCY, scheduleReadyTasks } from '../../daemon/commands/task-scheduler.js';
-import { loadRoles } from '../../runtime/pool/roles.js';
+import { isFrozenRoleId, publicRoleViews } from '../../runtime/pool/roles.js';
 
 const RUN_USAGE = 'usage: chorus task run --id <task-id> --role <roster-role-id> [--timeout-ms <n>]';
 const SCHEDULE_USAGE = `usage: chorus task schedule [--limit <n>] [--concurrency 1-${MAX_SCHEDULE_CONCURRENCY}] [--timeout-ms <n>]`;
@@ -27,9 +27,9 @@ async function runTask(argv: string[]): Promise<void> {
   const taskId = values?.get('--id')?.trim() ?? '';
   const roleId = values?.get('--role')?.trim() ?? '';
   const timeoutMs = positiveInt(values?.get('--timeout-ms'));
-  const validRoles = new Set(loadRoles(process.cwd()).map((role) => role.id));
-  if (!values || !taskId || !roleId || !validRoles.has(roleId) || (values.has('--timeout-ms') && timeoutMs === undefined)) {
-    console.error(RUN_USAGE); console.error(`valid roles: ${[...validRoles].join(', ')}`); process.exitCode = 2; return;
+  const validRoleIds = publicRoleViews(process.cwd()).map((role) => role.id);
+  if (!values || !taskId || !roleId || !isFrozenRoleId(process.cwd(), roleId) || (values.has('--timeout-ms') && timeoutMs === undefined)) {
+    console.error(RUN_USAGE); console.error(`valid roles: ${validRoleIds.join(', ')}`); process.exitCode = 2; return;
   }
   const factories = createDefaultSliceFactories(process.cwd());
   try {

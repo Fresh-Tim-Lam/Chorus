@@ -3,7 +3,7 @@ import type { IncomingMessage } from 'node:http';
 import { createDefaultSliceFactories } from '../../commands/slice-factories.js';
 import { runTaskWithRole, type TaskRunResult } from '../../commands/task-orchestrator.js';
 import { MAX_SCHEDULE_CONCURRENCY, scheduleReadyTasks, type ScheduledTaskResult } from '../../commands/task-scheduler.js';
-import { loadRoles } from '../../../runtime/pool/roles.js';
+import { isFrozenRoleId, publicRoleViews } from '../../../runtime/pool/roles.js';
 import type { SliceRuntimeFactories } from '../../../runtime/slice/runtime-slice.js';
 import { readJsonBody } from '../api-http.js';
 
@@ -31,7 +31,7 @@ export async function handleTaskExecutionRoutes(options: TaskExecutionRouteOptio
   const isRoles = pathname === '/api/roles';
   if (!runMatch && !isSchedule && !isRoles) return null;
   if (options.draining) return error(503, 'daemon-draining', options.drainReason ?? 'daemon is shutting down');
-  if (isRoles) return method === 'GET' ? { status: 200, body: loadRoles(options.rootDir).map(({ id, name, role, domain }) => ({ id, name, role, domain })) } : error(405, 'method-not-allowed');
+  if (isRoles) return method === 'GET' ? { status: 200, body: publicRoleViews(options.rootDir) } : error(405, 'method-not-allowed');
   if (method !== 'POST') return error(405, 'method-not-allowed');
 
   let parsed: unknown;
@@ -47,9 +47,8 @@ export async function handleTaskExecutionRoutes(options: TaskExecutionRouteOptio
   if (runMatch) {
     let taskId: string;
     try { taskId = decodeURIComponent(runMatch[1] ?? ''); } catch { return error(400, 'bad-request'); }
-    const validRoles = new Set(loadRoles(options.rootDir).map((role) => role.id));
     const roleId = typeof payload.roleId === 'string' ? payload.roleId : '';
-    if (!taskId || !validRoles.has(roleId)) return error(400, 'invalid-task-or-role', `role must be one of ${[...validRoles].join(', ')}`);
+    if (!taskId || !isFrozenRoleId(options.rootDir, roleId)) return error(400, 'invalid-task-or-role', `role must be one of ${publicRoleViews(options.rootDir).map((role) => role.id).join(', ')}`);
     const result: TaskRunResult = await runTaskWithRole({ rootDir: options.rootDir, taskId, roleId, runtimeFactory, now: options.now, timeoutMs });
     return { status: result.ok ? 200 : 422, body: { ...result, schema: 'chorus/task-run-http-result/v1' } };
   }

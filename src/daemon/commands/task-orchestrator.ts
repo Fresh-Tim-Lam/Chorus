@@ -5,8 +5,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { LeadRuntime, LeadTurnResult } from '../../runtime/session/dsh-runtime.js';
-import { TaskStore, type StoredTask } from '../../tasks/task-store.js';
-import { taskGateHook } from '../pre-read/gate-runtime.js';
+import type { StoredTask } from '../../tasks/task-store.js';
+import { createExecutionTaskStore } from './task-store-factory.js';
 
 export interface TaskRunResult {
   ok: boolean;
@@ -46,7 +46,7 @@ ${(task.writeScopes ?? []).join(', ') || '（无）'}
 export async function runTaskWithRole(options: TaskRunOptions): Promise<TaskRunResult> {
   const rootDir = path.resolve(options.rootDir);
   const now = options.now ?? Date.now;
-  const store = new TaskStore({ rootDir, now, gateHook: taskGateHook(rootDir, 'worker') });
+  const store = createExecutionTaskStore(rootDir, now);
   const current = store.get(options.taskId);
   if (!current) return { ok: false, code: 'not-found', detail: `unknown task ${options.taskId}` };
   const claimed = store.claim(options.taskId, options.roleId);
