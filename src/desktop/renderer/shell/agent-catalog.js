@@ -46,24 +46,20 @@ export function findAgent(agentId, workspace = {}) {
   return runtimeAgents.find((agent) => agent.id === agentId) ?? declaredAgentCatalog(workspace).find((agent) => agent.id === agentId) ?? null;
 }
 
-/** 按 agent.workspaceId 分组：team/shared 独立；每个 workspace 一组，当前工作区排第一。 */
+/** 按 workspace 分组：taskTeam 成员归入当前 workspace，shared 独立。 */
 export function groupAgents(agents, workspaceName, options = {}) {
   const items = Array.isArray(agents) ? agents : [];
   const workspaceList = Array.isArray(options.workspaceList) ? options.workspaceList : [];
-  const workspaceAgents = items.filter((agent) => agent.scope === 'workspace');
-  const ids = [...new Set(workspaceAgents.map((agent) => agent.workspaceId).filter(Boolean))];
   const currentId = options.currentWorkspaceId
     ?? workspaceList.find((workspace) => workspace.name === workspaceName)?.id
-    ?? ids.find((id) => id.toLowerCase() === String(workspaceName).toLowerCase())
-    ?? ids[0]
-    ?? 'workspace';
+    ?? String(workspaceName || 'chorus');
+  const normalized = items.map((agent) => (agent.scope === 'team' ? { ...agent, workspaceId: currentId } : agent));
+  const workspaceAgents = normalized.filter((agent) => agent.scope !== 'shared');
+  const ids = [...new Set(workspaceAgents.map((agent) => agent.workspaceId).filter(Boolean))];
   if (!ids.includes(currentId)) ids.unshift(currentId);
   const orderedIds = [currentId, ...ids.filter((id) => id !== currentId).sort((left, right) => left.localeCompare(right, 'en'))];
   const displayName = (id) => workspaceList.find((workspace) => workspace.id === id)?.name ?? (id === currentId ? workspaceName : titleCase(id));
-  const teamItems = items.filter((agent) => agent.scope === 'team');
-  const teamId = teamItems[0]?.teamId ?? 'chorus-dev';
   return [
-    ...(teamItems.length ? [{ id: 'team', title: `任务团队 · ${teamId}`, empty: '暂无任务团队成员', items: teamItems }] : []),
     { id: 'shared', title: '上层共享 Agent · 全族', empty: '暂无共享 Agent', items: items.filter((agent) => agent.scope === 'shared') },
     ...orderedIds.map((id) => {
       const current = id === currentId;

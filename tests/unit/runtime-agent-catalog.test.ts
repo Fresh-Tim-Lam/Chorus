@@ -10,8 +10,9 @@ describe('D-185 runtime agent catalog', () => {
     expect(agents).toHaveLength(12);
     expect(agents[0]).toMatchObject({ id: 'lead', scope: 'team', source: 'runtime', teamId: 'chorus-dev' });
     const groups = groupAgents(agents, 'Chorus', { currentWorkspaceId: 'chorus' });
-    expect(groups[0]).toMatchObject({ id: 'team', title: '任务团队 · chorus-dev' });
-    expect(groups[0].items).toHaveLength(12);
+    const workspaceGroup = groups.find((group) => group.id === 'workspace');
+    expect(workspaceGroup?.title).toBe('当前工作区 · Chorus');
+    expect(workspaceGroup?.items).toHaveLength(12);
     expect(findAgent('open-source-researcher')?.source).toBe('runtime');
   });
 });
