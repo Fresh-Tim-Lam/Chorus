@@ -27,6 +27,18 @@
 
 新增或改名角色必须更新本索引、`scripts/check-role-contracts.mjs` 和派发记录；角色规范不得写易变验收状态。
 
+机器目录：
+
+```text
+manifest.json
+```
+
+派发接入包生成：
+
+```bash
+node scripts/role-onboarding.mjs <role> [task-id]
+```
+
 ## 角色索引
 
 | 角色 | 规范 |

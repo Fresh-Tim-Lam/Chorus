@@ -30,6 +30,13 @@ for (const role of ROLES) {
   findings.push(...checkRoleContract(role, read(file)));
   if (!rolesReadme.includes(`${role}.md`)) findings.push(`team/roles/README.md 未索引 ${role}`);
 }
+const manifest = JSON.parse(read('team/roles/manifest.json'));
+if (manifest?.schema !== 'chorus/role-manifest/v1') findings.push('team/roles/manifest.json schema 无效');
+for (const role of ROLES) {
+  if (!manifest?.roles?.[role]) { findings.push(`manifest 缺角色 ${role}`); continue; }
+  if (manifest.roles[role].spec !== `team/roles/${role}.md`) findings.push(`manifest ${role}.spec 不一致`);
+}
+if (!existsSync(path.join(ROOT, 'scripts/role-onboarding.mjs'))) findings.push('scripts/role-onboarding.mjs 不存在');
 const mission = read('team/mission-contract.md');
 for (const marker of ['开发团队', '运行时任务团队', '用户拍板项']) {
   if (!mission.includes(marker)) findings.push(`team/mission-contract.md 缺 ${marker}`);
