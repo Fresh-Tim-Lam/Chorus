@@ -1,0 +1,27 @@
+# AGENT-UI-ANNOTATIONS-001 — Agent UI 新批注实现证据
+
+> **用途**：记录用户新批注状态点、Session 详情与 Markdown 渲染的处理结果。
+> **目标读者**：用户、Lead、评审员。
+> **关联文档**：[`../../todo/decisions.md`](../../todo/decisions.md) D-194/D-195/D-196、[`../../docs/design/0023-agent-runtime-status.md`](../../docs/design/0023-agent-runtime-status.md)、[`../../docs/design/0024-agent-session-detail.md`](../../docs/design/0024-agent-session-detail.md)。
+> **状态**：正式证据，created 2026-11-24。
+
+## 职责
+
+- `result.json`：三个批注的最终状态、API 输出与门禁；
+- 本 README：索引。
+
+## 边界
+
+CDP 自动点击详情两次超时；API 与单测已验证，不把 CDP 点击写成通过。状态来自 queue/slice events，未记录即 unknown。
+
+## 依赖
+
+`/api/runtime/status`、`/api/runtime/events/:id`、Markdown renderer、slice events。
+
+## 设计取舍
+
+一屏一命令，旧记录折叠为历史；过程只展示可证事件，不伪造思考链/工具调用。
+
+## 约束
+
+append-only；不记录 API key；批注未关闭的用户点检项仍以用户确认关闭为准。

@@ -1,0 +1,29 @@
+{
+  "schema": "chorus/agent-ui-annotations/v1",
+  "id": "AGENT-UI-ANNOTATIONS-001",
+  "createdAt": "2026-11-24T23:51:05.3504964+08:00",
+  "head": "57e76847962bf31a6a4180090317ecc8adb6d22d",
+  "sources": [
+    { "path": "src/runtime/session/runtime-status.ts", "sha256": "e2126fe68cc97a3a5998af86bcc06c5d02ce4a9a370ed8a81897d97785d314b4" },
+    { "path": "src/desktop/renderer/shell/content/command-process.js", "sha256": "9a3b71668de7b94228b1ef13d97abcb02b0dbdeee152e25613d4e1936c3a0f5c" }
+  ],
+  "annotations": {
+    "ann-mwuu9tmx-42e38bdc": { "note": "怎么没有markdown渲染", "status": "fixed-in-c2932f6; marked resolved; user confirmation pending" },
+    "ann-mwuuapk4-f4e7456f": { "note": "显示运行状态", "status": "implemented via /api/runtime/status + status dots" },
+    "ann-mwuucrfl-b8780d49": { "note": "一屏一个/旧的裱起来/思考与工具过程", "status": "implemented as one-command detail + archive + evidence-backed process timeline" }
+  },
+  "apiChecks": {
+    "runtimeStatus": [
+      { "roleId": "lead", "status": "completed", "source": "slice-events:fast-leader.completed" },
+      { "roleId": "dev-implementer", "status": "completed", "source": "slice-events:worker.completed" },
+      { "roleId": "dev-reviewer", "status": "unknown", "source": "slice-events:slow-leader.skipped" }
+    ],
+    "commandProcess": "C-0050 returned 6 events: slice.started / fast-leader.completed / slow-leader.skipped / worker.started / worker.completed / slice.completed"
+  },
+  "gates": "pnpm test 136 files/907 tests; pnpm check clean; NAV1-NAV11 clean",
+  "boundaries": [
+    "CDP click-to-detail timed out twice; not claimed as pass",
+    "process timeline shows only recorded events; no fabricated thinking/tool calls",
+    "user must confirm visual result in GUI"
+  ]
+}
