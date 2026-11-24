@@ -104,7 +104,11 @@ export class OpenAiCompatRuntime implements LeadRuntime {
       if (!response.ok) throw new Error(`HTTP ${response.status}: ${text}`);
       const body = JSON.parse(text) as { choices?: Array<{ message?: { content?: unknown }; finish_reason?: unknown }> };
       const content = body?.choices?.[0]?.message?.content;
-      if (typeof content !== 'string' || content.trim() === '') throw new Error('no assistant content in response');
+      if (typeof content !== 'string' || content.trim() === '') {
+        const choice = body?.choices?.[0];
+        const reasoning = (choice?.message as { reasoning_content?: unknown } | undefined)?.reasoning_content;
+        throw new Error(`no assistant content in response; finish_reason=${String(choice?.finish_reason ?? 'unknown')}; reasoning_present=${typeof reasoning === 'string' && reasoning.length > 0}`);
+      }
       session.messages.push({ role: 'assistant', content });
       session.updatedAt = (this.options.now?.() ?? Date.now());
       this.save(session);
