@@ -12,9 +12,9 @@
 |---|---|---|---|---|
 | A1 | GUI 任务执行入口 | 在现有 desktop renderer 增加最小入口：选择 ready 任务与角色，调用 task run/schedule 的 IPC/控制面；不重做大型面板 | **已完成（2026-11-24）**：Tasks 侧栏 tab + daemon `/api/roles`、`/api/tasks/:id/run`、`/api/tasks/schedule`；126 files/887 tests + check/build 全绿。GUI smoke 被已运行的 Chorus 实例占用而未重跑，L6 待用户点检 | 不需要实现，完成后请用户 L6 点检 |
 | A2 | 并发批量调度 | `task-scheduler` 支持有界并发（默认 1，显式并发上限），写域冲突/同角色 session 状态可见；串行仍是默认安全路径 | **已完成（2026-11-24）**：concurrency 1–4；仅不同角色 + 写域不相交同波；结果按原顺序；fake harness maxActive=2；真实 DSH 两任务并发证据 `evidence/D28-L5/amendments/v0.7/`；126 files/891 tests + check/build 全绿 | 不需要 |
-| A3 | 剩余 SDB 风险巡查 | 按 `shared-behavior-registry.md` 扫描非 renderer 层（daemon/decisions/tasks/CLI）的同类散写；每发现一类先加机器检查再修 | check 新增规则有 selftest；台账状态更新 | 不需要 |
-| A4 | 正式证据与状态收口 | 把 A1–A3 的真实验证写入 `evidence/`，append-only；更新架构 overview 与计划状态 | 证据 SHA 可复核；不写真实运行数据污染；门禁全绿 | 不需要 |
-| A5 | 用户暂停点清单 | 汇总 L6、EXP-003 Q1–Q8、chorus-dev active、11 条产品 pending 决策 | 清单只列问题，不替用户裁决 | 需要 |
+| A3 | 剩余 SDB 风险巡查 | 按 `shared-behavior-registry.md` 扫描非 renderer 层（daemon/decisions/tasks/CLI）的同类散写；每发现一类先加机器检查再修 | **第一批完成（2026-11-24）**：执行 store 装配与冻结角色校验已收口；NAV6/NAV7 有 selftest；台账已更新。未声称未来 SDB 清零 | 不需要 |
+| A4 | 正式证据与状态收口 | 把 A1–A3 的真实验证写入 `evidence/`，append-only；更新架构 overview 与计划状态 | **已完成（2026-11-24）**：`evidence/D28-L5/amendments/v0.8/`；126 files/891 tests + check/build 全绿；计划状态已同步 | 不需要 |
+| A5 | 用户暂停点清单 | 汇总 L6、EXP-003 Q1–Q8、chorus-dev active、11 条产品 pending 决策 | **in_progress**：清单只列问题，不替用户裁决 | 需要 |
 
 **执行顺序**：A1 → A2 → A3 → A4 → A5。每完成一项立即跑 `pnpm test`、`pnpm check`、`pnpm build` 并更新本节状态。
 

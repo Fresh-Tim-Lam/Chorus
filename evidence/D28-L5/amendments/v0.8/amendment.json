@@ -1,0 +1,11 @@
+{
+  "schema": "chorus/evidence-amendment/v1",
+  "evidenceRoot": "evidence/D28-L5",
+  "taskId": "D28-L5",
+  "version": "v0.8",
+  "createdAt": "2026-11-24T13:48:29.3844851+08:00",
+  "supersedes": ["evidence/D28-L5/amendments/v0.7/schedule.json"],
+  "relation": "extends-scope",
+  "reason": "补充自主计划 A1-A3 的集成证据；v0.1-v0.7 仍有效。",
+  "build": { "head": "a5a383533ff64c2767382001aee0be6953d9d9d8" }
+}

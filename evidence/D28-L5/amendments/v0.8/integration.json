@@ -1,0 +1,48 @@
+{
+  "schema": "chorus/autonomous-plan-integration/v1",
+  "evidenceRoot": "evidence/D28-L5",
+  "plan": "todo/plan.md#current-autonomous-plan-2026-11-24",
+  "build": { "head": "a5a383533ff64c2767382001aee0be6953d9d9d8" },
+  "items": [
+    {
+      "id": "A1",
+      "title": "GUI task execution sidebar",
+      "pass": true,
+      "sources": [
+        { "path": "src/daemon/http/tasks/execution-routes.ts", "sha256": "0b449d30c11500a3257e8d03d18e877ec7b22f936aff8b8e4cec09f01c78d0ae" },
+        { "path": "src/desktop/renderer/shell/tasks/task-sidebar.js", "sha256": "89dcb9adbd51a8cba7b5616bade7905c7f615c9fba768df66872119b6408e9d9" },
+        { "path": "src/desktop/renderer/api.js", "sha256": "6449d957ecf8f83558b1a9a08ecd150b39f8dfe8557f75cbd3c36d71d89aef13" }
+      ],
+      "verification": ["task-execution-api.test.ts", "task-sidebar-ui.test.ts"]
+    },
+    {
+      "id": "A2",
+      "title": "bounded concurrency scheduler",
+      "pass": true,
+      "sources": [{ "path": "src/daemon/commands/task-scheduler.ts", "sha256": "1b762768352b4371316c53ddfbb39e0078d430984902faab3bb93db996a0a386" }],
+      "verification": ["task-scheduler.test.ts maxActive=2", "evidence/D28-L5/amendments/v0.7/schedule.json"]
+    },
+    {
+      "id": "A3",
+      "title": "non-renderer SDB batch",
+      "pass": true,
+      "sources": [
+        { "path": "src/daemon/commands/task-store-factory.ts", "sha256": "b1d76b511ef1895ce897c90b3000dba97b809196f6ff3af18b33eb1a33d8ee5e" },
+        { "path": "src/runtime/pool/roles.ts", "sha256": "6f60e017cb4d4072cb91a888995ab9a3b8e7acb7e30942ceda11c16b41923a0e" },
+        { "path": "scripts/check-shared-navigation.mjs", "sha256": "c572de3a5b4cf3075886aeb6c1b40d2098b12fb387dea57e957f85fc60c5c9b8" }
+      ],
+      "verification": ["NAV1-NAV7 selftest detected", "check shared navigation clean"]
+    }
+  ],
+  "gates": {
+    "pnpm test": "126 files / 891 tests passed",
+    "pnpm check": "OK; shared navigation OK: NAV1-NAV7 clean",
+    "pnpm build": "OK"
+  },
+  "limitations": [
+    "A1 GUI smoke was blocked by an already running Chorus instance; L6 remains user-owned",
+    "A3 covers the first discovered non-renderer batch, not every future SDB",
+    "No user decision item is resolved by this evidence"
+  ],
+  "createdAt": "2026-11-24T13:48:29.3844851+08:00"
+}
