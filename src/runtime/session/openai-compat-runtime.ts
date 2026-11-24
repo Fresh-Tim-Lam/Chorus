@@ -103,12 +103,11 @@ export class OpenAiCompatRuntime implements LeadRuntime {
       const text = await response.text();
       if (!response.ok) throw new Error(`HTTP ${response.status}: ${text}`);
       const body = JSON.parse(text) as { choices?: Array<{ message?: { content?: unknown }; finish_reason?: unknown }> };
-      const content = body?.choices?.[0]?.message?.content;
-      if (typeof content !== 'string' || content.trim() === '') {
-        const choice = body?.choices?.[0];
-        const reasoning = (choice?.message as { reasoning_content?: unknown } | undefined)?.reasoning_content;
-        throw new Error(`no assistant content in response; finish_reason=${String(choice?.finish_reason ?? 'unknown')}; reasoning_present=${typeof reasoning === 'string' && reasoning.length > 0}`);
-      }
+      const choice = body?.choices?.[0];
+      const reasoning = (choice?.message as { reasoning_content?: unknown } | undefined)?.reasoning_content;
+      let content = typeof choice?.message?.content === 'string' ? choice.message.content.trim() : '';
+      if (!content && typeof reasoning === 'string' && reasoning.trim()) content = `[reasoning-only] ${reasoning.trim().slice(0, 2000)}`;
+      if (!content) throw new Error(`no assistant content in response; finish_reason=${String(choice?.finish_reason ?? 'unknown')}; reasoning_present=false`);
       session.messages.push({ role: 'assistant', content });
       session.updatedAt = (this.options.now?.() ?? Date.now());
       this.save(session);

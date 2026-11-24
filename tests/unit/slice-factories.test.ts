@@ -20,7 +20,7 @@ describe('D28 slice factory wiring', () => {
     const fast = factories.fastRuntimeFactory!();
     const sameFast = factories.fastRuntimeFactory!();
     const worker = factories.workerRuntimeFactory!();
-    expect(sameFast).toBe(fast);
+    expect(sameFast).not.toBe(fast); expect(sameFast.getInfo()).toMatchObject(fast.getInfo());
     expect(worker).not.toBe(fast);
     expect(fast.getInfo()).toMatchObject({ provider: config.defaults.provider, model: config.defaults.model });
     await factories.close?.();

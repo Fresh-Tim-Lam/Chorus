@@ -52,4 +52,19 @@ describe('D-178 OpenAI-compatible runtime', () => {
       await runtime.close();
     } finally { rmSync(root, { recursive: true, force: true }); }
   });
+
+  it('returns a visible reasoning-only fallback instead of an empty failure', async () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'oa-reasoning-'));
+    try {
+      const runtime = new OpenAiCompatRuntime({
+        repoRoot: root, model: 'hy4-flash', env: { TENCENT_TOKENHUB_API_KEY: 'test-key-123456' },
+        fetchImpl: (async () => ({ ok: true, status: 200, text: async () => JSON.stringify({ choices: [{ message: { content: '', reasoning_content: '思考内容' }, finish_reason: 'length' }] }) })) as unknown as typeof fetch,
+        now: () => 1,
+      });
+      const turn = await runtime.runLeadTurn('测试推理降级');
+      expect(turn.finalResponse).toContain('[reasoning-only]');
+      expect(turn.finalResponse).toContain('思考内容');
+      await runtime.close();
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
 });

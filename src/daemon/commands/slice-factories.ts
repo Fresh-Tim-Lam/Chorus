@@ -2,10 +2,10 @@
  * 生产切片 runtime 工厂：把 D28 角色池和 Pre-Read Gate 接到 S3-3c 单 worker 切片。
  * 只创建工厂；不启动 harness、不发网络请求。provider/model 来自 .chorus/runtime.json。
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { loadRuntimeConfig } from '../../config/runtime.js';
-import { RolePool } from '../../runtime/pool/pool.js';
+import { createRoleSession } from '../../runtime/pool/role-session.js';
 import { DSH_LEAD_DEFAULTS, type HarnessFactory } from '../../runtime/session/dsh-runtime.js';
 import type { SliceRuntimeFactories } from '../../runtime/slice/runtime-slice.js';
 import type { WorkerPrereadContext } from '../../runtime/slice/worker-prompt.js';
@@ -25,10 +25,20 @@ export function createDefaultSliceFactories(repoRoot: string, harnessFactory?: H
     maxTokens = config.defaults.max_output_tokens;
     timeoutMs = config.defaults.task_wall_timeout_ms;
   }
-  let pool: RolePool | null = null;
-  const getPool = (): RolePool => {
-    pool ??= new RolePool({ repoRoot: rootDir, provider, model, maxTokens, timeoutMs, harnessFactory, env });
-    return pool;
+  const workspaceFile = path.join(rootDir, '.chorus', 'workspace.json');
+  let roleIds = ['lead', 'dev-implementer', 'dev-reviewer'];
+  if (existsSync(workspaceFile)) {
+    try {
+      const raw = JSON.parse(readFileSync(workspaceFile, 'utf8')) as { taskTeams?: Array<{ id?: string; status?: string; members?: unknown }> };
+      const active = raw.taskTeams?.find((team) => team.id === 'chorus-dev' && team.status === 'active');
+      if (Array.isArray(active?.members) && active.members.length) roleIds = active.members.filter((id): id is string => typeof id === 'string');
+    } catch { /* 配置损坏时回退最小 roster */ }
+  }
+  const roles = new Map(roleIds.map((id) => [id, { id, name: id, role: id, domain: 'runtime', status: 'migrating' as const, writeScopes: [] as string[], source: 'chorus-dev-active', memoryCardPath: null }]));
+  const runtimeForRole = (roleId: string, tokens = maxTokens) => {
+    const role = roles.get(roleId);
+    if (!role) throw new Error(`role ${roleId} is unknown in frozen roster`);
+    return createRoleSession({ repoRoot: rootDir, role, provider, model, maxTokens: tokens, timeoutMs, harnessFactory, env }).runtime;
   };
   const prereadBuilder = (task: string): WorkerPrereadContext | undefined => {
     const result = evaluatePreread({ rootDir, role: 'worker', task });
@@ -45,11 +55,11 @@ export function createDefaultSliceFactories(repoRoot: string, harnessFactory?: H
     };
   };
   return {
-    fastRuntimeFactory: () => getPool().create('lead').runtime,
-    workerRuntimeFactory: () => getPool().create('dev-implementer').runtime,
-    slowRuntimeFactory: () => getPool().create('dev-reviewer').runtime,
-    roleRuntimeFactory: (roleId) => getPool().create(roleId).runtime,
+    fastRuntimeFactory: () => runtimeForRole('lead'),
+    workerRuntimeFactory: () => runtimeForRole('dev-implementer', 8192),
+    slowRuntimeFactory: () => runtimeForRole('dev-reviewer'),
+    roleRuntimeFactory: runtimeForRole,
     prereadBuilder,
-    close: () => pool?.close() ?? Promise.resolve(),
+    close: () => Promise.resolve(),
   };
 }
