@@ -1,0 +1,50 @@
+{
+  "schema": "chorus/l5-real-session-result/v1",
+  "evidenceRoot": "evidence/D28-L5",
+  "taskId": "D28-L5",
+  "phase": "L5",
+  "mode": "real-dsh-sdk",
+  "credential": { "source": ".env", "redacted": true },
+  "env": { "provider": "deepseek-official", "model": "deepseek-v4-flash", "permissionMode": "read-only" },
+  "build": { "head": "fd72a21c41cb19dde50a664b2e126c63ba83f5d0" },
+  "target": "DshRuntime.runLeadTurn with isolated dshHome/sessionFile",
+  "fixtures": [
+    {
+      "path": "artifacts/real-dsh-smoke/smoke.mjs",
+      "sha256": "37c08ec6cae5379a422a9e5259767700676d9398e17750dedfee6ccf2293ad4a"
+    }
+  ],
+  "assertions": [
+    {
+      "name": "first-turn-read-only-completed",
+      "pass": true,
+      "observed": {
+        "finalResponse": "READY",
+        "finishReason": "completed",
+        "sessionId": "session-f686805200774502a168902087b990d4",
+        "resumed": false,
+        "resumeReason": "no-saved-session",
+        "permissionMode": "read-only"
+      }
+    },
+    {
+      "name": "resume-turn-reuses-session",
+      "pass": true,
+      "observed": {
+        "finalResponse": "READY",
+        "finishReason": "completed",
+        "sessionId": "session-f686805200774502a168902087b990d4",
+        "resumed": true,
+        "resumeReason": null,
+        "permissionMode": "read-only"
+      }
+    }
+  ],
+  "limitations": [
+    "单轮提示，无工具调用",
+    "未验证 Electron GUI",
+    "未验证六角色真实并发调度",
+    "未验证用户 L6"
+  ],
+  "createdAt": "2026-11-24T08:27:46.2196274+08:00"
+}

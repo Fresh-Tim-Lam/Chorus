@@ -63,6 +63,7 @@
 | [`README.md`](README.md) | 根语义与规则 | AGENTS/EXP 协议 | 生效（2026-11-22） |
 | [`EXP-002/README.md`](EXP-002/README.md) | EXP-002 证据索引 | EXP-002 | planned |
 | [`EXP-002/B4/README.md`](EXP-002/B4/README.md) | B4 正式证据结构/文件规范 | EXP-002 B4 | planned（未产出） |
+| [`D28-L5/README.md`](D28-L5/README.md) | 真实 DSH 只读会话与 resume 冒烟 | D28-L5 / L5 | 已产出（2026-11-24） |
 
 ## 变更记录
 
