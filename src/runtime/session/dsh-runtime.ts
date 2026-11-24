@@ -1,21 +1,13 @@
 /**
- * DSH Lead runtime 适配器（S3-3a + fix2；D28 additive provider/model）：单个 session 的只读单轮执行。
- *
- * 用 `@deepseek-ai/dsh-sdk-client` 的 `DeepSeekHarness` 起 profile=sdk 的 dsh runtime 子进程。
- * provider/model 默认保持旧 Lead 值（deepseek-official / deepseek-v4-flash），也可由调用方显式覆盖；
- * maxTokens=4096，dshHome 固定在工作区的 `.chorus/runtime/dsh-home`。只做「单轮 → 结果 → close」；
- * 6 角色 session 的创建/复用由 pool 底座负责（D28），此处不主动创建多角色。
- * 安全/兼容：env 策略见 `runtime-env.ts`——强制 read-only、清洗宿主危险 DSH_PERMISSION_MODE，
- * **Electron 宿主追加 ELECTRON_RUN_AS_NODE=1**（SDK 用 process.execPath=electron.exe spawn，需以 Node 模式执行）；
- * key 只从进程环境或仓库根 `.env` 读取，仅用于子进程环境，绝不打印/写日志，错误信息统一 redact；
- * SDK 动态 import（测试可注入 fake harness，不触碰真实模型）。
+ * DSH Lead runtime 适配器：单 session 只读单轮执行（S3-3a / D28 provider/model additive）。
+ * SDK 动态 import；env 见 runtime-env.ts（read-only、危险模式清洗、Electron run-as-node）；
+ * key 只从 env/.env 读入子进程环境，不打印/落日志；多角色创建/复用由 pool 底座负责。
  */
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { DSH_READ_ONLY_MODE, detectElectronHost, sanitizeLeadRuntimeEnv } from './runtime-env.js';
 import { DshRuntimeError, classifyRuntimeError, redactSecrets } from './runtime-errors.js';
 import { leadSessionFile, readLeadSessionAt, runLeadTurnOnHarness, writeLeadSessionAt, type HarnessSessionLike } from './lead-session.js';
-
 export { DSH_ELECTRON_RUN_AS_NODE_ENV, DSH_PERMISSION_MODE_ENV, DSH_READ_ONLY_MODE, sanitizeLeadRuntimeEnv, type SanitizedLeadEnv } from './runtime-env.js';
 export { DshRuntimeError, classifyRuntimeError, redactSecrets } from './runtime-errors.js';
 export type { RuntimeErrorCategory } from './runtime-errors.js';
