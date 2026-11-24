@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { PREREAD_CONFIG_SCHEMA, type PrereadRoleConfig } from '../../src/contracts/pre-read/gate.js';
 import { appendPrereadEvidence, evaluatePreread } from '../../src/daemon/pre-read/gate-runtime.js';
 import { buildWorkerPrompt } from '../../src/runtime/slice/worker-prompt.js';
+import { taskGateHook } from '../../src/daemon/pre-read/gate-runtime.js';
+import { TaskStore } from '../../src/tasks/task-store.js';
 
 const dirs: string[] = [];
 const root = (): string => { const dir = mkdtempSync(path.join(os.tmpdir(), 'pre-read-gate-')); dirs.push(dir); return dir; };
@@ -82,5 +84,22 @@ describe('Pre-Read Gate A1–A5', () => {
     expect(prompt).toContain('[强制必读');
     expect(prompt).toContain('必读内容');
     expect(prompt).toContain('只读单轮');
+  });
+
+  it('A6 blocks claim/complete when the configured source is unreadable', () => {
+    const rootDir = root();
+    writeConfig(rootDir, roleConfig());
+    const store = new TaskStore({ rootDir, now: () => 1, gateHook: taskGateHook(rootDir, 'worker') });
+    const task = store.create({ id: 'T-GATE-1', title: '任务' });
+    const claimed = store.claim(task.id, 'worker');
+    expect(claimed.ok).toBe(false);
+    expect(claimed.reason).toContain('pre-read:unreadable_source');
+    writeSource(rootDir, '必读规则');
+    const claimedAfter = store.claim(task.id, 'worker');
+    expect(claimedAfter.ok).toBe(true);
+    const completed = store.complete(task.id, 'worker', ['docs/rules.md']);
+    expect(completed.ok).toBe(true);
+    const evidence = readFileSync(path.join(rootDir, '.chorus', 'pre-read', 'evidence.jsonl'), 'utf8');
+    expect(evidence).toContain('injected_bytes');
   });
 });

@@ -7,6 +7,7 @@ import { TaskStore, type StoredTask } from '../tasks/task-store.js';
 import { isWorkspaceRelativePath } from '../tasks/workspace-path.js';
 import { normalizeDecisionRefs } from '../contracts/decision/execution-signal.js';
 import { applyTaskCompletionSignals } from '../daemon/decisions/task-completion-signal.js';
+import { taskGateHook } from '../daemon/pre-read/gate-runtime.js';
 
 const USAGE = [
   'usage: chorus task <command>',
@@ -200,7 +201,7 @@ export function runTaskCommand(argv: string[]): void {
     return;
   }
   try {
-    const store = new TaskStore();
+    const store = new TaskStore({ gateHook: taskGateHook(process.cwd(), 'worker') });
     handler(store, rest);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

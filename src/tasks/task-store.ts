@@ -11,6 +11,9 @@ export const DEFAULT_BOARD_PATH = '.chorus/tasks/board.jsonl';
 export const DEFAULT_EVENTS_PATH = '.chorus/metrics/events.jsonl';
 
 export type PersistentTaskStatus = 'ready' | 'in_progress' | 'completed';
+export type TaskGatePhase = 'claim' | 'complete';
+export interface TaskGateCheck { blocked: boolean; reason?: string; detail?: string }
+export type TaskGateHook = (task: StoredTask, phase: TaskGatePhase) => TaskGateCheck | undefined;
 
 export interface StoredTask {
   id: string;
@@ -54,6 +57,7 @@ export interface TaskStoreOptions {
   lockStaleMs?: number;
   /** 时间来源（测试注入），默认 Date.now；生产路径必须是真实时间。 */
   now?: () => number;
+  gateHook?: TaskGateHook;
 }
 
 export interface TaskOperationResult {
@@ -86,6 +90,7 @@ export class TaskStore {
   private readonly now: () => number;
   private readonly lockTimeoutMs: number | undefined;
   private readonly lockStaleMs: number | undefined;
+  private readonly gateHook?: TaskGateHook;
   private readonly tasks = new Map<string, StoredTask>();
   private seq = 0;
 
@@ -102,6 +107,7 @@ export class TaskStore {
       : path.join(path.dirname(this.boardFile), 'board.lock');
     this.lockTimeoutMs = options.lockTimeoutMs;
     this.lockStaleMs = options.lockStaleMs;
+    this.gateHook = options.gateHook;
     this.now = options.now ?? Date.now;
     this.events = new EventLog(this.eventsFile);
     this.load();
@@ -144,6 +150,8 @@ export class TaskStore {
       if (!task) return { ok: false, reason: `unknown-task:${taskId}` };
       if (task.status === 'in_progress') return { ok: false, reason: 'already-owned' };
       if (task.status !== 'ready') return { ok: false, reason: `not-claimable:${task.status}` };
+      const gate = this.gateHook?.(task, 'claim');
+      if (gate?.blocked) return { ok: false, reason: `pre-read:${gate.reason ?? 'blocked'}` };
       const ts = this.now();
       const updated: StoredTask = {
         ...task,
@@ -190,6 +198,8 @@ export class TaskStore {
         }
         normalized.push(normalizeWorkspacePath(item));
       }
+      const gate = this.gateHook?.(task, 'complete');
+      if (gate?.blocked) return this.rejectCompletion(task, agentId, `pre-read:${gate.reason ?? 'blocked'}`);
       const ts = this.now();
       const updated: StoredTask = {
         ...task,

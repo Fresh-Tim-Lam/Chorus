@@ -12,6 +12,7 @@ import {
 } from '../../contracts/pre-read/gate.js';
 import { validatePrereadConfigFile, validatePrereadSummary } from '../../contracts/pre-read/gate-validation.js';
 import { containsSensitiveData } from '../../contracts/pre-read/validation.js';
+import type { TaskGateCheck, TaskGatePhase } from '../../tasks/task-store.js';
 
 const CONFIG_FILE = ['.chorus', 'pre-read', 'config.json'] as const;
 const EVIDENCE_FILE = ['.chorus', 'pre-read', 'evidence.jsonl'] as const;
@@ -136,4 +137,14 @@ export function appendPrereadEvidence(rootDir: string, evaluation: PrereadEvalua
   const file = path.resolve(rootDir, ...EVIDENCE_FILE);
   mkdirSync(path.dirname(file), { recursive: true });
   appendFileSync(file, `${JSON.stringify(evidence)}\n`, 'utf8');
+}
+
+/** A6 hook: blocking gate rejects claim/complete; passing gate appends metadata-only evidence. */
+export function taskGateHook(rootDir: string, role: PrereadRuntimeRole): (task: { title: string }, phase: TaskGatePhase) => TaskGateCheck | undefined {
+  return (task) => {
+    const result = evaluatePreread({ rootDir, role, task: task.title });
+    if (result.decision === 'blocked') return { blocked: true, reason: result.reason ?? 'blocked', detail: result.detail };
+    appendPrereadEvidence(rootDir, result);
+    return undefined;
+  };
 }
