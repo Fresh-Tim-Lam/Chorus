@@ -1,24 +1,11 @@
-/**
- * chorusd 进程控制（S3-3b-1）：pid/health 探测、独立启动、优雅停止、启动恢复。
- *
- * 设计：Electron 壳只做客户端（见 `docs/design/0012-self-iteration-and-daemon-lifetime.md`）：
- * - daemon 状态落盘 `.chorus/daemon/chorusd.pid` + `chorusd.json`（pid/port/url/workspace/version）；
- * - 壳/CLI 通过 `/health` 探测已有健康 daemon 并复用，不重复启动；
- * - 壳关闭不杀 daemon（daemon 由 `node dist/daemon/main.js` 独立运行，detached spawn）；
- * - daemon 重启时把无终态的 `running` command 追加 `failed(interrupted)`，保证不丢、可重试。
- */
+/** chorusd 进程控制：pid/health 探测、独立启动、优雅停止、启动恢复、陈旧构建升级。 */
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { launchDaemonDetached, type LaunchDaemonOptions } from './daemon-spawn.js';
+import { currentBuildFingerprint } from './build/fingerprint.js';
 
-export {
-  appendDaemonLog,
-  daemonLogFile,
-  daemonSpawnEnvironment,
-  defaultLauncherScript,
-  launchDaemonDetached,
-} from './daemon-spawn.js';
+export { appendDaemonLog, daemonLogFile, daemonSpawnEnvironment, defaultLauncherScript, launchDaemonDetached } from './daemon-spawn.js';
 export type { LaunchDaemonOptions } from './daemon-spawn.js';
 
 export const DAEMON_SCHEMA = 'chorus/daemon/v1';
@@ -43,6 +30,8 @@ export interface DaemonInfo {
   startedAt: string;
   /** S3-3b-2：SIGTERM 后等待 running command 的毫秒上限；stopDaemon 据此决定 SIGKILL 前的等待。 */
   drainTimeoutMs?: number;
+  /** D-167：关键 dist 文件身份；用于识别“健康但陈旧”的 daemon。 */
+  buildFingerprint?: string;
 }
 
 export interface DaemonPaths {
@@ -139,6 +128,8 @@ export interface EnsureDaemonOptions extends Omit<LaunchDaemonOptions, 'spawnImp
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
   spawnImpl?: typeof spawn;
+  killImpl?: (pid: number, signal: NodeJS.Signals) => void;
+  isAliveImpl?: (pid: number) => boolean;
   log?: (message: string) => void;
 }
 
@@ -163,7 +154,14 @@ async function waitForHealthy(workspaceRoot: string, options: MyOptions, timeout
 /** 探测并复用健康 daemon；没有则 detached spawn 一个并等 health。 */
 export async function ensureDaemon(options: EnsureDaemonOptions): Promise<EnsuredDaemon> {
   const log = options.log ?? ((message: string) => console.log(message));
-  const detected = await detectDaemon(options.workspaceRoot, options);
+  let detected = await detectDaemon(options.workspaceRoot, options);
+  const expectedFingerprint = currentBuildFingerprint(options.workspaceRoot);
+  if (detected?.healthy && expectedFingerprint && detected.info.buildFingerprint !== expectedFingerprint) {
+    log(`[chorusd] stale daemon pid=${detected.info.pid}: buildFingerprint=${detected.info.buildFingerprint ?? '<missing>'} expected=${expectedFingerprint}; draining before upgrade`);
+    await stopDaemon({ workspaceRoot: options.workspaceRoot, fetchImpl: options.fetchImpl, killImpl: options.killImpl, isAliveImpl: options.isAliveImpl });
+    clearDaemonInfo(options.workspaceRoot);
+    detected = null;
+  }
   if (detected?.healthy) {
     if (detected.info.workspaceRoot !== path.resolve(options.workspaceRoot)) {
       throw new Error(`daemon at ${detected.info.url} belongs to another workspace: ${detected.info.workspaceRoot}`);
@@ -190,6 +188,7 @@ export interface StopDaemonOptions {
   workspaceRoot: string;
   timeoutMs?: number;
   killImpl?: (pid: number, signal: NodeJS.Signals) => void;
+  isAliveImpl?: (pid: number) => boolean;
   fetchImpl?: typeof fetch;
 }
 
@@ -210,7 +209,8 @@ export async function stopDaemon(options: StopDaemonOptions): Promise<StopDaemon
   const drainTimeoutMs = typeof info.drainTimeoutMs === 'number' ? info.drainTimeoutMs : 30_000;
   // 默认等 drain 完成 + 15s 收尾余量；显式 timeoutMs 仅测试/诊断用。
   const timeoutMs = options.timeoutMs ?? Math.max(15_000, drainTimeoutMs + 15_000);
-  if (!isProcessAlive(info.pid)) {
+  const isAlive = options.isAliveImpl ?? isProcessAlive;
+  if (!isAlive(info.pid)) {
     clearDaemonInfo(options.workspaceRoot);
     return { stopped: false, pid: info.pid };
   }
@@ -232,7 +232,7 @@ export async function stopDaemon(options: StopDaemonOptions): Promise<StopDaemon
   if (!drainRequested) killImpl(info.pid, 'SIGTERM');
   const deadline = Date.now() + timeoutMs;
   while (Date.now() <= deadline) {
-    if (!isProcessAlive(info.pid)) {
+    if (!isAlive(info.pid)) {
       clearDaemonInfo(options.workspaceRoot);
       return { stopped: true, pid: info.pid };
     }
@@ -241,7 +241,7 @@ export async function stopDaemon(options: StopDaemonOptions): Promise<StopDaemon
   killImpl(info.pid, 'SIGKILL');
   const forceDeadline = Date.now() + 5000;
   while (Date.now() <= forceDeadline) {
-    if (!isProcessAlive(info.pid)) {
+    if (!isAlive(info.pid)) {
       clearDaemonInfo(options.workspaceRoot);
       return { stopped: true, pid: info.pid, forced: true };
     }

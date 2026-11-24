@@ -26,7 +26,7 @@ import {
   writeDaemonInfo,
   type DaemonInfo,
 } from './lifecycle/daemon-control.js';
-import { appendDaemonEvent, markInterruptedCommands } from './lifecycle/daemon-recovery.js';
+import { appendDaemonEvent, markInterruptedCommands } from './lifecycle/daemon-recovery.js'; import { currentBuildFingerprint } from './lifecycle/build/fingerprint.js';
 import { beginDraining, onDrainRequested } from './lifecycle/drain-state.js';
 import { drainRunningCommands } from './lifecycle/drain.js';
 import { delegateStopToSupervisor } from './supervisor/supervisor-control.js';
@@ -145,7 +145,7 @@ async function runForeground(config: CliConfig): Promise<number> {
     workspaceId: config.workspaceId,
     platform: process.platform,
     startedAt: new Date().toISOString(),
-    drainTimeoutMs: config.drainTimeoutMs,
+    drainTimeoutMs: config.drainTimeoutMs, buildFingerprint: currentBuildFingerprint(config.workspaceRoot) ?? undefined,
   };
   writeDaemonInfo(config.workspaceRoot, info); appendDaemonEvent(config.workspaceRoot, { event: 'listening', pid: info.pid, port: info.port, url: info.url, version: info.version, interrupted });
   const evidenceWatcher = startDaemonEvidenceWatcher(config, log);

@@ -18,6 +18,16 @@
 
 **执行顺序**：A1 → A2 → A3 → A4 → A5。每完成一项立即跑 `pnpm test`、`pnpm check`、`pnpm build` 并更新本节状态。
 
+## 运行时收尾计划（2026-11-24，长任务 `goal-212951f9-8e4c-4569-9c4e-52f7e45adc94`）
+
+| 项 | 目标 | 状态 | 用户参与 |
+|---|---|---|---|
+| R1 | 陈旧 daemon 识别与升级重启（buildFingerprint） | **进行中**：D-167 已实现；真实 stale daemon 已自动 drain/spawn；127 files/893 tests + check/build 全绿 | 不需要 |
+| R2 | 双实例 / shell 与 daemon 重启完整性 | 已修 `stop-chorus-shell.ps1` + restart 脚本；继续做 daemon 升级后的 shell 重连回归 | 不需要 |
+| R3 | B0-1b 任务板底座遗留（evidence 存在性、board/events 原子性、锁边界） | pending | 不需要 |
+| R4 | 治理审计 A4/A5 与 AGENTS §5 状态对齐 | pending | 不需要 |
+| R5 | 用户拍板 / L6 清单 | 沿用上文 A5，不重复 | 需要 |
+
 ## 阶段总览（chorus-meta-spec 08-adoption）
 
 | 阶段 | 内容 | 状态 | 进入下一阶段条件 |

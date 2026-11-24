@@ -26,4 +26,5 @@ Node 进程/文件系统、daemon 事件日志；runtime 结果读取；不依�
 
 - `daemon-control.ts` / `daemon-spawn.ts` / `daemon-startup.ts` / `daemon-recovery.ts`
 - `drain.ts` / `drain-state.ts`
+- [`build/`](build/README.md)：daemon 代码指纹，识别健康但陈旧的进程（D-167）
 - `app-paths.ts` / `daemon-config.ts`
