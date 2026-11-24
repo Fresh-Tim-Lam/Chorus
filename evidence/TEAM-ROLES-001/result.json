@@ -1,0 +1,26 @@
+{
+  "schema": "chorus/role-onboarding-result/v1",
+  "id": "TEAM-ROLES-001",
+  "roles": [
+    "lead", "dev-implementer", "dev-reviewer", "docs-curator",
+    "todo-curator", "slow-leader", "design-lead", "visual-designer"
+  ],
+  "assertions": {
+    "roleSpecs": "8 role contracts exist with 职责/边界/必读/写域/验收/交接",
+    "onboardingPacket": "buildOnboardingPacket includes AGENTS, role spec, current task, memory disclaimer",
+    "dispatchLedger": "buildDispatchEntry emits lead-onboarding with packet sha256 and proposedMode; does not claim spawn",
+    "agentsBoundary": "AGENTS §4/§5 contain no volatile acceptance/audit status",
+    "machineCheck": "check-role-contracts --selftest detected missing heading; pnpm check includes role contracts"
+  },
+  "gates": {
+    "pnpm test": "131 files / 899 tests passed",
+    "pnpm check": "OK; role contracts OK: 8 roles + mission contract; AGENTS remains meta-only",
+    "pnpm build": "OK"
+  },
+  "boundaries": [
+    "chorus-dev remains migrating; no active authorization",
+    "no user decision resolved",
+    "no future role or new user-visible behavior is implicitly approved"
+  ],
+  "createdAt": "2026-11-24T17:24:44.6698279+08:00"
+}

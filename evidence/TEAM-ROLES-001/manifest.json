@@ -1,0 +1,12 @@
+{
+  "schema": "chorus/evidence-manifest/v1",
+  "id": "TEAM-ROLES-001",
+  "createdAt": "2026-11-24T17:24:44.6698279+08:00",
+  "build": { "head": "cf85513e8dacebad5866e7d0ef1384a94b2d3a32" },
+  "sources": [
+    { "path": "team/roles/manifest.json", "sha256": "5f9b911bbd42a69625ec397277e53521407bc0631d19237df7f69df3bde4ee5c" },
+    { "path": "scripts/role-onboarding.mjs", "sha256": "5c8dcc7a77e1faf6e16ff69d4b7217d9bf7d575de428a84a42feda7705185bc4" },
+    { "path": "scripts/check-role-contracts.mjs", "sha256": "76b8896fc144f29c5495b0258db6e6eddfb99aa5e72954975031c8e003b1097a" },
+    { "path": "team/mission-contract.md", "sha256": "09e5d19b59d4ce373e98929c60efad8a7bbb23e2798ec8bc4f9869b8df28522d" }
+  ]
+}
