@@ -4,7 +4,7 @@ import { escapeHtml } from '../../render-utils.js';
 import { loadFamilyCatalog } from '../architecture/architecture-catalog.js';
 import { findAgent } from '../agent-catalog.js';
 import { icon } from '../../ui/primitives.js';
-import { openFileReference } from './file-reference.js';
+import { openFileReference } from './file-reference.js'; import { renderMarkdownInto } from './markdown-result.js';
 import { postRuntimeMessage } from '../runtime/post-runtime-message.js';
 const MAX_TEXT_LENGTH = 4000;
 const POLL_MS = 1200;
@@ -65,7 +65,7 @@ function commandMarkup(command) {
   return `<article class="agent-command" data-command-id="${escapeHtml(command.id)}" data-command-status="${escapeHtml(status)}">
     <header class="agent-command-head"><span class="agent-command-id">${escapeHtml(command.id)}</span><span class="agent-command-status is-${escapeHtml(status)}">${escapeHtml(label)}</span><time>${escapeHtml(formatTime(command.ts))}</time></header>
     <div class="agent-command-text">${escapeHtml(command.text ?? '')}</div>
-    ${result ? `<pre class="agent-command-result" data-testid="agent-command-result">${escapeHtml(String(result))}</pre>` : ''}
+    ${result ? `<div class="agent-command-result" data-testid="agent-command-result">${escapeHtml(String(result))}</div>` : ''}
     <div class="agent-command-meta">actor ${escapeHtml(command.actor ?? 'user')}${completed ? ` · 完成 ${escapeHtml(formatTime(completed))}` : ''}</div>
   </article>`;
 }
@@ -101,6 +101,7 @@ function mountLeadSession(element, { isDisposed }) {
     if (!list) return;
     const rows = recentCommands(commands);
     list.innerHTML = rows.length ? rows.map(commandMarkup).join('') : '<div class="agent-session-empty">暂无 Lead 命令记录；发送第一条消息后在此显示。</div>';
+    for (const node of list.querySelectorAll('[data-testid="agent-command-result"]')) void renderMarkdownInto(node, node.textContent);
   };
   const refresh = async () => {
     if (isDisposed() || inFlight) return;
