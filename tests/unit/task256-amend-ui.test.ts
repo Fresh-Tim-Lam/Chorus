@@ -122,11 +122,15 @@ describe('T1/T2/T3/T4/T5/T6 更正按钮可见性矩阵', () => {
 
   it('ann-mwt42n3z：更正模式保留详情，局部表单与动作区复用 composer 位置', () => {
     const page = read('src/desktop/renderer/shell/decisions/decision-page.js');
-    expect(page).toContain('const detailSlot = editMode || amendMode ?');
+    expect(page).not.toContain('data-decision-edit-open');
+    expect(page).toContain('const detailSlot = amendMode ?');
     expect(page).toContain('amendMode ? `${detailMarkup}${amendFormMarkup(decision, amendState)}`');
     const form = read('src/desktop/renderer/shell/decisions/amend/decision-amend-form.js');
     expect(form).toContain('class="decision-composer decision-amend-form"');
     expect(form).toContain('class="decision-compose-actions decision-amend-actions"');
+    expect(form).toContain("form.dataset.confirming = 'true'");
+    const css = read('src/desktop/renderer/shell/shell.css');
+    expect(css).toContain('[data-confirming="true"] .decision-amend-actions');
     const html = amendFormMarkup(resolved, amendAvailability(resolved, ctx));
     expect(html).toContain('data-amend-form');
     expect(html).toContain('data-amend-submit');

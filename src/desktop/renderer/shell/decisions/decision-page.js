@@ -52,25 +52,21 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
     if (!decision) return;
     element.dataset.status = decision.status;
     const pending = decision.status === 'pending';
-    const editMode = Boolean(options.editing) && pending;
     const amendState = pending ? null : amendAvailability(decision, { workspaceId: tab.workspaceId ?? '', activeWorkspaceId, online: online() });
     const amendMode = Boolean(options.amending) && amendState?.visible === true && amendState.disabled === false;
-    element.dataset.editing = String(editMode);
+    element.dataset.editing = 'false';
     element.dataset.amending = String(amendMode);
     const context = workspace ? `<div class="decision-page-workspace" data-decision-page-workspace><strong>${escapeHtml(workspace.workspaceName)}</strong><span class="decision-workspace-state is-${workspace.daemonStatus}">${workspace.online ? '在线' : '离线 · 可看不可拍'}</span></div>` : '';
-    const editEntry = pending && !editMode ? `<div class="decision-edit-entry" data-decision-edit-entry><button class="c-button c-button--secondary" type="button" data-decision-edit-open data-testid="decision-edit-open"${online() ? '' : ' disabled aria-disabled="true" data-tooltip="工作区离线，暂不可修改"'}>编辑拍板内容</button>${online() ? '' : '<span class="muted">工作区离线，暂不可修改。</span>'}</div>` : '';
     const reviewDisabled = !online() || tab.workspaceId !== activeWorkspaceId;
     const reviewNotice = reviewNoticeMarkup(decision, { disabled: reviewDisabled, reason: reviewDisabled ? (online() ? '跨工作区只读' : '工作区离线') : '' });
-    const detailSlot = editMode || amendMode ? '' : editEntry + amendEntryMarkup(amendState);
+    const detailSlot = amendMode ? '' : amendEntryMarkup(amendState);
     const detailMarkup = renderDecisionDetail(decision, { actions: false, showOptions: !pending, workspaceId: tab.workspaceId ?? '', editSlot: detailSlot });
-    const detail = editMode ? editFormMarkup(decision)
-      : amendMode ? `${detailMarkup}${amendFormMarkup(decision, amendState)}`
-        : `${detailMarkup}${pending ? composerMarkup(decision, { offline: !online() }) : ''}`;
+    const detail = amendMode ? `${detailMarkup}${amendFormMarkup(decision, amendState)}`
+      : `${detailMarkup}${pending ? composerMarkup(decision, { offline: !online() }) : ''}`;
     element.innerHTML = `<div class="decision-page-shell" data-decision-page-body>${context}${reviewNotice}${detail}<p class="decision-page-message" data-decision-page-message role="status" aria-live="polite">${escapeHtml(message)}</p></div>`;
     if (pending) element.setAttribute('data-decision-pending', 'true');
     else element.removeAttribute('data-decision-pending');
-    if (editMode) focusFirstField(element.querySelector('[data-decision-edit-form]'));
-    else if (pending) updateComposerState();
+    if (pending) updateComposerState();
   };
   const load = async () => {
     try {
@@ -218,7 +214,6 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
   });
   element.addEventListener('click', (event) => {
     const target = event.target instanceof Element ? event.target.closest('button, [data-decision-edit-cancel], [data-decision-evidence-path]') ?? event.target : null;
-    if (target?.closest('[data-decision-edit-open]')) { openEdit(); return; }
     if (target?.closest('[data-decision-edit-cancel]')) { cancelEdit(); return; }
     if (target?.closest('[data-decision-amend-open]')) { amend.open(); return; }
     if (target?.closest('[data-amend-cancel]')) { amend.cancel(); return; }

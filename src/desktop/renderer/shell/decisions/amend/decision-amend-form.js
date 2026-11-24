@@ -77,6 +77,7 @@ export function showAmendConfirm(form, text) {
   const panel = form?.querySelector('[data-amend-confirm]');
   if (!(panel instanceof HTMLElement)) return;
   panel.hidden = false;
+  if (form instanceof HTMLElement) form.dataset.confirming = 'true';
   const target = panel.querySelector('[data-amend-confirm-text]');
   if (target) target.textContent = text;
   const accept = panel.querySelector('[data-amend-confirm-accept]');
@@ -86,6 +87,7 @@ export function showAmendConfirm(form, text) {
 export function hideAmendConfirm(form) {
   const panel = form?.querySelector('[data-amend-confirm]');
   if (panel instanceof HTMLElement) panel.hidden = true;
+  if (form instanceof HTMLElement) delete form.dataset.confirming;
 }
 
 export function showAmendErrors(form, errors) {

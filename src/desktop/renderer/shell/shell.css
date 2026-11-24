@@ -1870,6 +1870,7 @@ button.arch-node:hover {
 .decision-compose-mapping { margin: 6px 0 0; color: var(--color-text-secondary); font-size: 10.5px; }
 .decision-compose-error { min-height: 16px; margin: 2px 0; color: var(--color-danger); font-size: 10.5px; }
 .decision-compose-actions { display: flex; gap: 10px; align-items: center; margin-top: 4px; }
+.decision-amend-form[data-confirming="true"] .decision-amend-actions { display: none; }
 .decision-compose-actions .muted { color: var(--color-text-tertiary); font-size: 10px; }
 
 .activity-badge {
