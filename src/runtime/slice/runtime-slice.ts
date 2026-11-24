@@ -30,10 +30,9 @@ export interface SliceRuntimeFactories {
 
 export interface RuntimeSliceOptions extends SliceRuntimeFactories {
   repoRoot: string;
-  /** 只读工作区简报（可选；API 层每次派发重建快照）。 */
-  briefText?: string;
-  /** 懒构建简报（优先于 briefText；每次 runSlice 调用一次）。 */
-  briefBuilder?: () => string;
+  /** 只读简报与懒构建简报（懒构建优先）；角色上下文按 command/role 注入。 */
+  briefText?: string; briefBuilder?: () => string;
+  contextPacketBuilder?: (roleId: string, commandId: string) => string;
   /** 单轮超时（同时用于快 leader 与 worker；默认继承 DshRuntime 默认 120s）。 */
   timeoutMs?: number;
   lockTimeoutMs?: number;
@@ -82,7 +81,7 @@ function elapsed(startedAt: number): number {
 export async function runSlice(command: CommandRecord, options: RuntimeSliceOptions): Promise<SliceTurnResult> {
   const repoRoot = options.repoRoot;
   const startedAt = Date.now();
-  const brief = options.briefBuilder ? options.briefBuilder() : options.briefText ?? '';
+  const brief = options.briefBuilder ? options.briefBuilder() : options.briefText ?? ''; const context = (roleId: string) => options.contextPacketBuilder?.(roleId, command.id) ?? '';
   const fastRuntimeFactory = options.fastRuntimeFactory ?? (() => defaultFastFactory(repoRoot));
   const workerRuntimeFactory = options.workerRuntimeFactory ?? (() => defaultWorkerFactory(repoRoot));
   const slowRuntimeFactory = options.slowRuntimeFactory ?? (() => defaultSlowLeaderFactory(repoRoot));
@@ -100,7 +99,7 @@ export async function runSlice(command: CommandRecord, options: RuntimeSliceOpti
   try {
     emit({ event: 'slice.started', commandId: command.id, phase: 'slice' });
     fastRuntime = fastRuntimeFactory();
-    const fastTurn = await fastRuntime.runLeadTurn(buildFastLeaderPrompt(command.text, brief), { timeoutMs: options.timeoutMs });
+    const fastTurn = await fastRuntime.runLeadTurn(`${context('lead')}\n${buildFastLeaderPrompt(command.text, brief)}`, { timeoutMs: options.timeoutMs });
     if (fastTurn.finishReason === 'error') throw new Error(`fast-leader finishReason=error: ${fastTurn.finalResponse.slice(0, 300)}`);
     const decision = parseFastLeaderDecision(fastTurn.finalResponse, { commandText: command.text });
     emit({
@@ -139,7 +138,7 @@ export async function runSlice(command: CommandRecord, options: RuntimeSliceOpti
           prompt: buildSlowLeaderPrompt({
             userText: command.text,
             task: decision.task,
-            briefText: brief,
+            briefText: `${context('dev-reviewer')}\n${brief}`,
             fastReply: decision.reply,
             slowQuestion: decision.slowQuestion,
           }),
@@ -183,7 +182,7 @@ export async function runSlice(command: CommandRecord, options: RuntimeSliceOpti
 
     workerRuntime = workerRuntimeFactory();
     emit({ event: 'worker.started', commandId: command.id, phase: 'worker', route: 'delegate' });
-    const workerTurn = await workerRuntime.runLeadTurn(buildWorkerPrompt(decision.task, workerSlowContext, options.prereadBuilder?.(decision.task)), { timeoutMs: options.timeoutMs });
+    const workerTurn = await workerRuntime.runLeadTurn(`${context('dev-implementer')}\n${buildWorkerPrompt(decision.task, workerSlowContext, options.prereadBuilder?.(decision.task))}`, { timeoutMs: options.timeoutMs });
     if (workerTurn.finishReason === 'error') throw new Error(`worker finishReason=error: ${workerTurn.finalResponse.slice(0, 300)}`);
     if (workerTurn.finalResponse.trim() === '') throw new Error('worker returned empty result');
     const truncated = workerTurn.finishReason === 'max-tokens';
