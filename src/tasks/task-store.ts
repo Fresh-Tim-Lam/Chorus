@@ -5,40 +5,21 @@ import { normalizeDecisionRefs } from '../contracts/decision/execution-signal.js
 import { EventLog } from '../metrics/event-log.js';
 import { withBoardLock } from './board-lock.js';
 import { isWorkspaceRelativePath, normalizeWorkspacePath, normalizeWriteScopes } from './workspace-path.js';
-
 export const RECORD_SCHEMA = 'chorus/task-record/v1';
 export const DEFAULT_BOARD_PATH = '.chorus/tasks/board.jsonl';
 export const DEFAULT_EVENTS_PATH = '.chorus/metrics/events.jsonl';
-
 export type PersistentTaskStatus = 'ready' | 'in_progress' | 'completed';
 export type TaskGatePhase = 'claim' | 'complete';
 export interface TaskGateCheck { blocked: boolean; reason?: string; detail?: string }
 export type TaskGateHook = (task: StoredTask, phase: TaskGatePhase) => TaskGateCheck | undefined;
-
 export interface StoredTask {
-  id: string;
-  title: string;
-  acceptance?: string;
-  writeScopes: string[];
-  evidence: string[];
-  status: PersistentTaskStatus;
-  revision: number;
-  attempts: number;
-  createdAt: number;
-  readyAt?: number;
-  ownerId?: string;
-  claimedAt?: number;
-  completedAt?: number;
-  /** D-144: explicit decision ids to signal on completion. */
-  decisionRefs?: string[];
+  id: string; title: string; acceptance?: string; writeScopes: string[]; evidence: string[];
+  status: PersistentTaskStatus; revision: number; attempts: number; createdAt: number;
+  readyAt?: number; ownerId?: string; claimedAt?: number; completedAt?: number;
+  decisionRefs?: string[]; assigneeRole?: string;
 }
-
 export interface CreateTaskInput {
-  title: string;
-  acceptance?: string;
-  writeScopes?: string[];
-  decisionRefs?: string[];
-  /** 显式 id（测试/迁移用）；默认按 T-0001 递增。 */
+  title: string; acceptance?: string; writeScopes?: string[]; decisionRefs?: string[]; assigneeRole?: string;
   id?: string;
 }
 
@@ -133,6 +114,7 @@ export class TaskStore {
         createdAt: ts,
         readyAt: ts,
         ...(normalizeDecisionRefs(input.decisionRefs).length ? { decisionRefs: normalizeDecisionRefs(input.decisionRefs) } : {}),
+        ...(input.assigneeRole ? { assigneeRole: input.assigneeRole } : {}),
       };
       this.tasks.set(id, task);
       this.persist('created', task, ts);

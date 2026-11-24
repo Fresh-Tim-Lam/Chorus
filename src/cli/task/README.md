@@ -1,6 +1,6 @@
 # src/cli/task/ — 显式角色任务执行 CLI
 
-> **用途**：提供 `chorus task run --id <task-id> --role <roster-role-id> [--timeout-ms <n>]`，把任务板中的任务交给冻结 roster 的指定角色执行。
+> **用途**：提供 `chorus task run --id <task-id> --role <roster-role-id> [--timeout-ms <n>]` 与 `chorus task schedule [--limit <n>] [--timeout-ms <n>]`：前者显式指定角色，后者按 writeScopes 确定性路由 ready 任务。
 > **目标读者**：Lead、用户、评审员。
 > **关联文档**：[`../../README.md`](../../README.md)、[`../../../todo/decisions.md`](../../../todo/decisions.md) D-149、`src/daemon/commands/task-orchestrator.ts`。
 > **状态**：已实现；不自动选人，不接 UI。
