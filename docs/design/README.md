@@ -30,6 +30,8 @@
 | [`0020-layered-memory-and-slow-leader-guidance.md`](0020-layered-memory-and-slow-leader-guidance.md) | 多层记忆兜底（L1–L4）+ 快 leader 指针记忆 + 慢 leader 只给指引协议；回答“是否冗余/是否多跳” | 提议（待确认，P0 人工） |
 | [`0021-dialectical-review-and-feedback.md`](0021-dialectical-review-and-feedback.md) | 辩证兜底（上游—下游—用户三层挑战）：正题—反题—合题、下游直连快 leader、升级/直面用户边界、手工参与语义、用户反馈 5 句格式；4 个真实案例 | 提议（待确认，P0 人工+案例） |
 | [`0022-tasks-panel-design-review.md`](0022-tasks-panel-design-review.md) | Tasks 面板设计评审门禁：未过 design-lead / visual-designer 不得重新暴露 tab | 待评审（入口已撤回） |
+| [`0023-agent-runtime-status.md`](0023-agent-runtime-status.md) | Agent 状态点显示真实 runtime 状态；数据源、降级与视觉语义 | 用户需求已登记，待设计审阅 |
+| [`0024-agent-session-detail.md`](0024-agent-session-detail.md) | Agent Session 一屏一命令、历史归档与可证过程展示 | 用户需求已登记，待设计审阅 |
 | [`brand/README.md`](brand/README.md) | 品牌与视觉设计小组：职责、边界、产出与验收 | 生效（设计小组） |
 
 ## ADR 规则

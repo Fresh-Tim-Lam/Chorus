@@ -1,0 +1,53 @@
+# 0024 — Agent Session 详情：一屏一命令、归档与可证过程
+
+> **状态**：用户已提出需求（D-196）；待 design-lead / visual-designer 审阅信息层级。
+> **日期**：2026-11-24
+> **背景**：批注 `ann-mwuucrfl-b8780d49`：希望一屏显示一个命令，把旧列表“裱起来”，并看到思考过程、工具调用过程；用户指出 Chorus 还没设计这些。
+> **关联**：[`README.md`](README.md)、[`../../todo/decisions.md`](../../todo/decisions.md) D-196、[`../../src/runtime/slice/runtime-slice.ts`](../../src/runtime/slice/runtime-slice.ts)。
+> **状态源**：`.chorus/runtime/slice-events.jsonl`、`commands/command-results`、runtime turn 的可证事件字段。
+
+## 职责
+
+定义 Agent Session 详情的信息架构：当前命令、过程轨迹、历史归档、失败可见性。
+
+## 边界
+
+只展示运行时已记录的过程事件，不伪造模型内部思考链；没有事件时显示“未记录/未接入”，不写假过程。
+
+## 设计取舍
+
+### 一屏一命令
+
+```text
+主区默认显示最新一条命令的 detail view
+历史命令收进“历史记录”抽屉/时间线入口，不默认堆叠
+```
+
+### 可证过程
+
+按事件顺序展示：
+
+```text
+route 决策
+slow-leader 审查（如发生）
+worker.started / completed
+post-read evidence
+finishReason / truncation / failed
+```
+
+字段缺失显示 `未记录`，不得推断成 `未发生`。
+
+### 旧记录归档
+
+```text
+“历史记录”只列 commandId/时间/状态/一句摘要
+点击切换到详情，不改变主区当前命令的语义
+```
+
+## 依赖
+
+runtime event detail、Agent detail content、Markdown result renderer（D-194）。
+
+## 约束
+
+先完成 design-lead / visual-designer 审阅再上新布局；实现不得以 CSS 堆叠伪造“一屏一命令”。
