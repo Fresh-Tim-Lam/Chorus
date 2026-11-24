@@ -11,7 +11,7 @@ import type { SliceRuntimeFactories } from '../../runtime/slice/runtime-slice.js
 import type { WorkerPrereadContext } from '../../runtime/slice/worker-prompt.js';
 import { appendPrereadEvidence, evaluatePreread } from '../pre-read/gate-runtime.js';
 
-export function createDefaultSliceFactories(repoRoot: string, harnessFactory?: HarnessFactory): SliceRuntimeFactories {
+export function createDefaultSliceFactories(repoRoot: string, harnessFactory?: HarnessFactory, env?: NodeJS.ProcessEnv): SliceRuntimeFactories {
   const rootDir = path.resolve(repoRoot);
   const configPath = path.join(rootDir, '.chorus', 'runtime.json');
   let provider = DSH_LEAD_DEFAULTS.provider;
@@ -27,7 +27,7 @@ export function createDefaultSliceFactories(repoRoot: string, harnessFactory?: H
   }
   let pool: RolePool | null = null;
   const getPool = (): RolePool => {
-    pool ??= new RolePool({ repoRoot: rootDir, provider, model, maxTokens, timeoutMs, harnessFactory });
+    pool ??= new RolePool({ repoRoot: rootDir, provider, model, maxTokens, timeoutMs, harnessFactory, env });
     return pool;
   };
   const prereadBuilder = (task: string): WorkerPrereadContext | undefined => {
