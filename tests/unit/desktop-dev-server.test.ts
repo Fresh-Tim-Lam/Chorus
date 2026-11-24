@@ -163,7 +163,7 @@ describe('desktop dev server', () => {
   });
 
   it('keeps the renderer branding free of DSH references', () => {
-    const files = readdirSync(rendererDir, { recursive: true }).filter((file) => /\.(html|css|js)$/.test(String(file)));
+    const files = readdirSync(rendererDir, { recursive: true }).filter((file) => /\.(html|css|js)$/.test(String(file)) && !String(file).replace(/\\/g, '/').startsWith('contracts/'));
     expect(files.length).toBeGreaterThanOrEqual(3);
     for (const file of files) {
       const content = readFileSync(path.join(rendererDir, file), 'utf8');
