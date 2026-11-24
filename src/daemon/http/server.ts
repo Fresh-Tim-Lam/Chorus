@@ -4,8 +4,10 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { createDaemonApi, type DaemonApi } from './api.js';
+import { createDefaultSliceFactories } from '../commands/slice-factories.js';
 import { renderLanding } from './landing/index.js';
 import type { LeadRuntime } from '../../runtime/session/dsh-runtime.js';
+import type { SliceRuntimeFactories } from '../../runtime/slice/runtime-slice.js';
 
 export const DEFAULT_DEV_PORT = 5178;
 export const MAX_PORT_ATTEMPTS = 20;
@@ -40,6 +42,7 @@ export interface DevServerOptions {
   documentDir?: string;
   /** S3-3a：Lead runtime 工厂（测试注入 fake；默认 daemon 内建真实 DshRuntime）。 */
   leadRuntimeFactory?: () => LeadRuntime;
+  sliceRuntimeFactory?: () => SliceRuntimeFactories;
 }
 
 export interface DevServerHandle {
@@ -214,7 +217,8 @@ export async function startDevServer(options: DevServerOptions): Promise<DevServ
   const indexHtml = readIfFile(path.join(options.rendererDir, 'index.html'));
   if (!indexHtml) throw new Error(`desktop dev server: missing renderer/index.html under app root`);
   const workspaceRoot = path.resolve(options.workspaceRoot);
-  const daemonApi = createDaemonApi({ rootDir: workspaceRoot, leadRuntimeFactory: options.leadRuntimeFactory });
+  const sliceFactories = options.sliceRuntimeFactory?.() ?? createDefaultSliceFactories(workspaceRoot);
+  const daemonApi = createDaemonApi({ rootDir: workspaceRoot, leadRuntimeFactory: options.leadRuntimeFactory, sliceRuntimeFactory: () => sliceFactories });
   const portRef = { current: requestedPort };
 
   for (let attempt = 0; attempt < MAX_PORT_ATTEMPTS; attempt += 1) {
@@ -235,11 +239,10 @@ export async function startDevServer(options: DevServerOptions): Promise<DevServ
         port: actualPort,
         url: `http://localhost:${actualPort}`,
         server,
-        close: () =>
-          new Promise<void>((resolve) => {
-            server.close(() => resolve());
-            server.closeAllConnections?.();
-          }),
+        close: async () => {
+          await sliceFactories.close?.();
+          await new Promise<void>((resolve) => { server.close(() => resolve()); server.closeAllConnections?.(); });
+        },
       };
     } catch (error) {
       server.close(() => undefined);

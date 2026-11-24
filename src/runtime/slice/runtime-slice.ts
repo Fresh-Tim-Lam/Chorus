@@ -1,16 +1,13 @@
 /**
  * 单 worker 垂直切片（S3-3c）：用户消息 → 快 leader 路由 →（answer | 单 worker 执行）→ 人话结果。
- *
- * - 快 leader 用现有 LeadRuntime（生产 = DshRuntime + lead-session 默认文件）；
- * - delegate 时 worker 用独立 DshRuntime + `.chorus/runtime/worker-session.json`（不覆盖 lead-session）；
- * - 两个 runtime 都必须 close；失败/空结果/超时/事件写入失败都 fail，不伪造 completed；
- * - 事件 append-only 到 `.chorus/runtime/slice-events.jsonl`（见 slice-events.ts）。
+ * runtime 工厂可注入（D28 角色池 / 测试 fake）；失败、空结果、超时、事件写失败都 fail。
+ * 事件 append-only 到 `.chorus/runtime/slice-events.jsonl`。
  */
 import type { CommandRecord } from '../../contracts/daemon-api.js';
 import path from 'node:path';
 import { DshRuntime, type LeadRuntime, type LeadTurnResult } from '../session/dsh-runtime.js';
 import { buildFastLeaderPrompt, parseFastLeaderDecision, type FastLeaderRoute } from './fast-leader.js';
-import { buildWorkerPrompt, type WorkerSlowLeaderContext } from './worker-prompt.js';
+import { buildWorkerPrompt, type WorkerPrereadContext, type WorkerSlowLeaderContext } from './worker-prompt.js';
 import { appendSliceEvent, sanitizeSliceError } from './slice-events.js';
 import {
   buildSlowLeaderPrompt,
@@ -26,6 +23,8 @@ export interface SliceRuntimeFactories {
   workerRuntimeFactory?: () => LeadRuntime;
   /** 慢 leader 独立 runtime（生产 = 独立 DshRuntime + slow-leader-session.json）。 */
   slowRuntimeFactory?: () => LeadRuntime;
+  prereadBuilder?: (task: string) => WorkerPrereadContext | undefined;
+  close?: () => Promise<void>;
 }
 
 export interface RuntimeSliceOptions extends SliceRuntimeFactories {
@@ -183,7 +182,7 @@ export async function runSlice(command: CommandRecord, options: RuntimeSliceOpti
 
     workerRuntime = workerRuntimeFactory();
     emit({ event: 'worker.started', commandId: command.id, phase: 'worker', route: 'delegate' });
-    const workerTurn = await workerRuntime.runLeadTurn(buildWorkerPrompt(decision.task, workerSlowContext), { timeoutMs: options.timeoutMs });
+    const workerTurn = await workerRuntime.runLeadTurn(buildWorkerPrompt(decision.task, workerSlowContext, options.prereadBuilder?.(decision.task)), { timeoutMs: options.timeoutMs });
     if (workerTurn.finishReason === 'error') throw new Error(`worker finishReason=error: ${workerTurn.finalResponse.slice(0, 300)}`);
     if (workerTurn.finalResponse.trim() === '') throw new Error('worker returned empty result');
     const truncated = workerTurn.finishReason === 'max-tokens';
