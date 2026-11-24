@@ -54,9 +54,9 @@
 | 打开文件引用 | `openFileReference` (`src/desktop/renderer/shell/content/file-reference.js`) | Agent 文件链接、Markdown 内部链接、Decision 证据链接 | NAV1：禁止业务代码直接 `onOpenFile({kind:'file'})` | 已收口；D-153 |
 | 内容定位 / 高亮 | `locateByReference` (`file-locate.js` → `b3/locate.js`) | tabs-view（唯一调用点）、FilePage 内部队列 | NAV2：禁止业务代码 `.locateEvidence(...)` | 已收口；D-152 |
 | 决策 resolve / amend / ack | `decisionsClient` + DecisionPage controller | DecisionPage、确认面板、重审 ack | 静态检查覆盖部分；需继续补 | 主路径已收口；旧 `decisions-ui.js` 未挂载 |
-| 运行时消息提交 | 尚未统一；当前 `agent-detail-content.js` 直接 `api.postRuntimeMessage` | Agent composer / Sessions / Runtime UI | 待新增 | **风险点**：活跃路径直接调用 API；旧 UI 未挂载但也有副本 |
-| 决策生命周期事件 | 目前 `decision-page.js` 手拼 `chorus:decision-*` detail | DecisionPage、review ack、sidebar 监听 | 待新增 | **风险点**：payload 形状散在事件发出处 |
-| 文件读取 | `api.getWorkspaceFile`；`b3/views.js` citation 直接 fetch | FilePage、citation | 待新增 | 需判断是否应统一到 api 层 |
+| 运行时消息提交 | `postRuntimeMessage` (`shell/runtime/post-runtime-message.js`) | Agent composer（活跃）；legacy runtime/sessions UI 仅保留 | NAV3：`api.postRuntimeMessage(...)` 只允许 api/helper/legacy | 已收口；D-156 |
+| 决策生命周期事件 | `emitDecision*` (`shell/decisions/events/decision-events.js`) | DecisionPage；sidebar/review ack 只监听 | NAV4：禁止 `new CustomEvent('chorus:decision-')` | 已收口；D-156 |
+| 文件读取 | `api.getWorkspaceFile` (`renderer/api.js`) | FilePage、citation | NAV5：禁止直接 `fetch('/api/workspace/file')` | 已收口；D-156 |
 
 ## 4. 依赖
 

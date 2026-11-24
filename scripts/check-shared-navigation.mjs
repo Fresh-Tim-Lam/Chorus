@@ -7,9 +7,17 @@ const ROOT = process.cwd();
 const RENDERER = path.join(ROOT, 'src', 'desktop', 'renderer');
 const FILE_REFERENCE = 'src/desktop/renderer/shell/content/file-reference.js';
 const FILE_LOCATE = 'src/desktop/renderer/shell/content/file-locate.js';
+const RUNTIME_MESSAGE = 'src/desktop/renderer/shell/runtime/post-runtime-message.js';
+const DECISION_EVENTS = 'src/desktop/renderer/shell/decisions/events/decision-events.js';
+const API = 'src/desktop/renderer/api.js';
+const LEGACY_RUNTIME_UI = 'src/desktop/renderer/runtime-ui.js';
+const LEGACY_SESSIONS_UI = 'src/desktop/renderer/sessions-ui.js';
 const RULES = [
-  { id: 'NAV1', re: /onOpenFile\(\s*\{\s*kind:\s*['"]file['"]/, allow: FILE_REFERENCE, detail: 'direct file open; use openFileReference()' },
-  { id: 'NAV2', re: /\.locateEvidence\s*\(/, allow: FILE_LOCATE, detail: 'direct locate call; use locateByReference()' },
+  { id: 'NAV1', re: /onOpenFile\(\s*\{\s*kind:\s*['"]file['"]/, allow: [FILE_REFERENCE], detail: 'direct file open; use openFileReference()' },
+  { id: 'NAV2', re: /\.locateEvidence\s*\(/, allow: [FILE_LOCATE], detail: 'direct locate call; use locateByReference()' },
+  { id: 'NAV3', re: /api\.postRuntimeMessage\s*\(/, allow: [API, RUNTIME_MESSAGE, LEGACY_RUNTIME_UI, LEGACY_SESSIONS_UI], detail: 'direct runtime message; use postRuntimeMessage()' },
+  { id: 'NAV4', re: /new CustomEvent\(['"]chorus:decision-/, allow: [DECISION_EVENTS], detail: 'hand-built decision event; use emitDecision*()' },
+  { id: 'NAV5', re: /fetch\(['"`]\/api\/workspace\/file/, allow: [], detail: 'direct workspace file fetch; use api.getWorkspaceFile()' },
 ];
 
 function walk(dir) {
@@ -24,7 +32,7 @@ function walk(dir) {
 function checkFile(relative, content) {
   const findings = [];
   for (const rule of RULES) {
-    if (relative === rule.allow) continue;
+    if (rule.allow.includes(relative)) continue;
     const lines = content.split(/\r?\n/);
     lines.forEach((line, index) => {
       if (rule.re.test(line)) findings.push(`${relative}:${index + 1}: ${rule.id} ${rule.detail}`);
@@ -33,14 +41,20 @@ function checkFile(relative, content) {
   return findings;
 }
 function selftest() {
-  const caught = checkFile('src/desktop/renderer/demo.js', "onOpenFile({ kind: 'file' });\nview.locateEvidence({});");
-  const expected = ['NAV1', 'NAV2'];
+  const caught = checkFile('src/desktop/renderer/demo.js', [
+    "onOpenFile({ kind: 'file' });",
+    'view.locateEvidence({});',
+    'api.postRuntimeMessage("x", "user");',
+    "new CustomEvent('chorus:decision-resolved');",
+    "fetch('/api/workspace/file?path=x');",
+  ].join('\n'));
+  const expected = ['NAV1', 'NAV2', 'NAV3', 'NAV4', 'NAV5'];
   const missing = expected.filter((id) => !caught.some((finding) => finding.includes(id)));
   if (missing.length) {
     console.error(`shared navigation selftest FAILED: ${missing.join(', ')}`);
     process.exit(1);
   }
-  console.log('shared navigation selftest OK: NAV1/NAV2 detected');
+  console.log('shared navigation selftest OK: NAV1-NAV5 detected');
   process.exit(0);
 }
 
@@ -51,4 +65,4 @@ if (findings.length) {
   for (const finding of findings) console.error(`  - ${finding}`);
   process.exit(1);
 }
-console.log('shared navigation OK: NAV1/NAV2 clean');
+console.log('shared navigation OK: NAV1-NAV5 clean');

@@ -11,7 +11,7 @@ describe('UI-38 Agent session and Lead composer', () => {
   it('reads real commands/results and submits runtime messages without a global chat panel', () => {
     const source = read('shell/content/agent-detail-content.js');
     expect(source).toContain('api.getCommands()');
-    expect(source).toContain("api.postRuntimeMessage(text, 'user')");
+    expect(source).toContain('postRuntimeMessage({ text, actor: \'user\' })');
     expect(source).toContain('MAX_TEXT_LENGTH = 4000');
     expect(source).toContain('api.getCommands');
     expect(source).toContain("TERMINAL = new Set(['completed', 'failed'])");

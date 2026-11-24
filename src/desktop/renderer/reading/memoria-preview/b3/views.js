@@ -7,6 +7,7 @@ import { capturePreviewAnchor, captureSourceAnchor, mountSplitSync, readBlockRan
 import { isCitationStale, mountSelectionCitation, sha256Hex, sha256Prefix } from '../citation.js';
 import { mountReaderToolbar } from './reader-toolbar.js';
 import { createLocateController } from './locate.js';
+import { api } from '../../../api.js';
 
 function sourceLineMarkup(content) {
   return String(content ?? '').split('\n').map((line, index) => `<div class="file-source-line" data-src-line="${index + 1}"><span class="file-source-gutter">${index + 1}</span><span class="file-source-text">${escapeLine(line)}</span></div>`).join('');
@@ -147,9 +148,7 @@ export function mountB3Views({ element, article, content, path, vendor = false, 
     const record = globalThis.__CHORUS_LAST_CITATION__;
     if (!record?.path || !record.fileSha256) return { stale: false, reason: 'no-citation' };
     try {
-      const response = await fetch(`/api/workspace/file?path=${encodeURIComponent(record.path)}`);
-      if (!response.ok) return { stale: false, reason: `http-${response.status}` };
-      const payload = await response.json();
+      const payload = await api.getWorkspaceFile(record.path);
       const currentSha = await sha256Hex(payload?.content ?? '');
       const result = isCitationStale(record, currentSha);
       if (result.stale) showCitationStale();

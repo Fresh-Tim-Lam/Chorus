@@ -55,7 +55,8 @@
 
 - [amend/](amend/README.md)：更正可见性矩阵（pending 不显示 / not_landed 与 in_progress 显示 / landed 隐藏 / 离线与跨区只读）、composer 映射复用、summary 字段、inline 二次确认（in_progress 强提示返工风险），取消零写入零事件。
 - [binding/](binding/README.md)：证据文件写入通知 hook 与主进程重绑事件订阅；只转发状态变化，不写产品代码或运行数据。
-- `decision-page-shared.js`：从 DecisionPage 拆出错误文案与 composer 映射，保持旧导出名；`decision-page.js` 只做装配与事件 `chorus:decision-amended`。
+- [events/](events/README.md)：decision 生命周期事件唯一出口，统一 payload 形状；页面不得手拼 `chorus:decision-*` CustomEvent。
+- `decision-page-shared.js`：从 DecisionPage 拆出错误文案与 composer 映射，保持旧导出名；`decision-page.js` 只做装配并调用 `emitDecision*`。
 - `decisions-view.js` 显示 executionState 徽标与 `previousResolution`/`amendment` 摘要；legacy 显示「历史默认」提示。
 
 ## task-255 追加（旧证据章节兜底）

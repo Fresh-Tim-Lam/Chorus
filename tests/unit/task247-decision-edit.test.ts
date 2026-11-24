@@ -155,7 +155,7 @@ describe('task-247 renderer 纯逻辑 + 契约接线', () => {
     const page = read('src/desktop/renderer/shell/decisions/decision-page.js');
     expect(page).toContain('createEditController');
     expect(page).not.toContain('data-decision-edit-open');
-    expect(page).toContain('chorus:decision-edited');
+    expect(read('src/desktop/renderer/shell/decisions/events/decision-events.js')).toContain('chorus:decision-edited');
     expect(page).toContain('editErrorCopy');
     const form = read('src/desktop/renderer/shell/decisions/edit/decision-edit-form.js');
     expect(form).toContain('data-decision-edit-form');

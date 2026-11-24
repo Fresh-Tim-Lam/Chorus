@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { openFileReference } from '../../src/desktop/renderer/shell/content/file-reference.js';
+import { postRuntimeMessage } from '../../src/desktop/renderer/shell/runtime/post-runtime-message.js';
 
 const read = (relative: string) => readFileSync(path.join(process.cwd(), relative), 'utf8');
 
@@ -35,5 +36,18 @@ describe('D-153 unified file reference opener', () => {
       expect(read(file), file).toContain('openFileReference');
     }
     expect(read('src/desktop/renderer/shell/content/agent-detail-content.js')).not.toContain("onOpenFile({ kind: 'file'");
+  });
+});
+
+describe('D-156 remaining SDB wrappers', () => {
+  it('runtime message helper rejects empty text before touching API', async () => {
+    await expect(postRuntimeMessage({ text: '   ' })).resolves.toMatchObject({ ok: false, code: 'empty-runtime-message' });
+  });
+
+  it('active callers use runtime, decision-event and api wrappers', () => {
+    expect(read('src/desktop/renderer/shell/content/agent-detail-content.js')).toContain('postRuntimeMessage(');
+    expect(read('src/desktop/renderer/shell/decisions/decision-page.js')).toContain('emitDecisionResolved(');
+    expect(read('src/desktop/renderer/shell/decisions/decision-page.js')).toContain('emitDecisionAmended(');
+    expect(read('src/desktop/renderer/reading/memoria-preview/b3/views.js')).toContain('api.getWorkspaceFile(');
   });
 });

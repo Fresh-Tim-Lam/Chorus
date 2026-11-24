@@ -5,6 +5,7 @@ import { loadFamilyCatalog } from '../architecture/architecture-catalog.js';
 import { declaredAgentCatalog } from '../agent-catalog.js';
 import { icon } from '../../ui/primitives.js';
 import { openFileReference } from './file-reference.js';
+import { postRuntimeMessage } from '../runtime/post-runtime-message.js';
 const MAX_TEXT_LENGTH = 4000;
 const POLL_MS = 1200;
 const TERMINAL = new Set(['completed', 'failed']);
@@ -150,7 +151,7 @@ function mountLeadSession(element, { isDisposed }) {
     send.disabled = true;
     setStatus('发送中…', 'info');
     try {
-      const response = await api.postRuntimeMessage(text, 'user');
+      const response = await postRuntimeMessage({ text, actor: 'user' });
       if (isDisposed()) return;
       input.value = '';
       input.focus();

@@ -3,6 +3,7 @@ import { escapeHtml } from '../../render-utils.js';
 import { openFileReference } from '../content/file-reference.js';
 import { renderDecisionDetail } from '../../decisions-view.js';
 import { evidenceOpenIntent } from './evidence-intent.js';
+import { emitDecisionAmended, emitDecisionEdited, emitDecisionResolved } from './events/decision-events.js';
 import { evidenceRefFromAnchor } from './evidence-binding.js';
 import { decisionsClient } from './decisions-client.js';
 import { editFormMarkup, focusFirstField } from './edit/decision-edit-form.js';
@@ -163,7 +164,7 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
       }
       const next = result.decision;
       render(next, '拍板成功：当前页签保留为只读，不会自动关闭。', 'ok');
-      window.dispatchEvent(new CustomEvent('chorus:decision-resolved', { detail: { workspaceId: tab.workspaceId, workspaceName: workspace?.workspaceName ?? '', decision: next } }));
+      emitDecisionResolved({ workspaceId: tab.workspaceId, workspaceName: workspace?.workspaceName ?? '', decision: next });
       element.focus({ preventScroll: true });
     } catch (error) {
       submitting = false;
@@ -188,9 +189,7 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
     update: (request) => decisionsClient.update(request),
     workspaceId: tab.workspaceId,
     editErrorCopy,
-    onSaved: (next) => {
-      window.dispatchEvent(new CustomEvent('chorus:decision-edited', { detail: { workspaceId: tab.workspaceId, workspaceName: workspace?.workspaceName ?? '', decision: next } }));
-    },
+    onSaved: (next) => emitDecisionEdited({ workspaceId: tab.workspaceId, workspaceName: workspace?.workspaceName ?? '', decision: next }),
   });
   const openEdit = () => edit.open(() => ({ option: selectedOption()?.value ?? '', note: noteValue() }));
   const cancelEdit = () => edit.cancel((saved) => {
@@ -209,9 +208,7 @@ export function mountDecisionPage(tab, { onOpenFile = () => undefined, onReady =
     setAmending: (value) => { amending = Boolean(value); }, online: () => online(), setMessage,
     render: (next, message, tone, options) => render(next, message, tone, options),
     amend: (request) => decisionsClient.amend(request), workspaceId: tab.workspaceId, getActiveWorkspaceId: () => activeWorkspaceId,
-    onAmended: (next, eventDeliveryFailed, before) => window.dispatchEvent(new CustomEvent('chorus:decision-amended', {
-      detail: { workspaceId: tab.workspaceId, workspaceName: workspace?.workspaceName ?? '', decisionId: before.id, previousResolution: before.resolution, decision: next, reason: '用户更正拍板', revision: next.revision, requiresReexecution: true, eventDeliveryFailed },
-    })),
+    onAmended: (next, eventDeliveryFailed, before) => emitDecisionAmended({ workspaceId: tab.workspaceId, workspaceName: workspace?.workspaceName ?? '', next, before, eventDeliveryFailed }),
   });
   element.addEventListener('click', (event) => {
     const target = event.target instanceof Element ? event.target.closest('button, [data-decision-edit-cancel], [data-decision-evidence-path]') ?? event.target : null;

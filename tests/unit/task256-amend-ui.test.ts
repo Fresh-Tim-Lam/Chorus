@@ -186,8 +186,8 @@ describe('T8/T16 渲染层/IPC 接线与取消零写入', () => {
     expect(read('src/desktop/control-plane/preload-bridge.ts')).toContain('amend: (request: unknown)');
     expect(read('src/desktop/renderer/shell/decisions/decisions-client.js')).toContain('amend: (request)');
     const page = read('src/desktop/renderer/shell/decisions/decision-page.js');
-    expect(page).toContain('chorus:decision-amended');
-    expect(page).toContain('requiresReexecution: true');
+    expect(read('src/desktop/renderer/shell/decisions/events/decision-events.js')).toContain('chorus:decision-amended');
+    expect(read('src/desktop/renderer/shell/decisions/events/decision-events.js')).toContain('requiresReexecution: true');
     expect(page).toContain('data-decision-amend-open');
     expect(page).toContain('data-amend-confirm-accept');
     expect(page).toContain('data-amend-confirm-cancel');
