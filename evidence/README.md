@@ -65,6 +65,7 @@
 | [`EXP-002/B4/README.md`](EXP-002/B4/README.md) | B4 正式证据结构/文件规范 | EXP-002 B4 | planned（未产出） |
 | [`D28-L5/README.md`](D28-L5/README.md) | 真实 DSH 只读会话与 resume 冒烟 | D28-L5 / L5 | 已产出（2026-11-24） |
 | [`TEAM-ROLES-001/README.md`](TEAM-ROLES-001/README.md) | 角色规范、派发接入包与 AGENTS 元规范边界 | D-174/D-175/D-176 | 已产出（2026-11-24） |
+| [`CHORUS-DEV-MIGRATION-001/README.md`](CHORUS-DEV-MIGRATION-001/README.md) | chorus-dev 搬家第一阶段快照与影子迁移计划 | 用户授权 / D-177 | 进行中（未切 active） |
 
 ## 变更记录
 

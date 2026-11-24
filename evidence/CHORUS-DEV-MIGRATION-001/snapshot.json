@@ -1,0 +1,15 @@
+{
+  "schema": "chorus/migration-snapshot/v1",
+  "id": "CHORUS-DEV-MIGRATION-001",
+  "createdAt": "2026-11-24T19:22:41.4233085+08:00",
+  "build": { "head": "8e1da750223759eb0f5c571a48a938ef8e400fd5" },
+  "facts": {
+    "taskBoardLines": 6,
+    "decisionLogLines": 121,
+    "dispatchLogLines": 847,
+    "memoryCards": 22,
+    "runtimeSessionFiles": 4
+  },
+  "scope": "repository facts only; no API keys or secret values recorded",
+  "authorization": "user authorized migration phase 1 on 2026-11-24; not an active-switch authorization"
+}
