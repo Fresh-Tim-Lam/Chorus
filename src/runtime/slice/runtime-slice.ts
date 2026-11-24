@@ -23,6 +23,7 @@ export interface SliceRuntimeFactories {
   workerRuntimeFactory?: () => LeadRuntime;
   /** 慢 leader 独立 runtime（生产 = 独立 DshRuntime + slow-leader-session.json）。 */
   slowRuntimeFactory?: () => LeadRuntime;
+  roleRuntimeFactory?: (roleId: string) => LeadRuntime;
   prereadBuilder?: (task: string) => WorkerPrereadContext | undefined;
   close?: () => Promise<void>;
 }

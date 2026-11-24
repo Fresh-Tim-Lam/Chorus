@@ -48,6 +48,7 @@ export function createDefaultSliceFactories(repoRoot: string, harnessFactory?: H
     fastRuntimeFactory: () => getPool().create('lead').runtime,
     workerRuntimeFactory: () => getPool().create('dev-implementer').runtime,
     slowRuntimeFactory: () => getPool().create('dev-reviewer').runtime,
+    roleRuntimeFactory: (roleId) => getPool().create(roleId).runtime,
     prereadBuilder,
     close: () => pool?.close() ?? Promise.resolve(),
   };
