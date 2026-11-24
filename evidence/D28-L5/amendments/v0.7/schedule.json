@@ -1,0 +1,37 @@
+{
+  "schema": "chorus/l5-concurrent-schedule-result/v1",
+  "evidenceRoot": "evidence/D28-L5",
+  "taskId": "D28-L5",
+  "phase": "L5",
+  "mode": "real-dsh-sdk-cli-schedule-concurrency-2",
+  "credential": { "source": ".env copied into isolated workspace", "redacted": true },
+  "env": { "provider": "deepseek-official", "model": "deepseek-v4-flash" },
+  "build": { "head": "dfd04eb29103d1bc1dc3766c21e8ca13c4aff21f" },
+  "target": "chorus task schedule --limit 2 --concurrency 2 --timeout-ms 60000",
+  "fixtures": [
+    { "path": "src/daemon/commands/task-scheduler.ts", "sha256": "1b762768352b4371316c53ddfbb39e0078d430984902faab3bb93db996a0a386" },
+    { "path": "artifacts/runtime-tasks/T-0001.json", "sha256": "4ac1c197fb8e773ea33c55ddd1c6931502f43e3e938e52e0b8c7ad4ca78dc2e0", "temporaryWorkspace": true },
+    { "path": "artifacts/runtime-tasks/T-0002.json", "sha256": "05597b2dea756ee647eec7c560cef35d3823b86c50fe6160fe4da846ef0ee495", "temporaryWorkspace": true }
+  ],
+  "assertions": [
+    {
+      "name": "two-different-role-nonoverlapping-tasks-concurrent",
+      "pass": true,
+      "observed": {
+        "concurrency": 2,
+        "waveCount": 1,
+        "roles": [
+          { "taskId": "T-0001", "roleId": "dev-implementer", "writeScopes": ["src"], "status": "completed", "sessionId": "session-5c1acd43f9224f21aab27256d57a3f26", "claimedAt": 1795498916251, "completedAt": 1795498924296 },
+          { "taskId": "T-0002", "roleId": "design-lead", "writeScopes": ["docs/design/brand"], "status": "completed", "sessionId": "session-a9fecaea6dc24914be6fae781c74b990", "claimedAt": 1795498916298, "completedAt": 1795498925285 }
+        ]
+      }
+    }
+  ],
+  "limitations": [
+    "仅两任务、两角色、不同写域",
+    "未证明同角色并发或重叠写域并发",
+    "未证明大规模并发与 GUI 调度按钮的 L6",
+    "部分输出为信息不足，证明的是并发执行闭环而非内容充分性"
+  ],
+  "createdAt": "2026-11-24T13:42:34.4729448+08:00"
+}

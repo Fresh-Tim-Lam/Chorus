@@ -2,7 +2,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'nod
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { scheduleReadyTasks, selectRoleForTask } from '../../src/daemon/commands/task-scheduler.js';
+import { planWaves, scheduleReadyTasks, selectRoleForTask, writeScopesOverlap } from '../../src/daemon/commands/task-scheduler.js';
 import { loadRoles } from '../../src/runtime/pool/roles.js';
 import type { LeadRuntime } from '../../src/runtime/session/dsh-runtime.js';
 import { TaskStore } from '../../src/tasks/task-store.js';
@@ -44,5 +44,49 @@ describe('D-150 deterministic task routing', () => {
     expect(results.find((item) => item.taskId === 'T-C')).toMatchObject({ ok: false, selectionReason: 'ambiguous-role' });
     const after = new TaskStore({ rootDir, now: () => 3 });
     expect(after.get('T-C')?.status).toBe('ready');
+  });
+});
+
+describe('D-161 bounded scheduling', () => {
+  it('waves only different roles with non-overlapping writeScopes', () => {
+    const roles = loadRoles(process.cwd());
+    expect(writeScopesOverlap(['src/a'], ['src/a/b'])).toBe(true);
+    expect(writeScopesOverlap(['src/a'], ['src/b'])).toBe(false);
+    expect(writeScopesOverlap(['src/a'], ['docs/a'])).toBe(false);
+    const tasks = [
+      { id: 'A', title: 'A', writeScopes: [], assigneeRole: 'lead', evidence: [], status: 'ready' as const, revision: 0, attempts: 0, createdAt: 1 },
+      { id: 'B', title: 'B', writeScopes: ['src/'], evidence: [], status: 'ready' as const, revision: 0, attempts: 0, createdAt: 1 },
+      { id: 'C', title: 'C', writeScopes: ['src/other'], evidence: [], status: 'ready' as const, revision: 0, attempts: 0, createdAt: 1 },
+    ];
+    const waves = planWaves(tasks, roles, 2);
+    expect(waves[0].map((item) => item.task.id)).toEqual(['A', 'B']);
+    expect(waves[1].map((item) => item.task.id)).toEqual(['C']);
+  });
+
+  it('runs compatible tasks concurrently and keeps result order', async () => {
+    const rootDir = root(); seed(rootDir);
+    const store = new TaskStore({ rootDir, now: () => 1 });
+    store.create({ id: 'T-1', title: '实现', writeScopes: ['src/'] });
+    store.create({ id: 'T-2', title: '设计', writeScopes: ['docs/design/brand/'] });
+    let active = 0; let maxActive = 0;
+    const concurrentRuntime = (): LeadRuntime => ({
+      runLeadTurn: async () => {
+        active += 1; maxActive = Math.max(maxActive, active);
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        active -= 1;
+        return { finalResponse: 'OK', finishReason: 'stop', sessionId: 'fake', durationMs: 20, events: 0, notifications: 0, resumed: false, resumeReason: null };
+      },
+      close: async () => undefined,
+    });
+    const results = await scheduleReadyTasks({ rootDir, runtimeFactory: concurrentRuntime, now: () => 2, concurrency: 2 });
+    expect(maxActive).toBe(2);
+    expect(results.map((item) => item.taskId)).toEqual(['T-1', 'T-2']);
+    expect(results.every((item) => item.ok)).toBe(true);
+  });
+
+  it('rejects invalid concurrency instead of silently clamping', async () => {
+    const rootDir = root(); seed(rootDir);
+    await expect(scheduleReadyTasks({ rootDir, runtimeFactory: () => runtime(), concurrency: 0 })).rejects.toThrow('concurrency must be 1..4');
+    await expect(scheduleReadyTasks({ rootDir, runtimeFactory: () => runtime(), concurrency: 5 })).rejects.toThrow('concurrency must be 1..4');
   });
 });

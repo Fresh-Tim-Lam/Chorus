@@ -1,11 +1,11 @@
 /** `chorus task run|schedule`：显式角色执行与确定性批量路由（D-149/D-150）。 */
 import { createDefaultSliceFactories } from '../../daemon/commands/slice-factories.js';
 import { runTaskWithRole } from '../../daemon/commands/task-orchestrator.js';
-import { scheduleReadyTasks } from '../../daemon/commands/task-scheduler.js';
+import { MAX_SCHEDULE_CONCURRENCY, scheduleReadyTasks } from '../../daemon/commands/task-scheduler.js';
 import { loadRoles } from '../../runtime/pool/roles.js';
 
 const RUN_USAGE = 'usage: chorus task run --id <task-id> --role <roster-role-id> [--timeout-ms <n>]';
-const SCHEDULE_USAGE = 'usage: chorus task schedule [--limit <n>] [--timeout-ms <n>]';
+const SCHEDULE_USAGE = `usage: chorus task schedule [--limit <n>] [--concurrency 1-${MAX_SCHEDULE_CONCURRENCY}] [--timeout-ms <n>]`;
 
 function parseFlags(argv: string[]): Map<string, string> | null {
   const values = new Map<string, string>();
@@ -44,13 +44,15 @@ async function scheduleTasks(argv: string[]): Promise<void> {
   const values = parseFlags(argv);
   const limit = positiveInt(values?.get('--limit'));
   const timeoutMs = positiveInt(values?.get('--timeout-ms'));
-  if (!values || (values.has('--limit') && limit === undefined) || (values.has('--timeout-ms') && timeoutMs === undefined)) {
+  const concurrency = positiveInt(values?.get('--concurrency'));
+  if (!values || (values.has('--limit') && limit === undefined) || (values.has('--timeout-ms') && timeoutMs === undefined)
+    || (values.has('--concurrency') && (concurrency === undefined || concurrency > MAX_SCHEDULE_CONCURRENCY))) {
     console.error(SCHEDULE_USAGE); process.exitCode = 2; return;
   }
   const factories = createDefaultSliceFactories(process.cwd());
   try {
     if (!factories.roleRuntimeFactory) throw new Error('roleRuntimeFactory unavailable');
-    const results = await scheduleReadyTasks({ rootDir: process.cwd(), runtimeFactory: factories.roleRuntimeFactory, limit, timeoutMs });
+    const results = await scheduleReadyTasks({ rootDir: process.cwd(), runtimeFactory: factories.roleRuntimeFactory, limit, timeoutMs, concurrency });
     console.log(JSON.stringify(results, null, 2));
     if (results.some((item) => !item.ok)) process.exitCode = 1;
   } finally { await factories.close?.(); }

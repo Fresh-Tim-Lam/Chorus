@@ -2,7 +2,7 @@
 import type { IncomingMessage } from 'node:http';
 import { createDefaultSliceFactories } from '../../commands/slice-factories.js';
 import { runTaskWithRole, type TaskRunResult } from '../../commands/task-orchestrator.js';
-import { scheduleReadyTasks, type ScheduledTaskResult } from '../../commands/task-scheduler.js';
+import { MAX_SCHEDULE_CONCURRENCY, scheduleReadyTasks, type ScheduledTaskResult } from '../../commands/task-scheduler.js';
 import { loadRoles } from '../../../runtime/pool/roles.js';
 import type { SliceRuntimeFactories } from '../../../runtime/slice/runtime-slice.js';
 import { readJsonBody } from '../api-http.js';
@@ -56,6 +56,8 @@ export async function handleTaskExecutionRoutes(options: TaskExecutionRouteOptio
 
   const limit = positiveInt(payload.limit);
   if (payload.limit !== undefined && limit === undefined) return error(400, 'invalid-limit');
-  const results: ScheduledTaskResult[] = await scheduleReadyTasks({ rootDir: options.rootDir, runtimeFactory, limit, now: options.now, timeoutMs });
+  const concurrency = positiveInt(payload.concurrency);
+  if (payload.concurrency !== undefined && (concurrency === undefined || concurrency > MAX_SCHEDULE_CONCURRENCY)) return error(400, 'invalid-concurrency', `concurrency must be 1..${MAX_SCHEDULE_CONCURRENCY}`);
+  const results: ScheduledTaskResult[] = await scheduleReadyTasks({ rootDir: options.rootDir, runtimeFactory, limit, now: options.now, timeoutMs, concurrency });
   return { status: results.some((item) => !item.ok) ? 422 : 200, body: { schema: 'chorus/task-schedule-http-result/v1', results } };
 }

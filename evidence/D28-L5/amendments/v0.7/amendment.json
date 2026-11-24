@@ -1,0 +1,19 @@
+{
+  "schema": "chorus/evidence-amendment/v1",
+  "evidenceRoot": "evidence/D28-L5",
+  "taskId": "D28-L5",
+  "version": "v0.7",
+  "createdAt": "2026-11-24T13:42:34.4729448+08:00",
+  "supersedes": ["evidence/D28-L5/amendments/v0.6/schedule.json"],
+  "relation": "extends-scope",
+  "reason": "补充真实 DSH 有界并发调度证据；v0.1-v0.6 仍有效。",
+  "source": {
+    "path": "src/daemon/commands/task-scheduler.ts",
+    "sha256": "1b762768352b4371316c53ddfbb39e0078d430984902faab3bb93db996a0a386",
+    "additional": [
+      { "path": "src/cli/task/run.ts", "sha256": "9bfc51698e32e7c767fe3eaccd19980ef37213e2ca60006eba98a3468e90f9b3" },
+      { "path": "src/daemon/http/tasks/execution-routes.ts", "sha256": "11ecb7fe9a54e9b15f3387f47dc05e5924e304d6205995e7b1e765955e9465c5" }
+    ]
+  },
+  "build": { "head": "dfd04eb29103d1bc1dc3766c21e8ca13c4aff21f" }
+}

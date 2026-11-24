@@ -52,4 +52,12 @@ describe('D-160 task execution HTTP entry', () => {
     expect(response.status).toBe(200);
     expect(body.results[0]).toMatchObject({ ok: true, roleId: 'dev-implementer' });
   });
+
+  it('rejects concurrency above the bounded maximum', async () => {
+    const rootDir = root(); seed(rootDir);
+    const base = await start(rootDir);
+    const response = await post(`${base}/api/tasks/schedule`, { concurrency: 5 });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: 'invalid-concurrency' });
+  });
 });
