@@ -2,6 +2,8 @@
 
 ## 职责
 
+实现细节见 [`core/README.md`](core/README.md)：预算、packet、脱敏与存储实现都在该子目录，根层只保留公共入口。
+
 提供预算阈值判定、handoff packet 的构建与 append-only 存储、最新 packet 的读取与 digest/schema 校验，以及恢复失败的 typed error。Q1 口径：bytes 权威；tokens 仅 P1 参考，不覆盖 bytes 判定。
 
 ## 边界

@@ -31,6 +31,18 @@
 
 脚本 `--selftest` 注入假违规并断言每条已实现规则都有判别力；缺判别力则非零退出。
 
+## 依赖
+
+- 上游：`team/dispatch-log.jsonl`、任务板快照、`git log` 提交元数据、`src/version.ts`、`package.json`；这些事实由 `scripts/audit-drift.mjs` 采集后注入纯函数。
+- 下游：Lead 审计、漂移报告与后续 `chorus audit` CLI；本库不直接被业务运行时调用。
+- 规则事实源是 `AGENTS.md` §0.5 / §5，不在此文件复制规则正文。
+
+## 设计取舍
+
+- 纯函数 + 可注入输入：单测与 selftest 能精确注入违规，避免依赖真实仓库状态导致“恰好今天没违规”的假通过。
+- `skipped` 与 `pass` 分离：A4/A5 未实现时绝不伪造通过；缺输入也只 skipped/error。
+- 只记定位信息不复制正文：findings 的 evidence 是路径/行标识，避免把日志正文或密钥写进审计报告。
+
 ## 约束
 
 - 文件 ≤300 行；不引入依赖；不写 `team/dispatch-log.jsonl`、正式 evidence 或真实 decisions；

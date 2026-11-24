@@ -108,7 +108,7 @@ function touchesSourceOrContract(file: string): boolean {
   return /(^|\/)src\//.test(normalized) || /(^|\/)contracts\//.test(normalized);
 }
 
-function auditCommitDecision(commits: unknown[]): AuditFinding {
+function auditCommitDecision(commits?: unknown[]): AuditFinding {
   if (!Array.isArray(commits)) return finding('A6', 'A6-commit-decision', 'skipped', ['commits input absent'], []);
   const missing: string[] = [];
   let checked = 0;
@@ -154,7 +154,7 @@ function dispatchIdentities(rows: unknown[]): Set<string> {
   return identities;
 }
 
-function auditGhostOwners(dispatchRows: unknown[], taskBoardRows: unknown[]): AuditFinding {
+function auditGhostOwners(dispatchRows: unknown[], taskBoardRows?: unknown[]): AuditFinding {
   if (!Array.isArray(taskBoardRows)) return finding('A7', 'A7-ghost-owner', 'skipped', ['taskBoardRows input absent'], []);
   const owners = collectOwners(taskBoardRows);
   const identities = dispatchIdentities(dispatchRows);
@@ -201,8 +201,8 @@ export function auditDrift(input: AuditInput = {}): AuditReport {
     auditDone(dispatchRows),
     finding('A4', 'A4-tag-parity', 'skipped', ['tag 指向远端一致检查待实现'], ['AGENTS.md §5 A4']),
     finding('A5', 'A5-plan-freshness', 'skipped', ['计划新鲜度检查待实现'], ['AGENTS.md §5 A5']),
-    auditCommitDecision(input.commits),
-    auditGhostOwners(dispatchRows, input.taskBoardRows),
+    auditCommitDecision(input.commits === undefined ? undefined : input.commits),
+    auditGhostOwners(dispatchRows, input.taskBoardRows === undefined ? undefined : input.taskBoardRows),
     auditVersion(input.versionSource, input.packageJson),
   ];
   const summary = { pass: 0, fail: 0, skipped: 0, error: 0 } as Record<FindingStatus, number>;
