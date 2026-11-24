@@ -114,7 +114,7 @@ L12. 文件粒度：文件夹承载高一级语义，文件只承载一个可命
 | 级 | 动作 | 何时必跑 | 当前状态 |
 |---|---|---|---|
 | 验收 L0 | 静态检查：`pnpm typecheck` | 任何代码改动 | 已跑通（2026-11-16） |
-| 验收 L1 | 单测：`pnpm test`（基线：129 files / 895 tests，核验于 2026-11-24） | 任何代码改动 | 已跑通（2026-11-24） |
+| 验收 L1 | 单测：`pnpm test`（基线：130 files / 896 tests，核验于 2026-11-24） | 任何代码改动 | 已跑通（2026-11-24） |
 | 验收 L2 | 黄金 / 基准：`golden` / `benchmark` | 改了输出格式、指标口径或性能 | 未建立 |
 | 验收 L3 | 索引：`verify`（索引 / ADR / 模块 README / 测试） | 提交前；**先 `index --write`** | AOCI 未接入 |
 | 验收 L4 | 构建：`pnpm build` | 改了构建链 | 已跑通（2026-11-16） |
@@ -133,13 +133,13 @@ L12. 文件粒度：文件夹承载高一级语义，文件只承载一个可命
 
 | 编号 | 检查 | 对应 | 状态 |
 |---|---|---|---|
-| A1 | spawn 带 `mode` | L9 | 待实现 |
-| A2 | spawn 带 `task` | L1 | 待实现 |
-| A3 | done 带 `evidence` + `verdict` | L3 | 待实现 |
-| A4 | tag 指向存在的 commit 且与远端一致 | L5 | 待实现（无远端） |
-| A5 | 计划文件不落后于最后 spawn | L7 | 待实现 |
-| A6 | 触及源码/契约的提交含 `Decision:` | L10 | 待实现 |
-| A7 | 成员表 owner 都在派发日志出现（幽灵 owner） | L3 | 待实现 |
+| A1 | spawn 带 `mode` | L9 | **已实现**：`src/audit/drift.ts` + selftest |
+| A2 | spawn 带 `task` | L1 | **已实现**：`src/audit/drift.ts` + selftest |
+| A3 | done 带 `evidence` + `verdict` | L3 | **已实现**：`src/audit/drift.ts` + selftest |
+| A4 | tag 指向存在的 commit 且与远端一致 | L5 | **skipped**：当前无远端，未实现；不得写成已通过 |
+| A5 | 计划文件不落后于最后 spawn | L7 | **skipped**：未实现机器检查；当前靠 `todo/plan.md` 与派发日志人工对齐 |
+| A6 | 触及源码/契约的提交含 `Decision:` | L10 | **已实现**：`src/audit/drift.ts` + selftest |
+| A7 | 成员表 owner 都在派发日志出现（幽灵 owner） | L3 | **已实现**：`src/audit/drift.ts` + selftest |
 | A8 | `src/version.ts` 与 `package.json` 版本一致 | L4 | **已实现**：`pnpm version:check` |
 
 ---
