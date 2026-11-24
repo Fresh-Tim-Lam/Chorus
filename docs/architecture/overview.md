@@ -66,8 +66,8 @@
 | **S3-3b-2** | graceful drain + Lead session resume | **完成**：drain 等 running 命令完成/超时标 interrupted；重启后 resume 上下文 | `src/daemon/README.md`、`src/runtime/lead-session.ts`；`artifacts/s3b2/` |
 | **S3-3b-3a** | supervisor 自动拉起 + 计划停止 | **完成**：kill -9 后指数退避重启；`daemon:stop` 不复活 | `scripts/chorusd-supervisor.mjs`；`artifacts/s3-supervisor/` |
 | **S3-3c** | 工作区简报注入 + Lead 输出预算 | **完成**：≤4KB 只读简报 + maxTokens 4096；总结类命令有真实内容 | `src/daemon/workspace-brief.ts`；`artifacts/s3c/` |
-| **S3-3b-3b / D28** | 6 角色 worker pool + 双实例/升级回滚 + 团队迁入 Chorus 自举 | **未开始** | `plan.md` D28；`src/runtime/README.md` 边界 |
-| **S3 整体目标** | 用户可在 Chorus 窗口下指令并调度团队 | **部分**：单 Lead 只读命令可跑；团队 6 角色尚未迁入 | 同上 |
+| **S3-3b-3b / D28** | 6 角色 worker pool + 角色池切片接线 + 团队迁入 Chorus 自举 | **底座与 fake-harness 端到端完成**：冻结 roster 驱动 6 角色池、lead/worker/reviewer 已接到 runtime slice；真实 DSH 会话、双实例/升级回滚与用户 L6 仍待做 | `src/runtime/pool/`、`src/daemon/commands/slice-factories.ts`、D-143 |
+| **S3 整体目标** | 用户可在 Chorus 窗口下指令并调度团队 | **部分**：单 Lead 与角色池切片（fake harness）可跑；真实团队自举未验证 | 同上 |
 
 **验收阶梯现状**（`AGENTS.md` §4）：L0 typecheck、L1 test（基线：14 files / 105 tests，2026-11-18 核验；本轮只核验到 14 个测试文件存在，未复跑用例数）、L4 build 曾通过；L2 golden/benchmark 未建立；L3 索引未接入；**L5 部分**（integration_smoke 3/3 + 真实 Electron 派发证据）；**L6 用户点检 S1/S2 部分待做**。
 
@@ -119,7 +119,7 @@
 ## 7. 当前主要风险/缺口（Top 5）
 
 1. **单 Lead 上下文瓶颈**：所有用户消息、分类、派发、深设计共享 Lead 上下文；配套设计见 0018（快/慢 leader、通道、场景分类）与 0020（多层记忆兜底/慢 leader 指引，避免多跳）。
-2. **6 角色团队迁入未完成**：S3-3b-3b 未开始；当前 Command 只能跑单 Lead 只读单轮，不能真实调度团队。
+2. **6 角色团队真实自举未完成**：S3-3b-3b 底座与 fake-harness 切片已通；真实 DSH 会话、双实例与用户 L6 未验证，不能宣称团队已迁入。
 3. **审批/denied 语义缺失**：只读拦截时命令状态可能仍为 `completed`，调用方不能把 completed 一律当成功。
 4. **索引/契约工具未闭环**：AOCI 未接 Chorus、Covenant 团队可视化/组织契约未建；文档靠人工同步（本页已登记 4 处漂移）。
 5. **L6 用户点检未完成**：S1 壳与 S2 五屏的实机点检、S3 命令的真实用户验收仍待用户。
@@ -133,7 +133,7 @@
 - 上下文遗忘回答协议：`docs/requirements/context-recovery.md`（生效，D49）；
 - 团队架构可视化（0016）与 AOCI 独立实例（0017）：提议，未实施；
 - skill/worklog（0013）、SE 知识团队（0014）、模块 owner 粒度（0015 生效）：按 `todo/plan.md` D20–D44 排期；
-- 6 角色团队迁移/自举：S3-3b-3b（D28），未开始。
+- 6 角色团队迁移/自举：S3-3b-3b（D28）底座完成，真实 DSH 会话/双实例/用户 L6 待做。
 
 ## 9. 记忆分层与兜底（提案，见 0020）
 
