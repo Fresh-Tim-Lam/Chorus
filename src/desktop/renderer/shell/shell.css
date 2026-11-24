@@ -287,6 +287,15 @@ body {
   min-height: 0;
 }
 
+.task-runner { display: flex; flex-direction: column; gap: 10px; padding: 10px; }
+.task-runner-toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+.task-runner-role { display: flex; flex-direction: column; gap: 4px; }
+.task-runner-list { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow: auto; }
+.task-runner-row { border: 1px solid var(--color-border); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.task-runner-row-head { display: flex; justify-content: space-between; gap: 8px; }
+.task-runner-message[data-tone="ok"] { color: var(--color-success, #3a9d5d); }
+.task-runner-message[data-tone="warn"] { color: var(--color-highlight); }
+.task-runner-message[data-tone="error"] { color: var(--color-danger, #d9534f); }
 .sidebar-panel[hidden] {
   display: none;
 }

@@ -22,7 +22,7 @@ function defaultViews() {
 }
 
 function viewTab(view) {
-  return view?.tab === 'files' ? 'files' : 'agent';
+  return view?.tab === 'files' || view?.tab === 'tasks' ? view.tab : 'agent';
 }
 
 export function createSidebarState() {

@@ -47,19 +47,15 @@ export const api = {
   getWorkspaceTree: (path = '', depth = 1) =>
     request(`/api/workspace/tree?path=${encodeURIComponent(path)}&depth=${encodeURIComponent(String(depth))}`),
   getWorkspaceFile: (path) => request(`/api/workspace/file?path=${encodeURIComponent(path)}`),
-  getTasks: () => request('/api/tasks'),
-  getTask: (id) => request(`/api/tasks/${encodeURIComponent(id)}`),
+  getTasks: () => request('/api/tasks'), getTask: (id) => request(`/api/tasks/${encodeURIComponent(id)}`), getRoles: () => request('/api/roles'),
+  runTask: (id, payload) => request(`/api/tasks/${encodeURIComponent(id)}/run`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }),
+  scheduleTasks: (payload) => request('/api/tasks/schedule', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }),
   getTeam: () => request('/api/team'),
   getTimeline: (limit = 50) => request(`/api/timeline?limit=${encodeURIComponent(String(limit))}`),
   getCommands: () => request('/api/commands'),
   dispatchCommand: (id) =>
     request(`/api/commands/${encodeURIComponent(id)}/dispatch`, { method: 'POST' }),
-  postCommand: (text, actor) =>
-    request('/api/commands', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ text, actor }),
-    }),
+  postCommand: (text, actor) => request('/api/commands', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, actor }) }),
   postRuntimeMessage: (text, actor) =>
     request('/api/runtime/messages', {
       method: 'POST',

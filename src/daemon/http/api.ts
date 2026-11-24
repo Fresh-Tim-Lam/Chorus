@@ -18,7 +18,7 @@ import { createRuntimeQueue } from '../commands/runtime-messages.js';
 import { handleRuntimeRoutes } from './runtime-routes.js';
 import { handleReadRoutes } from './read-routes.js';
 import { handleDecisionRoutes } from './decision-routes.js';
-import { handleDevAnnotationRoutes } from './dev-routes.js';
+import { handleDevAnnotationRoutes } from './dev-routes.js'; import { handleTaskExecutionRoutes } from './tasks/execution-routes.js';
 import { readJsonBody, sendError, sendJson } from './api-http.js';
 import type { SliceRuntimeFactories } from '../../runtime/slice/runtime-slice.js';
 import type { RuntimeQueue } from '../../runtime/dispatch/runtime-queue.js';
@@ -97,7 +97,6 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
         sendError(response, 503, 'daemon-draining', getDrainState().reason ?? 'daemon is shutting down');
         return true;
       };
-
       // S3-3b-2：跨进程优雅停止入口（daemon:stop 使用；Windows 无 SIGTERM handler）。
       if (pathname === '/api/daemon/drain') {
         if (method !== 'POST') {
@@ -108,6 +107,7 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
         sendJson(response, 202, { status: 'draining', ...getDrainState() });
         return;
       }
+      const taskRoute = await handleTaskExecutionRoutes({ pathname, method, url, request, rootDir: options.rootDir, now: options.now, draining: isDraining(), drainReason: getDrainState().reason ?? undefined, sliceRuntimeFactory: options.sliceRuntimeFactory }); if (taskRoute) { sendJson(response, taskRoute.status, taskRoute.body); return; }
       const readRoute = handleReadRoutes({ pathname, method, url, store });
       if (readRoute) {
         sendJson(response, readRoute.status, readRoute.body);
