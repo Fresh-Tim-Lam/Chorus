@@ -111,15 +111,15 @@ L12. 文件粒度：文件夹承载高一级语义，文件只承载一个可命
 
 ## 4. 验收阶梯（Lead 亲跑）
 
-| 级 | 动作 | 何时必跑 | 当前状态 |
+| 级 | 动作 | 何时必跑 | 状态记录位置 |
 |---|---|---|---|
-| 验收 L0 | 静态检查：`pnpm typecheck` | 任何代码改动 | 已跑通（2026-11-16） |
-| 验收 L1 | 单测：`pnpm test`（基线：130 files / 896 tests，核验于 2026-11-24） | 任何代码改动 | 已跑通（2026-11-24） |
-| 验收 L2 | 黄金 / 基准：`golden` / `benchmark` | 改了输出格式、指标口径或性能 | 未建立 |
-| 验收 L3 | 索引：`verify`（索引 / ADR / 模块 README / 测试） | 提交前；**先 `index --write`** | AOCI 未接入 |
-| 验收 L4 | 构建：`pnpm build` | 改了构建链 | 已跑通（2026-11-16） |
-| 验收 L5 | 真实 DSH 会话剧本：逐步断言 + 截图/日志 | 任何交互/团队行为改动 | 部分：integration_smoke 3 任务通过（2026-11-17）；**mock ≠ 真实会话** |
-| 验收 L6 | 用户点检 | 交互/视觉/团队行为改动，**Agent 不得替代** | **已通过（用户多次口头确认，2026-11-24 再次明确）**；仅新增/改变用户可见行为时重新点检，不重复索要已通过项 |
+| 验收 L0 | 静态检查：`pnpm typecheck` | 任何代码改动 | 当轮报告 / 证据，不在本文件记状态 |
+| 验收 L1 | 单测：`pnpm test` | 任何代码改动 | 当轮报告 / 证据，不在本文件记状态 |
+| 验收 L2 | 黄金 / 基准：`golden` / `benchmark` | 改了输出格式、指标口径或性能 | 实验与证据目录 |
+| 验收 L3 | 索引：`verify`（索引 / ADR / 模块 README / 测试） | 提交前；**先 `index --write`** | AOCI / 索引事实源 |
+| 验收 L4 | 构建：`pnpm build` | 改了构建链 | 当轮报告 / 证据 |
+| 验收 L5 | 真实 DSH 会话剧本：逐步断言 + 截图/日志 | 任何交互/团队行为改动 | 真实会话证据目录；**mock ≠ 真实会话** |
+| 验收 L6 | 用户点检 | 交互/视觉/团队行为改动，**Agent 不得替代** | 用户确认只写 `evidence/` 与 `todo/plan.md`，不在本文件记状态；已通过项不重复索要 |
 
 **铁律**：① 索引先于 verify；② 自报全绿必须贴输出；③ mock/单测 ≠ 真实会话；④ 基线数字随新增更新，不得只写「全绿」。
 
@@ -130,17 +130,18 @@ L12. 文件粒度：文件夹承载高一级语义，文件只承载一个可命
 `chorus audit`（规划中）全量检查 + `--json` 机器可读 + `selftest` 注入假违规证明有判别力。基线机制：字段契约自 `cutoff_ts` 起生效；基线后违规 FAIL，存量只有 WARN（如实呈现，不追溯不回填）。
 
 > 「对应」列指 §0.5 的 L1–L12 派发不变量，不是 §4 的验收级。
+> 实现状态不在本文件维护；查 `src/audit/README.md`、`scripts/audit-drift.mjs --selftest` 与当轮证据。
 
-| 编号 | 检查 | 对应 | 状态 |
+| 编号 | 检查 | 对应 | 规则入口 |
 |---|---|---|---|
-| A1 | spawn 带 `mode` | L9 | **已实现**：`src/audit/drift.ts` + selftest |
-| A2 | spawn 带 `task` | L1 | **已实现**：`src/audit/drift.ts` + selftest |
-| A3 | done 带 `evidence` + `verdict` | L3 | **已实现**：`src/audit/drift.ts` + selftest |
-| A4 | tag 指向存在的 commit 且与远端一致 | L5 | **skipped**：当前无远端，未实现；不得写成已通过 |
-| A5 | 计划文件不落后于最后 spawn | L7 | **skipped**：未实现机器检查；当前靠 `todo/plan.md` 与派发日志人工对齐 |
-| A6 | 触及源码/契约的提交含 `Decision:` | L10 | **已实现**：`src/audit/drift.ts` + selftest |
-| A7 | 成员表 owner 都在派发日志出现（幽灵 owner） | L3 | **已实现**：`src/audit/drift.ts` + selftest |
-| A8 | `src/version.ts` 与 `package.json` 版本一致 | L4 | **已实现**：`pnpm version:check` |
+| A1 | spawn 带 `mode` | L9 | 漂移审计 A1 |
+| A2 | spawn 带 `task` | L1 | 漂移审计 A2 |
+| A3 | done 带 `evidence` + `verdict` | L3 | 漂移审计 A3 |
+| A4 | tag 指向存在的 commit 且与远端一致 | L5 | 漂移审计 A4（无远端时明确 skipped，不写成通过） |
+| A5 | 计划文件不落后于最后 spawn | L7 | 漂移审计 A5 |
+| A6 | 触及源码/契约的提交含 `Decision:` | L10 | 漂移审计 A6 |
+| A7 | 成员表 owner 都在派发日志出现（幽灵 owner） | L3 | 漂移审计 A7 |
+| A8 | `src/version.ts` 与 `package.json` 版本一致 | L4 | `pnpm version:check` |
 
 ---
 
