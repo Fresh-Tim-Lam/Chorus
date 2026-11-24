@@ -1,0 +1,38 @@
+{
+  "schema": "chorus/l5-role-pool-result/v1",
+  "evidenceRoot": "evidence/D28-L5",
+  "taskId": "D28-L5",
+  "phase": "L5",
+  "mode": "real-dsh-sdk-role-pool",
+  "credential": { "source": ".env", "redacted": true },
+  "env": { "provider": "deepseek-official", "model": "deepseek-v4-flash" },
+  "build": { "head": "35a85c53d50928dfa28e167e907d0c0d65fc5978" },
+  "target": "RolePool with frozen roster, all six concurrent read-only role sessions",
+  "fixtures": [
+    {
+      "path": "artifacts/real-dsh-smoke/role-pool.mjs",
+      "sha256": "38d74c8e0b5c8accda1c3cee9d9a3d4ecdece2fb65d4d6633f515c192bf453c4"
+    }
+  ],
+  "assertions": [
+    {
+      "name": "six-roles-concurrent-read-only",
+      "pass": true,
+      "roles": [
+        { "roleId": "lead", "finalResponse": "LEAD-OK", "finishReason": "completed", "sessionId": "session-80dfcde412904fbf851f0efde6738a36", "durationMs": 5381, "permissionMode": "read-only" },
+        { "roleId": "dev-implementer", "finalResponse": "DEV-IMPLEMENTER-OK", "finishReason": "completed", "sessionId": "session-0afbbb6c474b44349a768e6e3eab4829", "durationMs": 5692, "permissionMode": "read-only" },
+        { "roleId": "dev-reviewer", "finalResponse": "DEV-REVIEWER-OK", "finishReason": "completed", "sessionId": "session-a63165867f1341ce96fb103a9d30d8b0", "durationMs": 5512, "permissionMode": "read-only" },
+        { "roleId": "docs-curator", "finalResponse": "DOCS-CURATOR-OK", "finishReason": "completed", "sessionId": "session-9577c4d1501c49fab5df53acaf28dbd5", "durationMs": 6308, "permissionMode": "read-only" },
+        { "roleId": "design-lead", "finalResponse": "DESIGN-LEAD-OK", "finishReason": "completed", "sessionId": "session-acab46b78071489fb286ca9246a58599", "durationMs": 6270, "permissionMode": "read-only" },
+        { "roleId": "visual-designer", "finalResponse": "VISUAL-DESIGNER-OK", "finishReason": "completed", "sessionId": "session-c28808d3c0cd4da8af862cea211cd278", "durationMs": 6475, "permissionMode": "read-only" }
+      ]
+    }
+  ],
+  "limitations": [
+    "提示为只读短回复，无工具调用",
+    "未证明 Electron GUI",
+    "未证明实际任务调度与团队自举",
+    "未证明用户 L6"
+  ],
+  "createdAt": "2026-11-24T08:31:14.4771903+08:00"
+}

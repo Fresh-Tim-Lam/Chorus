@@ -1,0 +1,16 @@
+{
+  "schema": "chorus/evidence-amendment/v1",
+  "evidenceRoot": "evidence/D28-L5",
+  "taskId": "D28-L5",
+  "version": "v0.3",
+  "createdAt": "2026-11-24T08:31:14.4771903+08:00",
+  "supersedes": ["evidence/D28-L5/amendments/v0.2/role-pool.json"],
+  "relation": "extends-scope",
+  "reason": "从三角色扩展为冻结 roster 的全部六角色并发真实 SDK 冒烟；v0.1/v0.2 仍有效。",
+  "source": {
+    "path": "artifacts/real-dsh-smoke/role-pool.mjs",
+    "sha256": "38d74c8e0b5c8accda1c3cee9d9a3d4ecdece2fb65d4d6633f515c192bf453c4",
+    "temporary": true
+  },
+  "build": { "head": "35a85c53d50928dfa28e167e907d0c0d65fc5978" }
+}
