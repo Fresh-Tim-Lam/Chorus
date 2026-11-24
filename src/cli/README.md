@@ -39,3 +39,4 @@
 - [args/README.md](args/README.md): bench/report flags parser.
 - [evidence/README.md](evidence/README.md): D-138 `chorus evidence rebind` 程序化重绑命令。
 - [decision/command.ts](decision/command.ts): D-114/D-140 `chorus decision create --file <decision.json>`，复用 contracts 校验，拒绝无 location 的产品证据。
+- [`task/README.md`](task/README.md): D-149 `chorus task run` 显式角色任务执行。

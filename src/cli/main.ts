@@ -10,12 +10,14 @@
 import { runBenchmark } from '../benchmarks/runner.js';
 import { writeReport } from '../report/html.js';
 import { runTaskCommand } from './task-command.js';
+import { runTaskRunCommand } from './task/run.js';
 import { runPreReadCommand } from './pre-read/command.js';
 import { runEvidenceCommand } from './evidence/command.js'; import { runDecisionCommand } from './decision/command.js';
 import { parseBenchmarkArgs } from './args/benchmark-args.js';
 
 function main(): void {
   const [command, ...rest] = process.argv.slice(2);
+  if (command === 'task' && rest[0] === 'run') { void runTaskRunCommand(rest.slice(1)); return; }
   if (command === 'task') {
     runTaskCommand(rest);
     return;
