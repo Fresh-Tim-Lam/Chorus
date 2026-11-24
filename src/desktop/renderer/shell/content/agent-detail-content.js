@@ -4,7 +4,7 @@ import { escapeHtml } from '../../render-utils.js';
 import { loadFamilyCatalog } from '../architecture/architecture-catalog.js';
 import { findAgent } from '../agent-catalog.js';
 import { icon } from '../../ui/primitives.js';
-import { openFileReference } from './file-reference.js'; import { renderMarkdownInto } from './markdown-result.js';
+import { openFileReference } from './file-reference.js'; import { renderMarkdownInto } from './markdown-result.js'; import { renderCommandProcess } from './command-process.js';
 import { postRuntimeMessage } from '../runtime/post-runtime-message.js';
 const MAX_TEXT_LENGTH = 4000;
 const POLL_MS = 1200;
@@ -57,7 +57,7 @@ const resultOf = (command) => {
   return JSON.stringify(value);
 };
 
-function commandMarkup(command) {
+function commandMarkup(command, detail = false) {
   const status = statusOf(command);
   const label = STATUS_LABEL[status] ?? status;
   const result = resultOf(command);
@@ -66,6 +66,7 @@ function commandMarkup(command) {
     <header class="agent-command-head"><span class="agent-command-id">${escapeHtml(command.id)}</span><span class="agent-command-status is-${escapeHtml(status)}">${escapeHtml(label)}</span><time>${escapeHtml(formatTime(command.ts))}</time></header>
     <div class="agent-command-text">${escapeHtml(command.text ?? '')}</div>
     ${result ? `<div class="agent-command-result" data-testid="agent-command-result">${escapeHtml(String(result))}</div>` : ''}
+    ${detail ? '<div class="agent-command-process" data-testid="agent-command-process">过程读取中…</div>' : ''}
     <div class="agent-command-meta">actor ${escapeHtml(command.actor ?? 'user')}${completed ? ` · 完成 ${escapeHtml(formatTime(completed))}` : ''}</div>
   </article>`;
 }
@@ -91,6 +92,8 @@ function mountLeadSession(element, { isDisposed }) {
   let pollTimer = null;
   let pollCommandId = null;
   let inFlight = false;
+  let selectedCommandId = null;
+  let currentCommands = [];
 
   const setStatus = (text, kind = '') => {
     if (!statusHost) return;
@@ -99,9 +102,16 @@ function mountLeadSession(element, { isDisposed }) {
   };
   const renderCommands = (commands) => {
     if (!list) return;
-    const rows = recentCommands(commands);
-    list.innerHTML = rows.length ? rows.map(commandMarkup).join('') : '<div class="agent-session-empty">暂无 Lead 命令记录；发送第一条消息后在此显示。</div>';
+    currentCommands = Array.isArray(commands) ? commands : [];
+    const rows = recentCommands(currentCommands);
+    const current = rows.find((command) => command.id === selectedCommandId) ?? rows.at(-1);
+    const older = rows.filter((command) => command.id !== current?.id).reverse();
+    list.innerHTML = current
+      ? `${commandMarkup(current, true)}<details class="agent-command-archive"><summary>历史记录（${older.length}）</summary>${older.map((command) => `<button class="agent-command-archive-row" type="button" data-archive-command="${escapeHtml(command.id)}"><span>${escapeHtml(command.id)}</span><span>${escapeHtml(statusOf(command))}</span><time>${escapeHtml(formatTime(command.ts))}</time></button>`).join('')}</details>`
+      : '<div class="agent-session-empty">暂无 Lead 命令记录；发送第一条消息后在此显示。</div>';
     for (const node of list.querySelectorAll('[data-testid="agent-command-result"]')) void renderMarkdownInto(node, node.textContent);
+    const process = list.querySelector('[data-testid="agent-command-process"]');
+    if (process && current) void renderCommandProcess(process, api, current.id);
   };
   const refresh = async () => {
     if (isDisposed() || inFlight) return;
@@ -168,6 +178,12 @@ function mountLeadSession(element, { isDisposed }) {
     }
   };
 
+  list?.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target.closest('[data-archive-command]') : null;
+    if (!target) return;
+    selectedCommandId = target.getAttribute('data-archive-command');
+    renderCommands(currentCommands);
+  });
   form?.addEventListener('submit', (event) => { event.preventDefault(); void submit(); });
   input?.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {

@@ -1186,6 +1186,16 @@ body {
 .agent-command-result.is-markdown { white-space: normal; font-family: var(--font-sans); font-size: var(--fs-sm); }
 .agent-command-result.is-markdown p { margin: 0 0 8px; }
 .agent-command-result.is-markdown ul, .agent-command-result.is-markdown ol { margin: 4px 0 8px; padding-left: 20px; }
+.agent-command-process { margin-top: 10px; padding: 8px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); color: var(--color-text-tertiary); font-size: var(--fs-xs); }
+.command-process-head { margin-bottom: 6px; color: var(--color-text-secondary); }
+.command-process-list { margin: 0; padding-left: 18px; }
+.command-process-list li { margin: 2px 0; }
+.command-process-name { margin: 0 6px; color: var(--color-text-primary); }
+.command-process-meta { color: var(--color-text-tertiary); }
+.agent-command-archive { margin-top: 10px; }
+.agent-command-archive summary { cursor: pointer; color: var(--color-text-secondary); font-size: var(--fs-xs); }
+.agent-command-archive-row { display: flex; gap: 10px; width: 100%; justify-content: space-between; padding: 5px 8px; border: 0; background: transparent; color: var(--color-text-tertiary); cursor: pointer; font-size: var(--fs-xs); text-align: left; }
+.agent-command-archive-row:hover { background: var(--color-bg-raised); color: var(--color-text-primary); }
 
 .agent-command-meta {
   margin-top: 6px;

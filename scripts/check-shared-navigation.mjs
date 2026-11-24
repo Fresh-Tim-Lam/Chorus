@@ -14,6 +14,7 @@ const MARKDOWN_RESULT = 'src/desktop/renderer/shell/content/markdown-result.js';
 const FILE_CONTENT = 'src/desktop/renderer/shell/content/file-content.js';
 const AGENT_STATUS = 'src/desktop/renderer/shell/agent-runtime-status.js';
 const AGENT_DETAIL = 'src/desktop/renderer/shell/content/agent-detail-content.js';
+const COMMAND_PROCESS = 'src/desktop/renderer/shell/content/command-process.js';
 const API = 'src/desktop/renderer/api.js';
 const GATE_RUNTIME = 'src/daemon/pre-read/gate-runtime.ts';
 const TASK_STORE_FACTORY = 'src/daemon/commands/task-store-factory.ts';
@@ -31,7 +32,7 @@ const RULES = [
   { id: 'NAV7', re: /loadRoles\([^)]*\)\.map\s*\(/, allow: [ROLES], detail: 'direct role view mapping; use publicRoleViews()/isFrozenRoleId()' },
   { id: 'NAV9', re: /api\.getTeam\s*\(/, allow: [API, AGENT_CATALOG], detail: 'direct team fetch; use loadRuntimeAgentCatalog()' },
   { id: 'NAV10', re: /import\(['"]\/document\/index\.js['"]\)/, allow: [FILE_CONTENT, MARKDOWN_RESULT], detail: 'direct document module import; use renderMarkdownInto()' },
-  { id: 'NAV11', re: /api\.getRuntime(Status|Events)\s*\(/, allow: [API, AGENT_STATUS, AGENT_DETAIL], detail: 'direct runtime status/events fetch; use shared status/event loaders' },
+  { id: 'NAV11', re: /api\.getRuntime(Status|Events)\s*\(/, allow: [API, AGENT_STATUS, AGENT_DETAIL, COMMAND_PROCESS], detail: 'direct runtime status/events fetch; use shared status/event loaders' },
 ];
 
 function designGateFindings(exposed = readFileSync(path.join(ROOT, 'src/desktop/renderer/index.html'), 'utf8').includes('data-sidebar-tab="tasks"')) {
