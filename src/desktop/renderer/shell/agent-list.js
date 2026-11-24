@@ -1,22 +1,22 @@
 /** UI-26 Workspace Agent 左栏列表：declared catalog、两组、选中/键盘/加载/空/错误。 */
 import { icon } from '../ui/primitives.js';
 import { escapeHtml } from '../render-utils.js';
-import { groupAgents, loadDeclaredAgentCatalog } from './agent-catalog.js';
+import { groupAgents, loadDeclaredAgentCatalog, loadRuntimeAgentCatalog } from './agent-catalog.js';
 
-const STATUS_LABEL = 'declared（声明式，非实时）';
+const statusLabel = (agent) => agent.source === 'runtime' ? 'runtime（active taskTeam）' : 'declared（声明式，非实时）';
 
-export function mountAgentList(container, { workspace = {}, workspaceList = [], onOpen = () => undefined, onStatus = () => undefined, onSelect = () => undefined, selectedId = () => '' } = {}) {
+export function mountAgentList(container, { api = null, workspace = {}, workspaceList = [], onOpen = () => undefined, onStatus = () => undefined, onSelect = () => undefined, selectedId = () => '' } = {}) {
   if (!container) return null;
   const workspaceName = workspace.name ?? workspace.id ?? 'Chorus';
   const state = { status: 'loading', agents: [], error: '', focusedId: '', collapsed: new Set() };
 
-  const badge = (agent) => (agent.scope === 'shared' ? 'shared' : `ws:${agent.workspaceId ?? workspaceName}`);
+  const badge = (agent) => (agent.scope === 'team' ? `team:${agent.teamId ?? 'chorus-dev'}` : agent.scope === 'shared' ? 'shared' : `ws:${agent.workspaceId ?? workspaceName}`);
 
   const rowMarkup = (agent) => {
     const selected = agent.id === selectedId();
     const focused = agent.id === (state.focusedId || selectedId());
     return `<button class="agent-row${selected ? ' is-selected' : ''}" type="button" role="treeitem" data-agent-id="${escapeHtml(agent.id)}" data-agent-scope="${escapeHtml(agent.scope)}" aria-selected="${selected}" tabindex="${focused ? '0' : '-1'}" title="${escapeHtml(agent.role)}">
-      <span class="agent-status-dot is-declared" title="${STATUS_LABEL}" aria-label="${STATUS_LABEL}"></span>
+      <span class="agent-status-dot is-declared" title="${statusLabel(agent)}" aria-label="${statusLabel(agent)}"></span>
       <span class="agent-name">${escapeHtml(agent.name)}</span>
       <span class="agent-badge">${escapeHtml(badge(agent))}</span>
     </button>`;
@@ -56,7 +56,7 @@ export function mountAgentList(container, { workspace = {}, workspaceList = [], 
     render();
     onStatus('loading');
     try {
-      state.agents = await loadDeclaredAgentCatalog(workspace);
+      state.agents = api ? await loadRuntimeAgentCatalog(api, workspace) : await loadDeclaredAgentCatalog(workspace);
       state.status = 'ready';
       state.focusedId = state.agents[0]?.id ?? '';
       render();

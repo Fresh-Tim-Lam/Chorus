@@ -2,7 +2,7 @@
  * UI-25/29 最小壳入口：activity bar + Workspace 侧栏 + 动态 tabs/双 pane + 架构占位。
  * 所有 shell/selection/workspace 状态在 ShellState；DOM 只渲染和 dispatch。
  */
-import { icon } from '../ui/primitives.js';
+import { icon } from '../ui/primitives.js'; import { api } from '../api.js';
 import { escapeHtml } from '../render-utils.js';
 import { mountFileTree } from '../ui/files-tree.js';
 import { mountAgentList } from './agent-list.js';
@@ -213,7 +213,7 @@ const tabs = mountTabManager({
 });
 mountSurfaceController({ store, mainPanes: document.querySelector('[data-main-panes]'), contractHost: document.querySelector('[data-contract-host]') });
 agentList = mountAgentList(agentHost, {
-  workspace: workspaceFor(), workspaceList: getState().workspaceList,
+  api, workspace: workspaceFor(), workspaceList: getState().workspaceList,
   onOpen: openItem,
   onSelect: (agent) => store.dispatch(actions.selectAgent(agent.id)),
   selectedId: () => getState().selection.agentId,

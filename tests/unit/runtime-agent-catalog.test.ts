@@ -1,0 +1,17 @@
+import { describe, expect, it } from 'vitest';
+import { findAgent, groupAgents, loadRuntimeAgentCatalog } from '../../src/desktop/renderer/shell/agent-catalog.js';
+
+const ids = ['lead', 'docs-curator', 'dev-implementer', 'dev-reviewer', 'design-lead', 'visual-designer', 'todo-curator', 'slow-leader', 'markdown-porter', 'team-architect', 'product-architect', 'open-source-researcher'];
+const api = { getTeam: async () => ({ taskTeams: [{ id: 'chorus-dev', name: 'chorus-dev', status: 'active', members: ids }] }) };
+
+describe('D-185 runtime agent catalog', () => {
+  it('uses the active task team roster instead of the declared catalog', async () => {
+    const agents = await loadRuntimeAgentCatalog(api as never, { id: 'chorus', name: 'Chorus' });
+    expect(agents).toHaveLength(12);
+    expect(agents[0]).toMatchObject({ id: 'lead', scope: 'team', source: 'runtime', teamId: 'chorus-dev' });
+    const groups = groupAgents(agents, 'Chorus', { currentWorkspaceId: 'chorus' });
+    expect(groups[0]).toMatchObject({ id: 'team', title: '任务团队 · chorus-dev' });
+    expect(groups[0].items).toHaveLength(12);
+    expect(findAgent('open-source-researcher')?.source).toBe('runtime');
+  });
+});

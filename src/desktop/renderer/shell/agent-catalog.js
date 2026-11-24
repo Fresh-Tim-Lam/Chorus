@@ -3,6 +3,8 @@
  * 不消费 /api/team（开发团队 roster 与 Agent family 语义不同）。
  */
 export const AGENT_SOURCE = 'declared';
+export const AGENT_RUNTIME_SOURCE = 'runtime';
+let runtimeAgents = [];
 
 const SHARED_AGENTS = [
   { id: 'lead', name: 'Lead / Fast Coordinator', role: 'fast coordinator', scope: 'shared', layer: 'shared', workspaceId: null },
@@ -32,7 +34,19 @@ export function declaredAgentName(agentId) {
 
 const titleCase = (value) => String(value ?? '').replace(/(^|[-_ ])([a-z])/g, (_match, separator, letter) => `${separator}${letter.toUpperCase()}`) || 'workspace';
 
-/** 按 agent.workspaceId 分组：shared 独立；每个 workspace 一组，当前工作区排第一。 */
+export async function loadRuntimeAgentCatalog(apiClient, workspace = {}) {
+  const team = await apiClient.getTeam();
+  const active = team?.taskTeams?.find((candidate) => candidate.id === 'chorus-dev' && candidate.status === 'active') ?? team?.taskTeams?.[0];
+  if (!active?.members?.length) return declaredAgentCatalog(workspace);
+  runtimeAgents = active.members.map((id) => ({ id, name: id, role: `${active.id} member`, scope: 'team', teamId: active.id, workspaceId: null, status: active.status, source: AGENT_RUNTIME_SOURCE }));
+  return runtimeAgents;
+}
+
+export function findAgent(agentId, workspace = {}) {
+  return runtimeAgents.find((agent) => agent.id === agentId) ?? declaredAgentCatalog(workspace).find((agent) => agent.id === agentId) ?? null;
+}
+
+/** 按 agent.workspaceId 分组：team/shared 独立；每个 workspace 一组，当前工作区排第一。 */
 export function groupAgents(agents, workspaceName, options = {}) {
   const items = Array.isArray(agents) ? agents : [];
   const workspaceList = Array.isArray(options.workspaceList) ? options.workspaceList : [];
@@ -46,7 +60,10 @@ export function groupAgents(agents, workspaceName, options = {}) {
   if (!ids.includes(currentId)) ids.unshift(currentId);
   const orderedIds = [currentId, ...ids.filter((id) => id !== currentId).sort((left, right) => left.localeCompare(right, 'en'))];
   const displayName = (id) => workspaceList.find((workspace) => workspace.id === id)?.name ?? (id === currentId ? workspaceName : titleCase(id));
+  const teamItems = items.filter((agent) => agent.scope === 'team');
+  const teamId = teamItems[0]?.teamId ?? 'chorus-dev';
   return [
+    ...(teamItems.length ? [{ id: 'team', title: `任务团队 · ${teamId}`, empty: '暂无任务团队成员', items: teamItems }] : []),
     { id: 'shared', title: '上层共享 Agent · 全族', empty: '暂无共享 Agent', items: items.filter((agent) => agent.scope === 'shared') },
     ...orderedIds.map((id) => {
       const current = id === currentId;

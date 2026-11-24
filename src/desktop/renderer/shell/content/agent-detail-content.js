@@ -2,7 +2,7 @@
 import { api } from '../../api.js';
 import { escapeHtml } from '../../render-utils.js';
 import { loadFamilyCatalog } from '../architecture/architecture-catalog.js';
-import { declaredAgentCatalog } from '../agent-catalog.js';
+import { findAgent } from '../agent-catalog.js';
 import { icon } from '../../ui/primitives.js';
 import { openFileReference } from './file-reference.js';
 import { postRuntimeMessage } from '../runtime/post-runtime-message.js';
@@ -27,9 +27,9 @@ export function buildAgentDetail(workspace, agentId) {
   const catalog = loadFamilyCatalog(workspace);
   let node = catalog.nodes.find((candidate) => candidate.id === agentId);
   if (!node) {
-    const declared = declaredAgentCatalog(workspace).find((candidate) => candidate.id === agentId);
-    if (!declared) return null;
-    node = { ...declared, layer: 'workspace', status: 'declared', source: 'declared' };
+    const found = findAgent(agentId, workspace);
+    if (!found) return null;
+    node = { ...found, layer: found.scope === 'team' ? 'team' : 'workspace' };
   }
   return {
     node,
