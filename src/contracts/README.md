@@ -32,3 +32,4 @@
 - [`decision/README.md`](decision/README.md)
 
 - [pre-read/README.md](pre-read/README.md): ProtocolSummaryRef schema/validation + stale decision (A1).
+- [`dev-events/README.md`](dev-events/README.md)：研发事件 schema/校验（dev.task / dev.commit / dev.review / dev.context）。

@@ -5,6 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { buildReportData, type ReportData, type ReportEvent } from './data.js';
+import { renderDevSection } from './dev/dev-view.js';
 
 const METRIC_LABELS: Record<string, string> = {
   G02: '返工率',
@@ -107,7 +108,7 @@ function renderMetrics(data: ReportData): string {
     <h3>明细</h3><ul class="details">${details}</ul>`;
 }
 
-function renderHtml(data: ReportData): string {
+function renderHtml(data: ReportData, runDir: string): string {
   const generated = new Date().toISOString();
   const rawLinks = `
       <li><a href="events.jsonl">events.jsonl</a></li>
@@ -165,15 +166,14 @@ function renderHtml(data: ReportData): string {
 <nav>
   <a href="#tasks">① 任务</a>
   <a href="#timeline">② 协作过程</a>
-  <a href="#outputs">③ 产出</a>
-  <a href="#metrics">④ 指标与验收</a>
-  <a href="#raw">原始数据</a>
+  <a href="#dev">③ 开发过程</a> <a href="#outputs">④ 产出</a>
+  <a href="#metrics">⑤ 指标与验收</a> <a href="#raw">原始数据</a>
 </nav>
 <main>
   <section class="card" id="tasks"><h2>① 任务板</h2>${renderTasks(data)}</section>
-  <section class="card" id="timeline"><h2>② 协作过程</h2>${renderTimeline(data)}</section>
-  <section class="card" id="outputs"><h2>③ 产出</h2>${renderOutputs(data)}</section>
-  <section class="card" id="metrics"><h2>④ 指标与验收</h2>${renderMetrics(data)}</section>
+  <section class="card" id="timeline"><h2>② 协作过程</h2>${renderTimeline(data)}</section>${renderDevSection(runDir)}
+  <section class="card" id="outputs"><h2>④ 产出</h2>${renderOutputs(data)}</section>
+  <section class="card" id="metrics"><h2>⑤ 指标与验收</h2>${renderMetrics(data)}</section>
   <section class="card" id="raw"><h2>原始数据</h2>
     <ul>${rawLinks}</ul>
   </section>
@@ -196,6 +196,6 @@ function renderHtml(data: ReportData): string {
 export function writeReport(runDir: string, outFile = path.join(runDir, 'report.html'), tasksPath?: string): string {
   const data = buildReportData(runDir, tasksPath);
   mkdirSync(path.dirname(outFile), { recursive: true });
-  writeFileSync(outFile, renderHtml(data));
+  writeFileSync(outFile, renderHtml(data, runDir));
   return outFile;
 }
