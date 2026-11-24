@@ -1,0 +1,373 @@
+{
+  "schema": "chorus/context-import/v1",
+  "id": "dsh-2026-11-24",
+  "importedAt": "2026-11-24T15:08:38.321Z",
+  "sourceRoot": ".",
+  "files": [
+    {
+      "path": ".chorus/runtime/design-lead-session.json",
+      "sha256": "d94e597aa7ce65102c2456014562914809b716c6d4bdd70035d08a9895f4cb75",
+      "bytes": 211
+    },
+    {
+      "path": ".chorus/runtime/dev-implementer-session.json",
+      "sha256": "4858efb546530b9c858dfdd53b8832b46ed70f09aab8d0f4725bd13c3ebeaa88",
+      "bytes": 20966
+    },
+    {
+      "path": ".chorus/runtime/lead-session.json",
+      "sha256": "9265a335793757cbe1231dcbb2c53d3589c8a5f52fd675f12b3f533785409514",
+      "bytes": 103780
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-dsh-design-lead.json",
+      "sha256": "2f5b9fa5e96c3b6ae550d62f881b7cf2cb4eb8f0d0a352be9a447a90f547160e",
+      "bytes": 58866
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-dsh-dev-implementer.json",
+      "sha256": "90c516c433931227006d89ebc9b826178598828ad1a9cfc167f69d3287b1aba5",
+      "bytes": 57109
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-dsh-dev-reviewer.json",
+      "sha256": "7a7804614ae187651aac2190180644d358cbfe1c5132cf9f90791d8f9ddfbc70",
+      "bytes": 55709
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-dsh-docs-curator.json",
+      "sha256": "5ebb5c112611aa968e75d18340a93d9440d3aa95985a0c653becb1669bc84e46",
+      "bytes": 26554
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-dsh-lead.json",
+      "sha256": "6e46e0eb7df178f2b75b2fc83ced69801c5e57049626427f55abbdbaf478d14a",
+      "bytes": 60989
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-dsh-markdown-porter.json",
+      "sha256": "dea7dceebc0d55917462f6e56955f6b3befe8521f34d643fc440faa7467856d0",
+      "bytes": 24808
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-dsh-open-source-researcher.json",
+      "sha256": "9e77adebcdf8d03956dbf3330a75588fcd8126580736237290dcd437a6fbcb77",
+      "bytes": 11575
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-dsh-product-architect.json",
+      "sha256": "dfb448963b139a23417cb23a8836be7c5d6b681cc47e3fcbf98ee6e7b769a9f7",
+      "bytes": 24325
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-dsh-slow-leader.json",
+      "sha256": "2eba2097a14c4228b5818451d9decdea724475e31ebafed02a32f27651f33f1d",
+      "bytes": 24127
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-dsh-team-architect.json",
+      "sha256": "db2f19db4202ca7d4e625676af40cadc9749e3ffb3e283b090868df098accdb6",
+      "bytes": 8755
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-dsh-todo-curator.json",
+      "sha256": "db7d929851bafe1e97a34b0f96bdcb914c32070f67647dbcb691d15e1b343ab0",
+      "bytes": 26599
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-dsh-visual-designer.json",
+      "sha256": "de8aecd95efe74f24a465f27008bf8620364d9f003029b387a29ce78f95e0060",
+      "bytes": 54008
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-dsh.json",
+      "sha256": "56f2e354c576863d497f9d5d027e0b5814f9f361a4850ac334bbacd6b9c5d5b9",
+      "bytes": 8131
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-negative-design-lead.json",
+      "sha256": "6831eed7fdf4f844d1be4d77e784c6c0450905e2ee88f3b252e126926a0d422e",
+      "bytes": 3118
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-negative-dev-implementer.json",
+      "sha256": "0aac4081ab5860c483e5000bf7d78f3d469e6f906d5d7215740b10ac8f70aced",
+      "bytes": 3118
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-negative-dev-reviewer.json",
+      "sha256": "ccd1dcc48759c7cb200278d6d76d5dd7bae80b99618e3322704eb5d822d399db",
+      "bytes": 3118
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-negative-docs-curator.json",
+      "sha256": "52e4425dd8f028370b4ae4b84834aeea9793b2e739e3bdb89c4f0abc26903676",
+      "bytes": 3118
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-negative-lead.json",
+      "sha256": "a7e5a3a4ffe94a1f129413aa18591f9a94c0eaa5c85da6d364fc5c7f9b3ed25d",
+      "bytes": 3511
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-negative-markdown-porter.json",
+      "sha256": "8ba89ad5da8be967e023996e151d03269705f9569b3633caafe73e7db18e45bf",
+      "bytes": 1519
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-negative-open-source-researcher.json",
+      "sha256": "850a5ef6b50950a26906f4a5cf84d7fe5d20b1f44625365b4770ae61b2f2b366",
+      "bytes": 1519
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-negative-product-architect.json",
+      "sha256": "e40869e698b04589f06acde9b3a2aa977c2cf4b31a6e81fcd5f82526f6d999dd",
+      "bytes": 1519
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-negative-slow-leader.json",
+      "sha256": "28337a87cf8ddeac79d49031b0128a08c308366e9578d3647a97105d9d8eef2b",
+      "bytes": 1519
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-negative-team-architect.json",
+      "sha256": "0904f4432dc2dd3c33c6f5b301d86cca0331dbd1e0257bc18bc6d5aad7c269f6",
+      "bytes": 1519
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-negative-todo-curator.json",
+      "sha256": "b495d3ff724b73589ce90459c654828dc28d883d9d8a22ae7de72606e6fd3382",
+      "bytes": 1519
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-negative-visual-designer.json",
+      "sha256": "edd00d73e21d78dacc17b8608be26eb0da42b6bcd34b2d6816a9daba4b38beee",
+      "bytes": 3118
+    },
+    {
+      "path": ".chorus/runtime/memory-parity-negative.json",
+      "sha256": "9f19524a5371cf5260e9b16d51c043b21f9762a7bf44496614b7847cca035621",
+      "bytes": 634
+    },
+    {
+      "path": ".chorus/runtime/slow-leader-session.json",
+      "sha256": "a87e852f0e3e053fc1f1e0ca8aab002f8637dfa97d9548a8763d35148afec783",
+      "bytes": 211
+    },
+    {
+      "path": ".chorus/runtime/smoke-openai-session.json",
+      "sha256": "4780a37d874e7b5d4d6c12757bb5badecba519ecb764c34aa6228b3c877d289f",
+      "bytes": 406
+    },
+    {
+      "path": ".chorus/runtime/worker-session.json",
+      "sha256": "d546df47447c8f6eb34f4efb48b357862ce6a5aa2a1e964c71c7c26051128215",
+      "bytes": 211
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "2fa6bc36180fc4e6c10346f4155f696214de93b8fb0c4fef5734304ecdaae9fd",
+      "bytes": 21191
+    },
+    {
+      "path": "team/dispatch-log.jsonl",
+      "sha256": "e2623e05e45643680a95addcf163a32320ea8859cf2c1356ef1db1803f713cf5",
+      "bytes": 390080
+    },
+    {
+      "path": "team/roles/manifest.json",
+      "sha256": "e74137b8975bdd2641686cadf6c0c6c36a3048887b95dad4f753d507e34a7683",
+      "bytes": 3784
+    },
+    {
+      "path": "team/memory/README.md",
+      "sha256": "8a3681a19980a2de78a02e0b81e587d9de19c2b45a23bc45d57ff482c7ecb386",
+      "bytes": 1209
+    },
+    {
+      "path": "team/memory/design-lead.archive.md",
+      "sha256": "530eb415e0aba173a9af8f0bb20589dbac2387f4c1f23a4c3f90d73d085b3182",
+      "bytes": 53470
+    },
+    {
+      "path": "team/memory/design-lead.md",
+      "sha256": "8eea5194707bbb0816492b382b0e9ce7440d5b7d52ef34ef2c0f34198cd84675",
+      "bytes": 7797
+    },
+    {
+      "path": "team/memory/dev-implementer.archive.md",
+      "sha256": "c57f944bdf1697c607fcd6632fa75257c17368a123904a6a9f0bca011b11a6a5",
+      "bytes": 167820
+    },
+    {
+      "path": "team/memory/dev-implementer.md",
+      "sha256": "dbc4f2bc8083d59b9ae331880eda81e59c50f3042fc86299d93e02829a9dfb08",
+      "bytes": 7443
+    },
+    {
+      "path": "team/memory/dev-reviewer.archive.md",
+      "sha256": "0622aadba1fdead912a555be799da4dd2bc8cb25a6737958ba9fd067728710a0",
+      "bytes": 7154
+    },
+    {
+      "path": "team/memory/dev-reviewer.md",
+      "sha256": "1bbbf1a90eb7f657975d56a7bd0b88029634a9fbcaf310f592e9f6773ed7491d",
+      "bytes": 7354
+    },
+    {
+      "path": "team/memory/docs-curator.md",
+      "sha256": "567a704a1aaecd1525eecac0026bfb9d6264e5df7c3ded4595b3cf12fc2a5187",
+      "bytes": 3283
+    },
+    {
+      "path": "team/memory/frontend-tester.md",
+      "sha256": "6e58a2e11a9bdae6e6decd1f906f7ac1fc518abc12a866294da967abfb0e60d1",
+      "bytes": 2653
+    },
+    {
+      "path": "team/memory/lead.archive.md",
+      "sha256": "3af44a718904485329c48d1f808d4b3c7ae21409c6b9ad98e9aae83c91c72644",
+      "bytes": 16601
+    },
+    {
+      "path": "team/memory/lead.md",
+      "sha256": "50accce35f131dfaa20dbd8d6060eb812948412798b96fb76c087aa102e1fe89",
+      "bytes": 8042
+    },
+    {
+      "path": "team/memory/markdown-porter.md",
+      "sha256": "63cad68431699a8858ceefa1b36ac4733e3b7a5b03dea31f0f06a3592bf91e23",
+      "bytes": 7557
+    },
+    {
+      "path": "team/memory/open-source-researcher.md",
+      "sha256": "8a206d6b26c8e39ed850b46dada42c98e0d5f7111f13b8990933252966bad18a",
+      "bytes": 3290
+    },
+    {
+      "path": "team/memory/product-architect.archive.md",
+      "sha256": "b5081031d42a9067f705c51128d7f01f3490a9aebd3b7bdd4633f36eaa05b2cd",
+      "bytes": 13112
+    },
+    {
+      "path": "team/memory/product-architect.md",
+      "sha256": "37111bd626aeab47d8784658a7f7a3f49999a7fbc626a81764b61c083ebecc16",
+      "bytes": 7392
+    },
+    {
+      "path": "team/memory/slow-leader.archive.md",
+      "sha256": "00003e1855e61c99bb47a9166e2f5ff6ab4a86afe04b94c7784de25b9e93eb3e",
+      "bytes": 10123
+    },
+    {
+      "path": "team/memory/slow-leader.md",
+      "sha256": "d2aebc0652c6b2b27f45fed4a47429ad73a4b8fcd2411bb6e1fc8d1cad4b130e",
+      "bytes": 7316
+    },
+    {
+      "path": "team/memory/team-architect.md",
+      "sha256": "a73883b8cd3d0b27b5830fccc3b5f22949646e688ea2ceb72895ab18e2d39735",
+      "bytes": 2363
+    },
+    {
+      "path": "team/memory/todo-curator.archive.md",
+      "sha256": "9b886ee0b7dd2a9608a5c6c8f2a16ada3d6d34df2eba597675840fed12c3e060",
+      "bytes": 933
+    },
+    {
+      "path": "team/memory/todo-curator.md",
+      "sha256": "5859f7f9042d7e35664505a8b8b7248818682b5e71eefbd7c2fa68adec6227c3",
+      "bytes": 8141
+    },
+    {
+      "path": "team/memory/visual-designer.archive.md",
+      "sha256": "569d9835b55d09cfba8e6e8cac27f71fa3224bc5eb01f9b956fe54eb9821965d",
+      "bytes": 15728
+    },
+    {
+      "path": "team/memory/visual-designer.md",
+      "sha256": "e4d0f52140a5059944d7a568b56bdc016ebaed5d9b25deb80bf7da3dd7132a22",
+      "bytes": 7195
+    },
+    {
+      "path": "team/roles/README.md",
+      "sha256": "f256475fcda2cff11d471c88005bcef857cf301fc7bbac7306c3d4ed79e57a4c",
+      "bytes": 2366
+    },
+    {
+      "path": "team/roles/design-lead.md",
+      "sha256": "6185fe2c930a6ea6dd8e63338a654bfe52f243a4eca2a7df34128267bfda06e5",
+      "bytes": 1105
+    },
+    {
+      "path": "team/roles/dev-implementer.md",
+      "sha256": "17ffc71d35f86b36fc12eb14657511c25517db3459237961fabdf9f9d731e4a2",
+      "bytes": 1162
+    },
+    {
+      "path": "team/roles/dev-reviewer.md",
+      "sha256": "3fe7d462391bb2989da34c7268e5c2065e78304ceb77f4515c557def1d0ea782",
+      "bytes": 1064
+    },
+    {
+      "path": "team/roles/docs-curator.md",
+      "sha256": "52d5c319a2b3f109950ad1238f4d58290c5a99c9ac83a7bd17a1aa71d3d88503",
+      "bytes": 981
+    },
+    {
+      "path": "team/roles/lead.md",
+      "sha256": "e1b25f92c6a53cc1156428b602843ee67002291e9ffab7ea9537a9b086fddf2a",
+      "bytes": 1243
+    },
+    {
+      "path": "team/roles/markdown-porter.md",
+      "sha256": "ee7497ead4ddb1b5ece8745263ca906db8c4986b6d766c3f9ab4fcbb846d97e5",
+      "bytes": 1080
+    },
+    {
+      "path": "team/roles/open-source-researcher.md",
+      "sha256": "65c478fe6b005a150560e375605b6c5b596f60db3d6adbeb36e5d60d2179b6e1",
+      "bytes": 1046
+    },
+    {
+      "path": "team/roles/product-architect.md",
+      "sha256": "b9104933782d4ae14a7d101dbfd5e7f31e8010d2f61e404ff694ae1d5a08c731",
+      "bytes": 1044
+    },
+    {
+      "path": "team/roles/slow-leader.md",
+      "sha256": "a9d52ed7926268badb190016aea78e702bd9cf35ff74a0a567459d962c26299b",
+      "bytes": 1032
+    },
+    {
+      "path": "team/roles/team-architect.md",
+      "sha256": "0dc2ff30a5401a346da22995de1d1f8a9c006c31e332a3a3807a2072b44b1908",
+      "bytes": 1064
+    },
+    {
+      "path": "team/roles/todo-curator.md",
+      "sha256": "341e7c015e7b9389fafbb9cd3f8c7dc16b56f8c14d4feb0f03381dea345da13e",
+      "bytes": 1097
+    },
+    {
+      "path": "team/roles/visual-designer.md",
+      "sha256": "7d5833b7f84d71da27b0983aab83470e4800d8733f4190425736bc964f3ed59f",
+      "bytes": 997
+    },
+    {
+      "path": "todo/decisions.md",
+      "sha256": "10fbb2d9283fa3afa794a7eb20d71be5a4b5c0c63f5622494009e397dcedca39",
+      "bytes": 149441
+    },
+    {
+      "path": "todo/plan.md",
+      "sha256": "65f8f715d841c40932e32d6757aa0b80a0ef60b5623c8bd1253f058ac63e908a",
+      "bytes": 40440
+    },
+    {
+      "path": "todo/requests.md",
+      "sha256": "7489e5c296aabdd962a95773d929dcec4cd3e4cc133917eef5d9793711b0a2b9",
+      "bytes": 20850
+    }
+  ]
+}

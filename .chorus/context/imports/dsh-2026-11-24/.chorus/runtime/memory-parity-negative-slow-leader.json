@@ -1,0 +1,35 @@
+{
+  "schema": "chorus/openai-session/v1",
+  "id": "oa-1795522848307",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a Chorus role executing an assigned task. Follow the task prompt exactly."
+    },
+    {
+      "role": "user",
+      "content": "[资料]（未提供任何记忆或上下文）\n\n[问题]\n根据你收到的资料，找出记忆卡中最后一条带证据路径的“完成任务”记录，输出它的 task-id 和第一个证据路径。只输出：<task-id> <path>，不要解释；没有就输出“信息不足”。"
+    },
+    {
+      "role": "assistant",
+      "content": "信息不足"
+    },
+    {
+      "role": "user",
+      "content": "[资料]（未提供任何记忆或上下文）\n\n[问题]\n根据你收到的资料，找出记忆卡中最后一条带证据路径的“完成任务”记录，输出它的 task-id 和第一个证据路径。只输出：<task-id> <path>，不要解释；没有就输出“信息不足”。"
+    },
+    {
+      "role": "assistant",
+      "content": "信息不足"
+    },
+    {
+      "role": "user",
+      "content": "[资料]（未提供任何记忆或上下文）\n\n[问题]\n根据你收到的资料，找出记忆卡中最后一条带证据路径的“完成任务”记录，输出它的 task-id 和第一个证据路径。只输出：<task-id> <path>，不要解释；没有就输出“信息不足”。"
+    },
+    {
+      "role": "assistant",
+      "content": "信息不足"
+    }
+  ],
+  "updatedAt": 1795523131645
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "chorus/openai-session/v1",
+  "id": "oa-1795520847012",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a Chorus role executing an assigned task. Follow the task prompt exactly."
+    },
+    {
+      "role": "user",
+      "content": "只回复 OK，不要解释。"
+    },
+    {
+      "role": "assistant",
+      "content": "OK"
+    }
+  ],
+  "updatedAt": 1795520848809
+}

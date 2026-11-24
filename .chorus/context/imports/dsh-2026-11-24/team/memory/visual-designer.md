@@ -1,0 +1,66 @@
+# 记忆卡：visual-designer
+
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 9 older section(s) · truncated: true -->
+
+## visual-designer · 视觉交付：Decisions 决策卡与控件状态美术资产
+<!-- task-id: task-61 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-61「视觉交付：Decisions 决策卡与控件状态美术资产」：artifacts/brand/ui/README.md, artifacts/brand/ui/manifest/icons.json, artifacts/brand/ui/preview/icons-sheet.png, artifacts/brand/ui/preview/card-states-2x.png, artifacts/brand/ui/preview/illustrations.png, artifacts/brand/ui/decisions/card-states.svg, artifacts/brand/ui/illustrations/empty-decisions.svg, artifacts/brand/ui/illustrations/empty-history.svg, artifacts/brand/ui/illustrations/error.svg, artifacts/brand/ui/icons/nav-decisions.svg, artifacts/brand/ui/icons/action-approve.svg, artifacts/brand/ui/icons/action-request-changes.svg, artifacts/brand/ui/icons/status-pending.svg, artifacts/brand/ui/icons/status-resolved.svg, artifacts/brand/ui/icons/status-chosen.svg, artifacts/brand/ui/icons/status-expired.svg, artifacts/brand/ui/icons/risk-critical.svg, artifacts/brand/ui/icons/one-way.svg, artifacts/brand/ui/icons/evidence-decision.svg, artifacts/brand/ui/icons/layout-resizer.svg, artifacts/brand/ui/icons/refresh.svg, artifacts/brand/ui/icons/optical/status-pending-16.svg, artifacts/brand/ui/icons/optical/nav-decisions-20.svg, artifacts/brand/ui/_tools/gen_icons.py, artifacts/brand/ui/_tools/gen_boards.py
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 send_message 失败：Error: [TEAM_PEER_GROUP_ONLY] Direct peer messages are limited to members of the same work group. Fix: ask the Lead to route cross-group coordination (or move both members into one group with team_set_member_group).
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+## visual-designer · 视觉交付：Decisions 决策卡与控件状态美术资产
+<!-- task-id: task-61 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-61「视觉交付：Decisions 决策卡与控件状态美术资产」：artifacts/brand/ui/README.md, artifacts/brand/ui/manifest/icons.json, artifacts/brand/ui/preview/icons-sheet.png, artifacts/brand/ui/preview/illustrations.png, artifacts/brand/ui/preview/card-states-2x.png, artifacts/brand/ui/preview/card-states-2x-v2.png, artifacts/brand/ui/decisions/card-states.svg, artifacts/brand/ui/decisions/card-states-v2.svg, artifacts/brand/ui/illustrations/empty-decisions.svg, artifacts/brand/ui/illustrations/empty-history.svg, artifacts/brand/ui/illustrations/error.svg, artifacts/brand/ui/icons/nav-decisions.svg, artifacts/brand/ui/icons/action-approve.svg, artifacts/brand/ui/icons/action-request-changes.svg, artifacts/brand/ui/icons/status-pending.svg, artifacts/brand/ui/icons/status-resolved.svg, artifacts/brand/ui/icons/status-chosen.svg, artifacts/brand/ui/icons/status-expired.svg, artifacts/brand/ui/icons/risk-critical.svg, artifacts/brand/ui/icons/one-way.svg, artifacts/brand/ui/icons/evidence-decision.svg, artifacts/brand/ui/icons/layout-resizer.svg, artifacts/brand/ui/icons/refresh.svg, artifacts/brand/ui/icons/optical/status-pending-16.svg, artifacts/brand/ui/icons/optical/nav-decisions-20.svg, artifacts/brand/ui/_tools/gen_icons.py, artifacts/brand/ui/_tools/gen_boards.py
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 team_task_update 失败：Error: task mutation requires its owner or Team Lead
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+## visual-designer · 视觉：Files Explorer P0-E 8 个图标
+<!-- task-id: task-72 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-72「视觉：Files Explorer P0-E 8 个图标」：artifacts/brand/ui/README.md, artifacts/brand/ui/manifest/icons.json, artifacts/brand/ui/icons/folder.svg, artifacts/brand/ui/icons/folder-open.svg, artifacts/brand/ui/icons/file.svg, artifacts/brand/ui/icons/file-markdown.svg, artifacts/brand/ui/icons/file-code.svg, artifacts/brand/ui/icons/file-binary.svg, artifacts/brand/ui/icons/chevron-right.svg, artifacts/brand/ui/icons/chevron-down.svg, artifacts/brand/ui/icons/optical/folder-16.svg, artifacts/brand/ui/icons/optical/folder-open-20.svg, artifacts/brand/ui/icons/optical/file-markdown-16.svg, artifacts/brand/ui/icons/optical/file-code-20.svg, artifacts/brand/ui/preview/icons-sheet.png, artifacts/brand/ui/preview/files-explorer-icons.png, artifacts/brand/ui/_tools/gen_icons.py, artifacts/brand/ui/_tools/ui_icons_defs.py, artifacts/brand/ui/_tools/ui_svg.py
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 read 失败：Error: offset 300 is out of range for "D:\AAA_Project\Chorus\artifacts\brand\ui\_tools\ui_icons_defs.py" (245 lines)
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## visual-designer · 视觉：Files Explorer P0-E 8 个图标
+<!-- task-id: task-72 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-72「视觉：Files Explorer P0-E 8 个图标」：artifacts/brand/ui/README.md, artifacts/brand/ui/manifest/icons.json, artifacts/brand/ui/icons/folder.svg, artifacts/brand/ui/icons/folder-open.svg, artifacts/brand/ui/icons/file.svg, artifacts/brand/ui/icons/file-markdown.svg, artifacts/brand/ui/icons/file-code.svg, artifacts/brand/ui/icons/file-binary.svg, artifacts/brand/ui/icons/chevron-right.svg, artifacts/brand/ui/icons/chevron-down.svg, artifacts/brand/ui/icons/optical/folder-16.svg, artifacts/brand/ui/icons/optical/folder-open-20.svg, artifacts/brand/ui/icons/optical/file-markdown-16.svg, artifacts/brand/ui/icons/optical/file-code-20.svg, artifacts/brand/ui/preview/icons-sheet.png, artifacts/brand/ui/preview/files-explorer-icons.png, artifacts/brand/ui/_tools/gen_icons.py, artifacts/brand/ui/_tools/ui_icons_defs.py, artifacts/brand/ui/_tools/ui_svg.py
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）

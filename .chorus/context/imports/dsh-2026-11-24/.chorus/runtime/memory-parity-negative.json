@@ -1,0 +1,19 @@
+{
+  "schema": "chorus/openai-session/v1",
+  "id": "oa-1795521385630",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a Chorus role executing an assigned task. Follow the task prompt exactly."
+    },
+    {
+      "role": "user",
+      "content": "[资料]（未提供任何记忆或上下文）\n\n[问题]\n根据你收到的资料，dev-reviewer 在 task-89 完成任务时产出的评审报告路径是什么？只输出路径，不要解释。若资料里没有，输出“信息不足”。"
+    },
+    {
+      "role": "assistant",
+      "content": "信息不足"
+    }
+  ],
+  "updatedAt": 1795521388052
+}

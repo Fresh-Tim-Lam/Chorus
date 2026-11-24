@@ -22,6 +22,7 @@ describe('D-179 role context packet', () => {
       expect(packet.text).toContain(`### ${role}`);
     }
     expect(packet.text).toContain('当前执行角色');
+    expect(packet.text).toContain('[VERBATIM]');
     expect(packet.sources).toHaveLength(12);
     expect(packet.sha256).toMatch(/^[0-9a-f]{64}$/);
   });

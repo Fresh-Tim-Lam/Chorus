@@ -41,32 +41,45 @@ export function buildRoleContextPacket(options: ContextPacketOptions): { text: s
   return { text, sha256: createHash('sha256').update(text).digest('hex'), sources };
 }
 
+const IMPORT_ROOT = '.chorus/context/imports/dsh-2026-11-24';
+function readVerbatim(root: string, relative: string, max = MAX_CHARS): string {
+  const imported = path.join(root, IMPORT_ROOT, relative);
+  const file = existsSync(imported) ? imported : path.join(root, relative);
+  if (!existsSync(file)) return '[MISSING]';
+  const text = readFileSync(file, 'utf8');
+  return text.length > max ? `[EXACT-EXCERPT:tail]\n${text.slice(-max)}` : `[VERBATIM]\n${text}`;
+}
+
 export function buildTeamContextPacket(options: { repoRoot: string; activeRoleId?: string; taskId?: string }): { text: string; sha256: string; sources: string[] } {
   const root = options.repoRoot;
-  const manifest = JSON.parse(readFileSync(path.join(root, 'team', 'roles', 'manifest.json'), 'utf8')) as {
+  const roster = JSON.parse(readFileSync(path.join(root, 'team', 'roles', 'manifest.json'), 'utf8')) as {
     roles: Record<string, { memoryCard?: string }>;
   };
-  const sources = Object.values(manifest.roles).map((role) => role.memoryCard).filter((value): value is string => Boolean(value));
-  const sections = Object.entries(manifest.roles).map(([roleId, role]) => {
+  const sources = Object.values(roster.roles).map((role) => role.memoryCard).filter((value): value is string => Boolean(value));
+  const sections = Object.entries(roster.roles).map(([roleId, role]) => {
     const cardPath = role.memoryCard ?? `team/memory/${roleId}.md`;
-    const absolute = path.resolve(root, cardPath);
-    const raw = existsSync(absolute) ? readFileSync(absolute, 'utf8') : '';
-    const digest = createHash('sha256').update(raw).digest('hex');
-    return [`### ${roleId}${roleId === options.activeRoleId ? '（当前执行角色）' : ''}`, `path: ${cardPath}`, `sha256: ${digest}`, readLimited(absolute, 2_500)].join('\n');
+    const raw = readFileSync(path.join(root, IMPORT_ROOT, cardPath), 'utf8');
+    return [`### ${roleId}${roleId === options.activeRoleId ? '（当前执行角色）' : ''}`, `source: ${cardPath}`, `sha256: ${createHash('sha256').update(raw).digest('hex')}`, readVerbatim(root, cardPath)].join('\n');
   });
+  const activeRole = options.activeRoleId ? roster.roles[options.activeRoleId] : undefined;
+  const sessionRel = activeRole ? path.join('.chorus', 'runtime', `${options.activeRoleId}-session.json`) : '';
+  const sessionText = sessionRel ? readVerbatim(root, sessionRel, 12_000) : '[NO-ACTIVE-ROLE]';
   const text = [
-    '# Chorus 团队上下文包（12 人记忆迁移；先验证再采信）',
+    '# Chorus 团队上下文包（DSH 原样移植；VERBATIM / EXACT-EXCERPT）',
     '',
-    '- 本包包含全部 roster 角色的记忆摘要；不是单个 agent 的记忆。',
+    '- 本包为 DSH 上下文导入区原文字节；不重写、不摘要化。',
     `- 当前执行角色：${options.activeRoleId ?? '未指定'}`,
     ...(options.taskId ? [`- 当前任务：${options.taskId}`] : []),
     '',
-    '## 全队记忆卡摘要',
+    '## 全队记忆卡（原样）',
     ...sections,
     '',
+    '## 当前角色 session（原文或精确尾部摘录）',
+    sessionText,
+    '',
     '## 共同约束',
-    '- 记忆卡不是客观事实；必须与源码、证据、决策交叉验证。',
-    '- 未提供的读取能力不得伪装成已验证环境事实。',
+    '- VERBATIM=完整原文；EXACT-EXCERPT:tail=按文件尾部精确截取，不改写字节。',
+    '- 记忆与 session 仍是线索；具体事实须与源码/证据/决策交叉验证。',
   ].join('\n');
   return { text, sha256: createHash('sha256').update(text).digest('hex'), sources };
 }

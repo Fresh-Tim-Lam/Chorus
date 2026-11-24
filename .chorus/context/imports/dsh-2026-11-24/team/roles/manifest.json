@@ -1,0 +1,86 @@
+{
+  "schema": "chorus/role-manifest/v1",
+  "common": [
+    "AGENTS.md",
+    "AGENT.md",
+    "todo/plan.md",
+    "team/dispatch-log.jsonl",
+    "team/README.md"
+  ],
+  "missionContract": "team/mission-contract.md",
+  "memoryDisclaimer": "记忆卡不是客观事实，注入时先验证再采信。",
+  "roles": {
+    "lead": {
+      "spec": "team/roles/lead.md",
+      "memoryCard": "team/memory/lead.md",
+      "writeScopes": ["team/", "todo/", "docs/"],
+      "requiredReads": ["AGENTS.md §0.5", "todo/plan.md", "team/dispatch-log.jsonl", "team/roles/lead.md"]
+    },
+    "dev-implementer": {
+      "spec": "team/roles/dev-implementer.md",
+      "memoryCard": "team/memory/dev-implementer.md",
+      "writeScopes": ["src/", "tests/"],
+      "requiredReads": ["AGENTS.md L12", "docs/guides/operations.md", "team/roles/dev-implementer.md"]
+    },
+    "dev-reviewer": {
+      "spec": "team/roles/dev-reviewer.md",
+      "memoryCard": "team/memory/dev-reviewer.md",
+      "writeScopes": [".chorus/reviews/"],
+      "requiredReads": ["docs/conventions/review-protocol.md", "team/roles/dev-reviewer.md"]
+    },
+    "docs-curator": {
+      "spec": "team/roles/docs-curator.md",
+      "memoryCard": "team/memory/docs-curator.md",
+      "writeScopes": ["docs/working/"],
+      "requiredReads": ["docs/README.md", "docs/conventions/docs-management.md", "team/roles/docs-curator.md"]
+    },
+    "todo-curator": {
+      "spec": "team/roles/todo-curator.md",
+      "memoryCard": "team/memory/todo-curator.md",
+      "writeScopes": ["todo/", "docs/chronicle/"],
+      "requiredReads": ["todo/README.md", "todo/requests.md", "team/roles/todo-curator.md"]
+    },
+    "slow-leader": {
+      "spec": "team/roles/slow-leader.md",
+      "memoryCard": "team/memory/slow-leader.md",
+      "writeScopes": ["docs/architecture/", "docs/slow-leader/"],
+      "requiredReads": ["docs/architecture/README.md", "docs/slow-leader/README.md", "team/roles/slow-leader.md"]
+    },
+    "design-lead": {
+      "spec": "team/roles/design-lead.md",
+      "memoryCard": "team/memory/design-lead.md",
+      "writeScopes": ["docs/design/brand/"],
+      "requiredReads": ["docs/design/brand/README.md", "docs/design/brand/design-source-read-protocol.md", "team/roles/design-lead.md"]
+    },
+    "visual-designer": {
+      "spec": "team/roles/visual-designer.md",
+      "memoryCard": "team/memory/visual-designer.md",
+      "writeScopes": ["artifacts/brand/"],
+      "requiredReads": ["docs/design/brand/README.md", "artifacts/brand/README.md", "team/roles/visual-designer.md"]
+    },
+    "markdown-porter": {
+      "spec": "team/roles/markdown-porter.md",
+      "memoryCard": "team/memory/markdown-porter.md",
+      "writeScopes": ["src/document/", "tests/unit/document/"],
+      "requiredReads": ["src/document/README.md", "team/roles/markdown-porter.md"]
+    },
+    "team-architect": {
+      "spec": "team/roles/team-architect.md",
+      "memoryCard": "team/memory/team-architect.md",
+      "writeScopes": ["team/", "docs/architecture/", "docs/conventions/"],
+      "requiredReads": ["docs/architecture/README.md", "docs/conventions/lexicon.md", "team/roles/team-architect.md"]
+    },
+    "product-architect": {
+      "spec": "team/roles/product-architect.md",
+      "memoryCard": "team/memory/product-architect.md",
+      "writeScopes": ["docs/design/", "src/contracts/"],
+      "requiredReads": ["docs/design/README.md", "src/contracts/README.md", "team/roles/product-architect.md"]
+    },
+    "open-source-researcher": {
+      "spec": "team/roles/open-source-researcher.md",
+      "memoryCard": "team/memory/open-source-researcher.md",
+      "writeScopes": ["research/", "docs/reference/"],
+      "requiredReads": ["research/README.md", "docs/reference/README.md", "team/roles/open-source-researcher.md"]
+    }
+  }
+}
