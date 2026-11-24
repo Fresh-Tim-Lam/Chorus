@@ -153,12 +153,12 @@ describe('committed migration bundle (real repo)', () => {
       expect(output.sha256).toMatch(/^[0-9a-f]{64}$/);
     }
 
+    const before = JSON.parse(readFileSync(path.join(repoRoot, 'evidence/CHORUS-DEV-ACTIVE-001/workspace.before.json'), 'utf8'));
+    expect(before.taskTeams.find((team: { id: string }) => team.id === 'chorus-dev')).toMatchObject({ status: 'migrating', members: manifest.sourceTeam.ids, source: 'dsh-transition-2026-11-18' });
     const workspace = JSON.parse(readFileSync(path.join(repoRoot, '.chorus', 'workspace.json'), 'utf8'));
     const taskTeam = workspace.taskTeams.find((team: { id: string }) => team.id === 'chorus-dev');
-    expect(taskTeam).toBeDefined();
-    expect(taskTeam.status).toBe('migrating');
-    expect(taskTeam.members).toEqual(manifest.sourceTeam.ids);
-    expect(taskTeam.source).toBe('dsh-transition-2026-11-18');
+    expect(taskTeam).toMatchObject({ status: 'active', source: 'chorus-dev-2026-11-24' });
+    expect(taskTeam?.members).toHaveLength(12);
     // 迁移后开发团队新增了 todo-curator / slow-leader；迁移包仍只描述原 6 人。
     const currentTeam = new Map(
       (workspace.developmentTeam as Array<{ id: string; source?: string }>).map((member) => [member.id, member]),

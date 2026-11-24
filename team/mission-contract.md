@@ -1,9 +1,9 @@
-# Chorus 运行时任务团队 Mission Contract（草稿）
+# Chorus 运行时任务团队 Mission Contract（active）
 
 > **用途**：约束 **Chorus 运行时任务团队**，不约束造 Chorus 的开发团队；后者仍看 `AGENTS.md` 与 `team/roles/`。
 > **目标读者**：Chorus 运行时 Lead、任务团队成员、用户。
 > **关联文档**：[`README.md`](README.md)、[`roles/README.md`](roles/README.md)、[`../../AGENTS.md`](../../AGENTS.md)（仅说明不适用运行时团队）、[`../../docs/conventions/lexicon.md`](../../docs/conventions/lexicon.md)。
-> **状态**：draft；`chorus-dev` 当前仍 `status=migrating`，是否切 active 需用户拍板。
+> **状态**：active（用户 D-183 授权）；`chorus-dev` 12 人迁移范围见 `docs/migration/chorus-dev-2026-11-24/roster.json`；服务商身份与自主接单边界仍未授权。
 
 ## 职责
 
@@ -29,12 +29,13 @@
 
 每次任务完成写 evidence 与 handoff packet；成员状态走 runtime session 文件；语义歧义升级用户而不是自行解释。
 
-## 用户拍板项
+## 已授权与未授权
 
 ```text
-chorus-dev 是否从 migrating 切 active
-运行时代理写域与成员权限
-是否允许完全自主接单
+已授权：chorus-dev 从 migrating 切 active（D-183）
+已授权：12 人迁移范围（D-182）
+未授权：运行时代理完全自主接单
+未授权：把 API key 当成服务商侧 chorus-dev 团队身份
 ```
 
-未拍板前本文件只作设计草稿，不作为 active 授权。
+本文件作为 chorus-dev 运行时任务团队的 active 契约；未授权项不得自行启用。

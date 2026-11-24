@@ -48,7 +48,7 @@ for (const role of ROLES) {
 if (!existsSync(path.join(ROOT, 'scripts/role-onboarding.mjs'))) findings.push('scripts/role-onboarding.mjs 不存在');
 else if (!read('scripts/role-onboarding.mjs').includes('buildDispatchEntry')) findings.push('role-onboarding.mjs 缺 buildDispatchEntry');
 const mission = read('team/mission-contract.md');
-for (const marker of ['开发团队', '运行时任务团队', '用户拍板项']) {
+for (const marker of ['开发团队', '运行时任务团队', '已授权与未授权']) {
   if (!mission.includes(marker)) findings.push(`team/mission-contract.md 缺 ${marker}`);
 }
 findings.push(...checkContextMarkers(read('src/runtime/session/context-packet.ts')));
