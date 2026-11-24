@@ -1,0 +1,40 @@
+{
+  "schema": "chorus/frontend-runtime-incident/v1",
+  "id": "FRONTEND-RUNTIME-002",
+  "createdAt": "2026-11-24T22:19:05.6040728+08:00",
+  "head": "1f3cd786a9020133fdb842643f916eb03d1f8abc",
+  "sources": [
+    { "path": "src/daemon/commands/slice-factories.ts", "sha256": "e200a6678c6102d92958156cf08bf3d2b4fb93e40bc0c4485d4adc6b8bc6b1bc" },
+    { "path": "src/runtime/session/openai-compat-runtime.ts", "sha256": "500b3d81528a2ad36a6512b426f6d16a0565deeac828fbf66cae4b7db52ac581" }
+  ],
+  "incidents": [
+    {
+      "commandId": "C-0042",
+      "status": "failed",
+      "error": "runtime already closed",
+      "rootCause": "slice factories reused role-runtime instances; runtime-slice close() made the next command receive a closed instance"
+    },
+    {
+      "commandId": "C-0044",
+      "status": "failed",
+      "error": "no assistant content in response; finish_reason=length; reasoning_present=true",
+      "rootCause": "worker output budget regressed to config default 1024; hy4-flash reasoning consumed budget"
+    }
+  ],
+  "fixes": [
+    "D-189: fresh RoleSession per runtime factory call; persistence remains in session files",
+    "D-190: worker maxTokens=8192; reasoning-only responses surface as [reasoning-only] fallback"
+  ],
+  "verification": {
+    "C-0043": "completed; finishReason=length revealed output-budget issue",
+    "C-0045": "completed; finishReason=stop; route=delegate; durationMs=18292",
+    "C-0046": "completed; finishReason=stop; route=delegate; durationMs=15545",
+    "gates": "pnpm test 135 files/905 tests; pnpm check clean; pnpm build clean",
+    "method": "node scripts/runtime-command-smoke.mjs via HTTP /api/runtime/messages with UTF-8 Chinese"
+  },
+  "boundaries": [
+    "not a full CDP auto-click pass",
+    "two consecutive successes are not long-term stability proof",
+    "no API key recorded"
+  ]
+}
