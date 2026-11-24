@@ -1,21 +1,7 @@
-/**
- * 持久任务板：JSONL 追加式日志 + last-write-wins 回放（B0-1）。
- *
- * 与 `task-board.ts` 的分工：N1 基准要可复现（内存态 + 虚拟时钟），这里要跨进程持久
- * （真实时间 + CLI）。两者共享状态词汇，但存储与时间来源不同，不共享实例。
- *
- * 并发语义（B0-1 F1 修复）：create / claim / complete 都在 `.chorus/tasks/board.lock`
- * 进程互斥锁内执行；取得锁后先丢弃内存快照、重新回放 board，再做校验与写入。
- * 因此 stale 实例不会用旧状态覆盖新状态（lost-update），也不会重复分配 id / seq；
- * 崩溃残留锁超过 lockStaleMs 由下一个写者清理；读操作（get/list）不取锁，读到的是本实例快照。
- *
- * 日志（append-only，一行一个 JSON）：`{ schema, seq, ts, type, task }`，task 是完整快照；
- * 回放取每个 task.id 的最后一条快照，`seq` 只用于审计。
- * 状态变更同时写 `.chorus/metrics/events.jsonl`（复用 EventLog），kind 固定为
- * task.created / task.claimed / task.completed / task.completion_rejected。
- */
+/** 持久任务板：JSONL append-only + last-write-wins；create/claim/complete 在 board.lock 内重放后写入，避免 lost-update。事件写 metrics EventLog。 */
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { normalizeDecisionRefs } from '../contracts/decision/execution-signal.js';
 import { EventLog } from '../metrics/event-log.js';
 import { withBoardLock } from './board-lock.js';
 import { isWorkspaceRelativePath, normalizeWorkspacePath, normalizeWriteScopes } from './workspace-path.js';
@@ -40,12 +26,15 @@ export interface StoredTask {
   ownerId?: string;
   claimedAt?: number;
   completedAt?: number;
+  /** D-144: explicit decision ids to signal on completion. */
+  decisionRefs?: string[];
 }
 
 export interface CreateTaskInput {
   title: string;
   acceptance?: string;
   writeScopes?: string[];
+  decisionRefs?: string[];
   /** 显式 id（测试/迁移用）；默认按 T-0001 递增。 */
   id?: string;
 }
@@ -84,7 +73,7 @@ interface JournalRecord {
 }
 
 function copyTask(task: StoredTask): StoredTask {
-  return { ...task, writeScopes: [...task.writeScopes], evidence: [...task.evidence] };
+  return { ...task, writeScopes: [...task.writeScopes], evidence: [...task.evidence], ...(task.decisionRefs ? { decisionRefs: [...task.decisionRefs] } : {}) };
 }
 
 export class TaskStore {
@@ -137,6 +126,7 @@ export class TaskStore {
         attempts: 0,
         createdAt: ts,
         readyAt: ts,
+        ...(normalizeDecisionRefs(input.decisionRefs).length ? { decisionRefs: normalizeDecisionRefs(input.decisionRefs) } : {}),
       };
       this.tasks.set(id, task);
       this.persist('created', task, ts);
@@ -210,7 +200,7 @@ export class TaskStore {
       };
       this.tasks.set(taskId, updated);
       this.persist('completed', updated, ts, { agent: agentId });
-      this.events.append('task.completed', { task: taskId, agent: agentId, evidence: normalized, revision: updated.revision }, ts);
+      this.events.append('task.completed', { task: taskId, agent: agentId, evidence: normalized, revision: updated.revision, ...(updated.decisionRefs ? { decisionRefs: updated.decisionRefs } : {}) }, ts);
       return { ok: true, task: copyTask(updated) };
     });
   }

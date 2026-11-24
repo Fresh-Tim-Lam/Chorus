@@ -124,10 +124,7 @@ export class DecisionStore {
     return decisions.slice(0, limit);
   }
 
-  get(id: string): DecisionRecord | undefined {
-    return this.read().decisions.find((record) => record.id === id);
-  }
-
+  get(id: string): DecisionRecordAmendable | undefined { return this.read().decisions.find((record) => record.id === id); }
   /** 同 idempotencyKey 返回已有；并发创建由 withBoardLock 串行化。 */
   create(input: DecisionInput): DecisionCreateResult {
     return withBoardLock({ path: this.lockFile, timeoutMs: this.lockTimeoutMs }, () => {
@@ -219,6 +216,16 @@ export class DecisionStore {
       };
       this.append(record);
       return { ok: true, decision: record };
+    });
+  }
+
+  commitExecutionRecord(record: DecisionRecord, expectedRevision: number): { ok: true } | { ok: false; code: 'not-found' | 'revision-conflict'; detail: string } {
+    return withBoardLock({ path: this.lockFile, timeoutMs: this.lockTimeoutMs }, () => {
+      const current = this.read().decisions.find((item) => item.id === record.id);
+      if (!current) return { ok: false, code: 'not-found', detail: `unknown decision ${record.id}` };
+      if (current.revision !== expectedRevision) return { ok: false, code: 'revision-conflict', detail: `expected revision ${expectedRevision}, found ${current.revision}` };
+      this.append(record);
+      return { ok: true };
     });
   }
 

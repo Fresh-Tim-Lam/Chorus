@@ -1,23 +1,17 @@
 /**
- * `chorus task`：最小持久任务板的命令行入口（B0-1）。
- *
- * 用法：
- *   chorus task create --title <t> [--acceptance <a>] [--write-scope <p>]...
- *   chorus task list [--json]
- *   chorus task show <task-id>
- *   chorus task claim <task-id> --agent <name>
- *   chorus task complete <task-id> --agent <name> --evidence <path>...
- *
- * 只做参数解析与输出；状态机、持久化、校验在 `src/tasks/task-store.ts`。
- * 退出码：0 成功；1 业务失败（未知任务 / 重复认领 / 完成被拒）；2 用法错误。
+ * `chorus task`：持久任务板 CLI（B0-1 / D-144）。
+ * create/list/show/claim/complete 只做参数解析与输出；状态机与校验在 task-store。
+ * 退出码：0 成功；1 业务失败；2 用法错误。
  */
 import { TaskStore, type StoredTask } from '../tasks/task-store.js';
 import { isWorkspaceRelativePath } from '../tasks/workspace-path.js';
+import { normalizeDecisionRefs } from '../contracts/decision/execution-signal.js';
+import { applyTaskCompletionSignals } from '../daemon/decisions/task-completion-signal.js';
 
 const USAGE = [
   'usage: chorus task <command>',
   '',
-  '  create --title <t> [--acceptance <a>] [--write-scope <p>]...  创建任务（进入 ready，可认领）',
+  '  create --title <t> [--acceptance <a>] [--write-scope <p>]... [--decision-ref D-0001]...  创建任务',
   '  list [--json]                                                 列出任务',
   '  show <task-id>                                                查看任务详情',
   '  claim <task-id> --agent <name>                                认领任务',
@@ -77,7 +71,7 @@ function formatTimestamp(ms: number): string {
 }
 
 function createCommand(store: TaskStore, argv: string[]): void {
-  const parsed = parseArgs(argv, ['--title', '--acceptance', '--write-scope'], []);
+  const parsed = parseArgs(argv, ['--title', '--acceptance', '--write-scope', '--decision-ref'], []);
   if (parsed.positionals.length > 0) {
     throw new UsageError(`create takes no positional arguments: ${parsed.positionals.join(' ')}`);
   }
@@ -90,10 +84,14 @@ function createCommand(store: TaskStore, argv: string[]): void {
       throw new UsageError(`--write-scope must be a workspace-relative path: ${scope}`);
     }
   }
+  const decisionRefs = normalizeDecisionRefs(parsed.values.get('--decision-ref'));
+  const suppliedRefs = parsed.values.get('--decision-ref') ?? [];
+  if (decisionRefs.length !== suppliedRefs.length) throw new UsageError('--decision-ref must be a decision id like D-0001');
   const task = store.create({
     title,
     acceptance: lastValue(parsed, '--acceptance'),
     writeScopes,
+    decisionRefs,
   });
   console.log(`created ${task.id}: ${task.title}`);
 }
