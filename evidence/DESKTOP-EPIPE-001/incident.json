@@ -1,0 +1,40 @@
+{
+  "schema": "chorus/desktop-incident/v1",
+  "id": "DESKTOP-EPIPE-001",
+  "status": "open",
+  "createdAt": "2026-11-24T23:58:00.9740409+08:00",
+  "buildHead": "dd4a95c6a92ee6480ba23f2ae075d264e1d413b1",
+  "sourceSha256": {
+    "src/desktop/main.ts": "c8f93ba503cf1e429babf375bd3ba646b64b49f3bfc77ec4d2d28aff82712e18",
+    "src/desktop/app/startup-navigation.ts": "261fbf23b7ec33ce18cdd5dd3ac5de51b34bc31c0d198ef2bf117c957f468485"
+  },
+  "reportedBy": "user screenshot",
+  "screenshotAt": "2026-11-24 23:26 local (as shown)",
+  "dialog": "A JavaScript error occurred in the main process",
+  "uncaught": {
+    "name": "Error",
+    "message": "EPIPE: broken pipe, write",
+    "stack": [
+      "at Socket.write (node:internal/net:75:18)",
+      "at Writable.write (node:internal/streams/writable:574:12)",
+      "at Writable.write (node:internal/streams/writable:503:10)",
+      "at writeToConsole (node:internal/console/constructor:311:16)",
+      "at console.log (node:internal/console/constructor:428:26)",
+      "at log (file:///D:/AAA_Project/Chorus/dist/desktop/main.js:144:230)",
+      "at record (file:///D:/AAA_Project/Chorus/dist/desktop/app/startup-navigation.js:37:9)",
+      "at anonymous (file:///D:/AAA_Project/Chorus/dist/desktop/app/startup-navigation.js:45:74)",
+      "at WebContents.emit (node:events:514:28)"
+    ]
+  },
+  "sourceMapping": {
+    "dist/desktop/main.js:144": "src/desktop/main.ts loadInitialWindow log callback (console.log)",
+    "dist/desktop/app/startup-navigation.js:37": "src/desktop/app/startup-navigation.ts record(event,message)",
+    "dist/desktop/app/startup-navigation.js:45": "WebContents lifecycle listeners calling record()"
+  },
+  "risk": {
+    "category": "I2 / R2",
+    "impact": "main-process uncaught exception dialog; startup navigation diagnostics can crash the shell when stdout/stderr pipe is closed",
+    "dataLoss": "not evidenced in screenshot"
+  },
+  "nextStep": "Open a dev-implementer task to make console logging EPIPE-safe and/or detach diagnostics from stdio; dev-reviewer must verify no silent startup failure."
+}
