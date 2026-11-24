@@ -47,6 +47,7 @@
 | [`guides/observability.md`](guides/observability.md) | 怎么检查任务 / 协作过程 / 产出（静态报告与原始数据） |
 | [`reference/architecture.md`](reference/architecture.md) | 架构草案：分层、模块、数据流、开放决策 |
 | [`reference/glossary.md`](reference/glossary.md) | 术语表 |
+| [`reference/experience-desktop-startup-stale-daemon.md`](reference/experience-desktop-startup-stale-daemon.md) | 启动失败经验：健康但陈旧的 daemon 导致 contracts 404，rendererReady/emptyState 自检失败 |
 | [`design/0001-positioning-and-modules.md`](design/0001-positioning-and-modules.md) | ADR：项目定位与初始模块划分（提议） |
 | [`design/0002-output-form-spike-first.md`](design/0002-output-form-spike-first.md) | ADR：产出形态先做能力 spike（D），自用优先 |
 | [`design/0003-capability-spike.md`](design/0003-capability-spike.md) | 能力 spike 方案与判定规则 |

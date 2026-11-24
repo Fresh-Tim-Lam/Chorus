@@ -10,3 +10,4 @@
 |---|---|
 | [`architecture.md`](architecture.md) | 架构草案：定位、分层、模块划分、数据流、接入面、开放决策 |
 | [`glossary.md`](glossary.md) | 术语表：Chorus 专有名词与指标/机制编号 |
+| [`experience-desktop-startup-stale-daemon.md`](experience-desktop-startup-stale-daemon.md) | 启动经验：`rendererReady, emptyState` 失败的根因（旧 daemon + contracts 404）、修复与预防 |
