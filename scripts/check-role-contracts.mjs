@@ -52,6 +52,8 @@ for (const marker of ['开发团队', '运行时任务团队', '已授权与未�
   if (!mission.includes(marker)) findings.push(`team/mission-contract.md 缺 ${marker}`);
 }
 findings.push(...checkContextMarkers(read('src/runtime/session/context-packet.ts')));
+if (!read('src/runtime/session/context-packet.ts').includes('buildTeamContextPacket')) findings.push('context packet 缺 buildTeamContextPacket');
+if (!read('src/daemon/commands/task-context.ts').includes('buildTeamContextPacket')) findings.push('task-context 未使用团队记忆包');
 for (const file of ['src/daemon/commands/task-orchestrator.ts', 'src/daemon/commands/task-context.ts', 'src/cli/task/run.ts', 'src/daemon/http/tasks/execution-routes.ts']) {
   if (!read(file).includes('contextPacket')) findings.push(`${file} 未接入 contextPacket`);
 }
