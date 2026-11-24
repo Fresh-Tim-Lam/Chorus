@@ -3,7 +3,7 @@
 > **用途**：记录用户授权后把 chorus-dev 从 migrating 切到 active 的单向门证据。
 > **目标读者**：用户、Lead、评审员。
 > **关联文档**：[`../../todo/decisions.md`](../../todo/decisions.md) D-183、`../../team/mission-contract.md`、`../../docs/migration/chorus-dev-2026-11-24/roster.json`。
-> **状态**：preflight written; switch pending.
+> **状态**：switch completed; see `result.json`; rollback not executed.
 
 ## 职责
 
@@ -11,6 +11,7 @@
 - `premortem.md`：失败方式与应对；
 - `rollback.md`：回滚路径；
 - `workspace.before.json`：切换前配置副本；
+- `result.json`：切换后状态、门禁与边界；
 - 本 README：索引。
 
 ## 边界

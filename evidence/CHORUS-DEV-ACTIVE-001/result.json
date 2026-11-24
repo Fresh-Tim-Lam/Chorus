@@ -1,0 +1,30 @@
+{
+  "schema": "chorus/active-switch-result/v1",
+  "id": "CHORUS-DEV-ACTIVE-001",
+  "createdAt": "2026-11-24T20:34:52.0506740+08:00",
+  "authorization": "user said 切active on 2026-11-24; D-183",
+  "before": {
+    "head": "5b1c2f3adb2ffae6ef8de6f06ee83ead9c621e01",
+    "workspaceSha256": "2dafbd00dc5de75ffc6def377733601e617101e3af1750a9ecc896a05ff6a6ff",
+    "status": "migrating"
+  },
+  "after": {
+    "head": "347db66c56c0462b2726fb6c085b3744eba60cc0",
+    "workspaceSha256": "4a50d72913b2ac3465a6c33bc3be0b9660b8f20b7f3f8b21d5163ccdc456e3f6",
+    "status": "active",
+    "members": 12,
+    "source": "chorus-dev-2026-11-24"
+  },
+  "rollback": { "executed": false, "plan": "evidence/CHORUS-DEV-ACTIVE-001/rollback.md" },
+  "gates": {
+    "pnpm test": "133 files / 901 tests passed",
+    "pnpm check": "OK; role contracts OK: 12 roles + mission contract + context packet",
+    "pnpm build": "OK"
+  },
+  "boundaries": [
+    "API key is not a chorus-dev provider-side team identity",
+    "autonomous task claiming remains unauthorized",
+    "old six-member roster retained as history",
+    "no user-visible UI added"
+  ]
+}

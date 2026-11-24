@@ -69,6 +69,7 @@
 | [`MEMORY-PARITY-001/README.md`](MEMORY-PARITY-001/README.md) | DSH 过渡团队与 Chorus 同角色记忆一致性抽样对照 | D-179/D-180 | 已产出（2026-11-24） |
 | [`EXP-005/README.md`](EXP-005/README.md) | 6 角色记忆一致性矩阵 | EXP-005 | 已产出（2026-11-24） |
 | [`EXP-006/README.md`](EXP-006/README.md) | 12 人迁移范围记忆一致性矩阵 | D-182/EXP-006 | 已产出（2026-11-24） |
+| [`CHORUS-DEV-ACTIVE-001/README.md`](CHORUS-DEV-ACTIVE-001/README.md) | chorus-dev active 单向门 preflight、回滚与切换结果 | D-183 | 已产出（2026-11-24） |
 
 ## 变更记录
 
