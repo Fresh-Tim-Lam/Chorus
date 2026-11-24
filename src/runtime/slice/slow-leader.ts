@@ -8,7 +8,7 @@
  * - 只读单轮；不记录完整 prompt；错误脱敏；输出≤1600 字符（prompt 要求≤400 字）。
  */
 import path from 'node:path';
-import { DshRuntime, type LeadRuntime, type LeadTurnResult } from '../session/dsh-runtime.js';
+import { type LeadRuntime, type LeadTurnResult } from '../session/dsh-runtime.js'; import { createRuntime } from '../session/create-runtime.js';
 import { sanitizeSliceError, type SliceEventError } from './slice-events.js';
 
 export type SlowLeaderStatus = 'skipped' | 'completed' | 'failed';
@@ -46,7 +46,7 @@ export function slowLeaderSessionFile(repoRoot: string): string {
 
 /** 生产默认：独立 DshRuntime + 独立 session 文件（不覆盖 lead/worker session）。 */
 export function defaultSlowLeaderFactory(repoRoot: string): LeadRuntime {
-  return new DshRuntime({ repoRoot, sessionFile: slowLeaderSessionFile(repoRoot) });
+  return createRuntime(repoRoot, { sessionFile: slowLeaderSessionFile(repoRoot) });
 }
 
 /** 慢 leader prompt：一轮、非审批、只给反题/风险/替代/证据/建议，最后一行给异议标记。 */

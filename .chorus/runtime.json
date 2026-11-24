@@ -3,8 +3,8 @@
   "comment": "N1 资源预算与实验档位。改这里等于改实验口径：必须同步 docs/experiments/n1-experiment-protocol.md 与 experiment-log 预注册。",
   "defaults": {
     "profile": "sdk",
-    "provider": "deepseek-official",
-    "model": "deepseek-v4-flash",
+    "provider": "tencent-tokenhub",
+    "model": "hy4-flash",
     "reasoning_effort": "off",
     "max_output_tokens": 1024,
     "max_turns_per_task": 2,

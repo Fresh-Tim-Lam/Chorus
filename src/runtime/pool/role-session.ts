@@ -7,6 +7,7 @@
  */
 import path from 'node:path';
 import { DshRuntime, type HarnessFactory } from '../session/dsh-runtime.js';
+import { OpenAiCompatRuntime } from '../session/openai-compat-runtime.js';
 import type { RoleDefinition } from './roles.js';
 
 const SAFE_ROLE_ID = /^[a-z0-9][a-z0-9-]*$/;
@@ -27,7 +28,7 @@ export interface RoleSessionOptions {
 
 export interface RoleSession {
   readonly role: RoleDefinition;
-  readonly runtime: DshRuntime;
+  readonly runtime: DshRuntime | OpenAiCompatRuntime;
   readonly sessionFile: string;
   getInfo(): ReturnType<DshRuntime['getInfo']>;
   close(): Promise<void>;
@@ -47,19 +48,16 @@ export function createRoleSession(options: RoleSessionOptions): RoleSession {
     throw new Error('role session requires explicit provider and model');
   }
   const sessionFile = roleSessionRelativeFile(options.role.id);
-  const runtime = new DshRuntime({
-    repoRoot: options.repoRoot,
-    dshHome: options.dshHome,
-    provider: options.provider,
-    model: options.model,
-    env: options.env,
-    now: options.now,
-    harnessFactory: options.harnessFactory,
-    electronHost: options.electronHost,
-    sessionFile,
-    maxTokens: options.maxTokens,
-    timeoutMs: options.timeoutMs,
-  });
+  const runtime = options.provider === 'tencent-tokenhub' || options.provider === 'openai-compatible'
+    ? new OpenAiCompatRuntime({
+      repoRoot: options.repoRoot, model: options.model, env: options.env, now: options.now,
+      sessionFile, maxTokens: options.maxTokens, timeoutMs: options.timeoutMs,
+    })
+    : new DshRuntime({
+      repoRoot: options.repoRoot, dshHome: options.dshHome, provider: options.provider, model: options.model,
+      env: options.env, now: options.now, harnessFactory: options.harnessFactory, electronHost: options.electronHost,
+      sessionFile, maxTokens: options.maxTokens, timeoutMs: options.timeoutMs,
+    });
   return {
     role: options.role,
     runtime,

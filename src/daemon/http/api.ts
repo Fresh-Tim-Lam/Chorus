@@ -11,7 +11,7 @@ import { CommandValidationError } from '../../runtime/dispatch/command-store.js'
 import { WorkspaceStore } from '../workspace/workspace-store.js';
 import { CommandResultStore } from '../../runtime/dispatch/command-results.js';
 import { CommandDispatcher } from '../../runtime/dispatch/command-dispatcher.js';
-import { DshRuntime, type LeadRuntime } from '../../runtime/session/dsh-runtime.js';
+import { type LeadRuntime } from '../../runtime/session/dsh-runtime.js'; import { createRuntime } from '../../runtime/session/create-runtime.js';
 import { getDrainState, isDraining, requestDrain } from '../lifecycle/drain-state.js';
 import { buildLeadDispatchPrompt } from '../workspace/workspace-brief.js';
 import { createRuntimeQueue } from '../commands/runtime-messages.js';
@@ -54,7 +54,7 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
   const getDispatcher = (): CommandDispatcher => {
     dispatcher ??= new CommandDispatcher({
       repoRoot: options.rootDir,
-      createRuntime: options.leadRuntimeFactory ?? (() => new DshRuntime({ repoRoot: options.rootDir })),
+      createRuntime: options.leadRuntimeFactory ?? (() => createRuntime(options.rootDir)),
       now: options.now,
       lockTimeoutMs: options.lockTimeoutMs,
       // S3-3c：派发时注入 ≤4KB 只读工作区简报 + 只读单轮指令（每次派发重建快照）。

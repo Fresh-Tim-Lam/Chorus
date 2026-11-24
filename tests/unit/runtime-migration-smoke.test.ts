@@ -17,7 +17,10 @@ function seedWorkspace(rootDir: string): void {
     copyFileSync(path.join(process.cwd(), path.relative(rootDir, frozen), name), path.join(frozen, name));
   }
   mkdirSync(path.join(rootDir, '.chorus', 'runtime'), { recursive: true });
-  writeFileSync(path.join(rootDir, '.chorus', 'runtime.json'), readFileSync(path.join(process.cwd(), '.chorus', 'runtime.json')));
+  const config = JSON.parse(readFileSync(path.join(process.cwd(), '.chorus', 'runtime.json'), 'utf8'));
+  config.defaults.provider = 'deepseek-official';
+  config.defaults.model = 'deepseek-v4-flash';
+  writeFileSync(path.join(rootDir, '.chorus', 'runtime.json'), `${JSON.stringify(config, null, 2)}\n`);
 }
 
 describe('D28 runtime migration smoke', () => {

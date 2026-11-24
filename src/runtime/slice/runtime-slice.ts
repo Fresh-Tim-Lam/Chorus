@@ -5,7 +5,7 @@
  */
 import type { CommandRecord } from '../../contracts/daemon-api.js';
 import path from 'node:path';
-import { DshRuntime, type LeadRuntime, type LeadTurnResult } from '../session/dsh-runtime.js';
+import { type LeadRuntime, type LeadTurnResult } from '../session/dsh-runtime.js'; import { createRuntime } from '../session/create-runtime.js';
 import { buildFastLeaderPrompt, parseFastLeaderDecision, type FastLeaderRoute } from './fast-leader.js';
 import { buildWorkerPrompt, type WorkerPrereadContext, type WorkerSlowLeaderContext } from './worker-prompt.js';
 import { appendSliceEvent, sanitizeSliceError } from './slice-events.js';
@@ -66,12 +66,12 @@ export function formatSliceReply(reply: string, workerResult: string, slowNote =
 }
 
 function defaultFastFactory(repoRoot: string): LeadRuntime {
-  return new DshRuntime({ repoRoot });
+  return createRuntime(repoRoot);
 }
 
 function defaultWorkerFactory(repoRoot: string): LeadRuntime {
   // worker 任务通常比快 leader 的短决策长；给更高输出上限，避免长方案被 4096 截断。
-  return new DshRuntime({ repoRoot, sessionFile: workerSessionFile(repoRoot), maxTokens: 8192 });
+  return createRuntime(repoRoot, { sessionFile: workerSessionFile(repoRoot), maxTokens: 8192 });
 }
 
 function elapsed(startedAt: number): number {
