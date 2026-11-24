@@ -1,0 +1,39 @@
+{
+  "schema": "chorus/team-context/v1",
+  "id": "TEAM-CONTEXT-001",
+  "createdAt": "2026-11-24T22:51:54.2573337+08:00",
+  "head": "b9a04ddf70abf6734485fe6b6f0337765c99af0f",
+  "sources": [
+    { "path": "src/runtime/session/context-packet.ts", "sha256": "4304a145563aa41936e187b536bdb81bf2c2436146da29576ca7292701045ab3" },
+    { "path": "src/daemon/commands/task-context.ts", "sha256": "ffd6b1a879c68070077ad97520a148674ac66b328387005d07110596fc248062" }
+  ],
+  "before": {
+    "scope": "single active role memory card",
+    "userCorrection": "移植不就是要移植记忆吗，别光给一个 agent",
+    "gap": "frontend runtime and task execution did not share all 12 role memories"
+  },
+  "after": {
+    "schema": "buildTeamContextPacket",
+    "roles": 12,
+    "perRole": ["role id", "memory card path", "sha256", "2500-char bounded excerpt"],
+    "activeRoleMarker": true,
+    "usedBy": ["task run", "task schedule", "frontend runtime messages"]
+  },
+  "realCheck": {
+    "commandId": "C-0049",
+    "status": "completed",
+    "finishReason": "length",
+    "observedReferences": [
+      "开发、审查、文档、设计、需求和架构角色都在线",
+      "自治的任务团队在运行",
+      "团队记忆里确实记录了很多历史工作痕迹",
+      "记忆只能当作待验证线索"
+    ]
+  },
+  "gates": "pnpm test 135 files/906 tests; pnpm check clean; pnpm build clean",
+  "boundaries": [
+    "bounded excerpts, not full memory text",
+    "single command retest",
+    "memory remains verify-first, not authoritative fact"
+  ]
+}
