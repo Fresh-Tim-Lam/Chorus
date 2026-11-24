@@ -38,7 +38,7 @@ export function normalizeSidebar(sidebar, activity) {
   }
   const owner = activityId(source.owner ?? 'workspace');
   const legacyView = source.view && typeof source.view === 'object' ? clone(source.view) : {};
-  if (owner === 'workspace' && typeof source.tab === 'string') legacyView.tab = source.tab === 'files' ? 'files' : 'agent';
+  if (owner === 'workspace' && typeof source.tab === 'string') legacyView.tab = viewTab({ tab: source.tab });
   views[owner] = { ...views[owner], ...legacyView };
   const target = activityId(activity);
   const view = clone(views[target]);
@@ -63,7 +63,7 @@ export function setSidebarView(sidebar, patch) {
 }
 
 export function setSidebarTab(sidebar, tab) {
-  return setSidebarView(sidebar, { tab: tab === 'files' ? 'files' : 'agent' });
+  return setSidebarView(sidebar, { tab: viewTab({ tab }) });
 }
 
 export function copySidebar(sidebar) {

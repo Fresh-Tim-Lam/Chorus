@@ -51,6 +51,16 @@ describe('UI-57 v0.9 Activity/Sidebar ownership', () => {
     expect(state.sidebar.owner).toBe('workspace');
   });
 
+  it('Tasks 是合法 sidebar tab，切走再回仍保留', () => {
+    const shell = withAgent(store());
+    shell.dispatch(actions.sidebarTabSelect('tasks'));
+    expect(shell.getState().sidebar.tab).toBe('tasks');
+    shell.dispatch(actions.activitySelect('data'));
+    shell.dispatch(actions.activitySelect('workspace'));
+    expect(shell.getState().sidebar.tab).toBe('tasks');
+    expect(shell.getState().sidebar.view.tab).toBe('tasks');
+  });
+
   it('IC/Contract：surface=contract ⇔ activity=intent；previous/returnTo 保存；关闭恢复', () => {
     const shell = withAgent(store());
     shell.dispatch(actions.sidebarTabSelect('files'));

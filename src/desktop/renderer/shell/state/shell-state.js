@@ -189,7 +189,7 @@ export function reduceShellState(state, action = {}) {
       return result(activity === state.activity ? state : { ...state, activity }, 'applied');
     }
     case 'sidebar/tab': {
-      const tab = action.tab === 'files' ? 'files' : 'agent';
+      const tab = ['files', 'tasks'].includes(action.tab) ? action.tab : 'agent';
       if (state.uiV09 === true) return result({ ...state, sidebar: normalizeSidebar(setSidebarTab(state.sidebar, tab), state.activity) }, 'applied');
       return result(tab === state.sidebar.tab ? state : { ...state, sidebar: { ...state.sidebar, tab } }, 'applied');
     }
