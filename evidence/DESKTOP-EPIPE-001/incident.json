@@ -36,5 +36,7 @@
     "impact": "main-process uncaught exception dialog; startup navigation diagnostics can crash the shell when stdout/stderr pipe is closed",
     "dataLoss": "not evidenced in screenshot"
   },
-  "nextStep": "Open a dev-implementer task to make console logging EPIPE-safe and/or detach diagnostics from stdio; dev-reviewer must verify no silent startup failure."
+  "task": "T-0002",
+  "assigneeRole": "dev-implementer",
+  "nextStep": "Run T-0002; make console logging EPIPE-safe and/or detach diagnostics from stdio; dev-reviewer must verify no silent startup failure."
 }
