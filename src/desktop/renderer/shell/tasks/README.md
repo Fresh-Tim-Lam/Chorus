@@ -3,7 +3,7 @@
 > **用途**：Workspace 侧栏 Tasks tab，让用户能刷新任务、选角色执行单个 ready 任务或批量调度 ready 任务。
 > **目标读者**：用户、Lead、renderer 维护者。
 > **关联文档**：[`../README.md`](../README.md)、[`../../../../todo/plan.md`](../../../../todo/plan.md) A1、`src/daemon/http/task-execution-routes.ts`。
-> **状态**：已实现最小入口；不做任务创建、不做大型面板。
+> **状态**：已实现但**未挂载**（D-165）；用户可见入口已撤回，等待 `docs/design/0022-tasks-panel-design-review.md` 的设计评审通过后再恢复。
 
 ## 职责
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** D-154：文件打开与定位必须走共享封装；禁止业务代码散落实现。 */
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
@@ -15,6 +15,7 @@ const TASK_STORE_FACTORY = 'src/daemon/commands/task-store-factory.ts';
 const ROLES = 'src/runtime/pool/roles.ts';
 const LEGACY_RUNTIME_UI = 'src/desktop/renderer/runtime-ui.js';
 const LEGACY_SESSIONS_UI = 'src/desktop/renderer/sessions-ui.js';
+const TASK_DESIGN_APPROVAL = 'docs/design/0022-tasks-panel-design-review.md';
 const RULES = [
   { id: 'NAV1', re: /onOpenFile\(\s*\{\s*kind:\s*['"]file['"]/, allow: [FILE_REFERENCE], detail: 'direct file open; use openFileReference()' },
   { id: 'NAV2', re: /\.locateEvidence\s*\(/, allow: [FILE_LOCATE], detail: 'direct locate call; use locateByReference()' },
@@ -24,6 +25,13 @@ const RULES = [
   { id: 'NAV6', re: /taskGateHook\s*\(/, allow: [GATE_RUNTIME, TASK_STORE_FACTORY], detail: 'direct gate hook wiring; use createExecutionTaskStore()' },
   { id: 'NAV7', re: /loadRoles\([^)]*\)\.map\s*\(/, allow: [ROLES], detail: 'direct role view mapping; use publicRoleViews()/isFrozenRoleId()' },
 ];
+
+function designGateFindings(exposed = readFileSync(path.join(ROOT, 'src/desktop/renderer/index.html'), 'utf8').includes('data-sidebar-tab="tasks"')) {
+  if (!exposed) return [];
+  const approved = existsSync(path.join(ROOT, TASK_DESIGN_APPROVAL))
+    && readFileSync(path.join(ROOT, TASK_DESIGN_APPROVAL), 'utf8').includes('approval: approved');
+  return approved ? [] : ['src/desktop/renderer/index.html: NAV8 Tasks tab exposed without design approval'];
+}
 
 function walk(dir) {
   const out = [];
@@ -46,7 +54,8 @@ function checkFile(relative, content) {
   return findings;
 }
 function selftest() {
-  const caught = checkFile('src/desktop/renderer/demo.js', [
+  const caught = [
+    ...checkFile('src/desktop/renderer/demo.js', [
     "onOpenFile({ kind: 'file' });",
     'view.locateEvidence({});',
     'api.postRuntimeMessage("x", "user");',
@@ -54,22 +63,27 @@ function selftest() {
     "fetch('/api/workspace/file?path=x');",
     "taskGateHook(rootDir, 'worker');",
     'loadRoles(rootDir).map((role) => role.id);',
-  ].join('\n'));
-  const expected = ['NAV1', 'NAV2', 'NAV3', 'NAV4', 'NAV5', 'NAV6', 'NAV7'];
+  ].join('\n')),
+    ...designGateFindings(true),
+  ];
+  const expected = ['NAV1', 'NAV2', 'NAV3', 'NAV4', 'NAV5', 'NAV6', 'NAV7', 'NAV8'];
   const missing = expected.filter((id) => !caught.some((finding) => finding.includes(id)));
   if (missing.length) {
     console.error(`shared navigation selftest FAILED: ${missing.join(', ')}`);
     process.exit(1);
   }
-  console.log('shared navigation selftest OK: NAV1-NAV7 detected');
+  console.log('shared navigation selftest OK: NAV1-NAV8 detected');
   process.exit(0);
 }
 
 if (process.argv.includes('--selftest')) selftest();
-const findings = walk(RENDERER).flatMap((file) => checkFile(path.relative(ROOT, file).split(path.sep).join('/'), readFileSync(file, 'utf8')));
+const findings = [
+  ...walk(RENDERER).flatMap((file) => checkFile(path.relative(ROOT, file).split(path.sep).join('/'), readFileSync(file, 'utf8'))),
+  ...designGateFindings(),
+];
 if (findings.length) {
   console.error('shared navigation check failed:');
   for (const finding of findings) console.error(`  - ${finding}`);
   process.exit(1);
 }
-console.log('shared navigation OK: NAV1-NAV7 clean');
+console.log('shared navigation OK: NAV1-NAV8 clean');

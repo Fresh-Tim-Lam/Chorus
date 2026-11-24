@@ -7,7 +7,7 @@
 - `shell.js`：activity bar 六入口（Workspace / 拍板 / Agent Architecture / 数据 / 模型 / Intent）+ 拍板决策侧栏 与 IC Contract 入口、Workspace / 拍板 / Architecture / 数据空态 / 模型占位 / 契约侧栏、手动折叠、hash 重定向、ShellState store 注入与单实例；Architecture 侧栏为 P0 工作区列表，点条目经 Trigger；Agent/Files/工作区列表支持 aria/键盘移动；Activity 只切 sidebar，数据/模型无主区 Page/API；
 - `shell.css`：最小壳/左栏/工作区列表/region A-B 布局（48px activity bar、240–320 侧栏、34px tab 条、每区最小 320px）+ 右键菜单/节点 popover/agent session；
 - [`decisions/README.md`](decisions/README.md)：UI-64 Activity `拍板` 左栏（22 待决/13 阻塞 badge、筛选、键盘）与 `decision` PageType DecisionPage（多 D tabs、选项+自由文本+单提交 composer）；
-- [`tasks/README.md`](tasks/README.md)：D-160 Workspace 侧栏 Tasks tab（任务列表、角色选择、单任务执行、批量调度入口）；
+- [`tasks/README.md`](tasks/README.md)：D-160 Tasks 侧栏原型（D-165 因未过设计评审从用户可见 UI 撤回；仅保留实现与设计评审材料）；
 - `agent-catalog.js`：P0 declared Agent family 静态 catalog（shared + 每个 workspaceId 一组，含 Chorus/Atlas workspace；不接 `/api/team`、不伪造 live 状态）；
 - `agent-list.js`：Agent 左栏列表（按 workspace 分组、folder/folder-open 组图标、组折叠、选中/键盘、loading/empty/error/retry；点击经 Trigger 打开/聚焦对应 AgentPage，不替换 source）；
 - `tab-model.js`：UI-27 纯页签兼容层（保留给旧单测；运行时由 [`state/README.md`](state/README.md) 的 MainState/bridge 接管）；

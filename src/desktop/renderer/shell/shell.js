@@ -6,7 +6,7 @@ import { icon } from '../ui/primitives.js';
 import { escapeHtml } from '../render-utils.js';
 import { mountFileTree } from '../ui/files-tree.js';
 import { mountAgentList } from './agent-list.js';
-import { mountDecisionsSidebar } from './decisions/decisions-sidebar.js'; import { mountTasksSidebar } from './tasks/task-sidebar.js';
+import { mountDecisionsSidebar } from './decisions/decisions-sidebar.js';
 import { mountSidebarToggle } from './sidebar-toggle.js';
 import { mountTabManager } from './tabs-view.js';
 import { mountSurfaceController } from './surface/surface-controller.js';
@@ -224,7 +224,7 @@ store.subscribe(() => {
   if (activity !== lastRenderedActivity && activity !== 'data' && activity !== 'model') { lastRenderedActivity = activity; tabs.render(); }
   renderActivity(); renderSidebar(); agentList?.refresh?.(); refreshFileTreeContext();
 });
-mountDecisionsSidebar({ store, openDecision: (decision) => openItem(decision), onToast: showToast }); mountTasksSidebar(document.querySelector('[data-task-sidebar-host]'));
+mountDecisionsSidebar({ store, openDecision: (decision) => openItem(decision), onToast: showToast });
 exposeShellApi();
 
 for (const button of activityButtons) {
