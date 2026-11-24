@@ -63,6 +63,8 @@ export const api = {
       body: JSON.stringify({ text, actor }),
     }),
   getRuntimeQueue: () => request('/api/runtime/queue'),
+  getRuntimeStatus: () => request('/api/runtime/status'),
+  getRuntimeEvents: (commandId) => request(`/api/runtime/events/${encodeURIComponent(commandId)}`),
   getDecisions: (status) => request(`/api/decisions${status ? `?status=${encodeURIComponent(status)}` : ''}`),
   resolveDecision: (id, payload) =>
     request(`/api/decisions/${encodeURIComponent(id)}/resolve`, {

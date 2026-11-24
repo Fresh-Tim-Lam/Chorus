@@ -401,6 +401,11 @@ body {
   border-radius: 50%;
   background: var(--color-text-disabled);
 }
+.agent-status-dot.is-running { background: #3fb950; box-shadow: 0 0 0 3px rgba(63,185,80,.18); }
+.agent-status-dot.is-queued { background: #d29922; }
+.agent-status-dot.is-completed { background: #58a6ff; }
+.agent-status-dot.is-failed { background: #f85149; }
+.agent-status-dot.is-unknown { background: var(--color-text-disabled); }
 
 .agent-name {
   overflow: hidden;

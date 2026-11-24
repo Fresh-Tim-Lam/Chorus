@@ -126,7 +126,7 @@ export function createDaemonApi(options: DaemonApiOptions): DaemonApi {
         return;
       }
       const runtimeRoute = await handleRuntimeRoutes({
-        pathname,
+        rootDir: options.rootDir, pathname,
         method,
         request,
         store,

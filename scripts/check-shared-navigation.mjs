@@ -12,6 +12,8 @@ const DECISION_EVENTS = 'src/desktop/renderer/shell/decisions/events/decision-ev
 const AGENT_CATALOG = 'src/desktop/renderer/shell/agent-catalog.js';
 const MARKDOWN_RESULT = 'src/desktop/renderer/shell/content/markdown-result.js';
 const FILE_CONTENT = 'src/desktop/renderer/shell/content/file-content.js';
+const AGENT_STATUS = 'src/desktop/renderer/shell/agent-runtime-status.js';
+const AGENT_DETAIL = 'src/desktop/renderer/shell/content/agent-detail-content.js';
 const API = 'src/desktop/renderer/api.js';
 const GATE_RUNTIME = 'src/daemon/pre-read/gate-runtime.ts';
 const TASK_STORE_FACTORY = 'src/daemon/commands/task-store-factory.ts';
@@ -29,6 +31,7 @@ const RULES = [
   { id: 'NAV7', re: /loadRoles\([^)]*\)\.map\s*\(/, allow: [ROLES], detail: 'direct role view mapping; use publicRoleViews()/isFrozenRoleId()' },
   { id: 'NAV9', re: /api\.getTeam\s*\(/, allow: [API, AGENT_CATALOG], detail: 'direct team fetch; use loadRuntimeAgentCatalog()' },
   { id: 'NAV10', re: /import\(['"]\/document\/index\.js['"]\)/, allow: [FILE_CONTENT, MARKDOWN_RESULT], detail: 'direct document module import; use renderMarkdownInto()' },
+  { id: 'NAV11', re: /api\.getRuntime(Status|Events)\s*\(/, allow: [API, AGENT_STATUS, AGENT_DETAIL], detail: 'direct runtime status/events fetch; use shared status/event loaders' },
 ];
 
 function designGateFindings(exposed = readFileSync(path.join(ROOT, 'src/desktop/renderer/index.html'), 'utf8').includes('data-sidebar-tab="tasks"')) {
@@ -70,16 +73,17 @@ function selftest() {
     'loadRoles(rootDir).map((role) => role.id);',
     'api.getTeam();',
     "await import('/document/index.js');",
+    'api.getRuntimeStatus();',
   ].join('\n')),
     ...designGateFindings(true),
   ];
-  const expected = ['NAV1', 'NAV2', 'NAV3', 'NAV4', 'NAV5', 'NAV6', 'NAV7', 'NAV8', 'NAV9', 'NAV10'];
+  const expected = ['NAV1', 'NAV2', 'NAV3', 'NAV4', 'NAV5', 'NAV6', 'NAV7', 'NAV8', 'NAV9', 'NAV10', 'NAV11'];
   const missing = expected.filter((id) => !caught.some((finding) => finding.includes(id)));
   if (missing.length) {
     console.error(`shared navigation selftest FAILED: ${missing.join(', ')}`);
     process.exit(1);
   }
-  console.log('shared navigation selftest OK: NAV1-NAV10 detected');
+  console.log('shared navigation selftest OK: NAV1-NAV11 detected');
   process.exit(0);
 }
 
@@ -93,4 +97,4 @@ if (findings.length) {
   for (const finding of findings) console.error(`  - ${finding}`);
   process.exit(1);
 }
-console.log('shared navigation OK: NAV1-NAV10 clean');
+console.log('shared navigation OK: NAV1-NAV11 clean');

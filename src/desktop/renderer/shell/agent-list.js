@@ -1,14 +1,14 @@
 /** UI-26 Workspace Agent 左栏列表：declared catalog、两组、选中/键盘/加载/空/错误。 */
 import { icon } from '../ui/primitives.js';
 import { escapeHtml } from '../render-utils.js';
-import { groupAgents, loadDeclaredAgentCatalog, loadRuntimeAgentCatalog } from './agent-catalog.js';
+import { groupAgents, loadDeclaredAgentCatalog, loadRuntimeAgentCatalog } from './agent-catalog.js'; import { applyRuntimeStatus, loadRuntimeStatus, runtimeStatusLabel } from './agent-runtime-status.js';
 
 const statusLabel = (agent) => agent.source === 'runtime' ? 'runtime（active taskTeam）' : 'declared（声明式，非实时）';
 
 export function mountAgentList(container, { api = null, workspace = {}, workspaceList = [], onOpen = () => undefined, onStatus = () => undefined, onSelect = () => undefined, selectedId = () => '' } = {}) {
   if (!container) return null;
   const workspaceName = workspace.name ?? workspace.id ?? 'Chorus';
-  const state = { status: 'loading', agents: [], error: '', focusedId: '', collapsed: new Set() };
+  const state = { status: 'loading', agents: [], runtimeStatuses: [], error: '', focusedId: '', collapsed: new Set() }; let statusTimer = null;
 
   const badge = (agent) => (agent.scope === 'team' ? `team:${agent.teamId ?? 'chorus-dev'}` : agent.scope === 'shared' ? 'shared' : `ws:${agent.workspaceId ?? workspaceName}`);
 
@@ -16,7 +16,7 @@ export function mountAgentList(container, { api = null, workspace = {}, workspac
     const selected = agent.id === selectedId();
     const focused = agent.id === (state.focusedId || selectedId());
     return `<button class="agent-row${selected ? ' is-selected' : ''}" type="button" role="treeitem" data-agent-id="${escapeHtml(agent.id)}" data-agent-scope="${escapeHtml(agent.scope)}" aria-selected="${selected}" tabindex="${focused ? '0' : '-1'}" title="${escapeHtml(agent.role)}">
-      <span class="agent-status-dot is-declared" title="${statusLabel(agent)}" aria-label="${statusLabel(agent)}"></span>
+      <span class="agent-status-dot is-${escapeHtml(agent.runtimeStatus ?? 'unknown')}" data-runtime-status="${escapeHtml(agent.runtimeStatus ?? 'unknown')}" title="${escapeHtml(runtimeStatusLabel(agent))}" aria-label="${escapeHtml(runtimeStatusLabel(agent))}"></span>
       <span class="agent-name">${escapeHtml(agent.name)}</span>
       <span class="agent-badge">${escapeHtml(badge(agent))}</span>
     </button>`;
@@ -50,6 +50,12 @@ export function mountAgentList(container, { api = null, workspace = {}, workspac
     if (focusRow && container.contains(document.activeElement)) focusRow.focus({ preventScroll: true });
   };
 
+  const refreshStatus = async () => {
+    if (!api) return;
+    try { state.runtimeStatuses = await loadRuntimeStatus(api); state.agents = applyRuntimeStatus(state.agents, state.runtimeStatuses); render(); }
+    catch { /* 保留上次状态，不伪造新状态 */ }
+  };
+
   const load = async () => {
     state.status = 'loading';
     state.error = '';
@@ -61,6 +67,7 @@ export function mountAgentList(container, { api = null, workspace = {}, workspac
       state.focusedId = state.agents[0]?.id ?? '';
       render();
       onStatus('ready');
+      void refreshStatus();
     } catch (error) {
       state.status = 'error';
       state.error = error instanceof Error ? error.message : 'Agent 目录读取失败';
@@ -127,9 +134,11 @@ export function mountAgentList(container, { api = null, workspace = {}, workspac
 
   render();
   void load();
+  if (api?.getRuntimeStatus) statusTimer = window.setInterval(() => void refreshStatus(), 2000);
 
   return {
     destroy() {
+      if (statusTimer !== null) window.clearInterval(statusTimer);
       container.innerHTML = '';
     },
     reload: load,

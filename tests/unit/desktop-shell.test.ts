@@ -76,9 +76,9 @@ describe('UI-25 minimal shell', () => {
     expect(agentCatalogJs).toContain('当前工作区 ·');
     expect(agentCatalogJs).not.toMatch(/api\.getTeam|fetch\(|from '\.\.\/api\.js'/);
     expect(agentListJs).not.toMatch(/api\.getTeam|fetch\(/);
-    expect(agentListJs).toContain('agent-status-dot is-declared');
+    expect(agentListJs).toContain('data-runtime-status');
+    expect(agentListJs).toContain('runtimeStatusLabel');
     expect(agentListJs).toContain('ws:');
-    expect(agentListJs).not.toMatch(/online|running/i);
     expect(shellJs).toContain('agent-list-host');
     expect(indexHtml).toContain('data-testid="agent-list-host"');
     expect(shellJs).toContain('mountAgentList');
