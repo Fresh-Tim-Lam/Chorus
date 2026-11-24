@@ -1,0 +1,11 @@
+{
+  "schema": "chorus/evidence-amendment/v1",
+  "evidenceRoot": "evidence/D28-L5",
+  "taskId": "D28-L5",
+  "version": "v1.0",
+  "createdAt": "2026-11-24T17:05:00+08:00",
+  "supersedes": ["evidence/D28-L5/amendments/v0.9/runtime-closure.json"],
+  "relation": "extends-scope",
+  "reason": "补充用户 L6 既有项通过状态；v0.1-v0.9 仍有效。",
+  "build": { "head": "cf5fcc1" }
+}

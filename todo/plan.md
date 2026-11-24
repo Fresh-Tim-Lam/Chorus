@@ -14,7 +14,7 @@
 | A2 | 并发批量调度 | `task-scheduler` 支持有界并发（默认 1，显式并发上限），写域冲突/同角色 session 状态可见；串行仍是默认安全路径 | **已完成（2026-11-24）**：concurrency 1–4；仅不同角色 + 写域不相交同波；结果按原顺序；fake harness maxActive=2；真实 DSH 两任务并发证据 `evidence/D28-L5/amendments/v0.7/`；126 files/891 tests + check/build 全绿 | 不需要 |
 | A3 | 剩余 SDB 风险巡查 | 按 `shared-behavior-registry.md` 扫描非 renderer 层（daemon/decisions/tasks/CLI）的同类散写；每发现一类先加机器检查再修 | **第一批完成（2026-11-24）**：执行 store 装配与冻结角色校验已收口；NAV6/NAV7 有 selftest；台账已更新。未声称未来 SDB 清零 | 不需要 |
 | A4 | 正式证据与状态收口 | 把 A1–A3 的真实验证写入 `evidence/`，append-only；更新架构 overview 与计划状态 | **已完成（2026-11-24）**：`evidence/D28-L5/amendments/v0.8/`；126 files/891 tests + check/build 全绿；计划状态已同步 | 不需要 |
-| A5 | 用户暂停点清单 | 汇总 L6、EXP-003 Q1–Q8、chorus-dev active、产品 pending 决策 | **已完成（2026-11-24）**：① L6 点检 Tasks 侧栏 / 单任务执行 / 批量调度 / 证据定位高亮 / 拍板更正 UI；② EXP-003 Q1–Q8 参数；③ `chorus-dev` 是否切 active；④ 待决拍板（本地 `.chorus/decisions.jsonl` 当前统计 52 条 pending，测试分类按规则派生，以 DecisionPage 计数为准）。清单只列问题，不替用户裁决 | 需要 |
+| A5 | 用户暂停点清单 | 汇总 L6、EXP-003 Q1–Q8、chorus-dev active、产品 pending 决策 | **已完成（2026-11-24）**：① L6 既有项用户已多次口头通过，D-171 落盘，不再重复索要；② EXP-003 Q1–Q8 参数；③ `chorus-dev` 是否切 active；④ 待决拍板（本地 `.chorus/decisions.jsonl` 当前统计 52 条 pending，测试分类按规则派生，以 DecisionPage 计数为准）。清单只列问题，不替用户裁决 | 需要 |
 
 **执行顺序**：A1 → A2 → A3 → A4 → A5。每完成一项立即跑 `pnpm test`、`pnpm check`、`pnpm build` 并更新本节状态。
 

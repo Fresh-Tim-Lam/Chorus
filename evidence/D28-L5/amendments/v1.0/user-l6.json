@@ -1,0 +1,18 @@
+{
+  "schema": "chorus/user-l6-status/v1",
+  "status": "passed",
+  "scope": "existing user-visible items checked before 2026-11-24",
+  "source": "user repeatedly stated these L6 items had already passed verbally; explicitly corrected the team on 2026-11-24 for asking again",
+  "policy": {
+    "doNotReRequest": true,
+    "recheckOnlyWhen": "new or changed user-visible behavior is introduced",
+    "agentCannotSubstitute": true
+  },
+  "excluded": [
+    "EXP-003 Q1-Q8 parameters",
+    "chorus-dev active / team self-bootstrap",
+    "product pending decisions",
+    "any future UI not yet design-reviewed"
+  ],
+  "writtenAt": "2026-11-24T17:05:00+08:00"
+}
