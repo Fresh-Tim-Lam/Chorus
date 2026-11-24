@@ -84,6 +84,7 @@ export interface ScheduleOptions {
   now?: () => number;
   timeoutMs?: number;
   concurrency?: number;
+  contextPacketForRole?: (roleId: string, taskId: string) => string;
 }
 
 export interface ScheduledTaskResult extends TaskRunResult {
@@ -111,6 +112,7 @@ export async function scheduleReadyTasks(options: ScheduleOptions): Promise<Sche
       const run = await runTaskWithRole({
         rootDir, taskId: task.id, roleId: selection.roleId,
         runtimeFactory: options.runtimeFactory, now: options.now, timeoutMs: options.timeoutMs,
+        contextPacket: options.contextPacketForRole?.(selection.roleId, task.id),
       });
       results.set(index, { ...run, taskId: task.id, roleId: selection.roleId });
     }));

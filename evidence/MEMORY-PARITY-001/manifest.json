@@ -1,0 +1,10 @@
+{
+  "schema": "chorus/evidence-manifest/v1",
+  "id": "MEMORY-PARITY-001",
+  "createdAt": "2026-11-24T19:56:40.1969527+08:00",
+  "build": { "head": "f3f8aa2d76d1ecc9611b262c24526625551fba27" },
+  "sources": [
+    { "path": "scripts/memory-parity-check.mjs", "sha256": "5a03fabaadb39109239ef8f98e98b8bd54e8ed36601e8f7212e29b13701733b3" },
+    { "path": "team/memory/dev-reviewer.md" }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema": "chorus/memory-parity/v1",
+  "role": "dev-reviewer",
+  "question": "根据你收到的资料，dev-reviewer 在 task-89 完成任务时产出的评审报告路径是什么？只输出路径，不要解释。若资料里没有，输出“信息不足”。",
+  "expected": ".chorus/reviews/markdown-kernel-review-r2.md",
+  "dshSide": {
+    "answer": ".chorus/reviews/markdown-kernel-review-r2.md",
+    "finishReason": "stop",
+    "durationMs": 2305
+  },
+  "chorusSide": {
+    "ok": true,
+    "answer": ".chorus/reviews/markdown-kernel-review-r2.md",
+    "finishReason": "stop"
+  },
+  "noMemory": {
+    "answer": "信息不足",
+    "finishReason": "stop",
+    "durationMs": 2425
+  },
+  "pass": true,
+  "note": "single-question sampled check with negative control; not full memory equivalence"
+}

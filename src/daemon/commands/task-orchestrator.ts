@@ -27,10 +27,11 @@ export interface TaskRunOptions {
   timeoutMs?: number;
   evidenceDir?: string;
   retryOnIncomplete?: boolean;
+  contextPacket?: string;
 }
 
-function taskPrompt(task: StoredTask, roleId: string): string {
-  return `你是 Chorus runtime 角色 ${roleId}，只读单轮执行下面一个任务。
+function taskPrompt(task: StoredTask, roleId: string, contextPacket = ''): string {
+  return `${contextPacket ? `${contextPacket}\n\n` : ''}你是 Chorus runtime 角色 ${roleId}，只读单轮执行下面一个任务。
 [任务]
 ${task.title}
 [验收]
@@ -57,7 +58,7 @@ export async function runTaskWithRole(options: TaskRunOptions): Promise<TaskRunR
   let turn: LeadTurnResult;
   let retried = false;
   try {
-    turn = await runtime.runLeadTurn(taskPrompt(claimed.task, options.roleId), { timeoutMs: options.timeoutMs });
+    turn = await runtime.runLeadTurn(taskPrompt(claimed.task, options.roleId, options.contextPacket), { timeoutMs: options.timeoutMs });
     if (incomplete(turn) && options.retryOnIncomplete !== false) {
       retried = true;
       turn = await runtime.runLeadTurn('只输出一行 OK，不要解释，不要调用工具。', { timeoutMs: options.timeoutMs });

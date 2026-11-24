@@ -1,7 +1,7 @@
 /** D-160：任务执行的 HTTP 入口；只调用共享 task orchestrator / scheduler，不复制执行语义。 */
 import type { IncomingMessage } from 'node:http';
 import { createDefaultSliceFactories } from '../../commands/slice-factories.js';
-import { runTaskWithRole, type TaskRunResult } from '../../commands/task-orchestrator.js';
+import { runTaskWithRole, type TaskRunResult } from '../../commands/task-orchestrator.js'; import { contextPacketForRole } from '../../commands/task-context.js';
 import { MAX_SCHEDULE_CONCURRENCY, scheduleReadyTasks, type ScheduledTaskResult } from '../../commands/task-scheduler.js';
 import { isFrozenRoleId, publicRoleViews } from '../../../runtime/pool/roles.js';
 import type { SliceRuntimeFactories } from '../../../runtime/slice/runtime-slice.js';
@@ -49,7 +49,7 @@ export async function handleTaskExecutionRoutes(options: TaskExecutionRouteOptio
     try { taskId = decodeURIComponent(runMatch[1] ?? ''); } catch { return error(400, 'bad-request'); }
     const roleId = typeof payload.roleId === 'string' ? payload.roleId : '';
     if (!taskId || !isFrozenRoleId(options.rootDir, roleId)) return error(400, 'invalid-task-or-role', `role must be one of ${publicRoleViews(options.rootDir).map((role) => role.id).join(', ')}`);
-    const result: TaskRunResult = await runTaskWithRole({ rootDir: options.rootDir, taskId, roleId, runtimeFactory, now: options.now, timeoutMs });
+    const result: TaskRunResult = await runTaskWithRole({ rootDir: options.rootDir, taskId, roleId, runtimeFactory, now: options.now, timeoutMs, contextPacket: contextPacketForRole(options.rootDir, roleId, taskId) });
     return { status: result.ok ? 200 : 422, body: { ...result, schema: 'chorus/task-run-http-result/v1' } };
   }
 
@@ -57,6 +57,6 @@ export async function handleTaskExecutionRoutes(options: TaskExecutionRouteOptio
   if (payload.limit !== undefined && limit === undefined) return error(400, 'invalid-limit');
   const concurrency = positiveInt(payload.concurrency);
   if (payload.concurrency !== undefined && (concurrency === undefined || concurrency > MAX_SCHEDULE_CONCURRENCY)) return error(400, 'invalid-concurrency', `concurrency must be 1..${MAX_SCHEDULE_CONCURRENCY}`);
-  const results: ScheduledTaskResult[] = await scheduleReadyTasks({ rootDir: options.rootDir, runtimeFactory, limit, now: options.now, timeoutMs, concurrency });
+  const results: ScheduledTaskResult[] = await scheduleReadyTasks({ rootDir: options.rootDir, runtimeFactory, limit, now: options.now, timeoutMs, concurrency, contextPacketForRole: (roleId, taskId) => contextPacketForRole(options.rootDir, roleId, taskId) });
   return { status: results.some((item) => !item.ok) ? 422 : 200, body: { schema: 'chorus/task-schedule-http-result/v1', results } };
 }

@@ -1,6 +1,6 @@
 /** `chorus task run|schedule`：显式角色执行与确定性批量路由（D-149/D-150）。 */
 import { createDefaultSliceFactories } from '../../daemon/commands/slice-factories.js';
-import { runTaskWithRole } from '../../daemon/commands/task-orchestrator.js';
+import { runTaskWithRole } from '../../daemon/commands/task-orchestrator.js'; import { contextPacketForRole } from '../../daemon/commands/task-context.js';
 import { MAX_SCHEDULE_CONCURRENCY, scheduleReadyTasks } from '../../daemon/commands/task-scheduler.js';
 import { isFrozenRoleId, publicRoleViews } from '../../runtime/pool/roles.js';
 
@@ -34,7 +34,7 @@ async function runTask(argv: string[]): Promise<void> {
   const factories = createDefaultSliceFactories(process.cwd());
   try {
     if (!factories.roleRuntimeFactory) throw new Error('roleRuntimeFactory unavailable');
-    const result = await runTaskWithRole({ rootDir: process.cwd(), taskId, roleId, runtimeFactory: factories.roleRuntimeFactory, timeoutMs });
+    const result = await runTaskWithRole({ rootDir: process.cwd(), taskId, roleId, runtimeFactory: factories.roleRuntimeFactory, timeoutMs, contextPacket: contextPacketForRole(process.cwd(), roleId, taskId) });
     console.log(JSON.stringify(result, null, 2));
     if (!result.ok) process.exitCode = 1;
   } finally { await factories.close?.(); }
@@ -52,7 +52,7 @@ async function scheduleTasks(argv: string[]): Promise<void> {
   const factories = createDefaultSliceFactories(process.cwd());
   try {
     if (!factories.roleRuntimeFactory) throw new Error('roleRuntimeFactory unavailable');
-    const results = await scheduleReadyTasks({ rootDir: process.cwd(), runtimeFactory: factories.roleRuntimeFactory, limit, timeoutMs, concurrency });
+    const results = await scheduleReadyTasks({ rootDir: process.cwd(), runtimeFactory: factories.roleRuntimeFactory, limit, timeoutMs, concurrency, contextPacketForRole: (roleId, taskId) => contextPacketForRole(process.cwd(), roleId, taskId) });
     console.log(JSON.stringify(results, null, 2));
     if (results.some((item) => !item.ok)) process.exitCode = 1;
   } finally { await factories.close?.(); }
