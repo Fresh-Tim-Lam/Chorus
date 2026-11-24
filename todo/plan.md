@@ -24,7 +24,7 @@
 |---|---|---|---|
 | R1 | 陈旧 daemon 识别与升级重启（buildFingerprint） | **已完成（2026-11-24）**：D-167；真实 stale daemon 自动 drain/spawn | 不需要 |
 | R2 | 双实例 / shell 与 daemon 重启完整性 | **已完成（2026-11-24）**：D-166 一键重启先关旧 Electron 壳，用户确认无旧 Tasks UI | 不需要 |
-| R3 | B0-1b 任务板底座遗留（evidence 存在性、board/events 原子性、锁边界） | **进行中**：D-168 证据存在性已收口；128 files/894 tests + check/build 全绿；原子性/锁边界继续 | 不需要 |
+| R3 | B0-1b 任务板底座遗留（evidence 存在性、board/events 原子性、锁边界） | **进行中**：D-168 证据存在性 + D-169 完成事件补偿已收口；129 files/895 tests + check/build 全绿；锁边界/并发压力继续 | 不需要 |
 | R4 | 治理审计 A4/A5 与 AGENTS §5 状态对齐 | pending | 不需要 |
 | R5 | 用户拍板 / L6 清单 | 沿用上文 A5，不重复 | 需要 |
 

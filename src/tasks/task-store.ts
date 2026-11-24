@@ -2,7 +2,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { normalizeDecisionRefs } from '../contracts/decision/execution-signal.js';
-import { EventLog } from '../metrics/event-log.js';
+import { EventLog } from '../metrics/event-log.js'; import { hasTaskEvent } from '../metrics/event-recovery.js';
 import { withBoardLock } from './board-lock.js';
 import { isWorkspaceRelativePath, normalizeWorkspacePath, normalizeWriteScopes } from './workspace-path.js';
 export const RECORD_SCHEMA = 'chorus/task-record/v1';
@@ -274,6 +274,15 @@ export class TaskStore {
       // 拒绝事件不改状态：只记录审计；其余记录用快照覆盖（last-write-wins）。
       if (record.type !== 'completion_rejected') this.tasks.set(task.id, copyTask(task));
       if (typeof record.seq === 'number' && record.seq > this.seq) this.seq = record.seq;
+    }
+    this.reconcileCompletionEvents();
+  }
+
+  private reconcileCompletionEvents(): void {
+    for (const task of this.tasks.values()) {
+      if (task.status !== 'completed') continue;
+      if (hasTaskEvent(this.events.events, 'task.completed', task.id, task.revision)) continue;
+      this.events.append('task.completed', { task: task.id, agent: task.ownerId ?? '', evidence: task.evidence, revision: task.revision, decisionRefs: task.decisionRefs, recovered: true }, task.completedAt ?? this.now());
     }
   }
 
