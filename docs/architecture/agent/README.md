@@ -69,6 +69,8 @@
 | [`decision-evidence-location-authoring.md`](decision-evidence-location-authoring.md) | **拍板证据定位写入契约（task-249）**：excerpt 仅历史兼容/展示；**新证据 path⇒location（startLine/endLine 或 blockId）否则 `schema_error` 拒绝创建**；legacy 标记 `legacyLocateByExcerpt` 只读 fallback、不回填；URL/纯文本规则；workspace/evidenceRoot 关系；agent/CLI/UI authoring 从选区/TOC/citation 生成；P0/P1/回滚/dev 清单；EL1–EL6 | 契约 v1（待确认） |
 | [`decision-resolution-amendment.md`](decision-resolution-amendment.md) | **已决但未落地拍板更正协议（task-256）**：additive `executionState`（not_landed/in_progress/landed）+ `landedAt`/`landedEvidence`；resolve 默认 not_landed、旧记录派生；人工标记 > 落地证据 > task 信号优先级；resolved+not_landed 可更正（action/optionId/note/summary、`previousResolution`、revision+1、理由「用户更正拍板」、事件通知重执行）；landed/in_progress/offline/跨工作区只读 + 二次确认；task-247/D-114 边界、回滚、dev 清单、T1–T16、A1–A12、RA1–RA7 | 设计 v0（待拍板） |
 | [`pre-read-seminar-brief.md`](pre-read-seminar-brief.md) | 研讨素材：目标/必答问题、五层内容分层、Protocol/摘要/skill/上下文/例子、E1–E6 触发事件、边界、Q2/Q3/协议实验、议程、Top 14 分歧 | 研讨素材 v0.3 |
+| [`shared-behavior-registry.md`](shared-behavior-registry.md) | SDB（领域行为散写）防治台账：行为→owner→唯一入口→调用点→机器检查；2026-11-24 审计与风险点 | 初版 |
+| [`semantic-reconciliation.md`](semantic-reconciliation.md) | 语义对账：用户原话→Lead 理解→备选理解→确认→执行→回链；Lead 理解偏差的三层兜底 | 初版 |
 
 ## 变更记录
 
