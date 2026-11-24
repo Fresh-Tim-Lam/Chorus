@@ -1,0 +1,37 @@
+{
+  "schema": "chorus/frontend-runtime-incident/v1",
+  "id": "FRONTEND-RUNTIME-001",
+  "createdAt": "2026-11-24T22:03:01.5391652+08:00",
+  "head": "02137186f80c3b20c352291c053d7782b436f0fc",
+  "source": { "path": "src/runtime/session/openai-compat-runtime.ts", "sha256": "246f0e0ad1c9627106ed51ea3d21a103fcc9d7781c2f5b3cc3f729735db8f047" },
+  "incident": {
+    "userCommand": "C-0039",
+    "observed": "worker returned empty result",
+    "reproduction": "C-0040 via POST /api/runtime/messages",
+    "error": {
+      "category": "protocol",
+      "message": "openai session corrupt: .chorus/runtime/lead-session.json",
+      "rootCause": "legacy DSH session schema chorus/lead-session/v1 read by OpenAI-compatible runtime expecting chorus/openai-session/v1"
+    },
+    "secondaryCause": "daemon buildFingerprint a97d... was stale before restart; new daemon 81a6... loaded latest runtime"
+  },
+  "fix": {
+    "decision": "D-188",
+    "behavior": "archive legacy session to .legacy-<timestamp>, then create fresh OpenAI-compatible session",
+    "archivedArtifact": ".chorus/runtime/lead-session.json.legacy-1795528633557"
+  },
+  "verification": {
+    "realApiCommand": "C-0041",
+    "status": "completed",
+    "route": "answer",
+    "finishReason": "stop",
+    "durationMs": 8059,
+    "note": "PowerShell JSON encoding rendered Chinese text as question marks; this is an automation encoding artifact, not the runtime failure. Runtime completed with stop.",
+    "cdpAutomation": "attempted via scripts/cdp-frontend-smoke.mjs but CDP Runtime.evaluate timed out; not claimed as pass",
+    "unitGates": "pnpm test 134 files/903 tests; pnpm check clean; pnpm build clean"
+  },
+  "currentUi": {
+    "restarted": true,
+    "electronWindow": "Chorus visible"
+  }
+}
