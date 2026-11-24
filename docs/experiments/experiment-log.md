@@ -127,6 +127,23 @@
 - 回滚动作：待填
 - 复盘：待填
 
+### EXP-004 同角色记忆一致性抽样对照（completed，2026-11-24）
+
+- **状态**：completed-sampled；产品能力校验，不启用任何涌现机制，不改 metrics/策略表。
+- **问题**：同一个 agent 在 DSH 过渡团队与 Chorus 内，是否“记得一样的上下文”？
+- **假设**：把该角色的 DSH 记忆卡注入 Chorus context packet 后，同题答案与 DSH 侧一致；不给记忆的负控制应无法回答。
+- **对象**：`dev-reviewer`；资料源 `team/memory/dev-reviewer.md`；期望事实为 task-89 的评审报告路径。
+- **三组**：DSH 侧=记忆卡原文+提问；Chorus 侧=context packet+任务执行；负控制=无任何资料+同题。
+- **问题原文**：`根据你收到的资料，dev-reviewer 在 task-89 完成任务时产出的评审报告路径是什么？只输出路径，不要解释。若资料里没有，输出“信息不足”。`
+- **结果**：
+  - DSH 侧：`.chorus/reviews/markdown-kernel-review-r2.md`
+  - Chorus 侧：`.chorus/reviews/markdown-kernel-review-r2.md`
+  - 负控制：`信息不足`
+- **判定**：sampled pass。只证明单题、单角色、单条记忆的一致性；不宣称全量记忆等价。
+- **复现**：`node scripts/memory-parity-check.mjs artifacts/memory-parity-result.json`
+- **证据**：`evidence/MEMORY-PARITY-001/`；脚本 `scripts/memory-parity-check.mjs`；实现 `src/runtime/session/context-packet.ts`。
+- **边界**：DSH 侧使用现有记忆卡原文作为代理输入，不是重新 spawn DSH teammate；本次不改 chorus-dev active 状态，不证明服务商侧团队身份。
+
 ### EXP-001 N1 基线：orchestrator 垂直切片（baseline，非机制变更）
 
 - 状态：decided（N1 垂直切片 accept；真实团队 baseline 尚未建立）
@@ -201,3 +218,4 @@
 | 2026-11-23 | EXP-002 **accept（Lead 裁决 D-108）**：B4 v0.13 signoff，R1/P1/P2/P3/B3/L6/T1 全过；accept 仅能力候选，默认仍 `s1a`，替换/并存另由用户决定；回滚开关 `reading.engine=s1a` |
 | 2026-11-23 | EXP-002 **Skill 引用追溯登记（task-243）**：补 `uses_skills: cdp-real-machine-evaluation@v0.2 mode=real evidence_root=evidence/EXP-002/B4`；B4 v0.13 已收口后补记，不是新实验口径；Skill 仅 P0 方法引用，不改假设/臂/指标/阈值/stop/accept；引用 B4/B3/L6/D-108/bootstrap |
 | 2026-11-23 | 预注册 **EXP-003 Pre-Read Gate 触发时机与内容分层（task-167）**：协议 [`pre-read-gate-experiment.md`](pre-read-gate-experiment.md)；最小 A0/A1/A3 + B0/B1/B2；新 event kind 先由 metrics owner 登记，stable 指标判定；Q1–Q8 待拍板，未开跑 |
+| 2026-11-24 | 记录 **EXP-004 同角色记忆一致性抽样对照（completed-sampled）**：dev-reviewer 单题三方对照，DSH/Chorus 答案一致、负控制信息不足；正式证据 `evidence/MEMORY-PARITY-001/`；不宣称全量记忆等价 |
