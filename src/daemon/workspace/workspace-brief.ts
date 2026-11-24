@@ -53,7 +53,7 @@ function memberLine(member: TeamMember): string {
 
 function teamLine(team: TaskTeam): string {
   const members = team.members && team.members.length > 0 ? `members=${team.members.length}:${team.members.slice(0, 8).map((id) => clean(id, 24)).join(',')}` : 'members=—';
-  return `- ${clean(team.id, 24)} name=${clean(team.name, 40)} status=${clean(team.status ?? '—', 16)} ${members}`;
+  return `- ${clean(team.id, 24)} name=${clean(team.name, 40)} status=${clean(team.status ?? '—', 16)} claim=${clean(team.claimMode ?? 'lead-assigned', 12)} ${members}`;
 }
 
 function buildSections(store: WorkspaceStore, generatedAt: number, limits: { tasks: number; events: number; commands: number; team: boolean }): string[] {

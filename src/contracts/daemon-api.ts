@@ -23,10 +23,10 @@ export interface TeamMember {
 
 /** 任务团队（S3 迁移后启用；S2 种子为空数组）。 */
 export interface TaskTeam {
-  id: string;
-  name: string;
+  id: string; name: string;
   status?: string;
   members?: string[];
+  claimMode?: 'lead-assigned' | 'autonomous'; // chorus-dev 自主接单模式
 }
 
 export interface WorkspaceMeta {

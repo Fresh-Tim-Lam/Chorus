@@ -34,8 +34,9 @@
 ```text
 已授权：chorus-dev 从 migrating 切 active（D-183）
 已授权：12 人迁移范围（D-182）
-未授权：运行时代理完全自主接单
-未授权：把 API key 当成服务商侧 chorus-dev 团队身份
+已授权：运行时代理自主接单（D-184；仍受写域不重叠、证据落盘、用户拍板项不自动处理约束）
+已授权：新增用户可见 UI（D-184；仍必须经过 design-lead / visual-designer 评审）
+非目标：让服务商识别 chorus-dev 团队；目标是本地 Chorus context 管理 agent 记忆
 ```
 
 本文件作为 chorus-dev 运行时任务团队的 active 契约；未授权项不得自行启用。

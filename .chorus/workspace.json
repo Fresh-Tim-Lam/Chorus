@@ -75,6 +75,7 @@
       "id": "chorus-dev",
       "name": "chorus-dev",
       "status": "active",
+      "claimMode": "autonomous",
       "source": "chorus-dev-2026-11-24",
       "members": [
         "lead",
@@ -98,6 +99,6 @@
     "S3 迁移：建立任务团队后导入任务/记忆卡/历史事件并替换本 roster；届时旧 DSH 任务板不再作为真相源。",
     "本文件是 tracked seed（.chorus/workspace.json），不是运行时临时文件；成员变更需同步 AGENTS.md 团队事实与任务板成员表。",
     "S3-1 冻结：DSH 过渡团队（6 人）已冻结到 docs/migration/dsh-transition-2026-11-18/（历史档，不覆盖）。",
-    "S3-4：用户 D-182/D-183 决定当前 runtime 12 人全部迁移并把 chorus-dev 切 active；12 人 roster 见 docs/migration/chorus-dev-2026-11-24/；旧 DSH roster 仅作历史。"
+    "S3-4：用户 D-182/D-183 决定当前 runtime 12 人全部迁移并把 chorus-dev 切 active；D-184 授权自主接单与新增用户可见 UI（UI 仍走设计评审）；服务商团队身份不是目标，本地 context 记忆管理才是目标。"
   ]
 }

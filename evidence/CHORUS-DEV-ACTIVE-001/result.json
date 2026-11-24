@@ -23,7 +23,7 @@
   },
   "boundaries": [
     "API key is not a chorus-dev provider-side team identity",
-    "autonomous task claiming remains unauthorized",
+    "autonomous task claiming authorized by D-184; user-visible UI authorized by D-184 but design review still required",
     "old six-member roster retained as history",
     "no user-visible UI added"
   ]

@@ -29,7 +29,7 @@ function baseWorkspace(overrides: Record<string, unknown> = {}): Record<string, 
       { id: 'lead', name: 'Lead', role: 'Lead', domain: 'coordination', status: 'active' },
       { id: 'dev-implementer', name: 'dev-implementer', role: 'Implementer', domain: 'core', status: 'active' },
     ],
-    taskTeams: [{ id: 'chorus-dev', name: 'chorus-dev', status: 'migrating', members: ['lead', 'dev-implementer'] }],
+    taskTeams: [{ id: 'chorus-dev', name: 'chorus-dev', status: 'migrating', claimMode: 'autonomous', members: ['lead', 'dev-implementer'] }],
     notes: [],
     ...overrides,
   };
@@ -86,7 +86,7 @@ describe('buildWorkspaceBrief', () => {
     expect(text).toContain('开发团队(2)');
     expect(text).toContain('Lead(Lead/coordination/active)');
     expect(text).toContain('任务团队(1)');
-    expect(text).toContain('chorus-dev');
+    expect(text).toContain('chorus-dev'); expect(text).toContain('claim=autonomous');
     expect(text).toContain('T-0001');
     expect(text).toContain('最近事件(3)');
     expect(text).toContain('最近命令(2)');

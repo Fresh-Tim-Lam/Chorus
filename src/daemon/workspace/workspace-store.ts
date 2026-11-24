@@ -66,7 +66,7 @@ function asTeamMember(value: unknown): TeamMember | undefined {
 function asTaskTeam(value: unknown): TaskTeam | undefined {
   if (!isRecord(value) || typeof value.id !== 'string' || typeof value.name !== 'string') return undefined;
   const team: TaskTeam = { id: value.id, name: value.name };
-  if (typeof value.status === 'string') team.status = value.status;
+  if (typeof value.status === 'string') team.status = value.status; if (value.claimMode === 'autonomous' || value.claimMode === 'lead-assigned') team.claimMode = value.claimMode;
   if (Array.isArray(value.members)) {
     team.members = value.members.filter((member): member is string => typeof member === 'string');
   }

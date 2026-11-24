@@ -3,7 +3,7 @@
 > **用途**：记录用户授权后把 chorus-dev 从 migrating 切到 active 的单向门证据。
 > **目标读者**：用户、Lead、评审员。
 > **关联文档**：[`../../todo/decisions.md`](../../todo/decisions.md) D-183、`../../team/mission-contract.md`、`../../docs/migration/chorus-dev-2026-11-24/roster.json`。
-> **状态**：switch completed; see `result.json`; rollback not executed.
+> **状态**：switch completed; see `result.json`; rollback not executed；D-184 后续授权自主接单与用户可见 UI（设计评审仍保留）。
 
 ## 职责
 
