@@ -1,0 +1,33 @@
+{
+  "schema": "chorus/dsh-context-import/v1",
+  "id": "DSH-CONTEXT-IMPORT-001",
+  "createdAt": "2026-11-24T23:10:14.1916495+08:00",
+  "head": "98f60f7527c44f71e190973c1b766915820d174a",
+  "import": {
+    "script": "scripts/import-dsh-context.mjs",
+    "target": ".chorus/context/imports/dsh-2026-11-24",
+    "files": 73,
+    "bytes": 1603232,
+    "manifest": ".chorus/context/imports/dsh-2026-11-24/manifest.json",
+    "included": ["team/memory/*.md", ".chorus/runtime/*session*.json", "team/roles/*", "team/dispatch-log.jsonl", "todo/decisions.md", "todo/plan.md", "todo/requests.md", "AGENTS.md"],
+    "policy": "verbatim byte copy + sha256; no rewrite, no summary substitution"
+  },
+  "runtimePacket": {
+    "markers": ["VERBATIM", "EXACT-EXCERPT:tail"],
+    "scope": "all 12 role memory cards + active role session exact excerpt",
+    "usedBy": ["task run", "task schedule", "frontend runtime messages"]
+  },
+  "verification": {
+    "commandId": "C-0050",
+    "status": "completed",
+    "finishReason": "stop",
+    "durationMs": 29668,
+    "observedReferences": ["dev-implementer", "C-0050", "D:\\AAA_Project\\Chorus", "task-239/241/244/245/248", "VERBATIM/EXACT-EXCERPT", "历史 C-0048 session"]
+  },
+  "gates": "pnpm test 135 files/906 tests; pnpm check clean; pnpm build clean",
+  "boundaries": [
+    "full import stored verbatim; prompt uses bounded exact excerpts when needed",
+    "memory and session are verify-first clues, not authoritative facts",
+    "single runtime smoke retest"
+  ]
+}
