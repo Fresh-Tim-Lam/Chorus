@@ -62,4 +62,4 @@
 
 - evidence-intent.js：`sectionFromLabel` 从 label 解析 `§3.6`/`3.6`，`findSectionHeading` 在文件内容中找 `### 3.6 …` 标题行；0 个/多个只回报 count，给可见提示，不伪造、不 clamp。
 - 优先级不变：显式 `location` > 唯一 `excerpt` > 章节兜底；章节命中后把标题 startLine 交给既有 smooth/高亮管线，失败分支清 `data-locate-line`。
-- label 经 `data-decision-evidence-label` → `evidenceOpenIntent` → `tab.locate.section` → `locateInViews` 传递；同 tab 重定位也带 section。
+- label 经 `data-decision-evidence-label` → `evidenceOpenIntent` → `tab.locate.section` → FilePage 公共入口 `locateByReference(ref)` → `locateInViews` 传递；同 tab 重定位也带 section。

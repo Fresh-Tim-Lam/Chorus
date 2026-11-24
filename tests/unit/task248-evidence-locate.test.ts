@@ -18,7 +18,7 @@ import {
   normalizeEvidenceLocation,
   splitLegacyAnchor,
 } from '../../src/desktop/renderer/shell/decisions/evidence-location.js';
-import { blockForLine, HIGHLIGHT_MS, locateInViews, markLocated, resolveLocateLine } from '../../src/desktop/renderer/reading/memoria-preview/b3/locate.js';
+import { blockForLine, locateInViews, markLocated, resolveLocateLine } from '../../src/desktop/renderer/reading/memoria-preview/b3/locate.js';
 import { createFileLocate } from '../../src/desktop/renderer/shell/content/file-locate.js';
 import { renderDecisionDetail } from '../../src/desktop/renderer/decisions-view.js';
 import { normalizeLocateIntent, normalizePageTab } from '../../src/desktop/renderer/shell/main-state/tab-id.js';
@@ -142,11 +142,12 @@ describe('task-248 打开意图与目标行解析', () => {
     expect(blockForLine(blocks, 99)).toBeNull();
   });
 
-  it('临时高亮 1.6s 后自动移除', async () => {
+  it('引用高亮保持到显式清除，而不是定时闪一下', async () => {
     const attrs = new Map();
     const node = { setAttribute: (key, value) => attrs.set(key, value), removeAttribute: (key) => attrs.delete(key) };
-    expect(HIGHLIGHT_MS).toBe(1600);
     const clear = markLocated([node]);
+    expect(attrs.get('data-evidence-located')).toBe('true');
+    await new Promise((resolve) => setTimeout(resolve, 20));
     expect(attrs.get('data-evidence-located')).toBe('true');
     clear();
     expect(attrs.has('data-evidence-located')).toBe(false);
@@ -189,24 +190,25 @@ describe('task-248 渲染层接线', () => {
     expect(view).not.toContain('agent-file-link" type="button" title=');
   });
 
-  it('FilePage 消费 tab.locate/excerpt 并暴露 locateEvidence；b3 定位在三种模式可用', () => {
+  it('FilePage 通过 locateByReference 统一入口调用滚动定位与持久高亮', () => {
     const fileContent = read('src/desktop/renderer/shell/content/file-content.js');
     expect(fileContent).toContain('tab.locate');
-    expect(fileContent).toContain('locateEvidence');
+    expect(fileContent).toContain('locateByReference');
     expect(fileContent).toContain('createFileLocate');
-    expect(fileContent).toContain('locateEvidence');
     const fileLocate = read('src/desktop/renderer/shell/content/file-locate.js');
+    expect(fileLocate).toContain('locateByReference');
     expect(fileLocate).toContain('locateState');
-    expect(fileLocate).toContain('apply');
     const views = read('src/desktop/renderer/reading/memoria-preview/b3/views.js');
-    expect(views).toContain('locateEvidence');
+    expect(views).toContain('locateByReference');
     expect(views).toContain('flushPendingLocate');
     const locate = read('src/desktop/renderer/reading/memoria-preview/b3/locate.js');
     expect(locate).toContain("splitController.smoothToLine(line)");
-    expect(locate).toContain('evidenceLocateMode');
+    expect(locate).toContain('clearActiveHighlight');
     expect(locate).toContain('未找到第');
+    const css = read('src/desktop/renderer/shell/shell.css');
+    expect(css).toContain('[data-evidence-located="true"]');
     const tabsView = read('src/desktop/renderer/shell/tabs-view.js');
-    expect(tabsView).toContain('locateEvidence');
+    expect(tabsView).toContain('locateByReference');
     expect(tabsView).toContain('locateRegion');
   });
 

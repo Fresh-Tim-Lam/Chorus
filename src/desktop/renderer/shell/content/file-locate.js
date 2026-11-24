@@ -44,9 +44,11 @@ export function createFileLocate({ element, status = () => undefined, getControl
   };
   const run = (request) => {
     const controller = getController();
-    if (!controller?.locateEvidence) { pending = { ...pending, ...normalizeLocateRequest(request) }; return { located: false, pending: true }; }
-    return apply(controller.locateEvidence(request));
+    const locate = controller?.locateByReference ?? controller?.locateEvidence;
+    if (typeof locate !== 'function') { pending = { ...pending, ...normalizeLocateRequest(request) }; return { located: false, pending: true }; }
+    return apply(locate.call(controller, request));
   };
+  const locateByReference = (request = {}) => run(normalizeLocateRequest(request));
   return {
     get pending() { return pending; },
     takePending() {
@@ -57,7 +59,8 @@ export function createFileLocate({ element, status = () => undefined, getControl
     hasPending() { return Boolean(pending.location || pending.excerpt || pending.section || pending.binding); },
     apply,
     run,
-    locateEvidence(request = {}) { return run(normalizeLocateRequest(request)); },
+    locateByReference,
+    locateEvidence: locateByReference,
     unavailable: () => apply(LOCATE_UNAVAILABLE),
   };
 }

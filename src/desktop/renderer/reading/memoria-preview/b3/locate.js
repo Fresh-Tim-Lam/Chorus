@@ -27,22 +27,16 @@ export function blockForLine(blocks, line) {
   return blocks.find((block) => line >= block.start && line <= block.end) ?? null;
 }
 
-/** 临时高亮：加 `data-evidence-located`，1.6s 后移除；返回清理函数。 */
+/** 持久高亮：加 `data-evidence-located`，保持到下一次定位或显式清除；返回清理函数。 */
 export function markLocated(nodes) {
   const marked = nodes.filter((node) => node?.setAttribute);
   if (marked.length === 0) return () => undefined;
   for (const node of marked) node.setAttribute(HIGHLIGHT_ATTR, 'true');
-  let timer = null;
-  const clear = () => {
-    if (timer) clearTimeout(timer);
-    timer = null;
+  return () => {
     for (const node of marked) node.removeAttribute?.(HIGHLIGHT_ATTR);
-    // 窗口化 preview 会在平滑滚动中重建 block 节点（克隆属性），按选择器兜底清除，避免高亮残留。
+    // 窗口化 preview 会重建 block 节点（克隆属性），按选择器兜底清除旧高亮。
     if (typeof document !== 'undefined') for (const node of document.querySelectorAll(`[${HIGHLIGHT_ATTR}="true"]`)) node.removeAttribute?.(HIGHLIGHT_ATTR);
   };
-  timer = setTimeout(clear, HIGHLIGHT_MS);
-  if (typeof timer?.unref === 'function') timer.unref();
-  return clear;
 }
 
 /** preview 模式实际滚动容器是 `[data-testid="file-view"]`（read-body 只承载布局）；回退到 read-body。 */
@@ -145,18 +139,28 @@ export function locateInViews({ article, previewPane, sourcePane, mode, splitCon
 /** FilePage 定位入口：未 ready（vendor 增强中）时排队，ready 后由 flush 执行，不要求用户再点一次。 */
 export function createLocateController({ getContext, onLocated = () => undefined, status = () => undefined }) {
   let pending = null;
+  let clearActiveHighlight = () => undefined;
   const build = (request) => ({ ...getContext(), location: request?.location ?? null, excerpt: request?.excerpt ?? '', section: request?.section ?? '', label: request?.label ?? '', binding: request?.binding ?? null, blockLines: request?.blockLines ?? null });
+  const execute = (options) => {
+    clearActiveHighlight();
+    const result = locateInViews({ ...options, status });
+    clearActiveHighlight = typeof result?.clear === 'function' ? result.clear : () => undefined;
+    return result;
+  };
+  const locateByReference = (request) => {
+    const options = build(request);
+    if (!options.enhanced) { pending = options; status('文件仍在渲染，定位将在完成后执行…', 'neutral'); return { located: false, pending: true }; }
+    return execute(options);
+  };
   return {
-    locateEvidence(request) {
-      const options = build(request);
-      if (!options.enhanced) { pending = options; status('文件仍在渲染，定位将在完成后执行…', 'neutral'); return { located: false, pending: true }; }
-      return locateInViews({ ...options, status });
-    },
+    locateByReference,
+    locateEvidence: locateByReference,
+    clearHighlight() { clearActiveHighlight(); clearActiveHighlight = () => undefined; },
     flush() {
       if (!pending) return null;
       const options = { ...pending, ...getContext() };
       pending = null;
-      const result = locateInViews({ ...options, status });
+      const result = execute(options);
       onLocated(result);
       return result;
     },
