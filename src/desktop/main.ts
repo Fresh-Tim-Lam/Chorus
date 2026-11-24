@@ -78,7 +78,6 @@ function fail(message: string): never {
   app.exit(1);
   throw new Error(message);
 }
-
 function createWindow(url: string, iconPath: string, preloadPath: string): BrowserWindow {
   const window = new BrowserWindow({
     width: WINDOW_WIDTH,
@@ -103,6 +102,7 @@ function createWindow(url: string, iconPath: string, preloadPath: string): Brows
   window.webContents.on('preload-error', (_event, preloadPathValue, error) => {
     console.error(`[chorus-desktop] preload error (${preloadPathValue}):`, error);
   });
+  window.webContents.on('console-message', (_event, _level, message, line, source) => console.error(`[renderer] ${message} (${source}:${line})`));
   void import('./shell/devtools.js').then(({ attachDevTools }) => attachDevTools(window, showDevTools));
   console.log(`[chorus-desktop] loading ${url}`);
   return window;

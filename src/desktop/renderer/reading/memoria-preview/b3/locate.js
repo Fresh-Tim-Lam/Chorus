@@ -3,7 +3,7 @@
  * 只复用 split-sync/split-scroll 的既有能力，不引入新滚动算法。
  */
 import { normalizeEvidenceLocation } from '../../../shell/decisions/evidence-location.js';
-import { resolveEvidenceTarget, resolveEvidenceBindingTarget } from '../../../../../contracts/decision/evidence-locate/evidence-resolve.ts';
+import { resolveEvidenceTarget, resolveEvidenceBindingTarget } from '../../../contracts/decision/evidence-locate/evidence-resolve.js';
 import { readBlockRanges } from '../split-sync.js';
 
 export const HIGHLIGHT_MS = 1600;

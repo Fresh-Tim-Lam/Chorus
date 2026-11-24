@@ -2,7 +2,7 @@
 import { escapeHtml } from '../../render-utils.js';
 import { attachHorizontalWheel } from '../../ui/scroll/horizontal-wheel.js';
 import { decisionsClient } from './decisions-client.js';
-import { isTestDecision } from '../../../../contracts/decision/category-runtime.ts';
+import { isTestDecision } from '../../contracts/decision/category-runtime.js';
 import { ALL_WORKSPACES, matchesStatus, workspaceStatusMessage, workspaceStripMarkup } from './workspace-strip.js';
 import { onEvidenceRebound, onEvidenceReviewRequired } from './binding/evidence-rebind-bridge.js';
 

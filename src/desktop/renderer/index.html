@@ -151,6 +151,9 @@
     </div>
 
     <script>
+      window.__CHORUS_BOOT_ERRORS__ = [];
+      window.addEventListener('error', (event) => window.__CHORUS_BOOT_ERRORS__.push(String(event.message || event.error || 'error')));
+      window.addEventListener('unhandledrejection', (event) => window.__CHORUS_BOOT_ERRORS__.push(String(event.reason || 'unhandledrejection')));
       window.__CHORUS_STATE__ = __CHORUS_STATE_JSON__;
     </script>
     <script type="module">

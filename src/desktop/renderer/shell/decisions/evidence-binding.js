@@ -6,10 +6,10 @@
 import { normalizeEvidencePath } from './evidence-path.js';
 import { normalizeEvidenceLocation } from './evidence-location.js';
 import { normalizeExcerptText } from './evidence-intent.js';
-import { sha256HexSync } from '../../../../contracts/decision/evidence-locate/evidence-primitives.ts';
-import { resolveEvidenceBindingTarget } from '../../../../contracts/decision/evidence-locate/evidence-resolve.ts';
+import { sha256HexSync } from '../../contracts/decision/evidence-locate/evidence-primitives.js';
+import { resolveEvidenceBindingTarget } from '../../contracts/decision/evidence-locate/evidence-resolve.js';
 
-export { sha256HexSync } from '../../../../contracts/decision/evidence-locate/evidence-primitives.ts';
+export { sha256HexSync } from '../../contracts/decision/evidence-locate/evidence-primitives.js';
 
 const excerptHash = (excerpt) => sha256HexSync(normalizeExcerptText(excerpt));
 

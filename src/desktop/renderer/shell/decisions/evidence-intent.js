@@ -4,7 +4,7 @@
  */
 import { normalizeEvidencePath } from './evidence-path.js';
 import { splitLegacyAnchor, normalizeEvidenceLocation } from './evidence-location.js';
-import { sectionFromLabel } from '../../../../contracts/decision/evidence-locate/evidence-primitives.ts';
+import { sectionFromLabel } from '../../contracts/decision/evidence-locate/evidence-primitives.js';
 
 export {
   normalizeExcerptText,
@@ -20,7 +20,7 @@ export {
   findHeadingLine,
   headingLocateMessage,
   sha256HexSync,
-} from '../../../../contracts/decision/evidence-locate/evidence-primitives.ts';
+} from '../../contracts/decision/evidence-locate/evidence-primitives.js';
 
 const basename = (filePath) => filePath.split('/').pop() || filePath;
 

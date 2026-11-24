@@ -12,4 +12,4 @@ export {
   locateToken,
   lineBadge,
   linePhrase,
-} from '../../../../contracts/decision/evidence-locate/evidence-anchor.ts';
+} from '../../contracts/decision/evidence-locate/evidence-anchor.js';

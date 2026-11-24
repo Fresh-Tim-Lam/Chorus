@@ -6,6 +6,7 @@ node_modules/
 
 # --- 构建产物（生成物，不手改、不提交） ---
 dist/
+src/desktop/renderer/contracts/
 build/
 coverage/
 *.tgz

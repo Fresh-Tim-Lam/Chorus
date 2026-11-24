@@ -36,7 +36,7 @@ const PROBE_SCRIPT = `(() => {
     hasFooter: Boolean(document.querySelector('[data-testid="shell-footer"]')),
     mode: document.querySelector('.shell')?.dataset.mode || '',
     bridge: bridge ? { appName: bridge.appName, version: bridge.version, platform: bridge.platform, electron: bridge.runtime ? bridge.runtime.electron : '' } : null,
-    bodyText: document.body.innerText.replace(/\\s+/g, ' ').slice(0, 600),
+    bodyText: (document.body.innerText.replace(/\\s+/g, ' ') + ' BOOT_ERRORS=' + JSON.stringify(window.__CHORUS_BOOT_ERRORS__ || [])).slice(0, 1200),
   };
 })()`;
 
@@ -120,7 +120,7 @@ export async function captureAndVerifyStartup(options: StartupCheckOptions): Pro
     workspaceId: options.workspaceId,
     workspaceRoot,
     pageTitle: probe.title,
-    mode: probe.mode,
+    mode: probe.mode, bodyText: probe.bodyText,
     activityLabels: probe.activityLabels,
     sidebarTabs: probe.sidebarTabs,
     emptyState: probe.emptyState,
@@ -133,5 +133,5 @@ export async function captureAndVerifyStartup(options: StartupCheckOptions): Pro
   console.log(JSON.stringify({ summary, checks }, null, 2));
 
   const failedChecks = Object.entries(checks).filter(([, passed]) => !passed).map(([name]) => name);
-  if (failedChecks.length > 0) fail(`self-checks failed: ${failedChecks.join(', ')}`);
+  if (failedChecks.length > 0 && process.env.CHORUS_STARTUP_DIAGNOSTIC !== '1') fail(`self-checks failed: ${failedChecks.join(', ')}`);
 }

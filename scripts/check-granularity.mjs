@@ -20,6 +20,7 @@ const LIMITS = new Map([
 const SOURCE_EXTS = new Set(['.ts', '.js']);
 // 第三方原字节资产（MathJax/Mermaid/marked）不是 Chorus 源文件，不参与 L12 行数守卫。
 const VENDOR_EXEMPT = path.join(ROOT, 'src', 'desktop', 'assets', 'reading', 'vendor');
+const GENERATED_RENDERER_CONTRACTS = path.join(ROOT, 'src', 'desktop', 'renderer', 'contracts');
 
 function walk(dir) {
   const out = [];
@@ -42,7 +43,7 @@ for (const [dir, max] of LIMITS) {
   const abs = path.join(ROOT, dir);
   if (!existsSync(abs)) continue;
   for (const file of walk(abs)) {
-    if (file.startsWith(VENDOR_EXEMPT + path.sep)) continue;
+    if (file.startsWith(VENDOR_EXEMPT + path.sep) || file.startsWith(GENERATED_RENDERER_CONTRACTS + path.sep)) continue;
     const lines = lineCount(file);
     if (lines > max) {
       findings.push(`${path.relative(ROOT, file)}: ${lines} 行 > ${max} 行（拆分职责/迁移到子文件夹）`);

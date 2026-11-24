@@ -39,8 +39,10 @@ function listDirs(root) {
   const walk = (dir) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
-      dirs.push(path.join(dir, entry.name));
-      walk(path.join(dir, entry.name));
+      const full = path.join(dir, entry.name);
+      if (toPosix(full).endsWith('src/desktop/renderer/contracts')) continue;
+      dirs.push(full);
+      walk(full);
     }
   };
   walk(root);

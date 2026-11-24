@@ -18,7 +18,10 @@ export function listSourceFiles(root) {
   const walk = (dir) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) walk(full);
+      if (entry.isDirectory()) {
+        if (toPosix(full).endsWith('src/desktop/renderer/contracts')) continue;
+        walk(full);
+      }
       else if (entry.isFile() && SOURCE_EXTS.has(path.extname(entry.name))) files.push(full);
     }
   };
