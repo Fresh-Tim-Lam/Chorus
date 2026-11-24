@@ -1,0 +1,29 @@
+{
+  "schema": "chorus/dev-shadow-migration-result/v1",
+  "id": "CHORUS-DEV-MIGRATION-001",
+  "createdAt": "2026-11-24T19:24:51.5481527+08:00",
+  "build": { "head": "65834418778c45e96f9c18c4ce11e3688f72120e" },
+  "source": { "path": "scripts/shadow-migration.mjs", "sha256": "2b15de87704ebd51c9db1bac365feb7c12557092a232530901e891f934868cde" },
+  "isolation": { "workspace": "artifacts/chorus-dev-shadow", "realApiCalled": false, "activeSwitched": false },
+  "onboardingPackets": {
+    "lead": "sha256:8602dce08ff5ea4fb73a37b1bfc4f66e08bc95fc55518ca513ad608f60f49306",
+    "dev-implementer": "sha256:ab91afe56c239a9690750c03239eb75450639405b93d6846cb4aa488ad9d95f8",
+    "dev-reviewer": "sha256:83d5ee41d2c02a7e33e821aae782b619d419e20d0519e4cb28ef8d94927dcddf",
+    "docs-curator": "sha256:73e68c271c2fbc474127de151b9152ac436a761aa4f447f2ab04ce16cd8cc71f",
+    "todo-curator": "sha256:c41aad60327a3345bb78c34abc4632e7b79e8320fc9762f3e9677a76fa0a69fa",
+    "slow-leader": "sha256:30c7a1ad63de10ce6a903cab1d56a23dad50f670bd8d50dc9207532b3fff2e58",
+    "design-lead": "sha256:3b5997c4518b08436d3a68b15f4ae89efb2ce458e5265616f63ed6c61f28f200",
+    "visual-designer": "sha256:edc0171545cd1867ec4c478df718db84f7e5c895ce5dd0cf587e59ba9d8e2226"
+  },
+  "replayedTasks": [
+    { "taskId": "T-SH-1", "roleId": "lead", "ok": true, "runtime": "fake" },
+    { "taskId": "T-SH-2", "roleId": "dev-implementer", "ok": true, "runtime": "fake" },
+    { "taskId": "T-SH-3", "roleId": "dev-reviewer", "ok": true, "runtime": "fake" }
+  ],
+  "pass": true,
+  "limitations": [
+    "影子执行使用 fake runtime，不证明真实 DSH 服务端迁移已发生",
+    "未切 chorus-dev active",
+    "未迁移真实任务/决策/记忆，只做隔离 workspace 重放"
+  ]
+}

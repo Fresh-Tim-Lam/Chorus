@@ -9,6 +9,7 @@
 
 - `snapshot.json`：迁移前事实计数与 git HEAD；
 - `shadow-plan.md`：影子迁移范围与通过条件；
+- `shadow-result.json`：隔离 workspace 影子重放结果；
 - 本 README：索引。
 
 ## 边界
