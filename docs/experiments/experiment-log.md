@@ -127,6 +127,17 @@
 - 回滚动作：待填
 - 复盘：待填
 
+### EXP-005 DSH / Chorus 同角色记忆一致性矩阵（completed，2026-11-24）
+
+- **状态**：completed；产品能力校验，不改 metrics/策略表，不切 chorus-dev active。
+- **假设**：把冻结 roster 中每个角色的 DSH 记忆卡注入 Chorus context packet 后，同题答案与 DSH 侧一致；无记忆负控制无法回答。
+- **范围**：6 个冻结角色 × 3 组 = 18 次提问；自动从每张记忆卡抽取“最后一条带证据路径的完成任务记录”为期望。
+- **结果**：`6/6` 角色通过；每组 DSH 侧与 Chorus 侧答案一致，负控制均为“信息不足”。
+- **失败与修正**：首轮因问题里“最近”歧义导致 lead 未通过；改为“最后一条带证据路径”的精确问法后 6/6 通过；期望抽取正则也修正为忽略标题内冒号。
+- **复现**：`node scripts/memory-parity-matrix.mjs artifacts/memory-parity-matrix-result.json`
+- **证据**：`evidence/EXP-005/`；脚本 `scripts/memory-parity-matrix.mjs`。
+- **边界**：单题矩阵，不是全量记忆等价；DSH 侧为记忆卡原文代理输入，不是重新 spawn 的 DSH teammate；不证明服务商团队身份。
+
 ### EXP-004 同角色记忆一致性抽样对照（completed，2026-11-24）
 
 - **状态**：completed-sampled；产品能力校验，不启用任何涌现机制，不改 metrics/策略表。
@@ -219,3 +230,4 @@
 | 2026-11-23 | EXP-002 **Skill 引用追溯登记（task-243）**：补 `uses_skills: cdp-real-machine-evaluation@v0.2 mode=real evidence_root=evidence/EXP-002/B4`；B4 v0.13 已收口后补记，不是新实验口径；Skill 仅 P0 方法引用，不改假设/臂/指标/阈值/stop/accept；引用 B4/B3/L6/D-108/bootstrap |
 | 2026-11-23 | 预注册 **EXP-003 Pre-Read Gate 触发时机与内容分层（task-167）**：协议 [`pre-read-gate-experiment.md`](pre-read-gate-experiment.md)；最小 A0/A1/A3 + B0/B1/B2；新 event kind 先由 metrics owner 登记，stable 指标判定；Q1–Q8 待拍板，未开跑 |
 | 2026-11-24 | 记录 **EXP-004 同角色记忆一致性抽样对照（completed-sampled）**：dev-reviewer 单题三方对照，DSH/Chorus 答案一致、负控制信息不足；正式证据 `evidence/MEMORY-PARITY-001/`；不宣称全量记忆等价 |
+| 2026-11-24 | 记录 **EXP-005 DSH/Chorus 同角色记忆一致性矩阵（completed）**：6 角色 × 3 组，6/6 通过；精确问题修正 lead 歧义；正式证据 `evidence/EXP-005/`；不切 active、不证明团队身份 |

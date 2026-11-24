@@ -1,0 +1,10 @@
+{
+  "schema": "chorus/evidence-manifest/v1",
+  "id": "EXP-005",
+  "createdAt": "2026-11-24T20:11:14.0851751+08:00",
+  "build": { "head": "9fac8a84d4bf9a1187355957085d648f0c640893" },
+  "sources": [
+    { "path": "scripts/memory-parity-matrix.mjs", "sha256": "bfda95efd8115d93296b3475f8049a26aecb72dc0f90428555a97995fa610efd" },
+    { "path": "src/runtime/session/context-packet.ts", "sha256": "b2ab65832a44550d1f3affae9a62eb4a45dcaa78f345e5755586f2e98217ef90" }
+  ]
+}

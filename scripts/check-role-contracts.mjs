@@ -13,13 +13,22 @@ function checkRoleContract(role, content) {
   return REQUIRED.filter((heading) => !content.includes(heading)).map((heading) => `team/roles/${role}.md 缺 ${heading}`);
 }
 
+function checkContextMarkers(content) {
+  return ['先验证再采信', 'memoryCardPath', 'taskId', 'sha256']
+    .filter((marker) => !content.includes(marker))
+    .map((marker) => `context packet 缺 ${marker}`);
+}
+
 if (process.argv.includes('--selftest')) {
-  const caught = checkRoleContract('fake', '## 职责\n## 边界\n## 必读\n## 写域\n## 验收\n');
-  if (!caught.some((finding) => finding.includes('## 交接'))) {
-    console.error('role contracts selftest FAILED: missing heading not detected');
+  const caught = [
+    ...checkRoleContract('fake', '## 职责\n## 边界\n## 必读\n## 写域\n## 验收\n'),
+    ...checkContextMarkers('缺字段'),
+  ];
+  if (!caught.some((finding) => finding.includes('## 交接')) || !caught.some((finding) => finding.includes('context packet'))) {
+    console.error('role contracts selftest FAILED: missing heading/context marker not detected');
     process.exit(1);
   }
-  console.log('role contracts selftest OK: missing heading detected');
+  console.log('role contracts selftest OK: missing heading and context marker detected');
   process.exit(0);
 }
 
@@ -42,6 +51,10 @@ const mission = read('team/mission-contract.md');
 for (const marker of ['开发团队', '运行时任务团队', '用户拍板项']) {
   if (!mission.includes(marker)) findings.push(`team/mission-contract.md 缺 ${marker}`);
 }
+findings.push(...checkContextMarkers(read('src/runtime/session/context-packet.ts')));
+for (const file of ['src/daemon/commands/task-orchestrator.ts', 'src/daemon/commands/task-context.ts', 'src/cli/task/run.ts', 'src/daemon/http/tasks/execution-routes.ts']) {
+  if (!read(file).includes('contextPacket')) findings.push(`${file} 未接入 contextPacket`);
+}
 const agents = read('AGENTS.md');
 const section = agents.slice(agents.indexOf('## 4.'), agents.indexOf('## 6.'));
 for (const marker of ['当前状态', '已跑通', '已通过', '已实现']) {
@@ -53,4 +66,4 @@ if (findings.length) {
   for (const finding of findings) console.error(`  - ${finding}`);
   process.exit(1);
 }
-console.log(`role contracts OK: ${ROLES.length} roles + mission contract; AGENTS remains meta-only`);
+console.log(`role contracts OK: ${ROLES.length} roles + mission contract + context packet; AGENTS remains meta-only`);

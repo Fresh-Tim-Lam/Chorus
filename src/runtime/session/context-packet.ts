@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 
-const MAX_CHARS = 8_000;
+const MAX_CHARS = 30_000;
 
 export interface ContextPacketOptions {
   repoRoot: string;
