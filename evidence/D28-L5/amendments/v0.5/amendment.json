@@ -1,0 +1,19 @@
+{
+  "schema": "chorus/evidence-amendment/v1",
+  "evidenceRoot": "evidence/D28-L5",
+  "taskId": "D28-L5",
+  "version": "v0.5",
+  "createdAt": "2026-11-24T08:47:07.2859919+08:00",
+  "supersedes": ["evidence/D28-L5/amendments/v0.4/task-run.json"],
+  "relation": "extends-scope",
+  "reason": "补充真实 DSH 确定性批量任务调度；v0.1-v0.4 仍有效。",
+  "source": {
+    "path": "src/daemon/commands/task-scheduler.ts",
+    "sha256": "23af8abaaed473c972f693cb080f5f0204a443daaf79880598efc4092e0ff952",
+    "additional": [
+      { "path": "src/daemon/commands/task-orchestrator.ts", "sha256": "e1c2729d3b0e851e3d905fd78c2f2824d0491bd56d83f7b6ab7c94cadfec4bd4" },
+      { "path": "src/cli/task/run.ts", "sha256": "1994745e1213df2fc22d5e43af7476b6419b789210f38e5ca4dfa4e1fb94bdc9" }
+    ]
+  },
+  "build": { "head": "baab133573fbadcdac3f9a2135985e12567f0931" }
+}

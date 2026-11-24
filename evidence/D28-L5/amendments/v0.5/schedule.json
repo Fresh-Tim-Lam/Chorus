@@ -1,0 +1,34 @@
+{
+  "schema": "chorus/l5-task-schedule-result/v1",
+  "evidenceRoot": "evidence/D28-L5",
+  "taskId": "D28-L5",
+  "phase": "L5",
+  "mode": "real-dsh-sdk-cli-schedule",
+  "credential": { "source": ".env copied into isolated workspace", "redacted": true },
+  "env": { "provider": "deepseek-official", "model": "deepseek-v4-flash" },
+  "build": { "head": "baab133573fbadcdac3f9a2135985e12567f0931" },
+  "target": "chorus task schedule --limit 2 --timeout-ms 60000",
+  "fixtures": [
+    { "path": "src/daemon/commands/task-scheduler.ts", "sha256": "23af8abaaed473c972f693cb080f5f0204a443daaf79880598efc4092e0ff952" },
+    { "path": "src/daemon/commands/task-orchestrator.ts", "sha256": "e1c2729d3b0e851e3d905fd78c2f2824d0491bd56d83f7b6ab7c94cadfec4bd4" },
+    { "path": "artifacts/runtime-tasks/T-0001.json", "sha256": "b8dcf91744313d50f1266f2e5f8cf828d11220b77ed6f8c4ae84196a08f17051", "temporaryWorkspace": true },
+    { "path": "artifacts/runtime-tasks/T-0002.json", "sha256": "363f25c04ca25e6ea49fc0e41dc2ae0350a4f7ea3ca6c11791bb35cd55bbf29e", "temporaryWorkspace": true }
+  ],
+  "assertions": [
+    {
+      "name": "two-ready-tasks-routed-and-completed",
+      "pass": true,
+      "roles": [
+        { "taskId": "T-0001", "roleId": "dev-implementer", "status": "completed", "revision": 2, "sessionId": "session-859aff336e114a0a842e0889915cc4e3", "durationMs": 6147 },
+        { "taskId": "T-0002", "roleId": "design-lead", "status": "completed", "revision": 2, "sessionId": "session-d98345da7b5c4a99be90975294d16f76", "durationMs": 8940 }
+      ]
+    }
+  ],
+  "limitations": [
+    "两任务串行，非并发批量",
+    "未覆盖六角色全部任务执行",
+    "未证明 UI 与用户 L6",
+    "早期误写真实任务板已回滚；正式证据仅取隔离 workspace"
+  ],
+  "createdAt": "2026-11-24T08:47:07.2859919+08:00"
+}

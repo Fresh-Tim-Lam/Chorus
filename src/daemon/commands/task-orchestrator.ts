@@ -28,15 +28,17 @@ export interface TaskRunOptions {
 }
 
 function taskPrompt(task: StoredTask, roleId: string): string {
-  return `你是 Chorus runtime 角色 ${roleId}，只执行下面一个任务并给出可验证结果。
+  return `你是 Chorus runtime 角色 ${roleId}，只读单轮执行下面一个任务。
 [任务]
 ${task.title}
 [验收]
 ${task.acceptance ?? '（未给出，请如实说明验收依据不足）'}
 [写域]
 ${(task.writeScopes ?? []).join(', ') || '（无）'}
-[约束]
-只读单轮；不得调用工具或修改文件；不要输出大段原始日志。`;
+[输出约束]
+最多 6 行、每条不超过 40 字，直接给可核对结果；禁止分析过程、前置说明、Markdown 标题和免责声明。
+[硬约束]
+不得调用工具或修改文件；信息不足就一行说明不足，不要展开推理。`;
 }
 
 export async function runTaskWithRole(options: TaskRunOptions): Promise<TaskRunResult> {
