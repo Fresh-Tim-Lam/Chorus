@@ -1,0 +1,39 @@
+{
+  "schema": "chorus/frontend-context-injection/v1",
+  "id": "FRONTEND-RUNTIME-003",
+  "createdAt": "2026-11-24T22:31:52.9989176+08:00",
+  "head": "b742828777c5b9385e36e418e6aed30ec8482cf9",
+  "sources": [
+    { "path": "src/runtime/slice/runtime-slice.ts", "sha256": "96324ce00fa48d878b15ffd8bcbd0bbc7b0273c8459b042f34498ac266796d3c" },
+    { "path": "src/daemon/commands/runtime-messages.ts", "sha256": "6d279b5de382195666530bf6ac612099c65daf8e4f3067c56497b2f0c6691992" }
+  ],
+  "before": {
+    "commandId": "C-0047",
+    "status": "completed",
+    "symptom": "generic environment summary; no concrete role memory or project artifacts; user described it as 断片"
+  },
+  "rootCause": "contextPacketForRole was wired into task run/schedule only; /api/runtime/messages slice path only received workspace brief",
+  "fix": {
+    "decision": "D-191",
+    "change": "RuntimeSliceOptions.contextPacketBuilder; runtime-messages supplies contextPacketForRole; fast lead, worker and slow leader prompts receive per-role memory packets"
+  },
+  "after": {
+    "commandId": "C-0048",
+    "status": "completed",
+    "finishReason": "stop",
+    "durationMs": 21828,
+    "observedContextReferences": [
+      "D:\\AAA_Project\\Chorus",
+      "task-239/241/244/245/248",
+      "AGENTS.md",
+      "team/roles/"
+    ],
+    "note": "model correctly marked context-packet material as待验证 because no file-read tool was available"
+  },
+  "gates": "pnpm test 135 files/905 tests; pnpm check clean; pnpm build clean",
+  "boundaries": [
+    "single command retest",
+    "no file-read tool granted to worker",
+    "not full memory equivalence proof"
+  ]
+}

@@ -72,6 +72,7 @@
 | [`CHORUS-DEV-ACTIVE-001/README.md`](CHORUS-DEV-ACTIVE-001/README.md) | chorus-dev active 单向门 preflight、回滚与切换结果 | D-183 | 已产出（2026-11-24） |
 | [`FRONTEND-RUNTIME-001/README.md`](FRONTEND-RUNTIME-001/README.md) | 前端命令空结果故障、旧 session 迁移与实机验证 | D-188 | 已产出（2026-11-24） |
 | [`FRONTEND-RUNTIME-002/README.md`](FRONTEND-RUNTIME-002/README.md) | runtime already closed 与 worker 输出预算修复 | D-189/D-190 | 已产出（2026-11-24） |
+| [`FRONTEND-RUNTIME-003/README.md`](FRONTEND-RUNTIME-003/README.md) | 前端 runtime 角色记忆注入与 C-0048 复测 | D-191 | 已产出（2026-11-24） |
 
 ## 变更记录
 
