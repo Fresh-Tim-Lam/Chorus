@@ -72,14 +72,13 @@ function commandMarkup(command, detail = false) {
 }
 
 /**
- * D-199 / T-0004：历史命令列表置顶、默认收起、单一 dropdown 按钮。
+ * D-201 / T-0005：历史控件为置顶的圆角矩形描边按钮 + 点击展开下拉列表。
  * 当前命令详情仍独占主区（一屏一命令，D-196）；历史行只切换 selectedCommandId。
  */
-export function commandListMarkup(current, older) {
-  const history = `<details class="agent-command-archive" data-testid="agent-command-archive"><summary class="agent-command-archive-toggle" data-testid="agent-command-history-toggle">历史记录（${older.length}）</summary>${older.map((command) => `<button class="agent-command-archive-row" type="button" data-archive-command="${escapeHtml(command.id)}"><span>${escapeHtml(command.id)}</span><span>${escapeHtml(statusOf(command))}</span><time>${escapeHtml(formatTime(command.ts))}</time></button>`).join('')}</details>`;
-  return current
-    ? `${history}${commandMarkup(current, true)}`
-    : '<div class="agent-session-empty">暂无 Lead 命令记录；发送第一条消息后在此显示。</div>';
+export function commandListMarkup(current, older, historyOpen = false) {
+  const rows = older.map((command) => `<div class="agent-command-history-row" role="button" tabindex="0" data-archive-command="${escapeHtml(command.id)}"><span>${escapeHtml(command.id)}</span><span>${escapeHtml(statusOf(command))}</span><time>${escapeHtml(formatTime(command.ts))}</time></div>`).join('');
+  const history = `<div class="agent-command-archive" data-testid="agent-command-archive"><button class="agent-command-history-button agent-command-history-button--rounded agent-command-history-button--outlined" type="button" data-testid="agent-command-history-toggle" aria-expanded="${historyOpen}" aria-controls="agent-command-history-menu"><span>历史记录（${older.length}）</span><span class="agent-command-history-caret" aria-hidden="true">▾</span></button><div class="agent-command-history-menu" data-testid="agent-command-history-menu" id="agent-command-history-menu"${historyOpen ? '' : ' hidden'}>${rows}</div></div>`;
+  return current ? `${history}${commandMarkup(current, true)}` : '<div class="agent-session-empty">暂无 Lead 命令记录；发送第一条消息后在此显示。</div>';
 }
 
 const filesMarkup = (files) => (files.length
@@ -105,6 +104,7 @@ function mountLeadSession(element, { isDisposed }) {
   let inFlight = false;
   let selectedCommandId = null;
   let currentCommands = [];
+  let historyOpen = false;
 
   const setStatus = (text, kind = '') => {
     if (!statusHost) return;
@@ -117,7 +117,7 @@ function mountLeadSession(element, { isDisposed }) {
     const rows = recentCommands(currentCommands);
     const current = rows.find((command) => command.id === selectedCommandId) ?? rows.at(-1);
     const older = rows.filter((command) => command.id !== current?.id).reverse();
-    list.innerHTML = commandListMarkup(current, older);
+    list.innerHTML = commandListMarkup(current, older, historyOpen);
     for (const node of list.querySelectorAll('[data-testid="agent-command-result"]')) void renderMarkdownInto(node, node.textContent);
     const process = list.querySelector('[data-testid="agent-command-process"]');
     if (process && current) void renderCommandProcess(process, api, current.id);
@@ -187,11 +187,22 @@ function mountLeadSession(element, { isDisposed }) {
     }
   };
 
+  const selectArchive = (row) => { selectedCommandId = row.getAttribute('data-archive-command'); historyOpen = false; renderCommands(currentCommands); };
   list?.addEventListener('click', (event) => {
-    const target = event.target instanceof Element ? event.target.closest('[data-archive-command]') : null;
-    if (!target) return;
-    selectedCommandId = target.getAttribute('data-archive-command');
-    renderCommands(currentCommands);
+    if (!(event.target instanceof Element)) return;
+    const row = event.target.closest('[data-archive-command]');
+    if (row) { selectArchive(row); return; }
+    const toggle = event.target.closest('[data-testid="agent-command-history-toggle"]');
+    if (!toggle) return;
+    historyOpen = !historyOpen;
+    toggle.setAttribute('aria-expanded', String(historyOpen));
+    const menu = list.querySelector('[data-testid="agent-command-history-menu"]');
+    if (menu) menu.hidden = !historyOpen;
+  });
+  list?.addEventListener('keydown', (event) => {
+    if (!(event.target instanceof Element) || (event.key !== 'Enter' && event.key !== ' ')) return;
+    const row = event.target.closest('[data-archive-command]');
+    if (row) { event.preventDefault(); selectArchive(row); }
   });
   form?.addEventListener('submit', (event) => { event.preventDefault(); void submit(); });
   input?.addEventListener('keydown', (event) => {

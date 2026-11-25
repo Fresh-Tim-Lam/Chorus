@@ -41,8 +41,8 @@ describe('UI-38 Agent session and Lead composer', () => {
     ]);
   });
 
-  // T-0004 / D-199 / ann-mwvj9rxt-126a894a：历史列表置顶 + 单一按钮下拉 + 点击历史行切换详情。
-  it('pins the top-collapsed history dropdown without breaking one-screen-one-command', () => {
+  // D-201/T-0005：用户 L6 否决 <details>/<summary>；改为圆角矩形描边按钮 + 点击下拉列表。
+  it('pins one rounded outlined button that opens the history dropdown and switches the current command', () => {
     const current = { id: 'C-3', ts: 3, text: 'newest', result: { status: 'running' } };
     const older = [
       { id: 'C-2', ts: 2, text: 'middle', result: { status: 'completed' } },
@@ -50,26 +50,44 @@ describe('UI-38 Agent session and Lead composer', () => {
     ];
     const markup = commandListMarkup(current, older);
 
-    // 1. history element is the FIRST child of agent-command-list
-    expect(markup.startsWith('<details')).toBe(true);
+    // 1. no <details>/<summary> remnant; archive stays the FIRST child of agent-command-list
+    expect(markup).not.toContain('<details');
+    expect(markup).not.toContain('<summary');
+    expect(markup.startsWith('<div class="agent-command-archive"')).toBe(true);
     expect(markup.indexOf('data-testid="agent-command-archive"')).toBeLessThan(markup.indexOf('data-command-id='));
 
-    // 2. collapsed by default — no `open` attribute on the details element
-    expect(markup).not.toMatch(/<details[^>]*\sopen\b/);
-
-    // 3. exactly ONE dropdown button (summary) drives the history list
-    expect(markup.match(/<summary\b/g)).toHaveLength(1);
+    // 2. exactly ONE <button>: the rounded + outlined dropdown trigger
+    expect(markup.match(/<button\b/g)).toHaveLength(1);
+    expect(markup).toMatch(/<button class="[^"]*agent-command-history-button--rounded[^"]*"/);
+    expect(markup).toMatch(/<button class="[^"]*agent-command-history-button--outlined[^"]*"/);
     expect(markup).toContain('data-testid="agent-command-history-toggle"');
+
+    // 3. dropdown hidden by default, trigger reports collapsed
+    expect(markup).toMatch(/data-testid="agent-command-history-menu"[^>]*\bhidden\b/);
+    expect(markup).toMatch(/data-testid="agent-command-history-toggle"[^>]*aria-expanded="false"/);
+
+    // 4. click-to-open state: same template renders an expanded, visible dropdown
+    const open = commandListMarkup(current, older, true);
+    expect(open).toMatch(/data-testid="agent-command-history-toggle"[^>]*aria-expanded="true"/);
+    expect(open).not.toMatch(/data-testid="agent-command-history-menu"[^>]*\bhidden\b/);
 
     // history rows carry selection hooks; main area still holds a single current command
     expect(markup).toContain('data-archive-command="C-2"');
     expect(markup).toContain('data-archive-command="C-1"');
     expect(markup.match(/class="agent-command"/g)).toHaveLength(1);
 
-    // 4. a history-row click updates selectedCommandId and re-renders that single detail
+    // 5. wiring: toggle flips hidden/aria-expanded; a history row switches the single detail
     const source = read('shell/content/agent-detail-content.js');
-    expect(source).toContain("selectedCommandId = target.getAttribute('data-archive-command')");
-    expect(source).toContain('renderCommands(currentCommands)');
-    expect(source).toContain('commandListMarkup(current, older)');
+    expect(source).toContain('historyOpen = !historyOpen');
+    expect(source).toContain("toggle.setAttribute('aria-expanded', String(historyOpen))");
+    expect(source).toContain('menu.hidden = !historyOpen');
+    expect(source).toContain("selectedCommandId = row.getAttribute('data-archive-command')");
+    expect(source).toContain('commandListMarkup(current, older, historyOpen)');
+
+    // CSS: rounded + outlined are token-backed rules, not dead class names
+    const css = read('shell/shell.css');
+    expect(css).toContain('.agent-command-history-button--rounded { border-radius: var(--radius-pill); }');
+    expect(css).toContain('.agent-command-history-button--outlined { border: 1px solid var(--color-border-strong, var(--color-border)); }');
+    expect(css).toContain('.agent-command-history-menu[hidden] { display: none; }');
   });
 });
