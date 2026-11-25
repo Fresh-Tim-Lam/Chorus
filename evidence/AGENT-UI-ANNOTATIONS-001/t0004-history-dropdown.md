@@ -26,13 +26,14 @@
 | 项 | 值 |
 |---|---|
 | 实现提交（短） | `25b8b9e` |
-| 实现提交（完整） | `f2ddcc5a4ebdc0df0a26a44eb0b511e258c620a3` |
+| 实现提交（完整） | `25b8b9ead0afdf4e0b604fe45b2b19802fc327d3` |
 | 提交标题 | `feat(ui): move T-0004 history dropdown to top of agent-command-list` |
 | `src/desktop/renderer/shell/content/agent-detail-content.js` | `e24b5bfe81e703d07c96477a8a7cb498e5a9bbb763eea2db20098fa3c0fc769d` |
 | `src/desktop/renderer/shell/shell.css` | `27806dfde41ae51b22bb21f10f60942994f288a25aa3764a486bcf595e25e97e` |
 | `tests/unit/ui38-agent-session.test.ts` | `93dc9470f862614246c9c6b7b3ab670481074547f117823ed8c7bb280ab0461c` |
 
-> 基线核对：`git show HEAD~1:src/desktop/renderer/shell/content/agent-detail-content.js` 的 SHA-256 为 `9c14d9a1…`，与 D-198 报告一致；当前哈希 `e24b5bfe…` 仅因本任务合法产品代码变更而改变。
+> 基线核对：`git show 25b8b9e^:src/desktop/renderer/shell/content/agent-detail-content.js`（即 `fca462a`）的 SHA-256 为 `9c14d9a1…`，与 D-198 报告一致；当前哈希 `e24b5bfe…` 仅因本任务合法产品代码变更而改变。
+> 修正记录：证据初稿曾把并发提交 `f2ddcc5`（父 agent 的 `decision(ui): preserve IME baseline hash snapshot`）误记为实现提交，已按 `git log` 更正为 `25b8b9e`。
 
 ## 门禁结果（亲跑输出）
 
