@@ -71,6 +71,17 @@ function commandMarkup(command, detail = false) {
   </article>`;
 }
 
+/**
+ * D-199 / T-0004：历史命令列表置顶、默认收起、单一 dropdown 按钮。
+ * 当前命令详情仍独占主区（一屏一命令，D-196）；历史行只切换 selectedCommandId。
+ */
+export function commandListMarkup(current, older) {
+  const history = `<details class="agent-command-archive" data-testid="agent-command-archive"><summary class="agent-command-archive-toggle" data-testid="agent-command-history-toggle">历史记录（${older.length}）</summary>${older.map((command) => `<button class="agent-command-archive-row" type="button" data-archive-command="${escapeHtml(command.id)}"><span>${escapeHtml(command.id)}</span><span>${escapeHtml(statusOf(command))}</span><time>${escapeHtml(formatTime(command.ts))}</time></button>`).join('')}</details>`;
+  return current
+    ? `${history}${commandMarkup(current, true)}`
+    : '<div class="agent-session-empty">暂无 Lead 命令记录；发送第一条消息后在此显示。</div>';
+}
+
 const filesMarkup = (files) => (files.length
   ? files.map((file) => `<li><button class="agent-file-link" type="button" data-agent-file-path="${escapeHtml(file)}" data-tooltip="${escapeHtml(file)}"><span class="agent-file-link-icon" aria-hidden="true">${icon('evidence-file', 16)}</span><span class="agent-file-link-text">${escapeHtml(file)}</span></button></li>`).join('')
   : '<li class="agent-session-empty" data-testid="agent-session-files-empty">暂无可打开的工作区文件</li>');
@@ -106,9 +117,7 @@ function mountLeadSession(element, { isDisposed }) {
     const rows = recentCommands(currentCommands);
     const current = rows.find((command) => command.id === selectedCommandId) ?? rows.at(-1);
     const older = rows.filter((command) => command.id !== current?.id).reverse();
-    list.innerHTML = current
-      ? `${commandMarkup(current, true)}<details class="agent-command-archive"><summary>历史记录（${older.length}）</summary>${older.map((command) => `<button class="agent-command-archive-row" type="button" data-archive-command="${escapeHtml(command.id)}"><span>${escapeHtml(command.id)}</span><span>${escapeHtml(statusOf(command))}</span><time>${escapeHtml(formatTime(command.ts))}</time></button>`).join('')}</details>`
-      : '<div class="agent-session-empty">暂无 Lead 命令记录；发送第一条消息后在此显示。</div>';
+    list.innerHTML = commandListMarkup(current, older);
     for (const node of list.querySelectorAll('[data-testid="agent-command-result"]')) void renderMarkdownInto(node, node.textContent);
     const process = list.querySelector('[data-testid="agent-command-process"]');
     if (process && current) void renderCommandProcess(process, api, current.id);
