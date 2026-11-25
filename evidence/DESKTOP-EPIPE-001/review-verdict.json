@@ -1,0 +1,27 @@
+{
+  "schema": "chorus/dev-review-verdict/v1",
+  "id": "DESKTOP-EPIPE-001",
+  "task": "T-0002",
+  "reviewer": "dev-reviewer",
+  "verdict": "approve",
+  "recordedAt": "2026-11-25T08:32:04.1410154+08:00",
+  "reviewFile": ".chorus/reviews/REV-T-0002-dev-reviewer.md",
+  "fixCommit": "95c6ed91453dbd44d3fed8b815298ff676c347d9",
+  "evidenceCommit": "72c2dfa",
+  "checks": {
+    "scope": "pass",
+    "epipeOnlySwallow": "pass",
+    "inMemoryNavigationEvidence": "pass",
+    "regressionTest": "pass",
+    "evidenceHashes": "pass",
+    "honestRisks": "pass"
+  },
+  "gates": "typecheck / test 136 files 908 tests / build / check all pass; main.ts at 178-line baseline",
+  "nonBlockingNotes": [
+    "L5/L6 explicitly outstanding: no real closed-stdio-pipe Electron session and no user check",
+    "11 other raw console.log sites in main.ts remain EPIPE-exposed; track separately if full immunity is desired",
+    "incident.json source hash provenance predates fix; fix-verification.json hashes are authoritative for the fix",
+    "message-regex fallback in isBrokenPipeError could over-match text containing 'broken pipe'; code/errno path covers real Node EPIPE"
+  ],
+  "closure": "Lead may close T-0002 after attaching this verdict and evidence as task evidence."
+}
