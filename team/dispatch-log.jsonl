@@ -932,3 +932,5 @@
 {"ts":"2026-11-25T08:17:05.159Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0014","mode":"standard","desc":"Design-only task from user annotations 2026-11-25 16:08; no product code"}
 {"ts":"2026-11-25T08:17:05.159Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0015","mode":"standard","desc":"Design-only task from user annotations 2026-11-25 16:08; no product code"}
 {"ts":"2026-11-25T08:37:41.149Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0016","mode":"mechanical","desc":"Apply user rulings to ADR 0026-0028; design-only, no product code"}
+{"ts":"2026-11-25T09:06:09.947Z","actor":"lead","phase":"lead-spawn","target":"dev-implementer","task":"T-0017","mode":"standard","desc":"Implement pane-level result band per D-210/D-214"}
+{"ts":"2026-11-25T09:06:09.948Z","actor":"lead","phase":"message","target":"lead","desc":"T-0018/T-0019/T-0020 queued behind T-0017 due overlapping write scopes"}
