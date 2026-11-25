@@ -62,3 +62,36 @@
 - Q1 权威 tools 源未拍板：当前只能显示 `unknown`，无真实工具清单可验证；接入真实源前不得宣称「显示所有 tools」。
 - 折叠阈值 N0 与默认展开/折叠状态按 D-218 留待 visual-designer + L6；本期工具列表全展开，不做阈值折叠。
 - L5 真实 GUI 与 L6 用户点检未进行；单测/静态检查不等于真实会话验收。
+
+## 追加澄清：G3 `6→9` 措辞（dev-review N1，非阻断）
+
+> **用途**：回应 `.chorus/reviews/REV-T-0024-dev-reviewer.md` N1（verdict `approve`，non-blocking nit）。本节**仅追加**；上文正文逐字保留，不改写历史、不改门禁结论、不关闭 T-0024。
+> **触发**：dev-review 指出「门禁」表 `pnpm check` 行的「content 目录软上限 6→9」易被误读为**软上限被抬高**——该情况并未发生。
+> **核对来源**：`scripts/src-layout-core.mjs` 常量 `DIRECT_SOFT_LIMIT = 6`；`git ls-tree 1fd02d8 -- src/desktop/renderer/shell/content`（变更前 8 个直系 `.js`）与当前工作树清点（9 个）；亲跑 `node scripts/check-src-layout.mjs`。
+
+### G3 事实澄清（逐项）
+
+| 项 | 前 | 后 | 说明 |
+|---|---|---|---|
+| `src/desktop/renderer/shell/content` G3 **直接源码 COUNT** | 8 | 9 | 新模块 `agent-tools.js` 落地后，直系 `.js` 源码由 8 增至 9 |
+| 目录**软上限** | 6 | 6 | `DIRECT_SOFT_LIMIT = 6` 未改；门禁原文仍为「直接源码 9 > 软上限 6」 |
+| WARN 总行数 | 24 | 24 | `src-layout OK: 24 debt WARN（G3:7 G6:4 G7:1；登记 12 项，G1–G9）`，无新增 WARN 行 |
+| 门禁退出码 | 0 | 0 | `pnpm check`（含 `check:src-layout`）通过；该 G3 项为存量 WARN，**非阻断** |
+
+> 一句话澄清：原句 `6→9` 是「软上限 6 与实测计数 9」的对照，并非区间变化；准确表述为 —— **content 目录 G3 直接源码由 8 变为 9，软上限仍为 6，WARN 行数仍为 24，门禁退出码 0，非阻断**。与 T-0023 N1（`t0023-n1-js-ratchet-fix.md`：该目录由 7 变为 8）同一 append-only 披露口径。
+
+### 逐文件 SHA-256（工作树实测，便于复核）
+
+| 文件 | SHA-256 |
+|---|---|
+| `src/desktop/renderer/shell/content/agent-tools.js` | `065670411d95750f96b8585e0a5bffff4f9a5420fae360acc5a8cf63c306f1fd` |
+| `src/desktop/renderer/shell/content/agent-detail-content.js` | `3f5302fd01e0c3d90c590651c213b5d26a2f07c95ed28cec1cc5c131a6d60890` |
+| `src/desktop/renderer/shell/shell.css` | `fb568703a6ae0695f5323e736f67a83b61f44ddb2193634e731cc6da532fed0d` |
+| `tests/unit/t0024-agent-tools-display.test.ts` | `38e7be3e6d038a8595c8ccb449dd28fdfdf1d4efa6715a07fb382c9eb8cf6923` |
+
+> 哈希于本节追加前用 `Get-FileHash -Algorithm SHA256` 在工作树实测；实现提交 `e243c75…` 之后未再改动产品/测试文件。本证据文件自身哈希随本次追加自然变化，不在表内自证。
+
+### 决策与边界
+
+- **Decision:** 仅以 append-only 追加本节澄清措辞并附逐文件哈希；上文逐字保留，不修改 `src/`、`tests/`、`scripts/`、门禁登记或其它任何文件，不把 T-0024 标记 complete。
+- **Why:** dev-review 已 `approve`，N1 为非阻断表述澄清；写明「COUNT 8→9 / 软上限恒 6 / WARN 24 / 退出 0」即可消除误读，无需代码或门禁变更（reversible，零回归面）。L5 真实 GUI、L6 用户点检及关闭权仍在 Lead。
