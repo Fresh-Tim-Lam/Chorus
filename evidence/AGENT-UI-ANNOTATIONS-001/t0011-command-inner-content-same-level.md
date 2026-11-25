@@ -93,3 +93,29 @@
 **Decision:** 以 append-only 追加可证提交身份与暂存区范围，不改产品代码与测试，不将 T-0011 标记为 complete。
 
 **Why:** 证据须自洽且可追溯（事实源 = `8bde2c4` + `git show --name-only`），提交哈希只能在提交后取得；按本目录 T-0010 先例以独立证据提交收口。
+
+---
+
+## 澄清追加（2026-11-25T15:54:43+08:00）— dev-reviewer N1 / N2（非阻断）
+
+> append-only：仅追加本节；正文与「提交后追加」两节保持原样，不改产品代码与测试，不将 T-0011 标记为 complete。
+> 依据：`.chorus/reviews/REV-T-0011-dev-reviewer.md`（verdict `approve`，nits N1 / N2 均标注非阻断）。
+
+### N1 — 第 90 行 `git show --pretty=format: --name-only HEAD` 的 HEAD 指代
+
+- **澄清**：第 90 行的「11 个文件」是**撰写当时** HEAD 指向实现提交 `8bde2c4` 时的真实输出；`HEAD` 是移动引用。其后 evidence-only 提交把 HEAD 先后推进到 `60b738e`，再到 `529878c`。因此该 11 文件范围**只归属命名实现提交 `8bde2c4ad01a2f5aaf43a83c2f874490cddda96b`**（同一表第 87 行已命名），不属于 `60b738e`，也不属于现行 HEAD。
+- **本轮亲跑核验**：
+  - `git show --pretty=format: --name-only 8bde2c4ad01a2f5aaf43a83c2f874490cddda96b` → **11 文件**：本目录 `README.md`、本文件、`agent-detail-content.js`、`shell.css`，以及 `t0006` / `t0007` / `t0008` / `t0009` / `t0010` / `t0011` / `ui38` 七个测试。与第 90 行清单一致。
+  - `git show --pretty=format: --name-only 60b738e` → **1 文件**（仅本文件）；提交标题 `evidence(ui): finalize T-0011 post-commit identity (D-209)`，为 evidence-only 身份提交。
+  - `git show --pretty=format: --name-only 529878c`（本轮核验时的当前 HEAD）→ **2 文件**（`.chorus/reviews/REV-T-0011-dev-reviewer.md`、`team/dispatch-log.jsonl`），同为证据 / 流程提交。
+- **纠错范围**：仅把第 90 行的裸 `HEAD` 读作「当时的 HEAD = 实现提交 `8bde2c4`」；11 文件归属与门禁结论、哈希 pin 均不变，无产品 / 测试改动。
+
+### N2 — 错误态同时丢失两个身份钩子（低风险观察，非新决策）
+
+- **事实**：成功态 head（`agent-detail-content.js:54`）同时带 `data-testid="agent-command-detail"` 与 `data-command-id`；空态（`:56`）保留 `data-testid="agent-command-detail"`（无 `data-command-id`）；而读取失败路径（`:138`）插入 `<div class="agent-session-error" data-testid="agent-session-error">…`，**两个钩子都丢失**：`data-testid="agent-command-detail"` 与 `data-command-id` 均不存在，且无旧 `agent-command--error` 卡片样式。
+- **与既有披露的关系**：第 72 行已披露「裸错误节点、无卡片态、错误文案仍在、卡面外观需另立决策」；本节仅把**同时丢失的两个身份钩子**显式列出，属披露补强，不是新的产品决策，也不扩大实现范围。
+- **风险判定**：低。错误态下 `getCommands` 读取失败、无 current 命令对象，没有可供标识的命令；成功态刷新经 `replaceDetailNodes()` 重新写回 head 后两个钩子恢复。若将来要求错误态也暴露身份 / 卡片外观，沿用第 72 行处置——另立决策。
+
+**Decision:** 以 append-only 追加两节澄清：N1 将 11 文件范围锚定到命名实现提交 `8bde2c4ad01a2f5aaf43a83c2f874490cddda96b`，并把 `60b738e`（及现行 `529878c`）标为 evidence-only；N2 显式披露错误态同时丢失 `data-testid=agent-command-detail` 与 `data-command-id` 两个钩子（低风险观察，非新决策）。
+
+**Why:** dev-reviewer 已 approve（`REV-T-0011-dev-reviewer.md`），N1 / N2 为非阻断文档 nit；证据须可追溯且自洽（事实源 = 本轮亲跑 `git show --name-only` 与源码 `:54` / `:56` / `:138`），按本目录 T-0010 先例以独立证据提交追加收口。T-0011 仍为 open；批注 `ann-mwvt2cwk-2caa718c` 仍为 open；L5（真实 GUI）/ L6（用户点检）与新评审仍由 Lead 安排。
