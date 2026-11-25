@@ -945,3 +945,7 @@
 {"ts":"2026-11-25T09:28:04.229Z","actor":"lead","phase":"lead-verdict","target":"visual-designer","task":"T-0017","verdict":"approve","evidence":[".chorus/reviews/REV-T-0017-visual-designer.md"],"desc":"D-210/D-214 review recorded after L12 fold; L5/L6 outstanding"}
 {"ts":"2026-11-25T10:34:09.597Z","actor":"lead","phase":"lead-verdict","target":"dev-implementer","task":"T-0017","verdict":"rejected-by-user","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/annotation-page-scroll-natural-reply-d219.md"],"desc":"Result internal scroll rejected; no T-0017 closure"}
 {"ts":"2026-11-25T10:34:09.598Z","actor":"lead","phase":"lead-spawn","target":"dev-implementer","task":"T-0021","mode":"standard","desc":"Implement whole-tab scrolling and natural reply flow per D-219"}
+{"ts":"2026-11-25T10:41:59.231Z","actor":"lead","phase":"lead-spawn","target":"dev-reviewer","task":"T-0021","mode":"mechanical","desc":"Fresh D-219 review; whole-pane scroll and natural reply flow"}
+{"ts":"2026-11-25T10:41:59.233Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0021","mode":"mechanical","desc":"Fresh D-219 review; whole-pane scroll and natural reply flow"}
+{"ts":"2026-11-25T10:41:59.233Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0021","mode":"mechanical","desc":"Fresh D-219 review; whole-pane scroll and natural reply flow"}
+{"ts":"2026-11-25T10:41:59.233Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0022","mode":"mechanical","desc":"Sync ADR-0025 with D-219 natural flow"}
