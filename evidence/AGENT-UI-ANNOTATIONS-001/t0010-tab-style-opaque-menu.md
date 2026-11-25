@@ -76,3 +76,15 @@
 ## 提交后追加（待提交完成后补记）
 
 > append-only：上方记录保留原样；本节仅在提交完成后补记可证提交身份与暂存区范围。
+
+---
+
+## 提交后追加（2026-11-25T15:09:09.2538290+08:00）
+
+| 项 | 值 |
+|---|---|
+| 实现提交（短 / 完整） | `4b841a6` / `4b841a6bf5b6e648b10cdaedf2b07eea6135905a` |
+| 提交标题 | `feat(ui): tab-styled history bar and opaque dropdown (D-207 + D-208)` |
+| `Decision:` / `Why:` | 均存在于提交正文：页签同款栏/按钮并保留 `--radius-md`、删除 boxed `--outlined`、菜单改不透明 `--color-bg-raised`、行 hover 改 `--state-hover-bg`、保留 D-204/205/206/203 与行切换 / 用户 15:02 否决独立 boxed 外观与透明下拉，`--color-bg-panel` 为 rgba 半透明，T-0009 批准在冲突处被覆盖 |
+| 提交范围核验 | `git show --pretty=format: --name-only HEAD` 仅含 8 个文件：本证据目录的 `README.md` 与本文件、`agent-detail-content.js`、`shell.css`、新增 `t0010` 聚焦测试，以及被 D-207 视觉覆盖波及的 `t0007` / `t0008` / `ui38` 三个既有用例；未夹带工作区其他 agent 的改动 |
+| 提交后状态 | 产品代码与测试文件未再改动；本追加仅更新证据文件本身。此追加段按 T-0009 先例留在工作区（未再产生提交），提交 `4b841a6` 内的证据已含完整门禁与哈希记录 |
