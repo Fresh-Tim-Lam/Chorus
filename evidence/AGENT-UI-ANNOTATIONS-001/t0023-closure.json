@@ -1,0 +1,24 @@
+{
+  "schema": "chorus/task-closure/v1",
+  "id": "T-0023",
+  "decision": "D-220",
+  "annotation": "ann-mwvzqi4i-3fc3ec2c",
+  "status": "completed",
+  "acceptanceBasis": "user checked the history hover detail window in GUI and replied '检查过了, ok' on 2026-11-25",
+  "evidence": [
+    "evidence/AGENT-UI-ANNOTATIONS-001/t0023-review-gate.json",
+    "evidence/AGENT-UI-ANNOTATIONS-001/t0023-history-hover-detail.md",
+    "evidence/AGENT-UI-ANNOTATIONS-001/t0023-n1-js-ratchet-fix.md"
+  ],
+  "gates": {
+    "pnpm test": "147 files / 975 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; pre-existing WARN only"
+  },
+  "boundaries": [
+    "L5 real GUI steps were performed by the user, not automated by agents",
+    "field whitelist intentionally excludes finishReason/route/sessionId/attempt/slowReview fields",
+    "short-window bottom-edge behavior accepted unless user reopens it"
+  ]
+}
