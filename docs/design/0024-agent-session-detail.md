@@ -78,6 +78,11 @@ D-205（用户澄清，覆盖所有 in-flow 展开形态）：
 顶栏高度和内容区位置不因展开而改变；
 需处理 overflow 裁剪、点击外部/Escape 关闭、z-index 与锚点定位；
 “把顶栏撑开”的内联 disclosure 不合格。
+
+D-206（用户新批注 ann-mwvotsyh-7c04c8e5）：
+命令详情与输入框同层；
+article.agent-command 与 form.lead-composer 同处 section.agent-session；
+不再套 .agent-command-shell/.agent-command-list 等额外外包容器。
 ```
 
 ## 依赖

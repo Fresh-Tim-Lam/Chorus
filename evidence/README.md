@@ -85,6 +85,7 @@
 | [`AGENT-UI-ANNOTATIONS-001/t0007-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0007-review-gate.json) | T-0007 三类评审通过、L5/L6 仍待点检 | D-203 | superseded by D-204 |
 | [`AGENT-UI-ANNOTATIONS-001/annotation-session-tab-scope-d204.md`](AGENT-UI-ANNOTATIONS-001/annotation-session-tab-scope-d204.md) | 历史栏仅限会话页签 | D-204 | open / assigned T-0008 |
 | [`AGENT-UI-ANNOTATIONS-001/ui-pattern-dropdown-vs-inline-disclosure.md`](AGENT-UI-ANNOTATIONS-001/ui-pattern-dropdown-vs-inline-disclosure.md) | 下拉浮层 vs 内联展开的区别 | D-205 | 说明文档 / 待实施 |
+| [`AGENT-UI-ANNOTATIONS-001/annotation-command-same-level-as-input-d206.md`](AGENT-UI-ANNOTATIONS-001/annotation-command-same-level-as-input-d206.md) | 命令详情与输入框同层、不再外包 | D-206 | registered / 待 T-0008 收口 |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |
 
