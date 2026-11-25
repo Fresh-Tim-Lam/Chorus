@@ -17,6 +17,8 @@
 - `t0008-session-tab-scoped-history-bar.md`：T-0008 按 D-204 把历史栏限定到会话页签的实现提交、哈希、门禁与未决风险（append-only；T-0008 未 complete）；
 - `t0009-overlay-popover-same-level-detail.md`：T-0009 按 D-205/D-206 把历史列表改为覆盖式浮层、把命令详情放到与输入框同层的实现提交、哈希、门禁与未决风险（append-only；T-0009 未 complete）；
 - `t0009-n1-portal-menu-lifecycle-fix.md`：T-0009 N1（评审指出的 portal 重复菜单残留）修复的提交、哈希、门禁、变异检验与未决风险（append-only；T-0009 仍未 complete）；
+- `annotation-tab-style-and-opaque-menu-d207-d208.md`：用户 2026-11-25 15:02 两条新批注登记（D-207 页签同款圆角矩形历史栏、D-208 不透明下拉）；
+- `t0010-tab-style-opaque-menu.md`：T-0010 按 D-207/D-208 把历史栏/按钮改为页签同款并让下拉背景不透明的实现提交、哈希、门禁与未决风险（append-only；T-0010 未 complete，T-0009 批准在冲突处被覆盖）；
 - 本 README：索引。
 
 ## 边界

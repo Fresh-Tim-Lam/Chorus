@@ -66,7 +66,8 @@ describe('T-0007 / D-203 history bar directly below the agent detail tabs', () =
     const open = historyBarMarkup(older, true);
     expect(closed.match(/<button\b/g)).toHaveLength(1);
     expect(closed).toMatch(/<button class="[^"]*agent-command-history-button--rounded[^"]*"/);
-    expect(closed).toMatch(/<button class="[^"]*agent-command-history-button--outlined[^"]*"/);
+    // D-207/T-0010 supersedes the boxed --outlined look: the trigger is tab-styled.
+    expect(closed).not.toContain('agent-command-history-button--outlined');
     expect(closed).toMatch(/data-testid="agent-command-history-toggle"[^>]*aria-expanded="false"/);
     expect(closed).toMatch(/data-testid="agent-command-history-menu"[^>]*\bhidden\b/);
     expect(closed).toContain(`历史记录（${older.length}）`);

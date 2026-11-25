@@ -1202,21 +1202,20 @@ body {
 .command-process-list li { margin: 2px 0; }
 .command-process-name { margin: 0 6px; color: var(--color-text-primary); }
 .command-process-meta { color: var(--color-text-tertiary); }
-/* D-202/T-0006 markup for the history dropdown (rounded RECTANGLE via --radius-md, not --radius-pill).
-   D-203/T-0007 relocates the trigger into .agent-detail-history-bar below the tabs;
-   D-205/T-0009 moves the list itself into a body-level fixed overlay portal. */
+/* D-202/D-207/T-0010 history dropdown: --radius-md rounded RECTANGLE (never pill), styled like an
+   .agent-detail-tab with no standalone boxed outline. D-203 relocates the trigger below the tabs;
+   D-205 portals the list into a fixed overlay; D-208/T-0010 keeps that list background opaque. */
 .agent-command-archive { position: relative; margin: 0; }
-.agent-command-history-button { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 3px 12px; color: var(--color-text-secondary); background: var(--color-bg-panel); font: inherit; font-size: var(--fs-xs); cursor: pointer; }
+.agent-command-history-button { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 5px 10px; border: 1px solid transparent; color: var(--color-text-tertiary); background: transparent; font: inherit; font-size: 12px; cursor: pointer; }
 .agent-command-history-button--rounded { border-radius: var(--radius-md); }
-.agent-command-history-button--outlined { border: 1px solid var(--color-border-strong, var(--color-border)); }
-.agent-command-history-button:hover, .agent-command-history-button[aria-expanded="true"] { color: var(--color-text-primary); border-color: var(--color-highlight); }
+.agent-command-history-button:hover, .agent-command-history-button[aria-expanded="true"] { color: var(--color-highlight); background: var(--color-bg-panel); border-color: var(--color-border); font-weight: 600; }
 .agent-command-history-button:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
 .agent-command-history-caret { color: var(--color-text-tertiary); font-size: 10px; }
 .agent-command-history-portal { display: contents; }
-.agent-command-history-menu { position: fixed; z-index: 40; display: flex; flex-direction: column; gap: 1px; width: max-content; min-width: 220px; max-height: min(320px, 50vh); overflow-y: auto; padding: 4px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-panel); box-shadow: var(--shadow-2); }
+.agent-command-history-menu { position: fixed; z-index: 40; display: flex; flex-direction: column; gap: 1px; width: max-content; min-width: 220px; max-height: min(320px, 50vh); overflow-y: auto; padding: 4px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-raised); box-shadow: var(--shadow-2); }
 .agent-command-history-menu[hidden] { display: none; }
 .agent-command-history-row { display: flex; gap: 10px; width: 100%; justify-content: space-between; padding: 5px 8px; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--color-text-tertiary); cursor: pointer; font-size: var(--fs-xs); text-align: left; }
-.agent-command-history-row:hover, .agent-command-history-row:focus-visible { background: var(--color-bg-raised); color: var(--color-text-primary); outline: none; }
+.agent-command-history-row:hover, .agent-command-history-row:focus-visible { background: var(--state-hover-bg); color: var(--color-text-primary); outline: none; }
 
 .agent-command-meta {
   margin-top: 6px;
@@ -1677,15 +1676,17 @@ button.arch-node:hover {
 }
 
 /* D-203/T-0007: standalone history bar is the immediate sibling AFTER .agent-detail-tabs
-   and BEFORE the detail panels. D-205: the popover is portaled out, so opening it never
-   adds a row here or pushes the command detail down. */
+   and BEFORE the detail panels. D-207/T-0010: strip layout/border/background match .agent-detail-tabs.
+   D-205: the popover is portaled out, so opening it never adds a row here or pushes detail down. */
 .agent-detail-history-bar {
   position: relative;
   z-index: 3;
+  display: flex;
+  gap: 4px;
   flex: 0 0 auto;
-  padding: 6px 14px;
+  padding: 8px 0 0;
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-bg-panel);
+  background: transparent;
 }
 /* D-204/T-0008: the bar belongs only to the Session tab; never display it on overview/files. */
 .agent-detail-history-bar[hidden] { display: none; }

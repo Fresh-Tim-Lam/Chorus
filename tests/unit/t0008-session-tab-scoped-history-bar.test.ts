@@ -90,7 +90,8 @@ describe('T-0008 / D-204 history bar scoped to the Session tab', () => {
     expect(bar).toContain('data-testid="agent-command-topbar"');
     expect(bar.match(/<button\b/g)).toHaveLength(1);
     expect(bar).toMatch(/<button class="[^"]*agent-command-history-button--rounded[^"]*"/);
-    expect(bar).toMatch(/<button class="[^"]*agent-command-history-button--outlined[^"]*"/);
+    // D-207/T-0010 supersedes the boxed --outlined look: the trigger is tab-styled.
+    expect(bar).not.toContain('agent-command-history-button--outlined');
     expect(bar).toMatch(/data-testid="agent-command-history-toggle"[^>]*aria-expanded="false"/);
     expect(bar).toMatch(/data-testid="agent-command-history-menu"[^>]*\bhidden\b/);
     expect(historyBarMarkup(older, true)).toMatch(/data-testid="agent-command-history-toggle"[^>]*aria-expanded="true"/);

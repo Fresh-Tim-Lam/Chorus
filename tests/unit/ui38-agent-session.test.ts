@@ -61,10 +61,10 @@ describe('UI-38 Agent session and Lead composer', () => {
     expect(markup.indexOf('data-testid="agent-command-archive"')).toBeLessThan(markup.indexOf('data-testid="agent-command-detail"'));
     expect(markup).toMatch(/<article class="agent-command" data-testid="agent-command-detail" data-command-id="C-3"/);
 
-    // 2. exactly ONE <button>: the rounded-rectangle + outlined dropdown trigger
+    // 2. exactly ONE <button>: the rounded-rectangle tab-styled dropdown trigger (D-207: no boxed --outlined)
     expect(markup.match(/<button\b/g)).toHaveLength(1);
     expect(markup).toMatch(/<button class="[^"]*agent-command-history-button--rounded[^"]*"/);
-    expect(markup).toMatch(/<button class="[^"]*agent-command-history-button--outlined[^"]*"/);
+    expect(markup).not.toContain('agent-command-history-button--outlined');
     expect(markup).toContain('data-testid="agent-command-history-toggle"');
 
     // 3. dropdown hidden by default, trigger reports collapsed
@@ -107,7 +107,7 @@ describe('UI-38 Agent session and Lead composer', () => {
     expect(css).toMatch(/\.agent-command-topbar\s*\{[^}]*position:\s*sticky[^}]*\}/);
     expect(css).not.toMatch(/\.agent-command-list\s*\{/);
     expect(css).toMatch(/\.agent-command\s*\{[^}]*overflow-y:\s*auto[^}]*\}/);
-    expect(css).toContain('.agent-command-history-button--outlined { border: 1px solid var(--color-border-strong, var(--color-border)); }');
+    expect(css).toMatch(/\.agent-command-history-button\s*\{[^}]*background:\s*transparent[^}]*\}/);
     expect(css).toContain('.agent-command-history-menu[hidden] { display: none; }');
   });
 });
