@@ -972,3 +972,5 @@
 {"ts":"2026-11-25T13:08:44.895Z","actor":"lead","phase":"lead-verdict","target":"design-lead","task":"T-0018","verdict":"approve","evidence":[".chorus/reviews/REV-T-0018-design-lead.md"],"desc":"D-216 review recorded; L5/L6 outstanding"}
 {"ts":"2026-11-25T13:08:44.895Z","actor":"lead","phase":"lead-verdict","target":"visual-designer","task":"T-0018","verdict":"approve","evidence":[".chorus/reviews/REV-T-0018-visual-designer.md"],"desc":"D-216 review recorded; L5/L6 outstanding"}
 {"ts":"2026-11-25T13:55:07.205Z","actor":"lead","phase":"lead-verdict","target":"user","task":"T-0018","verdict":"approve","desc":"User L6 OK; closing T-0018 and D-212 annotation"}
+{"ts":"2026-11-25T13:56:22.935Z","actor":"lead","phase":"message","target":"lead","desc":"T-0019 superseded by T-0024 because original write scope named generated contracts directory"}
+{"ts":"2026-11-25T13:56:22.936Z","actor":"lead","phase":"lead-spawn","target":"dev-implementer","task":"T-0024","mode":"standard","desc":"Implement AgentTool display and click detail with corrected write scope"}
