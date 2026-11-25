@@ -940,22 +940,19 @@ body {
   overflow-wrap: anywhere;
 }
 
-.detail-fields {
-  display: grid;
-  flex: 0 0 auto;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--color-border);
-}
+.detail-fields { display: grid; flex: 0 0 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; padding: 12px 14px; border-bottom: 1px solid var(--color-border); }
+.detail-fields > div { display: flex; min-width: 0; align-items: baseline; gap: 8px; padding: 5px 6px; }
 
-.detail-fields > div {
-  display: flex;
-  min-width: 0;
-  align-items: baseline;
-  gap: 8px;
-  padding: 5px 6px;
-}
+/* T-0024 / D-218: tools overview section + read-only floating detail; reuses subhead/content-note, no new visual language. */
+.agent-tools { padding: 10px 14px 12px; border-bottom: 1px solid var(--color-border); }
+.agent-tools-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.agent-tool-item { max-width: 220px; padding: 4px 8px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-raised); color: var(--color-text-primary); cursor: pointer; font-size: var(--fs-xs); }
+.agent-tool-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agent-tool-detail-portal { display: contents; }
+.agent-tool-detail { position: fixed; z-index: 42; display: flex; flex-direction: column; gap: 6px; min-width: 220px; max-width: 320px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-raised); box-shadow: var(--shadow-2); pointer-events: none; }
+.agent-tool-detail-field { display: flex; gap: 8px; font-size: var(--fs-xs); }
+.agent-tool-detail-field span { flex: 0 0 64px; color: var(--color-text-disabled); }
+.agent-tool-detail-field strong { color: var(--color-text-primary); font-weight: 500; overflow-wrap: anywhere; }
 
 .detail-fields span {
   flex: 0 0 60px;
