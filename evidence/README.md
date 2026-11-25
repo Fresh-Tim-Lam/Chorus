@@ -95,6 +95,8 @@
 | [`AGENT-UI-ANNOTATIONS-001/d215-d218-rulings-applied.md`](AGENT-UI-ANNOTATIONS-001/d215-d218-rulings-applied.md) | 用户对工作流/边/tools 的拍板已落到 ADR | D-215–D-218 | 设计决策已记录 |
 | [`AGENT-UI-ANNOTATIONS-001/t0017-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0017-review-gate.json) | T-0017 四类评审通过、L12 折返、L5/L6 待点检 | D-210/D-214 | rejected by D-219 |
 | [`AGENT-UI-ANNOTATIONS-001/annotation-page-scroll-natural-reply-d219.md`](AGENT-UI-ANNOTATIONS-001/annotation-page-scroll-natural-reply-d219.md) | 整页签滚动、回复自然铺开，取消结果内滚 | D-219 | open / assigned T-0021 |
+| [`AGENT-UI-ANNOTATIONS-001/t0021-whole-pane-scroll.md`](AGENT-UI-ANNOTATIONS-001/t0021-whole-pane-scroll.md) | T-0021 整页签滚动实现证据 | D-219 | implementation delivered / reviews pending |
+| [`AGENT-UI-ANNOTATIONS-001/t0022-adr0025-d219-sync.md`](AGENT-UI-ANNOTATIONS-001/t0022-adr0025-d219-sync.md) | ADR-0025 同步 D-219 自然铺开 | D-219 | design doc synced |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |
 
