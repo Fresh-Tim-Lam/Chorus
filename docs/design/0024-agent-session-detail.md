@@ -44,6 +44,15 @@ finishReason / truncation / failed
 点击切换到详情，不改变主区当前命令的语义
 ```
 
+### 用户追加布局约束（D-199 / ann-mwvj9rxt-126a894a）
+
+```text
+历史列表放到 agent-command-list 区域顶部
+默认收起，通过一个按钮下拉展开
+点击历史行仍切换到该命令详情
+当前命令详情主区语义不变
+```
+
 ## 依赖
 
 runtime event detail、Agent detail content、Markdown result renderer（D-194）。
