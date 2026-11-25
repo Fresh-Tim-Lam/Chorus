@@ -87,3 +87,53 @@
 **Decision:** 以 append-only 追加可证提交身份与暂存区范围，不改产品代码与测试，不将 T-0017 标记为 complete。
 
 **Why:** 证据须自洽且可追溯（事实源 = `72f76c4` + `git show --name-only`），提交哈希只能在提交后取得；按本目录 T-0011 先例以独立证据提交收口。T-0017 仍为 open；批注 `ann-mwvud58z-288d417a` 仍为 open；L5（真实 GUI）/ L6（用户点检）与新评审仍由 Lead 安排。
+
+---
+
+## 补充记录：T-0017 dev-review L12 偏差修复（2026-11-25）
+
+> 本节仅追加 L12 行数棘轮修复的可证事实；**不 rebaseline**、不重开已拍板的 D-210/D-214、不将 T-0017 标记 complete。上方实现与评审记录保留原样。
+
+| 项 | 值 |
+|---|---|
+| 触发 | dev-review（REV-T-0017 设计 / 视觉，N1）登记 `shell.css` 由 2061 增至 2064（结构注释 +1、D-214 注释 +1、`.agent-command-result[hidden]` 规则 +1），违反 AGENTS.md L12「存量文件冻结行数、只许减不许增（棘轮）」；机器门禁未覆盖 CSS 不构成豁免 |
+| 修复提交（短 / 完整） | `227ca2e` / `227ca2e3aa0d924e5480f8c42a5667e4584766bb` |
+| 提交标题 | `fix(ui): fold shell.css back to 2061 lines (L12 ratchet, T-0017)` |
+| 提交范围 | `git show --pretty=format: --name-only HEAD` 仅 4 文件：`shell.css` 与三个测试（`t0017` / `t0008` / `ui38`）；未夹带工作区其他 agent 的改动 |
+| 行数核验 | `shell.css` 2064 → **2061**（= T-0011 棘轮基线），未 rebaseline；`git diff --check` 无输出、退出码 0 |
+| 新 CSS SHA-256 | `3ddce8fd7ece0803f0cc328a08798b5b73bc8368b1be1ab87293887776328f8d`（原 `42e3ec88…`） |
+
+### 折叠方式（层叠语义不变）
+
+| 改动 | 结果 |
+|---|---|
+| 结构注释 3 行 → 2 行 | 保留 D-209/T-0011「no article/wrapper，detail 节点是 section.agent-session 内 form.lead-composer 的直接兄弟」与 D-210/D-214「结果带是 history bar 之后的窗格直接子节点、仅 Session 页签」两条语义 |
+| 删除独立 D-214 注释行与独立 `.agent-command-result[hidden] { display: none; }` 行 | −2 行；隐藏语义转移到已有选择器行 |
+| `.agent-command-history-menu[hidden] { display: none; }` → `.agent-command-history-menu[hidden], .agent-command-result[hidden] { display: none; }` | −1 行；history menu 的 `[hidden]` 规则仍在（共享同一 `display:none` 声明），`.agent-command-result[hidden]` 仍强制不绘制、不占位 |
+
+### 保留的语义 / 不变量
+
+- 会话页签可见性：JS 仍 `node.hidden = !historyAllowed()` 与 `if (resultBand) resultBand.hidden = !isSessionDetail(kind)`；CSS `[hidden]` 规则仍生效，只是与 history menu 共用声明。
+- D-214 顺序与无结果移除：`historyBar.after(node)` 锚点、`replaceDetailNodes → replaceResultNode → renderMarkdownInto` 顺序、`commandResultMarkup()` 无结果返回空串与 `replaceResultNode('')` 清理均未改动（本次 JS 文件零改动）。
+- D-204 `.agent-detail-history-bar[hidden] { display: none; }` 原样保留；history bar / menu 的 `[hidden]` 规则均未删除。
+- `.agent-command-result` 的 `max-height:160px` / `overflow:auto` 与 `.is-markdown` 规则原样保留；无视觉 token 变化。
+- 三个测试的字符串 pin 从旧的两条独立规则改为合并选择器行，断言的仍是「结果带 `[hidden]` ⇒ `display:none`」。
+
+### 门禁（本轮亲跑）
+
+| 门禁 | 结果 |
+|---|---|
+| `pnpm test` | **PASS** — 145 文件 / 951 测试通过（首轮 2 个精确字符串 pin 失败，更新 `t0017` / `t0008` / `ui38` 三个测试后复跑全绿） |
+| `pnpm typecheck` | **PASS** — `tsc -p tsconfig.json --noEmit`，退出码 0 |
+| `pnpm build` | **PASS** — `tsc` + `copy-renderer-contracts.mjs`，退出码 0 |
+| `pnpm check` | **PASS** — version / layout / granularity / src-layout / shared navigation / role-contracts 全通过；24 项既有 WARN（G3:7 G6:4 G7:1），无新增 |
+
+### 约束与剩余风险
+
+- 未 rebaseline：2061 是 T-0011 既有基线，不是新设基线。
+- T-0017 仍为 open；批注 `ann-mwvud58z-288d417a` 仍为 open；L5（真实 GUI）/ L6（用户点检）与新评审仍由 Lead 安排。
+- 未改动 `agent-detail-content.js`、`todo/decisions.md`、`docs/` 或任何评审文件。
+
+**Decision:** 以合并选择器行 + 压缩注释的方式把 `shell.css` 折回 2061 行，保留 D-210/D-214 的结果带语义与 D-204 历史栏/菜单隐藏规则；同步更新三个测试的字符串 pin，不 rebaseline、不关闭 T-0017。
+
+**Why:** L12 对存量文件只许减不许增，dev-review 已把 +3 行登记为偏差；机器门禁不覆盖 CSS 不代表契约豁免。合并 `[hidden]` 选择器既不改变层叠结果，也不触碰 JS 与判定基线，是可回退的最小修复（回退 = revert `227ca2e`）。
