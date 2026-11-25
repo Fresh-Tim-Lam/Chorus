@@ -69,3 +69,17 @@
 - `.agent-detail-content` 自身 `overflow:auto`；历史栏虽在 Session 滚动区之外并设 `flex:0 0 auto`，但若整页滚动，它仍可能随时间滚出视口。是否需要 sticky 固定到页顶属视觉决策，未在本批实现，点检时确认。
 - 历史栏仅在 Lead 详情页出现；非 Lead 无历史命令故不渲染空控件。若用户希望所有 Agent 页都显示该栏，属新需求，需另立决策。
 - 本实现**未**引用 T-0006 的任何评审 approve；提交只含本证据目录、`src` 两个产品文件与 `tests/unit` 三个测试文件。
+
+---
+
+## 提交后追加（2026-11-25T13:19:00+08:00）
+
+> append-only：上方记录保留原样；本节在提交完成后补记可证提交身份与暂存区范围。
+
+| 项 | 值 |
+|---|---|
+| 实现提交（短 / 完整） | `b49082d` / `b49082dafa4a23241c986ee59ae9319aeeec5ff5` |
+| 提交标题 | `feat(ui): put history dropdown in standalone bar below agent detail tabs (D-203)` |
+| `Decision:` / `Why:` | 均存在于提交正文（tabs 下方独立栏、Session 滚动区外、圆角矩形按钮、点击展开、行切换单一详情、一屏一命令、T-0006 评审不作批准 / 用户 ann-mwvo1ryu-622d5565 明确页面层级位置，D-203 覆盖 D-202 的 Session 内顶栏） |
+| 提交范围核验 | `git diff --cached --name-only` 仅含 7 个文件：`src/desktop/renderer/shell/content/agent-detail-content.js`、`src/desktop/renderer/shell/shell.css`、`tests/unit/t0006-history-topbar.test.ts`、`tests/unit/ui38-agent-session.test.ts`、`tests/unit/t0007-history-bar-below-tabs.test.ts`、`evidence/AGENT-UI-ANNOTATIONS-001/t0007-history-bar-below-tabs.md`、`evidence/AGENT-UI-ANNOTATIONS-001/README.md`；未夹带工作区中其他 agent 的改动 |
+| 提交后状态 | 产品代码与测试文件未再改动；本追加仅更新证据文件 |
