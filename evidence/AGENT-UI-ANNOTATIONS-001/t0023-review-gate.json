@@ -1,0 +1,47 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0023",
+  "decision": "D-220",
+  "annotation": "ann-mwvzqi4i-3fc3ec2c",
+  "status": "reviews-complete-after-js-ratchet-split-l5-l6-outstanding",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve-with-js-ratchet-deviation", "file": ".chorus/reviews/REV-T-0023-dev-reviewer.md" },
+    { "role": "dev-reviewer-js-recheck", "verdict": "approve", "file": ".chorus/reviews/REV-T-0023-dev-reviewer-js-recheck.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0023-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0023-visual-designer.md" }
+  ],
+  "implementation": { "commit": "066317eb92d3f00ff2f6928e802cbde3a03cd5bf" },
+  "ratchetFix": {
+    "commit": "9cc5fbfb93973b600c0b18aa4c3e8721eddc669d",
+    "agentDetailLines": 268,
+    "newModuleLines": 58,
+    "rebaseline": false
+  },
+  "gates": {
+    "pnpm test": "147 files / 975 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; 24 pre-existing WARN, no new row"
+  },
+  "confirmed": [
+    "history dropdown hover shows read-only opaque detail popover",
+    "exactly 8 evidence-only fields, absent data is 未记录",
+    "no fabricated thinking/tool/unknown fields",
+    "separate detail portal and no click interception",
+    "D-204..D-219 invariants preserved"
+  ],
+  "outstanding": [
+    "验收 L5 real GUI scenario",
+    "验收 L6 user point-check for D-220",
+    "Lead closure of T-0023 and annotation"
+  ],
+  "l6Focus": [
+    "hover show and hide on leave/focusout",
+    "popover placement in normal and short windows",
+    "no click interception",
+    "120-char truncation legible",
+    "未记录 for absent fields",
+    "toggle-close reliance on hover-out"
+  ],
+  "note": "JS at 268 lines after split; content G3 direct-source detail 7->8 disclosed, total WARN unchanged."
+}
