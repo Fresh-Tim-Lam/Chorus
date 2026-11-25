@@ -64,6 +64,14 @@
 
 ---
 
-## 提交后追加（待提交完成后补记）
+## 提交后追加（2026-11-25T13:58+08:00）
 
 > append-only：上方记录保留原样；本节仅补记可证提交身份与暂存区范围。
+
+| 项 | 值 |
+|---|---|
+| 实现提交（短 / 完整） | `648dd9c` / `648dd9cb901df881f192d0682b8e34d04ed53b4e` |
+| 提交标题 | `fix(ui): replace portaled history menu on re-render and hide all menus on close (T-0009 N1)` |
+| `Decision:` / `Why:` | 均存在于提交正文：用 `replaceChildren` 取代 `appendChild` 并在关闭时遍历隐藏 portal 全部菜单 / 轮询重渲染残留重复可见菜单与 id/ARIA，点击外部/Escape 后与 `aria-expanded=false` 不一致 |
+| 提交范围核验 | `git show --pretty=format: --name-only HEAD` 仅含 5 个文件：本目录 `README.md` 与本文件、产品 JS、新增 `t0009-n1-portal-menu-lifecycle.test.ts`、更新断言的 `t0009-overlay-popover-same-level-detail.test.ts`；未夹带工作区其他 agent 的改动 |
+| 提交后状态 | 产品代码与测试文件未再改动；本追加只更新证据文件本身，T-0009 仍未 complete |
