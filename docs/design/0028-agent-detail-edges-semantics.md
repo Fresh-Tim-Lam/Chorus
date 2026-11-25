@@ -1,10 +1,22 @@
 # 0028 — Agent 详情入边/出边语义澄清（T-0014 / D-212）
 
-> **状态**：澄清稿（clarification-only，2026-11-25）；**未采纳为行为/数据变更，不含实现**，D-212/T-0014 不在本文关闭。
+> **状态**：澄清稿（clarification-only，2026-11-25）；**未采纳为行为/数据变更，不含实现**，D-212/T-0014 不在本文关闭。**D-216 用户拍板（2026-11-25）已在本文「决策落地：D-216」节记录：有真实数据源前隐藏 `detail-edges` 入边/出边，作为当前选定行为（原候选表与开放问题保留为历史）。本文仍不含实现，不声称已上线。**
 > **日期**：2026-11-25
 > **背景**：用户批注 `ann-mwvujt9t-99d06c58`（2026-11-25 16:13，对象 `div.detail-edges`）：「这个的表示的内容意义是什么，看上去里面还是占位，我觉得它可以在很多地方表示，比如团队架构图，比如协议库啥的，不清楚」。D-212 登记于 [`../../todo/decisions.md`](../../todo/decisions.md)，读源码事实见 [`../../evidence/AGENT-UI-ANNOTATIONS-001/annotation-d212-edge-semantics.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/annotation-d212-edge-semantics.md)。
 > **读者**：Lead、用户（L6 点检）、需求/设计/架构角色、dev-implementer、dev-reviewer。
 > **关联**：[`0016-architecture-visualization-in-chorus.md`](0016-architecture-visualization-in-chorus.md)（团队架构投影提案，非现状）、[`0024-agent-session-detail.md`](0024-agent-session-detail.md)（同一详情面板的会话语义）、[`../../src/desktop/renderer/shell/content/agent-detail-content.js`](../../src/desktop/renderer/shell/content/agent-detail-content.js)、[`../../src/desktop/renderer/shell/architecture/architecture-catalog.js`](../../src/desktop/renderer/shell/architecture/architecture-catalog.js)、[`../../src/desktop/renderer/shell/architecture/architecture-page.js`](../../src/desktop/renderer/shell/architecture/architecture-page.js)。
+
+## 决策落地：D-216（2026-11-25，用户拍板）—— 当前选定行为
+
+> 本节 append-only，记录已生效的用户裁决；上文「当前事实 / 边界」与下文「候选未来含义 / 约束 / 开放问题」原文保留为历史与推导过程。D-216 登记见 [`../../todo/decisions.md`](../../todo/decisions.md)；D-212 原话与只读核对见 [`../../evidence/AGENT-UI-ANNOTATIONS-001/annotation-d212-edge-semantics.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/annotation-d212-edge-semantics.md)。
+
+- **选定行为（不是候选，是当前决定）**：在 Agent 详情 UI 中**隐藏** `div.detail-edges` 的入边 / 出边，直到出现带 `source` / `generatedAt`（或 `version`）/`evidenceRef` 的真实数据源为止。
+- 隐藏期间**不展示** `BASE_EDGES` 声明式示意边，也**不**用「declared · 示意 · 非实时」标签把它们继续摆在详情面板里；用户已明确选择「先隐藏比打标签更干净」。
+- 这不改变上文「当前事实」：`agent-detail-content.js` / `architecture-catalog.js` 的声明式示意边仍存在于代码与架构页；本决定只约束 **Agent 详情** 的展示行为，不判定 0016 团队架构页，也不接任何新数据源。
+- 「隐藏」不等于「没有关系」；缺数据仍按 0023 / 0024 纪律写「未记录 / 未接入」，不得把隐藏解读为否定事实。
+- 下文候选表 D「未接入即隐藏」由此从**候选**升为**已选当前行为**（表内已就地标注）；原开放问题 1 由 D-216 裁决为 D。
+- 本文仍为设计 / 决策记录：实际隐藏 DOM 与补测试属实现任务，需设计评审 + L5 / L6；**不声称已上线**，也不在本轮关闭 D-212 / T-0014 的批注状态（由 Lead 按用户点检收口）。
+- 后续若接入真实源（团队架构投影 B 或协议契约 C），须另立 ADR 并满足下文「任一真实语义所需的最小数据绑定」，不得借 D-216 的隐藏直接复活示意边。
 
 ## 职责
 
@@ -43,7 +55,7 @@ P0 用一份静态 declared catalog，让架构页和 Agent 详情在「没有�
 | A 保留示意 + 标注来源 | 仍为 declared 示例边，仅在 UI 明示「declared · 示意 · 非实时」 | 现有 `BASE_EDGES` | 都不是，只消除误解 | 最小文案任务 + L6 点检 |
 | B 团队架构投影 | 角色/成员间**聚合**协作关系（派发/评审/写域协作） | 0016 的 `arch/generated/team.cvn.yaml`（由 workspace/board/dispatch-log 生成，带 `generatedAt` 与陈旧提示） | 「团队架构图」 | 0016 Q1–Q7 裁决 + 生成器落地 + `agentId`↔成员节点映射 + 新 ADR |
 | C 协议/消息契约 | 角色间有 id/版本/证据的消息或工具契约（把 command/review/delegate/result 升级为受管协议边） | 未来 tools/protocol 注册表（D-213 可能产出） | 「协议库」 | 先定义协议清单 schema 与 owner；D-213 结论；新 ADR |
-| D 未接入即隐藏 | 无真实源时不显示边或显示「未接入」 | 无 | 避免占位误导 | 用户/L6 裁决 + 实现任务 |
+| D 未接入即隐藏〔**D-216 已选为当前行为**；原表保留为历史〕 | 无真实源时不显示边或显示「未接入」 | 无 | 避免占位误导 | 用户/L6 裁决 + 实现任务 |
 
 B 与 C 不得合并：D-213 明确先 tools、后协议测试团队架构；两者的数据源与 owner 不同。任何候选落地都须新 ADR + 评审 + L6，不得在本轮顺带实现。
 
@@ -71,7 +83,7 @@ B 与 C 不得合并：D-213 明确先 tools、后协议测试团队架构；两
 
 ## 开放问题
 
-1. 保留 declared 示意并在 UI 标注来源（A），还是真实源接入前隐藏边（D）？需用户/L6 裁决。
+1. ~~保留 declared 示意并在 UI 标注来源（A），还是真实源接入前隐藏边（D）？需用户/L6 裁决。~~ **已由 D-216 裁决：选 D（有真实源前隐藏）；本行保留为历史。**
 2. 若选团队架构图（B）：是否直接复用 0016 生成物的聚合边？`agentId` 与成员节点如何映射，family 级节点是否需要在详情显示边？
 3. 若选协议库（C）：边是「角色间消息契约」还是「工具/能力调用」？D-213 的 tools-first 是否会产出可绑定的协议清单？当前仓库无协议库数据源。
 4. `command/review/delegate/decision/scope/result/data` 这套 type 词表是否要固化为受管枚举，以免被读成运行时事件类型？
@@ -83,3 +95,4 @@ B 与 C 不得合并：D-213 明确先 tools、后协议测试团队架构；两
 | 日期 | 变更 |
 |---|---|
 | 2026-11-25 | 初版：只读核对 catalog/渲染代码，区分 declared 示意与团队架构/协议库候选语义；不含实现（T-0014 / D-212，design-lead）。 |
+| 2026-11-25 | 应用 D-216（design-lead，T-0016）：将「有真实数据源前隐藏 detail-edges 入边/出边」记为**当前选定行为**（非候选）；候选 D 提升为已选、开放问题 1 标记已裁决；原候选表与开放问题保留为历史，不含实现、不声称已上线。 |
