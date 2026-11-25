@@ -55,6 +55,7 @@
 
 > 说明：`shell.css` 通过折叠 `.detail-fields` / `.detail-fields > div` 两条规则腾出 13 行后加入 tools 样式，净减 3 行；既有会话/历史/结果带 CSS 规则与 `[hidden]` 语义未改。
 > 未跑 L5 真实 GUI / L6 用户点检；本轮结论来自导出 markup、源码与 CSS 静态 pin，非截图或像素实测。
+> 实现提交：`e243c756e522ccd804598a1cd0287aad54a826bb`（代码 + 测试 + 本证据首版，含 Decision/Why）。本行按同目录 append-only 先例在提交后补记，哈希指向已落库实现提交，不改写历史。
 
 ## 未决风险
 
