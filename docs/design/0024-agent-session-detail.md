@@ -93,6 +93,12 @@ D-208（用户批注 ann-mwvs0is0-93676e3c）：
 下拉列表必须不透明背景；
 不得依赖可能透明的 --color-bg-panel；
 需测试 pin 背景属性。
+
+D-209（用户批注 ann-mwvt2cwk-2caa718c）：
+article.agent-command 的“内部内容”也要与输入框同层；
+可见内容节点直接放在 section.agent-session；
+form.lead-composer 与内容节点并列；
+article 包装本身取消。
 ```
 
 ## 依赖

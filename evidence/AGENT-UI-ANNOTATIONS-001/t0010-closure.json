@@ -1,0 +1,25 @@
+{
+  "schema": "chorus/task-closure/v1",
+  "id": "T-0010",
+  "decisions": ["D-207", "D-208"],
+  "status": "completed",
+  "acceptanceBasis": "user deleted both D-207/D-208 annotations (ann-mwvs066x-fb688ad8, ann-mwvs0is0-93676e3c) after implementation; treated as L6 acceptance of those two annotation items",
+  "evidence": [
+    ".chorus/reviews/REV-T-0010-dev-reviewer.md",
+    ".chorus/reviews/REV-T-0010-dev-reviewer-evidence-recheck.md",
+    ".chorus/reviews/REV-T-0010-design-lead.md",
+    ".chorus/reviews/REV-T-0010-visual-designer.md",
+    "evidence/AGENT-UI-ANNOTATIONS-001/t0010-review-gate.json"
+  ],
+  "gates": {
+    "pnpm test": "143 files / 940 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass"
+  },
+  "boundaries": [
+    "L5 real GUI was not automated by agents",
+    "acceptance inferred from user deleting the two annotations rather than typing an explicit OK",
+    "active-state translucent button and adjacent hairlines were disclosed and not separately challenged before annotation deletion"
+  ]
+}
