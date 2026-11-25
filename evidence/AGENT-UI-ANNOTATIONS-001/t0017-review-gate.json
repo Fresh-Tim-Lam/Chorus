@@ -1,0 +1,44 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0017",
+  "decisions": ["D-210", "D-214"],
+  "annotation": "ann-mwvud58z-288d417a",
+  "status": "reviews-complete-after-l12-fix-l5-l6-outstanding",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve-with-css-ratchet-deviation", "file": ".chorus/reviews/REV-T-0017-dev-reviewer.md" },
+    { "role": "dev-reviewer-l12-recheck", "verdict": "approve", "file": ".chorus/reviews/REV-T-0017-dev-reviewer-l12-recheck.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0017-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0017-visual-designer.md" }
+  ],
+  "implementation": { "commit": "72f76c4a7b486a6dfda9661c3bb62e9022aa51f8" },
+  "l12Fix": { "commit": "227ca2e3aa0d924e5480f8c42a5667e4584766bb", "cssLines": 2061, "rebaseline": false },
+  "gates": {
+    "pnpm test": "145 files / 951 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; pre-existing WARN only"
+  },
+  "confirmed": [
+    "result band is a direct child of the detail pane root after tabs+history bar and before panels",
+    "session-tab-only visibility",
+    "no result band when no result",
+    "markdown rendering and bounded scroll preserved",
+    "one-screen-one-command and D-204..D-209 preserved"
+  ],
+  "outstanding": [
+    "验收 L5 real GUI scenario",
+    "验收 L6 user point-check for D-210/D-214",
+    "Lead closure of T-0017 and annotation"
+  ],
+  "l6Focus": [
+    "pane direct-child placement",
+    "tabs → history → result → panels order",
+    "session tab visibility",
+    "no-result removal",
+    "long result scroll and markdown",
+    "history/poll sync",
+    "opaque non-shifting dropdown",
+    "failed commands show error content in result band"
+  ],
+  "note": "Prior placement approvals are superseded by D-210/D-214."
+}
