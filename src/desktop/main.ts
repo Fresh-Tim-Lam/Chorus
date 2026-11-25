@@ -20,7 +20,7 @@ import type { EnsuredDaemon } from '../daemon/lifecycle/daemon-control.js';
 import { createDaemonWatchdog, createDesktopAppOptions, logShellCloseDaemonState, startDesktopDaemon, type DaemonWatchdog, type DesktopAppOptions } from './daemon/daemon-session.js';
 import { bootstrapDesktopAppLifecycle } from './app/app-bootstrap.js';
 import { captureAndVerifyStartup } from './app/startup-check.js';
-import { daemonUrl, loadInitialWindow } from './app/startup-navigation.js';
+import { daemonUrl, loadInitialWindow, writeDiagnostic } from './app/startup-navigation.js';
 import { installDecisionsControlPlane } from './control-plane/install.js';
 
 const APP_NAME = 'Chorus';
@@ -147,7 +147,7 @@ async function run(): Promise<void> {
       watchdog?.stop();
       void logShellCloseDaemonState({ workspaceRoot, log: desktopOptions.log }).finally(() => app.quit());
     });
-    const loaded = await loadInitialWindow({ window, url: daemonUrl(daemon.info), ensure: async () => { const ensured = await startDesktopDaemon(desktopOptions); daemon = ensured; return ensured; }, log: (message) => console.log(message) });
+    const loaded = await loadInitialWindow({ window, url: daemonUrl(daemon.info), ensure: async () => { const ensured = await startDesktopDaemon(desktopOptions); daemon = ensured; return ensured; }, log: (message) => writeDiagnostic((line) => console.log(line), message) });
     await captureAndVerifyStartup({
       window,
       daemonInfo: daemon.info,

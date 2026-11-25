@@ -9,6 +9,7 @@ import {
   isRecoverableNavigationError,
   loadInitialWindow,
   NavigationStartupError,
+  writeDiagnostic,
   type NavigationWindowLike,
 } from '../../src/desktop/app/startup-navigation';
 
@@ -123,6 +124,43 @@ describe('EXP-002 B4 / task-219 启动导航', () => {
       attempts: 1,
       ensure: async () => { throw new Error('should not be called'); },
     })).rejects.toBeInstanceOf(NavigationStartupError);
+  });
+
+  it('EPIPE 日志 sink 不冒泡：failures/events 仍捕获、load 日志不抛，非 EPIPE 仍抛出', async () => {
+    const log = (_line: string): void => {
+      throw Object.assign(new Error('write EPIPE'), { code: 'EPIPE' });
+    };
+
+    const fake = fakeWindow(async () => undefined);
+    const diagnostics = attachNavigationDiagnostics(fake.window, log);
+    expect(() => fake.listeners.get('did-fail-load')?.(null, -3, 'ERR_ABORTED', 'http://127.0.0.1:5178/', true)).not.toThrow();
+    expect(() => fake.listeners.get('did-start-navigation')?.(null, 'http://127.0.0.1:5178/', false, true)).not.toThrow();
+    expect(diagnostics.failures).toHaveLength(1);
+    expect(diagnostics.failures[0]).toMatchObject({ code: -3, description: 'ERR_ABORTED', isMainFrame: true });
+    expect(diagnostics.events.some((line) => line.includes('nav fail-load') && line.includes('ERR_ABORTED'))).toBe(true);
+    diagnostics.cleanup();
+
+    const retry = fakeWindow(async () => {
+      if (retry.loads.length === 1) {
+        retry.listeners.get('did-fail-load')?.(null, -3, 'ERR_ABORTED', 'http://127.0.0.1:5178/', true);
+        throw aborted();
+      }
+      return undefined;
+    });
+    const result = await loadInitialWindow({
+      window: retry.window,
+      url: 'http://127.0.0.1:5178',
+      log,
+      retryDelayMs: 0,
+      attempts: 2,
+      ensure: async () => ({ info: { host: '127.0.0.1', port: 5179 } }),
+    });
+    expect(result).toMatchObject({ attempts: 2, url: 'http://127.0.0.1:5179' });
+    expect(result.failures).toHaveLength(1);
+
+    expect(() => writeDiagnostic(() => { throw new Error('disk full'); }, 'x')).toThrow('disk full');
+    const main = read('src/desktop/main.ts');
+    expect(main).toContain('log: (message) => writeDiagnostic((line) => console.log(line), message)');
   });
 
   it('真实失败（URL 非法）不重试、不 ensure', async () => {

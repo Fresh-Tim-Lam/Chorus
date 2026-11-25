@@ -78,6 +78,23 @@ function eventText(url: unknown, extra = ''): string {
   return `${value}${extra ? ` ${extra}` : ''}`;
 }
 
+/** 只把 stdio 管道被关闭（EPIPE）判为可忽略的日志故障；其它异常照常抛出，不得掩盖真实缺陷。 */
+export function isBrokenPipeError(error: unknown): boolean {
+  const value = error as { code?: unknown; errno?: unknown; message?: unknown } | null;
+  if (!value || typeof value !== 'object') return false;
+  if (value.code === 'EPIPE' || value.errno === 'EPIPE') return true;
+  return /EPIPE|broken pipe/i.test(String(value.message ?? ''));
+}
+
+/** 诊断写入注入 sink；EPIPE 时静默失败，绝不冒泡到 WebContents 事件循环或导航重试流程。 */
+export function writeDiagnostic(log: (message: string) => void, message: string): void {
+  try {
+    log(message);
+  } catch (error) {
+    if (!isBrokenPipeError(error)) throw error;
+  }
+}
+
 /** 绑定日志；返回的 failures 是主 frame 的 did-fail-load 记录，供最终错误信息使用。 */
 export function attachNavigationDiagnostics(window: NavigationWindowLike, log: (message: string) => void = () => undefined): NavigationDiagnostics {
   const webContents = window.webContents;
@@ -86,8 +103,9 @@ export function attachNavigationDiagnostics(window: NavigationWindowLike, log: (
   const listeners: Array<[string, (...args: any[]) => void]> = [];
   const record = (event: string, message: string): void => {
     const line = `[chorus-desktop] nav ${event}: ${message}`;
+    // 诊断先落到内存，再写可能已损坏的 stdio sink：管道断了也不能丢真实导航证据。
     events.push(line);
-    log(line);
+    writeDiagnostic(log, line);
   };
   const add = (event: string, listener: (...args: any[]) => void): void => {
     if (typeof webContents.on !== 'function') return;
@@ -154,24 +172,24 @@ export async function loadInitialWindow(options: LoadInitialWindowOptions): Prom
   let attempted = 0;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     attempted = attempt;
-    log(`[chorus-desktop] load attempt ${attempt}/${attempts}: ${currentUrl}`);
+    writeDiagnostic(log, `[chorus-desktop] load attempt ${attempt}/${attempts}: ${currentUrl}`);
     try {
       await withTimeout(options.window.webContents.loadURL(currentUrl), attemptTimeoutMs);
-      log(`[chorus-desktop] load ok attempt=${attempt} url=${currentUrl} failures=${diagnostics.failures.length}`);
+      writeDiagnostic(log, `[chorus-desktop] load ok attempt=${attempt} url=${currentUrl} failures=${diagnostics.failures.length}`);
       return { url: currentUrl, attempts: attempt, failures: diagnostics.failures };
     } catch (error) {
       const described = describeNavigationError(error);
       last = { code: described.code, message: described.message };
-      log(`[chorus-desktop] load failed attempt=${attempt}/${attempts} code=${described.code} recoverable=${described.recoverable} url=${currentUrl}: ${described.message}`);
+      writeDiagnostic(log, `[chorus-desktop] load failed attempt=${attempt}/${attempts} code=${described.code} recoverable=${described.recoverable} url=${currentUrl}: ${described.message}`);
       if (!described.recoverable || attempt >= attempts) break;
       if (options.ensure) {
         try {
           const ensured = await options.ensure();
           const nextUrl = daemonUrl(ensured.info);
-          if (nextUrl !== currentUrl) log(`[chorus-desktop] daemon endpoint changed during retry: ${currentUrl} -> ${nextUrl}`);
+          if (nextUrl !== currentUrl) writeDiagnostic(log, `[chorus-desktop] daemon endpoint changed during retry: ${currentUrl} -> ${nextUrl}`);
           currentUrl = nextUrl;
         } catch (ensureError) {
-          log(`[chorus-desktop] daemon ensure failed before retry: ${ensureError instanceof Error ? ensureError.message : String(ensureError)}`);
+          writeDiagnostic(log, `[chorus-desktop] daemon ensure failed before retry: ${ensureError instanceof Error ? ensureError.message : String(ensureError)}`);
         }
       }
       await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
