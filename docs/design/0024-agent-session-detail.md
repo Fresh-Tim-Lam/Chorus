@@ -83,6 +83,16 @@ D-206（用户新批注 ann-mwvotsyh-7c04c8e5）：
 命令详情与输入框同层；
 article.agent-command 与 form.lead-composer 同处 section.agent-session；
 不再套 .agent-command-shell/.agent-command-list 等额外外包容器。
+
+D-207（用户批注 ann-mwvs066x-fb688ad8）：
+历史栏样式与页签栏一致；
+按钮保持圆角矩形；
+不再使用独立 boxed 按钮外观。
+
+D-208（用户批注 ann-mwvs0is0-93676e3c）：
+下拉列表必须不透明背景；
+不得依赖可能透明的 --color-bg-panel；
+需测试 pin 背景属性。
 ```
 
 ## 依赖
