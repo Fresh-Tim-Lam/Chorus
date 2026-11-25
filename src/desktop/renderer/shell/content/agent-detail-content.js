@@ -48,6 +48,16 @@ const resultOf = (command) => {
   return typeof value === 'object' && typeof value.message === 'string' ? value.message : JSON.stringify(value);
 };
 
+/** D-220/T-0023: the ONLY recorded CommandRecord/CommandResult fields surfaced to hover; absent → 未记录. No thinking/tool fields exist in the contracts, so none are synthesized. */
+const NOT_RECORDED = '未记录';
+const recorded = (value) => (value === undefined || value === null || value === '' ? NOT_RECORDED : String(value));
+const summary = (value, max = 120) => { const text = recorded(value); return text.length <= max ? text : `${text.slice(0, max)}…`; };
+export function historyDetailFields(command) {
+  const result = command?.result && typeof command.result === 'object' ? command.result : null, err = result?.error && typeof result.error === 'object' ? result.error : null, raw = result?.result, ts = command?.ts;
+  const resultText = typeof raw === 'string' ? raw : (typeof raw?.message === 'string' ? raw.message : (typeof err?.message === 'string' ? err.message : undefined)), time = typeof ts === 'number' || typeof ts === 'string' ? formatTime(ts) : NOT_RECORDED;
+  return [['id', recorded(command?.id)], ['status', recorded(result?.status ?? command?.status)], ['时间', time === '—' ? NOT_RECORDED : time], ['actor', recorded(command?.actor)], ['命令摘要', summary(command?.text)], ['结果摘要', summary(resultText)], ['错误类别', recorded(err?.category)], ['耗时', typeof result?.durationMs === 'number' ? `${result.durationMs} ms` : NOT_RECORDED]].map(([label, value]) => ({ label, value }));
+}
+export function historyDetailMarkup(command) { return `<div class="agent-command-history-detail" data-testid="agent-command-history-detail" role="tooltip" data-command-id="${escapeHtml(recorded(command?.id))}">${historyDetailFields(command).map(({ label, value }) => `<div class="agent-command-history-detail-field"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join('')}</div>`; }
 /** D-209/T-0011: detail emitted as FLAT siblings — no article/shell/list wrapper. The head owns the single-command identity; every emitted node carries data-agent-command-part so the whole detail can be replaced in place. D-210 lifts the result node out to the pane-level result band. */
 function commandDetailNodes(command, detail = false) {
   const status = statusOf(command), label = STATUS_LABEL[status] ?? status, completed = command.result?.completedAt;
@@ -95,11 +105,24 @@ function mountLeadSession(element, { isDisposed, activeDetail = () => 'session' 
   portal.className = 'agent-command-history-portal';
   portal.dataset.testid = 'agent-command-history-portal';
   document.body.appendChild(portal);
-  let menu = null, toggle = null, pollTimer = null, pollCommandId = null, inFlight = false, selectedCommandId = null, currentCommands = [], historyOpen = false;
+  const detailPortal = document.createElement('div'); detailPortal.className = 'agent-command-history-detail-portal'; detailPortal.dataset.testid = 'agent-command-history-detail-portal'; document.body.appendChild(detailPortal);
+  let menu = null, toggle = null, pollTimer = null, pollCommandId = null, inFlight = false, selectedCommandId = null, currentCommands = [], historyOpen = false, detailRowId = null;
   const historyAllowed = () => isSessionDetail(activeDetail());
   const setStatus = (text, kind = '') => { if (!statusHost) return; statusHost.textContent = text; statusHost.dataset.kind = kind; };
   const placeMenu = () => { if (!menu || !toggle) return; const rect = toggle.getBoundingClientRect(); menu.style.top = `${rect.bottom + 4}px`; menu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - 240))}px`; };
-  const closeHistory = () => { historyOpen = false; for (const node of portal.querySelectorAll('[data-testid="agent-command-history-menu"]')) node.hidden = true; if (menu) menu.hidden = true; toggle?.setAttribute('aria-expanded', 'false'); };
+  /** D-220: hover detail is an additive fixed overlay; it never selects a command or touches the composer. */
+  const hideDetail = () => { detailRowId = null; detailPortal.replaceChildren(); };
+  const placeDetail = (row) => {
+    const id = row.getAttribute('data-archive-command');
+    if (detailRowId === id && detailPortal.firstElementChild) return;
+    const command = currentCommands.find((item) => item?.id === id);
+    if (!command) return hideDetail();
+    detailRowId = id; detailPortal.innerHTML = historyDetailMarkup(command);
+    const popover = detailPortal.firstElementChild, rect = row.getBoundingClientRect(), width = popover.offsetWidth || 280, height = popover.offsetHeight || 180;
+    const left = rect.right + 8 + width <= window.innerWidth ? rect.right + 8 : Math.max(8, rect.left - width - 8), top = Math.max(8, Math.min(rect.top, window.innerHeight - height - 8));
+    popover.style.top = `${top}px`; popover.style.left = `${left}px`;
+  };
+  const closeHistory = () => { historyOpen = false; hideDetail(); for (const node of portal.querySelectorAll('[data-testid="agent-command-history-menu"]')) node.hidden = true; if (menu) menu.hidden = true; toggle?.setAttribute('aria-expanded', 'false'); };
   /** D-209/T-0011: replace the session-side flat detail nodes in place, before the composer. D-210: the pane-level result band is scoped OUT of this sweep. */
   const replaceDetailNodes = (html) => { if (!form || !session) return; for (const node of session.querySelectorAll('[data-agent-command-part]')) node.remove(); const template = document.createElement('template'); template.innerHTML = html; for (const node of Array.from(template.content.children)) { node.setAttribute('data-agent-command-part', ''); form.before(node); } };
   /** D-210/D-214: the result band is a direct pane child after the history bar, before the panels; no result removes it entirely (no empty-state band). */
@@ -112,7 +135,7 @@ function mountLeadSession(element, { isDisposed, activeDetail = () => 'session' 
     const older = rows.filter((command) => command.id !== current?.id).reverse();
     historyBar.innerHTML = historyBarMarkup(older, historyOpen);
     toggle = historyBar.querySelector('[data-testid="agent-command-history-toggle"]');
-    menu = historyBar.querySelector('[data-testid="agent-command-history-menu"]');
+    menu = historyBar.querySelector('[data-testid="agent-command-history-menu"]'); hideDetail();
     if (menu) { portal.replaceChildren(menu); placeMenu(); }
     if (menu) menu.hidden = !historyOpen;
     replaceDetailNodes(commandDetailMarkup(current));
@@ -172,13 +195,20 @@ function mountLeadSession(element, { isDisposed, activeDetail = () => 'session' 
     if (historyOpen) placeMenu();
   };
   const onHistoryKeydown = (event) => { if (!(event.target instanceof Element) || (event.key !== 'Enter' && event.key !== ' ')) return; if (!historyAllowed()) return; const row = event.target.closest('[data-archive-command]'); if (row) { event.preventDefault(); selectArchive(row); } };
+  const onHistoryHover = (event) => {
+    if (!(event.target instanceof Element) || !historyOpen || !historyAllowed()) return;
+    const row = event.target.closest('[data-archive-command]');
+    if (row) placeDetail(row); else if (event.target.closest('[data-testid="agent-command-history-menu"]')) hideDetail();
+  };
+  const onHistoryHoverOut = (event) => { if (!(event.target instanceof Element)) return; const row = event.target.closest('[data-archive-command]'); if (row && !row.contains(event.relatedTarget)) hideDetail(); };
   const onDocumentClick = (event) => { if (!historyOpen || !(event.target instanceof Element)) return; if (event.target.closest('[data-testid="agent-command-history-toggle"], [data-testid="agent-command-history-menu"]')) return; closeHistory(); };
   const onDocumentKeydown = (event) => { if (event.key !== 'Escape' || !historyOpen) return; closeHistory(); toggle?.focus(); };
-  const onViewport = () => { if (historyOpen) placeMenu(); };
+  const onViewport = () => { if (historyOpen) placeMenu(); hideDetail(); };
   element.addEventListener('click', onHistoryClick);
   element.addEventListener('keydown', onHistoryKeydown);
   portal.addEventListener('click', onHistoryClick);
   portal.addEventListener('keydown', onHistoryKeydown);
+  portal.addEventListener('mouseover', onHistoryHover); portal.addEventListener('mouseout', onHistoryHoverOut); portal.addEventListener('focusin', onHistoryHover); portal.addEventListener('focusout', onHistoryHoverOut);
   document.addEventListener('click', onDocumentClick);
   document.addEventListener('keydown', onDocumentKeydown);
   window.addEventListener('resize', onViewport);
@@ -195,6 +225,7 @@ function mountLeadSession(element, { isDisposed, activeDetail = () => 'session' 
       portal.removeEventListener('click', onHistoryClick); portal.removeEventListener('keydown', onHistoryKeydown);
       document.removeEventListener('click', onDocumentClick); document.removeEventListener('keydown', onDocumentKeydown);
       window.removeEventListener('resize', onViewport); window.removeEventListener('scroll', onViewport, true);
+      portal.removeEventListener('mouseover', onHistoryHover); portal.removeEventListener('mouseout', onHistoryHoverOut); portal.removeEventListener('focusin', onHistoryHover); portal.removeEventListener('focusout', onHistoryHoverOut); detailPortal.remove();
       portal.remove();
     },
   };

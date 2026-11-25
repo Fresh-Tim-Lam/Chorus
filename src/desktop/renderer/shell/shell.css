@@ -1113,10 +1113,8 @@ body {
 .agent-detail-content {
   overflow: auto;
 }
-
 /* D-209/T-0011: no article/wrapper — detail nodes are direct siblings of form.lead-composer in section.agent-session;
    D-210/D-214/D-219: the result band is a direct pane child after the history bar, session-tab only; it flows naturally and the pane scrolls. */
-
 .agent-command-topbar {
   position: sticky;
   top: 0;
@@ -1130,7 +1128,6 @@ body {
   border-radius: var(--radius-md) var(--radius-md) 0 0;
   background: var(--color-bg-panel);
 }
-
 .agent-command-head {
   display: flex;
   align-items: center;
@@ -1139,25 +1136,21 @@ body {
   color: var(--color-text-tertiary);
   font-size: 10px;
 }
-
 .agent-command-id {
   color: var(--color-text-secondary);
   font-family: var(--font-mono, monospace);
 }
-
 .agent-command-status {
   padding: 1px 5px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border);
   text-transform: uppercase;
 }
-
 .agent-command-status.is-completed { color: var(--color-success, #8fc99a); }
 .agent-command-status.is-failed { color: var(--color-danger, #e07a6a); }
 .agent-command-status.is-running,
 .agent-command-status.is-queued,
 .agent-command-status.is-pending { color: var(--color-highlight); }
-
 .agent-command-head time { margin-left: auto; }
 
 .agent-command-text {
@@ -1206,6 +1199,12 @@ body {
 .agent-command-history-menu[hidden], .agent-command-result[hidden] { display: none; }
 .agent-command-history-row { display: flex; gap: 10px; width: 100%; justify-content: space-between; padding: 5px 8px; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--color-text-tertiary); cursor: pointer; font-size: var(--fs-xs); text-align: left; }
 .agent-command-history-row:hover, .agent-command-history-row:focus-visible { background: var(--state-hover-bg); color: var(--color-text-primary); outline: none; }
+/* D-220/T-0023 hover-only read-only detail: opaque surface above the opaque menu; pointer-events:none keeps hover on the row. */
+.agent-command-history-detail-portal { display: contents; }
+.agent-command-history-detail { position: fixed; z-index: 41; width: 280px; max-width: calc(100vw - 16px); padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-raised); box-shadow: var(--shadow-2); color: var(--color-text-primary); font-size: var(--fs-xs); line-height: 1.5; pointer-events: none; }
+.agent-command-history-detail-field { display: flex; gap: 10px; justify-content: space-between; margin: 2px 0; }
+.agent-command-history-detail-field span { color: var(--color-text-tertiary); }
+.agent-command-history-detail-field strong { max-width: 70%; color: var(--color-text-secondary); font-weight: 600; overflow-wrap: anywhere; text-align: right; }
 
 .agent-command-meta {
   margin-top: 6px;

@@ -25,6 +25,8 @@
 - `t0017-result-band-pane-level.md`：T-0017 按 D-210/D-214 把 `div.agent-command-result` 上提为 `section.content-pane.agent-detail-content` 的直接子节点（历史栏之后、面板之前；仅会话页签可见；无结果直接移除）的实现提交、哈希、门禁与未决风险（append-only；T-0017 未 complete）；
 - `annotation-page-scroll-natural-reply-d219.md`：用户 2026-11-25 18:32 对 T-0017 的否决与新要求登记（D-219：整页签滚动、回复自然铺开）；
 - `t0021-whole-pane-scroll.md`：T-0021 按 D-219 取消结果内部 `max-height/overflow`、由整页签承载垂直滚动的实现提交、哈希、门禁与未决风险（append-only；T-0021 与 T-0017 均未 complete）；
+- `annotation-history-hover-detail-d220.md`：用户 2026-11-25 18:38 新批注登记（D-220：历史下拉项 hover 显示详情悬浮小窗，字段只能来自可证记录）；
+- `t0023-history-hover-detail.md`：D-220 精确字段映射（实现前登记）+ T-0023 实现提交、哈希、门禁与未决风险（append-only；T-0023 未 complete）；
 - 本 README：索引。
 
 ## 边界
