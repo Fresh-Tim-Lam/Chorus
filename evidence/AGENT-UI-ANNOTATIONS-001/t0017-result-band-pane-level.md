@@ -72,6 +72,18 @@
 
 ---
 
-## 提交后追加（待提交完成后补记）
+## 提交后追加（2026-11-25T17:17:00+08:00）
 
 > append-only：上方记录保留原样；本节仅在提交完成后补记可证提交身份与暂存区范围。
+
+| 项 | 值 |
+|---|---|
+| 实现提交（短 / 完整） | `72f76c4` / `72f76c4a7b486a6dfda9661c3bb62e9022aa51f8` |
+| 提交标题 | `feat(ui): lift command result band to pane level (D-210/D-214)` |
+| `Decision:` / `Why:` | 均存在于提交正文：结果节点上提为窗格直接子节点、historyBar.after 锚点、详情清理作用域收窄、data-command-id 绑定、会话页签可见、无结果移除、无 wrapper / 伪 CSS 层级、保留 D-204..D-209 / 用户反复要求「上一层/解放出来」且 D-214 已拍板三项，留在会话区或用 CSS 伪层级会再次被 L6 否决 |
+| 提交范围核验 | `git show --pretty=format: --name-only HEAD`（HEAD=实现提交时）仅含 6 文件：本目录 `README.md` 与本文件、`agent-detail-content.js`、`shell.css`、新增 `t0017` 聚焦测试，以及被 D-210 结构覆盖而更新断言的 `t0011`；未夹带工作区其他 agent 的改动（另 15 个未暂存文件属他人写域） |
+| 提交后状态 | 产品代码与测试文件未再改动；本追加仅更新证据文件本身。 |
+
+**Decision:** 以 append-only 追加可证提交身份与暂存区范围，不改产品代码与测试，不将 T-0017 标记为 complete。
+
+**Why:** 证据须自洽且可追溯（事实源 = `72f76c4` + `git show --name-only`），提交哈希只能在提交后取得；按本目录 T-0011 先例以独立证据提交收口。T-0017 仍为 open；批注 `ann-mwvud58z-288d417a` 仍为 open；L5（真实 GUI）/ L6（用户点检）与新评审仍由 Lead 安排。
