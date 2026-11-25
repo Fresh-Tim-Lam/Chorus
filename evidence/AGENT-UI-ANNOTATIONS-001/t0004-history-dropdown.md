@@ -47,7 +47,7 @@
 
 ### 唯一失败的根因（不得隐藏）
 
-`tests/unit/desktop-ime-001-selectors.test.ts` 读取 `evidence/DESKTOP-IME-001/report.json` 的 `sourceHashes`，断言 `agent-detail-content.js` 的 SHA-256 仍为 `9c14d9a1…`（D-198 记录“诊断未改产品代码”）。T-0004 合法修改该文件后哈希变为 `e24b5bfe…`，因此该钉 stale。`evidence/DESKTOP-IME-001/report.json` 不在本任务写域；放宽该测试会把真实门禁变成假通过（L6），故未修改二者。已即时上报父 agent，需由授权方更新 D-198 报告的 `sourceHashes` 后再重跑 `pnpm test`。
+`tests/unit/desktop-ime-001-selectors.test.ts` 读取 `evidence/DESKTOP-IME-001/report.json` 的 `sourceHashes`，断言 `agent-detail-content.js` 的 SHA-256 仍为 `9c14d9a1…`（D-198 记录“诊断未改产品代码”）。T-0004 合法修改该文件后哈希变为 `e24b5bfe…`，因此该钉 stale。`evidence/DESKTOP-IME-001/report.json` 不在本任务写域；放宽该测试会把真实门禁变成假通过（L6），故未修改二者。已即时上报父 agent；Lead 以 **D-200** 决定保留 D-198 报告快照不变，改由该测试把 pin 与基线 commit `df33996` 的对应文件内容比对（`tests/unit/desktop-ime-001-selectors.test.ts`）。该修复已由 Lead 派给另一 agent，不属于本任务写改范围。
 
 ## 新增测试钉住的约束
 
@@ -60,6 +60,6 @@
 ## 约束 / 剩余风险
 
 - **未完成**：T-0004 未标记 complete；`annotation-ann-mwvj9rxt.md` 保持 open，待 dev-reviewer 验收与用户点检（验收 L5/L6）。
-- **门禁未全绿**：`pnpm test` 因跨任务 stale hash pin FAIL（根因与上，需授权方处理）。
+- **门禁未全绿**：`pnpm test` 因跨任务 stale hash pin FAIL（根因与上；D-200 修复由另一 agent 处理，本任务未覆盖）。
 - 无 DOM 环境（未引入 jsdom/happy-dom）：结构断言基于导出纯函数 `commandListMarkup()` 的真实输出，点击行为断言基于源码 wiring；未在真实 GUI 中验证视觉结果。
 - 设计文档要求“新布局前完成 design-lead / visual-designer 审阅”，未在本次实现中确认完成。
