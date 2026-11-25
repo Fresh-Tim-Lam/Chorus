@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { commandDetailMarkup, sessionMarkup } from '../../src/desktop/renderer/shell/content/agent-detail-content.js';
+import { commandDetailMarkup, commandResultMarkup, sessionMarkup } from '../../src/desktop/renderer/shell/content/agent-detail-content.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const readSource = (file: string): string => readFileSync(path.join(repoRoot, 'src', 'desktop', 'renderer', file), 'utf8');
@@ -16,20 +16,20 @@ const topLevelDetailClasses = (markup: string): string[] =>
   (markup.match(/<(?:header|div)\b[^>]*class="agent-command-[^"]+"/g) ?? [])
     .map((tag) => /class="(agent-command-[^"]+)"/.exec(tag)?.[1] ?? '');
 
-describe('T-0011 / D-209 command detail inner content is same-level with the composer', () => {
+describe('T-0011 / D-209 command detail inner content is same-level with the composer (D-210 lifts the result)', () => {
   it('emits the visible detail nodes flat, with no article or extra wrapper', () => {
     const detail = commandDetailMarkup(current);
     expect(detail.startsWith('<header class="agent-command-head"')).toBe(true);
+    // D-210/D-214: the result is no longer a session detail node — it lives at pane level.
     expect(topLevelDetailClasses(detail)).toEqual([
       'agent-command-head',
       'agent-command-text',
-      'agent-command-result',
       'agent-command-process',
       'agent-command-meta',
     ]);
+    expect(detail).not.toContain('agent-command-result');
     // sibling adjacency: one node closes exactly where the next opens — no wrapper between them
     expect(detail).toContain('</header><div class="agent-command-text"');
-    expect(detail).toContain('</div><div class="agent-command-result"');
     expect(detail).toContain('</div><div class="agent-command-process"');
     expect(detail).toContain('</div><div class="agent-command-meta"');
     expect(detail).not.toContain('<article');
@@ -57,7 +57,7 @@ describe('T-0011 / D-209 command detail inner content is same-level with the com
   it('keeps one-screen-one-command identity, Markdown, process timeline and empty state', () => {
     const detail = commandDetailMarkup(current);
     expect(detail).toContain('data-testid="agent-command-detail" data-agent-command-part data-command-id="C-3"');
-    expect(detail).toContain('data-testid="agent-command-result"');
+    expect(commandResultMarkup(current)).toContain('data-testid="agent-command-result" data-agent-command-part data-command-id="C-3"');
     expect(detail).toContain('data-testid="agent-command-process"');
     expect(detail).toContain('data-agent-command-part>actor user');
     expect(commandDetailMarkup({ id: 'C-1', ts: 1, text: 'old' })).not.toContain('data-command-id="C-3"');

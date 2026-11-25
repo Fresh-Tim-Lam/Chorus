@@ -22,6 +22,7 @@
 - `annotation-command-inner-content-same-level-d209.md`：用户 2026-11-25 15:31 新批注登记（D-209：命令详情内部内容也要与输入框同层）；
 - `t0011-command-inner-content-same-level.md`：T-0011 按 D-209 移除 `article.agent-command` 包装、把可见详情节点直挂 `section.agent-session` 的实现提交、哈希、门禁与未决风险（append-only；T-0011 未 complete）；
 - `annotation-d212-edge-semantics.md`：D-212 `detail-edges` 批注原话、只读源码核对与哈希锚点、示意边 vs 团队架构/协议库候选边界（registered / 待用户与 Lead 裁决；design-only，无代码变更）；
+- `t0017-result-band-pane-level.md`：T-0017 按 D-210/D-214 把 `div.agent-command-result` 上提为 `section.content-pane.agent-detail-content` 的直接子节点（历史栏之后、面板之前；仅会话页签可见；无结果直接移除）的实现提交、哈希、门禁与未决风险（append-only；T-0017 未 complete）；
 - 本 README：索引。
 
 ## 边界
