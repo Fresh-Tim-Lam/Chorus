@@ -1,0 +1,42 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0024",
+  "decisions": ["D-217", "D-218"],
+  "supersedes": "T-0019",
+  "status": "reviews-complete-l5-l6-outstanding",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0024-dev-reviewer.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0024-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0024-visual-designer.md" }
+  ],
+  "implementation": { "commit": "e243c756e522ccd804598a1cd0287aad54a826bb", "evidenceCommit": "1fe178e" },
+  "evidenceCorrection": { "commit": "64e9c4e176cf9a49c33a6bc2221eac1bebd20ec1", "clarification": "G3 direct-source count 8->9; soft limit remains 6; WARN rows remain 24" },
+  "gates": {
+    "pnpm test": "149 files / 997 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; G3 soft-limit WARN disclosed, total WARN unchanged"
+  },
+  "lineBudget": { "agentDetail": 267, "agentTools": 133, "shellCss": 1995, "test": 218 },
+  "confirmed": [
+    "AgentTool typedef is local to source module, generated contracts untouched",
+    "four states present/explicit-none/unknown/failed-loading are mutually exclusive",
+    "no tools source today renders honest unknown and no fabricated tools",
+    "clicking a real tool opens a portaled read-only detail dialog",
+    "no new API/tab/protocol architecture",
+    "D-204..D-220 preserved"
+  ],
+  "outstanding": [
+    "验收 L5 real GUI scenario",
+    "验收 L6 user point-check for D-217/D-218",
+    "Lead closure of T-0024"
+  ],
+  "l6Focus": [
+    "unknown state is honest when no tools source exists",
+    "real tool buttons appear only when declared tools exist",
+    "click detail is read-only, opaque and not clipped",
+    "short/narrow window placement",
+    "collapse threshold deferred until authoritative tools source exists"
+  ],
+  "note": "Q1 authoritative tools source is still open; do not claim all tools are displayed."
+}
