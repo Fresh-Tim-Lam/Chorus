@@ -1,0 +1,41 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0010",
+  "decisions": ["D-207", "D-208"],
+  "annotations": ["ann-mwvs066x-fb688ad8", "ann-mwvs0is0-93676e3c"],
+  "status": "reviews-complete-l5-l6-outstanding",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "request-changes-evidence-only", "file": ".chorus/reviews/REV-T-0010-dev-reviewer.md" },
+    { "role": "dev-reviewer-evidence-recheck", "verdict": "approve", "file": ".chorus/reviews/REV-T-0010-dev-reviewer-evidence-recheck.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0010-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0010-visual-designer.md" }
+  ],
+  "implementation": { "commit": "4b841a6bf5b6e648b10cdaedf2b07eea6135905a" },
+  "evidenceCorrection": { "commit": "b18e9c7063c5ca4b28a9376fdbf4fe0876bda3e4" },
+  "gates": {
+    "pnpm test": "143 files / 940 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; pre-existing WARN only"
+  },
+  "confirmed": [
+    "history bar mirrors agent-detail-tabs styling",
+    "button keeps --radius-md rounded rectangle and drops boxed outline",
+    "dropdown menu background is opaque #1b2e2a",
+    "D-204 session-tab scope, D-205 overlay popover, D-206 same-level detail preserved"
+  ],
+  "outstanding": [
+    "验收 L5 real GUI scenario",
+    "验收 L6 user point-check for D-207/D-208",
+    "Lead closure of T-0010 and both annotations"
+  ],
+  "l6Focus": [
+    "tab-strip visual parity",
+    "rounded rectangle, no boxed outline",
+    "opaque dropdown list",
+    "bar height / detail position invariant on open",
+    "two adjacent hairlines acceptable",
+    "active-state button uses the same translucent token as active tab"
+  ],
+  "note": "Prior T-0009 approvals are superseded where they conflict with D-207/D-208."
+}
