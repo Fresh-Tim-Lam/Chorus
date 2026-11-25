@@ -76,7 +76,8 @@
 | [`TEAM-CONTEXT-001/README.md`](TEAM-CONTEXT-001/README.md) | 12 人团队记忆包接入与 C-0049 复测 | D-192 | 已产出（2026-11-24） |
 | [`DSH-CONTEXT-IMPORT-001/README.md`](DSH-CONTEXT-IMPORT-001/README.md) | DSH 上下文原样复制进 Chorus 与 C-0050 复测 | D-193 | 已产出（2026-11-24） |
 | [`AGENT-UI-ANNOTATIONS-001/README.md`](AGENT-UI-ANNOTATIONS-001/README.md) | Agent 状态点与 Session 详情新批注实现证据 | D-194/D-195/D-196 | 已产出（2026-11-24） |
-| [`AGENT-UI-ANNOTATIONS-001/annotation-ann-mwvj9rxt.md`](AGENT-UI-ANNOTATIONS-001/annotation-ann-mwvj9rxt.md) | 历史列表置顶 + 下拉按钮新批注登记 | D-199 | open / assigned T-0004 |
+| [`AGENT-UI-ANNOTATIONS-001/annotation-ann-mwvj9rxt.md`](AGENT-UI-ANNOTATIONS-001/annotation-ann-mwvj9rxt.md) | 历史列表置顶 + 下拉按钮新批注登记 | D-199 | superseded by D-201 |
+| [`AGENT-UI-ANNOTATIONS-001/annotation-ann-mwvj9rxt-l6-rejection.md`](AGENT-UI-ANNOTATIONS-001/annotation-ann-mwvj9rxt-l6-rejection.md) | 用户对 details/summary 实现的 L6 否决与返工 | D-201 | open / assigned T-0005 |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |
 
