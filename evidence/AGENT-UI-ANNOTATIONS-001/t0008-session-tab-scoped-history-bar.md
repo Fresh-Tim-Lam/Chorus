@@ -71,8 +71,14 @@
 
 ---
 
-## 提交后追加（待提交完成后补记）
+## 提交后追加（2026-11-25T13:39:00+08:00）
 
 > append-only：上方记录保留原样；本节在提交完成后补记可证提交身份与暂存区范围。
 
-（待补）
+| 项 | 值 |
+|---|---|
+| 实现提交（短 / 完整） | `58c7743` / `58c7743963b92ed3caf8ae3bbf7b6bfd549b884c` |
+| 提交标题 | `feat(ui): scope history bar to the session tab (D-204)` |
+| `Decision:` / `Why:` | 均存在于提交正文（会话页签才显示、overview/files 隐藏且忽略历史点击/按键、隐藏面板不被更新；保留 D-203 位置/圆角矩形/点击下拉/行切换/一屏一命令；T-0007 评审不作批准 / 用户原话限定作用域，D-204 覆盖 T-0007 全 tabs 常驻，L6 原话优先） |
+| 提交范围核验 | `git diff --cached --name-only` 仅含 5 个文件：`src/desktop/renderer/shell/content/agent-detail-content.js`、`src/desktop/renderer/shell/shell.css`、`tests/unit/t0008-session-tab-scoped-history-bar.test.ts`、`evidence/AGENT-UI-ANNOTATIONS-001/t0008-session-tab-scoped-history-bar.md`、`evidence/AGENT-UI-ANNOTATIONS-001/README.md`；未夹带工作区其他 agent 的改动 |
+| 提交后状态 | 产品代码与测试文件未再改动；本追加仅更新证据文件本身 |
