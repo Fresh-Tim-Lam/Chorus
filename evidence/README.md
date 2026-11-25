@@ -94,6 +94,7 @@
 | [`AGENT-UI-ANNOTATIONS-001/user-annotations-2026-11-25-1608.md`](AGENT-UI-ANNOTATIONS-001/user-annotations-2026-11-25-1608.md) | 结果上提、工作流页签、边语义、tools 展示四条新批注 | D-210–D-213 | registered / 待设计 |
 | [`AGENT-UI-ANNOTATIONS-001/d215-d218-rulings-applied.md`](AGENT-UI-ANNOTATIONS-001/d215-d218-rulings-applied.md) | 用户对工作流/边/tools 的拍板已落到 ADR | D-215–D-218 | 设计决策已记录 |
 | [`AGENT-UI-ANNOTATIONS-001/t0017-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0017-review-gate.json) | T-0017 四类评审通过、L12 折返、L5/L6 待点检 | D-210/D-214 | rejected by D-219 |
+| [`AGENT-UI-ANNOTATIONS-001/t0018-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0018-review-gate.json) | T-0018 三类评审通过、display-only 隐藏边、L5/L6 待点检 | D-216 | reviews complete / L5+L6 pending |
 | [`AGENT-UI-ANNOTATIONS-001/annotation-page-scroll-natural-reply-d219.md`](AGENT-UI-ANNOTATIONS-001/annotation-page-scroll-natural-reply-d219.md) | 整页签滚动、回复自然铺开，取消结果内滚 | D-219 | open / assigned T-0021 |
 | [`AGENT-UI-ANNOTATIONS-001/t0021-whole-pane-scroll.md`](AGENT-UI-ANNOTATIONS-001/t0021-whole-pane-scroll.md) | T-0021 整页签滚动实现证据 | D-219 | implementation delivered / reviews pending |
 | [`AGENT-UI-ANNOTATIONS-001/t0021-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0021-review-gate.json) | T-0021 三类评审通过、L5/L6 待点检 | D-219 | reviews complete / L5+L6 pending |

@@ -1,0 +1,37 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0018",
+  "decision": "D-216",
+  "annotation": "ann-mwvujt9t-99d06c58",
+  "status": "reviews-complete-l5-l6-outstanding",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0018-dev-reviewer.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0018-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0018-visual-designer.md" }
+  ],
+  "implementation": { "commit": "88f12ca" },
+  "gates": {
+    "pnpm test": "148 files / 979 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; pre-existing WARN only"
+  },
+  "lineBudget": { "js": "267 <= 268", "css": "1998 <= 2059", "rebaseline": false },
+  "confirmed": [
+    "detail-edges removed from overview",
+    "declared edge data and buildAgentDetail API preserved",
+    "no no-relations claim, no placeholder, no invented data source",
+    "D-204..D-220 preserved"
+  ],
+  "outstanding": [
+    "验收 L5 real GUI scenario",
+    "验收 L6 user point-check for D-216",
+    "Lead closure of T-0018 and D-212 annotation"
+  ],
+  "nonBlockingNotes": [
+    "evidence says six CSS rule families; eight selector blocks were actually removed, line delta/hashes correct",
+    "inert detail-edge strings in edgeRows() are intentional evidence of display-only hiding",
+    "session copy '仅展示 declared 关系…' is stale and belongs to a separate copy task"
+  ],
+  "note": "Future real-source edges require a new ADR with source/generatedAt/evidenceRef binding per ADR-0028."
+}
