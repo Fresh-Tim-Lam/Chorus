@@ -77,3 +77,19 @@
 ## 提交后追加（待提交完成后补记）
 
 > append-only：上方记录保留原样；本节仅在提交完成后补记可证提交身份与暂存区范围。
+
+---
+
+## 提交后追加（2026-11-25T15:50:00+08:00）
+
+| 项 | 值 |
+|---|---|
+| 实现提交（短 / 完整） | `8bde2c4` / `8bde2c4ad01a2f5aaf43a83c2f874490cddda96b` |
+| 提交标题 | `feat(ui): flatten command detail into session siblings (D-209)` |
+| `Decision:` / `Why:` | 均存在于提交正文：移除 article 包装、五节点扁平直挂 section.agent-session、原位替换改为 template + form.before、CSS 去盒并保留结果滚动、保留 D-204..D-208 / 用户对同一 article 再次批注“内部内容同层”，包装节点本身不合格，继续包装会再次被 L6 否决 |
+| 提交范围核验 | `git show --pretty=format: --name-only HEAD` 仅含 11 个文件：本证据目录 `README.md` 与本文件、`agent-detail-content.js`、`shell.css`、新增 `t0011` 聚焦测试，以及被 D-209 结构覆盖波及的 `t0006` / `t0007` / `t0008` / `t0009` / `t0010` / `ui38` 六个既有用例；未夹带工作区其他 agent 的改动 |
+| 提交后状态 | 产品代码与测试文件未再改动；本追加仅更新证据文件本身。 |
+
+**Decision:** 以 append-only 追加可证提交身份与暂存区范围，不改产品代码与测试，不将 T-0011 标记为 complete。
+
+**Why:** 证据须自洽且可追溯（事实源 = `8bde2c4` + `git show --name-only`），提交哈希只能在提交后取得；按本目录 T-0010 先例以独立证据提交收口。
