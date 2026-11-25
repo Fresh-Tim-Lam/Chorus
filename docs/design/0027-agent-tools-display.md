@@ -1,0 +1,149 @@
+# 0027 — Agent 概览先显示可调用 Tools：含协议的团队架构后置
+
+> **用途**：解读用户批注 `ann-mwvum7bs-91805632`（D-213 / T-0015），定义 Agent 详情「概览」页签中**可调用 tools** 展示的信息架构、数据源、状态语义与防杂乱策略；把「使用的所有协议 / 含协议的最小测试团队架构」明确后置到后续 ADR。本文**只设计、不实现**。
+> **状态**：设计解读完成（design-lead，2026-11-25，T-0015 / D-213）；**提议（proposal）**——待 Lead 采纳、design-lead / visual-designer 评审；**未授权实现**。L5（真实 GUI）与 L6（用户点检）尚未进行，设计通过不等于验收通过。
+> **日期**：2026-11-25
+> **读者**：用户（拍板范围与术语）、Lead（派发/门禁/验收）、design-lead、visual-designer、dev-implementer、dev-reviewer、todo-curator、`agent-detail-content.js` 模块 owner。
+> **关联**：[`README.md`](README.md)（索引由 Lead 在拍板后补登，本文不改索引）、[`0023-agent-runtime-status.md`](0023-agent-runtime-status.md)（状态点语义）、[`0024-agent-session-detail.md`](0024-agent-session-detail.md)（一屏一命令与可证过程）、[`0026-agent-workflow-tab.md`](0026-agent-workflow-tab.md)（页签扩张的邻居约束）、[`0016-architecture-visualization-in-chorus.md`](0016-architecture-visualization-in-chorus.md)（团队架构可视化与 Covenant 边界）、[`../../todo/decisions.md`](../../todo/decisions.md) D-212 / D-213、[`../../evidence/AGENT-UI-ANNOTATIONS-001/user-annotations-2026-11-25-1608.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/user-annotations-2026-11-25-1608.md)（原话登记）、[`../../evidence/AGENT-UI-ANNOTATIONS-001/d213-tools-display-design-note.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/d213-tools-display-design-note.md)（本设计短注）、`src/desktop/renderer/shell/content/agent-detail-content.js`、`src/desktop/renderer/shell/agent-catalog.js`、`src/desktop/renderer/shell/architecture/architecture-catalog.js`。
+> **数据源现状（只读核查）**：当前 `src/` 与 `team/` **没有** tools 目录、`tools` 字段或 `/api/tools` 之类端点；`buildAgentDetail()` 目前合并 declared family catalog 与 declared agent catalog。权威 tools 源归属列为开放问题 Q1，不得臆造。
+
+## 背景与原话
+
+用户批注 `ann-mwvum7bs-91805632`（对象 `agent-detail-content`，2026-11-25 16:15）：
+
+> 增加一个显示，显示这个 agent 在 chorus 能够调用的所有 tools、使用的所有协议啊这些，我不清楚，我感觉有点乱，暂时先只显示 tools，然后我们后面尝试显示最小的一个含协议的测试团队架构，看看效果。
+
+D-213 已确立优先级：**先 tools，协议架构后置，两件事不得合并到同一次 UI 改动**。原话中的「有点乱」是明确约束——本期展示必须收敛，不得借机扩张信息密度；「看看效果」意味着后置部分是**试验性原型**，不是本期承诺。
+
+## 职责
+
+1. 把「显示这个 agent 在 chorus 能够调用的所有 tools」翻译成**唯一、可执行**的概览页签信息段：数据源接口形状、四态语义、位置、折叠规则。
+2. 规定 tools 展示与状态点（0023）、会话过程（0024）、入边/出边（D-212）、状态机页签（D-211）的**职责隔离**，避免重复表达同一事实。
+3. 定义**明确推迟**的协议/团队架构部分的范围边界与后续 ADR 触发条件，防止被顺手塞进本期。
+4. 给出实现前必须满足的验收清单与开放问题；不改写产品代码、CSS、测试、其它 ADR、todo 或任务状态。
+
+## 边界
+
+- **范围**：本期只展示「该 Agent 声明的可调用 tools」（名称 + 数量）。**不**展示协议、协议类型（通信协议/类型事件协议等）、团队架构图、通信拓扑、工具调用过程或工具入参出参。
+- **协议架构显式推迟**：「最小的含协议的测试团队架构，看看效果」属于**后续独立 ADR + 独立任务**；本期不得以任何形式（静态图、占位边、隐藏面板、注释里假数据）预置它，也不得与 D-210/D-211/D-212 合并改动。
+- **与相邻机制隔离**：不是第二个 runtime 状态点（0023）；不是第二份会话过程（0024 的「可证过程」展示工具*调用过什么*，本段展示*能调用什么*，二者不可互相推断）；不复用、不改写 D-212 的 `detail-edges`（其语义未澄清）。
+- **不伪造**：没有声明源时显示 `unknown` / `未声明`，不是 `无`、不是空列表、不是从事件反推的「猜测能力」。
+- **只设计**：不改 `src/`、CSS、测试、`todo/`、任务状态、`docs/design/README.md` 索引与其它 ADR；不开放新页签；不新增 API。
+- 用户原话是方向性要求而非视觉稿；最终形态以用户 L6 点检为准。
+
+## 设计取舍
+
+### 1. 数据源：declared 单一来源、只读、接口形状先定
+
+```text
+首选：tools 作为 Agent 声明节点的字段（declared family catalog / agent catalog node）
+读取路径：buildAgentDetail() 现有合并路径 → node.tools?: string[]
+不新增 fetch、不新增 /api/tools、不在概览内直接请求后端
+```
+
+- 理由：与 0023「不得把 declared 伪装成运行态」、0024「没有事件就写未记录」同一纪律；declared 数据可追、可审、可回退，且不扩大本次 UI 改动面。
+- 本期只固定**接口形状**（`tools?: string[]`，建议元素为稳定 tool id，名称仅作展示），**不定义谁产出该字段**——仓库当前无此数据源（见 Q1）。
+- `source` 沿用节点既有声明来源（declared / runtime），tools 段必须同节点绑定，不得出现跨 Agent 复用同一份列表。
+
+### 2. 四态语义（互不等价，禁止降级合并）
+
+| 状态 | 触发条件 | 展示文案（建议） | 禁止 |
+|---|---|---|---|
+| 已声明且有工具 | `tools` 为非空数组 | `Tools · N` + 名称 chips | 把数量写成「已调用次数」 |
+| 明确声明无 | `tools: []`（显式空数组） | `未声明可调用 tools` | 显示成 unknown |
+| 未知 / 未提供 | 字段缺失或 `null` | `未声明（unknown）` | 显示成「无」或伪造 chips |
+| 读取失败 / 加载中 | 声明源读取异常或未就绪 | `读取失败，稍后重试` / `读取中…` | 用空列表冒充成功 |
+
+- `unknown ≠ none`、`failure ≠ empty`、`声明 ≠ 调用过`，三条必须在测试与 L6 点检中逐条可证。
+- 失败态文案风格与 0024 的「读取失败；不伪造记录」保持一致，不引入新语气。
+
+### 3. 位置：概览页签内，字段区之后、边区之前
+
+```text
+div[data-agent-detail-panel="overview"]
+├─ div.detail-fields          （id/role/layer/scope/status/source，位置不变）
+├─ section.agent-tools        ← 本期新增：tools 段（data-testid="agent-tools"）
+└─ div.detail-edges           （D-212 语义未澄清，位置不变、不复用）
+```
+
+- **不新增顶层页签**：当前已有「概览 / 会话 / 文件引用」三个 tab，D-211 还在争取第四个；tools 是概览的一个字段级扩展，不是新页签。
+- **只在概览页签显示**；会话页签与文件引用页签不重复渲染，避免同一事实多处维护。
+- `data-testid="agent-tools"` 提供稳定验证钩子；节点归属仍以 `agentId` 为唯一键。
+
+### 4. 防杂乱：一行、可折叠、复用既有样式
+
+- 一行 subhead `Tools · N` + chips 行；**超过阈值 N0（建议 8，待 L6 定）默认折叠**为计数 + 前若干项，点击就地展开。
+- 就地展开是**内容段内联展开**，不是 D-205 所述「会话历史栏顶栏的覆盖式浮层」；D-205 的 portal/顶栏高度约束不适用于本段，但不得因此改动会话历史栏行为。
+- 复用 `.detail-subhead` / `.content-note` / 既有 chip 视觉，不引入新配色、新图标语言或新卡片包装。
+- 长名称 tooltip 显示全名、列表内截断；总数常驻可见；hover 不改变布局；静态声明数据**不轮询**、不随命令刷新。
+- 空态与失败态只占一行，不撑开概览面板。
+
+### 5. 替代方案（弃选）
+
+| 方案 | 弃选理由 |
+|---|---|
+| 从 runtime 工具调用事件反推「所有 tools」 | 混淆「调用过」与「可调用」；与 0024 的可证过程语义冲突，且会随会话变化产生假能力 |
+| 从源码 import / MCP server 列表自动抓取 | 不稳定、可能包含不可调用项；本机路径与内部实现泄漏风险 |
+| 新增 `/api/tools` 并在概览内 fetch | 扩大本期改动面，违背用户「先只显示 tools、别太乱」；且当前无后端契约可依 |
+| 做成第四个顶层页签 | 与 D-211 状态机页签竞争 tab 宽度，且 tools 不足以独占一屏 |
+| 塞进 `detail-edges` 出边 | D-212 边语义未澄清，借用占位边等于伪造关系 |
+
+### 6. 后果（正 / 负）
+
+- **正**：用户能在一个位置看到该 Agent 的声明能力集合；与 0023/0024 的「不伪造」纪律一致；为后续协议团队架构保留独立入口而不抢本期范围。
+- **负**：在权威 tools 源（Q1）确定前，多数 Agent 可能只能显示 `unknown`，本期信息的即时价值有限；折叠阈值 N0 与文案仍需 L6 校准，可能返工一次。
+
+## 分阶段后续
+
+| 阶段 | 内容 | 依赖 | 验收要点 |
+|---|---|---|---|
+| **P0 设计（本 ADR）** | 定数据源接口形状、四态、位置、折叠与开放问题；登记证据短注 | 用户批注 D-213；只读 Agent overview/detail 源码 | 本文与短注产出；**无** `src/` 改动；Lead 采纳 + 双评审 |
+| **P1 只读 tools 展示** | 后续独立实现任务：按本 ADR 在概览渲染 tools 段；声明源由 Q1 拍板后接入；补四态与折叠测试 | P0 拍板；Q1 权威源确认；写域登记 | `agent-tools` 钩子可测；unknown/空/失败三态各有负控；D-204~D-209 无回归；L5 + L6 通过后才关闭批注 |
+| **P2 最小含协议测试团队架构（显式后置）** | 另立 ADR：定义「测试团队」最小成员集 + **至少一个**协议的模型/数据源/图语义；可点击原型先行（见 0026 的原型纪律），再谈只读渲染 | P1 完成；D-212 边语义澄清；0016 的 Covenant L0/L1/L2 边界；用户明确「看看效果」的原型范围 | 不复用占位边；协议字段带来源；只读、不写回；独立评审与 L6 |
+
+> 不承诺时间。P1 之前不得开放新页签或改产品代码；P2 不得以「顺手加上」的方式并入 P1。
+
+## 依赖
+
+- 只读数据源：`loadFamilyCatalog()` / `declaredAgentCatalog()` / `findAgent()` 与 `buildAgentDetail()` 的合并路径；`/api/team` 仅提供团队身份，不提供 tools（现状）。
+- 现有概览 DOM：`.detail-fields` 与 `.detail-edges`（`data-agent-detail-panel="overview"`），`data-testid` 钩子体系。
+- 既有视觉资产：`.detail-subhead` / `.content-note` / chip 样式（`shell.css`），tooltip 组件。
+- 门禁：design-lead（信息架构/控件状态）+ visual-designer（视觉/密度）双评审；L5 真实 GUI、L6 用户点检由 Lead 组织，Agent 不得替代。
+- 决策与证据：D-212 / D-213、`user-annotations-2026-11-25-1608.md`、本 ADR 同名证据短注；索引补登由 Lead 负责。
+
+## 约束
+
+- 本文写域**仅** `docs/design/0027-agent-tools-display.md` 与 `evidence/AGENT-UI-ANNOTATIONS-001/d213-tools-display-design-note.md`；不改产品代码、其它设计文档、todo、任务状态或 README 索引。
+- 实现任务不得引入协议/团队架构内容；不得复用 D-212 未澄清的边；不得新增顶层页签或 API。
+- 「未声明」与「无」必须可区分；失败不得静默降级为空列表；不得伪造 tool 名称或数量。
+- 折叠阈值 N0、tools 元素是否含描述字段、跨页签可见性均未由用户指定，列为开放问题，实现前须 Lead / 用户确认。
+- 提交须带 `Decision:` 与 `Why:`（不变量 L10）；自报 PASS 不算验收（L2 / 验收 L5–L6）。
+
+## 开放问题（实现前须确认）
+
+| # | 问题 | 本 ADR 建议 | 影响 |
+|---|---|---|---|
+| Q1 | 「在 chorus 能够调用的所有 tools」的**权威数据源**是谁？declared 字段、team 配置还是 MCP 工具注册表？当前仓库无此数据 | 先固定 `tools?: string[]` 接口形状；未拍板前所有 Agent 显示 `unknown`，不猜写 | 决定 P1 能否真正「显示所有 tools」，还是只能显示空态 |
+| Q2 | 一个 tool 的粒度与命名：稳定 id、展示名，还是 `mcp:server.tool` 全名？是否带一句话描述？ | 元素为稳定 id，展示名/描述可选；先只显示名称 + 数量 | 影响 chips 宽度与折叠阈值 |
+| Q3 | 折叠阈值 N0 取多少、默认展开还是折叠？ | 建议 N0=8、超出折叠；须 visual-designer + L6 确认 | 直接影响「有点乱」是否解决 |
+| Q4 | tools 段是否只在概览页签显示？（本 ADR 推荐） | 仅概览；会话/文件引用不重复 | 与 D-210 结果带「跨页签常驻」的取舍不同，须确认不冲突 |
+| Q5 | P2「最小含协议测试团队架构」的最小范围：几个成员、几种协议、是否只读原型？ | 另立 ADR；先 1 个测试团队 + ≥1 种协议的可点击原型，看看效果 | 防止与 D-211/D-212/0016 重叠 |
+| Q6 | 与 D-212 `detail-edges` 的相邻关系：tools 段放在边区之前是否可接受？ | 放在 `.detail-fields` 之后、`.detail-edges` 之前；边区语义独立处理 | 避免把 tools 误解成出边 |
+
+## 验收清单（供 Lead / 用户点检逐项核验）
+
+- [ ] 本文含用途/状态/日期/读者/关联、职责、边界、设计取舍、依赖、约束、分阶段后续、开放问题与验收清单；**未**改其它 ADR、索引、todo、任务状态或产品代码。
+- [ ] Lead 已采纳并登记 D-213 的设计结论；design-lead 与 visual-designer 评审记录齐备（评审通过 ≠ 验收通过）。
+- [ ] 本期设计**只含 tools**；协议、协议类型、团队架构图、工具调用过程均未出现在概述段，也未以占位/隐藏形式预置。
+- [ ] 四态（有工具 / 明确无 / unknown / 失败-加载）文案与判定条件齐备，`unknown ≠ none`、`failure ≠ empty` 有负控测试设计。
+- [ ] 位置明确为概览页签内 `.detail-fields` 之后、`.detail-edges` 之前；无新顶层页签、无新 API、无跨页签重复。
+- [ ] 折叠阈值 N0 与 chip 名称截断/tooltip 规则写明；复用既有样式，不新增视觉语言。
+- [ ] Q1–Q6 在 P1 实现前有拍板记录；尤其 Q1 权威源未定前不得伪造 tools。
+- [ ] P2 明确为**后续独立 ADR + 任务**，未并入本期；D-212 边语义未被借用。
+- [ ] L5 真实 GUI 与 L6 用户点检完成后，才由 Lead 关闭相关批注；本 ADR 不代替用户确认。
+
+## 变更记录
+
+| 日期 | 变更 |
+|---|---|
+| 2026-11-25 | 首版（design-lead，T-0015 / D-213）：tools 优先、协议团队架构后置；只设计不实现。 |
