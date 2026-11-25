@@ -32,6 +32,10 @@
 | [`0022-tasks-panel-design-review.md`](0022-tasks-panel-design-review.md) | Tasks 面板设计评审门禁：未过 design-lead / visual-designer 不得重新暴露 tab | 待评审（入口已撤回） |
 | [`0023-agent-runtime-status.md`](0023-agent-runtime-status.md) | Agent 状态点显示真实 runtime 状态；数据源、降级与视觉语义 | 用户需求已登记，待设计审阅 |
 | [`0024-agent-session-detail.md`](0024-agent-session-detail.md) | Agent Session 一屏一命令、历史归档与可证过程展示 | 用户需求已登记，待设计审阅 |
+| [`0025-agent-result-layer.md`](0025-agent-result-layer.md) | D-210 结果消息上提到内容窗格层 | 设计草案已产出，待实现 |
+| [`0026-agent-workflow-tab.md`](0026-agent-workflow-tab.md) | D-211 Agent 工作流/状态机页签与 Covenant 只读交互原型 | 设计草案已产出，待拍板 |
+| [`0027-agent-tools-display.md`](0027-agent-tools-display.md) | D-213 Agent tools 优先展示、协议架构后置 | 设计草案已产出，待拍板 |
+| [`0028-agent-detail-edges-semantics.md`](0028-agent-detail-edges-semantics.md) | D-212 入边/出边当前是声明式示意数据的澄清 | 设计澄清已产出，待拍板 |
 | [`brand/README.md`](brand/README.md) | 品牌与视觉设计小组：职责、边界、产出与验收 | 生效（设计小组） |
 
 ## ADR 规则
