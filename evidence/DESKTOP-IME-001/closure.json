@@ -1,0 +1,28 @@
+{
+  "schema": "chorus/task-closure/v1",
+  "id": "DESKTOP-IME-001",
+  "task": "T-0003",
+  "status": "completed",
+  "completedAt": "2026-11-25T02:46:31.652Z",
+  "disposition": "not-reproduced / user-confirmed-working",
+  "reviewVerdict": "approve",
+  "reviewFile": ".chorus/reviews/REV-T-0003-dev-reviewer.md",
+  "productCodeChanged": false,
+  "evidence": [
+    ".chorus/reviews/REV-T-0003-dev-reviewer.md",
+    "evidence/DESKTOP-IME-001/user-check.json",
+    "evidence/DESKTOP-IME-001/findings.md"
+  ],
+  "rootCause": "unestablished",
+  "notClaimed": [
+    "fixed",
+    "composition event trace obtained",
+    "Chrome/Edge comparison completed",
+    "exact affected field confirmed at user L6 recheck"
+  ],
+  "gates": {
+    "pnpm typecheck": "pass",
+    "pnpm test": "137 files / 913 tests pass"
+  },
+  "reopenIf": "Chinese input failure recurs; then follow evidence/DESKTOP-IME-001/findings.md §6 real Windows probe protocol."
+}
