@@ -14,13 +14,11 @@ const DETAIL_KINDS = new Set(DETAIL_TABS.map(([kind]) => kind));
 const STATUS_LABEL = { queued: 'queued', running: 'running', completed: 'completed', failed: 'failed', pending: 'pending' };
 
 function edgeRows(edges, nodes, direction, targetId) {
-  return edges
-    .filter((edge) => (direction === 'in' ? edge.to : edge.from) === targetId)
-    .map((edge) => {
-      const otherId = direction === 'in' ? edge.from : edge.to;
-      const other = nodes.find((node) => node.id === otherId);
-      return `<li class="detail-edge" data-edge-type="${escapeHtml(edge.type)}" data-direction="${direction}"><span class="detail-edge-type">${escapeHtml(edge.type)}</span><span class="detail-edge-label">${escapeHtml(edge.label ?? '')}</span><span class="detail-edge-other">${direction === 'in' ? '←' : '→'} ${escapeHtml(other?.name ?? otherId)}</span></li>`;
-    });
+  return edges.filter((edge) => (direction === 'in' ? edge.to : edge.from) === targetId).map((edge) => {
+    const otherId = direction === 'in' ? edge.from : edge.to;
+    const other = nodes.find((node) => node.id === otherId);
+    return `<li class="detail-edge" data-edge-type="${escapeHtml(edge.type)}" data-direction="${direction}"><span class="detail-edge-type">${escapeHtml(edge.type)}</span><span class="detail-edge-label">${escapeHtml(edge.label ?? '')}</span><span class="detail-edge-other">${direction === 'in' ? '←' : '→'} ${escapeHtml(other?.name ?? otherId)}</span></li>`;
+  });
 }
 
 export function buildAgentDetail(workspace, agentId) {
@@ -41,20 +39,16 @@ export function buildAgentDetail(workspace, agentId) {
 const formatTime = (value) => {
   if (!value) return '—';
   const date = typeof value === 'number' ? new Date(value) : new Date(String(value));
-  if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString('zh-CN', { hour12: false });
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('zh-CN', { hour12: false });
 };
 
 const statusOf = (command) => command?.result?.status ?? command?.status ?? 'pending';
-export const recentCommands = (commands, limit = 12) => (Array.isArray(commands) ? [...commands] : [])
-  .sort((a, b) => (a?.ts ?? 0) - (b?.ts ?? 0))
-  .slice(-limit);
+export const recentCommands = (commands, limit = 12) => (Array.isArray(commands) ? [...commands] : []).sort((a, b) => (a?.ts ?? 0) - (b?.ts ?? 0)).slice(-limit);
 const resultOf = (command) => {
   const value = command?.result?.result ?? command?.result?.error ?? '';
   if (!value) return '';
   if (typeof value === 'string') return value;
-  if (typeof value === 'object' && typeof value.message === 'string') return value.message;
-  return JSON.stringify(value);
+  return typeof value === 'object' && typeof value.message === 'string' ? value.message : JSON.stringify(value);
 };
 
 function commandMarkup(command, detail = false) {
@@ -64,14 +58,11 @@ function commandMarkup(command, detail = false) {
   const completed = command.result?.completedAt;
   return `<article class="agent-command" data-command-id="${escapeHtml(command.id)}" data-command-status="${escapeHtml(status)}">
     <header class="agent-command-head"><span class="agent-command-id">${escapeHtml(command.id)}</span><span class="agent-command-status is-${escapeHtml(status)}">${escapeHtml(label)}</span><time>${escapeHtml(formatTime(command.ts))}</time></header>
-    <div class="agent-command-text">${escapeHtml(command.text ?? '')}</div>
-    ${result ? `<div class="agent-command-result" data-testid="agent-command-result">${escapeHtml(String(result))}</div>` : ''}
-    ${detail ? '<div class="agent-command-process" data-testid="agent-command-process">过程读取中…</div>' : ''}
-    <div class="agent-command-meta">actor ${escapeHtml(command.actor ?? 'user')}${completed ? ` · 完成 ${escapeHtml(formatTime(completed))}` : ''}</div>
-  </article>`;
+    <div class="agent-command-text">${escapeHtml(command.text ?? '')}</div>${result ? `<div class="agent-command-result" data-testid="agent-command-result">${escapeHtml(String(result))}</div>` : ''}${detail ? '<div class="agent-command-process" data-testid="agent-command-process">过程读取中…</div>' : ''}
+    <div class="agent-command-meta">actor ${escapeHtml(command.actor ?? 'user')}${completed ? ` · 完成 ${escapeHtml(formatTime(completed))}` : ''}</div></article>`;
 }
 
-/** D-202/T-0006: history control is a fixed top bar OUTSIDE the scroll area; --radius-md rectangle, not a pill. One-screen-one-command + row-to-detail unchanged (D-196). */
+/** D-202/T-0006 markup kept as the history control body; D-203/T-0007 relocates it into a standalone bar below the tabs. --radius-md rectangle, not a pill. One-screen-one-command unchanged (D-196). */
 export function commandTopBarMarkup(older, historyOpen = false) {
   return `<div class="agent-command-topbar" data-testid="agent-command-topbar"><div class="agent-command-archive" data-testid="agent-command-archive"><button class="agent-command-history-button agent-command-history-button--rounded agent-command-history-button--outlined" type="button" data-testid="agent-command-history-toggle" aria-expanded="${historyOpen}" aria-controls="agent-command-history-menu"><span>历史记录（${older.length}）</span><span class="agent-command-history-caret" aria-hidden="true">▾</span></button><div class="agent-command-history-menu" data-testid="agent-command-history-menu" id="agent-command-history-menu"${historyOpen ? '' : ' hidden'}>${older.map((command) => `<div class="agent-command-history-row" role="button" tabindex="0" data-archive-command="${escapeHtml(command.id)}"><span>${escapeHtml(command.id)}</span><span>${escapeHtml(statusOf(command))}</span><time>${escapeHtml(formatTime(command.ts))}</time></div>`).join('')}</div></div></div>`;
 }
@@ -79,6 +70,13 @@ export function commandDetailMarkup(current) {
   return `<div class="agent-command-list" data-testid="agent-session-commands">${current ? commandMarkup(current, true) : '<div class="agent-session-empty">暂无 Lead 命令记录；发送第一条消息后在此显示。</div>'}</div>`;
 }
 export function commandListMarkup(current, older, historyOpen = false) { return `${commandTopBarMarkup(older, historyOpen)}${commandDetailMarkup(current)}`; }
+/** D-203/T-0007: the history dropdown lives in its own bar directly below the tabs, outside the Session scroll area. */
+export function historyBarMarkup(older, historyOpen = false) {
+  return `<div class="agent-detail-history-bar" data-testid="agent-detail-history-bar" data-agent-detail-history-bar>${commandTopBarMarkup(older, historyOpen)}</div>`;
+}
+const tabsMarkup = (detailKind) => `<div class="agent-detail-tabs" role="tablist" aria-label="Agent 详情页签" data-testid="agent-detail-tabs">${DETAIL_TABS.map(([kind, title]) => `<button class="agent-detail-tab${kind === detailKind ? ' is-active' : ''}" type="button" role="tab" aria-selected="${kind === detailKind}" data-agent-detail="${kind}">${title}</button>`).join('')}</div>`;
+/** Tabs + history bar: the bar is the immediate next sibling of tabs, never inside a detail panel or the Session scroll area. */
+export function detailHeaderMarkup(detailKind, older = [], historyOpen = false) { return `${tabsMarkup(detailKind)}${historyBarMarkup(older, historyOpen)}`; }
 
 const filesMarkup = (files) => (files.length
   ? files.map((file) => `<li><button class="agent-file-link" type="button" data-agent-file-path="${escapeHtml(file)}" data-tooltip="${escapeHtml(file)}"><span class="agent-file-link-icon" aria-hidden="true">${icon('evidence-file', 16)}</span><span class="agent-file-link-text">${escapeHtml(file)}</span></button></li>`).join('')
@@ -87,13 +85,14 @@ const filesMarkup = (files) => (files.length
 const sessionMarkup = (isLead) => `<section class="agent-session" data-testid="agent-session" data-agent-detail-panel="session">
   <header class="detail-subhead"><h2>Session</h2><span class="content-note">${isLead ? 'Lead runtime · 真实记录' : 'declared · P1 未接入'}</span></header>
   <div class="agent-session-state" data-testid="agent-session-state">${isLead ? '读取 /api/commands 的 Lead 命令与结果；仅提交真实 runtime 消息，不伪造执行。' : '该 Agent 的实时 session P1 未接入；仅展示 declared 关系与 workspace 文件引用。'}</div>
-  ${isLead ? '<div class="agent-command-shell" data-testid="agent-command-shell"><div class="agent-command-topbar" data-testid="agent-command-topbar"></div><div class="agent-command-list" data-testid="agent-session-commands"><div class="agent-session-empty">正在读取 Lead 命令记录…</div></div></div><form class="lead-composer" data-testid="lead-composer"><textarea data-testid="lead-composer-input" maxlength="4000" rows="3" placeholder="给 Lead 发一条消息（Ctrl/Cmd+Enter 发送，Enter 换行）"></textarea><div class="lead-composer-row"><span class="lead-composer-status" data-testid="lead-composer-status" role="status"></span><button type="submit" data-testid="lead-composer-send">发送</button></div></form>' : ''}
+  ${isLead ? '<div class="agent-command-shell" data-testid="agent-command-shell"><div class="agent-command-list" data-testid="agent-session-commands"><div class="agent-session-empty">正在读取 Lead 命令记录…</div></div></div><form class="lead-composer" data-testid="lead-composer"><textarea data-testid="lead-composer-input" maxlength="4000" rows="3" placeholder="给 Lead 发一条消息（Ctrl/Cmd+Enter 发送，Enter 换行）"></textarea><div class="lead-composer-row"><span class="lead-composer-status" data-testid="lead-composer-status" role="status"></span><button type="submit" data-testid="lead-composer-send">发送</button></div></form>' : ''}
 </section>`;
 
 const filesSectionMarkup = () => `<section class="agent-files-section" data-agent-detail-panel="files"><header class="detail-subhead"><h2>文件引用</h2><span class="content-note">workspace files</span></header><ul class="agent-file-list" data-testid="agent-session-files">${filesMarkup([])}</ul></section>`;
 
 function mountLeadSession(element, { isDisposed }) {
   const shell = element.querySelector('[data-testid="agent-command-shell"]');
+  const historyBar = element.querySelector('[data-testid="agent-detail-history-bar"]');
   const form = element.querySelector('[data-testid="lead-composer"]');
   const input = form?.querySelector('[data-testid="lead-composer-input"]');
   const send = form?.querySelector('[data-testid="lead-composer-send"]');
@@ -111,12 +110,13 @@ function mountLeadSession(element, { isDisposed }) {
     statusHost.dataset.kind = kind;
   };
   const renderCommands = (commands) => {
-    if (!shell) return;
+    if (!shell || !historyBar) return;
     currentCommands = Array.isArray(commands) ? commands : [];
     const rows = recentCommands(currentCommands);
     const current = rows.find((command) => command.id === selectedCommandId) ?? rows.at(-1);
     const older = rows.filter((command) => command.id !== current?.id).reverse();
-    shell.innerHTML = commandListMarkup(current, older, historyOpen);
+    historyBar.innerHTML = historyBarMarkup(older, historyOpen);
+    shell.innerHTML = commandDetailMarkup(current);
     for (const node of shell.querySelectorAll('[data-testid="agent-command-result"]')) void renderMarkdownInto(node, node.textContent);
     const process = shell.querySelector('[data-testid="agent-command-process"]');
     if (process && current) void renderCommandProcess(process, api, current.id);
@@ -187,7 +187,7 @@ function mountLeadSession(element, { isDisposed }) {
   };
 
   const selectArchive = (row) => { selectedCommandId = row.getAttribute('data-archive-command'); historyOpen = false; renderCommands(currentCommands); };
-  shell?.addEventListener('click', (event) => {
+  element.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
     const row = event.target.closest('[data-archive-command]');
     if (row) { selectArchive(row); return; }
@@ -195,10 +195,10 @@ function mountLeadSession(element, { isDisposed }) {
     if (!toggle) return;
     historyOpen = !historyOpen;
     toggle.setAttribute('aria-expanded', String(historyOpen));
-    const menu = shell?.querySelector('[data-testid="agent-command-history-menu"]');
+    const menu = historyBar?.querySelector('[data-testid="agent-command-history-menu"]');
     if (menu) menu.hidden = !historyOpen;
   });
-  shell?.addEventListener('keydown', (event) => {
+  element.addEventListener('keydown', (event) => {
     if (!(event.target instanceof Element) || (event.key !== 'Enter' && event.key !== ' ')) return;
     const row = event.target.closest('[data-archive-command]');
     if (row) { event.preventDefault(); selectArchive(row); }
@@ -233,7 +233,7 @@ export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () =
   const { node, incoming, outgoing } = detail;
   const isLead = agentId === 'lead';
   const scope = node.scope === 'workspace' ? `workspace · ${escapeHtml(node.workspaceId ?? 'current')}` : escapeHtml(node.scope ?? 'unknown');
-  element.innerHTML = `<div class="agent-detail-tabs" role="tablist" aria-label="Agent 详情页签" data-testid="agent-detail-tabs">${DETAIL_TABS.map(([kind, title]) => `<button class="agent-detail-tab${kind === detailKind ? ' is-active' : ''}" type="button" role="tab" aria-selected="${kind === detailKind}" data-agent-detail="${kind}">${title}</button>`).join('')}</div>
+  element.innerHTML = `${isLead ? detailHeaderMarkup(detailKind) : tabsMarkup(detailKind)}
     <div data-agent-detail-panel="overview">
     <div class="detail-fields" data-testid="agent-detail-fields">
       <div><span>id</span><strong>${escapeHtml(node.id)}</strong></div>

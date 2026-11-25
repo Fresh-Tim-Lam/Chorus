@@ -81,7 +81,9 @@ describe('UI-38 Agent session and Lead composer', () => {
     // 5. wiring: toggle flips hidden/aria-expanded; a history row switches the single detail
     const source = read('shell/content/agent-detail-content.js');
     expect(source).toContain('data-testid="agent-command-shell"');
-    expect(source).toContain('shell.innerHTML = commandListMarkup(current, older, historyOpen);');
+    // D-203/T-0007: history renders into the standalone bar below tabs; details render alone in the Session scroll area.
+    expect(source).toContain('historyBar.innerHTML = historyBarMarkup(older, historyOpen);');
+    expect(source).toContain('shell.innerHTML = commandDetailMarkup(current);');
     expect(source).toContain('historyOpen = !historyOpen');
     expect(source).toContain("toggle.setAttribute('aria-expanded', String(historyOpen))");
     expect(source).toContain('menu.hidden = !historyOpen');

@@ -52,7 +52,9 @@ describe('T-0006 / D-202 history control top bar', () => {
 
     const js = readSource('shell/content/agent-detail-content.js');
     expect(js).toContain('class="agent-command-shell" data-testid="agent-command-shell"');
-    expect(js).toContain('shell.innerHTML = commandListMarkup(current, older, historyOpen);');
+    // D-203/T-0007 supersedes the in-Session top bar: history now renders into its own bar below the tabs.
+    expect(js).toContain('historyBar.innerHTML = historyBarMarkup(older, historyOpen);');
+    expect(js).toContain('shell.innerHTML = commandDetailMarkup(current);');
   });
 
   it('opens the dropdown on click and switches the single detail from a history row', () => {

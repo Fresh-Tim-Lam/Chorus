@@ -1114,8 +1114,9 @@ body {
   overflow: auto;
 }
 
-/* D-202/T-0006: fixed top bar sits OUTSIDE the command-detail scroll container;
-   the top bar is a flex sibling of the list, so command details scroll beneath it. */
+/* D-202/T-0006 markup container for the command detail scroll area.
+   D-203/T-0007 supersedes the in-Session top bar: the history control now
+   lives in .agent-detail-history-bar directly below the tabs instead. */
 .agent-command-shell {
   display: flex;
   flex-direction: column;
@@ -1218,7 +1219,8 @@ body {
 .command-process-list li { margin: 2px 0; }
 .command-process-name { margin: 0 6px; color: var(--color-text-primary); }
 .command-process-meta { color: var(--color-text-tertiary); }
-/* D-202/T-0006: history dropdown hangs off the fixed top-bar button (rounded RECTANGLE via --radius-md, not --radius-pill). */
+/* D-202/T-0006 markup for the history dropdown (rounded RECTANGLE via --radius-md, not --radius-pill).
+   D-203/T-0007 relocates this markup into .agent-detail-history-bar below the tabs. */
 .agent-command-archive { position: relative; margin: 0; }
 .agent-command-history-button { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 3px 12px; color: var(--color-text-secondary); background: var(--color-bg-panel); font: inherit; font-size: var(--fs-xs); cursor: pointer; }
 .agent-command-history-button--rounded { border-radius: var(--radius-md); }
@@ -1687,6 +1689,25 @@ button.arch-node:hover {
   background: var(--color-bg-panel);
   border-color: var(--color-border);
   font-weight: 600;
+}
+
+/* D-203/T-0007: standalone history bar is the immediate sibling AFTER .agent-detail-tabs
+   and BEFORE the detail panels, outside the Session .agent-command-list scroll area. */
+.agent-detail-history-bar {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 auto;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg-panel);
+}
+.agent-detail-history-bar .agent-command-topbar {
+  position: static;
+  top: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .agent-files-section {
