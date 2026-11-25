@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -6,16 +7,29 @@ import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (file: string): string => readFileSync(path.join(repoRoot, file), 'utf8');
-const sha256 = (file: string): string =>
-  createHash('sha256').update(readFileSync(path.join(repoRoot, file))).digest('hex');
+const sha256Bytes = (bytes: Buffer): string => createHash('sha256').update(bytes).digest('hex');
+
+// D-200 (f2ddcc5): DESKTOP-IME-001 pins the diagnosis-time snapshot, not the live tree.
+// `report.head` records the baseline commit df33996, so sourceHashes are verified against
+// the blob bytes at that commit. Later legitimate product edits (e.g. T-0004) must not
+// invalidate the D-198 pin and tempt a false-pass "fix" of the report or the assertion.
+const BASELINE_COMMIT = 'df33996a7e781af85005bbb97af7946c7b61fcda';
+const baselineBytes = (file: string): Buffer =>
+  execFileSync('git', ['show', `${BASELINE_COMMIT}:${file}`], {
+    cwd: repoRoot,
+    maxBuffer: 8 * 1024 * 1024,
+  });
+const baselineSha256 = (file: string): string => sha256Bytes(baselineBytes(file));
 
 describe('DESKTOP-IME-001 / T-0003 — selectors and diagnosis instrumentation', () => {
-  it('pins the exact product sources registered in D-198 (diagnosis changed no product code)', () => {
+  it('pins the D-198 sources against the baseline commit, not the working tree (D-200)', () => {
     const report = JSON.parse(read('evidence/DESKTOP-IME-001/report.json')) as {
+      head: string;
       sourceHashes: Record<string, string>;
     };
+    expect(report.head).toBe(BASELINE_COMMIT);
     for (const [file, hash] of Object.entries(report.sourceHashes)) {
-      expect(sha256(file)).toBe(hash);
+      expect(baselineSha256(file), `${file} @ ${BASELINE_COMMIT}`).toBe(hash);
     }
     expect(Object.keys(report.sourceHashes)).toEqual([
       'src/desktop/renderer/ui/dev-annotator-template.js',
