@@ -31,7 +31,8 @@
 
 | 项 | 值 |
 |---|---|
-| 实现提交（短） | 见本文件末尾「提交后追加」节 |
+| 实现提交（短） | `9ea6cf3` |
+| 实现提交（完整） | `9ea6cf3d2f7877ea60cce940818dcd8a8faa8442` |
 | 提交标题 | `feat(ui): move history control into fixed rounded-rectangle top bar (D-202)` |
 | 提交含 `Decision:` | 是（圆角矩形 `--radius-md`、顶栏在滚动区外、点击开下拉、保留一屏一命令与行切换、T-0005 评审不作批准） |
 | 提交含 `Why:` | 是（用户 L6 连续给出视觉/布局约束，D-202 覆盖 D-201 部分形态；"随滚条滚"与胶囊被否决） |
@@ -67,3 +68,17 @@
 - `position:sticky` 顶栏的贴合依赖 `.agent-detail-content` 为滚动祖先；在本环境未做浏览器实测，若外层滚动容器变化需复测 sticky 是否仍生效。flex 兄弟结构本身已保证顶栏不随命令列表滚动。
 - 下拉面板仍在文档流内展开（带 `--shadow-2`），未做绝对定位浮层；点检时留意视觉层级是否符合预期。
 - 本实现**未**引用 T-0005 的任何评审 approve，也未改动 `todo/`、`docs/`、`.chorus/` 或其他 agent 写域；提交仅含上述 6 个文件。
+
+---
+
+## 提交后追加（2026-11-25T13:05:00+08:00）
+
+> append-only：上方记录保留原样；本节在提交完成后补记可证提交身份与暂存区范围。
+
+| 项 | 值 |
+|---|---|
+| 实现提交（短 / 完整） | `9ea6cf3` / `9ea6cf3d2f7877ea60cce940818dcd8a8faa8442` |
+| 提交标题 | `feat(ui): move history control into fixed rounded-rectangle top bar (D-202)` |
+| `Decision:` / `Why:` | 均存在于提交正文（圆角矩形 `--radius-md`、顶栏在滚动区外、点击开下拉、一屏一命令与行切换、T-0005 评审不作批准 / 用户 L6 否决胶囊与随滚条滚动，D-202 覆盖 D-201 形态） |
+| 提交范围核验 | `git diff --cached --name-only` 仅含 6 个文件：`src/desktop/renderer/shell/content/agent-detail-content.js`、`src/desktop/renderer/shell/shell.css`、`tests/unit/ui38-agent-session.test.ts`、`tests/unit/t0006-history-topbar.test.ts`、`evidence/AGENT-UI-ANNOTATIONS-001/t0006-history-topbar.md`、`evidence/AGENT-UI-ANNOTATIONS-001/README.md`；未夹带工作区中其他 agent 的改动 |
+| 提交后状态 | 产品代码与测试文件未再改动；本追加仅更新证据文件 |
