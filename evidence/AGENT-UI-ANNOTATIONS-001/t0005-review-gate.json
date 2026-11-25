@@ -1,0 +1,39 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0005",
+  "decision": "D-201",
+  "annotation": "ann-mwvj9rxt-126a894a",
+  "status": "reviews-complete-l5-l6-outstanding",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0005-dev-reviewer.md" },
+    { "role": "dev-reviewer-recheck", "verdict": "approve", "file": ".chorus/reviews/REV-T-0005-dev-reviewer-recheck.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0005-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0005-visual-designer.md" }
+  ],
+  "implementation": {
+    "commit": "85215de2a054e34a682be46ce0f84a63ee3a50dc",
+    "evidenceCommit": "0534b17",
+    "testFixCommit": "ad3be96",
+    "testEvidenceCommit": "70aad36"
+  },
+  "gates": {
+    "pnpm test": "137 files / 914 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; pre-existing WARN only"
+  },
+  "outstanding": [
+    "验收 L5 real GUI scenario",
+    "验收 L6 user point-check against D-201 wording",
+    "Lead closure of T-0005 and annotation"
+  ],
+  "l6Focus": [
+    "rounded rectangular outlined button appearance",
+    "click opens history dropdown",
+    "in-document-flow dropdown pushes detail down instead of overlay",
+    "pill radius (--radius-pill) appearance",
+    "collapse-after-selection behavior",
+    "focus loss on polling re-render"
+  ],
+  "note": "T-0004 review approvals are superseded by D-201 and are not closure evidence for T-0005."
+}
