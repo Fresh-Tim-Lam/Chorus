@@ -3,13 +3,14 @@
 > **用途**：登记用户确认的 Windows 中文输入问题：批注板输入框与 Agent 会话输入框无法输入中文。
 > **目标读者**：用户、Lead、dev-implementer、dev-reviewer。
 > **关联文档**：[`../../todo/decisions.md`](../../todo/decisions.md) D-198、[`../../src/desktop/renderer/ui/dev-annotator-template.js`](../../src/desktop/renderer/ui/dev-annotator-template.js)、[`../../src/desktop/renderer/shell/content/agent-detail-content.js`](../../src/desktop/renderer/shell/content/agent-detail-content.js)。
-> **状态**：open / registered；T-0003 运行时复现 BLOCKED、静态与环境事实 PARTIAL（2026-11-25 dev-implementer 首轮），任务未关闭。
+> **状态**：user-confirmed-working / not-reproduced；T-0003 运行时复现 BLOCKED、静态与环境事实 PARTIAL，用户后续实测可输入中文。根因与事件轨迹仍未建立。
 
 ## 职责
 
 - `report.json`：用户已确认事实、初查结果、诊断清单与边界（D-198 登记快照，未改写）；
 - `findings.md`：dev-implementer 首轮诊断结论、精确 selector、环境事实、阻塞原因、缺失证据与真机复现协议；
 - `ime-probe.js`：opt-in 控制台探针（非产品代码、非修复）；仅在调用 `__imeProbe.start()` 后采集 composition / beforeinput / input / isComposing 与 DOM 重建事件；
+- `user-check.json`：用户后续 L6 复测“可以输入中文”的原话与边界，按 not-reproduced 处理；
 - 本 README：索引。
 
 ## 边界

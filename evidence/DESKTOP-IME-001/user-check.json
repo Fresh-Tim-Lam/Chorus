@@ -1,0 +1,18 @@
+{
+  "schema": "chorus/user-check/v1",
+  "id": "DESKTOP-IME-001",
+  "task": "T-0003",
+  "recordedAt": "2026-11-25T10:42:55.6281806+08:00",
+  "head": "3c8e370c32f19288b6668177ede0366962f6b266",
+  "userStatement": "我测试了，可以输入中文",
+  "interpretation": "L6 user check: Chinese input currently works in the user-tested Chorus session",
+  "scopeNote": "The message does not name the exact input field; prior user-confirmed affected fields were the Dev annotation board textareas and the Agent session composer.",
+  "productCodeChanged": false,
+  "notEstablished": [
+    "root cause of the earlier failure",
+    "first-vs-second composition behavior",
+    "compositionstart/compositionend/beforeinput event trace",
+    "Chrome/Edge comparison"
+  ],
+  "recommendedDisposition": "close T-0003 as not-reproduced / user-confirmed-working; no code fix applied"
+}
