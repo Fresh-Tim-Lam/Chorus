@@ -16,6 +16,7 @@
 - `t0007-history-bar-below-tabs.md`：T-0007 按 D-203 把历史下拉移到 tabs 下方独立栏的实现提交、哈希、门禁与未决风险（append-only；T-0007 未 complete，全 tabs 常驻作用域被 D-204 覆盖）；
 - `t0008-session-tab-scoped-history-bar.md`：T-0008 按 D-204 把历史栏限定到会话页签的实现提交、哈希、门禁与未决风险（append-only；T-0008 未 complete）；
 - `t0009-overlay-popover-same-level-detail.md`：T-0009 按 D-205/D-206 把历史列表改为覆盖式浮层、把命令详情放到与输入框同层的实现提交、哈希、门禁与未决风险（append-only；T-0009 未 complete）；
+- `t0009-n1-portal-menu-lifecycle-fix.md`：T-0009 N1（评审指出的 portal 重复菜单残留）修复的提交、哈希、门禁、变异检验与未决风险（append-only；T-0009 仍未 complete）；
 - 本 README：索引。
 
 ## 边界

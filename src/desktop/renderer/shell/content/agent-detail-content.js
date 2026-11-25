@@ -104,7 +104,7 @@ function mountLeadSession(element, { isDisposed, activeDetail = () => 'session' 
   const historyAllowed = () => isSessionDetail(activeDetail());
   const setStatus = (text, kind = '') => { if (!statusHost) return; statusHost.textContent = text; statusHost.dataset.kind = kind; };
   const placeMenu = () => { if (!menu || !toggle) return; const rect = toggle.getBoundingClientRect(); menu.style.top = `${rect.bottom + 4}px`; menu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - 240))}px`; };
-  const closeHistory = () => { historyOpen = false; if (menu) menu.hidden = true; toggle?.setAttribute('aria-expanded', 'false'); };
+  const closeHistory = () => { historyOpen = false; for (const node of portal.querySelectorAll('[data-testid="agent-command-history-menu"]')) node.hidden = true; if (menu) menu.hidden = true; toggle?.setAttribute('aria-expanded', 'false'); };
   const renderCommands = (commands) => {
     if (!historyBar || !detail) return;
     currentCommands = Array.isArray(commands) ? commands : [];
@@ -114,7 +114,7 @@ function mountLeadSession(element, { isDisposed, activeDetail = () => 'session' 
     historyBar.innerHTML = historyBarMarkup(older, historyOpen);
     toggle = historyBar.querySelector('[data-testid="agent-command-history-toggle"]');
     menu = historyBar.querySelector('[data-testid="agent-command-history-menu"]');
-    if (menu) { portal.appendChild(menu); placeMenu(); }
+    if (menu) { portal.replaceChildren(menu); placeMenu(); }
     if (menu) menu.hidden = !historyOpen;
     detail.outerHTML = commandDetailMarkup(current);
     detail = element.querySelector('[data-testid="agent-command-detail"]');

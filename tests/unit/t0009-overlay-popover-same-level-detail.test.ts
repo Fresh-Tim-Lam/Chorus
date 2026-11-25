@@ -40,7 +40,8 @@ describe('T-0009 / D-205 overlay history popover', () => {
   it('portals the menu out of the bar and fixes it to the toggle rect: no bar growth, no overflow clipping', () => {
     const js = readSource(JS);
     expect(js).toContain('document.body.appendChild(portal);');
-    expect(js).toContain('portal.appendChild(menu);');
+    expect(js).toContain('portal.replaceChildren(menu);');
+    expect(js).not.toContain('portal.appendChild(menu);');
     expect(js).toContain('const rect = toggle.getBoundingClientRect();');
     expect(js).toContain('menu.style.top = `${rect.bottom + 4}px`;');
     expect(js).toContain('menu.style.left =');
