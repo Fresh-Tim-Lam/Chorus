@@ -54,9 +54,12 @@ describe('UI-38 Agent session and Lead composer', () => {
     expect(markup).not.toContain('<details');
     expect(markup).not.toContain('<summary');
     expect(markup.startsWith('<div class="agent-command-topbar"')).toBe(true);
-    expect(markup).toMatch(/<\/div><\/div><\/div><div class="agent-command-list" data-testid="agent-session-commands">/);
-    expect(markup.indexOf('data-testid="agent-command-archive"')).toBeLessThan(markup.indexOf('data-testid="agent-session-commands"'));
-    expect(markup.indexOf('data-testid="agent-session-commands"')).toBeLessThan(markup.indexOf('data-command-id='));
+    // D-206: the detail article follows the top bar directly — no shell/list wrapper.
+    expect(markup).toMatch(/<\/div><\/div><article class="agent-command" data-testid="agent-command-detail"/);
+    expect(markup).not.toContain('agent-command-shell');
+    expect(markup).not.toContain('agent-command-list');
+    expect(markup.indexOf('data-testid="agent-command-archive"')).toBeLessThan(markup.indexOf('data-testid="agent-command-detail"'));
+    expect(markup).toMatch(/<article class="agent-command" data-testid="agent-command-detail" data-command-id="C-3"/);
 
     // 2. exactly ONE <button>: the rounded-rectangle + outlined dropdown trigger
     expect(markup.match(/<button\b/g)).toHaveLength(1);
@@ -80,10 +83,12 @@ describe('UI-38 Agent session and Lead composer', () => {
 
     // 5. wiring: toggle flips hidden/aria-expanded; a history row switches the single detail
     const source = read('shell/content/agent-detail-content.js');
-    expect(source).toContain('data-testid="agent-command-shell"');
-    // D-203/T-0007: history renders into the standalone bar below tabs; details render alone in the Session scroll area.
+    expect(source).toContain('data-testid="agent-command-detail"');
+    expect(source).not.toContain('data-testid="agent-command-shell"');
+    expect(source).not.toContain('data-testid="agent-session-commands"');
+    // D-203/T-0007: history renders into the standalone bar below tabs; D-206: the detail article replaces itself in place.
     expect(source).toContain('historyBar.innerHTML = historyBarMarkup(older, historyOpen);');
-    expect(source).toContain('shell.innerHTML = commandDetailMarkup(current);');
+    expect(source).toContain('detail.outerHTML = commandDetailMarkup(current);');
     expect(source).toContain('historyOpen = !historyOpen');
     expect(source).toContain("toggle.setAttribute('aria-expanded', String(historyOpen))");
     expect(source).toContain('menu.hidden = !historyOpen');
@@ -100,7 +105,8 @@ describe('UI-38 Agent session and Lead composer', () => {
     expect(css).toContain('.agent-command-history-button--rounded { border-radius: var(--radius-md); }');
     expect(css).not.toContain('.agent-command-history-button--rounded { border-radius: var(--radius-pill); }');
     expect(css).toMatch(/\.agent-command-topbar\s*\{[^}]*position:\s*sticky[^}]*\}/);
-    expect(css).toMatch(/\.agent-command-list\s*\{[^}]*overflow-y:\s*auto[^}]*\}/);
+    expect(css).not.toMatch(/\.agent-command-list\s*\{/);
+    expect(css).toMatch(/\.agent-command\s*\{[^}]*overflow-y:\s*auto[^}]*\}/);
     expect(css).toContain('.agent-command-history-button--outlined { border: 1px solid var(--color-border-strong, var(--color-border)); }');
     expect(css).toContain('.agent-command-history-menu[hidden] { display: none; }');
   });

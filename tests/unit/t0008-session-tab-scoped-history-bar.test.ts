@@ -53,10 +53,13 @@ describe('T-0008 / D-204 history bar scoped to the Session tab', () => {
     expect(js).toContain('activeDetail: () => currentDetail');
     expect(js.match(/if \(!historyAllowed\(\)\) return;/g)).toHaveLength(2);
 
-    const click = js.slice(js.indexOf("element.addEventListener('click'"), js.indexOf("element.addEventListener('keydown'"));
-    expect(click.indexOf('if (!historyAllowed()) return;')).toBeLessThan(click.indexOf("closest('[data-archive-command]')"));
-    const keydown = js.slice(js.indexOf("element.addEventListener('keydown'"), js.indexOf("form?.addEventListener('submit'"));
-    expect(keydown.indexOf('if (!historyAllowed()) return;')).toBeLessThan(keydown.indexOf("closest('[data-archive-command]')"));
+    // D-205 moved the handlers into named functions shared by the element and the portal.
+    const handlers = js.slice(js.indexOf('const onHistoryClick = (event) => {'), js.indexOf('const onViewport ='));
+    expect(handlers.match(/if \(!historyAllowed\(\)\) return;/g)).toHaveLength(2);
+    expect(handlers.indexOf('if (!historyAllowed()) return;')).toBeLessThan(handlers.indexOf("closest('[data-archive-command]')"));
+    expect(handlers.lastIndexOf('if (!historyAllowed()) return;')).toBeLessThan(handlers.lastIndexOf("closest('[data-archive-command]')"));
+    expect(js).toContain("portal.addEventListener('click', onHistoryClick);");
+    expect(js).toContain("portal.addEventListener('keydown', onHistoryKeydown);");
 
     // Row-to-detail switching itself stays wired for the visible Session tab.
     expect(js).toContain("selectedCommandId = row.getAttribute('data-archive-command')");
@@ -96,7 +99,7 @@ describe('T-0008 / D-204 history bar scoped to the Session tab', () => {
     expect(bar).not.toContain('data-command-id=');
 
     const detail = commandDetailMarkup(current);
-    expect(detail.startsWith('<div class="agent-command-list"')).toBe(true);
+    expect(detail.startsWith('<article class="agent-command"')).toBe(true);
     expect(detail).toContain('data-command-id="C-3"');
     expect(detail.match(/class="agent-command"/g)).toHaveLength(1);
     expect(detail).not.toContain('data-archive-command=');

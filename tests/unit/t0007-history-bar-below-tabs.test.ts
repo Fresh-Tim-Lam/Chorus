@@ -38,7 +38,10 @@ describe('T-0007 / D-203 history bar directly below the agent detail tabs', () =
     expect(bar).toContain('data-testid="agent-command-topbar"');
 
     const detail = commandDetailMarkup(current);
-    expect(detail.startsWith('<div class="agent-command-list"')).toBe(true);
+    // D-206: the detail is a single same-level article, with no shell/list wrapper.
+    expect(detail.startsWith('<article class="agent-command"')).toBe(true);
+    expect(detail).not.toContain('agent-command-shell');
+    expect(detail).not.toContain('agent-command-list');
     expect(detail).not.toContain('data-testid="agent-detail-history-bar"');
     expect(detail).not.toContain('data-archive-command=');
     expect(detail.match(/class="agent-command"/g)).toHaveLength(1);
@@ -48,13 +51,14 @@ describe('T-0007 / D-203 history bar directly below the agent detail tabs', () =
     expect(js).not.toContain('data-testid="agent-command-shell"><div class="agent-command-topbar"');
     expect(js).toContain("element.querySelector('[data-testid=\"agent-detail-history-bar\"]')");
     expect(js).toContain('historyBar.innerHTML = historyBarMarkup(older, historyOpen);');
-    expect(js).toContain('shell.innerHTML = commandDetailMarkup(current);');
+    expect(js).toContain('detail.outerHTML = commandDetailMarkup(current);');
 
     const css = readSource('shell/shell.css');
     expect(css).toMatch(/\.agent-detail-history-bar\s*\{[^}]*flex:\s*0 0 auto[^}]*\}/);
     expect(css).toContain('.agent-detail-history-bar .agent-command-topbar {');
     expect(css).not.toMatch(/\.agent-detail-history-bar\s*\{[^}]*overflow-y:\s*auto[^}]*\}/);
-    expect(css).toMatch(/\.agent-command-list\s*\{[^}]*overflow-y:\s*auto[^}]*\}/);
+    expect(css).not.toMatch(/\.agent-command-list\s*\{/);
+    expect(css).toMatch(/\.agent-command\s*\{[^}]*overflow-y:\s*auto[^}]*\}/);
   });
 
   it('opens the rounded-rectangle dropdown on click and tracks expanded state', () => {
@@ -74,10 +78,11 @@ describe('T-0007 / D-203 history bar directly below the agent detail tabs', () =
     expect(css).not.toContain('.agent-command-history-button--rounded { border-radius: var(--radius-pill); }');
 
     const js = readSource('shell/content/agent-detail-content.js');
-    expect(js).toContain("element.addEventListener('click', (event) => {");
+    expect(js).toContain("element.addEventListener('click', onHistoryClick);");
+    expect(js).toContain("portal.addEventListener('click', onHistoryClick);");
     expect(js).toContain('historyOpen = !historyOpen');
     expect(js).toContain("toggle.setAttribute('aria-expanded', String(historyOpen))");
-    expect(js).toContain('const menu = historyBar?.querySelector(');
+    expect(js).toContain('menu = historyBar.querySelector(');
     expect(js).toContain('if (menu) menu.hidden = !historyOpen;');
   });
 
