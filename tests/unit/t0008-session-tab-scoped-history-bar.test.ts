@@ -111,6 +111,7 @@ describe('T-0008 / D-204 history bar scoped to the Session tab', () => {
     expect(css).not.toMatch(/\.agent-detail-history-bar\s*\{[^}]*overflow-y:\s*auto[^}]*\}/);
     expect(css).toContain('.agent-command-history-button--rounded { border-radius: var(--radius-md); }');
     expect(css).not.toContain('.agent-command-history-button--rounded { border-radius: var(--radius-pill); }');
-    expect(css).toContain('.agent-command-history-menu[hidden] { display: none; }');
+    // L12 ratchet fold: history-menu and result-band [hidden] rules share one selector line.
+    expect(css).toContain('.agent-command-history-menu[hidden], .agent-command-result[hidden] { display: none; }');
   });
 });

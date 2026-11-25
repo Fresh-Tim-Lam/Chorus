@@ -110,6 +110,7 @@ describe('UI-38 Agent session and Lead composer', () => {
     expect(css).not.toMatch(/\.agent-command\s*\{/);
     expect(css).toMatch(/\.agent-command-result\s*\{[^}]*overflow:\s*auto[^}]*\}/);
     expect(css).toMatch(/\.agent-command-history-button\s*\{[^}]*background:\s*transparent[^}]*\}/);
-    expect(css).toContain('.agent-command-history-menu[hidden] { display: none; }');
+    // L12 ratchet fold: history-menu and result-band [hidden] rules share one selector line.
+    expect(css).toContain('.agent-command-history-menu[hidden], .agent-command-result[hidden] { display: none; }');
   });
 });

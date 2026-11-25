@@ -80,7 +80,8 @@ describe('T-0017 / D-214 session-only result band', () => {
     expect(js).toContain('node.hidden = !historyAllowed();');
     expect(js).toContain('const historyAllowed = () => isSessionDetail(activeDetail());');
     const css = readSource(CSS);
-    expect(css).toContain('.agent-command-result[hidden] { display: none; }');
+    // L12 ratchet fold: the band's [hidden] rule shares a selector line with the history-menu [hidden] rule.
+    expect(css).toContain('.agent-command-history-menu[hidden], .agent-command-result[hidden] { display: none; }');
   });
 });
 
