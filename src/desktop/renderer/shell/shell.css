@@ -1701,6 +1701,8 @@ button.arch-node:hover {
   border-bottom: 1px solid var(--color-border);
   background: var(--color-bg-panel);
 }
+/* D-204/T-0008: the bar belongs only to the Session tab; never display it on overview/files. */
+.agent-detail-history-bar[hidden] { display: none; }
 .agent-detail-history-bar .agent-command-topbar {
   position: static;
   top: auto;

@@ -11,8 +11,8 @@ const POLL_MS = 1200;
 const TERMINAL = new Set(['completed', 'failed']);
 const DETAIL_TABS = [['overview', '概览'], ['session', '会话'], ['files', '文件引用']];
 const DETAIL_KINDS = new Set(DETAIL_TABS.map(([kind]) => kind));
+export const isSessionDetail = (kind) => kind === 'session';
 const STATUS_LABEL = { queued: 'queued', running: 'running', completed: 'completed', failed: 'failed', pending: 'pending' };
-
 function edgeRows(edges, nodes, direction, targetId) {
   return edges.filter((edge) => (direction === 'in' ? edge.to : edge.from) === targetId).map((edge) => {
     const otherId = direction === 'in' ? edge.from : edge.to;
@@ -20,7 +20,6 @@ function edgeRows(edges, nodes, direction, targetId) {
     return `<li class="detail-edge" data-edge-type="${escapeHtml(edge.type)}" data-direction="${direction}"><span class="detail-edge-type">${escapeHtml(edge.type)}</span><span class="detail-edge-label">${escapeHtml(edge.label ?? '')}</span><span class="detail-edge-other">${direction === 'in' ? '←' : '→'} ${escapeHtml(other?.name ?? otherId)}</span></li>`;
   });
 }
-
 export function buildAgentDetail(workspace, agentId) {
   const catalog = loadFamilyCatalog(workspace);
   let node = catalog.nodes.find((candidate) => candidate.id === agentId);
@@ -35,13 +34,11 @@ export function buildAgentDetail(workspace, agentId) {
     outgoing: edgeRows(catalog.edges, catalog.nodes, 'out', agentId),
   };
 }
-
 const formatTime = (value) => {
   if (!value) return '—';
   const date = typeof value === 'number' ? new Date(value) : new Date(String(value));
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('zh-CN', { hour12: false });
 };
-
 const statusOf = (command) => command?.result?.status ?? command?.status ?? 'pending';
 export const recentCommands = (commands, limit = 12) => (Array.isArray(commands) ? [...commands] : []).sort((a, b) => (a?.ts ?? 0) - (b?.ts ?? 0)).slice(-limit);
 const resultOf = (command) => {
@@ -70,14 +67,13 @@ export function commandDetailMarkup(current) {
   return `<div class="agent-command-list" data-testid="agent-session-commands">${current ? commandMarkup(current, true) : '<div class="agent-session-empty">暂无 Lead 命令记录；发送第一条消息后在此显示。</div>'}</div>`;
 }
 export function commandListMarkup(current, older, historyOpen = false) { return `${commandTopBarMarkup(older, historyOpen)}${commandDetailMarkup(current)}`; }
-/** D-203/T-0007: the history dropdown lives in its own bar directly below the tabs, outside the Session scroll area. */
-export function historyBarMarkup(older, historyOpen = false) {
-  return `<div class="agent-detail-history-bar" data-testid="agent-detail-history-bar" data-agent-detail-history-bar>${commandTopBarMarkup(older, historyOpen)}</div>`;
+/** D-203/T-0007 placement, D-204/T-0008 scope: standalone bar directly below the tabs, visible only on the Session tab. */
+export function historyBarMarkup(older, historyOpen = false, hidden = false) {
+  return `<div class="agent-detail-history-bar" data-testid="agent-detail-history-bar" data-agent-detail-history-bar${hidden ? ' hidden' : ''}>${commandTopBarMarkup(older, historyOpen)}</div>`;
 }
 const tabsMarkup = (detailKind) => `<div class="agent-detail-tabs" role="tablist" aria-label="Agent 详情页签" data-testid="agent-detail-tabs">${DETAIL_TABS.map(([kind, title]) => `<button class="agent-detail-tab${kind === detailKind ? ' is-active' : ''}" type="button" role="tab" aria-selected="${kind === detailKind}" data-agent-detail="${kind}">${title}</button>`).join('')}</div>`;
 /** Tabs + history bar: the bar is the immediate next sibling of tabs, never inside a detail panel or the Session scroll area. */
-export function detailHeaderMarkup(detailKind, older = [], historyOpen = false) { return `${tabsMarkup(detailKind)}${historyBarMarkup(older, historyOpen)}`; }
-
+export function detailHeaderMarkup(detailKind, older = [], historyOpen = false) { return `${tabsMarkup(detailKind)}${historyBarMarkup(older, historyOpen, !isSessionDetail(detailKind))}`; }
 const filesMarkup = (files) => (files.length
   ? files.map((file) => `<li><button class="agent-file-link" type="button" data-agent-file-path="${escapeHtml(file)}" data-tooltip="${escapeHtml(file)}"><span class="agent-file-link-icon" aria-hidden="true">${icon('evidence-file', 16)}</span><span class="agent-file-link-text">${escapeHtml(file)}</span></button></li>`).join('')
   : '<li class="agent-session-empty" data-testid="agent-session-files-empty">暂无可打开的工作区文件</li>');
@@ -90,7 +86,7 @@ const sessionMarkup = (isLead) => `<section class="agent-session" data-testid="a
 
 const filesSectionMarkup = () => `<section class="agent-files-section" data-agent-detail-panel="files"><header class="detail-subhead"><h2>文件引用</h2><span class="content-note">workspace files</span></header><ul class="agent-file-list" data-testid="agent-session-files">${filesMarkup([])}</ul></section>`;
 
-function mountLeadSession(element, { isDisposed }) {
+function mountLeadSession(element, { isDisposed, activeDetail = () => 'session' }) {
   const shell = element.querySelector('[data-testid="agent-command-shell"]');
   const historyBar = element.querySelector('[data-testid="agent-detail-history-bar"]');
   const form = element.querySelector('[data-testid="lead-composer"]');
@@ -103,7 +99,7 @@ function mountLeadSession(element, { isDisposed }) {
   let selectedCommandId = null;
   let currentCommands = [];
   let historyOpen = false;
-
+  const historyAllowed = () => isSessionDetail(activeDetail());
   const setStatus = (text, kind = '') => {
     if (!statusHost) return;
     statusHost.textContent = text;
@@ -189,6 +185,7 @@ function mountLeadSession(element, { isDisposed }) {
   const selectArchive = (row) => { selectedCommandId = row.getAttribute('data-archive-command'); historyOpen = false; renderCommands(currentCommands); };
   element.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
+    if (!historyAllowed()) return; // D-204: never drive a hidden Session panel from a history click.
     const row = event.target.closest('[data-archive-command]');
     if (row) { selectArchive(row); return; }
     const toggle = event.target.closest('[data-testid="agent-command-history-toggle"]');
@@ -200,6 +197,7 @@ function mountLeadSession(element, { isDisposed }) {
   });
   element.addEventListener('keydown', (event) => {
     if (!(event.target instanceof Element) || (event.key !== 'Enter' && event.key !== ' ')) return;
+    if (!historyAllowed()) return;
     const row = event.target.closest('[data-archive-command]');
     if (row) { event.preventDefault(); selectArchive(row); }
   });
@@ -250,6 +248,7 @@ export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () =
     </div>
     ${sessionMarkup(isLead)}
     ${filesSectionMarkup()}`;
+  const historyBar = element.querySelector('[data-testid="agent-detail-history-bar"]');
   let currentDetail = DETAIL_KINDS.has(detailKind) ? detailKind : 'overview';
   const setDetail = (kind, notify = true) => {
     if (!DETAIL_KINDS.has(kind)) return;
@@ -260,6 +259,7 @@ export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () =
       button.setAttribute('aria-selected', String(active));
     });
     element.querySelectorAll('[data-agent-detail-panel]').forEach((panel) => { panel.hidden = panel.dataset.agentDetailPanel !== kind; });
+    if (historyBar) historyBar.hidden = !isSessionDetail(kind);
     if (notify) onDetailChange(kind);
   };
   element.querySelector('[data-testid="agent-detail-tabs"]')?.addEventListener('click', (event) => {
@@ -267,7 +267,7 @@ export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () =
     if (button) setDetail(button.dataset.agentDetail);
   });
   setDetail(currentDetail, false);
-  if (isLead) stopSession = mountLeadSession(element, { isDisposed: () => disposed });
+  if (isLead) stopSession = mountLeadSession(element, { isDisposed: () => disposed, activeDetail: () => currentDetail });
   const fileList = element.querySelector('[data-testid="agent-session-files"]');
   fileList?.addEventListener('click', (event) => {
     const button = event.target instanceof Element ? event.target.closest('[data-agent-file-path]') : null;
