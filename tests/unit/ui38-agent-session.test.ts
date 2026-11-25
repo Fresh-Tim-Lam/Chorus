@@ -41,8 +41,8 @@ describe('UI-38 Agent session and Lead composer', () => {
     ]);
   });
 
-  // D-201/T-0005：用户 L6 否决 <details>/<summary>；改为圆角矩形描边按钮 + 点击下拉列表。
-  it('pins one rounded outlined button that opens the history dropdown and switches the current command', () => {
+  // D-202/T-0006：T-0005 的胶囊 + 随滚条滚动形态被用户否决；历史控件改为滚动区外固定顶栏的圆角矩形按钮。
+  it('pins one rounded-rectangle top-bar button that opens the dropdown and switches the current command', () => {
     const current = { id: 'C-3', ts: 3, text: 'newest', result: { status: 'running' } };
     const older = [
       { id: 'C-2', ts: 2, text: 'middle', result: { status: 'completed' } },
@@ -50,13 +50,15 @@ describe('UI-38 Agent session and Lead composer', () => {
     ];
     const markup = commandListMarkup(current, older);
 
-    // 1. no <details>/<summary> remnant; archive stays the FIRST child of agent-command-list
+    // 1. no <details>/<summary> remnant (T-0004); top bar is a SIBLING before the scroll container
     expect(markup).not.toContain('<details');
     expect(markup).not.toContain('<summary');
-    expect(markup.startsWith('<div class="agent-command-archive"')).toBe(true);
-    expect(markup.indexOf('data-testid="agent-command-archive"')).toBeLessThan(markup.indexOf('data-command-id='));
+    expect(markup.startsWith('<div class="agent-command-topbar"')).toBe(true);
+    expect(markup).toMatch(/<\/div><\/div><\/div><div class="agent-command-list" data-testid="agent-session-commands">/);
+    expect(markup.indexOf('data-testid="agent-command-archive"')).toBeLessThan(markup.indexOf('data-testid="agent-session-commands"'));
+    expect(markup.indexOf('data-testid="agent-session-commands"')).toBeLessThan(markup.indexOf('data-command-id='));
 
-    // 2. exactly ONE <button>: the rounded + outlined dropdown trigger
+    // 2. exactly ONE <button>: the rounded-rectangle + outlined dropdown trigger
     expect(markup.match(/<button\b/g)).toHaveLength(1);
     expect(markup).toMatch(/<button class="[^"]*agent-command-history-button--rounded[^"]*"/);
     expect(markup).toMatch(/<button class="[^"]*agent-command-history-button--outlined[^"]*"/);
@@ -72,21 +74,18 @@ describe('UI-38 Agent session and Lead composer', () => {
     expect(open).not.toMatch(/data-testid="agent-command-history-menu"[^>]*\bhidden\b/);
 
     // history rows carry selection hooks; main area still holds a single current command
-    expect(markup).toContain('data-archive-command="C-2"');
+    expect(markup).toContain('role="button" tabindex="0" data-archive-command="C-2"');
     expect(markup).toContain('data-archive-command="C-1"');
     expect(markup.match(/class="agent-command"/g)).toHaveLength(1);
 
-    // 5. keyboard accessibility (D-201/T-0005 dev-review request-changes; TEST-ONLY fix).
-    // Removing role/tabindex or the Enter/Space handler must fail this focused test.
-    expect(markup).toContain('role="button" tabindex="0" data-archive-command=');
-
-    // 6. wiring: toggle flips hidden/aria-expanded; a history row switches the single detail
+    // 5. wiring: toggle flips hidden/aria-expanded; a history row switches the single detail
     const source = read('shell/content/agent-detail-content.js');
+    expect(source).toContain('data-testid="agent-command-shell"');
+    expect(source).toContain('shell.innerHTML = commandListMarkup(current, older, historyOpen);');
     expect(source).toContain('historyOpen = !historyOpen');
     expect(source).toContain("toggle.setAttribute('aria-expanded', String(historyOpen))");
     expect(source).toContain('menu.hidden = !historyOpen');
     expect(source).toContain("selectedCommandId = row.getAttribute('data-archive-command')");
-    expect(source).toContain('commandListMarkup(current, older, historyOpen)');
 
     // keyboard listener on the history rows: Enter/Space selects the focused row (no global chat).
     expect(source).toContain("event.key !== 'Enter' && event.key !== ' '");
@@ -94,9 +93,12 @@ describe('UI-38 Agent session and Lead composer', () => {
     // expanded-state survival: polling refresh() re-renders through renderCommands().
     expect(source).toContain('renderCommands(Array.isArray(commands) ? commands : []);');
 
-    // CSS: rounded + outlined are token-backed rules, not dead class names
+    // 6. CSS: sticky top bar outside the scroll area; --radius-md rectangle, NEVER --radius-pill
     const css = read('shell/shell.css');
-    expect(css).toContain('.agent-command-history-button--rounded { border-radius: var(--radius-pill); }');
+    expect(css).toContain('.agent-command-history-button--rounded { border-radius: var(--radius-md); }');
+    expect(css).not.toContain('.agent-command-history-button--rounded { border-radius: var(--radius-pill); }');
+    expect(css).toMatch(/\.agent-command-topbar\s*\{[^}]*position:\s*sticky[^}]*\}/);
+    expect(css).toMatch(/\.agent-command-list\s*\{[^}]*overflow-y:\s*auto[^}]*\}/);
     expect(css).toContain('.agent-command-history-button--outlined { border: 1px solid var(--color-border-strong, var(--color-border)); }');
     expect(css).toContain('.agent-command-history-menu[hidden] { display: none; }');
   });

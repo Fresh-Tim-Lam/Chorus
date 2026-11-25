@@ -71,15 +71,14 @@ function commandMarkup(command, detail = false) {
   </article>`;
 }
 
-/**
- * D-201 / T-0005：历史控件为置顶的圆角矩形描边按钮 + 点击展开下拉列表。
- * 当前命令详情仍独占主区（一屏一命令，D-196）；历史行只切换 selectedCommandId。
- */
-export function commandListMarkup(current, older, historyOpen = false) {
-  const rows = older.map((command) => `<div class="agent-command-history-row" role="button" tabindex="0" data-archive-command="${escapeHtml(command.id)}"><span>${escapeHtml(command.id)}</span><span>${escapeHtml(statusOf(command))}</span><time>${escapeHtml(formatTime(command.ts))}</time></div>`).join('');
-  const history = `<div class="agent-command-archive" data-testid="agent-command-archive"><button class="agent-command-history-button agent-command-history-button--rounded agent-command-history-button--outlined" type="button" data-testid="agent-command-history-toggle" aria-expanded="${historyOpen}" aria-controls="agent-command-history-menu"><span>历史记录（${older.length}）</span><span class="agent-command-history-caret" aria-hidden="true">▾</span></button><div class="agent-command-history-menu" data-testid="agent-command-history-menu" id="agent-command-history-menu"${historyOpen ? '' : ' hidden'}>${rows}</div></div>`;
-  return current ? `${history}${commandMarkup(current, true)}` : '<div class="agent-session-empty">暂无 Lead 命令记录；发送第一条消息后在此显示。</div>';
+/** D-202/T-0006: history control is a fixed top bar OUTSIDE the scroll area; --radius-md rectangle, not a pill. One-screen-one-command + row-to-detail unchanged (D-196). */
+export function commandTopBarMarkup(older, historyOpen = false) {
+  return `<div class="agent-command-topbar" data-testid="agent-command-topbar"><div class="agent-command-archive" data-testid="agent-command-archive"><button class="agent-command-history-button agent-command-history-button--rounded agent-command-history-button--outlined" type="button" data-testid="agent-command-history-toggle" aria-expanded="${historyOpen}" aria-controls="agent-command-history-menu"><span>历史记录（${older.length}）</span><span class="agent-command-history-caret" aria-hidden="true">▾</span></button><div class="agent-command-history-menu" data-testid="agent-command-history-menu" id="agent-command-history-menu"${historyOpen ? '' : ' hidden'}>${older.map((command) => `<div class="agent-command-history-row" role="button" tabindex="0" data-archive-command="${escapeHtml(command.id)}"><span>${escapeHtml(command.id)}</span><span>${escapeHtml(statusOf(command))}</span><time>${escapeHtml(formatTime(command.ts))}</time></div>`).join('')}</div></div></div>`;
 }
+export function commandDetailMarkup(current) {
+  return `<div class="agent-command-list" data-testid="agent-session-commands">${current ? commandMarkup(current, true) : '<div class="agent-session-empty">暂无 Lead 命令记录；发送第一条消息后在此显示。</div>'}</div>`;
+}
+export function commandListMarkup(current, older, historyOpen = false) { return `${commandTopBarMarkup(older, historyOpen)}${commandDetailMarkup(current)}`; }
 
 const filesMarkup = (files) => (files.length
   ? files.map((file) => `<li><button class="agent-file-link" type="button" data-agent-file-path="${escapeHtml(file)}" data-tooltip="${escapeHtml(file)}"><span class="agent-file-link-icon" aria-hidden="true">${icon('evidence-file', 16)}</span><span class="agent-file-link-text">${escapeHtml(file)}</span></button></li>`).join('')
@@ -88,13 +87,13 @@ const filesMarkup = (files) => (files.length
 const sessionMarkup = (isLead) => `<section class="agent-session" data-testid="agent-session" data-agent-detail-panel="session">
   <header class="detail-subhead"><h2>Session</h2><span class="content-note">${isLead ? 'Lead runtime · 真实记录' : 'declared · P1 未接入'}</span></header>
   <div class="agent-session-state" data-testid="agent-session-state">${isLead ? '读取 /api/commands 的 Lead 命令与结果；仅提交真实 runtime 消息，不伪造执行。' : '该 Agent 的实时 session P1 未接入；仅展示 declared 关系与 workspace 文件引用。'}</div>
-  ${isLead ? '<div class="agent-command-list" data-testid="agent-session-commands"><div class="agent-session-empty">正在读取 Lead 命令记录…</div></div><form class="lead-composer" data-testid="lead-composer"><textarea data-testid="lead-composer-input" maxlength="4000" rows="3" placeholder="给 Lead 发一条消息（Ctrl/Cmd+Enter 发送，Enter 换行）"></textarea><div class="lead-composer-row"><span class="lead-composer-status" data-testid="lead-composer-status" role="status"></span><button type="submit" data-testid="lead-composer-send">发送</button></div></form>' : ''}
+  ${isLead ? '<div class="agent-command-shell" data-testid="agent-command-shell"><div class="agent-command-topbar" data-testid="agent-command-topbar"></div><div class="agent-command-list" data-testid="agent-session-commands"><div class="agent-session-empty">正在读取 Lead 命令记录…</div></div></div><form class="lead-composer" data-testid="lead-composer"><textarea data-testid="lead-composer-input" maxlength="4000" rows="3" placeholder="给 Lead 发一条消息（Ctrl/Cmd+Enter 发送，Enter 换行）"></textarea><div class="lead-composer-row"><span class="lead-composer-status" data-testid="lead-composer-status" role="status"></span><button type="submit" data-testid="lead-composer-send">发送</button></div></form>' : ''}
 </section>`;
 
 const filesSectionMarkup = () => `<section class="agent-files-section" data-agent-detail-panel="files"><header class="detail-subhead"><h2>文件引用</h2><span class="content-note">workspace files</span></header><ul class="agent-file-list" data-testid="agent-session-files">${filesMarkup([])}</ul></section>`;
 
 function mountLeadSession(element, { isDisposed }) {
-  const list = element.querySelector('[data-testid="agent-session-commands"]');
+  const shell = element.querySelector('[data-testid="agent-command-shell"]');
   const form = element.querySelector('[data-testid="lead-composer"]');
   const input = form?.querySelector('[data-testid="lead-composer-input"]');
   const send = form?.querySelector('[data-testid="lead-composer-send"]');
@@ -112,14 +111,14 @@ function mountLeadSession(element, { isDisposed }) {
     statusHost.dataset.kind = kind;
   };
   const renderCommands = (commands) => {
-    if (!list) return;
+    if (!shell) return;
     currentCommands = Array.isArray(commands) ? commands : [];
     const rows = recentCommands(currentCommands);
     const current = rows.find((command) => command.id === selectedCommandId) ?? rows.at(-1);
     const older = rows.filter((command) => command.id !== current?.id).reverse();
-    list.innerHTML = commandListMarkup(current, older, historyOpen);
-    for (const node of list.querySelectorAll('[data-testid="agent-command-result"]')) void renderMarkdownInto(node, node.textContent);
-    const process = list.querySelector('[data-testid="agent-command-process"]');
+    shell.innerHTML = commandListMarkup(current, older, historyOpen);
+    for (const node of shell.querySelectorAll('[data-testid="agent-command-result"]')) void renderMarkdownInto(node, node.textContent);
+    const process = shell.querySelector('[data-testid="agent-command-process"]');
     if (process && current) void renderCommandProcess(process, api, current.id);
   };
   const refresh = async () => {
@@ -142,7 +141,7 @@ function mountLeadSession(element, { isDisposed }) {
       }
     } catch {
       if (!isDisposed()) {
-        if (list) list.innerHTML = '<div class="agent-session-error" data-testid="agent-session-error">Lead 命令记录读取失败；稍后重试，不伪造记录。</div>';
+        if (shell) shell.innerHTML = '<div class="agent-session-error" data-testid="agent-session-error">Lead 命令记录读取失败；稍后重试，不伪造记录。</div>';
         setStatus('命令记录读取失败', 'error');
       }
     } finally {
@@ -188,7 +187,7 @@ function mountLeadSession(element, { isDisposed }) {
   };
 
   const selectArchive = (row) => { selectedCommandId = row.getAttribute('data-archive-command'); historyOpen = false; renderCommands(currentCommands); };
-  list?.addEventListener('click', (event) => {
+  shell?.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
     const row = event.target.closest('[data-archive-command]');
     if (row) { selectArchive(row); return; }
@@ -196,10 +195,10 @@ function mountLeadSession(element, { isDisposed }) {
     if (!toggle) return;
     historyOpen = !historyOpen;
     toggle.setAttribute('aria-expanded', String(historyOpen));
-    const menu = list.querySelector('[data-testid="agent-command-history-menu"]');
+    const menu = shell?.querySelector('[data-testid="agent-command-history-menu"]');
     if (menu) menu.hidden = !historyOpen;
   });
-  list?.addEventListener('keydown', (event) => {
+  shell?.addEventListener('keydown', (event) => {
     if (!(event.target instanceof Element) || (event.key !== 'Enter' && event.key !== ' ')) return;
     const row = event.target.closest('[data-archive-command]');
     if (row) { event.preventDefault(); selectArchive(row); }
