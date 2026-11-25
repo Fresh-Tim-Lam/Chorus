@@ -1114,8 +1114,8 @@ body {
   overflow: auto;
 }
 
-/* D-206/T-0009: no .agent-command-shell/.agent-command-list wrapper — article.agent-command
-   is a direct sibling of form.lead-composer under section.agent-session. */
+/* D-209/T-0011: no article/wrapper — the visible command-detail nodes are direct siblings of
+   form.lead-composer under section.agent-session (D-206's article wrapper is removed). */
 
 .agent-command-topbar {
   position: sticky;
@@ -1131,20 +1131,11 @@ body {
   background: var(--color-bg-panel);
 }
 
-.agent-command {
-  margin: 0 0 14px;
-  padding: 8px 10px;
-  max-height: min(360px, 42vh);
-  overflow-y: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-raised, transparent);
-}
-
 .agent-command-head {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-top: 10px;
   color: var(--color-text-tertiary);
   font-size: 10px;
 }

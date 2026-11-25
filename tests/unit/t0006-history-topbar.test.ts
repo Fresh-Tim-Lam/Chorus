@@ -22,8 +22,9 @@ describe('T-0006 / D-202 history control top bar', () => {
     expect(topbar.startsWith('<div class="agent-command-topbar"')).toBe(true);
     expect(topbar).not.toContain('data-testid="agent-session-commands"');
     expect(topbar).not.toContain('data-command-id=');
-    // D-206: the detail is the article itself, with no shell/list wrapper.
-    expect(detail.startsWith('<article class="agent-command"')).toBe(true);
+    // D-209: the detail is flat sibling nodes, with no article/shell/list wrapper.
+    expect(detail.startsWith('<header class="agent-command-head"')).toBe(true);
+    expect(detail).not.toContain('<article');
     expect(detail).not.toContain('agent-command-shell');
     expect(detail).not.toContain('agent-command-list');
     expect(detail).not.toContain('data-testid="agent-command-archive"');
@@ -31,7 +32,8 @@ describe('T-0006 / D-202 history control top bar', () => {
     expect(markup).toBe(`${topbar}${detail}`);
 
     expect(markup.indexOf('data-testid="agent-command-archive"')).toBeLessThan(markup.indexOf('data-testid="agent-command-detail"'));
-    expect(markup.match(/class="agent-command"/g)).toHaveLength(1);
+    expect(markup).not.toContain('<article');
+    expect(markup).not.toContain('class="agent-command"');
   });
 
   it('uses a --radius-md rounded rectangle for the trigger, never --radius-pill', () => {
@@ -45,21 +47,22 @@ describe('T-0006 / D-202 history control top bar', () => {
     expect(js).not.toContain('--radius-pill');
   });
 
-  it('keeps the top bar non-scrolling while the same-level command detail scrolls independently', () => {
+  it('keeps the top bar non-scrolling while the flat detail nodes stay wrapper-free', () => {
     const css = readSource('shell/shell.css');
-    // D-206/T-0009: the extra wrappers are gone; the article itself carries the scroll.
+    // D-209/T-0011: no article/wrapper; long results keep their own bounded scroll box.
     expect(css).not.toMatch(/\.agent-command-shell\s*\{/);
     expect(css).not.toMatch(/\.agent-command-list\s*\{/);
+    expect(css).not.toMatch(/\.agent-command\s*\{/);
     expect(css).toMatch(/\.agent-command-topbar\s*\{[^}]*position:\s*sticky[^}]*\}/);
     expect(css).toMatch(/\.agent-command-topbar\s*\{[^}]*top:\s*0[^}]*\}/);
     expect(css).toMatch(/\.agent-command-topbar\s*\{[^}]*flex:\s*0 0 auto[^}]*\}/);
-    expect(css).toMatch(/\.agent-command\s*\{[^}]*overflow-y:\s*auto[^}]*\}/);
+    expect(css).toMatch(/\.agent-command-result\s*\{[^}]*overflow:\s*auto[^}]*\}/);
 
     const js = readSource('shell/content/agent-detail-content.js');
     expect(js).not.toContain('data-testid="agent-command-shell"');
     // D-203/T-0007 supersedes the in-Session top bar: history now renders into its own bar below the tabs.
     expect(js).toContain('historyBar.innerHTML = historyBarMarkup(older, historyOpen);');
-    expect(js).toContain('detail.outerHTML = commandDetailMarkup(current);');
+    expect(js).toContain('replaceDetailNodes(commandDetailMarkup(current));');
   });
 
   it('opens the dropdown on click and switches the single detail from a history row', () => {

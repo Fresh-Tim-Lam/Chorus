@@ -38,27 +38,28 @@ describe('T-0007 / D-203 history bar directly below the agent detail tabs', () =
     expect(bar).toContain('data-testid="agent-command-topbar"');
 
     const detail = commandDetailMarkup(current);
-    // D-206: the detail is a single same-level article, with no shell/list wrapper.
-    expect(detail.startsWith('<article class="agent-command"')).toBe(true);
+    // D-209: the detail is flat same-level sibling nodes, with no article/shell/list wrapper.
+    expect(detail.startsWith('<header class="agent-command-head"')).toBe(true);
+    expect(detail).not.toContain('<article');
     expect(detail).not.toContain('agent-command-shell');
     expect(detail).not.toContain('agent-command-list');
     expect(detail).not.toContain('data-testid="agent-detail-history-bar"');
     expect(detail).not.toContain('data-archive-command=');
-    expect(detail.match(/class="agent-command"/g)).toHaveLength(1);
 
     const js = readSource('shell/content/agent-detail-content.js');
     // D-202's in-Session top bar is superseded: the shell now opens directly on the scroll list.
     expect(js).not.toContain('data-testid="agent-command-shell"><div class="agent-command-topbar"');
     expect(js).toContain("element.querySelector('[data-testid=\"agent-detail-history-bar\"]')");
     expect(js).toContain('historyBar.innerHTML = historyBarMarkup(older, historyOpen);');
-    expect(js).toContain('detail.outerHTML = commandDetailMarkup(current);');
+    expect(js).toContain('replaceDetailNodes(commandDetailMarkup(current));');
 
     const css = readSource('shell/shell.css');
     expect(css).toMatch(/\.agent-detail-history-bar\s*\{[^}]*flex:\s*0 0 auto[^}]*\}/);
     expect(css).toContain('.agent-detail-history-bar .agent-command-topbar {');
     expect(css).not.toMatch(/\.agent-detail-history-bar\s*\{[^}]*overflow-y:\s*auto[^}]*\}/);
     expect(css).not.toMatch(/\.agent-command-list\s*\{/);
-    expect(css).toMatch(/\.agent-command\s*\{[^}]*overflow-y:\s*auto[^}]*\}/);
+    expect(css).not.toMatch(/\.agent-command\s*\{/);
+    expect(css).toMatch(/\.agent-command-result\s*\{[^}]*overflow:\s*auto[^}]*\}/);
   });
 
   it('opens the rounded-rectangle dropdown on click and tracks expanded state', () => {
@@ -97,7 +98,7 @@ describe('T-0007 / D-203 history bar directly below the agent detail tabs', () =
     for (const command of older) {
       const detail = commandDetailMarkup(command);
       expect(detail).toContain(`data-command-id="${command.id}"`);
-      expect(detail.match(/class="agent-command"/g)).toHaveLength(1);
+      expect(detail).not.toContain('<article');
     }
     expect(commandDetailMarkup(current)).toContain('data-command-id="C-3"');
     expect(commandDetailMarkup(older[0])).not.toContain('data-command-id="C-3"');

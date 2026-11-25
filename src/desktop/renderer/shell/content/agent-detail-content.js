@@ -48,25 +48,19 @@ const resultOf = (command) => {
   return typeof value === 'object' && typeof value.message === 'string' ? value.message : JSON.stringify(value);
 };
 
-function commandMarkup(command, detail = false) {
-  const status = statusOf(command);
-  const label = STATUS_LABEL[status] ?? status;
-  const result = resultOf(command);
-  const completed = command.result?.completedAt;
-  return `<article class="agent-command" data-testid="agent-command-detail" data-command-id="${escapeHtml(command.id)}" data-command-status="${escapeHtml(status)}">
-    <header class="agent-command-head"><span class="agent-command-id">${escapeHtml(command.id)}</span><span class="agent-command-status is-${escapeHtml(status)}">${escapeHtml(label)}</span><time>${escapeHtml(formatTime(command.ts))}</time></header>
-    <div class="agent-command-text">${escapeHtml(command.text ?? '')}</div>${result ? `<div class="agent-command-result" data-testid="agent-command-result">${escapeHtml(String(result))}</div>` : ''}${detail ? '<div class="agent-command-process" data-testid="agent-command-process">过程读取中…</div>' : ''}
-    <div class="agent-command-meta">actor ${escapeHtml(command.actor ?? 'user')}${completed ? ` · 完成 ${escapeHtml(formatTime(completed))}` : ''}</div></article>`;
+/** D-209/T-0011: detail emitted as FLAT siblings — no article/shell/list wrapper. The head owns the single-command identity; every emitted node carries data-agent-command-part so the whole detail can be replaced in place. */
+function commandDetailNodes(command, detail = false) {
+  const status = statusOf(command), label = STATUS_LABEL[status] ?? status, result = resultOf(command), completed = command.result?.completedAt;
+  return `<header class="agent-command-head" data-testid="agent-command-detail" data-agent-command-part data-command-id="${escapeHtml(command.id)}" data-command-status="${escapeHtml(status)}"><span class="agent-command-id">${escapeHtml(command.id)}</span><span class="agent-command-status is-${escapeHtml(status)}">${escapeHtml(label)}</span><time>${escapeHtml(formatTime(command.ts))}</time></header><div class="agent-command-text" data-agent-command-part>${escapeHtml(command.text ?? '')}</div>${result ? `<div class="agent-command-result" data-testid="agent-command-result" data-agent-command-part>${escapeHtml(String(result))}</div>` : ''}${detail ? '<div class="agent-command-process" data-testid="agent-command-process" data-agent-command-part>过程读取中…</div>' : ''}<div class="agent-command-meta" data-agent-command-part>actor ${escapeHtml(command.actor ?? 'user')}${completed ? ` · 完成 ${escapeHtml(formatTime(completed))}` : ''}</div>`;
 }
-
-const emptyDetailMarkup = (message) => `<article class="agent-command agent-command--empty" data-testid="agent-command-detail"><div class="agent-session-empty">${escapeHtml(message)}</div></article>`;
+const emptyDetailMarkup = (message) => `<div class="agent-session-empty" data-testid="agent-command-detail" data-agent-command-part>${escapeHtml(message)}</div>`;
 
 /** D-205/T-0009 overlay markup, D-207/T-0010 tab-strip styling: no boxed --outlined button; still a --radius-md rounded rectangle. D-208: the portaled menu uses an opaque background (CSS). */
 export function commandTopBarMarkup(older, historyOpen = false) {
   return `<div class="agent-command-topbar" data-testid="agent-command-topbar"><div class="agent-command-archive" data-testid="agent-command-archive"><button class="agent-command-history-button agent-command-history-button--rounded" type="button" data-testid="agent-command-history-toggle" aria-expanded="${historyOpen}" aria-controls="agent-command-history-menu"><span>历史记录（${older.length}）</span><span class="agent-command-history-caret" aria-hidden="true">▾</span></button><div class="agent-command-history-menu" data-testid="agent-command-history-menu" id="agent-command-history-menu" role="menu"${historyOpen ? '' : ' hidden'}>${older.map((command) => `<div class="agent-command-history-row" role="button" tabindex="0" data-archive-command="${escapeHtml(command.id)}"><span>${escapeHtml(command.id)}</span><span>${escapeHtml(statusOf(command))}</span><time>${escapeHtml(formatTime(command.ts))}</time></div>`).join('')}</div></div></div>`;
 }
-/** D-206/T-0009: the detail itself is a single article, never wrapped in .agent-command-shell/.agent-command-list. */
-export function commandDetailMarkup(current) { return current ? commandMarkup(current, true) : emptyDetailMarkup('暂无 Lead 命令记录；发送第一条消息后在此显示。'); }
+/** D-209/T-0011: flat detail nodes are mounted directly beside the composer, never wrapped in an article/shell/list. */
+export function commandDetailMarkup(current) { return current ? commandDetailNodes(current, true) : emptyDetailMarkup('暂无 Lead 命令记录；发送第一条消息后在此显示。'); }
 export function commandListMarkup(current, older, historyOpen = false) { return `${commandTopBarMarkup(older, historyOpen)}${commandDetailMarkup(current)}`; }
 /** D-203/T-0007 placement, D-204/T-0008 scope: standalone bar directly below the tabs, visible only on the Session tab. */
 export function historyBarMarkup(older, historyOpen = false, hidden = false) {
@@ -79,7 +73,7 @@ const filesMarkup = (files) => (files.length
   ? files.map((file) => `<li><button class="agent-file-link" type="button" data-agent-file-path="${escapeHtml(file)}" data-tooltip="${escapeHtml(file)}"><span class="agent-file-link-icon" aria-hidden="true">${icon('evidence-file', 16)}</span><span class="agent-file-link-text">${escapeHtml(file)}</span></button></li>`).join('')
   : '<li class="agent-session-empty" data-testid="agent-session-files-empty">暂无可打开的工作区文件</li>');
 
-/** D-206/T-0009: article.agent-command is a direct child of section.agent-session, sibling of form.lead-composer + its textarea. */
+/** D-209/T-0011: the visible command-detail nodes are direct children of section.agent-session, siblings of form.lead-composer + its textarea. */
 export const sessionMarkup = (isLead) => `<section class="agent-session" data-testid="agent-session" data-agent-detail-panel="session">
   <header class="detail-subhead"><h2>Session</h2><span class="content-note">${isLead ? 'Lead runtime · 真实记录' : 'declared · P1 未接入'}</span></header>
   <div class="agent-session-state" data-testid="agent-session-state">${isLead ? '读取 /api/commands 的 Lead 命令与结果；仅提交真实 runtime 消息，不伪造执行。' : '该 Agent 的实时 session P1 未接入；仅展示 declared 关系与 workspace 文件引用。'}</div>
@@ -99,14 +93,20 @@ function mountLeadSession(element, { isDisposed, activeDetail = () => 'session' 
   portal.className = 'agent-command-history-portal';
   portal.dataset.testid = 'agent-command-history-portal';
   document.body.appendChild(portal);
-  let detail = element.querySelector('[data-testid="agent-command-detail"]');
   let menu = null, toggle = null, pollTimer = null, pollCommandId = null, inFlight = false, selectedCommandId = null, currentCommands = [], historyOpen = false;
   const historyAllowed = () => isSessionDetail(activeDetail());
   const setStatus = (text, kind = '') => { if (!statusHost) return; statusHost.textContent = text; statusHost.dataset.kind = kind; };
   const placeMenu = () => { if (!menu || !toggle) return; const rect = toggle.getBoundingClientRect(); menu.style.top = `${rect.bottom + 4}px`; menu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - 240))}px`; };
   const closeHistory = () => { historyOpen = false; for (const node of portal.querySelectorAll('[data-testid="agent-command-history-menu"]')) node.hidden = true; if (menu) menu.hidden = true; toggle?.setAttribute('aria-expanded', 'false'); };
+  /** D-209/T-0011: replace every flat detail node in place, immediately before the composer, without reintroducing a wrapper. */
+  const replaceDetailNodes = (html) => {
+    if (!form) return;
+    for (const node of element.querySelectorAll('[data-agent-command-part]')) node.remove();
+    const template = document.createElement('template'); template.innerHTML = html;
+    for (const node of Array.from(template.content.children)) { node.setAttribute('data-agent-command-part', ''); form.before(node); }
+  };
   const renderCommands = (commands) => {
-    if (!historyBar || !detail) return;
+    if (!historyBar || !form) return;
     currentCommands = Array.isArray(commands) ? commands : [];
     const rows = recentCommands(currentCommands);
     const current = rows.find((command) => command.id === selectedCommandId) ?? rows.at(-1);
@@ -116,8 +116,7 @@ function mountLeadSession(element, { isDisposed, activeDetail = () => 'session' 
     menu = historyBar.querySelector('[data-testid="agent-command-history-menu"]');
     if (menu) { portal.replaceChildren(menu); placeMenu(); }
     if (menu) menu.hidden = !historyOpen;
-    detail.outerHTML = commandDetailMarkup(current);
-    detail = element.querySelector('[data-testid="agent-command-detail"]');
+    replaceDetailNodes(commandDetailMarkup(current));
     for (const node of element.querySelectorAll('[data-testid="agent-command-result"]')) void renderMarkdownInto(node, node.textContent);
     const process = element.querySelector('[data-testid="agent-command-process"]');
     if (process && current) void renderCommandProcess(process, api, current.id);
@@ -136,7 +135,7 @@ function mountLeadSession(element, { isDisposed, activeDetail = () => 'session' 
         else setStatus(`${pollCommandId} ${status === 'pending' ? 'queued/running' : status}…`, 'info');
       }
     } catch {
-      if (!isDisposed()) { if (detail) { detail.classList.add('agent-command--error'); detail.innerHTML = '<div class="agent-session-error" data-testid="agent-session-error">Lead 命令记录读取失败；稍后重试，不伪造记录。</div>'; } setStatus('命令记录读取失败', 'error'); }
+      if (!isDisposed()) { replaceDetailNodes('<div class="agent-session-error" data-testid="agent-session-error">Lead 命令记录读取失败；稍后重试，不伪造记录。</div>'); setStatus('命令记录读取失败', 'error'); }
     } finally { inFlight = false; }
   };
   const startPolling = (commandId) => { pollCommandId = commandId; if (pollTimer) window.clearInterval(pollTimer); pollTimer = window.setInterval(() => { void refresh(); }, POLL_MS); void refresh(); };

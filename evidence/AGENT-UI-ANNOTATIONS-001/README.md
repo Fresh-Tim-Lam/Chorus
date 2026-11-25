@@ -19,6 +19,8 @@
 - `t0009-n1-portal-menu-lifecycle-fix.md`：T-0009 N1（评审指出的 portal 重复菜单残留）修复的提交、哈希、门禁、变异检验与未决风险（append-only；T-0009 仍未 complete）；
 - `annotation-tab-style-and-opaque-menu-d207-d208.md`：用户 2026-11-25 15:02 两条新批注登记（D-207 页签同款圆角矩形历史栏、D-208 不透明下拉）；
 - `t0010-tab-style-opaque-menu.md`：T-0010 按 D-207/D-208 把历史栏/按钮改为页签同款并让下拉背景不透明的实现提交、哈希、门禁与未决风险（append-only；T-0010 未 complete，T-0009 批准在冲突处被覆盖）；
+- `annotation-command-inner-content-same-level-d209.md`：用户 2026-11-25 15:31 新批注登记（D-209：命令详情内部内容也要与输入框同层）；
+- `t0011-command-inner-content-same-level.md`：T-0011 按 D-209 移除 `article.agent-command` 包装、把可见详情节点直挂 `section.agent-session` 的实现提交、哈希、门禁与未决风险（append-only；T-0011 未 complete）；
 - 本 README：索引。
 
 ## 边界

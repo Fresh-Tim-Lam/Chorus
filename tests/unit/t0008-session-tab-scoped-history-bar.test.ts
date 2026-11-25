@@ -100,9 +100,9 @@ describe('T-0008 / D-204 history bar scoped to the Session tab', () => {
     expect(bar).not.toContain('data-command-id=');
 
     const detail = commandDetailMarkup(current);
-    expect(detail.startsWith('<article class="agent-command"')).toBe(true);
+    expect(detail.startsWith('<header class="agent-command-head"')).toBe(true);
     expect(detail).toContain('data-command-id="C-3"');
-    expect(detail.match(/class="agent-command"/g)).toHaveLength(1);
+    expect(detail).not.toContain('<article');
     expect(detail).not.toContain('data-archive-command=');
     expect(detail).not.toContain('data-testid="agent-detail-history-bar"');
 

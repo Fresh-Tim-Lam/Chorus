@@ -96,7 +96,7 @@ describe('T-0010 preserved constraints (D-203 / D-204 / D-205 / D-206)', () => {
     expect(js).toContain('document.body.appendChild(portal);');
     expect(js).toContain('portal.replaceChildren(menu);');
     expect(js).toContain('const rect = toggle.getBoundingClientRect();');
-    expect(js).toContain('detail.outerHTML = commandDetailMarkup(current);');
+    expect(js).toContain('replaceDetailNodes(commandDetailMarkup(current));');
     expect(js).toContain("selectedCommandId = row.getAttribute('data-archive-command')");
     expect(js).toContain('const current = rows.find((command) => command.id === selectedCommandId) ?? rows.at(-1);');
   });

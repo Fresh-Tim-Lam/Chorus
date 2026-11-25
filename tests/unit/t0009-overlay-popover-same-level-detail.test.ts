@@ -78,30 +78,30 @@ describe('T-0009 / D-205 overlay history popover', () => {
   });
 });
 
-describe('T-0009 / D-206 same-level command detail', () => {
-  it('places article.agent-command directly beside the lead composer textarea under section.agent-session', () => {
+describe('T-0009 / D-206 same-level command detail (D-209 removes the article wrapper)', () => {
+  it('places the flat command-detail nodes directly beside the lead composer textarea under section.agent-session', () => {
     const lead = sessionMarkup(true);
     expect(lead.startsWith('<section class="agent-session"')).toBe(true);
-    expect(lead.match(/<article\b/g)).toHaveLength(1);
+    expect(lead).not.toMatch(/<article\b/);
     expect(lead.match(/<textarea\b/g)).toHaveLength(1);
-    expect(lead).toMatch(/<\/article><form class="lead-composer" data-testid="lead-composer"><textarea data-testid="lead-composer-input"/);
+    expect(lead).toMatch(/data-agent-command-part>[^<]*<\/div><form class="lead-composer" data-testid="lead-composer"><textarea data-testid="lead-composer-input"/);
     expect(lead).not.toContain('agent-command-shell');
     expect(lead).not.toContain('agent-command-list');
     expect(sessionMarkup(false)).not.toContain('<article');
     expect(sessionMarkup(false)).not.toContain('lead-composer');
 
     const detail = commandDetailMarkup(current);
-    expect(detail.startsWith('<article class="agent-command" data-testid="agent-command-detail"')).toBe(true);
-    expect(detail.endsWith('</article>')).toBe(true);
-    expect(detail.match(/<article\b/g)).toHaveLength(1);
-    expect(commandDetailMarkup(null)).toMatch(/^<article class="agent-command agent-command--empty"/);
+    expect(detail.startsWith('<header class="agent-command-head" data-testid="agent-command-detail"')).toBe(true);
+    expect(detail.endsWith('</div>')).toBe(true);
+    expect(detail).not.toMatch(/<article\b/);
+    expect(commandDetailMarkup(null)).toMatch(/^<div class="agent-session-empty" data-testid="agent-command-detail"/);
 
     const js = readSource(JS);
-    expect(js).toContain('detail.outerHTML = commandDetailMarkup(current);');
+    expect(js).toContain('replaceDetailNodes(commandDetailMarkup(current));');
     const css = readSource(CSS);
     expect(css).not.toMatch(/\.agent-command-shell\s*\{/);
     expect(css).not.toMatch(/\.agent-command-list\s*\{/);
-    expect(css).toMatch(/\.agent-command\s*\{[^}]*overflow-y:\s*auto[^}]*\}/);
+    expect(css).not.toMatch(/\.agent-command\s*\{/);
   });
 });
 
@@ -131,7 +131,7 @@ describe('T-0009 preserved D-204 scope and row-to-detail switching', () => {
     expect(bar).not.toContain('data-archive-command="C-3"');
     for (const command of [...older, current]) {
       const detail = commandDetailMarkup(command);
-      expect(detail.match(/<article\b/g)).toHaveLength(1);
+      expect(detail).not.toMatch(/<article\b/);
       expect(detail).toContain(`data-command-id="${command.id}"`);
       expect(detail).not.toContain('data-archive-command');
     }
