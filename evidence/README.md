@@ -82,6 +82,7 @@
 | [`AGENT-UI-ANNOTATIONS-001/annotation-ann-mwvj9rxt-d202-topbar.md`](AGENT-UI-ANNOTATIONS-001/annotation-ann-mwvj9rxt-d202-topbar.md) | 历史按钮改为圆角矩形固定顶栏 | D-202 | open / assigned T-0006 |
 | [`AGENT-UI-ANNOTATIONS-001/t0006-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0006-review-gate.json) | T-0006 三类评审通过、L5/L6 仍待点检 | D-202 | superseded by D-203 |
 | [`AGENT-UI-ANNOTATIONS-001/annotation-ann-mwvo1ryu-d203.md`](AGENT-UI-ANNOTATIONS-001/annotation-ann-mwvo1ryu-d203.md) | 历史下拉放到 Agent tabs 下方独立栏 | D-203 | open / assigned T-0007 |
+| [`AGENT-UI-ANNOTATIONS-001/t0007-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0007-review-gate.json) | T-0007 三类评审通过、L5/L6 仍待点检 | D-203 | reviews complete / L5+L6 pending |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |
 

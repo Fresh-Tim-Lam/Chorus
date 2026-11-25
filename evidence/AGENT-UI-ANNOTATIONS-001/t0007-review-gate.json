@@ -1,0 +1,43 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0007",
+  "decision": "D-203",
+  "annotation": "ann-mwvo1ryu-622d5565",
+  "status": "reviews-complete-l5-l6-outstanding",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0007-dev-reviewer.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0007-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0007-visual-designer.md" }
+  ],
+  "implementation": {
+    "commit": "b49082dafa4a23241c986ee59ae9319aeeec5ff5",
+    "evidenceCommit": "81a9bf2"
+  },
+  "gates": {
+    "pnpm test": "139 files / 922 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass by Lead; reviewer read-only",
+    "pnpm check": "pass; pre-existing WARN only"
+  },
+  "confirmed": [
+    "history bar is immediate sibling below agent-detail-tabs and above content panels",
+    "history bar is outside the Session command scroll container",
+    "rounded rectangle --radius-md button",
+    "click opens history dropdown",
+    "history row switches single current command detail",
+    "one-screen-one-command preserved"
+  ],
+  "l6Focus": [
+    "bar is visible on all three tabs (概览/会话/文件引用); confirm whether that is intended",
+    "clicking a history row outside the 会话 tab updates a hidden Session panel; confirm behavior",
+    "bar does not scroll with Session command list but can scroll out with whole detail pane",
+    "dropdown remains in-flow and can grow the bar",
+    "whether sticky-to-pane-top is needed"
+  ],
+  "outstanding": [
+    "验收 L5 real GUI scenario",
+    "验收 L6 user point-check against D-203 wording",
+    "Lead closure of T-0007 and annotation"
+  ],
+  "note": "T-0004/T-0005/T-0006 approvals are superseded by D-203 and are not closure evidence."
+}
