@@ -1,0 +1,24 @@
+{
+  "schema": "chorus/task-closure/v1",
+  "id": "T-0018",
+  "decision": "D-216",
+  "annotation": "ann-mwvujt9t-99d06c58",
+  "status": "completed",
+  "acceptanceBasis": "user L6 check passed with explicit 'T-0018 L6 OK' on 2026-11-25",
+  "evidence": [
+    "evidence/AGENT-UI-ANNOTATIONS-001/t0018-review-gate.json",
+    "evidence/AGENT-UI-ANNOTATIONS-001/t0018-hide-declared-edges.md",
+    "evidence/AGENT-UI-ANNOTATIONS-001/annotation-d212-edge-semantics.md"
+  ],
+  "gates": {
+    "pnpm test": "148 files / 979 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass"
+  },
+  "boundaries": [
+    "hiding is display-only; edgeRows/buildAgentDetail data preserved",
+    "no real source added; future revival requires a new ADR with source/generatedAt/evidenceRef per ADR-0028",
+    "stale session copy about declared relations is a separate copy task"
+  ]
+}

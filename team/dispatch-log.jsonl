@@ -971,3 +971,4 @@
 {"ts":"2026-11-25T13:08:44.894Z","actor":"lead","phase":"lead-verdict","target":"dev-reviewer","task":"T-0018","verdict":"approve","evidence":[".chorus/reviews/REV-T-0018-dev-reviewer.md"],"desc":"D-216 review recorded; L5/L6 outstanding"}
 {"ts":"2026-11-25T13:08:44.895Z","actor":"lead","phase":"lead-verdict","target":"design-lead","task":"T-0018","verdict":"approve","evidence":[".chorus/reviews/REV-T-0018-design-lead.md"],"desc":"D-216 review recorded; L5/L6 outstanding"}
 {"ts":"2026-11-25T13:08:44.895Z","actor":"lead","phase":"lead-verdict","target":"visual-designer","task":"T-0018","verdict":"approve","evidence":[".chorus/reviews/REV-T-0018-visual-designer.md"],"desc":"D-216 review recorded; L5/L6 outstanding"}
+{"ts":"2026-11-25T13:55:07.205Z","actor":"lead","phase":"lead-verdict","target":"user","task":"T-0018","verdict":"approve","desc":"User L6 OK; closing T-0018 and D-212 annotation"}
