@@ -1,0 +1,31 @@
+{
+  "schema": "chorus/task-closure/v1",
+  "id": "DESKTOP-EPIPE-001",
+  "task": "T-0002",
+  "status": "completed",
+  "closedAt": "2026-11-25T00:32:37.045Z",
+  "fixCommit": "95c6ed91453dbd44d3fed8b815298ff676c347d9",
+  "reviewCommit": "f7e4331",
+  "reviewVerdict": "approve",
+  "reviewFile": ".chorus/reviews/REV-T-0002-dev-reviewer.md",
+  "taskEvidence": [
+    ".chorus/reviews/REV-T-0002-dev-reviewer.md",
+    "evidence/DESKTOP-EPIPE-001/fix-verification.json",
+    "evidence/DESKTOP-EPIPE-001/review-verdict.json"
+  ],
+  "gates": {
+    "pnpm test": "136 files / 908 tests passed",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; pre-existing debt WARN only"
+  },
+  "rollback": {
+    "primary": "git revert 95c6ed91453dbd44d3fed8b815298ff676c347d9",
+    "note": "Reverting the fix restores the pre-fix EPIPE crash exposure; do so only with a replacement logging sink ready."
+  },
+  "boundaries": [
+    "L5/L6 remain outstanding: no real closed-stdio-pipe Electron session and no user GUI check",
+    "Other raw console.log sites in main.ts remain EPIPE-exposed and are not covered by T-0002",
+    "No product code was changed by Lead during closure; implementation and review were delegated"
+  ]
+}
