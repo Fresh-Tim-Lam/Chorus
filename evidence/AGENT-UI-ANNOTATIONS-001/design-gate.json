@@ -1,0 +1,41 @@
+{
+  "schema": "chorus/design-gate/v1",
+  "id": "T-0004",
+  "decision": "D-199",
+  "annotation": "ann-mwvj9rxt-126a894a",
+  "status": "design-gate-passed",
+  "reviews": [
+    {
+      "role": "dev-reviewer",
+      "verdict": "approve",
+      "file": ".chorus/reviews/REV-T-0004-dev-reviewer.md"
+    },
+    {
+      "role": "design-lead",
+      "verdict": "approve",
+      "file": ".chorus/reviews/REV-T-0004-design-lead.md"
+    },
+    {
+      "role": "visual-designer",
+      "verdict": "approve",
+      "file": ".chorus/reviews/REV-T-0004-visual-designer.md"
+    }
+  ],
+  "gates": {
+    "pnpm test": "137 files / 914 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; pre-existing WARN only"
+  },
+  "nonBlockingNotes": [
+    "History rows omit the one-line summary required by ADR-0024; pre-existing in baseline, separate follow-up, not folded into T-0004",
+    "Design review happened after implementation; closure record must state this sequencing",
+    "Clicking a history row re-renders the list and collapses the dropdown; confirm acceptable at L6",
+    "Collapsed history summary uses a 2px bottom gap; confirm it reads as a distinct group at L6"
+  ],
+  "stillOutstanding": [
+    "L5 real GUI scenario",
+    "L6 user point-check",
+    "Lead task/annotation closure"
+  ]
+}
