@@ -1,0 +1,38 @@
+{
+  "schema": "chorus/desktop-epipe-fix-verification/v1",
+  "id": "DESKTOP-EPIPE-001",
+  "recordedAt": "2026-11-25T08:26:50+08:00",
+  "fixCommit": "95c6ed91453dbd44d3fed8b815298ff676c347d9",
+  "fixCommitSubject": "fix(desktop): make startup navigation logging EPIPE-safe",
+  "task": "T-0002",
+  "taskStatus": "open — not marked complete by this change",
+  "sourceSha256": {
+    "src/desktop/app/startup-navigation.ts": "815b196ea000cc27cd2b16704d411b67f4a32ab58e680df61874ed5ed01b2082",
+    "src/desktop/main.ts": "708c403ea34fda3ccf154924a5c85ec76e5c2c4e37695c9fda9835e201ed4f59",
+    "tests/unit/desktop-startup-navigation.test.ts": "5d40e85f5f3def14ce0afd94c275b40974cfd471ec93f9bff950cacb84d2bdbf"
+  },
+  "gates": {
+    "pnpm test": "PASS — 136 test files / 908 tests passed; desktop-startup-navigation.test.ts 9 tests; duration 5.44s",
+    "pnpm typecheck": "PASS — tsc -p tsconfig.json --noEmit, exit 0",
+    "pnpm build": "PASS — tsc -p tsconfig.json && node scripts/copy-renderer-contracts.mjs, exit 0",
+    "pnpm check": "PASS — version/layout/granularity/src-layout/shared-navigation/role-contracts OK; pre-existing debt WARN only (G3:7 G6:4 G7:1)"
+  },
+  "gateHistory": [
+    "First pnpm check attempt FAILED: [G4] src/desktop/main.ts: 186 lines > baseline 178 (existing files may only shrink).",
+    "Resolution: removed the added helper function in main.ts and guarded the loadInitialWindow log callback inline with writeDiagnostic((line) => console.log(line), message); main.ts back to 178 lines. All four gates re-run clean."
+  ],
+  "changeScope": [
+    "src/desktop/app/startup-navigation.ts — all remaining direct log() calls replaced with writeDiagnostic(log, ...); failures/events still captured in memory before writing to the sink",
+    "src/desktop/main.ts — loadInitialWindow log callback EPIPE-safe through the shared writeDiagnostic guard; non-EPIPE exceptions still propagate",
+    "tests/unit/desktop-startup-navigation.test.ts — one focused test: sink throws Object.assign(new Error('write EPIPE'), {code:'EPIPE'}); no throw from diagnostics or load logging, failures/events retained, non-EPIPE still throws",
+    "evidence/DESKTOP-EPIPE-001/fix-verification.json — this record"
+  ],
+  "decision": "Swallow only EPIPE at the logging boundary; keep navigation failures/events in memory and let every non-EPIPE exception propagate.",
+  "why": "The screenshot incident showed an uncaught console.log EPIPE inside a WebContents listener crashing the Electron main process. Blanket error swallowing would hide real startup failures; a dedicated helper in main.ts would violate the G4 existing-file line baseline.",
+  "remainingRisks": [
+    "Unit/static verification only — no real Electron session with a closed stdout/stderr pipe was exercised (L5/L6 not run).",
+    "Other raw console.log/console.error call sites in main.ts (e.g. createWindow, fail, installDecisionsControlPlane and createDesktopAppOptions log callbacks) remain EPIPE-exposed; out of scope for this change.",
+    "A non-EPIPE error thrown by the log callback inside loadInitialWindow's guarded load-ok line is rethrown into the navigation try/catch and surfaces as NavigationStartupError rather than the original error type (message preserved).",
+    "T-0002 remains open; developer review and task closure are not part of this change."
+  ]
+}
