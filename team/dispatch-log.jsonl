@@ -931,3 +931,4 @@
 {"ts":"2026-11-25T08:17:05.159Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0013","mode":"standard","desc":"Design-only task from user annotations 2026-11-25 16:08; no product code"}
 {"ts":"2026-11-25T08:17:05.159Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0014","mode":"standard","desc":"Design-only task from user annotations 2026-11-25 16:08; no product code"}
 {"ts":"2026-11-25T08:17:05.159Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0015","mode":"standard","desc":"Design-only task from user annotations 2026-11-25 16:08; no product code"}
+{"ts":"2026-11-25T08:37:41.149Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0016","mode":"mechanical","desc":"Apply user rulings to ADR 0026-0028; design-only, no product code"}
