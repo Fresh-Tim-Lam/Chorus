@@ -210,7 +210,7 @@ export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () =
     element.innerHTML = `<div class="content-state" data-testid="agent-detail-empty"><strong>未找到 declared Agent</strong><span>${escapeHtml(agentId)} 不在当前声明式 family 目录中，不补造节点。</span></div>`;
     return { element, destroy: () => { disposed = true; } };
   }
-  const { node, incoming, outgoing } = detail;
+  const { node } = detail;
   const isLead = agentId === 'lead';
   const scope = node.scope === 'workspace' ? `workspace · ${escapeHtml(node.workspaceId ?? 'current')}` : escapeHtml(node.scope ?? 'unknown');
   element.innerHTML = `${isLead ? detailHeaderMarkup(detailKind) : tabsMarkup(detailKind)}
@@ -219,7 +219,6 @@ export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () =
       <div><span>id</span><strong>${escapeHtml(node.id)}</strong></div><div><span>role</span><strong>${escapeHtml(node.role ?? '未知')}</strong></div><div><span>layer</span><strong>${escapeHtml(node.layer)}</strong></div>
       <div><span>scope</span><strong>${scope}</strong></div><div><span>status</span><strong>${escapeHtml(node.status ?? 'unknown')}</strong></div><div><span>source</span><strong>${escapeHtml(node.source ?? 'declared')}</strong></div>
     </div>
-    <div class="detail-edges"><section><h2>入边 ${incoming.length}</h2><ul data-testid="agent-incoming-edges">${incoming.length ? incoming.join('') : '<li class="detail-edge detail-edge--empty">无</li>'}</ul></section><section><h2>出边 ${outgoing.length}</h2><ul data-testid="agent-outgoing-edges">${outgoing.length ? outgoing.join('') : '<li class="detail-edge detail-edge--empty">无</li>'}</ul></section></div>
     </div>
     ${sessionMarkup(isLead)}
     ${filesSectionMarkup()}`;

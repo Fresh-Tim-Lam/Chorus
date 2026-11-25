@@ -973,67 +973,6 @@ body {
   white-space: nowrap;
 }
 
-.detail-edges {
-  display: grid;
-  flex: 1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  padding: 12px 14px 24px;
-}
-
-.detail-edges h2 {
-  margin: 0 0 6px;
-  color: var(--color-text-tertiary);
-  font-size: 10px;
-  font-weight: 500;
-}
-
-.detail-edges ul {
-  display: flex;
-  margin: 0;
-  padding: 0;
-  flex-direction: column;
-  gap: 4px;
-  list-style: none;
-}
-
-.detail-edge {
-  display: flex;
-  min-width: 0;
-  align-items: baseline;
-  gap: 6px;
-  padding: 4px 6px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-secondary);
-  font-size: 10px;
-}
-
-.detail-edge-type {
-  flex: 0 0 auto;
-  color: var(--color-highlight);
-  font-family: var(--font-mono);
-}
-
-.detail-edge-label {
-  overflow: hidden;
-  color: var(--color-text-tertiary);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.detail-edge-other {
-  margin-left: auto;
-  overflow: hidden;
-  color: var(--color-text-secondary);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.detail-edge--empty {
-  color: var(--color-text-disabled);
-}
-
 .content-note {
   color: var(--color-text-disabled);
   font-size: 10px;
