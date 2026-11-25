@@ -60,3 +60,56 @@ CommandResultRecord | null = { commandId, status:'running'|'completed'|'failed',
 ## 约束
 
 保留 D-204..D-219：历史栏只在会话页签、菜单仍是 portaled overlay、背景不透明、结果自然铺开且整页签滚动、自然回复流、一屏一命令。CSS 行数保持 ≤2060（L12 棘轮，只减不增）。不关闭任何任务或批注；评审（dev/design/visual）、L5 真实 GUI 与 L6 用户点检仍待 Lead 裁决。
+
+## 实现与门禁（提交后追加，append-only）
+
+> 本节在实现提交 `066317eb92d3f00ff2f6928e802cbde3a03cd5bf` 之后追加；上方字段映射在该提交中已随代码落地，早于或同步于实现。
+
+### 实现锚点
+
+| 项 | 值 |
+|---|---|
+| 实现提交（短 / 完整） | `066317e` / `066317eb92d3f00ff2f6928e802cbde3a03cd5bf` |
+| 提交标题 | `feat(ui): show read-only command detail on history hover (D-220)` |
+| `Decision:` / `Why:` | 均在提交正文：只读 hover 小窗、8 字段白名单、缺省 `未记录`、独立 detail portal、hover 不改命令/composer、CSS 2059 行；理由见提交 message |
+| 提交范围 | 5 文件：`agent-detail-content.js` + `shell.css` + 新测试 + 本证据与 README 索引；**未**暂存任何其它 agent 的未提交文件 |
+| `src/desktop/renderer/shell/content/agent-detail-content.js` | `108579f93e30ca6fb5fd55f7b8640782136106fc03b7e21777cb9f16cc76cd95`（300 行，L12 ≤300，无余量） |
+| `src/desktop/renderer/shell/shell.css` | `febf9f644aa92751edac2dfb33d0e4106e585b3251cb3577dd44a977fff8a2b1`（**2059 行**，较 2060 基线 −1；L12 只许减不许增） |
+| `tests/unit/t0023-history-hover-detail.test.ts` | `d2922eef979fe59501658ed9e2269cae1de5501cc90ff7f8e3aa4006ea9f9e62`（163 行，≤400；16 个测试） |
+| 证据文件本身 | 追加前（实现提交内版本）`3eed712c7f0e87a1af63f0a41c9b5b0cdaf82926c90031d50d472ded07d9f222`；追加后哈希自然变化 |
+
+- **实现要点**：`historyDetailFields(command)` 是纯映射，返回固定顺序 8 行 `{label,value}`；`historyDetailMarkup(command)` 生成 `role="tooltip"` 的裸 `div`，无 button/input/`data-archive-command`，所有值经 `escapeHtml`。`mountLeadSession` 内新增独立 `detailPortal`，`placeDetail(row)` 按 `data-archive-command` 在 `currentCommands` 中查真实记录并定位（右置优先、越界左置、视口夹取），`hideDetail()` 在 row leave / focusout / `closeHistory` / 轮询重渲染 / resize+scroll / destroy 时清空。
+- **只读保证**：hover 处理函数不含 `selectArchive` / `startPolling` / `input.value`；CSS `pointer-events:none` 使小窗不截获 hover 或点击；`detailPortal` 与 `portal.replaceChildren(menu)` 互不干扰，不会残留重复节点。
+- **保留约束**：历史栏仍仅会话页签可见（`historyAllowed` + `hidden`），菜单仍 portaled 且 `background: var(--color-bg-raised)` 不透明，结果仍为窗格级裸节点、无内部滚动、整页签滚动；`selectArchive` 仍只替换单个当前命令（一屏一命令）。
+
+### 门禁结果（亲跑输出，提交前产品代码与测试已稳定）
+
+| 门禁 | 结果 | 摘要 |
+|---|---|---|
+| 定向 `pnpm exec vitest run tests/unit/t0023-history-hover-detail.test.ts` | **PASS** | 1 文件 / 16 测试通过，退出码 0 |
+| `pnpm test` | **PASS** | 147 文件 / 973 测试通过（基线 146/957；+1 文件 / +16 测试），退出码 0 |
+| `pnpm typecheck` | **PASS** | `tsc -p tsconfig.json --noEmit` 无诊断，退出码 0 |
+| `pnpm build` | **PASS** | `tsc` + `copy-renderer-contracts.mjs` 成功，退出码 0；未产生额外产品文件差异 |
+| `pnpm check` | **PASS** | version / layout / granularity / src-layout / shared navigation / role-contracts 全通过；24 项既有 WARN（G3:19 G6:4 G7:1）未新增 |
+| `git diff --check`（仅本任务 5 文件） | **PASS** | 无输出，退出码 0 |
+
+### 新增聚焦测试钉住的约束
+
+1. **数据映射**：8 个字段与顺序逐项 pin；`result.status` 优先于 `command.status`；失败命令读取 `error.category` 与 `durationMs`（含 `0`）；object `result.result` 只取 `.message`，不 `JSON.stringify` 整个对象。
+2. **无伪造**：空记录 8 项全为 `未记录`，序列化结果不含 `thinking` / `tool` / `unknown` / `—`；不沿用 `statusOf()` 的 `pending` 缺省；摘要截断只用前 120 字符 + `…`。
+3. **只读 markup**：单一 `role="tooltip"` 节点、8 行字段、无交互控件与选择钩子，记录文本被 HTML 转义。
+4. **hover show/hide**：`mouseover`/`focusin` 显示、`mouseout`/`focusout`/关闭/重渲染/视口变化/destroy 隐藏；hover 分支不含 `selectArchive`；独立 portal 不被菜单 `replaceChildren` 影响。
+5. **CSS 与保留约束**：popover `position:fixed` / `z-index:41` > 菜单 `40` / 不透明 `--color-bg-raised` / `pointer-events:none`；`shell.css` ≤2060 行；菜单 portaled、历史栏会话限定、结果无内部滚动。
+
+### 约束 / 剩余风险
+
+- **T-0023 未标记 complete**：D-220 只授权实现，不等于验收；批注保持 open，需 dev-reviewer、design-lead、visual-designer 评审与 L5（真实 GUI）/ L6（用户点检）后由 Lead 裁决。本实现未复用任何旧任务的 approve。
+- **未做真实 GUI / DOM 验证**：本环境无 DOM harness，结论来自导出 markup、源码与 CSS 静态 pin，非截图或像素实测。需在 GUI 点检：hover 是否即时出窗、移出/关闭/Escape/切页签是否立即隐藏、小窗是否遮挡菜单行或截获点击、长文本是否按 120 字符截断且换行、无结果命令是否显示 `未记录` 而非异常。
+- **定位为 CSS/JS 语义推断**：右置/左置回退与视口夹取基于 `getBoundingClientRect()` 与 `offsetWidth/Height`，未在真实多屏/窄窗中实测；L5 若发现越界，应另立决策检查定位策略，不在本任务内扩大写域。
+- **JS 行数无余量**：`agent-detail-content.js` 恰好 300 行（L12 上限），后续同类改动需先拆分职责或压缩，不可直接追加。
+- **只读边界**：`result.result` 为对象时仅读 `.message`；其它真实字段（`finishReason`/`route`/`attempt`/`slowReview*` 等）虽存在但不在 D-220 许可列表，故不展示——如用户后续要求“更多信息”，需新决策扩展白名单并重做证据映射。
+- **非 Lead Agent**：无历史命令，hover 行为不触发；既有错误态与过程读取逻辑未改。
+
+**Decision:** 以 `066317e` 实现 D-220 的最小可逆 hover 只读详情，并把精确字段映射、门禁与风险以 append-only 证据登记；不关闭任何任务或批注，不暂存他人写域文件。
+
+**Why:** 用户把内部实现留给我们但明确要 hover 小窗；先把字段白名单写入证据可防止伪造模型思考链。证据中的提交哈希只能在提交后取得，按同目录 T-0021 先例分两次提交，保证事实源自洽且可回溯。
