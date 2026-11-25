@@ -75,6 +75,14 @@
 
 ---
 
-## 提交后追加（待提交完成后补记）
+## 提交后追加（2026-11-25T13:45:57.1162237+08:00）
 
-> append-only：上方记录保留原样；本节仅在提交完成后补记可证提交身份与暂存区范围。
+> append-only：上方记录保留原样；本节在提交完成后补记可证提交身份与暂存区范围。
+
+| 项 | 值 |
+|---|---|
+| 实现提交（短 / 完整） | `47376cf` / `47376cfdf69ba2e42bb571eec50cd444b60a63d6` |
+| 提交标题 | `feat(ui): overlay history popover and same-level command detail (D-205 + D-206)` |
+| `Decision:` / `Why:` | 均存在于提交正文：portal + fixed/z-index 浮层按按钮矩形锚定、外部点击/Escape 关闭、绕开 overflow 裁剪、顶栏不撑高；详情 article 与 composer 同层并删除 wrapper；保留 D-204/D-203/D-202 约束 / 用户否决内联展开与外包，D-205/D-206 覆盖既有形态 |
+| 提交范围核验 | `git show --pretty=format: --name-only HEAD` 仅含 9 个文件：本证据目录的 `README.md` 与本文件、`agent-detail-content.js`、`shell.css`、新增 `t0009` 聚焦测试，以及被 D-205/D-206 结构变更波及的 `t0006` / `t0007` / `t0008` / `ui38` 四个既有用例；未夹带工作区其他 agent 的改动 |
+| 提交后状态 | 产品代码与测试文件未再改动；本追加仅更新证据文件本身 |
