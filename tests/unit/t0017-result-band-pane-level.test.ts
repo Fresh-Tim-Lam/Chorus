@@ -113,9 +113,12 @@ describe('T-0017 preserved invariants (D-194 / D-204 / D-205 / D-208 / D-209)', 
     expect(sessionMarkup(false)).not.toContain('lead-composer');
   });
 
-  it('preserves bounded scroll, Markdown style, session-scoped bar, overlay menu and opaque dropdown', () => {
+  it('replaces bounded result scroll with whole-pane flow (D-219), keeps Markdown style, session bar, overlay menu and opaque dropdown', () => {
     const css = readSource(CSS);
-    expect(css).toMatch(/\.agent-command-result\s*\{[^}]*max-height:[^}]*overflow:\s*auto[^}]*\}/);
+    // D-219 explicitly overrides D-210/D-214's internal bounded scroll; the pane scrolls instead.
+    expect(css).not.toMatch(/\.agent-command-result\s*\{[^}]*max-height\s*:/);
+    expect(css).not.toMatch(/\.agent-command-result\s*\{[^}]*overflow\s*:/);
+    expect(css).toMatch(/\.agent-detail-content\s*\{[^}]*overflow:\s*auto[^}]*\}/);
     expect(css).toContain('.agent-command-result.is-markdown {');
     expect(css).toContain('.agent-detail-history-bar[hidden] { display: none; }');
     expect(css).toContain('.agent-command-history-portal { display: contents; }');

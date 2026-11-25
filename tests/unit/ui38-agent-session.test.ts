@@ -108,7 +108,9 @@ describe('UI-38 Agent session and Lead composer', () => {
     expect(css).toMatch(/\.agent-command-topbar\s*\{[^}]*position:\s*sticky[^}]*\}/);
     expect(css).not.toMatch(/\.agent-command-list\s*\{/);
     expect(css).not.toMatch(/\.agent-command\s*\{/);
-    expect(css).toMatch(/\.agent-command-result\s*\{[^}]*overflow:\s*auto[^}]*\}/);
+    // D-219: no bounded result scroll; the whole Agent pane carries vertical scrolling.
+    expect(css).not.toMatch(/\.agent-command-result\s*\{[^}]*max-height\s*:/);
+    expect(css).not.toMatch(/\.agent-command-result\s*\{[^}]*overflow\s*:/);
     expect(css).toMatch(/\.agent-command-history-button\s*\{[^}]*background:\s*transparent[^}]*\}/);
     // L12 ratchet fold: history-menu and result-band [hidden] rules share one selector line.
     expect(css).toContain('.agent-command-history-menu[hidden], .agent-command-result[hidden] { display: none; }');

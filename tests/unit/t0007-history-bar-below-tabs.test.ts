@@ -59,7 +59,9 @@ describe('T-0007 / D-203 history bar directly below the agent detail tabs', () =
     expect(css).not.toMatch(/\.agent-detail-history-bar\s*\{[^}]*overflow-y:\s*auto[^}]*\}/);
     expect(css).not.toMatch(/\.agent-command-list\s*\{/);
     expect(css).not.toMatch(/\.agent-command\s*\{/);
-    expect(css).toMatch(/\.agent-command-result\s*\{[^}]*overflow:\s*auto[^}]*\}/);
+    // D-219: no internal result scroll — the whole pane owns vertical scrolling.
+    expect(css).not.toMatch(/\.agent-command-result\s*\{[^}]*max-height\s*:/);
+    expect(css).not.toMatch(/\.agent-command-result\s*\{[^}]*overflow\s*:/);
   });
 
   it('opens the rounded-rectangle dropdown on click and tracks expanded state', () => {

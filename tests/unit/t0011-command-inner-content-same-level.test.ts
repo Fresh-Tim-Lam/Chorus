@@ -67,11 +67,14 @@ describe('T-0011 / D-209 command detail inner content is same-level with the com
     expect(js).toContain('renderCommandProcess(process, api, current.id)');
   });
 
-  it('drops the wrapper box CSS but keeps result scroll and D-204..D-208 constraints', () => {
+  it('drops the wrapper box CSS and the result internal scroll (D-219), keeps D-204..D-208 constraints', () => {
     const css = readSource(CSS);
     expect(css).not.toMatch(/\.agent-command\s*\{/);
     expect(css).toMatch(/\.agent-command-head\s*\{[^}]*margin-top:\s*10px[^}]*\}/);
-    expect(css).toMatch(/\.agent-command-result\s*\{[^}]*overflow:\s*auto[^}]*\}/);
+    // D-219 overrides the old bounded-scroll pin: the reply keeps its natural height in the pane.
+    expect(css).not.toMatch(/\.agent-command-result\s*\{[^}]*max-height\s*:/);
+    expect(css).not.toMatch(/\.agent-command-result\s*\{[^}]*overflow\s*:/);
+    expect(css).toMatch(/\.agent-command-result\s*\{[^}]*flex:\s*0 0 auto[^}]*\}/);
     expect(css).toContain('.agent-command-history-button--rounded { border-radius: var(--radius-md); }');
     expect(css).toMatch(/\.agent-command-history-menu\s*\{[^}]*background:\s*var\(--color-bg-raised\)[^}]*\}/);
     expect(css).toContain('.agent-detail-history-bar[hidden] { display: none; }');

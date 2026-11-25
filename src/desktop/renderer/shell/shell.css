@@ -1115,7 +1115,7 @@ body {
 }
 
 /* D-209/T-0011: no article/wrapper — detail nodes are direct siblings of form.lead-composer in section.agent-session;
-   D-210/D-214: the result band is a direct pane child after the history bar, session-tab only. */
+   D-210/D-214/D-219: the result band is a direct pane child after the history bar, session-tab only; it flows naturally and the pane scrolls. */
 
 .agent-command-topbar {
   position: sticky;
@@ -1170,10 +1170,9 @@ body {
 }
 
 .agent-command-result {
-  max-height: 160px;
+  flex: 0 0 auto;
   margin: 8px 0 0;
   padding: 8px;
-  overflow: auto;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);

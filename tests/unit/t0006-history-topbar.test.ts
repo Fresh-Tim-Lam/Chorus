@@ -49,14 +49,16 @@ describe('T-0006 / D-202 history control top bar', () => {
 
   it('keeps the top bar non-scrolling while the flat detail nodes stay wrapper-free', () => {
     const css = readSource('shell/shell.css');
-    // D-209/T-0011: no article/wrapper; long results keep their own bounded scroll box.
+    // D-209/T-0011: no article/wrapper; D-219: the reply flows in the pane, no bounded result scroll.
     expect(css).not.toMatch(/\.agent-command-shell\s*\{/);
     expect(css).not.toMatch(/\.agent-command-list\s*\{/);
     expect(css).not.toMatch(/\.agent-command\s*\{/);
     expect(css).toMatch(/\.agent-command-topbar\s*\{[^}]*position:\s*sticky[^}]*\}/);
     expect(css).toMatch(/\.agent-command-topbar\s*\{[^}]*top:\s*0[^}]*\}/);
     expect(css).toMatch(/\.agent-command-topbar\s*\{[^}]*flex:\s*0 0 auto[^}]*\}/);
-    expect(css).toMatch(/\.agent-command-result\s*\{[^}]*overflow:\s*auto[^}]*\}/);
+    // D-219 supersedes the old bounded-scroll pin: the result has no internal scroll container.
+    expect(css).not.toMatch(/\.agent-command-result\s*\{[^}]*max-height\s*:/);
+    expect(css).not.toMatch(/\.agent-command-result\s*\{[^}]*overflow\s*:/);
 
     const js = readSource('shell/content/agent-detail-content.js');
     expect(js).not.toContain('data-testid="agent-command-shell"');
