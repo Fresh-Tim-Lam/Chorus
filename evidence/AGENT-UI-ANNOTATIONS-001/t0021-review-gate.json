@@ -1,0 +1,43 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0021",
+  "decision": "D-219",
+  "annotation": "ann-mwvziyee-729d5e52",
+  "status": "reviews-complete-l5-l6-outstanding",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0021-dev-reviewer.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0021-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0021-visual-designer.md" }
+  ],
+  "implementation": { "commit": "abe04dabe03866ceaea534210606d7d934f28aa4", "evidenceCommit": "cbb961c" },
+  "adrSync": { "task": "T-0022", "commit": "2d8b727" },
+  "gates": {
+    "pnpm test": "146 files / 957 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; pre-existing WARN only"
+  },
+  "cssRatchet": { "lines": 2060, "limit": 2061, "direction": "net -1" },
+  "confirmed": [
+    "result internal scroll removed",
+    "agent reply flows naturally at pane level",
+    "agent content pane is the single vertical scroll container",
+    "session-tab-only visibility, data-command-id, markdown and history/poll sync preserved",
+    "D-204..D-209 invariants preserved"
+  ],
+  "outstanding": [
+    "验收 L5 real GUI scenario",
+    "验收 L6 user point-check against D-219 wording",
+    "Lead closure of T-0021 and annotation"
+  ],
+  "l6Focus": [
+    "long reply expands with whole pane scroll",
+    "no inner scrollbar on result",
+    "markdown stays legible",
+    "tab switch hides/restores result band",
+    "history/poll synchronization",
+    "no-result removal",
+    "opaque non-shifting dropdown"
+  ],
+  "note": "T-0017 rejected by D-219; prior bounded-scroll approvals are not closure evidence."
+}

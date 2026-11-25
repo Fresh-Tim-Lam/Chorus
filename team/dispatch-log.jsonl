@@ -949,3 +949,7 @@
 {"ts":"2026-11-25T10:41:59.233Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0021","mode":"mechanical","desc":"Fresh D-219 review; whole-pane scroll and natural reply flow"}
 {"ts":"2026-11-25T10:41:59.233Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0021","mode":"mechanical","desc":"Fresh D-219 review; whole-pane scroll and natural reply flow"}
 {"ts":"2026-11-25T10:41:59.233Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0022","mode":"mechanical","desc":"Sync ADR-0025 with D-219 natural flow"}
+{"ts":"2026-11-25T10:45:09.115Z","actor":"lead","phase":"lead-verdict","target":"design-lead","task":"T-0021","verdict":"dispatch-failed","desc":"design review background run failed without closing message; retry with fresh agent"}
+{"ts":"2026-11-25T10:48:58.691Z","actor":"lead","phase":"lead-verdict","target":"dev-reviewer","task":"T-0021","verdict":"approve","evidence":[".chorus/reviews/REV-T-0021-dev-reviewer.md"],"desc":"D-219 review recorded; L5/L6 outstanding"}
+{"ts":"2026-11-25T10:48:58.693Z","actor":"lead","phase":"lead-verdict","target":"design-lead","task":"T-0021","verdict":"approve","evidence":[".chorus/reviews/REV-T-0021-design-lead.md"],"desc":"D-219 review recorded; L5/L6 outstanding"}
+{"ts":"2026-11-25T10:48:58.693Z","actor":"lead","phase":"lead-verdict","target":"visual-designer","task":"T-0021","verdict":"approve","evidence":[".chorus/reviews/REV-T-0021-visual-designer.md"],"desc":"D-219 review recorded; L5/L6 outstanding"}
