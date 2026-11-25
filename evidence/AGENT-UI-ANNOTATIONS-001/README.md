@@ -10,6 +10,8 @@
 - `result.json`：三个批注的最终状态、API 输出与门禁；
 - `annotation-ann-mwvj9rxt.md`：D-199 历史列表置顶批注登记；
 - `t0004-history-dropdown.md`：T-0004 实现提交、哈希、门禁结果与未决风险（append-only）；
+- `annotation-ann-mwvj9rxt-l6-rejection.md`：用户对 T-0004 的 L6 否决与 D-201 返工任务；
+- `t0005-history-dropdown-button.md`：T-0005 圆角矩形框按钮下拉实现提交、哈希、门禁与未决风险（append-only；T-0005 未 complete）；
 - 本 README：索引。
 
 ## 边界
