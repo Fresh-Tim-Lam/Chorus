@@ -1,0 +1,42 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0006",
+  "decision": "D-202",
+  "annotation": "ann-mwvj9rxt-126a894a",
+  "status": "reviews-complete-l5-l6-outstanding",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0006-dev-reviewer.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0006-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0006-visual-designer.md" }
+  ],
+  "implementation": {
+    "commit": "9ea6cf3d2f7877ea60cce940818dcd8a8faa8442",
+    "evidenceCommit": "1855598"
+  },
+  "gates": {
+    "pnpm test": "138 files / 918 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; pre-existing WARN only"
+  },
+  "confirmed": [
+    "history control is a top bar sibling outside the command scroll container",
+    "trigger uses --radius-md rounded rectangle, not --radius-pill",
+    "click opens the history dropdown",
+    "command detail scrolls independently beneath the top bar",
+    "one-screen-one-command and row-to-detail switching preserved"
+  ],
+  "outstanding": [
+    "验收 L5 real GUI scenario: sticky behavior, no-scroll top bar, independent detail scroll",
+    "验收 L6 user point-check against D-202 wording",
+    "Lead closure of T-0006 and annotation"
+  ],
+  "l6Focus": [
+    "rounded rectangle shape (8px)",
+    "top bar does not scroll with details",
+    "in-flow dropdown grows the bar and pushes detail down",
+    "history list can grow the bar up to ~11 rows",
+    "panel-level sticky, not viewport-fixed"
+  ],
+  "note": "T-0004 and T-0005 approvals are superseded by D-202 and are not closure evidence."
+}
