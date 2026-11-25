@@ -76,13 +76,23 @@ describe('UI-38 Agent session and Lead composer', () => {
     expect(markup).toContain('data-archive-command="C-1"');
     expect(markup.match(/class="agent-command"/g)).toHaveLength(1);
 
-    // 5. wiring: toggle flips hidden/aria-expanded; a history row switches the single detail
+    // 5. keyboard accessibility (D-201/T-0005 dev-review request-changes; TEST-ONLY fix).
+    // Removing role/tabindex or the Enter/Space handler must fail this focused test.
+    expect(markup).toContain('role="button" tabindex="0" data-archive-command=');
+
+    // 6. wiring: toggle flips hidden/aria-expanded; a history row switches the single detail
     const source = read('shell/content/agent-detail-content.js');
     expect(source).toContain('historyOpen = !historyOpen');
     expect(source).toContain("toggle.setAttribute('aria-expanded', String(historyOpen))");
     expect(source).toContain('menu.hidden = !historyOpen');
     expect(source).toContain("selectedCommandId = row.getAttribute('data-archive-command')");
     expect(source).toContain('commandListMarkup(current, older, historyOpen)');
+
+    // keyboard listener on the history rows: Enter/Space selects the focused row (no global chat).
+    expect(source).toContain("event.key !== 'Enter' && event.key !== ' '");
+    expect(source).toContain('if (row) { event.preventDefault(); selectArchive(row); }');
+    // expanded-state survival: polling refresh() re-renders through renderCommands().
+    expect(source).toContain('renderCommands(Array.isArray(commands) ? commands : []);');
 
     // CSS: rounded + outlined are token-backed rules, not dead class names
     const css = read('shell/shell.css');
