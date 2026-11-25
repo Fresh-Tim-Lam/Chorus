@@ -1,0 +1,49 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0009",
+  "decisions": ["D-205", "D-206"],
+  "status": "reviews-complete-after-n1-fix-l5-l6-outstanding",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0009-dev-reviewer.md" },
+    { "role": "dev-reviewer-n1-recheck", "verdict": "approve", "file": ".chorus/reviews/REV-T-0009-dev-reviewer-n1-recheck.md" },
+    { "role": "design-lead", "verdict": "approve-with-must-fix-n1", "file": ".chorus/reviews/REV-T-0009-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve-with-must-fix-n1", "file": ".chorus/reviews/REV-T-0009-visual-designer.md" }
+  ],
+  "n1Fix": {
+    "commits": ["648dd9c", "b6501f9"],
+    "evidence": "evidence/AGENT-UI-ANNOTATIONS-001/t0009-n1-portal-menu-lifecycle-fix.md",
+    "recheck": "approve",
+    "result": "portal.replaceChildren(menu) and closeHistory() hiding all portaled menus eliminate duplicate/stale menu risk at source level"
+  },
+  "implementation": {
+    "commit": "47376cfdf69ba2e42bb571eec50cd444b60a63d6",
+    "evidenceCommit": "6259cf7"
+  },
+  "gates": {
+    "pnpm test": "142 files / 935 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; pre-existing WARN only"
+  },
+  "confirmed": [
+    "history menu is an overlay popover in a body portal, not an in-flow expansion",
+    "bar height and detail position do not change when popover opens",
+    "command detail is same-level sibling of lead composer textarea",
+    "history bar is session-tab-only",
+    "rounded rectangle --radius-md button, row-to-detail and one-screen-one-command preserved"
+  ],
+  "outstanding": [
+    "验收 L5 real GUI scenario",
+    "验收 L6 user point-check",
+    "Lead closure of T-0009 and annotations"
+  ],
+  "l6Focus": [
+    "open/close during polling leaves exactly one menu",
+    "click-outside and Escape close the popover",
+    "tab switch closes the popover",
+    "narrow viewport anchor/clamp",
+    "no bar growth or detail push",
+    "command detail sits next to the input with no extra wrapper"
+  ],
+  "note": "T-0004 through T-0008 approvals are superseded where they conflict with D-205/D-206 and are not closure evidence."
+}
