@@ -7,6 +7,7 @@ import { historyDetailFields, historyDetailMarkup, detailHeaderMarkup, commandTo
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (file: string): string => readFileSync(path.join(repoRoot, file), 'utf8');
 const JS = 'src/desktop/renderer/shell/content/agent-detail-content.js';
+const HOVER = 'src/desktop/renderer/shell/content/history-hover-detail.js';
 const CSS = 'src/desktop/renderer/shell/shell.css';
 const EVIDENCE = 'evidence/AGENT-UI-ANNOTATIONS-001/t0023-history-hover-detail.md';
 const rule = (css: string, selector: string): string => {
@@ -97,27 +98,28 @@ describe('T-0023 / D-220 read-only popover markup', () => {
 
 describe('T-0023 / D-220 hover show/hide lifecycle', () => {
   const js = read(JS);
-  const hover = js.slice(js.indexOf('const onHistoryHover ='), js.indexOf('const onDocumentClick ='));
+  const hoverJs = read(HOVER);
+  const hover = hoverJs.slice(hoverJs.indexOf('  const onHistoryHover ='), hoverJs.indexOf('  const attach ='));
   it('shows on row mouseover/focusin using the record looked up by data-archive-command', () => {
-    expect(js).toContain("portal.addEventListener('mouseover', onHistoryHover)");
-    expect(js).toContain("portal.addEventListener('focusin', onHistoryHover)");
+    expect(hoverJs).toContain("portal.addEventListener('mouseover', onHistoryHover)");
+    expect(hoverJs).toContain("portal.addEventListener('focusin', onHistoryHover)");
     expect(hover).toContain("closest('[data-archive-command]')");
     expect(hover).toContain('placeDetail(row)');
-    expect(js).toContain('detailPortal.innerHTML = historyDetailMarkup(command);');
-    expect(js).toContain("currentCommands.find((item) => item?.id === id)");
-    expect(js).toContain('popover.style.top');
-    expect(js).toContain('popover.style.left');
+    expect(hoverJs).toContain('detailPortal.innerHTML = historyDetailMarkup(command);');
+    expect(hoverJs).toContain("commands().find((item) => item?.id === id)");
+    expect(hoverJs).toContain('popover.style.top');
+    expect(hoverJs).toContain('popover.style.left');
   });
   it('hides on row leave, menu close, selection, re-render, viewport change and destroy', () => {
-    expect(js).toContain("portal.addEventListener('mouseout', onHistoryHoverOut)");
+    expect(hoverJs).toContain("portal.addEventListener('mouseout', onHistoryHoverOut)");
     expect(hover).toContain('onHistoryHoverOut');
     expect(hover).toContain('hideDetail()');
     expect(hover).toContain('row.contains(event.relatedTarget)');
-    expect(js).toContain('historyOpen = false; hideDetail();'); // closeHistory (outside click / Escape / tab switch / archive select)
-    expect(js).toContain('menu = historyBar.querySelector(\'[data-testid="agent-command-history-menu"]\'); hideDetail();'); // re-render
-    expect(js).toContain('if (historyOpen) placeMenu(); hideDetail();'); // resize/scroll
-    expect(js).toContain('detailPortal.remove();');
-    expect(js).toContain("portal.removeEventListener('mouseout', onHistoryHoverOut)");
+    expect(js).toContain('historyOpen = false; detailOverlay.hideDetail();'); // closeHistory (outside click / Escape / tab switch / archive select)
+    expect(js).toContain('menu = historyBar.querySelector(\'[data-testid="agent-command-history-menu"]\'); detailOverlay.hideDetail();'); // re-render
+    expect(js).toContain('if (historyOpen) placeMenu(); detailOverlay.hideDetail();'); // resize/scroll
+    expect(hoverJs).toContain('detailPortal.remove();');
+    expect(hoverJs).toContain("portal.removeEventListener('mouseout', onHistoryHoverOut)");
   });
   it('hover is read-only: it never selects an archive command or mutates the composer', () => {
     expect(hover).not.toContain('selectArchive(');
@@ -126,10 +128,17 @@ describe('T-0023 / D-220 hover show/hide lifecycle', () => {
     expect(js).toContain("if (row) { selectArchive(row); return; }");
   });
   it('uses a separate detail portal so the menu replaceChildren sweep cannot duplicate it', () => {
-    expect(js).toContain("detailPortal.dataset.testid = 'agent-command-history-detail-portal'");
-    expect(js).toContain('document.body.appendChild(detailPortal);');
-    expect(js).toContain('detailPortal.replaceChildren();');
+    expect(hoverJs).toContain("detailPortal.dataset.testid = 'agent-command-history-detail-portal'");
+    expect(hoverJs).toContain('document.body.appendChild(detailPortal);');
+    expect(hoverJs).toContain('detailPortal.replaceChildren();');
     expect(js).toContain('if (menu) { portal.replaceChildren(menu); placeMenu(); }');
+  });
+  it('wires the overlay from the content pane via one factory and one attach/detach pair', () => {
+    expect(js).toContain("import { createHistoryDetailOverlay, formatTime } from './history-hover-detail.js';");
+    expect(js).toContain('createHistoryDetailOverlay({ commands: () => currentCommands, visible: () => historyOpen && historyAllowed() })');
+    expect(js).toContain('detailOverlay.attach(portal);');
+    expect(js).toContain('detailOverlay.detach(portal);');
+    expect(js).toContain("export { historyDetailFields, historyDetailMarkup } from './history-hover-detail.js';");
   });
 });
 
@@ -149,6 +158,12 @@ describe('T-0023 / D-220 CSS and preserved D-204..D-219 constraints', () => {
   it('keeps shell.css within the L12 ratchet at 2060 lines or fewer', () => {
     const lines = css.replace(/\r?\n$/, '').split(/\r?\n/).length;
     expect(lines).toBeLessThanOrEqual(2060);
+  });
+  it('keeps both JS files within L12: content pane back at ≤269, hover module ≤300', () => {
+    const count = (file: string): number => read(file).replace(/\r?\n$/, '').split(/\r?\n/).length;
+    expect(count(JS)).toBeLessThanOrEqual(269);
+    expect(count(HOVER)).toBeLessThanOrEqual(300);
+    expect(count(HOVER)).toBeGreaterThan(0);
   });
   it('keeps the menu portaled/opaque, the bar session-only and the reply in natural flow', () => {
     expect(read(JS)).toContain('document.body.appendChild(portal);');

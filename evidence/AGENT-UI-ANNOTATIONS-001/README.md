@@ -27,6 +27,7 @@
 - `t0021-whole-pane-scroll.md`：T-0021 按 D-219 取消结果内部 `max-height/overflow`、由整页签承载垂直滚动的实现提交、哈希、门禁与未决风险（append-only；T-0021 与 T-0017 均未 complete）；
 - `annotation-history-hover-detail-d220.md`：用户 2026-11-25 18:38 新批注登记（D-220：历史下拉项 hover 显示详情悬浮小窗，字段只能来自可证记录）；
 - `t0023-history-hover-detail.md`：D-220 精确字段映射（实现前登记）+ T-0023 实现提交、哈希、门禁与未决风险（append-only；T-0023 未 complete）；
+- `t0023-n1-js-ratchet-fix.md`：dev-review N1（JS 269→300 棘轮偏差）的拆分修复证据——D-220 职责迁到 `history-hover-detail.js`、内容文件回到 268 行、哈希/行数/门禁与不 rebaseline 声明（T-0023 仍未 complete）；
 - 本 README：索引。
 
 ## 边界
