@@ -115,3 +115,37 @@ section.content-pane.agent-detail-content[data-testid=agent-detail]
 1. **跨页签可见性**：结果带是否应在概览 / 文件引用页签也常驻显示（本 ADR 推荐）？还是仅在「会话」页签显示、但 DOM 仍在窗格级？后者需额外 `hidden` 切换，且与 D-204「历史栏仅会话页签」的取舍不同，须用户 L6 定论。
 2. **头部面板间的精确次序**：结果带放在 sticky 历史栏之后、面板之前（本 ADR 推荐），还是紧贴 `section.agent-session` 之前？二者同为窗格级一层，视觉权重不同，须 visual-designer 与用户确认。
 3. **无结果命令的空态**：结果带是直接移除，还是保留一条「暂无结果」窗格级空态文案？不得伪造内容。
+
+---
+
+## 决策附录（append-only）：D-219 — 回复自然铺开、整页签滚动（2026-11-25）
+
+> **性质**：本附录为**追加决策记录**，只登记 D-219 对本文既有「有界滚动」条款的覆盖。以上正文（含 D-210 设计取舍、验收清单与开放问题）**逐字保留为历史**，不删改、不回填；被推翻的条款在下表显式标注，不得再作为实现或验收依据。除 D-219 明确覆盖的部分外，本文其它决策保持不变。
+> **决策源**：[`../../todo/decisions.md`](../../todo/decisions.md) D-219（用户批注 `ann-mwvziyee-729d5e52`，2026-11-25 18:32：「还是没做到我的要求，我的要求是这整个页签可以上下滚动，agent的回复直接铺开在页面」）。
+> **事实源**：[`../../evidence/AGENT-UI-ANNOTATIONS-001/annotation-page-scroll-natural-reply-d219.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/annotation-page-scroll-natural-reply-d219.md)、[`../../evidence/AGENT-UI-ANNOTATIONS-001/t0021-whole-pane-scroll.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/t0021-whole-pane-scroll.md)、[`../../evidence/AGENT-UI-ANNOTATIONS-001/t0022-adr0025-d219-sync.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/t0022-adr0025-d219-sync.md)，以及实现提交 `abe04da`（`fix(ui): flow agent reply in pane without result scroll (D-219)`）。
+
+### 覆盖条款（现行效力）
+
+| 条款 | 效力 |
+|---|---|
+| `div.agent-command-result` **不得有内部** `max-height` / `overflow`（含 `overflow-y`）、高度上限或 line-clamp / 截断 | **生效（D-219）** |
+| agent 回复按内容**自然铺开**（natural flow），不压缩为定高结果框 | **生效（D-219）** |
+| 垂直滚动由 **Agent 详情内容窗格**（`.agent-detail-content` / `.content-pane`）承担，为唯一滚动容器 | **生效（D-219）** |
+| 正文 §设计取舍「保留其有界滚动（`max-height` + `overflow:auto`，避免长结果把输入区挤出视口）」与 §验收清单「结果带保持有界滚动，不把输入区挤出视口」 | **被 D-219 明确推翻**；仅作历史保留，**不得**作为实现或验收依据 |
+
+### 未被 D-219 覆盖、继续生效的约束
+
+- 结果节点仍是 `section.content-pane.agent-detail-content` 的直接子节点，位于历史栏之后、面板之前；仅「会话」页签可见；无结果直接移除（D-210 / D-214①③）。
+- `data-testid="agent-command-result"` / `data-agent-command-part` / `data-command-id` 保留且与当前命令头一致；`renderMarkdownInto()` 与 `.is-markdown` 继续作为渲染状态类；历史切换 / 轮询终态同周期同步（D-194 / D-209）。
+- 不新增 wrapper / slot，不用 `position:absolute/fixed/sticky` 伪造层级，不回退到结果框内滚动（D-206 / D-209 / D-219）。
+- D-214② 已拍板次序为 tabs → 历史栏 → 结果带 → 内容面板；本附录不动该次序，也不重开正文开放问题。
+
+### 验收口径（仅替换正文中被推翻的滚动项）
+
+- [ ] `.agent-command-result` 规则块无 `max-height` / `overflow` / `overflow-y` / 高度上限 / line-clamp；结果按内容自然增高（`flex:0 0 auto` 或等价手段）。
+- [ ] 长回复可在 Agent 详情内容窗格内完整滚动查看；滚动条出现在窗格而非结果框内；无内层滚动容器。
+- [ ] L5 真实 GUI 与 L6 用户点检仍是关闭批注的前置条件；本附录只同步设计口径，**不代表验收通过**。
+
+**Decision:** 以 append-only 附录登记 D-219 对本文「有界滚动」条款的覆盖——取消结果内部 `max-height/overflow`、回复自然铺开、由 Agent 内容窗格承担唯一垂直滚动；正文旧文保留为历史并显式标注被推翻。
+
+**Why:** D-219 来自用户 2026-11-25 18:32 的原话否决，T-0021 已按此实现并在证据中登记文档漂移；正文是 D-210 的历史设计记录，直接改写会抹掉决策链，追加并显式 supersede 才能同时满足「现行口径唯一」与「历史可追溯」。
