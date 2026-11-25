@@ -1,0 +1,64 @@
+# T-0004 实现证据 — ann-mwvj9rxt-126a894a / D-199 历史列表置顶与下拉按钮
+
+> **用途**：登记 T-0004 的提交、源文件哈希、门禁结果与未决风险（append-only）。
+> **关联**：[`README.md`](README.md)、[`annotation-ann-mwvj9rxt.md`](annotation-ann-mwvj9rxt.md)、[`../../docs/design/0024-agent-session-detail.md`](../../docs/design/0024-agent-session-detail.md)。
+> **记录时间**：2026-11-25T11:04:11.2047897+08:00。
+> **状态**：实现已提交；T-0004 **未完成**（未标记 complete，批注保持 open，待 dev-reviewer / 用户点检）。
+
+## 职责
+
+记录“历史列表放到 agent-command-list 区域顶部、默认收起、一个按钮下拉、点击历史行仍切换当前命令详情”这一布局变更的可证结果。
+
+## 边界
+
+只改布局与列表模板，不改视觉风格；主区仍是一屏一命令（D-196/T-0002），不伪造过程事件。不写 `evidence/DESKTOP-IME-001/**`（写域外）。
+
+## 依赖
+
+`src/desktop/renderer/shell/content/agent-detail-content.js`、`src/desktop/renderer/shell/shell.css`、`tests/unit/ui38-agent-session.test.ts`。
+
+## 设计取舍
+
+提取 `commandListMarkup(current, older)` 作为列表模板唯一来源：`<details class="agent-command-archive">` 作为**第一个子节点**位于当前命令详情之前；无 `open` 属性 ⇒ 默认收起；唯一 `<summary>` 即单一 dropdown 按钮；历史行仅改 `selectedCommandId` 后重渲染单个详情，主区语义不变。
+
+## 提交与哈希
+
+| 项 | 值 |
+|---|---|
+| 实现提交（短） | `25b8b9e` |
+| 实现提交（完整） | `f2ddcc5a4ebdc0df0a26a44eb0b511e258c620a3` |
+| 提交标题 | `feat(ui): move T-0004 history dropdown to top of agent-command-list` |
+| `src/desktop/renderer/shell/content/agent-detail-content.js` | `e24b5bfe81e703d07c96477a8a7cb498e5a9bbb763eea2db20098fa3c0fc769d` |
+| `src/desktop/renderer/shell/shell.css` | `27806dfde41ae51b22bb21f10f60942994f288a25aa3764a486bcf595e25e97e` |
+| `tests/unit/ui38-agent-session.test.ts` | `93dc9470f862614246c9c6b7b3ab670481074547f117823ed8c7bb280ab0461c` |
+
+> 基线核对：`git show HEAD~1:src/desktop/renderer/shell/content/agent-detail-content.js` 的 SHA-256 为 `9c14d9a1…`，与 D-198 报告一致；当前哈希 `e24b5bfe…` 仅因本任务合法产品代码变更而改变。
+
+## 门禁结果（亲跑输出）
+
+| 门禁 | 结果 | 摘要 |
+|---|---|---|
+| `pnpm test tests/unit/ui38-agent-session.test.ts` | **PASS** | 4/4 测试通过（含新增 T-0004 聚焦测试） |
+| `pnpm test` | **FAIL（1 项，非本任务测试）** | `tests/unit/desktop-ime-001-selectors.test.ts:18` 的 D-198 哈希钉失败；其余 136 文件 / 913 测试通过 |
+| `pnpm typecheck` | **PASS** | `tsc -p tsconfig.json --noEmit` 无输出 |
+| `pnpm build` | **PASS** | `tsc` + `copy-renderer-contracts.mjs` 成功 |
+| `pnpm check` | **PASS** | version / layout / granularity / src-layout / NAV1–NAV11 / role-contracts 全通过；24 项既有 WARN 未新增 |
+
+### 唯一失败的根因（不得隐藏）
+
+`tests/unit/desktop-ime-001-selectors.test.ts` 读取 `evidence/DESKTOP-IME-001/report.json` 的 `sourceHashes`，断言 `agent-detail-content.js` 的 SHA-256 仍为 `9c14d9a1…`（D-198 记录“诊断未改产品代码”）。T-0004 合法修改该文件后哈希变为 `e24b5bfe…`，因此该钉 stale。`evidence/DESKTOP-IME-001/report.json` 不在本任务写域；放宽该测试会把真实门禁变成假通过（L6），故未修改二者。已即时上报父 agent，需由授权方更新 D-198 报告的 `sourceHashes` 后再重跑 `pnpm test`。
+
+## 新增测试钉住的约束
+
+1. `markup.startsWith('<details')` 且 archive 出现在 `data-command-id=` 之前 ⇒ 历史元素为 `agent-command-list` 首子节点；
+2. `<details>` 无 `open` ⇒ 默认收起；
+3. 全串仅 1 个 `<summary>`，且有 `data-testid="agent-command-history-toggle"` ⇒ 单一 dropdown 按钮；
+4. 历史行带 `data-archive-command`，源码含 `selectedCommandId = target.getAttribute('data-archive-command')` 与 `renderCommands(currentCommands)` ⇒ 点击历史行切换当前命令详情；
+5. 主区仅 1 个 `class="agent-command"`（当前命令）⇒ 一屏一命令未被破坏。
+
+## 约束 / 剩余风险
+
+- **未完成**：T-0004 未标记 complete；`annotation-ann-mwvj9rxt.md` 保持 open，待 dev-reviewer 验收与用户点检（验收 L5/L6）。
+- **门禁未全绿**：`pnpm test` 因跨任务 stale hash pin FAIL（根因与上，需授权方处理）。
+- 无 DOM 环境（未引入 jsdom/happy-dom）：结构断言基于导出纯函数 `commandListMarkup()` 的真实输出，点击行为断言基于源码 wiring；未在真实 GUI 中验证视觉结果。
+- 设计文档要求“新布局前完成 design-lead / visual-designer 审阅”，未在本次实现中确认完成。
