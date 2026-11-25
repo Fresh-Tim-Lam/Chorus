@@ -91,6 +91,7 @@
 | [`AGENT-UI-ANNOTATIONS-001/t0010-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0010-review-gate.json) | T-0010 四类评审通过、L5/L6 待点检 | D-207/D-208 | completed via annotation deletion |
 | [`AGENT-UI-ANNOTATIONS-001/annotation-command-inner-content-same-level-d209.md`](AGENT-UI-ANNOTATIONS-001/annotation-command-inner-content-same-level-d209.md) | 命令详情内部内容也需与输入框同层 | D-209 | open / assigned T-0011 |
 | [`AGENT-UI-ANNOTATIONS-001/t0011-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0011-review-gate.json) | T-0011 四类评审通过、L5/L6 待点检 | D-209 | reviews complete / L5+L6 pending |
+| [`AGENT-UI-ANNOTATIONS-001/user-annotations-2026-11-25-1608.md`](AGENT-UI-ANNOTATIONS-001/user-annotations-2026-11-25-1608.md) | 结果上提、工作流页签、边语义、tools 展示四条新批注 | D-210–D-213 | registered / 待设计 |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |
 
