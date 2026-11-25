@@ -1,0 +1,44 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0011",
+  "decision": "D-209",
+  "annotation": "ann-mwvt2cwk-2caa718c",
+  "status": "reviews-complete-l5-l6-outstanding",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve-with-non-blocking-nits", "file": ".chorus/reviews/REV-T-0011-dev-reviewer.md" },
+    { "role": "dev-reviewer-evidence-recheck", "verdict": "approve", "file": ".chorus/reviews/REV-T-0011-dev-reviewer-evidence-recheck.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0011-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0011-visual-designer.md" }
+  ],
+  "implementation": { "commit": "8bde2c4ad01a2f5aaf43a83c2f874490cddda96b" },
+  "evidenceCorrections": ["60b738e", "6d1cb53"],
+  "gates": {
+    "pnpm test": "144 files / 944 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; pre-existing WARN only"
+  },
+  "confirmed": [
+    "article.agent-command wrapper removed",
+    "command detail visible nodes are flat siblings of form.lead-composer",
+    "replaceDetailNodes uses template + form.before and cannot regrow wrapper",
+    "markdown and process timeline preserved",
+    "D-204..D-208 constraints preserved"
+  ],
+  "outstanding": [
+    "验收 L5 real GUI scenario",
+    "验收 L6 user point-check for D-209",
+    "Lead closure of T-0011 and annotation"
+  ],
+  "l6Focus": [
+    "five/four flat nodes visually same-level as input",
+    "no card frame",
+    "long result still scrolls",
+    "process timeline visible",
+    "opaque non-shifting dropdown",
+    "history row switches detail",
+    "error readability; error node drops detail hooks",
+    "duplicate agent-session-error testid is pre-existing"
+  ],
+  "note": "Prior wrapper-era approvals are superseded by D-209."
+}
