@@ -1,0 +1,50 @@
+{
+  "schema": "chorus/desktop-ime-incident/v1",
+  "id": "DESKTOP-IME-001",
+  "status": "open",
+  "createdAt": "2026-11-25T09:17:04.4788602+08:00",
+  "head": "df33996a7e781af85005bbb97af7946c7b61fcda",
+  "decision": "D-198",
+  "task": "T-0003",
+  "assigneeRole": "dev-implementer",
+  "userConfirmed": {
+    "affectedInputs": [
+      "Dev annotation board textareas (批注版输入框)",
+      "Agent session composer textarea (Agent 会话输入框)"
+    ],
+    "problem": "Windows 中文无法输入"
+  },
+  "sourceHashes": {
+    "src/desktop/renderer/ui/dev-annotator-template.js": "c9524c8fc940136173a105af0aa9ebb23098337a46dd0ffe0fe70ea2c33c4bfc",
+    "src/desktop/renderer/shell/content/agent-detail-content.js": "9c14d9a106855c7486ee8c19950cbb40054d64fe71b814a2038969a2b07d6651"
+  },
+  "staticFindings": [
+    "annotator template uses plain input/textarea and contains no ime-mode:disabled",
+    "agent lead composer uses plain textarea; keydown handler only intercepts Ctrl/Cmd+Enter",
+    "session composer keydown handler only intercepts Ctrl/Cmd+Enter",
+    "no compositionstart/compositionend/beforeinput instrumentation exists in the renderer",
+    "global user-select:none exists but is not by itself proof of IME suppression"
+  ],
+  "hypothesis": {
+    "status": "unproven",
+    "statement": "Electron 44.7.0 / Chromium 152 on Windows may hit the reported Chromium 149+ IME composition regression.",
+    "externalReports": [
+      "https://code.haverbeke.berlin/codemirror/dev/issues/1711",
+      "https://github.com/miaotouy/aio-hub/blob/main/docs/architecture/chromium-149-ime-bug.md"
+    ],
+    "caveat": "Reports mainly describe contenteditable editors; Chorus uses textarea. Not accepted as root cause."
+  },
+  "requiredDiagnosis": [
+    "identify exact input element and selector for each failure",
+    "record Windows version and IME name/version",
+    "determine whether the first composition attempt is lost and the second succeeds",
+    "capture compositionstart / compositionend / beforeinput / input events with isComposing",
+    "compare same IME in Chrome and Edge with identical text",
+    "determine whether the failure is in renderer, Electron, or Chromium/IME boundary"
+  ],
+  "boundaries": [
+    "no product code changed by Lead",
+    "no root cause claimed",
+    "L5 real Windows reproduction and L6 user confirmation required"
+  ]
+}
