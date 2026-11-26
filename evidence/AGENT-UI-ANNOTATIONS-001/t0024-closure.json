@@ -1,0 +1,23 @@
+{
+  "schema": "chorus/task-closure/v1",
+  "id": "T-0024",
+  "decisions": ["D-217", "D-218"],
+  "annotation": "ann-mwvum7bs-91805632",
+  "status": "completed",
+  "acceptanceBasis": "User L6 point-check confirmed the Tools section shows '未声明（unknown）' when no tools source exists; no tool buttons were expected or fabricated.",
+  "evidence": [
+    "evidence/AGENT-UI-ANNOTATIONS-001/t0024-review-gate.json",
+    "evidence/AGENT-UI-ANNOTATIONS-001/t0024-agent-tools-display.md"
+  ],
+  "gates": {
+    "pnpm test": "149 files / 997 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass"
+  },
+  "boundaries": [
+    "No authoritative tools source exists yet; unknown is honest, not an empty list.",
+    "Q1 data source remains an open product decision; no claim that all tools are displayed.",
+    "Protocol-bearing test-team architecture remains deferred."
+  ]
+}

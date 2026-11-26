@@ -982,3 +982,4 @@
 {"ts":"2026-11-25T14:10:24.043Z","actor":"lead","phase":"lead-verdict","target":"dev-reviewer","task":"T-0024","verdict":"approve","evidence":[".chorus/reviews/REV-T-0024-dev-reviewer.md"],"desc":"D-217/D-218 review recorded; L5/L6 outstanding"}
 {"ts":"2026-11-25T14:10:24.044Z","actor":"lead","phase":"lead-verdict","target":"design-lead","task":"T-0024","verdict":"approve","evidence":[".chorus/reviews/REV-T-0024-design-lead.md"],"desc":"D-217/D-218 review recorded; L5/L6 outstanding"}
 {"ts":"2026-11-25T14:10:24.044Z","actor":"lead","phase":"lead-verdict","target":"visual-designer","task":"T-0024","verdict":"approve","evidence":[".chorus/reviews/REV-T-0024-visual-designer.md"],"desc":"D-217/D-218 review recorded; L5/L6 outstanding"}
+{"ts":"2026-11-26T12:17:15.651Z","actor":"lead","phase":"lead-verdict","target":"user","task":"T-0024","verdict":"approve","desc":"User confirmed Tools unknown state visible; closing T-0024 and annotation"}
