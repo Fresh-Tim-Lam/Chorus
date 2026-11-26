@@ -102,6 +102,7 @@
 | [`AGENT-UI-ANNOTATIONS-001/t0023-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0023-review-gate.json) | T-0023 四类评审通过、JS 折返、L5/L6 待点检 | D-220 | closed / user L6 OK |
 | [`AGENT-UI-ANNOTATIONS-001/t0024-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0024-review-gate.json) | T-0024 三类评审通过、G3 澄清、L5/L6 待点检 | D-217/D-218 | reviews complete / L5+L6 pending |
 | [`AGENT-UI-ANNOTATIONS-001/t0022-adr0025-d219-sync.md`](AGENT-UI-ANNOTATIONS-001/t0022-adr0025-d219-sync.md) | ADR-0025 同步 D-219 自然铺开 | D-219 | design doc synced |
+| [`AGENT-UI-ANNOTATIONS-001/d221-d222-tool-registry-design-note.md`](AGENT-UI-ANNOTATIONS-001/d221-d222-tool-registry-design-note.md) | 独立工具注册表与角色绑定设计 | D-221/D-222 | proposal / 待拍板 |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |
 
