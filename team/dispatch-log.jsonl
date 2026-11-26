@@ -992,3 +992,6 @@
 {"ts":"2026-11-26T14:34:17.240Z","actor":"lead","phase":"lead-spawn","target":"team-architect","task":"T-0027","mode":"standard","desc":"Revise ADR-0029 and team/tools.json per D-228..D-232"}
 {"ts":"2026-11-26T14:34:30.951Z","actor":"lead","phase":"lead-verdict","target":"design-lead","task":"T-0026","verdict":"approve","evidence":[".chorus/reviews/REV-T-0026-design-lead.md"],"desc":"D-223..D-227 design/registry review recorded"}
 {"ts":"2026-11-26T14:34:30.953Z","actor":"lead","phase":"lead-verdict","target":"dev-reviewer","task":"T-0026","verdict":"approve","evidence":[".chorus/reviews/REV-T-0026-dev-reviewer.md"],"desc":"D-223..D-227 design/registry review recorded"}
+{"ts":"2026-11-26T14:39:57.568Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0027","mode":"mechanical","desc":"Review v2 tool registry design after D-228..D-232"}
+{"ts":"2026-11-26T14:39:57.569Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0027","mode":"mechanical","desc":"Review v2 tool registry design after D-228..D-232"}
+{"ts":"2026-11-26T14:39:57.570Z","actor":"lead","phase":"lead-spawn","target":"dev-reviewer","task":"T-0027","mode":"mechanical","desc":"Review v2 tool registry design after D-228..D-232"}
