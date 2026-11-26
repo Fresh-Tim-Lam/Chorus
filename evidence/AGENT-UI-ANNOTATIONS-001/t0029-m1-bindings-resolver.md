@@ -1,0 +1,54 @@
+# T-0029 — M1 per-agent bindings store + resolver（foundation only）
+
+> schema: chorus/evidence-note/v1
+> task: T-0029（M1 foundation；**不是**双栏 UI / 计数 / 悬浮窗实现）
+> decisions: D-233 / D-234 / D-235 / D-236
+> date: 2026-11-26
+> status: implementation-written-gates-partly-blocked-**not-accepted**
+> design basis: `docs/design/0029-tool-registry.md` R17–R24；`evidence/AGENT-UI-ANNOTATIONS-001/t0028-design-review-gate.json`（`design-reviews-complete-m1-ready-with-contract-preconditions`）
+> commit: 见本轮 git log 中 T-0029 提交（message 含 `Decision:` / `Why:`，不变量 L10）
+
+## 1. 实际写入（全部为新增，无既有文件被改动）
+
+| 文件 | 内容 |
+|---|---|
+| `team/agent-bindings.json` | 权威 per-agent store：`schema=chorus/agent-bindings/v1`、`bindingKey=agent.id`、集中 write/audit/rollback 入口、owner（Lead 维护 / dev-reviewer 审核 / R1 门禁）、条目 schema（含 per-fine-item 审批与 `decisionRef` 要求）。`materialized=true` 但 `agents={}`：零 agent、零批准、零 fabricated approval。 |
+| `src/desktop/renderer/shell/content/agent-bindings.js` | 只读 resolver（184 行 ≤300）：纯数据函数、无 DOM/IO/UI。`BINDING_STATE`（四态）、`REASON_CODE`（闭集六码）、`REASON_STATE`、`REASON_DISPLAY`（固定文案）、`resolveAgentBindings`。 |
+| `tests/unit/t0029-agent-bindings.test.ts` | 21 个用例：六个 reason code 全数、四态互斥、group→child 派生、store schema、无伪造/无 runtime 声明。 |
+| 本证据 | 实现痕迹（design trace，**不是**验收）。 |
+
+`team/tools.json` 未改（13 条 tools[] 仍为 `declared`，本体未动）；未改 CSS、todo、任务状态、manifest、索引或既有证据；未新建子目录。
+
+## 2. resolver 的诚实判定（可机器复核）
+
+- 四态：`present` / `explicit-none` / `unknown` / `failed`；闭集六码 = 五码落 `unknown` + `READ_FAILED` 落 `failed`。
+- 固定文案逐字 pin 自 `tools.json` R21.2：`BINDING_ID_UNRESOLVED` 专用「绑定 ID 未解析：<id>」；`BINDING_NOT_APPROVED`=「绑定未获批准」、`BINDING_REVOKED`=「绑定已撤销」，二者均不含「未解析」。
+- 判定优先级：读取失败/无 agent.id/schema 不可信 → `failed/READ_FAILED`；无 store 条目 → `unknown/BINDING_ABSENT`（**绝不** explicit-none、也绝不读 tools.json 示意数据兜底）；`toolIds=[]` → `explicit-none`；注册表不可用 → `unknown/REGISTRY_NOT_LOADED`；任一 id（含粗组 `expandsTo` 子项）按 id 精确解析失败 → `unknown/BINDING_ID_UNRESOLVED` 并显式列出；高风险子项已撤销 → `unknown/BINDING_REVOKED`；未获批 → `unknown/BINDING_NOT_APPROVED`；其余 → `present`。
+- group→child（N1/R21.3）：粗组审批按其展开细项派生，`approvalGranularity=per-resolved-fine-item`；`chorus.decision` / `chorus.task` 的 `*.create` / `*.claim` 高风险子项须绑定时获批；`chorus.evidence` / primitive 无需审批。
+- 反伪造：批准记录 `state=approved` 但无可复查 `decisionRef` 时**不视为已批准**（落 `BINDING_NOT_APPROVED`）；present 投影只透传 `verification=declared`，本 resolver 不产生 runtime-verified；不生成工具项、不计数、不接 UI。
+
+## 3. 门禁结果（执行者自报，**须 Lead 复跑**；验收 L0–L6 不因自报通过）
+
+| 命令 | 结果 |
+|---|---|
+| `pnpm test` | PASS — 150 files / 1018 tests（含本任务 21 tests） |
+| `pnpm check` | PASS — version / layout / granularity / src-layout（登记内 G3/G6/G7 WARN）/ shared navigation / role contracts 全部通过；本任务新源码 184 行、测试 ≤400 行 |
+| `pnpm typecheck` | FAIL — `TS2307 Cannot find module 'electron'` 及随之而来的 implicit-any（desktop/*.ts），**前置环境问题**：`node_modules/electron` 是指向 harness shim 的符号链接，只有 `dist/` 与 `path.txt`，没有 `electron.d.ts` / `package.json`。本任务只新增 `.js` + `.json`（tsc `include` 仅 `src/**/*.ts`），与该失败无因果关系。 |
+| `pnpm build` | FAIL — 同一根因（脚本首步即 `tsc -p tsconfig.json`）。 |
+
+自报不算验收（L2/L3）；R1 级门禁由 Lead 亲跑。评审（dev / design-lead / visual-designer）尚未请求；L5 真实 GUI、L6 用户点检未做；**T-0029 未在任务板标记 complete**。
+
+## 4. 明确未做 / 不得误读
+
+- 未实现双栏 UI、`Tools.<组数>.<项数>` 计数、悬浮详情窗、审批流或写入器（均属后续任务）。
+- 未把任何 `team/tools.json` 条目升为 runtime-verified；未给任何真实 agent 写入绑定或批准。
+- 任何真实 agent 在当前 store 下解析为 `unknown + BINDING_ABSENT`，不是「未声明可调用 tools」（D-233/R17 + gate `do not treat absent store as explicit-none`）。
+- T-0024 的 L6 关闭按 D-222 仍无效；本证据不构成 tools 批注关闭依据。
+- 有意未实现 role-template 兜底：role `toolIds` / tools.json 示意数据不权威，兜底会制造「已绑定」的假象（D-228/R9、D-233/R17）。
+
+## 5. 剩余风险 / 开放参数
+
+- Q20/Q21：审计 TTL 与 `auditMaxRecords` / `auditMaxBytes` / 归档落点格式仍为 `null + explicit-open-parameter`，store 中未臆造数值。
+- Q22：悬浮窗跨进程重启持久化未定；Q23：审批执行者（用户 vs Lead）与程序化写入者分工未定——因此 resolver 只消费批准记录，不判定谁批准。
+- 审批记录结构（`state` / `decisionRef` / `ts`）是本任务为「不伪造批准」设的读取契约，尚待 Q23 归属任务与评审确认；`decisionRef` 必填是可复核性守卫，可能被后续审批流任务细化。
+- 本环境的 electron 类型 shim 缺失，阻断 typecheck/build；须由 Lead/环境维护方修复依赖安装后复跑，不应改本任务源码去规避。

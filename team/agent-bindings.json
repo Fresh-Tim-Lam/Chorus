@@ -1,0 +1,70 @@
+{
+  "schema": "chorus/agent-bindings/v1",
+  "status": "authoritative-store-materialized-zero-bindings-zero-approvals",
+  "basis": ["D-233", "ADR-0029 R17", "T-0028 design-review-gate m1Preconditions"],
+  "task": "T-0029",
+  "date": "2026-11-26",
+  "designRef": "docs/design/0029-tool-registry.md",
+  "registryRef": "team/tools.json",
+  "bindingKey": "agent.id",
+  "materialized": true,
+  "authority": {
+    "scope": "authoritative-per-agent-bindings",
+    "centralized": ["programmatic-write", "audit", "rollback"],
+    "supersedes": [
+      "team/tools.json#agentBindings (illustrative placeholder only; not authoritative)",
+      "team/tools.json#roleBindings (template illustration only; not authoritative)",
+      "team/roles/manifest.json roles.*.toolIds (default/composition template only; not authoritative)"
+    ],
+    "basis": "D-233 / ADR-0029 R17 (closes Q15)",
+    "note": "这是 per-agent 权威绑定的唯一落点，按 agent.id 精确键控。role 模板与本文件之外的示意数据都不具权威性，也不得覆盖任何 agent 自身绑定。文件已创建（materialized=true）但 agents 为空：真实 agent 在此落 unknown + BINDING_ABSENT，绝不落 explicit-none。"
+  },
+  "owner": {
+    "maintainer": "Lead",
+    "reviewer": "dev-reviewer",
+    "gate": "R1",
+    "basis": "D-233 / ADR-0029 R17 + AGENTS.md 验收 L2（R1 级门禁由 Lead 亲跑）",
+    "note": "写入/审计/回滚集中在此文件；本 schema 与批量改写属 R1，执行者自报不算验收。不据此扩大任何成员写域。"
+  },
+  "perAgentEntrySchema": {
+    "key": "<agent.id> — 精确实例 id，不做名称模糊匹配",
+    "fields": {
+      "toolIds": "string[] — 引用 team/tools.json 中的 tool.id；[] 仅表示该 agent 显式声明无绑定（explicit-none），不等于 unknown",
+      "roleTemplate": "string? — 仅记录来源模板，属出处标注；永不权威、永不覆盖 toolIds",
+      "bindingSource": "'agent' — 来源透明标记；权威文件中的条目一律为 agent 自身声明",
+      "approvals": "object? — 以『解析后的细项 tool.id』为键（R21.3 approvalGranularity=per-resolved-fine-item）；值形如 { state: 'pending'|'approved'|'revoked', decisionRef: string, ts: string }；state=approved 必须带可复查 decisionRef，否则不视为已批准",
+      "_note": "string? — 可选的本地说明，不得伪造批准、工具 id 或证据出处"
+    },
+    "approvalGranularity": "per-resolved-fine-item-not-per-group",
+    "groupBindingRule": "绑定粗组（granularity=group）时，审批要求从其 expandsTo 展开子项派生；任一高风险子项未获批 → unknown + BINDING_NOT_APPROVED；已撤销 → unknown + BINDING_REVOKED；不静默放行（R21.3 / N1）",
+    "note": "此块是条目契约说明；下方 agents 为空，未materialize任何具体 agent entry、工具 id 引用或批准记录。"
+  },
+  "writeAuditRollback": {
+    "entryPoint": "team/agent-bindings.json（本文件）— 唯一集中入口",
+    "write": "仅在绑定时高风险审批已记录（D-230/R11）后程序化写入：原子替换 agents[agent.id]，写入前校验 toolIds 全部能在 team/tools.json 按 id 精确解析；不得臆造工具 id、role、批准状态或 decisionRef；不把任何条目的 verification 提升为 runtime-verified。",
+    "audit": "每次写入（含回滚）追加一条审计记录：{ ts, actor, agentId, action: 'write'|'rollback', toolIds, decisionRef, sha256 }；追加不改写，纠错用新条目 + supersede（不变量 L10 / AGENTS.md §6）。",
+    "rollback": "经同一集中入口按审计条目恢复 agents[agent.id] 上一版本，并追加一条 rollback 审计；不删除决策、证据、constraint 或 L10 审计记录。",
+    "appendOnlyAudit": true,
+    "centralized": true,
+    "neverDelete": ["decision records", "evidence records", "constraint records", "invariant L10 audit", "superseded history (supersede only)"],
+    "boundedRetention": {
+      "basis": "D-235 / ADR-0029 R19（proposal，pending final user confirmation）",
+      "status": "explicit-open-parameter",
+      "auditRetentionTtl": null,
+      "auditMaxRecords": null,
+      "auditMaxBytes": null,
+      "archiveLocation": null,
+      "archiveFormat": null,
+      "infiniteRetention": false,
+      "note": "Q20/Q21 数值未从 D-235 推导，须用户最终拍板；JSON 留 null + explicit-open-parameter，不臆造秒数/上限，不承诺无限保留。"
+    }
+  },
+  "verification": {
+    "registryTools": "declared-not-runtime-verified",
+    "bindings": "declared-zero-agent-bindings-zero-approvals",
+    "fabricatedApproval": false,
+    "note": "权威 store 已建立，但未登记任何真实 agent、未记录任何批准；不得据此声称某 agent 已绑定、已批准或工具 runtime-verified。L5 真实 GUI 与 L6 用户点检未做，T-0024 关闭按 D-222 仍无效。"
+  },
+  "agents": {},
+  "note": "T-0029（M1 foundation）：建立权威 per-agent store 与只读 resolver 的数据契约。文件存在但 agents={}，任何真实 agent 解析为 unknown + BINDING_ABSENT，而非 explicit-none；这是 D-233/R17 + T-0028 gate『do not treat absent store as explicit-none / no fabricated approval』的落地。本文件不是 UI、计数、悬浮窗或审批流实现；Q20/Q21/Q22/Q23 仍为开放参数。"
+}
