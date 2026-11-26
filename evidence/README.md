@@ -107,7 +107,8 @@
 | [`AGENT-UI-ANNOTATIONS-001/d223-d227-tool-registry-revision-note.md`](AGENT-UI-ANNOTATIONS-001/d223-d227-tool-registry-revision-note.md) | ADR-0029 / team/tools.json 按裁决修订 | D-223–D-227 | superseded by D-228..D-232 |
 | [`AGENT-UI-ANNOTATIONS-001/tool-registry-rulings-d228-d232.md`](AGENT-UI-ANNOTATIONS-001/tool-registry-rulings-d228-d232.md) | per-agent tools、双栏 UI、绑定时审批、程序化写入、v2 | D-228–D-232 | 生效 |
 | [`AGENT-UI-ANNOTATIONS-001/d228-d232-tool-registry-v2-revision-note.md`](AGENT-UI-ANNOTATIONS-001/d228-d232-tool-registry-v2-revision-note.md) | ADR-0029 / tools.json v2 修订留痕 | D-228–D-232 | design revised / reviews complete |
-| [`AGENT-UI-ANNOTATIONS-001/t0027-design-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0027-design-review-gate.json) | T-0027 三类评审通过；Q15 阻塞 M1 | D-228–D-232 | design reviews complete / M1 blocked |
+| [`AGENT-UI-ANNOTATIONS-001/t0027-design-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0027-design-review-gate.json) | T-0027 三类评审通过；Q15 阻塞 M1 | D-228–D-232 | superseded by D-233 |
+| [`AGENT-UI-ANNOTATIONS-001/d233-d236-tool-registry-third-revision-note.md`](AGENT-UI-ANNOTATIONS-001/d233-d236-tool-registry-third-revision-note.md) | 绑定存储、计数语义、审计保留、程序级浮窗修订 | D-233–D-236 | design revised / 待评审 |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |
 
