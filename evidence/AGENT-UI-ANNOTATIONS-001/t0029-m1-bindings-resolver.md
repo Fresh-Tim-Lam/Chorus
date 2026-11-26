@@ -74,3 +74,12 @@
 - **更正事实**：resolver `src/desktop/renderer/shell/content/agent-bindings.js` 实际为 **203 行**（从已提交产物重新计数，与 §1 / §3 记载的 184 行不一致）。上文「184 行 ≤300」「新源码 184 行」应读作「203 行 ≤300」「新源码 203 行」。
 - **预算结论不变**：203 ≤ 300（不变量 L12：新文件源码 ≤300 行）仍满足约束；测试文件 290 ≤ 400 行、「exactly 4 新增文件」的结论也不变。验收 L0/L1/L4 的 `pnpm check` 结果（PASS）不受影响。
 - **边界不变**：本节仅更正证据中的行数这一个事实；不涉及产品代码、测试、CSS、决策、任务状态或其他文件；源码内已有的行数断言按真实 203 行校验，无需改动。评审通过 ≠ 验收通过，**T-0029 未在任务板标记 complete**，验收 L5/L6 仍待办。
+
+## 8. 追加纠错（append-only）：状态措辞 superseded、验收仍 pending、design-lead N1 登记（2026-11-26）
+
+> 本节**只追加**，不改写上文任何行：第 7 行 status 头、§3 原始自报 FAIL 行、§6 / §7 纠错均按现场逐字保留。本节仅澄清措辞时效并登记非阻塞观察，**不改变**实现范围、门禁事实、开放参数或验收结论；不替代验收 L0–L6。
+
+- **status 头措辞已 superseded（仅措辞，非真实性缺陷）**：第 7 行 `status: implementation-written-gates-partly-blocked-**not-accepted**` 的 `partly-blocked` 片段已过时——§6 已记录 electron 类型 shim 环境修复后由 Lead 亲跑复验的四项门禁**全绿**（`pnpm test` PASS — 150 files / 1018 tests；`pnpm typecheck` PASS；`pnpm build` PASS；`pnpm check` PASS）。按 design-lead N4（`.chorus/reviews/REV-T-0029-design-lead.md` N4），该片段仅为措辞陈旧、`**not-accepted**` 结论仍成立，无须改写。为遵守「prior body verbatim / append-only」，本节不改动第 7 行：`partly-blocked` 应读作「已被 §6 全绿复验 superseded；当前门禁状态为 green」。
+- **评审齐备但验收仍 pending**：dev-reviewer / design-lead / visual-designer 三方 verdict 均为 `approve`，Lead 已提交其 verdict 文件（`.chorus/reviews/REV-T-0029-dev-reviewer.md`、`REV-T-0029-design-lead.md`、`REV-T-0029-visual-designer.md`）。**评审通过 ≠ 验收通过**（`docs/conventions/review-protocol.md`；AGENTS.md §7.6：M4 只替代 Lead 初验，不替代验收阶梯）：**验收 L5**（真实 DSH GUI 会话剧本）与**验收 L6**（用户点检，Agent 不得替代）仍 outstanding。故 T-0029 保持 **not accepted**，**未在任务板标记 complete**，本证据与三方 verdict 均不构成关闭依据；T-0024 的 L6 关闭仍按 D-222 无效。
+- **design-lead N1（非阻塞，登记备查）**：`team/tools.json`（:149–158）`bindingModel.authoritativeSource.status` 仍为 `DEFINED-PATH-NOT-MATERIALIZED`（`materialized: false`、note 仍写「本轮不创建 team/agent-bindings.json」），而 T-0029 已实际物化 `team/agent-bindings.json`（`materialized: true`、`status: authoritative-store-materialized-zero-bindings-zero-approvals`）。这是**有意的 T-0029 范围边界**（§1：tools.json 未改、`tools[]` 13 条字节稳定），非缺陷：resolver **不读取该 flag**，而是直接校验 `store.schema === STORE_SCHEMA` 并读取 `store.agents`，故**不改变 resolver 行为**，真实 agent 仍解析为 `unknown + BINDING_ABSENT`。该 flag 的口径陈旧留待**有门禁的后续任务**统一（owner = team-architect + Lead，R1：更新 registry flag 或在 store 中标注其有意陈旧）；本轮按指示不改 tools.json、不新建后续任务、不关闭任何 annotation。
+- **边界不变**：本节仅为证据措辞澄清与观察登记；不改产品代码、测试、CSS、tools.json、decisions、任务状态或任何其他文件；不把任何 tools 升为 runtime-verified、不给任何真实 agent 写入绑定或批准、不替代验收 L0–L6。**T-0029 未在任务板标记 complete。**
