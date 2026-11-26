@@ -999,3 +999,6 @@
 {"ts":"2026-11-26T14:44:46.9491214Z","actor":"lead","phase":"lead-verdict","target":"visual-designer","task":"T-0027","verdict":"approve","evidence":[".chorus/reviews/REV-T-0027-visual-designer.md"],"desc":"D-228..D-232 design review recorded; implementation blocked by Q15"}
 {"ts":"2026-11-26T14:44:46.9491214Z","actor":"lead","phase":"lead-verdict","target":"dev-reviewer","task":"T-0027","verdict":"approve","evidence":[".chorus/reviews/REV-T-0027-dev-reviewer.md"],"desc":"D-228..D-232 design review recorded; implementation blocked by Q15"}
 {"ts":"2026-11-26T15:18:24.600Z","actor":"lead","phase":"lead-spawn","target":"team-architect","task":"T-0028","mode":"standard","desc":"Revise ADR-0029/tools.json per D-233..D-236"}
+{"ts":"2026-11-26T15:25:39.3893195Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0028","mode":"mechanical","desc":"Review D-233..D-236 tool registry third revision"}
+{"ts":"2026-11-26T15:25:39.4038516Z","actor":"lead","phase":"lead-spawn","target":"dev-reviewer","task":"T-0028","mode":"mechanical","desc":"Review D-233..D-236 tool registry third revision"}
+{"ts":"2026-11-26T15:25:39.4053619Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0028","mode":"mechanical","desc":"Review D-233..D-236 tool registry third revision"}
