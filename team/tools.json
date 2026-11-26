@@ -1,8 +1,51 @@
 {
   "schema": "chorus/tool-registry/v1",
   "status": "declared-not-runtime-verified",
-  "note": "D-221/D-222 + T-0025 初始目录草案：tools 是独立能力砖块，role 只引用 tool id。所有条目 verification=declared，未 runtime-verified；roleBindings 仅为 illustrative 示意，不写入角色契约、不授权实现。设计见 docs/design/0029-tool-registry.md。",
+  "note": "D-221/D-222 + T-0025 初始目录草案：tools 是独立能力砖块，role 只引用 tool id。所有条目 verification=declared，未 runtime-verified；roleBindings 仅为 illustrative 示意，不写入角色契约、不授权实现。设计见 docs/design/0029-tool-registry.md。D-223–D-227 + T-0026 修订（见 ADR「裁决修订」）：wrapped 粗细分级（保留粗组、新增细项）；权威绑定归 team/roles/manifest.json 的 toolIds（本文件 roleBindings 仅示意）；owner=team-architect + Lead 审核；未解析 toolId → unknown + 原因「绑定 ID 未解析」；riskLevel 分级 + 高风险可提用户拍板（声明口径，非实现门禁）。",
   "designRef": "docs/design/0029-tool-registry.md",
+  "revision": {
+    "basis": "D-223/D-224/D-225/D-226/D-227",
+    "task": "T-0026",
+    "date": "2026-11-26",
+    "status": "declared-design-revision-not-implemented"
+  },
+  "owner": {
+    "maintainer": "team-architect",
+    "reviewer": "Lead",
+    "gate": "R1",
+    "basis": "D-225",
+    "note": "日常维护归 team-architect；schema/层级/风险分级的破坏性变更由 Lead 守 R1 门禁。不据此扩大本任务写域，AGENTS.md 写域表由 Lead 统一处理。"
+  },
+  "hierarchy": {
+    "basis": "D-223",
+    "granularityValues": ["group", "operation", "atomic"],
+    "coarseBindsAllChildren": true,
+    "fineBindsSingleOperation": true,
+    "roleMayBindEitherLevel": true,
+    "uiExpandsHierarchy": true,
+    "note": "粗组 chorus.evidence/decision/task 保留；细项以 parent 指向粗组，粗组以 expandsTo 列出细项。primitive 为 atomic（无子层级）。展开是展示行为，不代表调用过，也不改变 toolIds 声明。"
+  },
+  "unresolvedToolId": {
+    "basis": "D-226",
+    "state": "unknown",
+    "reason": "绑定 ID 未解析",
+    "fabricateTool": false,
+    "silentSkip": false,
+    "fifthState": false,
+    "note": "未解析 id 须显式列出；仍为 present / explicit-none / unknown / failed 四态。注册表未加载与读取失败分别落 unknown / failed，不与本原因混同。"
+  },
+  "riskModel": {
+    "basis": "D-227",
+    "levels": {
+      "low": "read-only",
+      "medium": "write / targeted-write / audit-visible",
+      "high": "shared-state / user-gated"
+    },
+    "highRiskEscalation": "optional-user-approval",
+    "autoAuthorize": false,
+    "enforcement": "declared-policy-only-not-an-implementation-gate",
+    "note": "高风险绑定或调用可升级到用户明确批准；本轮只声明口径，不实现拦截或审批流。riskLevel（分级）与 tags.risk（细粒度标注）是两个维度。"
+  },
   "tools": [
     {
       "id": "primitive.read",
@@ -12,6 +55,8 @@
       "source": "registry",
       "verification": "declared",
       "evidenceRef": "docs/design/0029-tool-registry.md §3 初始目录草案",
+      "granularity": "atomic",
+      "riskLevel": "low",
       "tags": {
         "risk": ["read-only"],
         "capability": ["filesystem.read"]
@@ -25,6 +70,8 @@
       "source": "registry",
       "verification": "declared",
       "evidenceRef": "docs/design/0029-tool-registry.md §3 初始目录草案",
+      "granularity": "atomic",
+      "riskLevel": "medium",
       "tags": {
         "risk": ["write"],
         "capability": ["filesystem.write"]
@@ -38,6 +85,8 @@
       "source": "registry",
       "verification": "declared",
       "evidenceRef": "docs/design/0029-tool-registry.md §3 初始目录草案",
+      "granularity": "atomic",
+      "riskLevel": "medium",
       "tags": {
         "risk": ["targeted-write"],
         "capability": ["filesystem.edit"]
@@ -51,6 +100,8 @@
       "source": "registry",
       "verification": "declared",
       "evidenceRef": "docs/design/0029-tool-registry.md §3 初始目录草案",
+      "granularity": "atomic",
+      "riskLevel": "low",
       "tags": {
         "risk": ["read-only"],
         "capability": ["text.search"]
@@ -60,51 +111,172 @@
       "id": "chorus.evidence",
       "kind": "chorus-wrapped",
       "name": "evidence",
-      "description": "Chorus 封装的证据登记/读取能力砖块（声明语义；未 runtime-verified）。",
+      "description": "Chorus 封装的证据登记/读取能力砖块（声明语义；未 runtime-verified）。粗粒度工具组，按 D-223 保留并展开为细项。",
       "source": "registry",
       "verification": "declared",
-      "evidenceRef": "docs/design/0029-tool-registry.md §3 初始目录草案",
+      "evidenceRef": "docs/design/0029-tool-registry.md 裁决修订 R1",
+      "granularity": "group",
+      "expandsTo": ["chorus.evidence.read", "chorus.evidence.append"],
+      "riskLevel": "medium",
+      "riskLevelFrom": "chorus.evidence.append",
       "tags": {
         "risk": ["read-only", "audit-visible"],
         "capability": ["evidence.read", "evidence.append"]
       }
     },
     {
+      "id": "chorus.evidence.read",
+      "kind": "chorus-wrapped",
+      "name": "evidence.read",
+      "description": "Chorus 封装的证据读取操作（声明语义；未 runtime-verified）。D-223 细粒度操作项，属 chorus.evidence 粗组。",
+      "source": "registry",
+      "verification": "declared",
+      "evidenceRef": "docs/design/0029-tool-registry.md 裁决修订 R1",
+      "granularity": "operation",
+      "parent": "chorus.evidence",
+      "riskLevel": "low",
+      "tags": {
+        "risk": ["read-only", "audit-visible"],
+        "capability": ["evidence.read"]
+      }
+    },
+    {
+      "id": "chorus.evidence.append",
+      "kind": "chorus-wrapped",
+      "name": "evidence.append",
+      "description": "Chorus 封装的证据追加操作（声明语义；未 runtime-verified）。D-223 细粒度操作项，属 chorus.evidence 粗组。",
+      "source": "registry",
+      "verification": "declared",
+      "evidenceRef": "docs/design/0029-tool-registry.md 裁决修订 R1",
+      "granularity": "operation",
+      "parent": "chorus.evidence",
+      "riskLevel": "medium",
+      "tags": {
+        "risk": ["write", "audit-visible"],
+        "capability": ["evidence.append"]
+      }
+    },
+    {
       "id": "chorus.decision",
       "kind": "chorus-wrapped",
       "name": "decision",
-      "description": "Chorus 封装的决策提交/等待能力砖块（声明语义；未 runtime-verified）。",
+      "description": "Chorus 封装的决策提交/等待能力砖块（声明语义；未 runtime-verified）。粗粒度工具组，按 D-223 保留并展开为细项。",
       "source": "registry",
       "verification": "declared",
-      "evidenceRef": "docs/design/0029-tool-registry.md §3 初始目录草案",
+      "evidenceRef": "docs/design/0029-tool-registry.md 裁决修订 R1",
+      "granularity": "group",
+      "expandsTo": ["chorus.decision.create", "chorus.decision.wait"],
+      "riskLevel": "high",
+      "riskLevelFrom": "chorus.decision.create",
       "tags": {
         "risk": ["user-gated", "shared-state"],
         "capability": ["decision.create", "decision.wait"]
       }
     },
     {
+      "id": "chorus.decision.create",
+      "kind": "chorus-wrapped",
+      "name": "decision.create",
+      "description": "Chorus 封装的决策提交操作（声明语义；未 runtime-verified）。D-223 细粒度操作项，属 chorus.decision 粗组；高风险可提用户拍板，不默认自动授权。",
+      "source": "registry",
+      "verification": "declared",
+      "evidenceRef": "docs/design/0029-tool-registry.md 裁决修订 R1/R5",
+      "granularity": "operation",
+      "parent": "chorus.decision",
+      "riskLevel": "high",
+      "escalation": "optional-user-approval",
+      "autoAuthorize": false,
+      "tags": {
+        "risk": ["user-gated", "shared-state", "write"],
+        "capability": ["decision.create"]
+      }
+    },
+    {
+      "id": "chorus.decision.wait",
+      "kind": "chorus-wrapped",
+      "name": "decision.wait",
+      "description": "Chorus 封装的决策等待操作（声明语义；未 runtime-verified）。D-223 细粒度操作项，属 chorus.decision 粗组。",
+      "source": "registry",
+      "verification": "declared",
+      "evidenceRef": "docs/design/0029-tool-registry.md 裁决修订 R1",
+      "granularity": "operation",
+      "parent": "chorus.decision",
+      "riskLevel": "medium",
+      "tags": {
+        "risk": ["shared-state", "read-only"],
+        "capability": ["decision.wait"]
+      }
+    },
+    {
       "id": "chorus.task",
       "kind": "chorus-wrapped",
       "name": "task",
-      "description": "Chorus 封装的任务创建/认领能力砖块（声明语义；未 runtime-verified）。",
+      "description": "Chorus 封装的任务创建/认领能力砖块（声明语义；未 runtime-verified）。粗粒度工具组，按 D-223 保留并展开为细项。",
       "source": "registry",
       "verification": "declared",
-      "evidenceRef": "docs/design/0029-tool-registry.md §3 初始目录草案",
+      "evidenceRef": "docs/design/0029-tool-registry.md 裁决修订 R1",
+      "granularity": "group",
+      "expandsTo": ["chorus.task.create", "chorus.task.claim"],
+      "riskLevel": "high",
+      "riskLevelFrom": "chorus.task.create",
       "tags": {
         "risk": ["shared-state", "write"],
         "capability": ["task.create", "task.claim"]
+      }
+    },
+    {
+      "id": "chorus.task.create",
+      "kind": "chorus-wrapped",
+      "name": "task.create",
+      "description": "Chorus 封装的任务创建操作（声明语义；未 runtime-verified）。D-223 细粒度操作项，属 chorus.task 粗组；高风险可提用户拍板，不默认自动授权。",
+      "source": "registry",
+      "verification": "declared",
+      "evidenceRef": "docs/design/0029-tool-registry.md 裁决修订 R1/R5",
+      "granularity": "operation",
+      "parent": "chorus.task",
+      "riskLevel": "high",
+      "escalation": "optional-user-approval",
+      "autoAuthorize": false,
+      "tags": {
+        "risk": ["shared-state", "write"],
+        "capability": ["task.create"]
+      }
+    },
+    {
+      "id": "chorus.task.claim",
+      "kind": "chorus-wrapped",
+      "name": "task.claim",
+      "description": "Chorus 封装的任务认领操作（声明语义；未 runtime-verified）。D-223 细粒度操作项，属 chorus.task 粗组；高风险可提用户拍板，不默认自动授权。",
+      "source": "registry",
+      "verification": "declared",
+      "evidenceRef": "docs/design/0029-tool-registry.md 裁决修订 R1/R5",
+      "granularity": "operation",
+      "parent": "chorus.task",
+      "riskLevel": "high",
+      "escalation": "optional-user-approval",
+      "autoAuthorize": false,
+      "tags": {
+        "risk": ["shared-state", "write"],
+        "capability": ["task.claim"]
       }
     }
   ],
   "roleBindings": {
     "_status": "illustrative-draft-not-authoritative",
-    "_note": "仅为展示 role→tool bindings 模型；权威绑定未来归 team/roles/manifest.json 的角色契约 toolIds 字段。本草案不写入角色、不接 UI、不授权实现。所有 toolIds 必须能在 tools[] 中按 id 精确解析，未解析时按 ADR-0029 §5 落入 unknown 并明示原因。",
-    "authoritativeSource": "team/roles/manifest.json (future, toolIds)",
+    "_note": "仅为展示 role→tool bindings 模型；权威绑定归 team/roles/manifest.json 的角色 toolIds 字段（D-224，本轮未写入、当前 12 角色仍无 toolIds）。本草案不写入角色、不接 UI、不授权实现。所有 toolIds 必须能在 tools[] 中按 id 精确解析；未解析时一律落 unknown、原因固定为「绑定 ID 未解析」，不伪造、不静默跳过、不新增第五态。D-223：角色可绑定粗组或细项；D-227：高风险绑定可提用户拍板，但此处仅为示意，非执行门禁。",
+    "authoritativeSource": "team/roles/manifest.json (roles.*.toolIds) — D-224 定稿；T-0026 本轮未改 manifest",
     "bindings": {
       "lead": ["primitive.read", "primitive.grep", "chorus.evidence", "chorus.decision", "chorus.task"],
       "dev-implementer": ["primitive.read", "primitive.write", "primitive.edit", "primitive.grep", "chorus.evidence", "chorus.task"],
       "dev-reviewer": ["primitive.read", "primitive.grep", "chorus.evidence"],
       "docs-curator": ["primitive.read", "primitive.write", "primitive.edit", "primitive.grep"]
+    },
+    "_hierarchyExample": {
+      "_status": "illustrative-only-not-authoritative",
+      "note": "D-223：同一角色可改为只绑定细项，UI 按 parent/expandsTo 展开层级；下方仅为示例，未写入 manifest、未授权实现。",
+      "example": {
+        "dev-reviewer-fine": ["primitive.read", "primitive.grep", "chorus.evidence.read"]
+      }
     }
   }
 }

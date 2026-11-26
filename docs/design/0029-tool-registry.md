@@ -5,6 +5,7 @@
 > **日期**：2026-11-26
 > **读者**：用户（拍板范围与术语）、Lead（派发/门禁/验收）、design-lead、visual-designer、dev-implementer、dev-reviewer、todo-curator、`agent-tools.js` 模块 owner。
 > **关联**：[`README.md`](README.md)（索引由 Lead 在拍板后补登，本文不改索引）、[`0027-agent-tools-display.md`](0027-agent-tools-display.md)（其「role 自带 `tools` 字段 / declared `AgentTool[]`」模型被本文覆盖，保留为历史）、[`../../todo/decisions.md`](../../todo/decisions.md) D-217 / D-218 / D-221 / D-222、[`../../evidence/AGENT-UI-ANNOTATIONS-001/t0024-closure-correction.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/t0024-closure-correction.md)（用户纠正原话）、[`../../evidence/AGENT-UI-ANNOTATIONS-001/d221-d222-tool-registry-design-note.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/d221-d222-tool-registry-design-note.md)（本设计短注）、[`../../team/tools.json`](../../team/tools.json)（初始目录草案，**declared，非 runtime-verified**）、[`../../team/roles/manifest.json`](../../team/roles/manifest.json)（只读核对：现有 12 角色无 `tools` 字段）、`src/desktop/renderer/shell/content/agent-tools.js`（当前 role-owned 展示实现，只读核对）。
+> **裁决修订（T-0026，2026-11-26）**：用户已就 D-223–D-227 拍板。下文 §1–§6、开放问题与验收清单**保留为历史提案（pre-ruling proposal）**，不删除；裁决后的现行口径见文末「## 裁决修订（D-223–D-227，T-0026）」，冲突时以该节为准。`team/tools.json` 已按该节增补粗细分级、owner、未解析策略与风险分级。仍为**只设计、未实现**；L5 真实 GUI 与 L6 用户点检未做。
 
 ## 背景与用户原话
 
@@ -205,6 +206,8 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 
 ## 开放问题
 
+> **历史提案（pre-ruling）**：下表反映 D-223–D-227 之前的开放问题。其中 Q1 / Q2 / Q3 / Q6 / Q9 已由用户裁决闭合，闭合映射见文末「裁决修订」R6 与 R7；原表保留作决策演进留痕。
+
 | # | 问题 | 本 ADR 建议 | 影响 |
 |---|---|---|---|
 | Q1 | 注册表的权威 owner 与写域是谁？（team-architect / product-architect / Lead） | 由 Lead 拍板并登记 owner；草案暂由 team-architect 产出 | 决定 M1–M4 谁有权改 schema 与目录 |
@@ -231,8 +234,82 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 - [ ] Q1–Q10 在 M1 实现前有拍板记录；尤其 Q1 owner、Q3 绑定位置、Q8 L6 重做方式未定前不得进入实现。
 - [ ] Lead 已采纳并登记 D-221 / D-222 的设计结论；design-lead / visual-designer / dev-reviewer 评审齐备；L5 真实 GUI 与 L6 用户点检完成前不得关闭 tools 批注。
 
+## 裁决修订（D-223–D-227，T-0026）
+
+> **状态**：生效裁决下的现行设计口径；**只设计、不实现**，L5 / L6 仍未做。上文 §1–§6 保留为历史提案，未逐条改写；冲突时以本节为准。
+> **裁决来源**：[`../../todo/decisions.md`](../../todo/decisions.md) D-223 / D-224 / D-225 / D-226 / D-227；[`../../evidence/AGENT-UI-ANNOTATIONS-001/tool-registry-rulings-d223-d227.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/tool-registry-rulings-d223-d227.md)（用户原话留痕）。
+> **本轮落地**：本节 ADR 增补、`team/tools.json` 增补、证据短注 [`../../evidence/AGENT-UI-ANNOTATIONS-001/d223-d227-tool-registry-revision-note.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/d223-d227-tool-registry-revision-note.md)。未改产品代码、CSS、测试、todo、任务状态、索引，也未改 `team/roles/manifest.json`。
+
+### R1. D-223 — wrapped 工具粗细分级（保留粗组 + 新增细项）
+
+- **粗粒度工具组（group）继续保留**：`chorus.evidence` / `chorus.decision` / `chorus.task`（历史提案 §3 的 7 条一律不删）。
+- **细粒度操作项（operation）新增**：`chorus.evidence.read`、`chorus.evidence.append`、`chorus.decision.create`、`chorus.decision.wait`、`chorus.task.create`、`chorus.task.claim`；与粗组原有 `tags.capability` 一一对应，不引入用户未点名的其它能力。
+- 层级表示：细项以 `parent` 指向粗组，粗组以 `expandsTo` 列出细项；`granularity` 取值 `group | operation | atomic`（primitive 为 `atomic`，无子层级）。
+- **角色可绑定任一层级**：绑定粗组 = 绑定其全部细项；绑定细项 = 只声明该操作；两者可混用。
+- **UI 按层级展开**：展示粗组时展开其子项；展开是展示行为，不改变 `toolIds` 的声明事实，也不把子项当成「调用过」。
+- 细项与粗组同样 `verification: declared`、`source: registry`、`evidenceRef` 指向本节；不得据此宣称对应 API 已可调用。
+
+### R2. D-224 — 权威绑定位置 = `team/roles/manifest.json`
+
+- 权威 `role → toolIds` 绑定的**唯一位置**是 `team/roles/manifest.json` 的角色 `toolIds` 字段。
+- `team/tools.json` 的 `roleBindings` 继续且仅作 **illustrative 草案**；其 `authoritativeSource` 指向 manifest，不得反向把 tools.json 当绑定源。
+- **本轮不改** `team/roles/manifest.json`（写域/任务边界之外）；当前 12 角色仍无 `toolIds`，真实角色近期仍落入 unknown。写入 `toolIds` 属 M1 独立任务与独立写域。
+- 历史提案 §4「未来写入 manifest」由此定稿为「权威即 manifest 的 `toolIds`」；§4 的绑定模型与展开算法本身不变。
+
+### R3. D-225 — `team/tools.json` owner = team-architect + Lead 审核
+
+- 日常维护 / 编辑 owner：**team-architect**；审核与 R1 门禁：**Lead**。
+- schema 破坏性变更、粗细层级批量增删、风险分级调整属 R1：Lead 亲跑门禁，执行者自报不算验收（验收 L0–L6 不变）。
+- 该 owner 只覆盖 `team/tools.json`；不改 `AGENTS.md` 写域表（由 Lead 统一处理），不据此扩大本任务写域。
+
+### R4. D-226 — 未解析 toolId → unknown，原因固定「绑定 ID 未解析」
+
+- 角色绑定了注册表中不存在的 toolId 时：`state = unknown`、`reason = "绑定 ID 未解析"`，并显式列出未解析 id。
+- **不伪造工具**（不造 id / name / description / evidenceRef）、**不静默跳过**（不得从列表悄悄删除）、**不新增第五态**（仍为 present / explicit-none / unknown / failed 四态）。
+- 与历史提案 §4 第 6 步、§5 unknown 行一致；本裁决把原因文案固定下来，四态测试须含该负例。
+- 注册表未加载 / 读取失败仍分别走 unknown（原因：注册表未加载）与 failed，不与「绑定 ID 未解析」混同。
+
+### R5. D-227 — 风险分级，高风险可提用户拍板（非实现门禁）
+
+- 每条工具新增 `riskLevel`：`low`（read-only）、`medium`（write / targeted-write / audit-visible）、`high`（shared-state / user-gated）；原 `tags.risk` 作为细粒度标签保留。
+- **高风险绑定或调用可升级到用户明确批准**：`escalation = "optional-user-approval"`、`autoAuthorize = false`；这是声明的策略口径，**不是执行门禁**，本轮不实现拦截或审批流。
+- 粗组风险取其细项最高级：`chorus.decision` / `chorus.task` = `high`，`chorus.evidence` = `medium`；粗组展开后高风险子项仍需分别提示。
+- `riskLevel`（分级）与 `tags.risk`（标注）是两个维度；分级不自动改变绑定合法性、不自动拒绝调用。
+
+### R6. 历史提案 → 裁决闭合映射
+
+| 历史条目 | 裁决后状态 |
+|---|---|
+| §2 顶层 schema 字段表 | 增 `owner`（D-225）、`unresolvedToolId`（D-226）、`riskModel`（D-227）、`hierarchy`（D-223） |
+| §3 初始目录 7 条 | 保留为 group / atomic；新增 6 条 operation（D-223，用户明确授权，不属「擅自新增」） |
+| §4 绑定位置「未来写入 manifest」 | 升级为「权威即 manifest.json 的 `toolIds`」（D-224）；tools.json `roleBindings` 保持 illustrative |
+| §5 unknown 行 | reason 固定为「绑定 ID 未解析」（D-226） |
+| Q1 owner | 已闭合：team-architect + Lead（D-225） |
+| Q2 wrapped 粒度 | 已闭合：粗细分级并存（D-223） |
+| Q3 绑定位置 | 已闭合：`team/roles/manifest.json` 的 `toolIds`（D-224） |
+| Q6 未解析第五态 | 已闭合：unknown + 固定原因，无第五态（D-226） |
+| Q9 高风险提审 | 已闭合为设计口径：可提用户拍板，非实现门禁（D-227） |
+
+### R7. 裁决后新增开放问题
+
+| # | 问题 | 本 ADR 建议 | 影响 |
+|---|---|---|---|
+| Q11 | 粗组展开时，子项是否逐条计入 tools 数量？ | 只计绑定层级项，展开子项为详情，不重复计数 | 影响前端计数与 L6 文案 |
+| Q12 | `riskLevel = high` 的「提用户拍板」触发点是绑定时还是调用时？ | 两处皆可提；本轮只声明口径，触发实现另立任务 | 决定未来门禁设计范围 |
+| Q13 | `team/roles/manifest.json` 的 `toolIds` 何时写入、由谁写？ | M1 独立任务，Lead 派发并登记写域；本轮未写 | 决定 UI 何时脱离 unknown |
+| Q14 | 细项 id（`chorus.evidence.read` 等）是否需 schema 升版？ | 层级字段为 v1 内增补、非破坏性；若改 id 规则再升版本 | 决定 R1 门禁是否触发 |
+
+### R8. 追加验收要点（并入历史「验收清单」，原清单不删）
+
+- [ ] `team/tools.json` 解析通过；原 7 条 group / atomic 完整保留；新增 6 条 operation 均有 `parent` 与 `granularity: operation`，粗组有 `expandsTo`。
+- [ ] 顶层 `owner.maintainer = team-architect`、`owner.reviewer = Lead`；`unresolvedToolId.reason = "绑定 ID 未解析"`；`riskModel.enforcement` 明示非实现门禁。
+- [ ] `roleBindings` 仍标 illustrative，`authoritativeSource` 指向 `team/roles/manifest.json`；manifest 本轮未改。
+- [ ] 四态仍为四态；未解析 id 负例落 unknown 且原因固定；无伪造、无静默跳过、无第五态。
+- [ ] Q11–Q14 拍板前不得进入实现；M1–M4 与 T-0024 的 L5 / L6 重做要求不变。
+
 ## 变更记录
 
 | 日期 | 变更 |
 |---|---|
 | 2026-11-26 | 首版（team-architect，T-0025 / D-221 + D-222）：定义独立工具注册表 schema 与 declared 初始目录、role→tool 绑定与 UI 展开、诚实四态、从 `agent-tools.js` role-owned 模型的迁移路径、验收清单与开放问题；只设计不实现。 |
+| 2026-11-26 | 裁决修订（team-architect，T-0026 / D-223–D-227）：粗细分级（保留粗组 + 新增 6 细项）、权威绑定归 manifest、owner=team-architect + Lead、未解析原因固定、riskLevel 分级与高风险可提用户拍板；历史提案保留，只设计不实现。 |
