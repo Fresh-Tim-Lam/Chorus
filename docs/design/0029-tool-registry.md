@@ -6,6 +6,7 @@
 > **读者**：用户（拍板范围与术语）、Lead（派发/门禁/验收）、design-lead、visual-designer、dev-implementer、dev-reviewer、todo-curator、`agent-tools.js` 模块 owner。
 > **关联**：[`README.md`](README.md)（索引由 Lead 在拍板后补登，本文不改索引）、[`0027-agent-tools-display.md`](0027-agent-tools-display.md)（其「role 自带 `tools` 字段 / declared `AgentTool[]`」模型被本文覆盖，保留为历史）、[`../../todo/decisions.md`](../../todo/decisions.md) D-217 / D-218 / D-221 / D-222、[`../../evidence/AGENT-UI-ANNOTATIONS-001/t0024-closure-correction.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/t0024-closure-correction.md)（用户纠正原话）、[`../../evidence/AGENT-UI-ANNOTATIONS-001/d221-d222-tool-registry-design-note.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/d221-d222-tool-registry-design-note.md)（本设计短注）、[`../../team/tools.json`](../../team/tools.json)（初始目录草案，**declared，非 runtime-verified**）、[`../../team/roles/manifest.json`](../../team/roles/manifest.json)（只读核对：现有 12 角色无 `tools` 字段）、`src/desktop/renderer/shell/content/agent-tools.js`（当前 role-owned 展示实现，只读核对）。
 > **裁决修订（T-0026，2026-11-26）**：用户已就 D-223–D-227 拍板。下文 §1–§6、开放问题与验收清单**保留为历史提案（pre-ruling proposal）**，不删除；裁决后的现行口径见文末「## 裁决修订（D-223–D-227，T-0026）」，冲突时以该节为准。`team/tools.json` 已按该节增补粗细分级、owner、未解析策略与风险分级。仍为**只设计、未实现**；L5 真实 GUI 与 L6 用户点检未做。
+> **二次裁决修订（T-0027，2026-11-26）**：用户已就 D-228–D-232 拍板。下文 §1–§6、历史提案开放问题/验收清单，以及「裁决修订（D-223–D-227）」R1–R8 **一律保留为历史**；现行口径见文末「## 二次裁决修订（D-228–D-232，T-0027）」R9–R16，冲突时以 R9–R16 为准。**显式覆盖**：D-228 覆盖 D-224 / R2 的「role 级权威绑定」；D-230 覆盖 R5 / Q12 的「绑定时或调用时皆可提审」；D-232 覆盖 `chorus/tool-registry/v1`（升 v2）；D-231 细化 Q13 的写入方式并新增撤销期/销毁口径（时长与存储仍为开放参数）。本轮只改本 ADR、`team/tools.json` 与证据短注；未改产品代码、CSS、测试、todo、任务状态、`team/roles/manifest.json` 或索引；L5 / L6 仍未做。
 
 ## 背景与用户原话
 
@@ -68,6 +69,8 @@ Agent（运行时/展示实例）
 4. **展示即展开**：UI 展示的 tools 是解析后的**只读**结果；缺 id、缺绑定、读取失败都走诚实四态，不生成假工具项。
 
 ### 2. 工具注册表 schema（`team/tools.json`，`chorus/tool-registry/v1`）
+
+> **⚠ 已被 D-232 / R13 覆盖（T-0027）**：schema 已显式升为 `chorus/tool-registry/v2`。本节 v1 字段表保留为历史，不得据此认定 v2 仍兼容 v1；细项 id / 层级 / riskModel / unresolvedToolId 不再伪装为 v1 兼容扩展。
 
 顶层字段：
 
@@ -251,6 +254,8 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 
 ### R2. D-224 — 权威绑定位置 = `team/roles/manifest.json`
 
+> **⚠ 已被 D-228 / R9 覆盖（T-0027）**：权威绑定改以 **per-agent** 为键；role（`team/roles/manifest.json` 的 `toolIds`，若存在）降级为默认/组合模板，不再对任何具体 agent 具权威性。本节原文保留为历史，冲突以 R9 为准。
+
 - 权威 `role → toolIds` 绑定的**唯一位置**是 `team/roles/manifest.json` 的角色 `toolIds` 字段。
 - `team/tools.json` 的 `roleBindings` 继续且仅作 **illustrative 草案**；其 `authoritativeSource` 指向 manifest，不得反向把 tools.json 当绑定源。
 - **本轮不改** `team/roles/manifest.json`（写域/任务边界之外）；当前 12 角色仍无 `toolIds`，真实角色近期仍落入 unknown。写入 `toolIds` 属 M1 独立任务与独立写域。
@@ -270,6 +275,8 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 - 注册表未加载 / 读取失败仍分别走 unknown（原因：注册表未加载）与 failed，不与「绑定 ID 未解析」混同。
 
 ### R5. D-227 — 风险分级，高风险可提用户拍板（非实现门禁）
+
+> **⚠ 触发点已被 D-230 / R11 覆盖（T-0027）**：高风险审批点固定为**绑定时**；调用时按已批准绑定放行，不再逐个弹窗。分级本身（low/medium/high）与非实现门禁口径保留，冲突以 R11 为准。
 
 - 每条工具新增 `riskLevel`：`low`（read-only）、`medium`（write / targeted-write / audit-visible）、`high`（shared-state / user-gated）；原 `tags.risk` 作为细粒度标签保留。
 - **高风险绑定或调用可升级到用户明确批准**：`escalation = "optional-user-approval"`、`autoAuthorize = false`；这是声明的策略口径，**不是执行门禁**，本轮不实现拦截或审批流。
@@ -292,6 +299,8 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 
 ### R7. 裁决后新增开放问题
 
+> **⚠ 本轮后续处置（T-0027，不改写原表）**：Q12 由 D-230 / R11 闭合（触发点 = 绑定时）；Q13 由 D-228 / R9 重构（manifest role `toolIds` 不再是权威）+ D-231 / R12 部分回答（审批后程序化写入 per-agent tools，撤销期与销毁的时长/存储仍开放）；Q14 由 D-232 / R13 闭合（显式升 v2）；Q11 由 D-229 / R10 的双栏计数口径细化，最终计数文案仍待 L6。原表保留为历史。
+
 | # | 问题 | 本 ADR 建议 | 影响 |
 |---|---|---|---|
 | Q11 | 粗组展开时，子项是否逐条计入 tools 数量？ | 只计绑定层级项，展开子项为详情，不重复计数 | 影响前端计数与 L6 文案 |
@@ -307,9 +316,108 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 - [ ] 四态仍为四态；未解析 id 负例落 unknown 且原因固定；无伪造、无静默跳过、无第五态。
 - [ ] Q11–Q14 拍板前不得进入实现；M1–M4 与 T-0024 的 L5 / L6 重做要求不变。
 
+## 二次裁决修订（D-228–D-232，T-0027）
+
+> **状态**：生效裁决下的现行设计口径（本 ADR 的最新节）；**只设计、不实现**，L5 / L6 仍未做。§1–§6 与 R1–R8 保留为历史，未逐条改写；冲突时以本节 R9–R16 为准。
+> **裁决来源**：[`../../todo/decisions.md`](../../todo/decisions.md) D-228 / D-229 / D-230 / D-231 / D-232；[`../../evidence/AGENT-UI-ANNOTATIONS-001/tool-registry-rulings-d228-d232.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/tool-registry-rulings-d228-d232.md)（用户原话留痕）。
+> **本轮落地**：本节 ADR 增补、`team/tools.json` 升至 `chorus/tool-registry/v2`、证据短注 [`../../evidence/AGENT-UI-ANNOTATIONS-001/d228-d232-tool-registry-v2-revision-note.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/d228-d232-tool-registry-v2-revision-note.md)。未改产品代码、CSS、测试、todo、任务状态、`team/roles/manifest.json`、既有证据文件或索引。
+
+### R9. D-228 — 权威绑定 per-agent；role 仅默认/组合模板（覆盖 D-224 / R2）
+
+- 权威 `agent → toolIds` 绑定的键是 **agent 实例**（per-agent），不是 role。
+- `team/roles/manifest.json` 的角色 `toolIds`（若未来写入）仅为**默认能力模板 / 组合参考**：可作为新 agent 的初始默认值，但对任何具体 agent 都不具权威性，不得覆盖该 agent 自己的绑定。
+- `team/tools.json` 同时保留两块**示意**数据：`roleBindings`（模板示意，D-224 历史位置）与新增 `agentBindings`（per-agent 示意）；二者 `_status` 均为 `illustrative-draft-not-authoritative`。权威 per-agent 绑定的落点（存储、owner、写域）尚未定义，见 Q15。
+- 展开算法更新（设计，不实现）：
+
+```text
+1. agent.id → 权威 per-agent binding（按 agent 实例键精确解析；权威源 Q15 待定）
+2. 无 per-agent binding → role 默认模板（仅声明默认值；须在 UI 标明来源 = role-template）
+3. toolId → registry.tools[id]（按 id 精确解析，不按名称模糊匹配）
+4. 全部解析成功 → present；无绑定 / id 未解析 → unknown（原因按 D-226/R4 固定）；
+   toolIds=[] → explicit-none；读取失败 → failed
+```
+
+- 来源透明：视图须标明每条绑定来自 `agent` 还是 `role-template`；「来自模板」不等于「该 agent 显式声明」。
+- **SUPERSEDES**：D-224 / R2「权威绑定唯一位置 = manifest role `toolIds`」。该原文与 §4 保留为历史；role 模板不再权威。
+
+### R10. D-229 — Tools 双栏层级 + 核心详情悬浮窗
+
+- 展示标签固定为 `Tools.组数.项数`（例：`Tools.3.7`，**illustrative-only**，非真实 agent 数据）。
+  - `组数` = 左栏可见的绑定层级组数；`项数` = 细项条目数；展开子项不重复计数（承接 Q11 历史建议）。精确计数口径与文案仍待 L6 定。
+- 区域为**双栏**：左栏显示工具组（粗组 `granularity: group`，primitive `atomic` 作为单组显示）；点击左栏某组后，右栏显示其内部细项（`expandsTo` / `parent` 对应 operation）。右栏初始为空，直到有组被选中。
+- **详情悬浮窗是 Chorus 核心设计**，不是辅助 tooltip：状态词汇 `hover / unpinned / pinned / minimized / resizable`。
+- 交互词汇只读核对 `tool/covenant/viewer/covenant.html`（原文未改、未复制 CSS/JS）：
+
+| 状态 | Covenant 中可观察的词汇 | Chorus 设计口径 |
+|---|---|---|
+| `hover` | `state:"hover"`、`HOVER_CLOSE_MS=120`、`scheduleHoverClose()`、pointerenter/leave、`.cvn-win` | 瞬态预览；离开延时关闭，移入窗体内取消关闭 |
+| `unpinned` | `w.pinned === false`、`closeUnpinned()`、点击别处关闭 | 默认态；点击/悬停可保留为 `clicked` |
+| `pinned` | `.pin-btn.on`、`w.pinned = true`、state 转 `clicked`、清 closeTimer | 点击别处不关闭；需显式取消 |
+| `minimized` | **无同名小窗状态**；仅有侧栏 `nav-collapsed`（`#btn-nav` 收起/展开） | Chorus 设计扩展，借折叠语义；非 Covenant 已实现状态，不写成「参考了现成实现」 |
+| `resizable` | **无同名小窗状态**；仅 `textarea{resize:vertical}` 与 window `resize` 处理器，`.cvn-win` 为固定 360px | Chorus 设计扩展；尺寸/持久化参数未定 |
+
+- `clicked`（点击保留）在 Covenant 中是 `hover → clicked` 的过渡态；本设计归入 `unpinned` 范畴（保留但未钉住），不新增第六态到工具的 present / explicit-none / unknown / failed 四态。
+- 悬浮窗尺寸、最小化/缩放状态的持久化与恢复属开放项（Q19）；本轮只定状态词汇与归属，不实现。
+
+### R11. D-230 — 高风险审批前移到绑定时；调用时按已批准绑定放行
+
+- 高风险（`riskLevel: high`）工具在 **绑定时** 提用户拍板；审批通过后，运行时调用按**已批准绑定**放行，不再逐个弹窗（除非另有新决策）。
+- **SUPERSEDES**：R5 / D-227「绑定或调用皆可提审」与 R7 Q12「触发点两处皆可」。触发点固定为绑定时。
+- 安全等级分级与 `tags.risk` 标注保留；`riskModel.enforcement` 仍为 `declared-policy-only-not-an-implementation-gate`：本轮只声明审批点口径，不实现拦截、审批流或调用门禁。
+- 调用时若引用未获批准的绑定（例如审批被撤销、绑定被改写），按 D-226 / R4 的 unknown + 原因处理，不静默放行、不伪造已批准状态。
+
+### R12. D-231 — 审批后程序化写入 + 评审项撤销期与销毁
+
+- 评审通过后**立刻程序化写入**对应 agent 的 tools（设计意图，未实现）；不把流程停在手工配置或设计草案。
+- 评审项生命周期（设计声明）：`pending-approval → approved → written → revocation-window → destroyed`。
+  - `revocation-window`：评审通过后保留一段可反悔/撤销时间；
+  - `destroyed`：生命周期结束后销毁评审项以减少占用。
+- **时长与存储是显式开放参数**（Q16 / Q17）：不臆造秒数、TTL、存储位置或保留策略；`team/tools.json` 中相应字段为 `null` 并标 `explicit-open-parameter`。
+- 纪律：销毁对象仅为**评审项**；不得据此删除决策/证据审计记录（不变量 L10、§6 记忆机制）。程序化写入不改变工具条目的 `verification: declared` 事实，也不构成 T-0024 式「已实现」结论。
+
+### R13. D-232 — schema 升为 `chorus/tool-registry/v2`
+
+- `team/tools.json` 顶层 `schema = "chorus/tool-registry/v2"`，并记 `schemaHistory.supersedes = "chorus/tool-registry/v1"`。
+- **SUPERSEDES**：§2 的 v1 字段表、Q14「细项 id 是否需升版」。v2 为显式升版，旧 reader 不得按 v1 静默读取新结构；破坏性变更仍属 R1 门禁（Lead 亲跑）。
+
+### R14. 历史条目 → 本轮覆盖映射（不删原文）
+
+| 历史条目 | 本轮状态 |
+|---|---|
+| D-224 / R2「manifest role `toolIds` 权威」 | **SUPERSEDED** by D-228 / R9：role 降为模板 |
+| §4「绑定未来写入 manifest」、tools.json `roleBindings.authoritativeSource` | **REFRAMED**：示意模板；权威 = per-agent 绑定（落点 Q15 未定） |
+| R5 / D-227「绑定或调用提审」、Q12 | **SUPERSEDED / CLOSED** by D-230 / R11：仅绑定时 |
+| Q13「manifest `toolIds` 何时/由谁写」 | **REFRAMED** by D-228（不再权威）+ **PARTLY ANSWERED** by D-231 / R12（审批后程序化写入 per-agent；时长/存储仍开放） |
+| Q14「细项 id 是否升版」 | **CLOSED** by D-232 / R13：v2 |
+| Q11「展开子项是否计数」 | **REFINED** by D-229 / R10 双栏计数；最终文案待 L6 |
+| `chorus/tool-registry/v1`、§2 字段表 | **SUPERSEDED** by D-232 / R13 |
+| §1–§6、历史提案开放问题/验收清单、R1–R8、T-0024 关闭 | **保留为历史**；T-0024 关闭按 D-222 仍无效 |
+
+### R15. 本轮新增开放问题（Q15–Q19）
+
+| # | 问题 | 本 ADR 口径 | 影响 |
+|---|---|---|---|
+| Q15 | 权威 per-agent 绑定的存储位置、schema 与 owner 是谁？（role manifest 已不权威） | 未定；`agentBindings` 仅示意，权威源留 `OPEN` | 决定 M1 写域与 resolver 读取入口 |
+| Q16 | 评审项撤销期时长 / 计数起点？ | 未定；JSON 字段 `null`，显式开放 | 决定可反悔窗口与自动销毁触发 |
+| Q17 | 撤销期存储位置与 `destroyed` 的删除语义？ | 未定；不得删除决策/证据审计记录 | 决定存储实现与合规边界 |
+| Q18 | `Tools.组数.项数` 的精确计数与文案（展开子项是否计入项数）？ | 本 ADR 给默认口径，L6 定稿 | 影响前端计数与用户点检 |
+| Q19 | 悬浮窗 `minimized` / `resizable` 的状态持久化与恢复？审批由用户还是 Lead 执行？ | 未定；仅定状态词汇 | 决定 UI 状态模型与审批流归属 |
+
+### R16. 追加验收要点（并入 R8 与历史验收清单，原清单不删）
+
+- [ ] 本 ADR 含 R9–R16 新节、R1–R8 保留且带显式覆盖标记；§1–§6 与历史开放问题/验收清单未删。
+- [ ] `team/tools.json` 通过 JSON 解析，`schema = chorus/tool-registry/v2`，`schemaHistory.supersedes = v1`；13 条工具 id 唯一、全部 `verification: declared`。
+- [ ] `bindingModel.authority = per-agent`、`roleAuthoritative = false`，`SUPERSEDES D-224` 明示；`agentBindings` / `roleBindings` 均标 illustrative，权威源 Q15 为 `OPEN`。
+- [ ] `uiModel` 含 `Tools.<组数>.<项数>`、双栏左组右细项、悬浮窗为核心；五个状态齐备且 `minimized` / `resizable` 诚实标为 Chorus 设计扩展，未谎称 Covenant 已实现。
+- [ ] `riskModel.approvalModel.approvalPoint = binding-time`、调用时按已批准绑定放行；`enforcement` 仍为声明口径非实现门禁。
+- [ ] `bindingLifecycle` 含审批后程序化写入、撤销期、销毁；时长/存储为 `null` + 显式开放，未臆造参数；不得删除审计记录。
+- [ ] 只写三处（本 ADR、`team/tools.json`、本轮证据短注）；未改产品代码、CSS、测试、todo、任务状态、manifest、既有证据或索引；L5/L6 仍未做，T-0024 关闭仍无效。
+- [ ] Q15–Q19 在 M1 实现前有拍板记录；提交带 `Decision:` + `Why:`，自报 PASS 不算验收。
+
 ## 变更记录
 
 | 日期 | 变更 |
 |---|---|
 | 2026-11-26 | 首版（team-architect，T-0025 / D-221 + D-222）：定义独立工具注册表 schema 与 declared 初始目录、role→tool 绑定与 UI 展开、诚实四态、从 `agent-tools.js` role-owned 模型的迁移路径、验收清单与开放问题；只设计不实现。 |
 | 2026-11-26 | 裁决修订（team-architect，T-0026 / D-223–D-227）：粗细分级（保留粗组 + 新增 6 细项）、权威绑定归 manifest、owner=team-architect + Lead、未解析原因固定、riskLevel 分级与高风险可提用户拍板；历史提案保留，只设计不实现。 |
+| 2026-11-26 | 二次裁决修订（team-architect，T-0027 / D-228–D-232）：权威绑定改 per-agent（role 降模板，覆盖 D-224）、`Tools.组数.项数` 双栏 + 核心悬浮窗（Covenant 状态词汇）、高风险审批前移到绑定时、审批后程序化写入 + 评审项撤销期/销毁（时长与存储开放）、schema 升 `chorus/tool-registry/v2`；R1–R8 与历史正文保留并加覆盖标记，只设计不实现。 |
