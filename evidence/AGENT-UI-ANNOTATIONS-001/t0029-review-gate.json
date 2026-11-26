@@ -1,0 +1,34 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0029",
+  "decisionScope": ["D-233", "D-234", "D-235", "D-236"],
+  "taskScope": "M1 foundation: authoritative per-agent bindings store and resolver only",
+  "status": "reviews-complete-gates-green-acceptance-pending",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0029-dev-reviewer.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0029-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0029-visual-designer.md" }
+  ],
+  "implementation": { "commit": "9fd9737f0d69a99cb8cb0b37fadf446d4e8b674b" },
+  "evidenceCorrections": ["229764c", "f7048c5", "2502c9f"],
+  "environmentRepair": "pnpm install --offline --frozen-lockfile --ignore-scripts restored electron types after harness shim",
+  "gates": {
+    "pnpm test": "150 files / 1018 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass"
+  },
+  "confirmed": [
+    "team/agent-bindings.json is authoritative and materialized with agents={}",
+    "four honest states and closed six reason codes are implemented",
+    "absent bindings resolve to BINDING_ABSENT/unknown, never explicit-none",
+    "group-to-child high-risk approval derivation is implemented",
+    "no UI, counting, popover, runtime-verified claim or fabricated approval"
+  ],
+  "outstanding": [
+    "acceptance basis for a data-only foundation: L5/L6 applicability requires user decision",
+    "team/tools.json authoritativeSource flag reconciliation (gated follow-up)",
+    "Q20/Q21 audit TTL/cap, Q22 popover process-restart persistence, Q23 approver vs writer"
+  ],
+  "note": "Review approval is not acceptance. T-0024 L6 closure remains void per D-222."
+}
