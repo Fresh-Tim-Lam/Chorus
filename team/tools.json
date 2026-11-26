@@ -1,0 +1,110 @@
+{
+  "schema": "chorus/tool-registry/v1",
+  "status": "declared-not-runtime-verified",
+  "note": "D-221/D-222 + T-0025 初始目录草案：tools 是独立能力砖块，role 只引用 tool id。所有条目 verification=declared，未 runtime-verified；roleBindings 仅为 illustrative 示意，不写入角色契约、不授权实现。设计见 docs/design/0029-tool-registry.md。",
+  "designRef": "docs/design/0029-tool-registry.md",
+  "tools": [
+    {
+      "id": "primitive.read",
+      "kind": "primitive",
+      "name": "read",
+      "description": "读取文件内容的基础能力砖块（声明语义；未 runtime-verified）。",
+      "source": "registry",
+      "verification": "declared",
+      "evidenceRef": "docs/design/0029-tool-registry.md §3 初始目录草案",
+      "tags": {
+        "risk": ["read-only"],
+        "capability": ["filesystem.read"]
+      }
+    },
+    {
+      "id": "primitive.write",
+      "kind": "primitive",
+      "name": "write",
+      "description": "写入/创建文件的基础能力砖块（声明语义；未 runtime-verified）。",
+      "source": "registry",
+      "verification": "declared",
+      "evidenceRef": "docs/design/0029-tool-registry.md §3 初始目录草案",
+      "tags": {
+        "risk": ["write"],
+        "capability": ["filesystem.write"]
+      }
+    },
+    {
+      "id": "primitive.edit",
+      "kind": "primitive",
+      "name": "edit",
+      "description": "对已有文件做定向修改的基础能力砖块（声明语义；未 runtime-verified）。",
+      "source": "registry",
+      "verification": "declared",
+      "evidenceRef": "docs/design/0029-tool-registry.md §3 初始目录草案",
+      "tags": {
+        "risk": ["targeted-write"],
+        "capability": ["filesystem.edit"]
+      }
+    },
+    {
+      "id": "primitive.grep",
+      "kind": "primitive",
+      "name": "grep",
+      "description": "按模式检索文本的基础能力砖块（声明语义；未 runtime-verified）。",
+      "source": "registry",
+      "verification": "declared",
+      "evidenceRef": "docs/design/0029-tool-registry.md §3 初始目录草案",
+      "tags": {
+        "risk": ["read-only"],
+        "capability": ["text.search"]
+      }
+    },
+    {
+      "id": "chorus.evidence",
+      "kind": "chorus-wrapped",
+      "name": "evidence",
+      "description": "Chorus 封装的证据登记/读取能力砖块（声明语义；未 runtime-verified）。",
+      "source": "registry",
+      "verification": "declared",
+      "evidenceRef": "docs/design/0029-tool-registry.md §3 初始目录草案",
+      "tags": {
+        "risk": ["read-only", "audit-visible"],
+        "capability": ["evidence.read", "evidence.append"]
+      }
+    },
+    {
+      "id": "chorus.decision",
+      "kind": "chorus-wrapped",
+      "name": "decision",
+      "description": "Chorus 封装的决策提交/等待能力砖块（声明语义；未 runtime-verified）。",
+      "source": "registry",
+      "verification": "declared",
+      "evidenceRef": "docs/design/0029-tool-registry.md §3 初始目录草案",
+      "tags": {
+        "risk": ["user-gated", "shared-state"],
+        "capability": ["decision.create", "decision.wait"]
+      }
+    },
+    {
+      "id": "chorus.task",
+      "kind": "chorus-wrapped",
+      "name": "task",
+      "description": "Chorus 封装的任务创建/认领能力砖块（声明语义；未 runtime-verified）。",
+      "source": "registry",
+      "verification": "declared",
+      "evidenceRef": "docs/design/0029-tool-registry.md §3 初始目录草案",
+      "tags": {
+        "risk": ["shared-state", "write"],
+        "capability": ["task.create", "task.claim"]
+      }
+    }
+  ],
+  "roleBindings": {
+    "_status": "illustrative-draft-not-authoritative",
+    "_note": "仅为展示 role→tool bindings 模型；权威绑定未来归 team/roles/manifest.json 的角色契约 toolIds 字段。本草案不写入角色、不接 UI、不授权实现。所有 toolIds 必须能在 tools[] 中按 id 精确解析，未解析时按 ADR-0029 §5 落入 unknown 并明示原因。",
+    "authoritativeSource": "team/roles/manifest.json (future, toolIds)",
+    "bindings": {
+      "lead": ["primitive.read", "primitive.grep", "chorus.evidence", "chorus.decision", "chorus.task"],
+      "dev-implementer": ["primitive.read", "primitive.write", "primitive.edit", "primitive.grep", "chorus.evidence", "chorus.task"],
+      "dev-reviewer": ["primitive.read", "primitive.grep", "chorus.evidence"],
+      "docs-curator": ["primitive.read", "primitive.write", "primitive.edit", "primitive.grep"]
+    }
+  }
+}
