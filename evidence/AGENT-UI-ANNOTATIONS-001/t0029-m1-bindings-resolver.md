@@ -65,3 +65,12 @@
 - **修复后 Lead 亲跑复验（验收 L0/L1/L4）**：`pnpm test` PASS — 150 files / 1018 tests；`pnpm typecheck` PASS；`pnpm build` PASS；`pnpm check` PASS。
 - **明确归因**：原始 typecheck/build FAIL 是**环境性**的（依赖安装被 harness shim junction 污染），**不是**由 T-0029 新增的 `.js` / `.json` 文件引起——本任务只新增 `team/agent-bindings.json` 与 `src/desktop/renderer/shell/content/agent-bindings.js`（tsc `include` 仅 `src/**/*.ts`），与 `electron` 模块解析无因果关系。
 - **边界不变**：本节仅纠正环境性失败的事实归因；不改变 §1–§5 关于实现范围、未做项、开放参数，以及「评审与 L5/L6 待办、T-0029 未在任务板标记 complete」的判定。
+
+## 7. 追加纠错（append-only）：resolver 行数更正（2026-11-26）
+
+> 本节**只追加**，不改写上文 §1 / §3 的原始记录：当时的「184 行」按现场如实保留，正确行数以本节为准。
+
+- **触发**：dev-reviewer 独立评审（`.chorus/reviews/REV-T-0029-dev-reviewer.md` N1，非阻塞）指出 §1 / §3 的「184 行」为陈旧计数。
+- **更正事实**：resolver `src/desktop/renderer/shell/content/agent-bindings.js` 实际为 **203 行**（从已提交产物重新计数，与 §1 / §3 记载的 184 行不一致）。上文「184 行 ≤300」「新源码 184 行」应读作「203 行 ≤300」「新源码 203 行」。
+- **预算结论不变**：203 ≤ 300（不变量 L12：新文件源码 ≤300 行）仍满足约束；测试文件 290 ≤ 400 行、「exactly 4 新增文件」的结论也不变。验收 L0/L1/L4 的 `pnpm check` 结果（PASS）不受影响。
+- **边界不变**：本节仅更正证据中的行数这一个事实；不涉及产品代码、测试、CSS、决策、任务状态或其他文件；源码内已有的行数断言按真实 203 行校验，无需改动。评审通过 ≠ 验收通过，**T-0029 未在任务板标记 complete**，验收 L5/L6 仍待办。
