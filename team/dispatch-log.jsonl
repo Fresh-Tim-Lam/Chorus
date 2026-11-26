@@ -985,3 +985,5 @@
 {"ts":"2026-11-26T12:17:15.651Z","actor":"lead","phase":"lead-verdict","target":"user","task":"T-0024","verdict":"approve","desc":"User confirmed Tools unknown state visible; closing T-0024 and annotation"}
 {"ts":"2026-11-26T13:48:32.420Z","actor":"lead","phase":"lead-spawn","target":"team-architect","task":"T-0025","mode":"standard","desc":"Design independent tool registry and role composition per D-221/D-222"}
 {"ts":"2026-11-26T14:13:52.251Z","actor":"lead","phase":"lead-spawn","target":"team-architect","task":"T-0026","mode":"standard","desc":"Revise ADR-0029 and team/tools.json per D-223..D-227"}
+{"ts":"2026-11-26T14:14:45.529Z","actor":"lead","phase":"message","target":"lead","desc":"T-0026 initial dispatch rejected: team-architect is not an allowed assigneeRole in frozen CLI roster; task created unassigned and dispatched via Lead log + subagent"}
+{"ts":"2026-11-26T14:14:45.531Z","actor":"lead","phase":"lead-spawn","target":"team-architect","task":"T-0026","mode":"standard","desc":"Revise ADR-0029 and team/tools.json per D-223..D-227"}
