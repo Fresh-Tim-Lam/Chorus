@@ -20,6 +20,25 @@
     },
     "note": "只设计、不实现；L5 真实 GUI 与 L6 用户点检仍未做；T-0024 关闭按 D-222 仍无效。"
   },
+  "thirdRevision": {
+    "basis": "D-233/D-234/D-235/D-236",
+    "task": "T-0028",
+    "date": "2026-11-26",
+    "status": "declared-design-revision-not-implemented",
+    "schemaUnchanged": "chorus/tool-registry/v2 (no bump; D-232 still current)",
+    "supersedes": {
+      "Q15-OPEN-authoritative-source": "D-233 — authoritative per-agent binding = team/agent-bindings.json keyed by agent.id; programmatic write/audit/rollback centralized; role.toolIds and this file's agentBindings are no longer authoritative",
+      "Q18-counting-ambiguity": "D-234 — item count = ALL bound fine/leaf items, independent of current left-column selection; coarse group binding counts all expanded children; dedupe by tool id",
+      "Q16-Q17-revocation-window": "D-235 — after revocation window hide review item but preserve audit records; bounded TTL+cap+archive/compaction proposal; exact numbers pending user confirmation",
+      "Q19-popover-scope": "D-236 — floating detail window is app-wide independent infrastructure across all navigation positions; distinguish in-process navigation persistence from process-restart persistence (restart OPEN)"
+    },
+    "reviewGapFixes": {
+      "N1": "group→child binding-time approval derivation written into riskModel.approvalModel.groupToChildDerivation",
+      "N2": "closed reason-code vocabulary in unresolvedToolId.reasonCodes; '绑定 ID 未解析' scoped to unresolved id only",
+      "V8": "four honest states re-specified for the two-column layout in uiModel.honestStatesTwoColumn"
+    },
+    "note": "只设计、不实现；本轮未创建 team/agent-bindings.json（写域之外），未改 manifest、todo、任务状态、既有证据或索引；13 条工具保持 declared、id 唯一、tools[] 本体未改。L5/L6 仍未做，T-0024 关闭按 D-222 仍无效。"
+  },
   "owner": {
     "maintainer": "team-architect",
     "reviewer": "Lead",
@@ -40,10 +59,54 @@
     "basis": "D-226",
     "state": "unknown",
     "reason": "绑定 ID 未解析",
+    "reasonScope": "only-BINDING_ID_UNRESOLVED",
     "fabricateTool": false,
     "silentSkip": false,
     "fifthState": false,
-    "note": "未解析 id 须显式列出；仍为 present / explicit-none / unknown / failed 四态。注册表未加载与读取失败分别落 unknown / failed，不与本原因混同。D-230：调用时引用未获批准/被撤销绑定亦按本 unknown + 原因处理，不静默放行。"
+    "closedVocabulary": true,
+    "reasonCodes": {
+      "BINDING_ID_UNRESOLVED": {
+        "state": "unknown",
+        "display": "绑定 ID 未解析：<id>",
+        "appliesWhen": "toolId not found in registry by exact id",
+        "basis": "D-226/R4"
+      },
+      "BINDING_ABSENT": {
+        "state": "unknown",
+        "display": "无权威绑定（且无 role 模板）",
+        "appliesWhen": "team/agent-bindings.json has no entry for agent.id and no role template available",
+        "basis": "D-233/R17"
+      },
+      "REGISTRY_NOT_LOADED": {
+        "state": "unknown",
+        "display": "注册表未加载",
+        "appliesWhen": "registry not loaded or unavailable",
+        "basis": "R4"
+      },
+      "BINDING_NOT_APPROVED": {
+        "state": "unknown",
+        "display": "绑定未获批准",
+        "appliesWhen": "toolId resolves but high-risk approval at binding time is not recorded or pending",
+        "basis": "D-230/R11 + T-0028 review N2",
+        "note": "must NOT be labelled '绑定 ID 未解析'; the id is resolvable"
+      },
+      "BINDING_REVOKED": {
+        "state": "unknown",
+        "display": "绑定已撤销",
+        "appliesWhen": "toolId resolves but the approval or binding was revoked",
+        "basis": "D-230/R11 + T-0028 review N2",
+        "note": "must NOT be labelled '绑定 ID 未解析'; the id is resolvable"
+      },
+      "READ_FAILED": {
+        "state": "failed",
+        "display": "读取失败，稍后重试；不伪造工具",
+        "appliesWhen": "role / authoritative bindings file / registry read exception",
+        "basis": "§5/R4"
+      }
+    },
+    "negativeControlTests": "M2: pin exact display strings; four states mutually exclusive; unresolved id explicitly listed; no fabricated item; unapproved/revoked never use '绑定 ID 未解析'",
+    "supersedes": "R4 / unresolvedToolId.note folding D-230 unapproved/revoked path into fixed reason '绑定 ID 未解析' — SCOPED by T-0028 review N2 / ADR R21.2",
+    "note": "未解析 id 须显式列出；仍为 present / explicit-none / unknown / failed 四态。注册表未加载与读取失败分别落 unknown / failed，不与本原因混同。D-230：调用时引用未获批准/被撤销绑定亦按本 unknown + 原因处理，不静默放行。（此原句保留为历史；T-0028 起未批准/被撤销改用 BINDING_NOT_APPROVED / BINDING_REVOKED，不再复用固定文案「绑定 ID 未解析」。）"
   },
   "riskModel": {
     "basis": "D-227",
@@ -62,7 +125,17 @@
       "callTimePolicy": "pass-if-binding-approved",
       "perCallPrompt": false,
       "supersedes": "D-227/R5 'binding or call escalation' and R7 Q12 'either trigger point' — D-230 fixes the trigger at binding time",
-      "note": "高风险（riskLevel=high）工具在绑定时提用户拍板；审批通过后运行时调用按已批准绑定放行，不再逐个弹窗（除非另有新决策）。本模型是声明策略口径，非实现门禁；approval=false 的绑定在调用时按 unresolvedToolId 的 unknown + 原因处理。"
+      "note": "高风险（riskLevel=high）工具在绑定时提用户拍板；审批通过后运行时调用按已批准绑定放行，不再逐个弹窗（除非另有新决策）。本模型是声明策略口径，非实现门禁；approval=false 的绑定在调用时按 unresolvedToolId 的 unknown + 原因处理。（T-0028：未批准/被撤销的具体 reason code 见 unresolvedToolId.reasonCodes。）",
+      "groupToChildDerivation": {
+        "basis": "T-0028 review N1 / ADR R21.3",
+        "rule": "binding a coarse group inherits binding-time approval from its expanded children: if any expandsTo child has riskLevel=high with escalation=user-approval-at-binding-time / autoAuthorize=false, that child must be approved at binding time before call-time pass-if-approved",
+        "approvalGranularity": "per-resolved-fine-item-not-per-group",
+        "riskLevelFrom": "highest-risk expanded child (consistent with tools[].riskLevelFrom)",
+        "unapprovedChildPolicy": "unknown + BINDING_NOT_APPROVED (no silent pass)",
+        "revokedChildPolicy": "unknown + BINDING_REVOKED (no silent pass)",
+        "resolverSpec": "M1/M2 must implement this derivation; enforcement remains declared-policy-only-not-an-implementation-gate",
+        "supersedes": "T-0026/T-0027 review N1 outstanding action — derivation rule now written into the registry spec"
+      }
     }
   },
   "bindingModel": {
@@ -72,16 +145,24 @@
     "roleAuthoritative": false,
     "roleAsTemplate": "default-and-composition-template-only",
     "supersedes": "D-224/R2 — authoritative binding was team/roles/manifest.json roles.*.toolIds; now per-agent, role is template reference only",
+    "authoritySupersedes": "D-233/R17 — Q15 CLOSED: role.toolIds and this file's agentBindings/roleBindings are no longer authoritative; authoritative per-agent bindings live in team/agent-bindings.json keyed by agent.id",
     "authoritativeSource": {
-      "status": "OPEN",
-      "basis": "D-228 + Q15",
-      "note": "权威 per-agent 绑定的存储/owner/写域尚未定义；本文件 agentBindings 仅为示意，不得当作权威源。manifest 的 role toolIds（若存在）只作默认模板。"
+      "status": "DEFINED-PATH-NOT-MATERIALIZED",
+      "path": "team/agent-bindings.json",
+      "bindingKey": "agent.id",
+      "basis": "D-233/R17 (closes Q15)",
+      "centralized": ["programmatic-write", "audit", "rollback"],
+      "materialized": false,
+      "supersedes": "OPEN (Q15) — authority path was undefined; now fixed to team/agent-bindings.json",
+      "historicalNote": "权威 per-agent 绑定的存储/owner/写域尚未定义；本文件 agentBindings 仅为示意，不得当作权威源。manifest 的 role toolIds（若存在）只作默认模板。（此句保留为历史；T-0028 起权威落点已固定。）",
+      "note": "本轮不创建 team/agent-bindings.json（写域之外）；由 M1 独立任务建立。在其存在且可解析前，真实 agent 仍落 unknown（BINDING_ABSENT / REGISTRY_NOT_LOADED），不得用 tools.json 示意数据冒充已绑定。"
     },
     "resolutionOrder": [
-      "1. agent.id → authoritative per-agent binding (exact key match)",
-      "2. no per-agent binding → role default template (declared default only; UI must mark source=role-template)",
-      "3. toolId → registry.tools[id] (exact id match)",
-      "4. all resolved → present; no binding or unresolved id → unknown (reason per D-226); toolIds=[] → explicit-none; read failure → failed"
+      "1. agent.id → team/agent-bindings.json[agent.id] (exact key match; authoritative store)",
+      "2. no per-agent binding → role default template (declared default only; UI must mark source=role-template; never overrides an agent's own binding)",
+      "3. toolId → registry.tools[id] (exact id match); coarse group expands via expandsTo/parent into fine items",
+      "4. resolve + approval derivation (riskModel.approvalModel.groupToChildDerivation) → present / explicit-none / unknown (reason code per unresolvedToolId.reasonCodes) / failed",
+      "5. audit + rollback: every write to the authoritative file appends an audit entry; rollback runs through the same centralized entry point"
     ],
     "sourceTransparency": "view must state whether each binding came from 'agent' or 'role-template'; template-derived is not an explicit agent declaration",
     "note": "同一工具可被多个 agent 绑定；删除 agent 不影响注册表；role 模板变更不自动改写已有 agent 的显式绑定。"
@@ -95,9 +176,60 @@
       "note": "仅示意格式，不代表任何真实 agent 的组数/项数。"
     },
     "counting": {
-      "groups": "bound group-level entries shown in left column (primitive atomic counts as a single group)",
-      "items": "bound atomic/operation items; expanded children are details and not double-counted (inherits Q11 proposal)",
-      "status": "pending-L6-confirmation"
+      "basis": "D-234/R18 (closes Q18 counting semantics; refines R10/Q11)",
+      "groups": "left-column bound group count: each bound coarse group (granularity=group) counts 1; each bound atomic primitive counts as a single group; a fine-only binding is shown under its parent group (V3 default, L6 reviewable)",
+      "items": "ALL bound fine/leaf items total: bound atomic primitive counts 1; bound operation counts 1; a bound coarse group contributes ALL its expandsTo children; the same leaf id hit by both a group and a direct binding is deduplicated by id (counted once)",
+      "selectionIndependent": true,
+      "coarseBindsAllChildren": true,
+      "dedupeByToolId": true,
+      "status": "semantics-fixed-by-D-234-wording-pending-L6",
+      "supersedes": "R10/Q11 'item=bound items, expanded children not double-counted' two-readable ambiguity (review V1/V2) and Q18 pending counting rule",
+      "derivedExample": {
+        "_status": "derived-illustrative-not-live-data",
+        "bindings": ["primitive.read", "chorus.evidence", "chorus.task.create"],
+        "leftGroups": ["primitive.read", "chorus.evidence", "chorus.task"],
+        "leafItems": ["primitive.read", "chorus.evidence.read", "chorus.evidence.append", "chorus.task.create"],
+        "label": "Tools.3.4",
+        "note": "由 D-234 计数规则推导，非任何真实 agent 数据；组数=3、项数=4。"
+      },
+      "history": "groups: bound group-level entries shown in left column (primitive atomic counts as a single group); items: bound atomic/operation items; expanded children are details and not double-counted (inherits Q11 proposal); status: pending-L6-confirmation — 保留为历史，已被 D-234 替换"
+    },
+    "honestStatesTwoColumn": {
+      "basis": "T-0028 review V8 / ADR R21.1 (re-specifies §5 four states for the two-column layout)",
+      "states": [
+        {
+          "id": "present",
+          "left": "bound groups (coarse groups + atomic primitives as single-item groups)",
+          "right": "fine items of the selected group; atomic shows its own detail",
+          "countLabel": "Tools.<groups>.<items> per D-234",
+          "forbidden": ["fabricated tool item", "treating expansion as a call"]
+        },
+        {
+          "id": "explicit-none",
+          "left": "empty, with explicit '未声明可调用 tools' message",
+          "right": "empty",
+          "countLabel": "Tools.0.0",
+          "forbidden": ["render as unknown", "empty chips"]
+        },
+        {
+          "id": "unknown",
+          "left": "empty or only the resolvable part",
+          "right": "reason message from unresolvedToolId.reasonCodes; no fabricated tool",
+          "countLabel": "Tools.unknown + reason (no numeric count)",
+          "forbidden": ["Tools.0.0 impersonating explicit-none", "fabricated item"]
+        },
+        {
+          "id": "failed",
+          "left": "read-failure + retry message",
+          "right": "same or empty with failure explanation",
+          "countLabel": "no numeric count",
+          "forbidden": ["empty list impersonating success"]
+        }
+      ],
+      "mutuallyExclusive": true,
+      "fifthState": false,
+      "invariants": ["unknown ≠ none", "failure ≠ empty", "declared ≠ runtime-verified", "role-template ≠ explicit-agent-declaration"],
+      "note": "popover 'clicked' remains folded into unpinned and is NOT a tool-data state. Historical §5 four-state table defined against the single-list model; this block is the current two-column re-specification."
     },
     "layout": {
       "type": "two-column",
@@ -108,7 +240,15 @@
     },
     "detailPopover": {
       "isCoreDesign": true,
-      "note": "悬停详情悬浮窗是 Chorus 核心设计，不是辅助 tooltip。",
+      "note": "悬停详情悬浮窗是 Chorus 核心设计，不是辅助 tooltip。（T-0028：本块为通用浮窗在 Tools 视图的一个使用实例；程序级归属见顶层 popoverInfrastructure。）",
+      "scope": {
+        "basis": "D-236/R20",
+        "level": "application-wide-independent-infrastructure",
+        "navigationCoverage": "all-navigation-positions-in-process",
+        "notBoundTo": ["single-agent-tab", "tools-list", "any-single-view"],
+        "futureTypesAndTriggers": "OPEN — user ruled 'various types triggered in various places'; container and state vocabulary are generic, concrete content types/trigger points are not enumerated this round",
+        "supersedes": "R10 framing of detailPopover as Tools-list-local — superseded by D-236"
+      },
       "states": [
         {
           "id": "hover",
@@ -142,9 +282,11 @@
         }
       ],
       "persistence": {
-        "status": "OPEN",
-        "basis": "Q19",
-        "note": "最小化/缩放状态的持久化与恢复未定；本轮只定状态词汇与归属，不实现。"
+        "status": "PARTIALLY-SPECIFIED",
+        "basis": "Q19 / D-236 / R20",
+        "inProcessNavigationPersistence": "intended — cross all navigation positions within one running process (directly supported by D-236)",
+        "processRestartPersistence": "OPEN — D-236 does not specify restoring position/size/minimized state after app restart; no promise, not inferred from 'independent window'",
+        "note": "最小化/缩放状态的重启持久化与恢复仍未定；本轮只定范围与状态词汇，不实现。审批执行者（用户 vs Lead）另见 Q23。"
       }
     },
     "covenantReference": {
@@ -164,6 +306,22 @@
       "note": "仅只读核对交互词汇；未改、未复制任何 HTML/CSS/JS，未把 Covenant 设计直接当作 Chorus 已实现能力。"
     }
   },
+  "popoverInfrastructure": {
+    "basis": "D-236/R20",
+    "isCoreDesign": true,
+    "level": "application-wide",
+    "scope": "Chorus 程序级独立浮窗基础设施；跨所有导航位置存在，不绑定单个 Agent 页签、工具列表或任何单一视图",
+    "contentTypes": "OPEN — 未来可承载多种类型，本轮不枚举具体类型",
+    "triggerPoints": "OPEN — 未来可在多处触发，本轮不预置触发点清单",
+    "stateVocabulary": ["hover", "unpinned", "pinned", "minimized", "resizable"],
+    "stateVocabularyRef": "uiModel.detailPopover.states (minimized/resizable remain chorus-design-extension)",
+    "persistence": {
+      "inProcessNavigation": "intended (within a running process, across navigation positions)",
+      "processRestart": "OPEN (not specified by D-236; no promise)"
+    },
+    "supersedes": "R10/Q19 — Tools-list-local popover framing; uiModel.detailPopover retained as one usage instance",
+    "note": "设计声明，非已实现基础设施；L5 真实 GUI 与 L6 用户点检未做。"
+  },
   "bindingLifecycle": {
     "basis": "D-231",
     "enforcement": "declared-design-not-implemented",
@@ -176,11 +334,46 @@
       "basis": "Q16/Q17",
       "note": "时长与存储是显式开放参数，不臆造秒数、TTL、存储位置或保留策略；待 Lead / 用户拍板。"
     },
+    "postWindow": {
+      "basis": "D-235/R19",
+      "reviewItem": "hide-from-regular-UI-after-revocation-window (hide ≠ delete)",
+      "auditRecords": "preserve-append-only-and-reviewable",
+      "destructionMeans": "hide-or-compact-review-item-only; never delete decision/evidence audit records",
+      "note": "到期后隐藏详细评审项但保留审计记录；隐藏不是删除，销毁仅针对评审项本体。"
+    },
+    "boundedRetention": {
+      "basis": "D-235/R19 (proposal — pending final user confirmation)",
+      "status": "proposal-explicit-open-parameters",
+      "infiniteRetention": false,
+      "promise": "bounded-growth-only; no infinite retention or unlimited footprint",
+      "design": {
+        "tiers": [
+          "review-item (hot): operational state only within revocation window; hidden/archived after window",
+          "audit (warm): append-only records kept for auditRetentionTtl, then moved to archive/compaction rather than deleted",
+          "archive (cold): append-only with digest + decisionRef/toolId/agentId/ts/sha256 pointers"
+        ],
+        "ttlField": "auditRetentionTtl",
+        "capFields": ["auditMaxRecords", "auditMaxBytes"],
+        "trigger": "when either cap is exceeded, archive/compact oldest-first so footprint stays bounded",
+        "compaction": "merge older records into one record with summary + digest + pointer; never drop audit identity or traceability chain",
+        "neverDelete": ["decision records", "evidence records", "constraint records", "invariant L10 audit", "superseded history (supersede only, never drop)"]
+      },
+      "parameters": {
+        "auditRetentionTtl": null,
+        "auditMaxRecords": null,
+        "auditMaxBytes": null,
+        "archiveLocation": null,
+        "archiveFormat": null,
+        "status": "explicit-open-parameter",
+        "basis": "Q20/Q21",
+        "note": "精确数值未从 D-235 推导，须用户最终拍板；不得臆造秒数/天数/上限，不得写成永久保留。"
+      }
+    },
     "destruction": {
       "target": "review-item",
       "purpose": "reduce footprint at lifecycle end",
       "constraint": "must not delete decision/evidence audit records (invariant L10, AGENTS.md §6)",
-      "note": "销毁对象仅为评审项；程序化写入不改变工具条目 verification=declared 的事实，也不构成 T-0024 式「已实现」结论。"
+      "note": "销毁对象仅为评审项；程序化写入不改变工具条目 verification=declared 的事实，也不构成 T-0024 式「已实现」结论。T-0028：到期呈现为隐藏/归档，审计记录按 boundedRetention 有界保留。"
     },
     "note": "评审通过后程序化写入对应 agent 的 tools，并给评审项保留一段可撤销窗口；本模型是设计声明，未实现审批流、写入器或销毁器。"
   },
@@ -401,6 +594,7 @@
   ],
   "roleBindings": {
     "_status": "illustrative-draft-not-authoritative",
+    "supersedesAsAuthority": "D-233/R17 — this roleBindings block is a template illustration only; authoritative per-agent bindings live in team/agent-bindings.json keyed by agent.id",
     "_note": "仅为展示 role→tool 模板模型；D-228 起 role 不再是权威绑定主体，权威改为 per-agent（见 bindingModel / agentBindings，落点 Q15 未定）。本草案不写入角色、不接 UI、不授权实现；未记录任何批准状态。所有 toolIds 必须能在 tools[] 中按 id 精确解析；未解析时一律落 unknown、原因固定为「绑定 ID 未解析」，不伪造、不静默跳过、不新增第五态。D-223：可绑定粗组或细项；D-230：高风险细项须在绑定时提用户拍板，本草案未记录批准。",
     "authoritativeSource": "OPEN (Q15) — role toolIds in team/roles/manifest.json are now a default/composition template only; authoritative binding is per-agent (D-228). T-0027 本轮未改 manifest。",
     "supersedes": "D-224 authoritativeSource pointing to team/roles/manifest.json — superseded by D-228",
@@ -420,6 +614,7 @@
   },
   "agentBindings": {
     "_status": "illustrative-draft-not-authoritative",
+    "supersedesAsAuthority": "D-233/R17 — this in-file agentBindings block is illustrative only and is NO LONGER the authoritative per-agent store; authority = team/agent-bindings.json (agent.id), programmatic write/audit/rollback centralized; this file is not that store",
     "basis": "D-228",
     "_note": "per-agent 权威绑定模型示意：agentId 为占位符，未读取任何真实 agent 清单；权威 per-agent 绑定的存储/owner/写域未定（Q15），本块不得当作权威源或已批准配置。高风险工具须在绑定时经用户批准（D-230）；本示意未记录任何批准状态，不得视为已批准。审批后写入与撤销期/销毁见 bindingLifecycle（D-231，未实现）。",
     "authoritativeSource": "OPEN (Q15): per-agent binding store not yet defined",

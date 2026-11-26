@@ -7,6 +7,7 @@
 > **关联**：[`README.md`](README.md)（索引由 Lead 在拍板后补登，本文不改索引）、[`0027-agent-tools-display.md`](0027-agent-tools-display.md)（其「role 自带 `tools` 字段 / declared `AgentTool[]`」模型被本文覆盖，保留为历史）、[`../../todo/decisions.md`](../../todo/decisions.md) D-217 / D-218 / D-221 / D-222、[`../../evidence/AGENT-UI-ANNOTATIONS-001/t0024-closure-correction.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/t0024-closure-correction.md)（用户纠正原话）、[`../../evidence/AGENT-UI-ANNOTATIONS-001/d221-d222-tool-registry-design-note.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/d221-d222-tool-registry-design-note.md)（本设计短注）、[`../../team/tools.json`](../../team/tools.json)（初始目录草案，**declared，非 runtime-verified**）、[`../../team/roles/manifest.json`](../../team/roles/manifest.json)（只读核对：现有 12 角色无 `tools` 字段）、`src/desktop/renderer/shell/content/agent-tools.js`（当前 role-owned 展示实现，只读核对）。
 > **裁决修订（T-0026，2026-11-26）**：用户已就 D-223–D-227 拍板。下文 §1–§6、开放问题与验收清单**保留为历史提案（pre-ruling proposal）**，不删除；裁决后的现行口径见文末「## 裁决修订（D-223–D-227，T-0026）」，冲突时以该节为准。`team/tools.json` 已按该节增补粗细分级、owner、未解析策略与风险分级。仍为**只设计、未实现**；L5 真实 GUI 与 L6 用户点检未做。
 > **二次裁决修订（T-0027，2026-11-26）**：用户已就 D-228–D-232 拍板。下文 §1–§6、历史提案开放问题/验收清单，以及「裁决修订（D-223–D-227）」R1–R8 **一律保留为历史**；现行口径见文末「## 二次裁决修订（D-228–D-232，T-0027）」R9–R16，冲突时以 R9–R16 为准。**显式覆盖**：D-228 覆盖 D-224 / R2 的「role 级权威绑定」；D-230 覆盖 R5 / Q12 的「绑定时或调用时皆可提审」；D-232 覆盖 `chorus/tool-registry/v1`（升 v2）；D-231 细化 Q13 的写入方式并新增撤销期/销毁口径（时长与存储仍为开放参数）。本轮只改本 ADR、`team/tools.json` 与证据短注；未改产品代码、CSS、测试、todo、任务状态、`team/roles/manifest.json` 或索引；L5 / L6 仍未做。
+> **三次裁决修订（T-0028，2026-11-26）**：用户已就 D-233–D-236 拍板。§1–§6、R1–R8、R9–R16、历史开放问题与验收清单**一律保留为历史**；现行口径见文末「## 三次裁决修订（D-233–D-236，T-0028）」R17–R24，冲突时以该节为准。D-233 闭合 Q15（权威绑定固定为 `team/agent-bindings.json`，按 `agent.id`，程序化写入/审计/回滚集中）；D-234 定稿 `Tools.组数.项数` 计数语义（项数=全部已绑定细项，与选中无关，粗组按展开全部细项计入）；D-235 给出有界保留/上限提案（精确数字仍待用户拍板，不承诺无限保留）；D-236 把悬浮窗上升为程序级独立基础设施（跨所有导航位置，区分进程内与进程重启持久化）。评审 N1 / N2 / V8 的缺口在 R21 修正。本轮只改本 ADR、`team/tools.json` 与本轮证据短注；未改产品代码、CSS、测试、todo、任务状态、`team/roles/manifest.json`、`team/agent-bindings.json`（本轮未创建）、既有证据或索引；L5 / L6 仍未做。
 
 ## 背景与用户原话
 
@@ -269,6 +270,8 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 
 ### R4. D-226 — 未解析 toolId → unknown，原因固定「绑定 ID 未解析」
 
+> **⚠ 已被评审 N2 限定（T-0028，见 R21.2）**：固定文案「绑定 ID 未解析」**只**适用于「toolId 在注册表按 id 查不到」这一种情形。D-230 / R11 的「id 可解析但未获批准 / 已撤销」路径改用独立 reason code（`BINDING_NOT_APPROVED` / `BINDING_REVOKED`），**不得**再写「绑定 ID 未解析」。本节原文保留为历史，R21.2 为现行口径。
+
 - 角色绑定了注册表中不存在的 toolId 时：`state = unknown`、`reason = "绑定 ID 未解析"`，并显式列出未解析 id。
 - **不伪造工具**（不造 id / name / description / evidenceRef）、**不静默跳过**（不得从列表悄悄删除）、**不新增第五态**（仍为 present / explicit-none / unknown / failed 四态）。
 - 与历史提案 §4 第 6 步、§5 unknown 行一致；本裁决把原因文案固定下来，四态测试须含该负例。
@@ -324,6 +327,8 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 
 ### R9. D-228 — 权威绑定 per-agent；role 仅默认/组合模板（覆盖 D-224 / R2）
 
+> **⚠ 已被 D-233 / R17 闭合（T-0028）**：本节「权威源 Q15 = OPEN」不再成立；权威 per-agent 绑定固定为 `team/agent-bindings.json`（按 `agent.id`，程序化写入/审计/回滚集中）。`tools.json` 的 `agentBindings` 与 role 的 `toolIds` 均不再是权威。per-agent 键与 role 模板降级的原则不变；本节原文保留为历史。
+
 - 权威 `agent → toolIds` 绑定的键是 **agent 实例**（per-agent），不是 role。
 - `team/roles/manifest.json` 的角色 `toolIds`（若未来写入）仅为**默认能力模板 / 组合参考**：可作为新 agent 的初始默认值，但对任何具体 agent 都不具权威性，不得覆盖该 agent 自己的绑定。
 - `team/tools.json` 同时保留两块**示意**数据：`roleBindings`（模板示意，D-224 历史位置）与新增 `agentBindings`（per-agent 示意）；二者 `_status` 均为 `illustrative-draft-not-authoritative`。权威 per-agent 绑定的落点（存储、owner、写域）尚未定义，见 Q15。
@@ -341,6 +346,8 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 - **SUPERSEDES**：D-224 / R2「权威绑定唯一位置 = manifest role `toolIds`」。该原文与 §4 保留为历史；role 模板不再权威。
 
 ### R10. D-229 — Tools 双栏层级 + 核心详情悬浮窗
+
+> **⚠ 计数口径已被 D-234 / R18 定稿；悬浮窗范围已被 D-236 / R20 覆盖（T-0028）**：本节「展开子项不重复计数」的两读歧义被 R18 的「全部已绑定叶子项 + id 去重、与选中无关」替换；本节把浮窗放在 Tools 列表语境下的定位被 R20 的「程序级独立基础设施、跨所有导航位置」覆盖。双栏层级、五个状态词汇与 Covenant 扩展标注保留为历史且仍有效；`Tools.组数.项数` 的视觉文案仍交 L6。
 
 - 展示标签固定为 `Tools.组数.项数`（例：`Tools.3.7`，**illustrative-only**，非真实 agent 数据）。
   - `组数` = 左栏可见的绑定层级组数；`项数` = 细项条目数；展开子项不重复计数（承接 Q11 历史建议）。精确计数口径与文案仍待 L6 定。
@@ -368,6 +375,8 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 
 ### R12. D-231 — 审批后程序化写入 + 评审项撤销期与销毁
 
+> **⚠ 已被 D-235 / R19 细化（T-0028）**：撤销期结束后**隐藏评审项、保留审计记录**；新增有界（TTL + cap + 归档/压缩）保留提案。精确的 `auditRetentionTtl` / `auditMaxRecords` / `auditMaxBytes` 数值仍是显式开放参数（Q20 / Q21），不承诺无限保留。本节审批后程序化写入与「销毁仅针对评审项、不得删审计记录」的纪律不变，原文保留为历史。
+
 - 评审通过后**立刻程序化写入**对应 agent 的 tools（设计意图，未实现）；不把流程停在手工配置或设计草案。
 - 评审项生命周期（设计声明）：`pending-approval → approved → written → revocation-window → destroyed`。
   - `revocation-window`：评审通过后保留一段可反悔/撤销时间；
@@ -381,6 +390,8 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 - **SUPERSEDES**：§2 的 v1 字段表、Q14「细项 id 是否需升版」。v2 为显式升版，旧 reader 不得按 v1 静默读取新结构；破坏性变更仍属 R1 门禁（Lead 亲跑）。
 
 ### R14. 历史条目 → 本轮覆盖映射（不删原文）
+
+> **⚠ T-0028 后续覆盖见 R22**：本表是 D-228–D-232 相对更早历史的闭合映射；D-233–D-236（Q15/Q18/Q19/Q16/Q17）相对 R9–R16 的闭合另见 R22，两表并存，均不删原文。
 
 | 历史条目 | 本轮状态 |
 |---|---|
@@ -403,6 +414,8 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 | Q18 | `Tools.组数.项数` 的精确计数与文案（展开子项是否计入项数）？ | 本 ADR 给默认口径，L6 定稿 | 影响前端计数与用户点检 |
 | Q19 | 悬浮窗 `minimized` / `resizable` 的状态持久化与恢复？审批由用户还是 Lead 执行？ | 未定；仅定状态词汇 | 决定 UI 状态模型与审批流归属 |
 
+> **⚠ 三次裁决后续处置（T-0028，不改写原表）**：Q15 由 D-233 / R17 闭合（权威源 = `team/agent-bindings.json`）；Q18 计数语义由 D-234 / R18 闭合（文案仍 L6）；Q16 / Q17 由 D-235 / R19 细化（原则生效、参数仍开放，并新增 Q20 / Q21）；Q19 由 D-236 / R20 部分闭合（程序级范围 + 进程内导航持久化），**进程重启持久化**与**审批执行者**仍开放（Q22 / Q23）。原表保留为历史。
+
 ### R16. 追加验收要点（并入 R8 与历史验收清单，原清单不删）
 
 - [ ] 本 ADR 含 R9–R16 新节、R1–R8 保留且带显式覆盖标记；§1–§6 与历史开放问题/验收清单未删。
@@ -414,6 +427,136 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 - [ ] 只写三处（本 ADR、`team/tools.json`、本轮证据短注）；未改产品代码、CSS、测试、todo、任务状态、manifest、既有证据或索引；L5/L6 仍未做，T-0024 关闭仍无效。
 - [ ] Q15–Q19 在 M1 实现前有拍板记录；提交带 `Decision:` + `Why:`，自报 PASS 不算验收。
 
+## 三次裁决修订（D-233–D-236，T-0028）
+
+> **状态**：生效裁决下的现行设计口径（本 ADR 最新节）；**只设计、不实现**，L5 / L6 仍未做。§1–§6、历史开放问题/验收清单、R1–R8、R9–R16 一律保留为历史，未逐条改写；冲突时以本节 R17–R24 为准。
+> **裁决来源**：[`../../todo/decisions.md`](../../todo/decisions.md) D-233 / D-234 / D-235 / D-236；[`../../evidence/AGENT-UI-ANNOTATIONS-001/tool-registry-rulings-d233-d236.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/tool-registry-rulings-d233-d236.md)（用户原话留痕）。
+> **本轮落地**：本节 ADR 增补、`team/tools.json` 增补（仍为 `chorus/tool-registry/v2`、13 条 `declared` 工具）、证据短注 [`../../evidence/AGENT-UI-ANNOTATIONS-001/d233-d236-tool-registry-third-revision-note.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/d233-d236-tool-registry-third-revision-note.md)。未改产品代码、CSS、测试、todo、任务状态、`team/roles/manifest.json`、`team/agent-bindings.json`（本轮未创建）、既有证据文件或索引。
+> **评审缺口同步修复**：T-0026 / T-0027 评审 N1（group→child 审批派生）、N2（未批准/已撤销 reason code）、visual-designer V8（四态未按双栏重述）在本节 R21 一并修正，不另起 ADR。
+
+### R17. D-233 — 权威 per-agent 绑定 = `team/agent-bindings.json`（闭合 Q15，覆盖 R9 的 OPEN 权威源）
+
+- 权威 per-agent 绑定的**唯一落点**固定为 `team/agent-bindings.json`：按 `agent.id` 聚合；**程序化写入、审计与回滚集中**在该文件/其配套流程中完成。
+- **SUPERSEDES**：R9「权威源 Q15 = OPEN」；`team/roles/manifest.json` 的角色 `toolIds` 与 `team/tools.json` 的 `agentBindings` / `roleBindings` **均不再是权威绑定源**，只作默认/组合模板与示意。role 模板对任何具体 agent 都不具权威性（承接 D-228 / R9，不变）。
+- 本轮**不创建** `team/agent-bindings.json`（写域之外）：权威文件由 M1 独立任务建立；在它存在且可解析前，真实 agent 仍按四态落 `unknown`（原因 `BINDING_ABSENT` / `REGISTRY_NOT_LOADED`，见 R21），不得用 tools.json 示意数据冒充已绑定。
+- 展开算法更新（设计，不实现）：
+
+```text
+1. agent.id → team/agent-bindings.json[agent.id]（按实例键精确解析）
+2. 该键不存在 → role 默认模板（仅声明默认值；UI 标明 source=role-template；不得覆盖 agent 自身绑定）
+3. toolId → registry.tools[id]（按 id 精确解析；粗组按 expandsTo / parent 派生细项）
+4. 解析 + 审批校验（R21.3 派生规则）→ present / explicit-none / unknown / failed
+5. 审计与回滚：对权威文件的每次写入留追加式审计条目；回滚按同一集中入口执行，不散落多处
+```
+
+- 来源透明不变：视图仍须标明每条绑定来自 `agent` 还是 `role-template`；「来自模板」不等于「该 agent 显式声明」。
+- **Q15 闭合**；M1 的阻塞点从「权威源未定」转为「权威文件尚未创建」（本 ADR 不实现）。
+
+### R18. D-234 — `Tools.<组数>.<项数>` 计数语义定稿（闭合 Q18 计数口径，细化 R10 / Q11）
+
+- `组数` = **左栏可见的绑定组数**：绑定的粗粒度组（`granularity: group`）各计 1；绑定的 atomic primitive 作为单组各计 1；细项单独绑定时归入其 `parent` 组展示（V3 默认口径，L6 可复核）。
+- `项数` = **全部已绑定细项（叶子项）总数**，与左栏当前选中哪个组**无关**：绑定的 atomic primitive 计 1；绑定的 operation 计 1；绑定的粗组按其 `expandsTo` 的**全部**细项计入；同一叶子 id 被粗组与直接绑定同时命中时**按 id 去重只计一次**（不重复计数）。
+- 因此「展开子项是详情、不重复计数」的旧口径被替换为上述**全量叶子计数 + id 去重**：粗组绑定不再只算组条目本身，而是算它展开后的所有细项。例（derived-illustrative，非真实 agent 数据）：绑定 `primitive.read` + `chorus.evidence` + `chorus.task.create` ⇒ 左栏 3 组（`primitive.read`、`chorus.evidence`、`chorus.task`），叶子项 4（`primitive.read`、`chorus.evidence.read`、`chorus.evidence.append`、`chorus.task.create`）⇒ `Tools.3.4`。
+- **SUPERSEDES**：R10 / `uiModel.counting`「item = bound items，expanded children not double-counted」的两读歧义（评审 V1 / V2）与 Q18 的待定计数口径；文案/字号等视觉细节仍交 L6，但计数语义由 D-234 固定。
+- 四态下的计数诚实性见 R21：`unknown` / `failed` **不得**用 `Tools.0.0` 冒充，避免与 `explicit-none` 混淆。
+
+### R19. D-235 — 撤销期后隐藏评审项、保留审计；有界保留设计（原则生效，参数待拍板）
+
+- 撤销期（`revocation-window`）结束后：**隐藏详细评审项**（从常规 UI 移除/折叠），但**保留其审计记录**（追加式、可复核；不变量 L10 与 AGENTS §6）。「隐藏」不是「删除」，「销毁」仅针对评审项本体，不触及决策/证据审计记录。
+- 用户追问「记录放多久？怎么限制无限增长？」——本节给出**有界（bounded）**方案草案，**不承诺无限期/无限量保留**：
+  1. **分层**：评审项本体（热数据）只在撤销期内保留可操作状态；到期后转隐藏/归档，常规视图不再加载。
+  2. **TTL**：审计记录设固定保留期 `auditRetentionTtl`；到期不立即删除，先进入归档/压缩层。
+  3. **Cap**：同时设条数上限 `auditMaxRecords` 与字节上限 `auditMaxBytes`；任一触发即执行归档/压缩（滚动最旧优先），保证占用有上界。
+  4. **Archive / compaction**：归档层保留 `decisionRef` / `toolId` / `agentId` / `ts` / `sha256` 指针与摘要；压缩把多条旧记录归并为一个带摘要与指针的记录，**不删除审计身份与可追溯链**。
+  5. **不得删除项**：决策记录、证据记录、已知约束（constraint）与不变量 L10 相关审计；这些只能被新条目 supersede，不能因 cap 被丢弃。
+- **精确数字是开放参数**：`auditRetentionTtl`、`auditMaxRecords`、`auditMaxBytes` 及归档落点/格式均**未从 D-235 推导得出**，标记 `explicit-open-parameter`、JSON 留 `null`，**须用户最终拍板**（见 Q20 / Q21）。不得臆造秒数、天数或上限，不得写成「永久保留」。
+- **REFINES**：R12「撤销期时长/存储 null、销毁评审项」——原则部分按 D-235 生效（隐藏 + 保留审计 + 有界增长），参数仍开放；Q16 撤销期时长、Q17 存储/销毁语义继续保留，新增 Q20 / Q21 承接保留期与上限。
+
+### R20. D-236 — 悬浮详情窗上升为程序级基础设施（覆盖 R10 的列表内定位，部分闭合 Q19）
+
+- 悬浮详情窗是 **Chorus 应用级独立基础设施**：跨**所有导航位置**存在，不绑定单个 Agent 页签、工具列表或任何单一视图（用户原话「跨整个程序所有导航位置……相当于一个独立的窗」）。
+- **未来类型 / 触发点**：用户明确「后续会有各种各样的类型，在各种地方触发」。因此浮窗只定义通用容器与状态词汇（R10 的 `hover / unpinned / pinned / minimized / resizable` 继续适用），内容类型与触发点集合保持**开放可扩展**，本轮不枚举具体类型、不预置触发点清单。
+- **必须区分两种持久化**：
+  - **进程内导航持久化**（同一运行进程内，切换页签/导航位置后浮窗状态仍保持）：由「跨所有导航位置」直接支持，是本裁决的意图范围；
+  - **进程重启持久化**（应用退出再启动后恢复浮窗位置/尺寸/最小化状态）：D-236 **未规定**，保持 `OPEN`；不得根据「独立窗」措辞推断为已要求或已实现。
+- **SUPERSEDES**：R10 / `uiModel.detailPopover` 把浮窗放在 Tools 列表语境下的定位；`uiModel.detailPopover` 保留为**一个使用实例**，程序级归属见 `popoverInfrastructure`（tools.json）。
+- **Q19 部分闭合**：范围与进程内持久化定稿；**重启持久化**与**审批执行者（用户 vs Lead，评审 N3）**仍开放，见 Q22 / Q23。
+
+### R21. 评审缺口修复（N1 / N2 / V8；不另起 ADR）
+
+> 来源：`.chorus/reviews/REV-T-0026-design-lead.md`、`.chorus/reviews/REV-T-0027-design-lead.md`（N1 / N2）与 `.chorus/reviews/REV-T-0027-visual-designer.md`（V8）。均为非阻塞评审意见，本轮在现行节内显式修正，历史原文保留。
+
+#### R21.1 两栏布局的四态重述（V8）
+
+| 状态 | 左栏 | 右栏 | 计数标签 | 禁止 |
+|---|---|---|---|---|
+| `present` | 显示已绑定组（粗组 + atomic 单组） | 显示选中组的细项；atomic 显示自身详情 | `Tools.<组数>.<项数>`（按 R18） | 伪造工具项；把展开当调用 |
+| `explicit-none` | 空，显示「未声明可调用 tools」 | 空 | `Tools.0.0` | 显示成 unknown 或空 chips |
+| `unknown` | 空或仅显示可解析部分 | 显示**原因文案**（R21.2 的 reason code），不放假工具 | 不显示数字，显示 `Tools.unknown` + 原因 | 用 `Tools.0.0` 冒充 explicit-none |
+| `failed` | 显示读取失败与重试提示 | 同左（或空并给出失败说明） | 不显示数字 | 用空列表冒充成功 |
+
+- 四态仍互斥、无第五态；浮窗的 `clicked` 仍归入 `unpinned`，**不**并入工具数据四态。
+- `unknown ≠ none`、`failure ≠ empty`、`declared ≠ runtime-verified`、`role-template ≠ 显式声明` 四条在双栏下逐项可证。
+
+#### R21.2 distinct reason codes（N2；修正 R4 / `unresolvedToolId.note`）
+
+| code | state | 触发条件 | 展示原因（固定文案） |
+|---|---|---|---|
+| `BINDING_ID_UNRESOLVED` | unknown | toolId 在注册表按 id 查不到 | `绑定 ID 未解析：<id>` |
+| `BINDING_ABSENT` | unknown | `agent.id` 无权威绑定且无 role 模板 | `无权威绑定（且无 role 模板）` |
+| `REGISTRY_NOT_LOADED` | unknown | 注册表未加载/不可用 | `注册表未加载` |
+| `BINDING_NOT_APPROVED` | unknown | id 可解析，但高风险审批未记录/待批 | `绑定未获批准`（**不得**写「绑定 ID 未解析」） |
+| `BINDING_REVOKED` | unknown | id 可解析，但批准被撤销/绑定已撤销 | `绑定已撤销`（**不得**写「绑定 ID 未解析」） |
+| `READ_FAILED` | failed | 角色/权威文件/注册表读取异常 | `读取失败，稍后重试；不伪造工具` |
+
+- 固定原因「绑定 ID 未解析」**只**适用于 `BINDING_ID_UNRESOLVED`；D-230 / R11 的未批准/被撤销路径必须用 `BINDING_NOT_APPROVED` / `BINDING_REVOKED`，不得复用该文案。D-222「unknown 必须解释为什么」保持可机器验证。
+- M2 负控测试须 pin 上述固定文案、验证四态互斥、验证未解析 id 被显式列出、验证无伪造项；`closedVocabulary: true`。
+
+#### R21.3 group→child 审批派生（N1；补 R11 / `approvalModel`）
+
+- 绑定粗组时，**审批要求从其展开子项派生**：若 `expandsTo` 中任一子项 `riskLevel = high` 且 `escalation = user-approval-at-binding-time` / `autoAuthorize = false`，则该粗组绑定中的该子项必须先在绑定时获批；调用时按**已批准的子项**放行（`pass-if-binding-approved`）。
+- 审批记录粒度 = **解析后的细项**（不是粗组条目本身）；`riskLevelFrom` 仍取最高风险子项，审批派生与之同源。
+- 未获批准子项在调用时落 `unknown + BINDING_NOT_APPROVED`；被撤销落 `unknown + BINDING_REVOKED`；**不得静默放行、不得伪造已批准状态**（承接 R11）。
+- 本规则须写入 M1/M2 resolver 规格；`enforcement` 仍为 `declared-policy-only-not-an-implementation-gate`，本轮不实现拦截/审批流。
+
+### R22. 历史条目 → 本轮覆盖映射（不删原文）
+
+| 历史条目 | 本轮状态 |
+|---|---|
+| Q15「权威 per-agent 源未定」/ R9 `authoritativeSource.status = OPEN` | **CLOSED** by D-233 / R17：`team/agent-bindings.json`，按 agent.id，集中写入/审计/回滚 |
+| `tools.json` `agentBindings` / role `toolIds` 作为权威 | **SUPERSEDED** by D-233 / R17：降为示意/模板，不再权威 |
+| R10 / Q18 / Q11「item=bound items，展开不重复计数」歧义（V1/V2） | **SUPERSEDED / FIXED** by D-234 / R18：项数=全部已绑定叶子项，粗组按 expandsTo 全计，id 去重，与选中无关 |
+| R12「撤销期时长/存储 null；destroyed=销毁评审项」 | **REFINED** by D-235 / R19：到期隐藏评审项 + 保留审计 + 有界 TTL/cap/归档/压缩提案；数字仍开放 |
+| R10「悬浮窗位于 Tools 列表」/ Q19 范围 | **SUPERSEDED** by D-236 / R20：程序级独立基础设施，跨所有导航位置；重启持久化仍 OPEN |
+| R4「未解析固定原因『绑定 ID 未解析』」/ `unresolvedToolId.note` 折叠未批准路径 | **SCOPED** by R21.2：该文案只用于 `BINDING_ID_UNRESOLVED`；未批准/已撤销用独立 code |
+| R11「调用时未批准→unknown + 原因」未给 reason code | **REFINED** by R21.2 / R21.3：`BINDING_NOT_APPROVED` / `BINDING_REVOKED` + 组到子项派生 |
+| §5 四态按单列表定义（V8） | **RE-SPECIFIED** by R21.1：按双栏重述，无第五态 |
+| §1–§6、R1–R8、R9–R16、历史开放问题/验收清单、T-0024 关闭 | **保留为历史**；T-0024 按 D-222 仍无效 |
+
+### R23. 本轮开放问题（Q20–Q23）
+
+| # | 问题 | 本 ADR 口径 | 影响 |
+|---|---|---|---|
+| Q20 | 审计保留期 `auditRetentionTtl` 与上限 `auditMaxRecords` / `auditMaxBytes` 的具体数值？ | **OPEN，须用户最终拍板**；D-235 未给数字，JSON 为 `null` + `explicit-open-parameter`；不得写无限保留 | 决定有界归档/压缩触发点 |
+| Q21 | 归档层落点、格式与压缩摘要字段（含禁删项）？ | **OPEN**；提案为追加式归档 + `sha256` / `decisionRef` 指针，决策/证据/constraint 审计禁删 | 决定存档可复核性与合规边界 |
+| Q22 | 悬浮窗是否跨进程重启持久化（位置/尺寸/最小化）？ | **OPEN**；D-236 只覆盖进程内跨导航位置，不推断重启持久化 | 决定 UI 状态模型与存储 |
+| Q23 | 审批执行者是用户还是 Lead（承接 Q19 的 N3）？与程序化写入者如何分工？ | **OPEN**；用户裁决与 R11/R12 写「提用户拍板」，但执行者/写入者未定 | 决定审批流任务归属 |
+
+> 承接未闭：Q16（撤销期时长/计数起点）、Q17（撤销期存储与 `destroyed` 语义）在 D-235 后仍为参数开放；V3（细项单独绑定在左栏的呈现）为 L6 视觉复核项。Q15 由 R17 闭合，Q18 计数语义由 R18 闭合（文案仍 L6），Q19 由 R20 部分闭合（余 Q22 / Q23）。
+
+### R24. 追加验收要点（并入历史验收清单，原清单不删）
+
+- [ ] 本 ADR 含 R17–R24 新节；§1–§6、R1–R8、R9–R16 与历史开放问题/验收清单保留，并在 R4 / R9 / R10 / R12 / R14 / R15 加显式 supersession 标记。
+- [ ] `team/tools.json` 通过 JSON 解析；`schema = chorus/tool-registry/v2` 未升版；13 条工具 id 唯一且全部 `verification: declared`；`tools[]` 本体未被改动。
+- [ ] `bindingModel.authoritativeSource` 指向 `team/agent-bindings.json`（D-233），按 `agent.id`；`agentBindings` / role `toolIds` 明示不再权威；本轮未创建权威文件。
+- [ ] `uiModel.counting` 按 D-234：`组数`=左栏组数、`项数`=全部已绑定叶子项、粗组按 expandsTo 全计、id 去重、与选中无关；含 derived 示例。
+- [ ] `bindingLifecycle` 按 D-235：到期隐藏评审项、保留审计、不得删决策/证据记录；有界 TTL/cap/归档/压缩提案齐备，精确数值 `null` + `explicit-open-parameter`，无「无限保留」承诺。
+- [ ] `popoverInfrastructure` 按 D-236：程序级、跨所有导航位置、不绑定单页签/列表；进程内导航持久化与进程重启持久化显式区分，后者 `OPEN`；未来类型/触发点开放。
+- [ ] `unresolvedToolId.reasonCodes` 为闭集；「绑定 ID 未解析」只用于 `BINDING_ID_UNRESOLVED`；`BINDING_NOT_APPROVED` / `BINDING_REVOKED` 文案不含「未解析」；四态在双栏下重述且互斥。
+- [ ] `riskModel.approvalModel.groupToChildDerivation` 明示粗组按展开子项派生绑定时审批，未批准/撤销子项落 unknown，不静默放行。
+- [ ] 只写三处（本 ADR、`team/tools.json`、本轮证据短注）；未改产品代码、CSS、测试、todo、任务状态、manifest、`team/agent-bindings.json`、既有证据或索引；L5/L6 仍未做，T-0024 关闭仍无效。
+- [ ] Q20–Q23 在对应实现任务前拍板；提交带 `Decision:` + `Why:`；自报 PASS 不算验收（验收 L0–L6）。
+
 ## 变更记录
 
 | 日期 | 变更 |
@@ -421,3 +564,4 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 | 2026-11-26 | 首版（team-architect，T-0025 / D-221 + D-222）：定义独立工具注册表 schema 与 declared 初始目录、role→tool 绑定与 UI 展开、诚实四态、从 `agent-tools.js` role-owned 模型的迁移路径、验收清单与开放问题；只设计不实现。 |
 | 2026-11-26 | 裁决修订（team-architect，T-0026 / D-223–D-227）：粗细分级（保留粗组 + 新增 6 细项）、权威绑定归 manifest、owner=team-architect + Lead、未解析原因固定、riskLevel 分级与高风险可提用户拍板；历史提案保留，只设计不实现。 |
 | 2026-11-26 | 二次裁决修订（team-architect，T-0027 / D-228–D-232）：权威绑定改 per-agent（role 降模板，覆盖 D-224）、`Tools.组数.项数` 双栏 + 核心悬浮窗（Covenant 状态词汇）、高风险审批前移到绑定时、审批后程序化写入 + 评审项撤销期/销毁（时长与存储开放）、schema 升 `chorus/tool-registry/v2`；R1–R8 与历史正文保留并加覆盖标记，只设计不实现。 |
+| 2026-11-26 | 三次裁决修订（team-architect，T-0028 / D-233–D-236）：权威绑定落 `team/agent-bindings.json`（按 agent.id，集中写入/审计/回滚，闭合 Q15）；`Tools.组数.项数` 计数定稿（项数=全部已绑定细项，粗组按展开全计、id 去重、与选中无关）；撤销期后隐藏评审项 + 保留审计 + 有界 TTL/cap/归档/压缩提案（数值待拍板）；悬浮窗升为程序级独立基础设施（跨所有导航位置，区分进程内/重启持久化）。另修复评审 N1/N2/V8：组→子项审批派生、未批准/已撤销独立 reason code、四态按双栏重述。R9–R16 与历史保留并加覆盖标记，只设计不实现。 |
