@@ -52,3 +52,16 @@
 - Q22：悬浮窗跨进程重启持久化未定；Q23：审批执行者（用户 vs Lead）与程序化写入者分工未定——因此 resolver 只消费批准记录，不判定谁批准。
 - 审批记录结构（`state` / `decisionRef` / `ts`）是本任务为「不伪造批准」设的读取契约，尚待 Q23 归属任务与评审确认；`decisionRef` 必填是可复核性守卫，可能被后续审批流任务细化。
 - 本环境的 electron 类型 shim 缺失，阻断 typecheck/build；须由 Lead/环境维护方修复依赖安装后复跑，不应改本任务源码去规避。
+
+## 6. 追加纠错（append-only）：electron 类型 shim 环境修复后门禁复跑（2026-11-26）
+
+> 本节**只追加**，不改写上文 §3 / §5 的原始自报记录：当时的 FAIL 行按现场如实保留，最终归因与复跑结果以本节为准。
+
+- **原始 FAIL 定性（已确认为环境性）**：实现证据记录 `pnpm typecheck` / `pnpm build` FAIL（`TS2307 Cannot find module 'electron'` 及连带 implicit-any），根因是当时 `node_modules/electron` 为一个 harness shim junction，缺少 `electron.d.ts`。
+- **Lead 核验事实（环境性，非产品代码）**：
+  - `node_modules/electron` junction 目标为 `C:\Users\LAMTIM~1\AppData\Local\Temp\chorus-electron-shim\node_modules\electron`，其下**只有 `dist/` + `path.txt`**，没有 `electron.d.ts` / `package.json`。
+  - pnpm store 中的 `electron@44.7.0` 同样**没有 `electron.d.ts`**。
+- **修复动作**：Lead 执行 `pnpm install --offline --frozen-lockfile --ignore-scripts`；`node_modules/electron` 恢复为指向 `.pnpm/electron@44.7.0/node_modules/electron` 的符号链接，`electron.d.ts` 随之恢复；`git status` 确认**无 tracked 文件发生变化**。
+- **修复后 Lead 亲跑复验（验收 L0/L1/L4）**：`pnpm test` PASS — 150 files / 1018 tests；`pnpm typecheck` PASS；`pnpm build` PASS；`pnpm check` PASS。
+- **明确归因**：原始 typecheck/build FAIL 是**环境性**的（依赖安装被 harness shim junction 污染），**不是**由 T-0029 新增的 `.js` / `.json` 文件引起——本任务只新增 `team/agent-bindings.json` 与 `src/desktop/renderer/shell/content/agent-bindings.js`（tsc `include` 仅 `src/**/*.ts`），与 `electron` 模块解析无因果关系。
+- **边界不变**：本节仅纠正环境性失败的事实归因；不改变 §1–§5 关于实现范围、未做项、开放参数，以及「评审与 L5/L6 待办、T-0029 未在任务板标记 complete」的判定。
