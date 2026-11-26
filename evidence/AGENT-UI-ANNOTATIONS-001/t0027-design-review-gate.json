@@ -1,0 +1,33 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0027",
+  "decisions": ["D-228", "D-229", "D-230", "D-231", "D-232"],
+  "status": "design-reviews-complete-implementation-not-started",
+  "reviews": [
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0027-design-lead.md" },
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0027-dev-reviewer.md" },
+    { "role": "visual-designer", "verdict": "approve-with-residual-l6-items", "file": ".chorus/reviews/REV-T-0027-visual-designer.md" }
+  ],
+  "confirmed": [
+    "v2 schema with per-agent bindings",
+    "role is template only",
+    "Tools.<group-count>.<item-count> two-column UI model",
+    "binding-time approval and call-time pass-if-approved",
+    "programmatic binding write after approval with revocation lifecycle",
+    "minimized/resizable honestly marked as Chorus design extension"
+  ],
+  "blockingForImplementation": [
+    "Q15 authoritative per-agent binding store/schema/owner"
+  ],
+  "specGapsBeforeImplementation": [
+    "four honest states must be re-specified for the two-column layout",
+    "group binding count semantics for Tools.<group-count>.<item-count>",
+    "distinct reason codes for unresolved/unapproved/revoked bindings"
+  ],
+  "laterTasks": {
+    "Q16_Q17": "review-item revocation lifecycle and approval-flow task",
+    "Q18": "L6 wording and counting point-check",
+    "Q19": "popover state persistence and approver/executor"
+  },
+  "note": "T-0024 L6 closure remains void per D-222; no runtime-verified tools or implemented UI is claimed."
+}
