@@ -1,0 +1,31 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0028",
+  "decisions": ["D-233", "D-234", "D-235", "D-236"],
+  "status": "design-reviews-complete-m1-ready-with-contract-preconditions",
+  "reviews": [
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0028-design-lead.md" },
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0028-dev-reviewer.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0028-visual-designer.md" }
+  ],
+  "confirmed": [
+    "team/agent-bindings.json is the authoritative per-agent binding store path",
+    "D-234 counting is selection-independent with coarse child expansion and tool id dedupe",
+    "closed six-code reason vocabulary with distinct unapproved/revoked codes",
+    "two-column four-state model has no fifth state",
+    "group bindings derive approval from expanded high-risk children",
+    "app-wide popover infrastructure is in-process and restart persistence is open"
+  ],
+  "m1Preconditions": [
+    "define team/agent-bindings.json schema, owner, write-audit-rollback entry",
+    "define whether bounded retention caps apply to warm tier only or total footprint",
+    "do not claim tools are runtime-verified",
+    "do not treat absent store as explicit-none"
+  ],
+  "laterParameters": {
+    "Q20_Q21": "audit TTL and cap numbers/archival task",
+    "Q22": "popover process-restart persistence",
+    "Q23": "approver vs programmatic writer identity"
+  },
+  "note": "T-0024 L6 closure remains void per D-222; review approval is not acceptance."
+}

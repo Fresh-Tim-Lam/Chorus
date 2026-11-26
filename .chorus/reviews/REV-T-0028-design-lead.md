@@ -1,0 +1,97 @@
+---
+reviewer: "design-lead"
+task: "T-0028 (D-233 – D-236) — design review only, nothing modified"
+review_task: "Independent design / information-architecture and state-semantics review of commit 5ebb402e031e227757ac2fff80c4438b4d0e0a58 ('docs(design): apply D-233..D-236 tool registry rulings (T-0028)'), docs/design/0029-tool-registry.md R17–R24, team/tools.json, evidence/AGENT-UI-ANNOTATIONS-001/d233-d236-tool-registry-third-revision-note.md, evidence/AGENT-UI-ANNOTATIONS-001/tool-registry-rulings-d233-d236.md and todo/decisions.md D-233..D-236, cross-checked against the T-0027 design-lead verdict (N1/N2/N3/N4/N5/N6/N7/N8). Verify: D-233 team/agent-bindings.json as authoritative per-agent store; D-234 group/item counting selection-independent with dedupe; D-235 bounded audit retention (TTL+cap+archive) with exact numbers open; D-236 app-wide popover infrastructure with in-process vs process-restart persistence distinction; six reason codes correctly scoped; two-column four states; group→child approval derivation; prior sections preserved as history."
+risk: R1 (design/schema registry only; declared-policy, no implementation gate)
+verdict: approve
+checklist:
+  D-233_authoritative_per_agent_store: pass
+  D-234_counting_selection_independent_with_dedupe: pass
+  D-235_bounded_retention_numbers_open: pass
+  D-236_app_wide_popover_persistence_distinction: pass
+  six_reason_codes_scoped_correctly: pass
+  two_column_four_states: pass
+  group_to_child_approval_derivation: pass
+  prior_sections_preserved_as_history: pass
+  review_gaps_N1_N2_V8_closed: pass
+  scope: pass
+  gate: pass
+blockers: []
+non_blocking_notes:
+  - "B1 — bounded-retention proof obligation: `boundedRetention` asserts `promise: bounded-growth-only; no infinite retention or unlimited footprint`, but `auditMaxRecords` / `auditMaxBytes` read as caps on the warm audit tier while the cold `archive` tier is declared append-only and `neverDelete` includes superseded history. Unless the caps are explicitly defined over total footprint (warm + cold) or compaction is stated to apply recursively to the archive, the warm tier is bounded but the archive grows monotonically and the 'no unlimited footprint' claim is not yet proven. This is a proposal with parameters OPEN, so non-blocking; M1/M2 must define cap scope and the precedence between `neverDelete/supersede-only` and `cap-triggered oldest-first archive/compact`."
+  - "B2 — Q15 closed as a path, not as a full store contract: D-233/R17 fixes the authoritative path (`team/agent-bindings.json`, keyed by `agent.id`, centralized write/audit/rollback) and correctly leaves the file uncreated this round; but the authoritative file's schema, owner and the concrete write/audit/rollback entry point are still deferred to M1. Acceptable at design stage; M1 dispatch must deliver those or real agents cannot leave `unknown`."
+  - "B3 — stale illustrative strings preserved append-only: `roleBindings.authoritativeSource = 'OPEN (Q15) …'` and `agentBindings.authoritativeSource = 'OPEN (Q15): …'` still read pre-ruling inside the illustrative blocks. Both blocks carry explicit `supersedesAsAuthority` markers (D-233/R17) and R22 is the closure map; this is the established append-only discipline (T-0027 N4), not a defect. Do not tidy old rows without a Lead decision."
+  - "B4 — approver-vs-writer identity still open (carries T-0027 N3): R11/R12/D-233 say 提用户拍板 + programmatic write, but Q23 (who approves: user vs Lead; who executes the write) is explicitly OPEN. Harmless while nothing is implemented; pin before the approval-flow task."
+  - "B5 — no GUI evidence: read-only review of markdown/JSON/diff. L5 real GUI and L6 user point-check remain outstanding; T-0024's voided closure is not reused and all 13 entries stay `declared`. Do not claim tools are callable, shown, approved or verified."
+  - "B6 — gate sequencing: this is the design-lead half only. visual-designer and dev-reviewer gates and 验收 L0–L6 are separate. Reviewer approval is not task acceptance; do not mark T-0028 complete on this verdict."
+  - "B7 — R1 gate record: this round does not bump the schema (v2 remains current), so no new version-bump gate is triggered. However the authoritative-source switch and the closed reason-code/approval-derivation vocabulary change resolver semantics; Lead should record the R1/gate decision at M1/M2 dispatch and attach gate output at implementation time (carries T-0027 N7)."
+  - "B8 — open-question triage: Q20/Q21 (retention numbers / archive format), Q22 (restart persistence), Q23 (approver/writer) are new this round; Q16/Q17 (revocation window duration/storage) and V3 (fine-only binding presentation in left column, L6) carry forward. All stated in ADR R23 and the note; none pre-answered as implemented, all gated by R24 / 约束."
+reasons:
+  - "D-233 (pass): ADR R17 fixes the sole authoritative per-agent store to `team/agent-bindings.json` keyed by `agent.id`, with programmatic write / audit / rollback centralized, SUPERSEDES R9's Q15-OPEN and demotes role `toolIds` plus `tools.json` `agentBindings`/`roleBindings` to template/illustration; Q15 closed. tools.json `bindingModel.authority = per-agent`, `bindingKey = agent.id`, `roleAuthoritative: false`, `authoritySupersedes` and `authoritativeSource = {status: DEFINED-PATH-NOT-MATERIALIZED, path: team/agent-bindings.json, bindingKey: agent.id, centralized: [programmatic-write,audit,rollback], materialized: false}`; resolution order starts at the authoritative file and fallback is marked `source=role-template`. The file is genuinely ABSENT in the working tree and is untouched by the commit, as declared; real agents route to `unknown (BINDING_ABSENT / REGISTRY_NOT_LOADED)`."
+  - "D-234 (pass): ADR R18 defines `组数` = left-column bound groups (coarse group = 1, atomic primitive = 1, fine-only under its parent group) and `项数` = ALL bound leaf items, independent of current selection, with a coarse group contributing every `expandsTo` child and same-id hits deduplicated. tools.json `uiModel.counting = {selectionIndependent: true, coarseBindsAllChildren: true, dedupeByToolId: true, status: semantics-fixed-by-D-234-wording-pending-L6}`; derived example `primitive.read + chorus.evidence + chorus.task.create` ⇒ 3 groups / 4 leaves ⇒ `Tools.3.4` (verified by hand from the registry's `expandsTo`/`parent`). R21.1 forbids `Tools.0.0` for `unknown`/`failed`."
+  - "D-235 (pass): ADR R19 + tools.json `bindingLifecycle.postWindow` hide the review item after the revocation window while preserving append-only audit records (`hide ≠ delete`; destruction targets review item only, never decision/evidence audit records, L10 / AGENTS §6). `boundedRetention` supplies a 3-tier hot/warm/cold design with `auditRetentionTtl`, `auditMaxRecords`, `auditMaxBytes`, oldest-first archive/compaction and digest+pointer preservation; `infiniteRetention: false`. All exact numbers / locations / formats are `null` + `explicit-open-parameter` (Q20/Q21) — no invented seconds or caps and no infinite-retention promise. See B1 for the boundedness proof obligation."
+  - "D-236 (pass): ADR R20 + tools.json top-level `popoverInfrastructure = {level: application-wide, notBoundTo: [single-agent-tab, tools-list, any-single-view], contentTypes: OPEN, triggerPoints: OPEN}` and `uiModel.detailPopover.scope.level = application-wide-independent-infrastructure`, `navigationCoverage = all-navigation-positions-in-process`. Both persistence surfaces explicitly separate `inProcessNavigationPersistence: intended` from `processRestartPersistence: OPEN` (Q22), with a note that 'independent window' must not be read as a restart-persistence requirement; `uiModel.detailPopover` retained only as one usage instance."
+  - "Six reason codes (pass): `unresolvedToolId.reasonCodes` is a closed 6-code vocabulary — `BINDING_ID_UNRESOLVED`, `BINDING_ABSENT`, `REGISTRY_NOT_LOADED`, `BINDING_NOT_APPROVED`, `BINDING_REVOKED` all `state: unknown`, `READ_FAILED` `state: failed`. `reasonScope = only-BINDING_ID_UNRESOLVED`, `closedVocabulary: true`, and both unapproved/revoked entries explicitly state `must NOT be labelled '绑定 ID 未解析'` because the id is resolvable. ADR R21.2 pins all six fixed strings; R22 marks R4's fixed text SCOPED rather than deleted; D-222's 'explain why' therefore holds per code."
+  - "Two-column four states (pass): `uiModel.honestStatesTwoColumn` re-specifies present / explicit-none / unknown / failed with `left`, `right`, `countLabel` and `forbidden` per state; `mutuallyExclusive: true`, `fifthState: false`, invariants `unknown ≠ none / failure ≠ empty / declared ≠ runtime-verified / role-template ≠ explicit-agent-declaration`; popover `clicked` stays folded into `unpinned` and is not a tool-data state. ADR R21.1 mirrors the table."
+  - "Group→child derivation (pass, closes T-0027 N1): ADR R21.3 + `riskModel.approvalModel.groupToChildDerivation = {rule: 'binding a coarse group inherits binding-time approval from its expanded children …', approvalGranularity: per-resolved-fine-item-not-per-group, riskLevelFrom: highest-risk expanded child, unapprovedChildPolicy: unknown + BINDING_NOT_APPROVED, revokedChildPolicy: unknown + BINDING_REVOKED, resolverSpec: M1/M2 must implement}`; enforcement remains `declared-policy-only-not-an-implementation-gate`. Consistent with registry data: `chorus.decision`/`chorus.task` groups carry `riskLevelFrom` their high-risk child and only high-risk operations carry `escalation: user-approval-at-binding-time / autoAuthorize: false`."
+  - "Prior sections preserved as history (pass): `git diff --numstat 5ebb402^ 5ebb402 -- docs/design/0029-tool-registry.md` = 144 insertions / 0 deletions; explicit ⚠ supersession markers added at §2, R2, R4, R9, R10, R12, R14, R15 and the new R22 closure map, R17–R24 + change-record row appended. The 17 tools.json deletions are all note/status/basis/counting/reason text replacements (plus the old OPEN authoritativeSource and 4-step resolution order); parsed `tools[]` has 13/13 unique ids, all `verification: declared`, and its JSON is byte-identical between parent and commit (verified by hash comparison). ADR-0027 and all prior evidence remain untouched."
+  - "Scope/evidence (pass): `git diff-tree --name-status -r 5ebb402` = exactly 3 files (M ADR-0029, A third-revision note, M tools.json); no src/, CSS, tests/, todo/, task-status, manifest, `team/agent-bindings.json`, prior evidence or index edits; working tree for all three files matches the commit. Commit message carries both `Decision:` and `Why:` (L10). The 85-line revision note is explicitly design-trace-not-acceptance evidence, records 裁决落点 / 显式覆盖 / 缺口修复 / 有界保留 / 悬浮窗范围 / Q20–Q23 and cites the user-ruling trace and D-233..D-236."
+evidence_refs:
+  - "5ebb402e031e227757ac2fff80c4438b4d0e0a58 (commit metadata, Decision:/Why:, full diff: 3 files, +441/−17; ADR +144/−0; tools.json +212/−17 with `tools[]` byte-identical; no agent-bindings file created)"
+  - "docs/design/0029-tool-registry.md (:10 T-0028 banner, :273 R4 override, :330 R9 override, :350 R10 override, :378 R12 override, :394 R14 override, :417 R15 disposition, :430-567 R17–R24 + change record)"
+  - "team/tools.json (:23-41 thirdRevision, :58-110 unresolvedToolId.reasonCodes, :122-139 approvalModel+groupToChildDerivation, :141-169 bindingModel.authoritativeSource/resolutionOrder, :178-195 uiModel.counting, :197-233 honestStatesTwoColumn, :241-291 detailPopover scope+persistence, :309-324 popoverInfrastructure, :325-379 bindingLifecycle+boundedRetention, :380-594 tools[])"
+  - "evidence/AGENT-UI-ANNOTATIONS-001/d233-d236-tool-registry-third-revision-note.md (:18-23 裁决落点, :25-32 显式覆盖, :34-40 缺口修复, :42-48 有界保留, :50-54 悬浮窗范围, :83-85 Q20–Q23)"
+  - "evidence/AGENT-UI-ANNOTATIONS-001/tool-registry-rulings-d233-d236.md (:9-15 用户原话)"
+  - "todo/decisions.md (D-233..D-236, :227-230)"
+  - ".chorus/reviews/REV-T-0027-design-lead.md (prior verdict; N1/N2/N3/N4/N5/N6/N7/N8 cross-checked — N1/N2 now closed, N3 carried to Q23, N4/N5/N6/N7 still discipline notes)"
+---
+
+# REV-T-0028 — design-lead verdict (design / information-architecture and state semantics only)
+
+> Scope: read-only review of commit `5ebb402`, ADR-0029 R17–R24, `team/tools.json`, the T-0028 revision note, the user-ruling trace and decisions D-233..D-236, cross-checked against the T-0027 design-lead verdict. **Nothing was modified** — no product code, CSS, tests, evidence, design doc, task status, manifest, prior review, `team/agent-bindings.json` or index; this verdict file is the only write.
+> Verdict: **approve** for design compliance. Zero blockers; all eight requested checks plus the N1/N2/V8 gap fixes pass. Non-blocking notes B1–B8; watch **B1** (boundedness proof must cover the cold archive tier), **B2** (authoritative store path closed, schema/owner deferred to M1), **B3** (stale illustrative Q15 strings preserved append-only), **B4** (approver-vs-writer still open), **B5** (L5/L6 outstanding) and **B6/B7** (remaining gates / R1 record). This verdict does **not** mark T-0028 complete, close any annotation, or substitute for 验收 L0–L6.
+
+## 1. Requested checks
+
+| # | Check | Result | Decisive evidence |
+|---|---|---|---|
+| 1 | D-233 `team/agent-bindings.json` authoritative per-agent store | pass | `authoritativeSource = DEFINED-PATH-NOT-MATERIALIZED / path=team/agent-bindings.json / bindingKey=agent.id / centralized=[write,audit,rollback] / materialized=false`; role `toolIds` + both in-file binding blocks demoted with `supersedesAsAuthority`; Q15 closed; file genuinely absent and untouched, real agents route to `unknown (BINDING_ABSENT)`; ADR R17 + R22. |
+| 2 | D-234 counting selection-independent with dedupe | pass | `uiModel.counting.selectionIndependent/coarseBindsAllChildren/dedupeByToolId = true`; 组数=left-column groups, 项数=all bound leaves; derived `Tools.3.4` recomputed from registry `expandsTo`/`parent`; ADR R18; `unknown`/`failed` cannot use `Tools.0.0`. |
+| 3 | D-235 bounded retention (TTL+cap+archive), numbers open | pass | `postWindow` hides review item / preserves audit; `boundedRetention` = hot/warm/cold tiers + `auditRetentionTtl` + `auditMaxRecords`/`auditMaxBytes` + oldest-first archive/compaction + digest/pointer + `neverDelete`; `infiniteRetention: false`; all numbers `null` + `explicit-open-parameter` (Q20/Q21). See B1. |
+| 4 | D-236 app-wide popover + in-process vs restart distinction | pass | `popoverInfrastructure.level = application-wide`, `notBoundTo` single tab/list/view, `contentTypes`/`triggerPoints` OPEN; `inProcessNavigation: intended` vs `processRestart: OPEN` in both surfaces; `uiModel.detailPopover` kept as one usage instance; ADR R20. |
+| 5 | Six reason codes scoped correctly | pass | Closed 6-code `reasonCodes` vocabulary; 5×`unknown` + `READ_FAILED`=`failed`; `reasonScope = only-BINDING_ID_UNRESOLVED`; unapproved/revoked explicitly must not say 「绑定 ID 未解析」; ADR R21.2 pins all strings. |
+| 6 | Two-column four states | pass | `honestStatesTwoColumn` with per-state left/right/countLabel/forbidden; `mutuallyExclusive: true`, `fifthState: false`, four invariants; `clicked` stays in `unpinned`, not a tool state; ADR R21.1. |
+| 7 | Group→child approval derivation | pass | `groupToChildDerivation` with per-fine-item approval granularity, `riskLevelFrom` highest-risk child, unapproved→`BINDING_NOT_APPROVED`, revoked→`BINDING_REVOKED`, M1/M2 resolver spec; consistent with high-risk child data; enforcement still declared-only; ADR R21.3. |
+| 8 | Prior sections preserved as history | pass | ADR diff +144/−0 with ⚠ markers at §2/R2/R4/R9/R10/R12/R14/R15 + R22 map; tools.json's 17 deletions are text replacements only, `tools[]` byte-identical (13 unique ids, all declared); schema stays v2; ADR-0027 and prior evidence untouched. |
+
+## 2. Non-blocking assessments
+
+| Item | Assessment | Why acceptable / what to watch |
+|---|---|---|
+| B1 cold-tier boundedness | Accept with M1/M2 action | TTL + caps + compaction are specified and numbers are intentionally open, but cap scope (warm only vs total footprint) and the precedence between `neverDelete/supersede-only` and oldest-first compact must be made explicit before the "no unlimited footprint" claim can be proven. |
+| B2 authoritative store contract | Accept with M1 action | D-233 closes the path and centralization; schema/owner/write entry are implementation concerns. M1 must materialize the file before real agents leave `unknown`. |
+| B3 stale illustrative Q15 strings | Accept | Append-only discipline with `supersedesAsAuthority` markers and R22 closure map; same as T-0027 N4. Do not tidy without a Lead decision. |
+| B4 approver identity | Accept with Q23 action | T-0027 N3 carried into Q23; harmless while unimplemented, pin before the approval-flow task. |
+| B5 no GUI | Accept with gate | Markdown/JSON/diff cannot prove rendering; L5 + L6 mandatory; T-0024's voided closure not reused. |
+| B6 gate sequencing | Accept | Design-lead half only; sibling gates and 验收 L0–L6 separate. Review ≠ acceptance. |
+| B7 R1 gate | Accept with Lead action | No schema bump this round; still record the gate decision for the authority/reason-code semantics change and attach output at implementation. |
+| B8 open-question triage | Accept | Q20–Q23 new; Q16/Q17/V3 carried. All stated in ADR R23 and the note; gated by R24 / 约束. |
+
+## 3. Design blockers
+
+None. All eight requested checks pass at the design/schema/state-semantics level, and the three carried review gaps (N1 group→child derivation, N2 distinct reason codes, V8 two-column four-state restatement) are explicitly closed in R21 / tools.json.
+
+## 4. Notes for Lead (before/at closure)
+
+- **B1** — In M1/M2, define whether `auditMaxRecords`/`auditMaxBytes` bound the warm audit tier only or warm+cold total, and whether compaction applies recursively to the archive; then the `bounded-growth-only` promise is demonstrable. Keep `neverDelete`/supersede-only semantics intact while doing so.
+- **B2** — M1 dispatch must include the `team/agent-bindings.json` schema, owner and centralized write/audit/rollback entry; until then real agents stay `unknown` by design.
+- **B3** — Treat R22 as the closure map for D-233..D-236 vs history; preserve the override-marked old rows and stale illustrative `authoritativeSource` strings.
+- **B4** — Resolve Q23 (who approves vs who executes the programmatic write) before dispatching the approval-flow task.
+- **B5** — At 验收 L5/L6, confirm the two-column four states, the app-wide popover with its five states (`minimized`/`resizable` as Chorus extensions), source transparency and number-free `unknown`/`failed` labels; keep T-0024's closure void.
+- **B6** — Collect the sibling gates (visual-designer, dev-reviewer) and 验收 L0–L6; do not mark T-0028 complete on this verdict.
+- **B7** — Record whether the authority-source / reason-code semantics change needs an R1 gate entry now or at M1/M2, and attach the gate output.
+- **B8** — Close Q20–Q23 before the corresponding implementation tasks; keep Q16/Q17/V3 carried and unresolved.
+
+## 5. Boundary of this verdict
+
+Per `docs/conventions/review-protocol.md` and AGENTS.md, this approves **design compliance only** and does not replace 验收 L0–L6 — especially 验收 L5 (real DSH GUI) and 验收 L6 (user point-check). All 13 registry entries remain `declared`; no tool is proven callable or shown, no binding is proven approved, and the retention/popover/approval lifecycle remain declared designs rather than implemented behaviour. **T-0028 was not marked complete by this review.**
