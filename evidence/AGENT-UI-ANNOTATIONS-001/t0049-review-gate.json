@@ -2,7 +2,12 @@
   "schema": "chorus/design-review-gate/v1",
   "id": "T-0049",
   "decisions": ["D-248", "D-249"],
-  "status": "dev-review-approved-other-reviews-pending",
+  "status": "reviews-complete-rendering-implementation-pending",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0049-dev-reviewer.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0049-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0049-visual-designer.md" }
+  ],
   "implementation": { "commit": "a8e6fcc", "type": "registry-and-design-only" },
   "r1Gates": {
     "pnpm test": "1100 pass",
@@ -28,5 +33,12 @@
     "no product code",
     "R1 gates reproduced in dispatch log and decision index"
   ],
-  "note": "Design-lead and visual-designer reviews pending; rendering implementation and L5/L6 remain outstanding."
+  "nonBlockingNotes": [
+    "ADR R29 evidence section pointer says §3 but section is §4",
+    "R27 prose omits expandsTo though basis includes it",
+    "field order is implicit and remains L6 confirmation",
+    "current markup still renders 7 legacy fields; 5-field rendering requires later L13 replacement",
+    "Lead R1 gates recorded in dispatch log and gate JSON; no product-code change in this task"
+  ],
+  "note": "All reviews approved registry design; rendering implementation and L5/L6 remain outstanding."
 }
