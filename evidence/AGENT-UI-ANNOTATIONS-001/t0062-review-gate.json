@@ -1,0 +1,38 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0062",
+  "decisions": ["D-259", "D-260"],
+  "status": "reviews-complete-l5-l6-outstanding",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0062-dev-reviewer.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0062-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0062-visual-designer.md" }
+  ],
+  "implementation": { "commit": "3f0d9ad" },
+  "gates": {
+    "pnpm test": "161 files / 1164 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; WARN 25 unchanged"
+  },
+  "confirmed": [
+    "agent-tool-region has no border, padding, background or separate margin",
+    "expanded fine items share the same visual level as top-level buttons",
+    "badge visible text is numeric only and positioned as a 16px corner badge",
+    "aria-label preserves full readable group name and count",
+    "no shim; accordion state, aria, focus, capability derivation, vector buttons, Q11, 10-window manager and rAF unchanged",
+    "frozen budgets agent-tools-ui.js 147/182 and shell.css 1988/1989"
+  ],
+  "l6FollowUps": [
+    "badge overhang and spacing at narrow widths",
+    "truncated group-name ellipsis may graze badge",
+    "11px numeral contrast in rendered app",
+    "cross-panel aria-controls id uniqueness"
+  ],
+  "outstanding": [
+    "验收 L5 real Electron blocked by missing CDP target",
+    "验收 L6 user point-check",
+    "Lead closure of D-259/D-260"
+  ],
+  "note": "Review approval is not acceptance."
+}

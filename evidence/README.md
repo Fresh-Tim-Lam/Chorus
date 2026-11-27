@@ -143,6 +143,7 @@
 | [`AGENT-UI-ANNOTATIONS-001/tools-accordion-implementation-blockers-d258.md`](AGENT-UI-ANNOTATIONS-001/tools-accordion-implementation-blockers-d258.md) | D-258 B3–B5 实现前置条件 | D-258 | narrow recheck approved |
 | [`AGENT-UI-ANNOTATIONS-001/t0060-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0060-review-gate.json) | accordion 实现前置与 registry R1 汇总 | D-255/D-256/D-257/D-258 | implementation ready |
 | [`AGENT-UI-ANNOTATIONS-001/t0061-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0061-review-gate.json) | T-0061 三类评审通过，等真机 L5/L6 | D-255/D-256 | reviews complete / L5+L6 pending |
+| [`AGENT-UI-ANNOTATIONS-001/t0062-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0062-review-gate.json) | T-0062 批注修复三类评审通过 | D-259/D-260 | reviews complete / L5+L6 pending |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |
 
