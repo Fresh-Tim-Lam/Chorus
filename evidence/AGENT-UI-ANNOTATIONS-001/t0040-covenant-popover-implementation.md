@@ -60,3 +60,19 @@ Electron 类型本轮健康，未出现 shim，未执行 `pnpm install --offline
 - 最小化态用 `height:42px !important`（38px 头栏 + 2×2px 边框）而非 38px 外框；L6 若要求外框精确 38px 需调整。
 - `核验` 按钮为本地视觉开关（`aria-pressed`），不把任何 tool 升为 runtime-verified；`复制` 使用可选 `navigator.clipboard` 且失败静默，权限受限环境下的行为待 L5 确认。
 - `.arch-popover` 的既有 `z-index:5` 与本次 popover 带无关，未重排；若后续要求全仓 z 值统一，须另立决策（D-240 §14.3「范围」）。
+
+## 6. 行预算更正（T-0041 后视觉复核；append-only，不改写 §1）
+
+> 证据类型：仅证据更正，未改产品代码/CSS/测试/决策/任务状态/索引。§1 表格保持原样，本节以追加方式 supersede 其中过期计数（L13 不原地改写）。
+
+T-0041 后按当前工作树逐文件核验，`content/popover/` 各模块与 `shell.css` 的**当前验证行数**如下：
+
+| 文件 | §1 原记录 | 当前验证（T-0041 后） | 预算 |
+|---|---|---|---|
+| `.../popover/geometry.js` | 156 | **168** | ≤300 |
+| `.../popover/markup.js` | 47 | **48** | ≤300 |
+| `.../popover/controller.js` | 267 | **285** | ≤300 |
+| `.../popover/state.js` | 62 | 62 | ≤300 |
+| `src/desktop/renderer/shell/shell.css` | 1993 | 1993 | ≤1995 棘轮，净 −2 不变 |
+
+结论不变：`geometry.js` 由 156 更正为 168、`markup.js` 由 47 为 48、`controller.js` 由 267 为 285；旧值与新值均为 **≤300**（`state.js` 62 不变），shell.css 仍 1993 ≤1995 且净 −2。L12 单文件 ≤300 行预算结论与 §1 一致，无 re-baseline、无新 G3 debt。§1 中 geometry/markup/controller 的旧计数为 T-0041 前快照，由本节 supersede；更动的增量来自 T-0041 的焦点恢复、`headGradient()` 与正文滚动排除实现。
