@@ -267,3 +267,137 @@ hasPersistent()      = [...registry.values()].some(isPersistent)
 Decision: D-247 以革命式替换（D-237/L13）落地为 ADR-0031 多窗口管理器而非改常量：进程级唯一 portal + keyed registry（windowId=toolId#ordinal；同 toolId 序号递增不复用）+ 逐窗 lifecycle/geometry/state/node/frame/timer/手势/trigger/焦点/颜色/touchSeq；CAPACITY=10（含 minimized），open 决策阶梯为去重激活→回收唯一瞬态预览→显式拒绝（无队列、无 LRU、显式 replaceId 才替换，绝不静默关闭 pinned）；z 只用 D-240 带（普通窗 50、拖拽 60、DOM 移末置顶、49 退役不用）；单一 activeId 管焦点与归还；D-244 推广为逐窗不变式（hover 不触碰任何持久窗，至多一个瞬态预览）；逐窗拖拽/缩放/minimize/close 沿用既有 rAF、3px、260ms、钳制、键盘等价；落点沿用 D-240 §14.1，不新增 content/ 直接 .js、不增 shell.css 行、不碰 D-246 按钮视觉与 D-248 详情字段。本文只设计不实现，L5/L6 由 Lead 组织、Agent 不代替。
 Why: 当前单例（单 state / 单 windowNode / 单 timer / 单手势 / 单触发焦点 / 单色位 / mod8 级联）在结构上只能显示 1 窗，改常量会造成状态串线、悬停误关（重犯 D-244）、焦点错还和 8→10 完全重叠；按 D-237/L13 必须删除单例语义、不留 shim。满窗用显式拒绝+显式替换可保证「用户固定内容不被静默关闭」且行为可测；z 与文件/CSS 预算沿用 D-240 可避免越带与棘轮返工。按 L10 在提交内留 Decision/Why，按验收阶梯 L5/L6 不由 Agent 代替用户点检。
 ```
+
+## 18. D-250 request-changes 修订（T-0050；append-only SUPERSEDES）
+
+> **适用规则**：本节是 D-250 接受 dev-reviewer `request-changes` 后的返工定稿。**append-only**：§1–§17 原文保留为历史；凡与本节冲突，一律以本节为准，并按下面逐条 `SUPERSEDES` 追溯（D-237 / 不变量 L13，不做兼容补丁）。本节**只定设计**：不实现、不关闭 T-0048 / D-247、不代替验收 L0–L6、不授权实现派发。
+> **依据**：`.chorus/reviews/REV-T-0048-dev-reviewer.md`（verdict=request-changes：M1–M6、R1–R5、§5）；`.chorus/reviews/REV-T-0048-design-lead.md`（approve，N1–N5）；`todo/decisions.md` D-250（:244）；`evidence/AGENT-UI-ANNOTATIONS-001/multiwindow-adr-request-changes-d250.md`。
+> **复核基线（2026-11-27 实测）**：`controller.js` 295、`agent-tools-ui.js` 167、`geometry.js` 140、`state.js` 60、`markup.js` 41、`frame.js` 42、`shell.css` 1991、`content/` 直接 `.js` 10/10、`team/tools.json` 13 个工具（足够用不同 toolId 达到 10 窗）。
+
+### 18.1 M1–M6 决议（逐条 SUPERSEDES / resolution）
+
+#### M1 — `forceNew` / `replaceId` 的调用路径
+
+- **SUPERSEDES** §4.1「同 toolId 再次请求默认激活，`forceNew:true` 才开新实例」的**未定调用者**、§5.2 步骤 5c「显式替换只作为调用方 API 能力」的**未定触发**、§15 OQ-2；§13.2 的 L5「显式替换一窗成功」步骤。
+- **决议（Decision）**：**API-only scope**。D-250 不新增 UI 控件、不发明手势（保持 OQ-2 原边界，字形与视觉仍属 D-246）。`forceNew` 与 `replaceId` 是 manager 的公开 API 能力，由 **L5 真实 Electron 会话中的可执行 harness 调用**驱动；API 签名固定为 §5.2 的 `open({ toolId, tool, trigger, intent, ownerId, forceNew?, replaceId? }) -> { ok, action?, id?, reason? }`，其中 `intent:'hover'|'click'`，`tool` 由 harness 从 `team/tools.json` 声明字段提供（无运行时验证声明），`trigger` 可为真实按钮元素。
+- **可执行性（替代「无 UI 路径」）**：实现时在 renderer 安装**唯一**测试缝 `window.__CHORUS_POPOVER__ = () => controller`（一个返回进程唯一 manager facade 的只读访问器，零业务逻辑、不得创建第二个 manager；仅在 URL 带 `chorusTest=1` 时安装）。L5 在**真实 DSH Electron 窗口**以该 URL 打开页面，通过 CDP `Runtime.evaluate` 执行：
+  1. `window.__CHORUS_POPOVER__().open({ toolId:'chorus.decision.create', tool, trigger, intent:'click', ownerId:'l5-bridge', forceNew:true })`；
+  2. `window.__CHORUS_POPOVER__().open({ toolId:'chorus.task', tool, trigger, intent:'click', ownerId:'l5-bridge', replaceId:'chorus.decision.create#1' })`。
+  两次调用即 §13.2「显式替换」步骤的可执行实现；`l5-bridge` 是独立 ownerId，不会被面板 `stop()` 误收。
+- **验收断言（非空洞）**：调用 1 后 `registry.size` 由 N 增为 N+1 且同时存在 `chorus.decision.create#1` 与 `#2`；调用 2 后 `#1` 消失、size 不变、新 id 出现、portal 级 live 文本含「已替换」；未知 `replaceId` 返回 `{ok:false, reason:'no-such-id'}` 且 size 与 DOM 节点数均不变。`open()` 返回确定性 result，禁止「调用成功但什么都没发生」通过。
+
+#### M2 — `ownerId` 贯通与 `stop()` 收口
+
+- **SUPERSEDES** §4.2 `WindowRecord.ownerId` 字段（只声明未贯通）、§10.4「mount `stop()` → 该 ownerId 全部窗」、§11「按 ownerId 收窗」、§12（未列 `agent-tools-ui.js` 编辑项）。
+- **决议**：`mountAgentTools(element, agentId)` 在挂载时生成**进程单调**的 `ownerId = 'tools:' + agentId + ':' + (++mountSeq)`，闭包持有至 `stop()`。
+  - `agent-tools-ui.js:144` 的点击路径改为 `manager.open({ toolId, tool, trigger, intent:'click', ownerId })`；`:150` 的 hover 路径改为 `intent:'hover'` 并带同一 `ownerId`；`:153` 的 `pointerout` 改为 `manager.scheduleHoverClose(ownerId)`（只作用于**本 mount 的**瞬态预览，进一步强化 D-244：一个面板的 hover-out 不得关另一面板的窗）。
+  - `stop()`（`:160–166`）**删除** `popover.hide()`，改为 `manager.closeByOwner(ownerId)`；先注销本 mount 的 click/pointerover/pointerout 监听，再按 ownerId 收窗；触发元素已 detach 则跳过焦点归还。
+  - `hide()` 不再是 mount 清理原语，降为 manager 内部逐窗 close 的实现细节；**不得**在 `agent-tools-ui.js` 中出现任何全局 `hide()` 调用（负向断言）。
+  - 旧 `show(tool, trigger, boolean)` 签名**删除不 shim**（L13）：`open({...})` 是唯一入口，`intent:'hover'` 取代 `transient=true`。
+  - 预算：`agent-tools-ui.js` 167 → 预计 ≤200（上限 300）；pane 测试文件仍 ≤267。
+
+#### M3 — 单例假设测试的显式迁移（保留覆盖 + 非空洞）
+
+- **SUPERSEDES** §13.1（只列新测、未列迁移）、§16「需要重写相关单测」的笼统表述。
+- **决议**：实现任务必须**同提交**重写下表的单例/source-regex 断言；每条都必须保留原有行为覆盖，并把断言落到**接手该职责的新模块**，不得靠删除断言或放宽为「不抛错」过关；沿用 REV-T-0044/0045 的非空洞标准（断言具体值、计数、`reason` 字符串、节点同一性）。
+  
+| 测试 | 必须迁移的断言（现状行号） | 保留的行为覆盖 | 非空洞要求 |
+|---|---|---|---|
+| `t0034-popover-anchor-hover.test.ts`（264） | `:239–241` `windowNode.addEventListener('pointerleave/pointerenter', …)` 与 `render()` 正则 `windowNode = fromMarkup(popoverMarkup(state))` / `place();` → 改为对 `window-node.js` 的逐 record 绑定与 `place(record)` 断言；`:251–256` `window.setTimeout` 计数从 controller 的 1 改为**全 `popover/*.js` 合计恰好 1**（timer 落 `manager.js`），portal `appendChild` 恰好 1、`if (app) return app;` 恰好 1、`app = createPopoverController();` 恰好 1 | 锚点在 open 时捕获、节点替换后 clamp 回写、120ms hover 关闭/取消/重挂、pin/minimize 不受 hover-out 影响 | 计数为具体数字（不是 `≥0`）；对旧实现必须 FAIL |
+| `t0040-popover.test.ts`（256） | `:103–110` `cascadeOffset(9)=0` 的 `%8` 期望改为 `%10` 全序列；`:215–236` `aria-labelledby="cvn-title"` 改为逐窗唯一 id（见 M4）、`aria-live="polite"` 从逐窗 markup 断言改为「portal 恰 1、逐窗 0」（见 M6）；`:239–255` 模块清单加入全部新模块、`shell.css ≤1991` | z 映射、阈值/钳制、键盘/缩放、五态、只读正文脱敏 | `cascadeOffset(1..10)` 十个具体值；id 唯一且等于对应 title 节点 |
+| `t0041-popover-focus-color-scroll.test.ts`（283） | `:171–210` 单窗 `ctrl.show(TOOL, trigger, bool)` 改为 manager `open({…, ownerId})` + 逐 record 焦点；pin 重渲染焦点断言改为**该 record 的头栏** | 点击聚焦本窗头栏、hover 不抢焦点、关闭活动窗归还**本窗** trigger、pin 重渲染焦点不丢；新增：关 A 不把焦点还给 B 的 trigger | 比较具体 `activeElement` 与 `focusCount`；另加 detach trigger 跳过归还 |
+| `t0044-popover-smooth-drag.test.ts`（341） | `:290–291`、`:309–310`、`:323–324` 从 `node.querySelector('[data-testid="cvn-live"]')` 改为读取 **portal 级唯一 live 节点**；断言逐窗 markup 无 live 节点 | rAF 合帧（N moves→1 提交）、末帧 flush、仅写 left/top、帧路径零布局读、3px 阈值、缩放合帧、键盘同步回退 | 拖拽后 live 文本为具体「窗口已移动」，阈值下为 `''`；live 节点总数恰 1 |
+| `t0045-popover-hover-persistence.test.ts`（313） | `:156–250` 的 `isPersistent()` 单例断言改为 `isPersistent(record)` + `hasPersistent()` registry 查询；`:262–289` mount 门控加 ownerId；`:304` 预算加 controller 净减断言 | unpinned/pinned/minimized 在无关 hover 下存活、minimized-hover 不重排、未登记 id 不隐藏、空态预览、预览替换、点击显式替换、verify 全链路负向 | 节点同一性 / markup 不变 / 坐标不变 / `clock.pending===0` / advance(1000) 仍在；新增：A 面板 hover-out 不关 B 面板持久窗 |
+- 迁移后新增负向断言：controller 中不得残留单例字段 `state` / `windowNode` / `timer` / `occupied` / `lastTrigger` / `returnFocus`（L13），也不得残留 `show(tool, trigger, boolean)` 兼容路径。
+- 每个改写/新增测试文件 ≤400 行；若单文件超限按职责拆分（如 `t0050-registry`、`t0050-identity-a11y`、`t0050-cascade`、`t0050-owner`、`t0050-live`），不得靠合并超预算文件规避。
+
+#### M4 — 10 窗标题、DOM id 与 `aria-labelledby`
+
+- **SUPERSEDES** §4.1「`data-window-id` 仅调试、不作权威」（保留权威口径，但 DOM id 现有 a11y 用途）、§4.2 `WindowRecord` 字段表（新增三字段）、§4.3「标题 + ordinal 消歧」的未落实表述、§12/§13.1（未列 markup 改造与断言）。
+- **决议**：`markup.js:25/27/32` 改为逐 record 渲染：
+  - `WindowRecord` 在 open 时一次性分配并生命周期内不变：`titleId`、`windowOrdinal`（见 M5）、`createSeq`（进程单调，保证 DOM id 唯一）。SUPERSEDES §4.2 字段表：这三字段加入记录表；权威仍是 `Map<windowId, WindowRecord>` 的 key，DOM id 只用于显示 / a11y / 测试定位。
+  - 可见标题固定为 `shown(tool.name) + ' #' + ordinal`（例 `bash #2`），**每个窗都显示 ordinal**（不只重复实例），使 3 令牌轮换重复时也可靠消歧（同时闭合 design-lead N2）。
+  - `titleId = 'cvn-title-' + slug(windowId) + '-' + createSeq`，其中 `slug` 把 `[^A-Za-z0-9_-]` 换为 `-`（现行工具 id 含 `.`，如 `chorus.decision.create#2` → `cvn-title-chorus-decision-create-2-<seq>`）；根元素 `aria-labelledby="<titleId>"`，标题 `<span class="cvn-title" id="<titleId>">…</span>`。
+  - **禁止**任何硬编码 `id="cvn-title"` 或 `aria-labelledby="cvn-title"`（负向断言）；10 窗时 10 个 `titleId` 两两不同，且每个 `aria-labelledby` 等于本窗 title 节点的 `id`（不是 first-match）。
+  - 无新增 CSS：`.cvn-title` 现有规则（`shell.css:962`）直接复用。
+
+#### M5 — cascade 调用点修复（不是只改 `%8`）
+
+- **SUPERSEDES** §6「`index` 改为当前持久窗计数 + 1」、§13.1 / t0048 §4「把 `%8` 改 `%10`」的单一函数级口径。
+- **决议**：
+  - `geometry.js:121–123`：`cascadeOffset(index) = WINDOW.CASCADE * (((Math.max(1, n(index)) - 1) % 10))`，产生 1..10 → `0,18,36,54,72,90,108,126,144,162`（最大 162px，仍走 `clampPosition`）。
+  - **调用点**：`controller.js:280` 现传 `occupied.size`（≤3，因只有 3 个身份令牌，`geometry.js:16–19`），只改模数会在第 4 窗起复现重叠。改为传 `record.windowOrdinal` ∈ 1..10：open 时由 `ids.js` 的**最小空闲槽分配器**从当前 registry 已用槽中取 `min k ∈ 1..10` 未占用者，写入 record 并生命周期内不变；`openPosition(rect, size(), viewport(), record.windowOrdinal)`。
+  - 采用最小空闲槽而非「持久窗计数 + 1」：后者在关闭中间窗后会让新窗与既有窗撞槽（例 1..10 关 5 后新窗又取 10）。SUPERSEDES §6 的旧计数口径；仍是确定性级联，**不是**自动避让 / 平铺。
+  - `occupied` 集合只服务颜色轮换，**不得**进入任何位置计算；负向断言：`openPosition` 调用点不含 `occupied.size`，controller 无 `occupied` 单例字段。
+  - **测试 1..10**：`cascadeOffset(1..10)` 十个具体值两两不同；`openPosition(anchor, size, bigViewport, k)` 对 `k=1..10` 产生 10 组不同坐标（用足够大 viewport 避免 clamp 饱和掩盖差异）；集成断言 10 个同时打开的窗拿到 10 个不同 `windowOrdinal` 与不同级联位置。
+
+#### M6 — 单一 portal-level `aria-live`
+
+- **SUPERSEDES** §3.1 中「manager 级 aria-live」的未落地细节、§12（未列 `markup.js:39` 删除）、§13.1（未列 live 节点计数）。
+- **决议**：
+  - manager 创建 portal 时**恰好创建一次** `<span class="cvn-live" data-testid="cvn-live" aria-live="polite"></span>` 作为 portal 直接子节点（复用 `shell.css:976` 的 `.cvn-live`，零 CSS 增长）。
+  - `markup.js:39` 删除逐窗 `<span class="cvn-live" …>`；`popoverMarkup()` 不再输出 `aria-live` / `cvn-live`。
+  - `announce(message)` **只在 manager 上实现**，写上述唯一节点；逐窗拖拽 / 缩放 / 复制 / 满窗拒绝 / 显式替换 / `closeByOwner` 的播报一律经 `manager.announce()`，禁止任何 `node.querySelector('[data-testid="cvn-live"]')` 式逐窗写入（负向断言）。
+  - 验收：10 窗时 portal 下 `[data-testid="cvn-live"]` 计数恰为 1、`.cvn-win [data-testid="cvn-live"]` 计数恰为 0；来自不同窗的播报都落到同一节点。
+
+### 18.2 源码模块分配与行数预算（SUPERSEDES §12）
+
+约 250 行逐窗 DOM / 手势 / 焦点逻辑从 `controller.js` 迁出；**每个新模块 ≤300 行、单一职责**，`controller.js` 自 295 **净减**（L12 棘轮只许减），`shell.css` **不增长**（1991）：
+
+| 模块 | 单一职责 | 迁入 / 内容 | 行数上限 |
+|---|---|---|---|
+| `popover/ids.js`（新） | 身份与槽位分配（纯） | `windowId` 格式化 / 解析、`nextOrdinal` 按 toolId 递增不复用、`windowOrdinal` 最小空闲槽 1..10、`slug()`/`titleId` 生成 | ≤300（约 50） |
+| `popover/registry.js`（新） | 窗口记录与开/关决策（无 DOM） | `Map` + `order[]` + `activeId` + `touchSeq`；§5.2 决策阶梯、`activate` / `close` / `closeByOwner` 的纯判定 | ≤300（约 150） |
+| `popover/window-node.js`（新） | 单个 `.cvn-win` 的 DOM 与焦点 | `createWindowNode(record, ctx)`：建节点、逐窗 listener 绑定/解绑、`place(record)`、`focusHead(record)`、unique title/aria 接线 | ≤300（约 150） |
+| `popover/interactions.js`（新） | 单个窗的指针 / 键盘手势 | 逐窗 drag/resize 快照、3px 阈值、260ms 封印、rAF 调度委托、键盘等价、仅写本窗 left/top/box | ≤300（约 110） |
+| `popover/manager.js`（新） | 进程级编排（生命周期 / 焦点 / 清理 / 播报路由） | 唯一 portal + 唯一 live 节点、创建 record（含 frame/timer/ownerId）、驱动 registry 决策、`announce()`、renderer 卸载清空 | ≤300（约 160） |
+| `popover/controller.js`（存量，295） | 事件 → manager API 的薄适配 + 公开工厂 | 保留 `createPopoverController()` 名称与 `if (app) return app` 工厂语义；不含逐窗 DOM / 手势 / 焦点细节 | **≤180（净减 ≥115）** |
+| `popover/markup.js`（存量，41） | 窗口外壳模板 | 删逐窗 live span；渲染唯一 titleId / 可见 ordinal | ≤300 |
+| `agent-tools-ui.js`（存量，167） | mount 编排 | M2 的 ownerId 贯通 + `closeByOwner` | ≤300（约 200） |
+| `shell.css`（存量，1991） | 样式 | **0 新增行**：`.cvn-live`(:976) / `.cvn-win` z=50、拖拽 60(:955–956) 已存在 | **1991（不增）** |
+
+- **~250 行归属**：主要迁往 `window-node.js`（DOM/焦点约 150）与 `interactions.js`（手势约 110），合计约 260，即评审 R1 所指的那部分；其余决策/编排进入 `ids.js` / `registry.js` / `manager.js`。
+- 新模块不得塞进 `content/` 直接 `.js`（仍 10/10）；不得塞入 `ui/`（16/16 债务）；不得登记新 G3 debt、不得 re-baseline。
+- 实现提交须按 G2 更新 `popover/README.md` 五段语料以索引新模块（本轮设计**不改**该文件；由实现任务承担）；不得发明 `manager.js` 之外的第二个「大杂烩」模块（R2）。
+- 负向断言：`controller.js` 行数 < 295；`shell.css` 行数 ≤1991；`content/` 直接 `.js` = 10。
+
+### 18.3 测试要求（SUPERSEDES §13.1，合并 M3）
+
+1. **新增 — id / 槽位**：`toolId#ordinal` 格式/解析；同 toolId 递增、关闭后不复用；**`windowOrdinal` 1..10 最小空闲槽**（关中间窗后新窗不撞槽）；`titleId` 十窗唯一且 DOM-safe。
+2. **新增 — registry / cap**：10 窗上限、第 11 次 `reason:'cap'`；去重激活不增 ordinal、且 `minimized` 目标还原 `previous` 生命周期（design-lead N4）；仅回收唯一瞬态预览；`replaceId` 未知 id 返回 `no-such-id` 且不改状态；pinned 在 hover / Esc / 外部点击 / 满窗下全存活；10 个显式点击得 10 个持久窗（闭合 design-lead N1）；新增 `replaceId` 成功与 `forceNew` 成功各一例（M1）。
+3. **新增 — cascade（M5）**：`cascadeOffset(1..10)` 具体值；`openPosition` 十组不同坐标；集成断言 10 窗 10 个不同 `windowOrdinal`；负向断言无 `occupied.size` 参与位置。
+4. **新增 — a11y（M4）**：可见标题含 `#ordinal`；10 个 `titleId` 唯一；`aria-labelledby` 等于本窗 title 节点 id；无硬编码 `cvn-title`。
+5. **新增 — live（M6）**：portal 恰 1 个 live 节点、逐窗 0 个；不同窗播报落到同一节点；阈值下文本为 `''`。
+6. **新增 — owner（M2）**：两个 mount 各有 ownerId；`stop()` 只关本 owner 的窗；`closeByOwner` 后其他窗节点仍在；`agent-tools-ui.js` 无全局 `hide()`；`scheduleHoverClose(ownerId)` 只作用本 mount 瞬态窗。
+7. **隔离 / 焦点 / 清理（沿用 §13.1 并多窗化）**：拖 A 不动 B 的 geometry/state/node；minimize/close 非活动窗不动 `activeId` 与焦点；关闭活动窗归还**本窗** trigger，detach trigger 跳过；close 幂等释放 timer/frame/capture/node/order；DOM 顺序 == `order`、普通窗 z=50、拖拽 60、源码无 `49` / 无无界 z 公式。
+8. **迁移**：按 §18.1-M3 表逐文件重写 t0034 / t0040 / t0041 / t0044 / t0045；保留原覆盖与非空洞标准；新增 L13 负向断言。
+9. **预算**：每个新模块 ≤300、每个测试文件 ≤400、`controller.js` <295、`shell.css` ≤1991、`content/` 直接 `.js` = 10。
+
+### 18.4 验收 L5 / L6 更新（SUPERSEDES §13.2 / §13.3）
+
+- **验收 L5（Lead 亲跑，真实 DSH Electron；mock ≠ 真实会话）**
+  - 步骤 1–9 沿用 §13.2；**「显式替换一窗成功」改写为 §18.1-M1 的可执行 bridge 调用**（`forceNew` + `replaceId`），并断言 result / registry size / id / live 文本；新增 `ownerId` 双 mount 场景（关一面板只收本面板窗）。
+  - 新增可断言项：10 窗 10 个可见 `#ordinal`、10 个唯一 `aria-labelledby`、portal live 节点恰 1；10 窗级联坐标经 `windowOrdinal` 1..10 分布（不重叠到完全重合）。
+  - 性能门禁用语按 D-243 **四项逐条列出**（闭合 design-lead N5）：compositor 帧源、≥120 moves/s（真实轨迹记录实际值）、p95 ≤16.7ms、>50ms long task = 0、连续丢帧 ≤2、**窗口位置相对指针偏差 ≤1 帧**；固定环境记录 Electron 版本 / DPR / 窗口尺寸 / 刷新率，不跨设备比较。
+  - 门禁 L0 typecheck、L1 test、`pnpm check`（G3）、L4 build 由 Lead 亲跑并贴输出；本 ADR 不代替。
+- **验收 L6（用户点检，Agent 不得代替）**
+  - 沿用 §13.3；补充确认：每窗标题带序号可区分（3 色重复时）、满窗拒绝提示可理解、显式替换不是静默关闭已固定窗。
+  - OQ-1 / OQ-3 / OQ-5 / OQ-6 / OQ-7 仍按 §15 待 L6；**OQ-2 由本修订收口为「API-only，L5 经 bridge，UI 触发另案」**（见 §18.5），不再作为实现前阻塞。
+  - 否决/确认只写 `evidence/` 与 `todo/plan.md`；D-239 未关闭前 T-0035 L6 仍记失败；本修订**不关闭** D-247 / T-0048 / D-250。
+
+### 18.5 OQ 与精度项收口（SUPERSEDES §15 OQ-2；承接 design-lead N1–N5）
+
+- **OQ-2**：由 OPEN → **RESOLVED（D-250 / T-0050）**：API-only scope；`forceNew` / `replaceId` 由 manager 暴露，L5 经 `window.__CHORUS_POPOVER__` 可执行；UI 控件/手势不在 D-250 范围（D-246 另案）。
+- **design-lead N1**：SUPERSEDES §5.1「持久窗最多 9 个」→ 条件式「**当且仅当存在唯一瞬态预览时持久窗 ≤9**；10 个显式点击可得 10 个持久窗」（已由 §18.3-2 的 10 持久窗用例固定）。
+- **design-lead N2**：由 M4 的「每窗可见 `#ordinal` + 唯一 `titleId`」闭合。
+- **design-lead N3**：SUPERSEDES §8 把 `activeId` 同时说成「最上层」与「键盘焦点属主」→ 定义为**最上层 / 最后激活的窗**，是 Esc / 外部点击目标；键盘焦点跟随原生点击与逐 record 的 `returnFocus`，pointerdown 只置顶不抢焦点。
+- **design-lead N4**：SUPERSEDES §5.2 步骤 2 去重激活的未定语义 → 若目标窗 `minimized`，**先还原到 `previous` 生命周期**（`state.js:45–48` 的 minimize reducer 已保存 `previous`），再置顶 / 刷新正文 / 必要时聚焦头栏；不得只留下 42px 折叠头栏。已由 §18.3-2 的去重激活用例固定。
+- **design-lead N5**：由 §18.4 的四项 D-243 指标逐条列出闭合。
+- **保留 OPEN / 边界观察**：OQ-1 / OQ-4 / OQ-7（Q2 跨进程持久化保持 OPEN）；**dev-reviewer N3**（拖拽期间若另一窗被 `activate()` 并 `appendChild`，拖拽窗释放后落到其下方）按 §10.1 单指针规则作为 L5 边界观察项，本轮不新增规则。
+
+### 18.6 决策留痕（L10）
+
+```
+Decision: T-0050/D-250 以 append-only SUPERSEDES 修订 ADR-0031，逐条闭合 dev-reviewer 的 M1–M6：M1 选 API-only scope，forceNew/replaceId 保持 manager API，经真实 Electron 的 window.__CHORUS_POPOVER__ 测试缝给出可执行 L5 步骤并断言 result/size/id/live；M2 ownerId 从 mount 贯通到 open/scheduleHoverClose，stop() 改 closeByOwner() 且删除全局 hide() 与旧 show 三元签名；M3 显式迁移 t0034/t0040/t0041/t0044/t0045 的单例/source-regex 断言并保留行为覆盖与非空洞标准；M4 每窗可见 #ordinal、titleId=slug(windowId)+createSeq 且 aria-labelledby 逐窗唯一，禁硬编码 cvn-title；M5 cascade 同时改 geometry 模数 10 与调用点 windowOrdinal（最小空闲槽 1..10），弃 occupied.size，测 1..10；M6 单一 portal-level aria-live，删逐窗 live span，announce 只走 manager。源码分配：约 250 行逐窗 DOM/手势/焦点迁至新 window-node.js(≈150)/interactions.js(≈110)，另建 ids.js/registry.js/manager.js，每个 ≤300 且单一职责；controller.js 自 295 净减至 ≤180，shell.css 保持 1991 不增，content/ 直接 .js 仍 10/10。新增测试要求与 L5/L6 更新（含 D-243 四指标 verbatim、OQ-2 收口为 API-only）。本轮只改 ADR 与 D-250 证据两文件，不实现、不关闭任务或决策。
+Why: dev-reviewer 已判架构可行但这些缺口会阻塞一次性实现派发：无调用路径会让 L5 显式替换步骤无法执行、ownerId 未贯通会让面板卸载误关或泄漏、单例测试不改会让 L1 立刻失败、重复 cvn-title 与逐窗 live 是真实 a11y 缺陷、只改 cascade 模数会被 occupied.size≤3 掩盖重叠、controller 295/300 无余量且未说明 250 行去向会违反 L12 棘轮。按 D-237/L13 用显式 SUPERSEDES（非补丁/非双语义）固化修订，按 L10 在提交内留 Decision/Why；验收 L5（Lead 真实会话、bridge 可执行、D-243 四指标）与 L6（用户点检，Agent 不代替）不由本设计代替。
+```
