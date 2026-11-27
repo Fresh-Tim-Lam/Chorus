@@ -1164,3 +1164,7 @@
 {"ts":"2026-11-27T09:41:39.5411220Z","actor":"lead","phase":"lead-verdict","target":"design-lead","task":"T-0056","verdict":"approve","evidence":[".chorus/reviews/REV-T-0056-design-lead.md"],"desc":"C1-C5 implementation recheck approved; Q12 design condition discharged; L5/L6 remain"}
 {"ts":"2026-11-27T11:13:57.6454594Z","actor":"lead","phase":"lead-verdict","target":"user","desc":"User rejected two-column tools UI and fine-grained capability label; D-255/D-256 recorded"}
 {"ts":"2026-11-27T11:13:57.6565061Z","actor":"lead","phase":"lead-spawn","target":"product-architect","task":"T-0057","mode":"standard","desc":"Revise tools accordion and capability group ADRs per D-255/D-256"}
+{"ts":"2026-11-27T11:18:57.0802805Z","actor":"lead","phase":"lead-verdict","target":"user","desc":"D-257 rules tools.json stale fields must be rewritten under R1 before accordion implementation"}
+{"ts":"2026-11-27T11:18:57.0914955Z","actor":"lead","phase":"lead-spawn","target":"team-architect","task":"T-0058","mode":"standard","desc":"Sync tools registry current fields to D-255/D-256 under R1"}
+{"ts":"2026-11-27T11:18:57.0914955Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0057","mode":"mechanical","desc":"Review tools accordion and capability ADR revisions"}
+{"ts":"2026-11-27T11:18:57.0914955Z","actor":"lead","phase":"lead-spawn","target":"dev-reviewer","task":"T-0057","mode":"mechanical","desc":"Review feasibility of accordion and group capability ADR revisions"}
