@@ -88,17 +88,20 @@ describe('T-0031 / D-256 single-container accordion behavior', () => {
     expect((markup.match(/data-testid="agent-tool-group"/g) ?? []).length).toBe(1);
     expect((markup.match(/data-testid="agent-tool-item"/g) ?? []).length).toBe(3); // 1 top-level tool + 2 fine leaves
     expect(markup).toContain('data-tool-id="primitive.read"');
-    expect(markup).toMatch(/data-testid="agent-tool-group"[^>]*aria-expanded="false"[^>]*aria-controls="agent-tools-region-1"/);
-    expect(markup).toMatch(/id="agent-tools-region-1"[^>]*hidden>/);
+    expect(markup).toMatch(/data-testid="agent-tool-group"[^>]*aria-expanded="false"[^>]*aria-controls="agent-tools-region-1-0 agent-tools-region-1-1"/);
+    expect(markup).toContain('id="agent-tools-region-1-0"');
+    expect(markup).toContain('id="agent-tools-region-1-1"');
     expect(markup).not.toMatch(/data-testid="agent-tools-right">[^<]*data-tool-id/);
   });
 
-  it('emits fine items only inside a group region, each with a stable tool id', () => {
+  it('emits fine items as hidden direct buttons, each with a stable tool id', () => {
     const group = groupModel(view, registry).find((g: any) => g.id === 'chorus.evidence');
     const items = groupItemsMarkup(group, registry);
     expect(items).toContain('data-tool-id="chorus.evidence.read"');
     expect(items).toContain('data-tool-id="chorus.evidence.append"');
     expect(items).not.toContain('data-tool-group');
+    expect(items).not.toContain('<div');
+    expect(items).toContain('data-tool-region="chorus.evidence"');
     expect(groupItemsMarkup(undefined, registry)).toBe('');
   });
 
@@ -261,19 +264,19 @@ describe('T-0061 / D-256 accordion state, aria and focus (R35)', () => {
   });
   const fakeHost = () => {
     const groupButtons = groups.map((g: any) => fakeNode({ 'data-tool-group': g.id, 'aria-expanded': 'false' }));
-    const regions = groups.map((g: any) => fakeNode({ 'data-tool-region': g.id }));
+    const fineButtons = groups.flatMap((g: any) => g.granularity === 'atomic' ? [] : g.leaves.map((id: string) => fakeNode({ 'data-tool-id': id, 'data-tool-region': g.id })));
     const toolButtons = [fakeNode({ 'data-tool-id': 'primitive.read' })];
     const host = {
       querySelectorAll(selector: string) {
-        if (selector === '[data-tool-region]') return regions;
+        if (selector === '[data-tool-region]') return fineButtons;
         if (selector === '[data-tool-group]') return groupButtons;
-        if (selector === '[data-tool-group], [data-tool-id]') return [...groupButtons, ...toolButtons];
+        if (selector === '[data-tool-group], [data-tool-id]') return [...groupButtons, ...toolButtons, ...fineButtons];
         return [];
       },
-      contains: (node: any) => [...groupButtons, ...regions, ...toolButtons].includes(node),
+      contains: (node: any) => [...groupButtons, ...fineButtons, ...toolButtons].includes(node),
       focus() { (this as any).focused = true; },
     };
-    return { host, groupButtons, regions, toolButtons };
+    return { host, groupButtons, fineButtons, toolButtons };
   };
   const at = (id: string) => groups.findIndex((g: any) => g.id === id);
 
@@ -287,10 +290,11 @@ describe('T-0061 / D-256 accordion state, aria and focus (R35)', () => {
     // D-260: visible badge is numeric only; the full readable count stays in aria-label.
     expect(markup).toContain('<span class="agent-tool-badge" aria-hidden="true">2</span>');
     expect(markup).not.toMatch(/class="agent-tool-badge"[^>]*>\d+\s*项/);
-    expect((markup.match(/class="agent-tool-region"/g) ?? []).length).toBe(2);
-    expect((markup.match(/ hidden>/g) ?? []).length).toBe(2);
-    expect(markup).toContain('id="agent-tools-region-1"');
-    expect(markup).toContain('id="agent-tools-region-2"');
+    expect(markup).not.toContain('<div id="agent-tools-region');
+    expect((markup.match(/class="agent-tool-item agent-tool-fine"/g) ?? []).length).toBe(3);
+    expect((markup.match(/ hidden title=/g) ?? []).length).toBe(3);
+    expect(markup).toContain('id="agent-tools-region-1-0"');
+    expect(markup).toContain('id="agent-tools-region-2-0"');
   });
 
   it('switching groups expands one, collapses the other, and a same-group click collapses', () => {
@@ -298,31 +302,32 @@ describe('T-0061 / D-256 accordion state, aria and focus (R35)', () => {
     (globalThis as any).document = { activeElement: null };
     try {
       const state = createAccordionState();
-      const { host, groupButtons, regions } = fakeHost();
+      const { host, groupButtons, fineButtons } = fakeHost();
+      const fineOf = (id: string) => fineButtons.filter((n: any) => n.getAttribute('data-tool-region') === id);
       toggleGroup(host as any, state, 'chorus.evidence');
       expect(state.expandedGroupId).toBe('chorus.evidence');
       expect(groupButtons[at('chorus.evidence')].getAttribute('aria-expanded')).toBe('true');
-      expect(regions[at('chorus.evidence')].hidden).toBe(false);
-      expect(regions[at('chorus.task')].hidden).toBe(true);
+      expect(fineOf('chorus.evidence').every((n: any) => !n.hidden)).toBe(true);
+      expect(fineOf('chorus.task').every((n: any) => n.hidden)).toBe(true);
       toggleGroup(host as any, state, 'chorus.task');
       expect(state.expandedGroupId).toBe('chorus.task');
-      expect(regions[at('chorus.evidence')].hidden).toBe(true);
-      expect(regions[at('chorus.task')].hidden).toBe(false);
+      expect(fineOf('chorus.evidence').every((n: any) => n.hidden)).toBe(true);
+      expect(fineOf('chorus.task').every((n: any) => !n.hidden)).toBe(true);
       toggleGroup(host as any, state, 'chorus.task');
       expect(state.expandedGroupId).toBeNull();
-      expect(regions[at('chorus.task')].hidden).toBe(true);
+      expect(fineOf('chorus.task').every((n: any) => n.hidden)).toBe(true);
     } finally {
       (globalThis as any).document = original;
     }
   });
 
-  it('moves focus out of a collapsing region and restores it after a whole-pane repaint', () => {
+  it('moves focus out of a collapsing button set and restores it after a whole-pane repaint', () => {
     const original = globalThis.document;
     (globalThis as any).document = { activeElement: null };
     try {
       const state = createAccordionState();
-      const { host, groupButtons, regions } = fakeHost();
-      (globalThis.document as any).activeElement = regions[at('chorus.evidence')];
+      const { host, groupButtons, fineButtons } = fakeHost();
+      (globalThis.document as any).activeElement = fineButtons.find((n: any) => n.getAttribute('data-tool-region') === 'chorus.evidence');
       toggleGroup(host as any, state, 'chorus.task');
       expect((globalThis.document as any).activeElement).toBe(groupButtons[at('chorus.evidence')]);
       expect(groupButtons[at('chorus.evidence')].focused).toBe(true);
@@ -342,7 +347,7 @@ describe('T-0061 / D-256 accordion state, aria and focus (R35)', () => {
     const src = read('src/desktop/renderer/shell/content/popover/tools/accordion.js');
     expect(src).not.toContain('innerHTML');
     expect(src).toContain("setAttribute('aria-expanded'");
-    expect(src).toContain('region.hidden');
+    expect(src).toContain('node.hidden = !open');
     const ui = read(MODULE);
     for (const stale of ['agent-tools-columns', 'agent-tools-left', 'agent-tools-right', 'querySelector(\'[data-testid="agent-tools-right"]\')']) {
       expect(ui).not.toContain(stale);
@@ -363,11 +368,9 @@ describe('T-0031 / wiring, CSS and line budgets (L12)', () => {
   it('pins the two-column deletion and the Chorus-native popover baseline without growing the ratchet', () => {
     const css = read(CSS);
     for (const stale of ['agent-tools-columns', 'agent-tools-left', 'agent-tools-right']) expect(css).not.toContain(stale);
-    expect(css).toContain('.agent-tool-region[hidden] { display: none; }');
+    expect(css).not.toContain('agent-tool-region');
+    expect(css).toContain('.agent-tool-item[hidden] { display: none; }');
     expect(css).toContain('.agent-tool-badge');
-    // D-259: the semantic region carries no border/background/indentation/standalone margin.
-    expect(css).toMatch(/\.agent-tool-region\s*\{\s*margin:\s*0;\s*padding:\s*0;\s*border:\s*0;\s*\}/);
-    expect(css).not.toMatch(/\.agent-tool-region\s*\{[^}]*(border-left|padding-left|background)/);
     // D-260: numeric corner badge, not a text pill.
     expect(css).toMatch(/\.agent-tool-badge\s*\{[^}]*position:\s*absolute[^}]*\}/);
     expect(css).not.toMatch(/\.agent-tool-badge\s*\{[^}]*margin-left/);
