@@ -59,9 +59,9 @@ describe('T-0032 / D-237 + L13: revolutionary removal of the role-owned module',
   });
 
   it('line budgets stay within the ratchet', () => {
-    expect(lineCount('src/desktop/renderer/shell/content/agent-tools-ui.js')).toBeLessThanOrEqual(300);
+    expect(lineCount('src/desktop/renderer/shell/content/agent-tools-ui.js')).toBeLessThanOrEqual(182);
     expect(lineCount(JS)).toBeLessThanOrEqual(267);
-    expect(lineCount(CSS)).toBeLessThanOrEqual(1995);
+    expect(lineCount(CSS)).toBeLessThanOrEqual(1989);
     expect(lineCount('tests/unit/t0024-agent-tools-display.test.ts')).toBeLessThanOrEqual(400);
   });
 });

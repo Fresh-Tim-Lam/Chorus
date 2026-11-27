@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -9,6 +9,9 @@ import {
   POPOVER_STATE, HOVER_CLOSE_MS, buildToolsView, groupModel, countTools, countLabel,
   agentToolsUiMarkup, groupItemsMarkup, agentToolsPlaceholderMarkup, toolDetailMarkup,
 } from '../../src/desktop/renderer/shell/content/agent-tools-ui.js';
+import {
+  createAccordionState, accordionMarkup, toggleGroup, focusSnapshot, restoreFocus,
+} from '../../src/desktop/renderer/shell/content/popover/tools/accordion.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (file: string): string => readFileSync(path.join(repoRoot, file), 'utf8');
@@ -26,7 +29,7 @@ const approve = (id: string) => ({ state: 'approved', decisionRef: `test/decisio
 const presentView = (toolIds: string[], approvals: Record<string, any> = {}) => buildToolsView(AGENT_ID, { store: binding({ toolIds, approvals }), registry });
 
 describe('T-0031 / D-234 count semantics', () => {
-  it('derives Tools.3.4 from the D-234 example (3 left groups, 4 deduped leaves)', () => {
+  it('derives Tools.3.4 from the D-234 example (3 top-level buttons, 4 deduped leaves)', () => {
     const view = presentView(['primitive.read', 'chorus.evidence', 'chorus.task.create'], { 'chorus.task.create': approve('chorus.task.create') });
     expect(view.state).toBe(BINDING_STATE.PRESENT);
     expect(groupModel(view, registry).map((g: any) => g.id)).toEqual(['primitive.read', 'chorus.evidence', 'chorus.task']);
@@ -72,21 +75,25 @@ describe('T-0031 / D-234 count semantics', () => {
   });
 });
 
-describe('T-0031 / D-229 two-column behavior', () => {
+describe('T-0031 / D-256 single-container accordion behavior', () => {
   const view = presentView(['primitive.read', 'chorus.evidence']);
   const markup = agentToolsUiMarkup(view, registry);
 
-  it('renders left groups and an initially empty right column', () => {
+  it('renders top-level group/tool buttons in one container, regions collapsed by default', () => {
     expect(markup).toContain('data-tools-state="present"');
-    expect(markup).toContain('data-testid="agent-tools-columns"');
-    expect(markup).toContain('data-testid="agent-tools-left"');
-    expect(markup).toContain('data-testid="agent-tools-groups"');
-    expect(markup).toMatch(/data-testid="agent-tools-right"><\/div>/);
+    for (const stale of ['agent-tools-columns', 'agent-tools-left', 'agent-tools-right', 'agent-tools-groups']) {
+      expect(markup).not.toContain(stale);
+    }
+    expect(markup).toContain('data-testid="agent-tool-buttons"');
+    expect((markup.match(/data-testid="agent-tool-group"/g) ?? []).length).toBe(1);
+    expect((markup.match(/data-testid="agent-tool-item"/g) ?? []).length).toBe(3); // 1 top-level tool + 2 fine leaves
+    expect(markup).toContain('data-tool-id="primitive.read"');
+    expect(markup).toMatch(/data-testid="agent-tool-group"[^>]*aria-expanded="false"[^>]*aria-controls="agent-tools-region-1"/);
+    expect(markup).toMatch(/id="agent-tools-region-1"[^>]*hidden>/);
     expect(markup).not.toMatch(/data-testid="agent-tools-right">[^<]*data-tool-id/);
-    expect((markup.match(/data-testid="agent-tool-group"/g) ?? []).length).toBe(2);
   });
 
-  it('emits fine items only for a clicked group, each with a stable tool id', () => {
+  it('emits fine items only inside a group region, each with a stable tool id', () => {
     const group = groupModel(view, registry).find((g: any) => g.id === 'chorus.evidence');
     const items = groupItemsMarkup(group, registry);
     expect(items).toContain('data-tool-id="chorus.evidence.read"');
@@ -95,7 +102,7 @@ describe('T-0031 / D-229 two-column behavior', () => {
     expect(groupItemsMarkup(undefined, registry)).toBe('');
   });
 
-  it('never emits clickable tool items in a non-present state', () => {
+  it('never emits clickable tool items or two-column carriers in a non-present state', () => {
     for (const input of [
       buildToolsView(AGENT_ID, { store, registry }),
       buildToolsView(AGENT_ID, { store: binding({ toolIds: [] }), registry }),
@@ -104,6 +111,8 @@ describe('T-0031 / D-229 two-column behavior', () => {
       const rendered = agentToolsUiMarkup(input, registry);
       expect(rendered).not.toContain('data-tool-id');
       expect(rendered).not.toContain('data-tool-group');
+      expect(rendered).not.toContain('agent-tools-columns');
+      expect(rendered).not.toContain('agent-tools-right');
     }
   });
 
@@ -112,6 +121,7 @@ describe('T-0031 / D-229 two-column behavior', () => {
     expect(agentToolsUiMarkup(crafted, registry)).not.toContain('<img');
     expect(agentToolsPlaceholderMarkup()).toContain('data-testid="agent-tools-failed"');
     expect(agentToolsPlaceholderMarkup()).toContain('工具读取中…');
+    expect(agentToolsPlaceholderMarkup()).not.toContain('agent-tools-columns');
   });
 });
 
@@ -144,7 +154,7 @@ describe('T-0031 / R21.2 six reason codes and state exclusivity', () => {
     expect(cases[5].message).toBe('绑定已撤销');
   });
 
-  it('shows the reason in the right column without fabricating a tool or a numeric count', () => {
+  it('shows the reason in the single container without fabricating a tool or a numeric count', () => {
     const rendered = agentToolsUiMarkup(cases[1], registry);
     expect(rendered).toContain('data-testid="agent-tools-reason"');
     expect(rendered).toContain(REASON_DISPLAY.BINDING_ABSENT);
@@ -237,6 +247,106 @@ describe('T-0031/D-236 / read-only popover delegated to content/popover (T-0040)
   });
 });
 
+describe('T-0061 / D-256 accordion state, aria and focus (R35)', () => {
+  const view = presentView(['primitive.read', 'chorus.evidence', 'chorus.task.create'], {
+    'chorus.task.create': approve('chorus.task.create'),
+  });
+  const groups = groupModel(view, registry);
+  const fakeNode = (attrs: Record<string, string>) => ({
+    attrs, hidden: false, focused: false,
+    getAttribute(name: string) { return this.attrs[name] ?? null; },
+    setAttribute(name: string, value: string) { this.attrs[name] = value; },
+    contains(other: any) { return other === this; },
+    focus() { this.focused = true; if (globalThis.document) (globalThis.document as any).activeElement = this; },
+  });
+  const fakeHost = () => {
+    const groupButtons = groups.map((g: any) => fakeNode({ 'data-tool-group': g.id, 'aria-expanded': 'false' }));
+    const regions = groups.map((g: any) => fakeNode({ 'data-tool-region': g.id }));
+    const toolButtons = [fakeNode({ 'data-tool-id': 'primitive.read' })];
+    const host = {
+      querySelectorAll(selector: string) {
+        if (selector === '[data-tool-region]') return regions;
+        if (selector === '[data-tool-group]') return groupButtons;
+        if (selector === '[data-tool-group], [data-tool-id]') return [...groupButtons, ...toolButtons];
+        return [];
+      },
+      contains: (node: any) => [...groupButtons, ...regions, ...toolButtons].includes(node),
+      focus() { (this as any).focused = true; },
+    };
+    return { host, groupButtons, regions, toolButtons };
+  };
+  const at = (id: string) => groups.findIndex((g: any) => g.id === id);
+
+  it('starts fully collapsed with D-234 leaf-count badges and unique controlled regions', () => {
+    const state = createAccordionState();
+    expect(state.expandedGroupId).toBeNull();
+    const markup = accordionMarkup(groups, registry, state);
+    expect(markup).not.toContain('aria-expanded="true"');
+    expect(markup).toContain('aria-label="evidence，2 项"');
+    expect(markup).toContain('aria-label="task，1 项"');
+    expect((markup.match(/class="agent-tool-region"/g) ?? []).length).toBe(2);
+    expect((markup.match(/ hidden>/g) ?? []).length).toBe(2);
+    expect(markup).toContain('id="agent-tools-region-1"');
+    expect(markup).toContain('id="agent-tools-region-2"');
+  });
+
+  it('switching groups expands one, collapses the other, and a same-group click collapses', () => {
+    const original = globalThis.document;
+    (globalThis as any).document = { activeElement: null };
+    try {
+      const state = createAccordionState();
+      const { host, groupButtons, regions } = fakeHost();
+      toggleGroup(host as any, state, 'chorus.evidence');
+      expect(state.expandedGroupId).toBe('chorus.evidence');
+      expect(groupButtons[at('chorus.evidence')].getAttribute('aria-expanded')).toBe('true');
+      expect(regions[at('chorus.evidence')].hidden).toBe(false);
+      expect(regions[at('chorus.task')].hidden).toBe(true);
+      toggleGroup(host as any, state, 'chorus.task');
+      expect(state.expandedGroupId).toBe('chorus.task');
+      expect(regions[at('chorus.evidence')].hidden).toBe(true);
+      expect(regions[at('chorus.task')].hidden).toBe(false);
+      toggleGroup(host as any, state, 'chorus.task');
+      expect(state.expandedGroupId).toBeNull();
+      expect(regions[at('chorus.task')].hidden).toBe(true);
+    } finally {
+      (globalThis as any).document = original;
+    }
+  });
+
+  it('moves focus out of a collapsing region and restores it after a whole-pane repaint', () => {
+    const original = globalThis.document;
+    (globalThis as any).document = { activeElement: null };
+    try {
+      const state = createAccordionState();
+      const { host, groupButtons, regions } = fakeHost();
+      (globalThis.document as any).activeElement = regions[at('chorus.evidence')];
+      toggleGroup(host as any, state, 'chorus.task');
+      expect((globalThis.document as any).activeElement).toBe(groupButtons[at('chorus.evidence')]);
+      expect(groupButtons[at('chorus.evidence')].focused).toBe(true);
+
+      (globalThis.document as any).activeElement = groupButtons[at('chorus.task')];
+      const snapshot = focusSnapshot(host as any);
+      expect(snapshot).toEqual({ group: 'chorus.task', tool: null });
+      (globalThis.document as any).activeElement = null;
+      restoreFocus(host as any, snapshot);
+      expect(groupButtons[at('chorus.task')].focused).toBe(true);
+    } finally {
+      (globalThis as any).document = original;
+    }
+  });
+
+  it('toggles surgically: no innerHTML repaint and no right-column write path', () => {
+    const src = read('src/desktop/renderer/shell/content/popover/tools/accordion.js');
+    expect(src).not.toContain('innerHTML');
+    expect(src).toContain("setAttribute('aria-expanded'");
+    expect(src).toContain('region.hidden');
+    const ui = read(MODULE);
+    for (const stale of ['agent-tools-columns', 'agent-tools-left', 'agent-tools-right', 'querySelector(\'[data-testid="agent-tools-right"]\')']) {
+      expect(ui).not.toContain(stale);
+    }
+  });
+});
+
 describe('T-0031 / wiring, CSS and line budgets (L12)', () => {
   it('wires the resolver module into the overview pane exactly once and tears it down', () => {
     const pane = read(PANE);
@@ -247,10 +357,11 @@ describe('T-0031 / wiring, CSS and line budgets (L12)', () => {
     expect(pane.indexOf('${agentToolsPlaceholderMarkup()}')).toBe(pane.lastIndexOf('${agentToolsPlaceholderMarkup()}'));
   });
 
-  it('pins the two-column CSS and the Chorus-native popover baseline without growing the ratchet', () => {
+  it('pins the two-column deletion and the Chorus-native popover baseline without growing the ratchet', () => {
     const css = read(CSS);
-    expect(css).toMatch(/\.agent-tools-columns\s*\{[^}]*display:\s*grid/);
-    expect(css).toMatch(/\.agent-tools-right:empty\s*\{[^}]*display:\s*none/);
+    for (const stale of ['agent-tools-columns', 'agent-tools-left', 'agent-tools-right']) expect(css).not.toContain(stale);
+    expect(css).toContain('.agent-tool-region[hidden] { display: none; }');
+    expect(css).toContain('.agent-tool-badge');
     expect(css).toMatch(/\.cvn-win\s*\{[^}]*position:\s*fixed[^}]*z-index:\s*50[^}]*width:\s*calc\(var\(--space-12\)\s*\*\s*10\)/);
     expect(css).toMatch(/\.cvn-win\[data-dragging="true"\]\s*\{[^}]*z-index:\s*60/);
     expect(css).not.toMatch(/z-index:\s*49/); // guide band retired (ADR §15.2)
@@ -259,10 +370,18 @@ describe('T-0031 / wiring, CSS and line budgets (L12)', () => {
     expect(css).not.toContain('resize: both');
   });
 
-  it('new module ≤300, pane ≤267, shell.css ≤1995, this test ≤400', () => {
-    expect(lineCount(MODULE)).toBeLessThanOrEqual(300);
+  it('frozen budgets: module ≤182, pane ≤267, shell.css ≤1989, this test ≤400; no stale literals', () => {
+    expect(lineCount(MODULE)).toBeLessThanOrEqual(182);
     expect(lineCount(PANE)).toBeLessThanOrEqual(267);
-    expect(lineCount(CSS)).toBeLessThanOrEqual(1995);
+    expect(lineCount(CSS)).toBeLessThanOrEqual(1989);
     expect(lineCount('tests/unit/t0031-agent-tools-ui.test.ts')).toBeLessThanOrEqual(400);
+    const staleModule = String(30) + '0';
+    const staleCss = ['199' + '5', '199' + '1'];
+    for (const file of readdirSync(path.join(repoRoot, 'tests/unit')).filter((name) => name.endsWith('.test.ts'))) {
+      const src = read(`tests/unit/${file}`);
+      for (const token of staleCss) expect(src, file).not.toContain(token);
+      expect(src, file).not.toContain(`agent-tools-ui.js')).toBeLessThanOrEqual(${staleModule})`);
+      expect(src, file).not.toMatch(new RegExp(`lineCount\\(MODULE\\)\\).toBeLessThanOrEqual\\(${staleModule}\\)`));
+    }
   });
 });

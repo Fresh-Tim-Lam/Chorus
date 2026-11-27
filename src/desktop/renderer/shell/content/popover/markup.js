@@ -55,14 +55,15 @@ const riskMeaning = (tool) => {
  */
 const DECLARED_FIELDS = Object.freeze([
   ['工具作用', (tool) => tool?.description],
-  ['能力类别', (tool) => list(tool?.tags?.capability)],
+  // D-255 / R37: renderer-only derived group label; tags.capability is never a fallback here.
+  ['能力类别', (_tool, derived) => derived],
   ['agent 用法（声明）', (tool) => tool?.usage?.text],
   ['风险含义', riskMeaning],
   ['证据/出处', (tool) => redactEvidencePath(tool?.evidenceRef)],
 ]);
 
-export function toolDetailMarkup(tool) {
-  const fields = DECLARED_FIELDS.map(([label, read]) => [label, read(tool)]);
+export function toolDetailMarkup(tool, derived) {
+  const fields = DECLARED_FIELDS.map(([label, read]) => [label, read(tool, derived)]);
   return `<div class="cvn-body" data-testid="agent-tool-detail-body">${fields.map(([label, value]) => `<div class="cvn-kv"><span>${escapeHtml(label)}</span><strong>${escapeHtml(shown(value))}</strong></div>`).join('')}</div>`;
 }
 
@@ -92,7 +93,7 @@ export function popoverMarkup(record) {
     <button class="cvn-btn" type="button" data-popover-action="minimize" aria-expanded="${!minimized}" aria-label="${minimized ? '还原' : '最小化'}" title="${minimized ? '还原' : '最小化'}">${vectorIcon(minimized ? 'popover-restore' : 'popover-minimize', 16)}</button>
     <button class="cvn-btn cvn-close" type="button" data-popover-action="close" aria-label="关闭" title="关闭">${vectorIcon('popover-close', 16)}</button>
   </div>
-  ${toolDetailMarkup(state.tool)}
+  ${toolDetailMarkup(state.tool, record?.capabilityCategoryDisplay)}
   <div class="cvn-resize" data-testid="cvn-resize" tabindex="0" role="button" aria-label="缩放手柄：按住拖动，Alt 加方向键调整尺寸" title="拖动缩放"${minimized || !state.resizable ? ' hidden' : ''}>${vectorIcon('popover-resize', 8)}</div>
 </div>`;
 }

@@ -240,7 +240,10 @@ describe('T-0034 / N2 hover delay, cancel and re-enter use one timer per record'
 describe('T-0034 / wiring, single lifecycle and budgets (T-0040 relocated)', () => {
   const src = read(MODULE);
   const windowNode = read(`${POPOVER}window-node.js`);
-  const allModules = readdirSync(path.join(repoRoot, POPOVER)).filter((file) => file.endsWith('.js'));
+  const allModules = [
+    ...readdirSync(path.join(repoRoot, POPOVER)).filter((file) => file.endsWith('.js')),
+    ...readdirSync(path.join(repoRoot, POPOVER, 'tools')).filter((file) => file.endsWith('.js')).map((file) => `tools/${file}`),
+  ];
 
   it('host pointerout calls scheduleHoverClose(ownerId); per-record pointer wiring lives in window-node.js', () => {
     const handler = src.match(/const onPointerOut = \(event\) => \{[\s\S]*?\n  \};/)?.[0] ?? '';
@@ -268,11 +271,11 @@ describe('T-0034 / wiring, single lifecycle and budgets (T-0040 relocated)', () 
     expect((manager.match(/live\.dataset\.testid = 'cvn-live'/g) ?? []).length).toBe(1); // one portal-level live node
   });
 
-  it('module ≤300, pane ≤267, CSS ≤1995, this test ≤400', () => {
+  it('module ≤300, tools module ≤182, pane ≤267, CSS ≤1989, this test ≤400', () => {
     for (const file of allModules) expect(lineCount(`${POPOVER}${file}`)).toBeLessThanOrEqual(300);
-    expect(lineCount(MODULE)).toBeLessThanOrEqual(300);
+    expect(lineCount(MODULE)).toBeLessThanOrEqual(182);
     expect(lineCount(PANE)).toBeLessThanOrEqual(267);
-    expect(lineCount(CSS)).toBeLessThanOrEqual(1995);
+    expect(lineCount(CSS)).toBeLessThanOrEqual(1989);
     expect(lineCount(TEST)).toBeLessThanOrEqual(400);
   });
 });

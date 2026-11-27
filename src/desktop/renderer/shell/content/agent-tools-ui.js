@@ -1,17 +1,22 @@
-/** T-0031 / D-239/D-240 tools UI: two-column overview + Covenant popover orchestrated by content/popover/. */
+/** T-0061 / D-255+D-256: single-container accordion tools + read-only popover orchestration. */
 import { api } from '../../api.js';
 import { escapeHtml } from '../../render-utils.js';
 import { BINDING_STATE, resolveAgentBindings } from './agent-bindings.js';
 import { createPopoverController } from './popover/controller.js';
 import { POPOVER_STATE, HOVER_CLOSE_MS } from './popover/state.js';
 import { toolDetailMarkup } from './popover/markup.js';
+import { deriveCapabilityCategoryDisplay } from './popover/tools/capability.js';
+import {
+  indexTools, groupModel, groupItemsMarkup, createAccordionState,
+  accordionMarkup, toggleGroup, focusSnapshot, restoreFocus,
+} from './popover/tools/accordion.js';
 
-/** Popover vocabulary (D-229/D-236): five words; Covenant `clicked` folds into unpinned. */
-export { POPOVER_STATE, HOVER_CLOSE_MS, toolDetailMarkup, createPopoverController };
+export {
+  POPOVER_STATE, HOVER_CLOSE_MS, toolDetailMarkup, createPopoverController, groupModel, groupItemsMarkup,
+};
+/** Popover vocabulary (D-229/D-236): five words; `clicked` folds into unpinned. */
 const STORE_PATH = 'team/agent-bindings.json';
 const REGISTRY_PATH = 'team/tools.json';
-
-const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const shown = (value) => (value === undefined || value === null || value === '' ? '未记录' : String(value));
 
 /** Resolve with injected snapshots; no DOM, no write path, no runtime-verified claim. */
@@ -19,34 +24,7 @@ export function buildToolsView(agentId, { store, registry, loadState = 'ready' }
   return resolveAgentBindings({ agent: { id: agentId }, store, registry, loadState });
 }
 
-function indexTools(registry) {
-  if (!isObject(registry) || !Array.isArray(registry.tools)) return Object.create(null);
-  const index = Object.create(null);
-  for (const tool of registry.tools) if (isObject(tool) && typeof tool.id === 'string') index[tool.id] = tool;
-  return index;
-}
-
-/** Left groups: coarse group / atomic primitive = own group; fine-only binding sits under its parent. */
-export function groupModel(view, registry) {
-  const byId = indexTools(registry);
-  const groups = [];
-  const byGroup = new Map();
-  for (const bound of view.tools ?? []) {
-    const def = byId[bound.id] ?? bound;
-    const groupId = def.granularity === 'operation' ? (def.parent ?? bound.id) : bound.id;
-    if (!byGroup.has(groupId)) {
-      const groupDef = byId[groupId] ?? def;
-      const group = { id: groupId, name: shown(groupDef.name), leaves: [] };
-      byGroup.set(groupId, group); groups.push(group);
-    }
-    const leaves = def.granularity === 'group' && Array.isArray(def.expandsTo) ? def.expandsTo : [bound.id];
-    const collected = byGroup.get(groupId).leaves;
-    for (const leaf of leaves) if (!collected.includes(leaf)) collected.push(leaf);
-  }
-  return groups;
-}
-
-/** D-234: group count = left groups; item count = ALL resolved leaves, id-deduped, selection-independent. */
+/** D-234: group count = top-level buttons; item count = ALL resolved leaves, id-deduped. */
 export function countTools(view, registry) {
   if (view.state === BINDING_STATE.PRESENT) {
     return { groups: groupModel(view, registry).length, items: new Set(view.leafIds ?? []).size };
@@ -63,37 +41,22 @@ export function countLabel(view, registry) {
 }
 
 const emptyMarkup = (testid, message) => `<p class="agent-tools-empty" data-testid="${testid}">${escapeHtml(message)}</p>`;
+const shell = (state, label, body) => `<section class="agent-tools" data-testid="agent-tools" data-tools-state="${escapeHtml(state)}" tabindex="-1"><header class="detail-subhead"><h2>Tools</h2><span class="content-note" data-testid="agent-tools-note">${escapeHtml(label)}</span></header>${body}</section>`;
 
-/** Two-column section; present-state right column is empty until a left group is clicked. */
+/** One container: present state renders top-level group/tool buttons; all four states stay honest. */
 export function agentToolsUiMarkup(view, registry) {
   const label = countLabel(view, registry);
-  let left = '';
-  let right = '';
-  if (view.state === BINDING_STATE.PRESENT) {
-    const groups = groupModel(view, registry);
-    left = `<ul class="agent-tools-list" data-testid="agent-tools-groups">${groups.map((group) => `<li><button class="agent-tool-item" type="button" data-testid="agent-tool-group" data-tool-group="${escapeHtml(group.id)}"><span class="agent-tool-name">${escapeHtml(group.name)}</span></button></li>`).join('')}</ul>`;
-  } else if (view.state === BINDING_STATE.EXPLICIT_NONE) {
-    left = emptyMarkup('agent-tools-empty', '未声明可调用 tools');
-  } else if (view.state === BINDING_STATE.UNKNOWN) {
-    right = emptyMarkup('agent-tools-reason', shown(view.message));
-  } else {
-    left = emptyMarkup('agent-tools-failed', shown(view.message));
-  }
-  return `<section class="agent-tools" data-testid="agent-tools" data-tools-state="${escapeHtml(view.state)}"><header class="detail-subhead"><h2>Tools</h2><span class="content-note" data-testid="agent-tools-note">${escapeHtml(label)}</span></header><div class="agent-tools-columns" data-testid="agent-tools-columns"><div class="agent-tools-left" data-testid="agent-tools-left">${left}</div><div class="agent-tools-right" data-testid="agent-tools-right">${right}</div></div></section>`;
-}
-
-/** Fine items of a clicked group; never emitted on the initial render. */
-export function groupItemsMarkup(group, registry) {
-  const byId = indexTools(registry);
-  return (group?.leaves ?? []).map((id) => {
-    const name = shown(byId[id]?.name ?? id);
-    return `<button class="agent-tool-item agent-tool-fine" type="button" data-testid="agent-tool-item" data-tool-id="${escapeHtml(id)}" title="${escapeHtml(name)}"><span class="agent-tool-name">${escapeHtml(name)}</span></button>`;
-  }).join('');
+  let body = '';
+  if (view.state === BINDING_STATE.PRESENT) body = accordionMarkup(groupModel(view, registry), registry, createAccordionState());
+  else if (view.state === BINDING_STATE.EXPLICIT_NONE) body = emptyMarkup('agent-tools-empty', '未声明可调用 tools');
+  else if (view.state === BINDING_STATE.UNKNOWN) body = emptyMarkup('agent-tools-reason', shown(view.message));
+  else body = emptyMarkup('agent-tools-failed', shown(view.message));
+  return shell(view.state, label, body);
 }
 
 /** Initial pane markup before the authoritative snapshots are read. */
 export function agentToolsPlaceholderMarkup() {
-  return `<section class="agent-tools" data-testid="agent-tools" data-tools-state="failed"><header class="detail-subhead"><h2>Tools</h2><span class="content-note" data-testid="agent-tools-note">工具读取中…</span></header><div class="agent-tools-columns" data-testid="agent-tools-columns"><div class="agent-tools-left" data-testid="agent-tools-left">${emptyMarkup('agent-tools-failed', '工具读取中…')}</div><div class="agent-tools-right" data-testid="agent-tools-right"></div></div></section>`;
+  return shell('failed', '工具读取中…', emptyMarkup('agent-tools-failed', '工具读取中…'));
 }
 
 let app = null;
@@ -120,12 +83,15 @@ export function mountAgentTools(element, agentId) {
   let disposed = false;
   let view = buildToolsView(agentId, { loadState: 'loading' });
   let registry = null;
+  let expanded = createAccordionState();
   const setHostInner = (markup) => {
+    const snapshot = focusSnapshot(host);
     const template = document.createElement('template');
     template.innerHTML = markup;
     const next = template.content.firstElementChild;
     host.setAttribute('data-tools-state', next.getAttribute('data-tools-state') ?? 'failed');
     host.innerHTML = next.innerHTML;
+    restoreFocus(host, snapshot);
   };
   const paint = () => { if (!disposed) setHostInner(agentToolsUiMarkup(view, registry)); };
   const load = async () => {
@@ -137,31 +103,30 @@ export function mountAgentTools(element, agentId) {
     } catch {
       view = buildToolsView(agentId, { loadState: 'failed' });
     }
+    expanded = createAccordionState();
     paint();
+  };
+  /** D-255 / R37: compute the renderer-only label at BOTH popover.open boundaries (click + hover). */
+  const openDetail = (button, intent) => {
+    const toolId = button.getAttribute('data-tool-id');
+    const tool = indexTools(registry)[toolId];
+    popover.open({
+      toolId, tool, trigger: button, intent, ownerId,
+      capabilityCategoryDisplay: deriveCapabilityCategoryDisplay(tool, registry),
+    });
   };
   const onClick = (event) => {
     if (!(event.target instanceof Element) || disposed) return;
     const groupButton = event.target.closest('[data-tool-group]');
-    if (groupButton) {
-      const group = groupModel(view, registry).find((item) => item.id === groupButton.getAttribute('data-tool-group'));
-      const right = host.querySelector('[data-testid="agent-tools-right"]');
-      if (right) right.innerHTML = groupItemsMarkup(group, registry);
-      return;
-    }
+    if (groupButton) { toggleGroup(host, expanded, groupButton.getAttribute('data-tool-group')); return; }
     const itemButton = event.target.closest('[data-tool-id]');
-    if (itemButton) {
-      const toolId = itemButton.getAttribute('data-tool-id');
-      popover.open({ toolId, tool: indexTools(registry)[toolId], trigger: itemButton, intent: 'click', ownerId });
-    }
+    if (itemButton) openDetail(itemButton, 'click');
   };
   /** D-244: a persistent window owns the screen; unrelated hover intent is ignored end to end. */
   const onPointerOver = (event) => {
     if (!(event.target instanceof Element) || disposed || popover.isPersistent()) return;
     const button = event.target.closest('[data-tool-id]');
-    if (button) {
-      const toolId = button.getAttribute('data-tool-id');
-      popover.open({ toolId, tool: indexTools(registry)[toolId], trigger: button, intent: 'hover', ownerId });
-    }
+    if (button) openDetail(button, 'hover');
   };
   const onPointerOut = (event) => {
     if (event.target instanceof Element && event.target.closest('[data-tool-id]') && !popover.isPersistent()) popover.scheduleHoverClose(ownerId);

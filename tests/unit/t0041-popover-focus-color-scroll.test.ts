@@ -300,13 +300,13 @@ describe('T-0044 / Q11 same-color light solid tint (REV-T-0043 design-lead)', ()
 });
 
 describe('T-0041 / D-240 budgets survive the multi-window split', () => {
-  it('modules ≤300, controller ≤180, content/.js 10/10, shell.css ≤1991, README five sections, test ≤400', () => {
+  it('modules ≤300, controller ≤180, content/.js 10/10, shell.css ≤1989, README five sections, test ≤400', () => {
     const modules = ['geometry.js', 'state.js', 'markup.js', 'controller.js', 'frame.js',
       'ids.js', 'registry.js', 'window-node.js', 'interactions.js', 'manager.js'];
     for (const file of modules) expect(lineCount(`${POPOVER}${file}`)).toBeLessThanOrEqual(300);
     expect(lineCount(`${POPOVER}controller.js`)).toBeLessThanOrEqual(180);
     expect(readdirSync(path.join(repoRoot, CONTENT)).filter((file) => file.endsWith('.js'))).toHaveLength(10);
-    expect(lineCount(CSS)).toBeLessThanOrEqual(1991);
+    expect(lineCount(CSS)).toBeLessThanOrEqual(1989);
     const readme = read(`${POPOVER}README.md`);
     for (const section of ['职责', '边界', '依赖', '设计取舍', '约束']) {
       expect(readme).toMatch(new RegExp(`^#{1,3}\\s*${section}`, 'm'));

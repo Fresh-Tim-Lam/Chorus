@@ -14,6 +14,8 @@
 - `interactions.js`：单窗指针/键盘手势——逐窗 drag/resize 快照、3px 阈值、260ms 封印、rAF 调度委托、键盘等价；帧边界只写本窗 left/top/box；
 - `manager.js`：进程级编排——唯一 portal + 唯一 `.cvn-live`、创建 record（frame/timer/ownerId/titleId/windowOrdinal）、驱动 registry 决策阶梯（去重激活→瞬态回收→显式拒绝/显式 replaceId）、`announce()`、`closeByOwner()`、卸载清空、`snapshot()` 只读 CDP 视图；
 - `controller.js`：事件→manager API 的薄适配（document click / Esc / 视口 resize / capture-phase scroll）+ `createPopoverController()` 公开工厂；不持有逐窗 DOM/手势/焦点。
+- `tools/capability.js`（T-0061 / D-255）：renderer-only 组级能力标签派生——`registry.tools` 纯 id 精确解析，operation→parent 组 name、group→自身 name、primitive→`primitive`、未解析→`未记录`；无细项能力串回退、无字符串前缀截取、不写回注册表；
+- `tools/accordion.js`（T-0061 / D-256）：单容器 accordion 的状态/标记/局部 DOM 更新与焦点恢复——`expandedGroupId` 每 mount 一份、组按钮角标=D-234 叶子数、受控区 `hidden`、`aria-expanded`/`aria-controls`；toggle 不走整体 `innerHTML`。两模块置于 `tools/` 子目录以保持本目录直接源码 10/10（G3 硬上限）。
 
 ## 边界
 
@@ -42,7 +44,7 @@
 
 ## 约束
 
-- 每个新模块 ≤300 行且单一职责；新测试文件 ≤400 行；`controller.js` ≤180（净减 ≥115，L12 棘轮）；`markup.js`/`agent-tools-ui.js` ≤300；`shell.css` 固定 1991 行不增；`content/` 直接 `.js` 保持 10/10；无新 G3 debt、无 re-baseline；
+- 每个新模块 ≤300 行且单一职责；新测试文件 ≤400 行；`controller.js` ≤180（净减 ≥115，L12 棘轮）；`markup.js` ≤300；`agent-tools-ui.js` 冻结 182 行、`shell.css` 冻结 1989 行（只许减不许增，D-258 B5）；`content/` 直接 `.js` 保持 10/10；无新 G3 debt、无 re-baseline；
 - README 保持五段语料（G2）；新模块不得塞入 `content/` 直接 `.js` 或 `ui/`；不得发明 `manager.js` 之外的第二个大杂烩模块；
 - 验收 L0 typecheck / L1 test / `pnpm check` / L4 build 由实现者跑并贴输出；验收 L5 性能口径按 D-243 四指标逐条（compositor 帧源、≥120 moves/s、p95 ≤16.7ms、>50ms long task=0、连续丢帧 ≤2、位置偏差 ≤1 帧）；本目录 rAF 单测**不是**帧率证明；
 - D-239 未关闭前 T-0035 L6 仍记失败；T-0052 / D-247 / D-250 未标记 complete，本目录不声称用户确认。

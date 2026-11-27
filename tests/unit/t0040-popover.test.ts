@@ -291,7 +291,7 @@ describe('T-0040 / L12 budgets and file plan (D-240)', () => {
   it('content/ stays at the 10/10 G3 hard limit and shell.css does not grow', () => {
     const directJs = readdirSync(path.join(repoRoot, CONTENT)).filter((file) => file.endsWith('.js'));
     expect(directJs).toHaveLength(10);
-    expect(lineCount(CSS)).toBeLessThanOrEqual(1991);
+    expect(lineCount(CSS)).toBeLessThanOrEqual(1989);
     expect(lineCount(TEST)).toBeLessThanOrEqual(400);
   });
 });

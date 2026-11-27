@@ -234,7 +234,7 @@ describe('T-0056 / D-254 C5 — CSS cleanup, hit targets and state resilience', 
   });
 
   it('keeps source budgets without re-baselining', () => {
-    expect(lineCount(CSS)).toBeLessThanOrEqual(1991);
+    expect(lineCount(CSS)).toBeLessThanOrEqual(1989);
     expect(lineCount(ICONS)).toBeLessThanOrEqual(59);
     expect(lineCount(MARKUP)).toBeLessThanOrEqual(300);
     expect(lineCount(TEST)).toBeLessThanOrEqual(400);

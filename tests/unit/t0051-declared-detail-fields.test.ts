@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { toolDetailMarkup, popoverMarkup, RISK_LEVELS } from '../../src/desktop/renderer/shell/content/popover/markup.js';
 import { redactEvidencePath } from '../../src/desktop/renderer/shell/content/popover/geometry.js';
+import { deriveCapabilityCategoryDisplay } from '../../src/desktop/renderer/shell/content/popover/tools/capability.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (file: string): string => readFileSync(path.join(repoRoot, file), 'utf8');
@@ -54,18 +55,50 @@ describe('T-0051 / exact five-field order', () => {
   });
 });
 
-describe('T-0051 / declared values are read from each sourcePath', () => {
+describe('T-0051 / D-255 group-level capability replaces the fine tags string', () => {
+  const byId = Object.fromEntries(registry.tools.map((tool: any) => [tool.id, tool]));
+
   it('maps all five rows to declared fields for all 13 registry tools', () => {
     expect(registry.tools).toHaveLength(13);
     for (const tool of registry.tools) {
-      const detail = rows(toolDetailMarkup(tool));
+      const derived = deriveCapabilityCategoryDisplay(tool, registry);
+      const detail = rows(toolDetailMarkup(tool, derived));
       expect(detail[0].value).toBe(scrub(tool.description)); // tools[].description
-      expect(detail[1].value).toBe(tool.tags.capability.join(' / ')); // tools[].tags.capability
+      expect(detail[1].value).toBe(derived); // group-level derivation, never tags.capability
+      expect(detail[1].value).not.toMatch(/^chorus\./);
+      expect(detail[1].value).not.toContain('.'); // no fine string such as evidence.read
       expect(detail[2].value).toBe(scrub(tool.usage.text)); // tools[].usage.text
       expect(detail[3].value).toContain(registry.riskModel.levels[tool.riskLevel]); // riskModel.levels[riskLevel]
       for (const tag of tool.tags.risk) expect(detail[3].value).toContain(tag); // supporting tags.risk
       expect(detail[4].value).toBe(redactEvidencePath(tool.evidenceRef)); // tools[].evidenceRef
     }
+  });
+
+  it('resolves operation→parent group, group→own name, primitive→primitive, unresolved→未记录', () => {
+    expect(deriveCapabilityCategoryDisplay(byId['chorus.evidence.read'], registry)).toBe('evidence');
+    expect(deriveCapabilityCategoryDisplay(byId['chorus.decision.create'], registry)).toBe('decision');
+    expect(deriveCapabilityCategoryDisplay(byId['chorus.task.create'], registry)).toBe('task');
+    expect(deriveCapabilityCategoryDisplay(byId['chorus.evidence'], registry)).toBe('evidence');
+    expect(deriveCapabilityCategoryDisplay(byId['primitive.read'], registry)).toBe('primitive');
+    const ghost = { id: 'chorus.ghost.read', granularity: 'operation', parent: 'chorus.ghost' };
+    expect(deriveCapabilityCategoryDisplay(ghost, registry)).toBe(MISSING);
+    const nameless = { tools: [
+      { id: 'chorus.evidence.read', granularity: 'operation', parent: 'chorus.evidence' },
+      { id: 'chorus.evidence', granularity: 'group' },
+    ] };
+    expect(deriveCapabilityCategoryDisplay(nameless.tools[0], nameless)).toBe(MISSING);
+  });
+
+  it('never falls back to tags.capability and never fabricates a label from an id prefix', () => {
+    const src = read(`${POPOVER}tools/capability.js`);
+    for (const forbidden of ['tags.capability', 'replace(/^chorus', "split('.')", 'startsWith', 'includes(']) {
+      expect(src).not.toContain(forbidden);
+    }
+    const derived = deriveCapabilityCategoryDisplay(byId['chorus.evidence.read'], registry);
+    expect(derived).toBe('evidence');
+    expect(derived).not.toBe('evidence.read');
+    expect(rows(toolDetailMarkup(byId['chorus.evidence.read'], derived))[1].value).toBe('evidence');
+    expect(rows(toolDetailMarkup(byId['chorus.evidence.read']))[1].value).toBe(MISSING);
   });
 });
 
@@ -194,9 +227,9 @@ describe('T-0051 / D-240/241/242/244 invariants and L12 budgets', () => {
     }
     expect(lineCount(`${POPOVER}controller.js`)).toBeLessThanOrEqual(180);
     expect(lineCount(`${POPOVER}controller.js`)).toBeLessThan(295);
-    expect(lineCount(CSS)).toBeLessThanOrEqual(1991);
+    expect(lineCount(CSS)).toBeLessThanOrEqual(1989);
     expect(readdirSync(path.join(repoRoot, CONTENT)).filter((file) => file.endsWith('.js'))).toHaveLength(10);
-    expect(readdirSync(path.join(repoRoot, POPOVER))).toHaveLength(11); // ten modules + README
+    expect(readdirSync(path.join(repoRoot, POPOVER))).toHaveLength(12); // ten modules + README + tools/ (D-258 B5 split)
     expect(lineCount(TEST)).toBeLessThanOrEqual(400);
   });
 });

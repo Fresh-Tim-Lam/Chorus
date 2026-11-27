@@ -943,12 +943,11 @@ body {
 .detail-fields { display: grid; flex: 0 0 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; padding: 12px 14px; border-bottom: 1px solid var(--color-border); }
 .detail-fields > div { display: flex; min-width: 0; align-items: baseline; gap: 8px; padding: 5px 6px; }
 
-/* T-0031 / D-229/D-234/D-236: two-column tools + app-wide read-only popover; D-217/D-218 base classes reused. */
+/* T-0061 / D-234/D-256: single-container accordion tools + app-wide read-only popover; no two-column carrier (L13). */
 .agent-tools { padding: 10px 14px 12px; border-bottom: 1px solid var(--color-border); }
-.agent-tools-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
-.agent-tools-left, .agent-tools-right { min-width: 0; } .agent-tools-right:empty { display: none; }
-.agent-tools-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
-.agent-tool-item { max-width: 220px; padding: 4px 8px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-raised); color: var(--color-text-primary); cursor: pointer; font-size: var(--fs-xs); }
+.agent-tool-buttons { margin: 8px 0 0; }
+.agent-tool-badge { margin-left: 6px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--state-selected-bg); color: var(--state-selected-fg); font-size: var(--fs-2xs); } .agent-tool-region { margin: 6px 0 8px; padding: 6px 0 0 12px; border-left: 2px solid var(--color-border); } .agent-tool-region[hidden] { display: none; }
+.agent-tool-item { max-width: 220px; margin: 0 6px 6px 0; padding: 4px 8px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-raised); color: var(--color-text-primary); cursor: pointer; font-size: var(--fs-xs); }
 .agent-tool-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* T-0044 / D-241/D-242: Chorus-native popover (ADR-0030 §16). No guide/connector, no Covenant literals; z from D-240 band. */
 .cvn-portal { display: contents; }

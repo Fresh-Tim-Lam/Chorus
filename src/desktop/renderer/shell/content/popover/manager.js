@@ -108,7 +108,7 @@ export function createWindowManager() {
 
   /** ADR §5.2 decision ladder; every rejection is a deterministic result with no DOM/state mutation. */
   function open(params = {}) {
-    const { tool, trigger, intent = 'click', ownerId, forceNew = false, replaceId } = params;
+    const { tool, trigger, intent = 'click', ownerId, forceNew = false, replaceId, capabilityCategoryDisplay } = params;
     if (!tool) return { ok: false, reason: 'no-tool' };
     const toolId = String(params.toolId ?? tool.id ?? '');
     if (replaceId && !registry.has(replaceId)) return { ok: false, reason: 'no-such-id' };
@@ -123,6 +123,11 @@ export function createWindowManager() {
         // the body and resize handle before activate() moves the fresh node to the top.
         if (existing.state.minimized) {
           existing.state = transition(existing.state, 'minimize');
+          existing.view?.rerender();
+        }
+        // D-255: a dedupe activation refreshes the renderer-only label before rerender/raise.
+        if (capabilityCategoryDisplay !== undefined && existing.capabilityCategoryDisplay !== capabilityCategoryDisplay) {
+          existing.capabilityCategoryDisplay = capabilityCategoryDisplay;
           existing.view?.rerender();
         }
         activate(existing.id);
@@ -180,6 +185,7 @@ export function createWindowManager() {
       id, toolId, ordinal, windowOrdinal, titleId, createSeq, state,
       node: null, view: null, frame: null, timer: null,
       trigger: trigger ?? null, ownerId: ownerId ?? null,
+      capabilityCategoryDisplay: capabilityCategoryDisplay ?? null,
       returnFocus: intent === 'click', touchSeq: 0,
     };
     registry.attach(record);

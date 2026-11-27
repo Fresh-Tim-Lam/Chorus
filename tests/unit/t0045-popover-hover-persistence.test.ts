@@ -367,7 +367,7 @@ describe('T-0045 / mount wiring, ownerId isolation and verify removal', () => {
     expect(read('src/desktop/renderer/shell/shell.css')).not.toContain('.cvn-btn.is-on');
   });
 
-  it('budgets: controller ≤180 net decrease, modules ≤300, content/.js 10/10, shell.css ≤1991, test ≤400', () => {
+  it('budgets: controller ≤180 net decrease, modules ≤300, content/.js 10/10, shell.css ≤1989, test ≤400', () => {
     expect(lineCount(`${POPOVER}controller.js`)).toBeLessThanOrEqual(180);
     expect(lineCount(`${POPOVER}controller.js`)).toBeLessThan(295);
     for (const file of ['frame.js', 'geometry.js', 'state.js', 'markup.js', 'controller.js',
@@ -375,7 +375,7 @@ describe('T-0045 / mount wiring, ownerId isolation and verify removal', () => {
       expect(lineCount(`${POPOVER}${file}`)).toBeLessThanOrEqual(300);
     }
     expect(readdirSync(path.join(repoRoot, 'src/desktop/renderer/shell/content')).filter((file) => file.endsWith('.js'))).toHaveLength(10);
-    expect(lineCount('src/desktop/renderer/shell/shell.css')).toBeLessThanOrEqual(1991);
+    expect(lineCount('src/desktop/renderer/shell/shell.css')).toBeLessThanOrEqual(1989);
     expect(lineCount(TEST)).toBeLessThanOrEqual(400);
   });
 });
