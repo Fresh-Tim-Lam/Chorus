@@ -1025,3 +1025,5 @@
 {"ts":"2026-11-27T02:20:29.3707214Z","actor":"lead","phase":"lead-spawn","target":"dev-implementer","task":"T-0031","mode":"standard","desc":"Implement M2 two-column tools UI and app-wide detail popover per D-229/D-234/D-236"}
 {"ts":"2026-11-27T02:27:00.5253560Z","actor":"lead","phase":"lead-verdict","target":"dev-implementer","task":"T-0031","verdict":"scope-expanded","desc":"Lead chose option A: delete superseded agent-tools.js per D-237/L13; no debt registration, no compatibility shim"}
 {"ts":"2026-11-27T02:27:00.5383570Z","actor":"lead","phase":"lead-spawn","target":"dev-implementer","task":"T-0032","mode":"standard","desc":"Delete legacy agent-tools.js, retarget tests, clear G3, commit T-0031 work"}
+{"ts":"2026-11-27T02:29:02.3927867Z","actor":"lead","phase":"lead-verdict","target":"dev-implementer","task":"T-0032","verdict":"scope-decision","desc":"Do not edit agent-bindings.js in T-0032; stale lineage comment will be rewritten in queued T-0033 after T-0032 commits"}
+{"ts":"2026-11-27T02:29:02.4097918Z","actor":"lead","phase":"message","target":"lead","desc":"T-0033 queued behind T-0032 to avoid concurrent write on agent-bindings.js"}
