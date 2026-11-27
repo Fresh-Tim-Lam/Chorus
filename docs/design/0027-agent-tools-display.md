@@ -231,3 +231,61 @@ div[data-agent-detail-panel="overview"]
 | 2026-11-25 | 首版（design-lead，T-0015 / D-213）：tools 优先、协议团队架构后置；只设计不实现。 |
 | 2026-11-25 | 应用 D-217 / D-218（design-lead，T-0016）：明确 Chorus 当前无 tools 类型/注册表，先定义 `AgentTool` 最小类型、数据源与 unknown 态；tools 列表 + 点击工具打开只读悬浮详情窗；折叠阈值/默认状态留待视觉/L6；原正文与开放问题表保留为历史，不含实现。 |
 | 2026-11-27 | SUPERSEDE（product-architect，T-0057 / D-255 + D-256）：S1 单容器 accordion（组/顶层 tool 按钮）替换 chips/就地展开/双栏；S2 状态模型、D-234 角标与 aria/键盘；S3 L13 删除双栏 markup/CSS、无 shim；S4 组级能力类别与 D-234/D-244/D-247/D-248 保留；S5 测试与 L5/L6。全文历史保留，只改本 ADR / 0029 / 证据，不实现。 |
+| 2026-11-27 | 追加 SUPERSEDE（product-architect，T-0060 / D-258）：S6 点名 t0031/t0051 必须删除并改写的旧断言、禁 supplement-only 留存；S7 固定 B4 派生通路（首选 `popover.open` 边界预计算，备选安全 byId 上下文），未解析=未记录、无 `tags.capability` 回退、无字符串前缀派生；S8 冻结预算 182/1989 的模块分配、surgical DOM 更新/focus restore 与「pin 冻结值、禁旧预算」测试。全文逐字保留，只改本 ADR / 0029 / 证据，不实现。 |
+
+## SUPERSEDE（D-258 / T-0060）— dev-reviewer B3 / B4 / B5 的展示侧清除
+
+> **状态**：现行展示侧实现前置口径；**只设计、不实现**，本轮未改产品代码、CSS、测试、`team/tools.json`、`team/agent-bindings.json`、`todo/`、任务状态或索引；L5 / L6 未做，T-0060 不因此标记完成。上文全文（含 S1–S5 与更早所有历史段）**保留为历史、逐字未改**；凡与本节冲突，以本节为准（D-237 / 不变量 L13，不做兼容补丁）。
+> **来源**：[`../../todo/decisions.md`](../../todo/decisions.md) D-258；[`../../.chorus/reviews/REV-T-0057-dev-reviewer.md`](../../.chorus/reviews/REV-T-0057-dev-reviewer.md) §2 B3/B4/B5、§3 行数预算核算；证据映射追加节 [`../../evidence/AGENT-UI-ANNOTATIONS-001/tools-accordion-implementation-blockers-d258.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/tools-accordion-implementation-blockers-d258.md)；注册表侧权威落点为 [`0029-tool-registry.md`](0029-tool-registry.md) R36–R38。
+> **本轮落地**：只写本 ADR、`0029-tool-registry.md` 与该证据短注的 append-only note additions；未改 `src/`、CSS、测试、registry、`todo/`、任务状态或索引。B1（schemaChange 现行块）、B2（Lead 亲跑 R1）、B6（L5 CDP 阻断）不在本 ADR 写域内，仍按评审原文由 owner 清除，本 ADR 不写成已通过。
+
+### S6. B3 — 旧测试正向锁定的删除/重写（禁止 supplement-only 留存）
+
+- 下列断言在 `tests/unit/t0031-agent-tools-ui.test.ts` 与 `tests/unit/t0051-declared-detail-fields.test.ts` 中**正向 pin 了已被 D-255 / D-256 删除的语义**，实现任务必须**就地删除或重写**，不得「新增 accordion/组级类别测试 + 保留旧断言并存」：
+  - `t0031:75` `describe('T-0031 / D-229 two-column behavior', …)` —— 整块改为单容器 accordion 行为块（S1 / R31）。
+  - `t0031:79` `it('renders left groups and an initially empty right column', …)` —— 标题与断言一并重写为「顶层组按钮 + 同容器折叠区默认 `hidden`」。
+  - `t0031:81` `expect(markup).toContain('data-testid="agent-tools-columns"');`
+  - `t0031:82` `expect(markup).toContain('data-testid="agent-tools-left"');`
+  - `t0031:83` `expect(markup).toContain('data-testid="agent-tools-groups"');`
+  - `t0031:84` `expect(markup).toMatch(/data-testid="agent-tools-right"><\/div>/);`
+  - `t0031:85` `expect(markup).not.toMatch(/data-testid="agent-tools-right">[^<]*data-tool-id/);`
+  - `t0031:147` `it('shows the reason in the right column without fabricating a tool or a numeric count', …)` —— 「right column」改为单容器内原因区，负向断言保留。
+  - `t0031:250` `it('pins the two-column CSS and the Chorus-native popover baseline without growing the ratchet', …)` —— CSS 断言块重写。
+  - `t0031:252` `expect(css).toMatch(/\.agent-tools-columns\s*\{[^}]*display:\s*grid/);`
+  - `t0031:253` `expect(css).toMatch(/\.agent-tools-right:empty\s*\{[^}]*display:\s*none/);`
+  - `t0051:63` `expect(detail[1].value).toBe(tool.tags.capability.join(' / ')); // tools[].tags.capability` —— 细项能力串断言删除，改为按 R30 / S7 的组级派生值断言，并加「细项串不出现在能力类别字段」负向断言。
+  - 完整逐条清单（含预算行改写）以 [`0029-tool-registry.md`](0029-tool-registry.md) R36 为准；本节的 `t0031:29`「3 left groups」措辞也改为「3 顶层按钮」，计数结论 `Tools.3.4` 不变。
+- **L13 翻转**：旧断言必须从「**有**双栏标记 / **有** grid / `:empty`」翻转为「**无** `agent-tools-columns` / `-left` / `-right`、无双栏 grid 选择器、无 `:empty` 隐藏规则、无 shim 标识」（R33 / S3）。保留任何双栏正向或细项能力正向断言 = 双语义污染，判为未清除。
+- 本 ADR 不写测试文件；上述为实现任务的**写域内显式待办**，不是本轮已完成的改动。
+
+### S7. B4 — 组级派生展示值的精确通路（首选 `popover.open` 边界预计算）
+
+- **首选路径（a，设计默认）**：在 `src/desktop/renderer/shell/content/agent-tools-ui.js` 的 `popover.open` 边界（`onClick` 的 `intent:'click'` 与 `onPointerOver` 的 `intent:'hover'` **两处都要**）预计算**渲染派生展示值** `capabilityCategoryDisplay`，随 `open()` 传入并以 renderer-only 字段进入 `popoverMarkup` → `toolDetailMarkup(tool, derived)` 的第二参数；`markup.js` 的「能力类别」reader 只读该派生值，缺省一律 `未记录`。该派生值是**渲染派生、非新权威**：不写回 `team/tools.json`、不持久化、不是 `runtime-verified`、不改变 `tags.capability` 的绑定/筛选语义。
+- **派生算法（唯一口径，R30）**：按 id **精确解析** `registry.tools` 索引（`Object.create(null)` 之类的纯索引，不按名称/前缀模糊匹配）→ `granularity = operation` 取 `parent` 精确解析到组条目后取该组 `name`；`granularity = group` 取自身 `name`；`granularity = atomic`（primitive）取 `primitive`；组条目不存在、`parent` 悬空或组条目无 `name` ⇒ **`未记录`**。
+- **去前缀对象写死**：`group.name` 现已是裸 `evidence` / `decision` / `task`，命名空间前缀只在 `id` 上；因此只允许取**已精确解析的组条目自身的 `name`**，**禁止**对 `operation.id` / `parent` 字符串做任何截取（含 `replace(/^chorus\./,'')`、`split('.')[0]`、去 `.read` 后缀等「字符串前缀派生」）——那会在 parent 悬空时仍产出标签，违反「未解析 ⇒ 未记录、不臆造组名」（design-lead N3 同点）。
+- **禁止 `tags.capability` 回退**：派生值不存在时显示 `未记录`，**不得**写 `derived ?? tool.tags.capability` 或任何细项串兜底；`tags.capability` 仅保留给绑定/能力筛选，不进该字段。
+- **备选路径（b）**：若实现选择「安全传入 registry/byId 查找上下文」，必须是**调用点注入、精确 id 查找、只读、无全局 registry 单例**，并满足同一套派生算法与三条禁令；不得波及 `popoverMarkup` 的 24 处测试调用去伪造旧语义。设计默认仍为 (a)；若选 (b)，须在实现任务说明中写清入参来源与去前缀对象后再派发。
+- **SUPERSEDES**：S4 中「从 `parent` / `granularity` / `name` 派生」只给了算法、未给传参/预计算口径；本节固定通路。无论哪条路径，必须带 R35 第 3 项负向断言（细项串不得出现在能力类别字段）与 `parent` 未解析 ⇒ `未记录` 的正向断言。
+
+### S8. B5 — 冻结预算内的模块分配、surgical DOM 与 focus 恢复
+
+- **模块归属（冻结值不可放宽）**：
+
+  | 模块 | 冻结 / 上限 | 本轮归属（accordion state / aria / badge / focus） |
+  |---|---|---|
+  | `src/desktop/renderer/shell/content/agent-tools-ui.js` | **182 / 300**（当前实测 182） | 唯一持有 `expandedGroupId`（每 mount 一份，初始 `null`）；组按钮 / 顶层 tool 按钮 markup；`aria-expanded` / `aria-controls` / `aria-hidden` / `role="group"` / `hidden`；角标 = D-234 叶子数；toggle / 切组 / 收起事件委托；`popover.open` 派生值预计算（S7）；**焦点恢复**。不得净增行；若 182 行放不下，按 L12 在同目录新建 ≤300 行模块承载 expand/collapse 逻辑，不得抬高旧文件上限。 |
+  | `src/desktop/renderer/shell/content/popover/markup.js` | 98 / 300（新文件上限） | 只渲染五声明字段行；「能力类别」行读 S7 传入的派生值；不访问 registry、不做 byId、不读 `tags.capability`。空间充足，不是行数瓶颈。 |
+  | `src/desktop/renderer/shell/shell.css` | **1989 / 1995**（当前实测 1989） | 删除 `shell.css:948–950` 双栏 grid / `:empty` 规则（腾出 3 行）；新增折叠区 / 角标 / `hidden` 样式必须**净减或持平且 ≤1989**；不得恢复 `.agent-tool-detail` 旧视觉或 `resize: both`。 |
+  | `tests/unit/t0031-*.test.ts`、`tests/unit/t0051-*.test.ts` | ≤400 | 按 S6 / R36 就地改写，并新增下列预算 pin 与 no-retention 断言。 |
+
+- **surgical DOM 更新（首选，避免焦点丢失）**：组按钮 toggle / 切组 / 收起时**不调用** `setHostInner`（`agent-tools-ui.js:123–129` 的整体 `innerHTML` 替换会丢焦点）；只对受控按钮/区做局部变更——设置 `aria-expanded`、切换受控区 `hidden`、保持 `aria-controls` 目标 id 在 DOM（折叠时仍可解析，靠 `hidden` 移出可及树）；被点组按钮保持 DOM 节点不变 ⇒ 焦点天然保留。若焦点位于将被折叠的区内，先 `groupButton.focus()` 再置 `hidden = true`。
+- **fallback focus restore**：任何必须整段重绘的路径（首载 / 切 agent / 进入 failed 态）在 `setHostInner` 前记录 `document.activeElement` 的 `data-tool-group` / `data-tool-id`，重绘后按同一键在新 DOM 中恢复焦点；目标已不存在时把焦点落到 `data-testid="agent-tools"` 容器（程序化焦点，不新增 tab stop）。两者都要满足 R31「焦点留在组按钮 / 折叠区内先移回」。
+- **pin 冻结值与禁旧预算（测试）**：
+  - `t0031` 原 `:262–267` 的 `≤300` / `≤1995` 改为 `lineCount(MODULE) ≤ 182`、`lineCount(CSS) ≤ 1989`、`lineCount(PANE) ≤ 267`、本文件 `≤400`；并断言测试源码**不再出现** `≤300`（对本模块）、`1995`、`1991` 作为这些文件的预算字面量。
+  - `t0051:197` 的 `lineCount(CSS) ≤ 1991` 改为 `≤ 1989`，并断言不再出现 `1991` / `1995` 旧预算字面量。
+  - 新增 L13 负向断言（无双栏标记 / CSS）与 aria / 焦点断言并入 R35 第 4、5 项；「测试全绿」不得被写成 L12 合规证明，除非 pin 的是 182 / 1989。
+- **决策留痕（L10）**：
+  ```
+  Decision: D-258 展示侧按 L13 就地删除 t0031/t0051 的正向双栏与细项能力断言，禁 supplement-only 并存；B4 派生值首选在 popover.open 边界预计算（hover/click 两处），精确解析组条目 name、去前缀对象为组 name、未解析=未记录、无 tags.capability 回退、无字符串前缀派生；B5 按 182/1989 冻结预算分配 state/aria/badge/focus，toggle 用 surgical DOM 更新或重绘后 focus restore，测试 pin 冻结值并禁旧预算 300/1995/1991。
+  Why: 旧断言留在文件里即为双语义/兼容污染；细项串冒充类别与前缀截取会在 parent 悬空时臆造组名；整体 innerHTML 重绘丢焦点直接违反 R31；测试只 pin 300/1995/1991 无法证明 L12 棘轮不增长。设计通过 ≠ 验收，L5/L6 由 Lead/用户执行。
+  ```
