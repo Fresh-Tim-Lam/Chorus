@@ -1124,3 +1124,4 @@
 {"ts":"2026-11-27T08:07:00.4679513Z","actor":"lead","phase":"lead-spawn","target":"dev-implementer","task":"T-0051","mode":"standard","desc":"Implement declared 5-field tool detail rendering replacing 7 legacy fields"}
 {"ts":"2026-11-27T08:07:06.9769482Z","actor":"lead","phase":"lead-spawn","target":"dev-implementer","task":"T-0051","mode":"standard","desc":"Implement declared 5-field tool detail rendering in popover"}
 {"ts":"2026-11-27T08:09:15.6963965Z","actor":"lead","phase":"lead-spawn","target":"dev-reviewer","task":"T-0050","mode":"mechanical","desc":"Narrow recheck ADR-0031 section 18 M1-M6 and N1-N5 resolutions before implementation"}
+{"ts":"2026-11-27T08:12:46.8550826Z","actor":"lead","phase":"message","target":"lead","task":"T-0052","desc":"Queued behind active T-0051 due overlapping write scopes; no spawn until T-0051 returns"}
