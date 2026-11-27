@@ -1109,3 +1109,5 @@
 {"ts":"2026-11-27T07:47:12.7822227Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0047","mode":"standard","desc":"Design professional popover button group after ADR verify sync; no glyph substitution"}
 {"ts":"2026-11-27T07:56:05.8147385Z","actor":"lead","phase":"lead-spawn","target":"slow-leader","task":"T-0048","mode":"standard","desc":"Design 10-window popover manager per D-247"}
 {"ts":"2026-11-27T07:56:05.8271797Z","actor":"lead","phase":"lead-spawn","target":"product-architect","task":"T-0049","mode":"standard","desc":"Design tools.json declared detail fields per D-248"}
+{"ts":"2026-11-27T07:59:51.6281572Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0048","mode":"mechanical","desc":"Review ADR-0031 multi-window manager design"}
+{"ts":"2026-11-27T07:59:51.6397509Z","actor":"lead","phase":"lead-spawn","target":"dev-reviewer","task":"T-0048","mode":"mechanical","desc":"Review feasibility of ADR-0031 10-window manager design"}
