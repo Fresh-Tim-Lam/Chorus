@@ -104,17 +104,32 @@ export function toolDetailMarkup(tool) {
 }
 
 let app = null;
-/** One portal for the whole running process; pane teardown never removes it (in-process persistence). */
-function popoverApp() {
-  if (app) return app;
+/** The single popover lifecycle; `popoverApp` publishes exactly one instance per process. */
+export function createPopoverController() {
   const portal = document.createElement('div');
   portal.className = 'agent-tool-detail-portal';
   portal.dataset.testid = 'agent-tool-detail-portal';
   document.body.appendChild(portal);
-  const state = { tool: null, mode: POPOVER_STATE.UNPINNED, previous: POPOVER_STATE.UNPINNED };
+  const state = { tool: null, mode: POPOVER_STATE.UNPINNED, previous: POPOVER_STATE.UNPINNED, rect: null, top: null, left: null };
   let timer = null;
   const cancelClose = () => { if (timer) window.clearTimeout(timer); timer = null; };
-  const hide = () => { cancelClose(); state.tool = null; portal.replaceChildren(); };
+  const hide = () => { cancelClose(); state.tool = null; state.rect = null; state.top = state.left = null; portal.replaceChildren(); };
+  /** Re-apply stored, already-clamped coordinates to the current node; render() replaces it on every state change. */
+  const place = (popover) => {
+    if (!popover || !state.rect) return;
+    const { top, left, right } = state.rect;
+    const width = popover.offsetWidth || 280, height = popover.offsetHeight || 200;
+    state.top = Math.max(8, Math.min(top, window.innerHeight - height - 8));
+    state.left = right + 8 + width <= window.innerWidth ? right + 8 : Math.max(8, left - width - 8);
+    popover.style.top = `${state.top}px`;
+    popover.style.left = `${state.left}px`;
+  };
+  /** Covenant hover: leaving re-arms ONE 120ms timer; entering the window or re-hovering cancels it. */
+  const scheduleHoverClose = () => {
+    if (state.mode !== POPOVER_STATE.HOVER) return;
+    cancelClose();
+    timer = window.setTimeout(() => { if (state.mode === POPOVER_STATE.HOVER) hide(); }, HOVER_CLOSE_MS);
+  };
   function onPopoverClick(event) {
     const button = event.target instanceof Element ? event.target.closest('[data-popover-action]') : null;
     if (!button) return;
@@ -132,22 +147,19 @@ function popoverApp() {
     portal.innerHTML = `<div class="agent-tool-detail agent-tools-popover" data-testid="agent-tool-detail" role="dialog" aria-label="工具详情" data-popover-state="${state.mode}" data-popover-resizable="true"><div class="agent-tool-detail-chrome"><span class="agent-tool-detail-title">${escapeHtml(shown(state.tool.name))}</span><button type="button" data-popover-action="pin" aria-label="钉住">${state.mode === POPOVER_STATE.PINNED ? '取消钉住' : '钉住'}</button><button type="button" data-popover-action="minimize" aria-label="最小化">${state.mode === POPOVER_STATE.MINIMIZED ? '还原' : '最小化'}</button></div>${toolDetailMarkup(state.tool)}</div>`;
     const popover = portal.firstElementChild;
     popover.addEventListener('pointerenter', cancelClose);
+    popover.addEventListener('pointerleave', scheduleHoverClose);
     popover.addEventListener('click', onPopoverClick);
+    place(popover);
   }
   const show = (tool, trigger, transient = false) => {
     if (!tool) return hide();
     cancelClose();
     state.tool = tool;
+    state.rect = trigger?.getBoundingClientRect?.() ?? null;
     state.mode = transient ? POPOVER_STATE.HOVER : POPOVER_STATE.UNPINNED;
+    state.previous = state.mode;
     render();
-    const popover = portal.firstElementChild;
-    if (popover && trigger) {
-      const rect = trigger.getBoundingClientRect();
-      const width = popover.offsetWidth || 280, height = popover.offsetHeight || 200;
-      popover.style.top = `${Math.max(8, Math.min(rect.top, window.innerHeight - height - 8))}px`;
-      popover.style.left = `${rect.right + 8 + width <= window.innerWidth ? rect.right + 8 : Math.max(8, rect.left - width - 8)}px`;
-    }
-    if (transient) timer = window.setTimeout(() => { if (state.mode === POPOVER_STATE.HOVER) hide(); }, HOVER_CLOSE_MS);
+    if (transient) scheduleHoverClose();
   };
   const onDocumentClick = (event) => {
     if (!state.tool || !(event.target instanceof Element)) return;
@@ -160,7 +172,12 @@ function popoverApp() {
   document.addEventListener('keydown', onKeydown);
   window.addEventListener('resize', onViewport);
   window.addEventListener('scroll', onViewport, true);
-  app = { portal, state, show, hide };
+  return { portal, state, show, hide, scheduleHoverClose };
+}
+/** One portal for the whole running process; pane teardown never removes it (in-process persistence). */
+function popoverApp() {
+  if (app) return app;
+  app = createPopoverController();
   return app;
 }
 
@@ -209,7 +226,7 @@ export function mountAgentTools(element, agentId) {
     if (button) popover.show(indexTools(registry)[button.getAttribute('data-tool-id')], button, true);
   };
   const onPointerOut = (event) => {
-    if (event.target instanceof Element && event.target.closest('[data-tool-id]') && popover.state.mode === POPOVER_STATE.HOVER) popover.hide();
+    if (event.target instanceof Element && event.target.closest('[data-tool-id]')) popover.scheduleHoverClose();
   };
   host.addEventListener('click', onClick);
   host.addEventListener('pointerover', onPointerOver);
