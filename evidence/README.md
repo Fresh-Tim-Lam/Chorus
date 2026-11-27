@@ -118,7 +118,10 @@
 | [`AGENT-UI-ANNOTATIONS-001/t0035-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0035-review-gate.json) | T-0035 三类评审通过；R1 门禁通过，L5/L6 待点检 | D-238 | reviews complete / L5+L6 pending |
 | [`AGENT-UI-ANNOTATIONS-001/t0036-covenant-popover-design-evidence.md`](AGENT-UI-ANNOTATIONS-001/t0036-covenant-popover-design-evidence.md) | D-239 Covenant 风格可拖拽悬浮窗设计证据 | D-239 | design revised / D-240 gate satisfied |
 | [`AGENT-UI-ANNOTATIONS-001/t0038-adr0030-d240-preconditions.md`](AGENT-UI-ANNOTATIONS-001/t0038-adr0030-d240-preconditions.md) | ADR-0030 文件结构 / z-index 前置条件 | D-240 | narrow recheck approved |
-| [`AGENT-UI-ANNOTATIONS-001/t0038-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0038-review-gate.json) | ADR 前置条件复审通过；实现待派 | D-237/D-239/D-240 | recheck approved / implementation pending |
+| [`AGENT-UI-ANNOTATIONS-001/t0038-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0038-review-gate.json) | ADR 前置条件复审通过 | D-237/D-239/D-240 | recheck approved |
+| [`AGENT-UI-ANNOTATIONS-001/t0040-covenant-popover-implementation.md`](AGENT-UI-ANNOTATIONS-001/t0040-covenant-popover-implementation.md) | D-239 Covenant 风格可拖拽悬浮窗实现证据 | D-239/D-240 | request-changes fixed / L5+L6 pending |
+| [`AGENT-UI-ANNOTATIONS-001/t0040-request-changes-d239.md`](AGENT-UI-ANNOTATIONS-001/t0040-request-changes-d239.md) | T-0040 焦点 / 窗口色 / 滚动返工项 | D-239 | fixed by T-0041 |
+| [`AGENT-UI-ANNOTATIONS-001/t0041-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0041-review-gate.json) | T-0041 三类窄复审通过 | D-239/D-240 | rechecks complete / L5+L6 pending |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |
 

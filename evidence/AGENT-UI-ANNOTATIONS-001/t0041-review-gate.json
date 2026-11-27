@@ -1,0 +1,41 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0041",
+  "decisions": ["D-239", "D-240"],
+  "status": "narrow-rechecks-complete-l5-l6-outstanding",
+  "reviews": [
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0041-design-lead.md" },
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0041-dev-reviewer.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0041-visual-designer.md" }
+  ],
+  "implementation": { "commit": "fa57462" },
+  "gates": {
+    "pnpm test": "155 files / 1079 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; 24 pre-existing WARN only"
+  },
+  "confirmed": [
+    "click-open focuses header handle and close returns focus to trigger",
+    "hover-open does not steal focus",
+    "head gradient derives from current window accent instead of hard-coded blue",
+    "cvn-body internal scroll no longer closes the popover",
+    "evidence no longer claims multi-window palette, cascade or 400ms memo",
+    "D-240 budgets and z map unchanged"
+  ],
+  "outstanding": [
+    "验收 L5 real GUI/Electron focus, color, scroll and pointer sequence",
+    "验收 L6 user point-check for D-239",
+    "Lead closure of T-0040/T-0041/D-239 after user acceptance"
+  ],
+  "l6Focus": [
+    "window style now matches Covenant accepted direction",
+    "drag-to-move works",
+    "resize and minimize work",
+    "head color and guides share one color",
+    "body scroll does not close",
+    "focus enters header on click-open and returns on close",
+    "multi-window cascade / 400ms memo remain unimplemented; user may accept or open a new decision"
+  ],
+  "note": "Review approval is not acceptance. T-0035 L6 remains failed until D-239 is accepted."
+}
