@@ -11,7 +11,7 @@ export function createPopoverState() {
   return {
     tool: null, color: null, rect: null,
     lifecycle: POPOVER_STATE.UNPINNED, previous: POPOVER_STATE.UNPINNED,
-    minimized: false, resizable: true, verified: false, dragging: false,
+    minimized: false, resizable: true, dragging: false,
     left: 8, top: 8, width: WINDOW.WIDTH, height: null,
     suppressedUntil: 0,
   };
@@ -48,8 +48,6 @@ export function transition(state, action, payload = {}) {
         : { ...current, minimized: true, previous: current.lifecycle };
     case 'toggle-resizable':
       return { ...current, resizable: !current.resizable };
-    case 'verify':
-      return { ...current, verified: !current.verified };
     case 'close':
       return createPopoverState();
     default:

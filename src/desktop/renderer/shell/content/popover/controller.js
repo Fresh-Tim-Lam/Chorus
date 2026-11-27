@@ -10,8 +10,7 @@ const fromMarkup = (html) => {
   host.innerHTML = html.trim();
   return host.firstElementChild;
 };
-const point = (event) => ({ x: event.clientX, y: event.clientY });
-const isControl = (target) => target instanceof Element && !!target.closest('button,input,textarea,select');
+const point = (event) => ({ x: event.clientX, y: event.clientY }); const isControl = (target) => target instanceof Element && !!target.closest('button,input,textarea,select');
 
 /** One portal per process; pane teardown never removes it (in-process persistence only, Q2 stays OPEN). */
 export function createPopoverController() {
@@ -32,6 +31,8 @@ export function createPopoverController() {
   const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
   const size = () => ({ width: state.width, height: state.height ?? WINDOW.MIN_HEIGHT });
   const suppressed = () => state.suppressedUntil > Date.now();
+  /** D-244: pinned/unpinned/minimized own the screen; only a live hover preview is transient. */
+  const isPersistent = () => !!state.tool && effectiveMode(state) !== POPOVER_STATE.HOVER;
   const cancelClose = () => { if (timer) window.clearTimeout(timer); timer = null; };
   const announce = (message) => { const node = portal.querySelector?.('[data-testid="cvn-live"]'); if (node) node.textContent = message; };
 
@@ -46,10 +47,10 @@ export function createPopoverController() {
 
   /** Covenant §4.3: a 260ms seal covers hover/click landings at the release point. */
   const scheduleHoverClose = () => {
-    if (state.lifecycle !== POPOVER_STATE.HOVER || !state.tool || suppressed()) return;
+    if (effectiveMode(state) !== POPOVER_STATE.HOVER || !state.tool || suppressed()) return;
     cancelClose();
     timer = window.setTimeout(() => {
-      if (state.lifecycle === POPOVER_STATE.HOVER && !suppressed()) hide();
+      if (effectiveMode(state) === POPOVER_STATE.HOVER && !suppressed()) hide();
     }, HOVER_CLOSE_MS);
   };
 
@@ -69,9 +70,7 @@ export function createPopoverController() {
   }
 
   /** Last touched window on top: DOM move to the end; z stays inside the D-240 band via shell.css. */
-  function activate() {
-    if (windowNode) portal.appendChild(windowNode);
-  }
+  const activate = () => { if (windowNode) portal.appendChild(windowNode); };
 
   function hide() {
     cancelClose();
@@ -125,8 +124,8 @@ export function createPopoverController() {
       announce('已复制详情');
       return;
     }
-    if (['pin', 'minimize', 'verify'].includes(action)) {
-      state = transition(state, action === 'pin' ? 'pin' : action === 'minimize' ? 'minimize' : 'verify');
+    if (action === 'pin' || action === 'minimize') {
+      state = transition(state, action === 'pin' ? 'pin' : 'minimize');
       render();
       if (returnFocus) focusHead(); // node was replaced; keep the handle focused (§7.2)
       if (state.lifecycle === POPOVER_STATE.HOVER) scheduleHoverClose();
@@ -270,6 +269,7 @@ export function createPopoverController() {
   window.addEventListener('scroll', onViewport, true);
 
   const show = (tool, trigger, transient = false) => {
+    if (transient && isPersistent()) return; // D-244: hover never replaces a persistent window
     if (!tool) { hide(); return; }
     cancelClose();
     if (state.color) occupied.delete(state.color);
@@ -290,6 +290,6 @@ export function createPopoverController() {
     portal,
     get state() { return { ...state, mode: effectiveMode(state) }; },
     get node() { return windowNode; },
-    show, hide, scheduleHoverClose,
+    show, hide, scheduleHoverClose, isPersistent,
   };
 }

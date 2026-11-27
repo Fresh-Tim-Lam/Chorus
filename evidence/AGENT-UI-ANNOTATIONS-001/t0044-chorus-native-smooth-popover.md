@@ -59,4 +59,4 @@ Electron 类型本轮健康，未出现 shim，未执行 `pnpm install --offline
 - 开窗入场动画置于 `.cvn-win > *`（opacity + translateY），避免与拖拽 `left/top` 写竞争；关窗为即时移除，未做 120ms 退场动画，L6 若要求退场过渡需另立决策。
 - 身份轮换当前按占用顺序（稳定但非按对象 kind/id 哈希）；§16.4 建议按稳定键分配，若 L6 要求同对象跨会话恒色需补键映射。
 - `.arch-popover` 既有 `z-index:5` 与本次 popover 带无关，未重排；全仓 z 统一须另立决策（D-240 §14.3 范围）。
-- `核验` 仍为本地视觉开关，不把 tool 升为 runtime-verified；`复制` 依赖可选 `navigator.clipboard` 且失败静默。
+- 头栏原有本地视觉开关已在 T-0045 按 D-244 删除，见 `t0045-popover-hover-persistence.md`；`复制` 依赖可选 `navigator.clipboard` 且失败静默。

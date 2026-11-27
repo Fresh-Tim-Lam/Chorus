@@ -8,7 +8,7 @@
 - `geometry.js`：唯一权威 z 映射（guide=49 已退役）、三个既有语义令牌的身份轮换、Chorus-native 几何常量，以及拖拽/缩放/键盘纯几何函数（无 DOM）；
 - `state.js`：五态词汇与生命周期/能力标志分离的状态机（`hover`/`unpinned`/`pinned` 互斥，`resizable` 可叠加，`minimized` 遮蔽但不销毁生命周期）；
 - `markup.js`：40px 同源浅染头栏 + 独立滚动正文 + 可选缩放手柄；只读可证字段正文；不输出 z-index、guide 节点或渐变；
-- `controller.js`：进程级 portal 的 DOM 编排——`pointermove` 只写坐标槽、rAF 帧边界一次定位写、指针捕获、3px 曼哈顿阈值、260ms 封印、视口钳制、键盘等价、五态切换；点击打开焦点进入头栏抓手、关闭归还触发元素，hover 打开不抢焦点；aria-live 播报；`.cvn-body` 内滚动不触发视口关闭。
+- `controller.js`：进程级 portal 的 DOM 编排——`pointermove` 只写坐标槽、rAF 帧边界一次定位写、指针捕获、3px 曼哈顿阈值、260ms 封印、视口钳制、键盘等价、五态切换；点击打开焦点进入头栏抓手、关闭归还触发元素，hover 打开不抢焦点；aria-live 播报；`.cvn-body` 内滚动不触发视口关闭；D-244：持久窗口（pinned/unpinned/minimized）不被无关 hover 替换、降级或重排关闭，hover 预览只在无持久窗口时创建，点击仍可显式替换内容。
 
 ## 边界
 

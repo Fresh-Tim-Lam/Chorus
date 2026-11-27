@@ -143,13 +143,14 @@ export function mountAgentTools(element, agentId) {
     const itemButton = event.target.closest('[data-tool-id]');
     if (itemButton) popover.show(indexTools(registry)[itemButton.getAttribute('data-tool-id')], itemButton, false);
   };
+  /** D-244: a persistent window owns the screen; unrelated hover intent is ignored end to end. */
   const onPointerOver = (event) => {
-    if (!(event.target instanceof Element) || disposed) return;
+    if (!(event.target instanceof Element) || disposed || popover.isPersistent()) return;
     const button = event.target.closest('[data-tool-id]');
     if (button) popover.show(indexTools(registry)[button.getAttribute('data-tool-id')], button, true);
   };
   const onPointerOut = (event) => {
-    if (event.target instanceof Element && event.target.closest('[data-tool-id]')) popover.scheduleHoverClose();
+    if (event.target instanceof Element && event.target.closest('[data-tool-id]') && !popover.isPersistent()) popover.scheduleHoverClose();
   };
   host.addEventListener('click', onClick);
   host.addEventListener('pointerover', onPointerOver);

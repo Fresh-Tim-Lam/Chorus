@@ -964,7 +964,6 @@ body {
 .cvn-pin { opacity: .6; }
 .cvn-pin.is-on { background: var(--state-selected-bg); border-color: var(--popover-identity); color: var(--state-selected-fg); opacity: 1; transform: rotate(-30deg); }
 .cvn-pin.is-on::after { content: ""; display: inline-block; width: var(--space-1); height: var(--space-1); margin-left: var(--space-1); border-radius: var(--radius-pill); background: var(--popover-identity); vertical-align: middle; }
-.cvn-btn.is-on { background: var(--state-selected-bg); border-color: var(--popover-identity); color: var(--state-selected-fg); }
 .cvn-close { border: 0; background: transparent; color: var(--color-text-secondary); }
 .cvn-body { flex: 1; min-height: 0; overflow: auto; padding: var(--space-6) var(--space-8) var(--space-8); scrollbar-width: thin; }
 .cvn-win[data-popover-state="minimized"] .cvn-body { display: none; }

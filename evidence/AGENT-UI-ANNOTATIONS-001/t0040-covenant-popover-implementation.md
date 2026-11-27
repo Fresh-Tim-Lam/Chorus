@@ -58,7 +58,7 @@ Electron 类型本轮健康，未出现 shim，未执行 `pnpm install --offline
 
 - 真实 Electron 下的 `setPointerCapture` + `lostpointercapture` 序列、`prefers-reduced-motion` / `forced-colors` 外观、同色引导线随拖拽实时跟随，均需 L5 实机确认。
 - 最小化态用 `height:42px !important`（38px 头栏 + 2×2px 边框）而非 38px 外框；L6 若要求外框精确 38px 需调整。
-- `核验` 按钮为本地视觉开关（`aria-pressed`），不把任何 tool 升为 runtime-verified；`复制` 使用可选 `navigator.clipboard` 且失败静默，权限受限环境下的行为待 L5 确认。
+- 头栏曾有一个本地视觉开关；该按钮已在 T-0045 按 D-244 删除，见 `t0045-popover-hover-persistence.md`。`复制` 使用可选 `navigator.clipboard` 且失败静默，权限受限环境下的行为待 L5 确认。
 - `.arch-popover` 的既有 `z-index:5` 与本次 popover 带无关，未重排；若后续要求全仓 z 值统一，须另立决策（D-240 §14.3「范围」）。
 
 ## 6. 行预算更正（T-0041 后视觉复核；append-only，不改写 §1）

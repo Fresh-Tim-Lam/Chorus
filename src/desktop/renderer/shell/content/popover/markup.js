@@ -30,7 +30,6 @@ export function popoverMarkup(state) {
     <button class="cvn-pin${pinned ? ' is-on' : ''}" type="button" data-popover-action="pin" aria-pressed="${pinned}" aria-label="钉住" title="钉住">📌</button>
     <span class="cvn-dot" aria-hidden="true"></span>
     <span class="cvn-title" id="cvn-title">${title}</span>
-    <button class="cvn-btn${state.verified ? ' is-on' : ''}" type="button" data-popover-action="verify" aria-pressed="${!!state.verified}" aria-label="核验" title="核验">核验</button>
     <button class="cvn-btn" type="button" data-popover-action="copy" aria-label="复制详情" title="复制详情">复制</button>
     <button class="cvn-btn" type="button" data-popover-action="minimize" aria-expanded="${!minimized}" aria-label="${minimized ? '还原' : '最小化'}" title="${minimized ? '还原' : '最小化'}">${minimized ? '▢' : '—'}</button>
     <button class="cvn-btn cvn-close" type="button" data-popover-action="close" aria-label="关闭" title="关闭">×</button>

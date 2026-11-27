@@ -11,7 +11,7 @@
 1. **焦点所有权（ADR §7.2）** — `popover/controller.js`：
    - 新增 `lastTrigger` / `returnFocus` 与 `focusHead()`；`show(tool, trigger, false)`（点击打开，`agent-tools-ui.js` 的 `onClick` 路径）在 `render()` 后对 `[data-testid="cvn-head"]` 调用 `.focus()`；`show(..., true)`（hover 打开）**不**调用 `.focus()`，不抢焦点；
    - `hide()` 在移除节点前保存 `returnFocus ? lastTrigger : null`，移除后仅当仍有焦点归还标记（且触发元素仍连通、提供 `focus()`）时调用 `restore.focus()`；hover 打开/关闭不带该标记，故不会把焦点拽回触发元素；
-   - `onActionClick` 的 pin/minimize/verify 会 `render()` 替换节点，替换后若 `returnFocus` 为真则重新聚焦头栏，避免焦点掉到 body。
+   - `onActionClick` 的 pin/minimize 会 `render()` 替换节点，替换后若 `returnFocus` 为真则重新聚焦头栏，避免焦点掉到 body（T-0045 按 D-244 删除了原第三个本地视觉开关，见 `t0045-popover-hover-persistence.md`）。
    - 测试：`tests/unit/t0041-popover-focus-color-scroll.test.ts` 用假 DOM 的 `focus()` 写入并记录 `document.activeElement`，覆盖点击打开聚焦头栏、hover 打开不抢焦点、关闭按钮与显式 `hide()` 归还触发元素、hover 关闭不移动焦点、pin 重渲染后焦点留在头栏（5 个行为断言）。
 2. **同色头栏渐变（ADR §2.2/§2.3/§13.4，Covenant `paintWin()`）** — `popover/geometry.js` 新增纯函数 `headGradient(color)`：把 `#RRGGBB` 解析为 `rgba(r,g,b,.16)` 并返回 `linear-gradient(90deg, rgba(r,g,b,.16), #f8fafc 62%)`，非合法颜色返回 `null`。`popover/markup.js` 在 `.cvn-win` 内联 `--cvn-head-bg:<派生渐变>`；`shell.css` 的 `.cvn-head` 改为 `background: var(--cvn-head-bg, #f8fafc)`，**删除硬编码 `rgba(37,99,235,.16)`**。边框、头栏下边框、inset 色条、色点、引导线均取 `--cvn-accent`，头栏渐染同源，符合「边框=头栏=锚点=引导线同色」。回退色 `#f8fafc` 为中性 slate-50，非蓝色。
    - 测试：`headGradient` 的蓝/红/绿精确值、非法输入回退、markup 注入 `--cvn-head-bg`、CSS 消费该变量且不含硬编码蓝、边框/色点/z=49 同色锚点。
