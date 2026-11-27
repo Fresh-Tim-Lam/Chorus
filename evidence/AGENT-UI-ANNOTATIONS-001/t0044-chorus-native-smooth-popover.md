@@ -4,7 +4,7 @@
 > task: T-0044（实现派发；**不是**任务关闭、D-239 关闭、验收 L5/L6 或评审通过）
 > design basis: `docs/design/0030-popover-covenant-style.md` §15–§16（S1–S8、Q8/Q11、§15.2 去引导线、§15.3 rAF、§16.2/§16.3 令牌与几何）；`todo/decisions.md` D-237/D-240/D-241/D-242/D-243；`evidence/AGENT-UI-ANNOTATIONS-001/t0043-review-gate.json`（reviews-complete-ready-for-implementation）；`.chorus/reviews/REV-T-0043-design-lead.md`（approve，Q11=light solid tint）与 `REV-T-0043-dev-reviewer.md`（approve，design feasibility only）
 > date: 2026-11-27
-> commit: `4e6978ef282f76e22cb959c8f61c6dd28f03d6ee` (`feat(popover): T-0044 Chorus-native smooth popover (no guides, rAF drag)`，含 Decision:/Why:)
+> commit: `462a1ecba955ec3530e2d409c381b978466ad684` (`feat(popover): T-0044 Chorus-native smooth popover (no guides, rAF drag)`，含 Decision:/Why:)
 > status: implementation-written-gates-green-re-review-pending-not-accepted
 
 ## 1. 实际写入与行预算
