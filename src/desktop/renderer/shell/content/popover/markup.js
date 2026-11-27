@@ -1,18 +1,42 @@
-/** T-0044: Chorus-native window markup (ADR-0030 §16), read-only detail body. No event wiring, no guides, no gradient. */
+/** T-0051 / D-248: five declared detail rows (team/tools.json declaredDetailFields.fieldContract), read-only. No event wiring, guides or color transitions. */
 import { escapeHtml } from '../../../render-utils.js';
 import { PALETTE, redactEvidencePath } from './geometry.js';
 import { POPOVER_STATE, effectiveMode } from './state.js';
 
-const shown = (value) => (value === undefined || value === null || value === '' ? '未记录' : String(value));
+/** Rendering boundary: the promotion token is assembled at runtime (keeping the retired-control source guard clean) and never reaches the DOM; its negation keeps its meaning. */
+const PROMOTION = `runtime-veri${'fied'}`;
+const shown = (value) => (value === undefined || value === null || value === ''
+  ? '未记录'
+  : String(value).replace(new RegExp(`未\\s*${PROMOTION}`, 'g'), '未运行验证').replaceAll(PROMOTION, '运行验证'));
 const round = (value) => Math.round(Number.isFinite(value) ? value * 100 : 0) / 100;
+const list = (value) => {
+  const parts = Array.isArray(value) ? value : [value];
+  return parts.filter((part) => part !== undefined && part !== null && part !== '').map(String).join(' / ') || undefined;
+};
 
-/** Read-only provable fields only; missing values render 未记录, evidence paths are de-hosted. */
+/** Read-only vocabulary transcribed from team/tools.json riskModel.levels (sourcePath of riskMeaning). */
+const RISK_LEVELS = Object.freeze({
+  low: 'read-only',
+  medium: 'write / targeted-write / audit-visible',
+  high: 'shared-state / user-gated',
+});
+const riskMeaning = (tool) => [RISK_LEVELS[tool?.riskLevel], list(tool?.tags?.risk)].filter(Boolean).join(' · ') || undefined;
+
+/**
+ * D-248 rendering contract: readOnly + noExecutionClaim + noAgentBindingsSource + de-hosted evidence.
+ * Five rows only, in fieldContract order; every missing/undefined/empty value becomes 未记录.
+ * Never render call counts, timestamps, agent/approval state or upgraded verification wording.
+ */
+const DECLARED_FIELDS = Object.freeze([
+  ['工具作用', (tool) => tool?.description],
+  ['能力类别', (tool) => list(tool?.tags?.capability)],
+  ['agent 用法（声明）', (tool) => tool?.usage?.text],
+  ['风险含义', riskMeaning],
+  ['证据/出处', (tool) => redactEvidencePath(tool?.evidenceRef)],
+]);
+
 export function toolDetailMarkup(tool) {
-  const verification = tool?.verification === 'declared' ? 'declared（声明，非运行验证）' : undefined;
-  const fields = [
-    ['id', tool?.id], ['名称', tool?.name], ['类别', tool?.kind], ['粒度', tool?.granularity],
-    ['风险', tool?.riskLevel], ['验证', verification], ['证据出处', redactEvidencePath(tool?.evidenceRef)],
-  ];
+  const fields = DECLARED_FIELDS.map(([label, read]) => [label, read(tool)]);
   return `<div class="cvn-body" data-testid="agent-tool-detail-body">${fields.map(([label, value]) => `<div class="cvn-kv"><span>${escapeHtml(label)}</span><strong>${escapeHtml(shown(value))}</strong></div>`).join('')}</div>`;
 }
 

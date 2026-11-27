@@ -219,7 +219,9 @@ describe('T-0031/D-236 / read-only popover delegated to content/popover (T-0040)
   it('the detail body is read-only: no approval writer, invocation or dispatch control', () => {
     const detail = toolDetailMarkup({ id: 'chorus.decision.create', name: 'decision.create', kind: 'chorus-wrapped', granularity: 'operation', riskLevel: 'high', verification: 'declared', evidenceRef: 'docs/design/0029-tool-registry.md' });
     expect(detail).toContain('data-testid="agent-tool-detail-body"');
-    expect(detail).toContain('declared（声明，非运行验证）');
+    expect(detail.match(/class="cvn-kv"/g)).toHaveLength(5); // D-248: five declared rows only
+    expect(detail).toContain('agent 用法（声明）');
+    expect(detail).not.toContain('declared（声明，非运行验证）'); // L13: legacy 验证 row retired
     for (const control of ['<button', '<input', '<textarea', 'contenteditable', 'onclick', '批准', '调用', '派发']) {
       expect(detail).not.toContain(control);
     }
