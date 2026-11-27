@@ -1,0 +1,249 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  BINDING_STATE, REASON_CODE, REASON_DISPLAY, REASON_STATE,
+} from '../../src/desktop/renderer/shell/content/agent-bindings.js';
+import {
+  POPOVER_STATE, HOVER_CLOSE_MS, buildToolsView, groupModel, countTools, countLabel,
+  agentToolsUiMarkup, groupItemsMarkup, agentToolsPlaceholderMarkup, toolDetailMarkup,
+} from '../../src/desktop/renderer/shell/content/agent-tools-ui.js';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const read = (file: string): string => readFileSync(path.join(repoRoot, file), 'utf8');
+const lineCount = (file: string): number => read(file).replace(/\r?\n$/, '').split(/\r?\n/).length;
+const MODULE = 'src/desktop/renderer/shell/content/agent-tools-ui.js';
+const PANE = 'src/desktop/renderer/shell/content/agent-detail-content.js';
+const CSS = 'src/desktop/renderer/shell/shell.css';
+const store = JSON.parse(read('team/agent-bindings.json'));
+const registry = JSON.parse(read('team/tools.json'));
+const AGENT_ID = 'agent.fixture.lead';
+const binding = (entry: any): any => ({ ...store, agents: { [AGENT_ID]: entry } });
+const approve = (id: string) => ({ state: 'approved', decisionRef: `test/decision/${id}`, ts: '2026-11-26T00:00:00Z' });
+const presentView = (toolIds: string[], approvals: Record<string, any> = {}) => buildToolsView(AGENT_ID, { store: binding({ toolIds, approvals }), registry });
+
+describe('T-0031 / D-234 count semantics', () => {
+  it('derives Tools.3.4 from the D-234 example (3 left groups, 4 deduped leaves)', () => {
+    const view = presentView(['primitive.read', 'chorus.evidence', 'chorus.task.create'], { 'chorus.task.create': approve('chorus.task.create') });
+    expect(view.state).toBe(BINDING_STATE.PRESENT);
+    expect(groupModel(view, registry).map((g: any) => g.id)).toEqual(['primitive.read', 'chorus.evidence', 'chorus.task']);
+    expect(countTools(view, registry)).toEqual({ groups: 3, items: 4 });
+    expect(countLabel(view, registry)).toBe('Tools.3.4');
+  });
+
+  it('counts ALL coarse expanded children once, deduping a leaf bound both ways', () => {
+    const view = presentView(['chorus.evidence', 'chorus.evidence.read']);
+    expect(countTools(view, registry)).toEqual({ groups: 1, items: 2 });
+    expect(new Set(view.leafIds).size).toBe(2);
+    const groups = groupModel(view, registry);
+    expect(groups[0].leaves).toEqual(['chorus.evidence.read', 'chorus.evidence.append']);
+    expect(countLabel(view, registry)).toBe('Tools.1.2');
+  });
+
+  it('puts a fine-only binding under its parent group with a single item', () => {
+    const view = presentView(['chorus.task.create'], { 'chorus.task.create': approve('chorus.task.create') });
+    expect(groupModel(view, registry).map((g: any) => g.id)).toEqual(['chorus.task']);
+    expect(countTools(view, registry)).toEqual({ groups: 1, items: 1 });
+  });
+
+  it('is selection-independent: counts never depend on which group is open', () => {
+    const view = presentView(['primitive.read', 'chorus.evidence']);
+    const before = countTools(view, registry);
+    const groups = groupModel(view, registry);
+    for (const group of groups) expect(groupItemsMarkup(group, registry)).toBeTruthy();
+    expect(countTools(view, registry)).toEqual(before);
+    expect(countLabel(view, registry)).toBe('Tools.2.3');
+  });
+
+  it('explicit-none is Tools.0.0; unknown and failed carry no numeric count', () => {
+    const none = buildToolsView(AGENT_ID, { store: binding({ toolIds: [] }), registry });
+    expect(countLabel(none, registry)).toBe('Tools.0.0');
+    const unknown = buildToolsView(AGENT_ID, { store, registry });
+    expect(unknown.state).toBe(BINDING_STATE.UNKNOWN);
+    expect(countTools(unknown, registry)).toBeNull();
+    expect(countLabel(unknown, registry)).toContain('Tools.unknown');
+    expect(countLabel(unknown, registry)).not.toContain('Tools.0.0');
+    const failed = buildToolsView(AGENT_ID, { loadState: 'failed' });
+    expect(countTools(failed, registry)).toBeNull();
+    expect(countLabel(failed, registry)).not.toMatch(/Tools\.\d+\.\d+/);
+  });
+});
+
+describe('T-0031 / D-229 two-column behavior', () => {
+  const view = presentView(['primitive.read', 'chorus.evidence']);
+  const markup = agentToolsUiMarkup(view, registry);
+
+  it('renders left groups and an initially empty right column', () => {
+    expect(markup).toContain('data-tools-state="present"');
+    expect(markup).toContain('data-testid="agent-tools-columns"');
+    expect(markup).toContain('data-testid="agent-tools-left"');
+    expect(markup).toContain('data-testid="agent-tools-groups"');
+    expect(markup).toMatch(/data-testid="agent-tools-right"><\/div>/);
+    expect(markup).not.toMatch(/data-testid="agent-tools-right">[^<]*data-tool-id/);
+    expect((markup.match(/data-testid="agent-tool-group"/g) ?? []).length).toBe(2);
+  });
+
+  it('emits fine items only for a clicked group, each with a stable tool id', () => {
+    const group = groupModel(view, registry).find((g: any) => g.id === 'chorus.evidence');
+    const items = groupItemsMarkup(group, registry);
+    expect(items).toContain('data-tool-id="chorus.evidence.read"');
+    expect(items).toContain('data-tool-id="chorus.evidence.append"');
+    expect(items).not.toContain('data-tool-group');
+    expect(groupItemsMarkup(undefined, registry)).toBe('');
+  });
+
+  it('never emits clickable tool items in a non-present state', () => {
+    for (const input of [
+      buildToolsView(AGENT_ID, { store, registry }),
+      buildToolsView(AGENT_ID, { store: binding({ toolIds: [] }), registry }),
+      buildToolsView(AGENT_ID, { loadState: 'failed' }),
+    ]) {
+      const rendered = agentToolsUiMarkup(input, registry);
+      expect(rendered).not.toContain('data-tool-id');
+      expect(rendered).not.toContain('data-tool-group');
+    }
+  });
+
+  it('escapes crafted ids and names; placeholder is honest while loading', () => {
+    const crafted = presentView(['<img src=x>']);
+    expect(agentToolsUiMarkup(crafted, registry)).not.toContain('<img');
+    expect(agentToolsPlaceholderMarkup()).toContain('data-testid="agent-tools-failed"');
+    expect(agentToolsPlaceholderMarkup()).toContain('工具读取中…');
+  });
+});
+
+describe('T-0031 / R21.2 six reason codes and state exclusivity', () => {
+  const cases = [
+    buildToolsView(AGENT_ID, { loadState: 'failed' }),
+    buildToolsView(AGENT_ID, { store, registry }),
+    buildToolsView(AGENT_ID, { store: binding({ toolIds: ['primitive.read'] }), registry: null }),
+    presentView(['not.in.registry']),
+    presentView(['chorus.task.create']),
+    buildToolsView(AGENT_ID, { store: binding({ toolIds: ['chorus.decision.create'], approvals: { 'chorus.decision.create': { state: 'revoked', decisionRef: 'test/decision/x' } } }), registry }),
+  ];
+
+  it('reaches all six closed reason codes with the matching honest state', () => {
+    expect(cases.map((view: any) => view.reason)).toEqual([
+      REASON_CODE.READ_FAILED, REASON_CODE.BINDING_ABSENT, REASON_CODE.REGISTRY_NOT_LOADED,
+      REASON_CODE.BINDING_ID_UNRESOLVED, REASON_CODE.BINDING_NOT_APPROVED, REASON_CODE.BINDING_REVOKED,
+    ]);
+    for (const view of cases) expect(REASON_STATE[(view as any).reason]).toBe((view as any).state);
+  });
+
+  it('distinguishes unapproved/revoked from unresolved in fixed display strings', () => {
+    expect(REASON_DISPLAY.BINDING_NOT_APPROVED).toBe('绑定未获批准');
+    expect(REASON_DISPLAY.BINDING_REVOKED).toBe('绑定已撤销');
+    expect(REASON_DISPLAY.BINDING_ID_UNRESOLVED).toBe('绑定 ID 未解析：');
+    for (const code of [REASON_CODE.BINDING_NOT_APPROVED, REASON_CODE.BINDING_REVOKED]) {
+      expect(REASON_DISPLAY[code]).not.toContain('未解析');
+    }
+    expect(cases[4].message).toBe('绑定未获批准');
+    expect(cases[5].message).toBe('绑定已撤销');
+  });
+
+  it('shows the reason in the right column without fabricating a tool or a numeric count', () => {
+    const rendered = agentToolsUiMarkup(cases[1], registry);
+    expect(rendered).toContain('data-testid="agent-tools-reason"');
+    expect(rendered).toContain(REASON_DISPLAY.BINDING_ABSENT);
+    expect(rendered).not.toContain('data-tool-id');
+    expect(rendered).not.toContain('Tools.0.0');
+  });
+
+  it('four states are mutually exclusive and there is no fifth state', () => {
+    const all = [
+      ...cases,
+      buildToolsView(AGENT_ID, { store: binding({ toolIds: [] }), registry }),
+      presentView(['primitive.read']),
+    ];
+    expect(new Set(all.map((view: any) => view.state))).toEqual(new Set(Object.values(BINDING_STATE)));
+    expect(Object.values(BINDING_STATE)).toHaveLength(4);
+    for (const view of all) {
+      const rendered = agentToolsUiMarkup(view, registry);
+      const states = Object.values(BINDING_STATE).filter((state) => rendered.includes(`data-tools-state="${state}"`));
+      expect(states).toHaveLength(1);
+    }
+  });
+
+  it('high-risk group binding approval is derived from expanded children', () => {
+    const unapproved = presentView(['chorus.decision']);
+    expect(unapproved.state).toBe(BINDING_STATE.UNKNOWN);
+    expect(unapproved.reason).toBe(REASON_CODE.BINDING_NOT_APPROVED);
+    const approved = presentView(['chorus.decision'], { 'chorus.decision.create': approve('chorus.decision.create') });
+    expect(approved.state).toBe(BINDING_STATE.PRESENT);
+    expect(approved.leafIds).toContain('chorus.decision.create');
+    expect(approved.leafIds).toContain('chorus.decision.wait');
+    expect(countTools(approved, registry)).toEqual({ groups: 1, items: 2 });
+  });
+});
+
+describe('T-0031 / D-236 app-wide read-only popover states', () => {
+  const src = read(MODULE);
+
+  it('has exactly the five vocabulary words and Covenant hover delay', () => {
+    expect(Object.values(POPOVER_STATE)).toEqual(['hover', 'unpinned', 'pinned', 'minimized', 'resizable']);
+    expect(HOVER_CLOSE_MS).toBe(120);
+    expect(src).toContain('`clicked` folds into unpinned');
+  });
+
+  it('is a single process-level portal that survives pane teardown', () => {
+    expect(src).toContain('document.body.appendChild(portal);');
+    expect(src).toContain('if (app) return app;');
+    expect(src).toContain('pane teardown never removes it');
+    expect(src).toContain('stop: () => {');
+    expect(src).not.toContain('localStorage');
+    expect(src).not.toContain('sessionStorage');
+    expect(src).not.toContain('indexedDB');
+  });
+
+  it('exposes hover/unpinned/pinned/minimized via one state attribute and resizable as a capability', () => {
+    expect(src).toContain('data-popover-state="${state.mode}"');
+    expect(src).toContain('data-popover-resizable="true"');
+    expect(src).toContain("data-popover-action=\"pin\"");
+    expect(src).toContain("data-popover-action=\"minimize\"");
+    expect(src).toContain("addEventListener('pointerenter', cancelClose)");
+    expect(src).toContain('POPOVER_STATE.HOVER');
+    expect(src).toContain('POPOVER_STATE.PINNED');
+    expect(src).toContain('POPOVER_STATE.MINIMIZED');
+    expect(read(CSS)).toContain('resize: both');
+  });
+
+  it('the detail body is read-only: no approval writer, invocation or dispatch control', () => {
+    const detail = toolDetailMarkup({ id: 'chorus.decision.create', name: 'decision.create', kind: 'chorus-wrapped', granularity: 'operation', riskLevel: 'high', verification: 'declared', evidenceRef: 'docs/design/0029-tool-registry.md' });
+    expect(detail).toContain('data-testid="agent-tool-detail-body"');
+    expect(detail).toContain('declared（声明，非运行验证）');
+    for (const control of ['<button', '<input', '<textarea', 'contenteditable', 'onclick', '批准', '调用', '派发']) {
+      expect(detail).not.toContain(control);
+    }
+    for (const forbidden of ['localStorage', 'approve(', 'dispatch(', 'writeFile(']) {
+      expect(src).not.toContain(forbidden);
+    }
+  });
+});
+
+describe('T-0031 / wiring, CSS and line budgets (L12)', () => {
+  it('wires the resolver module into the overview pane exactly once and tears it down', () => {
+    const pane = read(PANE);
+    expect(pane).toContain("import { agentToolsPlaceholderMarkup, mountAgentTools } from './agent-tools-ui.js';");
+    expect(pane).toContain('${agentToolsPlaceholderMarkup()}');
+    expect(pane).toContain('const stopTool = mountAgentTools(element, agentId);');
+    expect(pane).toContain('stopTool?.();');
+    expect(pane.indexOf('${agentToolsPlaceholderMarkup()}')).toBe(pane.lastIndexOf('${agentToolsPlaceholderMarkup()}'));
+  });
+
+  it('pins the two-column and popover CSS without growing the ratchet', () => {
+    const css = read(CSS);
+    expect(css).toMatch(/\.agent-tools-columns\s*\{[^}]*display:\s*grid/);
+    expect(css).toMatch(/\.agent-tools-right:empty\s*\{[^}]*display:\s*none/);
+    expect(css).toMatch(/\.agent-tool-detail\s*\{[^}]*pointer-events:\s*auto[^}]*resize:\s*both/);
+    expect(css).toMatch(/\.agent-tool-detail\s*\{[^}]*position:\s*fixed[^}]*z-index:\s*42[^}]*background:\s*var\(--color-bg-raised\)/);
+    expect(css).not.toMatch(/\.agent-tool-detail\s*\{[^}]*pointer-events:\s*none/); // no D-237 compat shim
+  });
+
+  it('new module ≤300, pane ≤267, shell.css ≤1995, this test ≤400', () => {
+    expect(lineCount(MODULE)).toBeLessThanOrEqual(300);
+    expect(lineCount(PANE)).toBeLessThanOrEqual(267);
+    expect(lineCount(CSS)).toBeLessThanOrEqual(1995);
+    expect(lineCount('tests/unit/t0031-agent-tools-ui.test.ts')).toBeLessThanOrEqual(400);
+  });
+});

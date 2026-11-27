@@ -4,7 +4,7 @@ import { escapeHtml } from '../../render-utils.js';
 import { loadFamilyCatalog } from '../architecture/architecture-catalog.js';
 import { findAgent } from '../agent-catalog.js';
 import { icon } from '../../ui/primitives.js';
-import { openFileReference } from './file-reference.js'; import { renderMarkdownInto } from './markdown-result.js'; import { renderCommandProcess } from './command-process.js'; import { agentToolsMarkup, mountToolDetail } from './agent-tools.js';
+import { openFileReference } from './file-reference.js'; import { renderMarkdownInto } from './markdown-result.js'; import { renderCommandProcess } from './command-process.js'; import { agentToolsPlaceholderMarkup, mountAgentTools } from './agent-tools-ui.js';
 import { postRuntimeMessage } from '../runtime/post-runtime-message.js';
 import { createHistoryDetailOverlay, formatTime } from './history-hover-detail.js'; export { historyDetailFields, historyDetailMarkup } from './history-hover-detail.js';
 const MAX_TEXT_LENGTH = 4000;
@@ -218,7 +218,7 @@ export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () =
     <div class="detail-fields" data-testid="agent-detail-fields">
       <div><span>id</span><strong>${escapeHtml(node.id)}</strong></div><div><span>role</span><strong>${escapeHtml(node.role ?? '未知')}</strong></div><div><span>layer</span><strong>${escapeHtml(node.layer)}</strong></div>
       <div><span>scope</span><strong>${scope}</strong></div><div><span>status</span><strong>${escapeHtml(node.status ?? 'unknown')}</strong></div><div><span>source</span><strong>${escapeHtml(node.source ?? 'declared')}</strong></div>
-    </div>${agentToolsMarkup(node.tools)}
+    </div>${agentToolsPlaceholderMarkup()}
     </div>
     ${sessionMarkup(isLead)}
     ${filesSectionMarkup()}`;
@@ -238,7 +238,7 @@ export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () =
     const button = event.target instanceof Element ? event.target.closest('[data-agent-detail]') : null;
     if (button) setDetail(button.dataset.agentDetail);
   });
-  setDetail(currentDetail, false); const stopToolDetail = mountToolDetail(element, () => node.tools);
+  setDetail(currentDetail, false); const stopTool = mountAgentTools(element, agentId);
   if (isLead) {
     const session = mountLeadSession(element, { isDisposed: () => disposed, activeDetail: () => currentDetail });
     stopSession = session.stop;
@@ -262,6 +262,6 @@ export function mountAgentDetailContent(tab, { workspace = {}, onOpenFile = () =
   return {
     element,
     setDetail: (kind) => setDetail(kind, false),
-    destroy: () => { disposed = true; stopSession?.(); stopToolDetail?.(); },
+    destroy: () => { disposed = true; stopSession?.(); stopTool?.(); },
   };
 }
