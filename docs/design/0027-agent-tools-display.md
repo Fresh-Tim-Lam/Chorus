@@ -182,9 +182,52 @@ div[data-agent-detail-panel="overview"]
 - [ ] D-217 落地核对：本文明确写出「当前无 tools 类型 / 注册表 / `tools` 字段」，并给出 `AgentTool` 最小类型、`source` 与 unknown 判定；Q1 权威源在 P1 前拍板，未拍板前全部显示 unknown，不伪造工具。
 - [ ] D-218 落地核对：tools 列表 + 点击工具打开只读悬浮详情窗；原就地展开已标注为被覆盖；折叠阈值 / 默认状态未在本文定案，交视觉 + L6。
 
+## SUPERSEDE（D-255 / D-256，T-0057）— 概览 tools 段的单容器 accordion
+
+> **状态**：现行展示口径；**只设计、不实现**，L5 / L6 未做，T-0057 不因此标记完成。上文全文（含「决策落地：D-217 / D-218」、职责、边界、设计取舍、分阶段后续、依赖、约束、开放问题与验收清单）**一律保留为历史、逐字未改**；凡与本节冲突，以本节为准，并按下列 `SUPERSEDES` 追溯（D-237 / 不变量 L13，不做兼容补丁）。
+> **裁决来源**：[`../../todo/decisions.md`](../../todo/decisions.md) D-255 / D-256；原话留痕 [`../../evidence/AGENT-UI-ANNOTATIONS-001/tools-accordion-and-capability-group-d255-d256.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/tools-accordion-and-capability-group-d255-d256.md)；注册表侧现行契约见 [`0029-tool-registry.md`](0029-tool-registry.md) 的「SUPERSEDE（D-255 / D-256，T-0057）」R30–R35。
+> **本轮落地**：只写本 ADR、`0029-tool-registry.md` 与该证据短注的 note additions；未改产品代码、CSS、测试、`team/tools.json`、todo、任务状态或索引。
+
+### S1. 现行展示模型：单一容器，组按钮 + 顶层 tool 按钮（SUPERSEDES「一行 chips / 就地展开 / 双栏」）
+
+- 「概览」页签内 `data-testid="agent-tools"` 是**唯一容器**：顶层同时列出**组按钮**与**顶层 tool 按钮**；点击组后其内部细项在**同一容器**内展开，紧跟该组按钮，不再有左/右两栏。
+- 组按钮 = 被绑定的粗组（`granularity = group`）或有被绑定 operation 子项的 `parent` 组；顶层 tool 按钮 = 被绑定的 atomic primitive（独立、无角标）。细项单独绑定仍归入其父组展示（D-234）。
+- 点击 tool 仍打开只读悬浮详情窗（D-218 的交互结论保留），但入口是独立顶层按钮或展开区内的按钮，不依赖双栏右栏。
+
+### S2. 状态模型、角标语义与键盘 / aria
+
+- 组件内状态 `expandedGroupId: string | null`，初始 `null`（默认全折叠）；每 agent detail panel mount 一份，切换 agent 重置。
+  - 点击组按钮：`expandedGroupId === groupId` → `null`（收起）；否则 → `groupId`（展开，同时隐含收起上一组）。至多一组展开。
+  - 点击顶层 tool 按钮：只开详情（`intent:'click'`），**不**改 `expandedGroupId`；展开/收起不改变绑定、不计为调用、不影响浮窗。
+- 角标 = 该组**已绑定叶子项数**，按 D-234 口径（`expandsTo` 全计 + 直接绑定子项、按 id 去重、与选中无关）；顶层 tool 按钮无角标。`Tools.<组数>.<项数>` 计数语义不变，展开/收起不改变它。详见 0029 R32。
+- aria / 键盘：组按钮为原生 `<button type="button" aria-expanded="..." aria-controls="...">`，角标 `aria-hidden="true"`、可及名称含组名与「<n> 项」；受控区 `role="group"` + 唯一 id + `hidden`（折叠移出可及树，id 仍在 DOM）；tool 按钮可及名称 = 展示名，Enter / Space 原生激活、Tab = DOM 顺序；切换组后焦点留在组按钮，焦点在被折叠区内时先移回；不新增自定义方向键导航。
+
+### S3. 不变量 L13 — 双栏概念删除，无兼容 shim
+
+- 删除 `.agent-tools-columns` / `data-testid="agent-tools-columns"`、`.agent-tools-left` / `agent-tools-left`、`.agent-tools-right` / `agent-tools-right` 标记与 `shell.css` 双栏 grid / `:empty` 规则，以及右栏写入路径；不保留隐藏 wrapper、别名属性、双渲染路径或「旧 reader 还需要」理由。
+- 旧「一行 chips / 就地内联展开 / N0=8 折叠阈值」在 D-218 已被覆盖，本轮进一步明确其历史地位：只作 ADR / 证据 / supersede 留痕，不作为现行配置。折叠阈值的旧候选不再适用（现行默认 = 全折叠，点击展开）。
+
+### S4. 能力类别标签（D-255）与保留项（D-234 / D-244 / D-247 / D-248）
+
+- 详情「能力类别」显示**组级身份**：`chorus.evidence.read → evidence`、`chorus.decision.create → decision`、`primitive.read → primitive`；从 `parent` / `granularity` / `name` 派生，未解析显示 `未记录`，**禁止**细项串 `evidence.read` 等；完整算法与 `SUPERSEDES` 见 0029 R30。
+- **D-234**：组数 / 项数按 R32 原样保留，仅载体改为单容器；**D-244**：悬停任何组/tool 按钮不得关闭、替换、降级、重排 `unpinned` / `pinned` / `minimized` 详情窗，hover 预览只在无持久窗时创建；**D-247**：浮窗仍为程序级多窗口基础设施，上限 10、逐窗 record、去重激活 → 回收唯一瞬态 → 显式拒绝、绝不静默关闭 pinned，展开组不创建/关闭窗口；**D-248**：详情只读声明事实、缺失 `未记录`、无执行声明。
+- 不新增顶层页签、不新增 API、不把展开当调用、不改动四态集合。
+
+### S5. 测试与验收（L5 / L6）
+
+- 单测（后续任务编写）：初始全折叠；点组展开 / 切组 / 再点收起；点 tool 不改 accordion 且走 `intent:'click'`；角标与 `Tools.<组数>.<项数>` 按 D-234、展开后不变；能力类别 `evidence.read → evidence` 且细项串负向断言；L13 负向断言无双栏标记/CSS；`aria-expanded` / `aria-controls` / 唯一 id / 焦点保留；D-244 持久 hover 与 D-247 十窗回归。
+- L5（Lead 真实 DSH / Electron 会话 + 截图 / 日志）：单容器 → 角标对账 → 点组展开 → 切组 → 收起 → 点 tool 详情显示 `evidence` → 无关 hover 下已固定窗存活 → 10 窗上限拒绝。
+- L6（用户点检，Agent 不得替代）：确认组级能力类别、单容器 accordion、角标数量、无双栏、浮窗未被误关；D-255 / D-256 不因本 ADR 关闭。
+- **决策留痕（L10）**：
+  ```
+  Decision: D-256 以单容器 accordion 革命式替换 Tools 双栏（组/顶层 tool 按钮、角标=D-234 叶子数、至多一组展开、点击 tool 开详情）；D-255 详情能力类别归一到组级身份，禁细项 ID；按 L13 删除双栏 markup/CSS 且无 shim；保留 D-234/D-244/D-247/D-248；本轮只改 ADR/证据。
+  Why: 用户明确撤回双栏并纠正类别语义，保留左右栏或细项串即为双语义/兼容污染；单容器 + 至多一组展开收敛信息密度，角标复用 D-234 避免两套计数。设计通过不等于验收，L5/L6 由 Lead/用户执行。
+  ```
+
 ## 变更记录
 
 | 日期 | 变更 |
 |---|---|
 | 2026-11-25 | 首版（design-lead，T-0015 / D-213）：tools 优先、协议团队架构后置；只设计不实现。 |
 | 2026-11-25 | 应用 D-217 / D-218（design-lead，T-0016）：明确 Chorus 当前无 tools 类型/注册表，先定义 `AgentTool` 最小类型、数据源与 unknown 态；tools 列表 + 点击工具打开只读悬浮详情窗；折叠阈值/默认状态留待视觉/L6；原正文与开放问题表保留为历史，不含实现。 |
+| 2026-11-27 | SUPERSEDE（product-architect，T-0057 / D-255 + D-256）：S1 单容器 accordion（组/顶层 tool 按钮）替换 chips/就地展开/双栏；S2 状态模型、D-234 角标与 aria/键盘；S3 L13 删除双栏 markup/CSS、无 shim；S4 组级能力类别与 D-234/D-244/D-247/D-248 保留；S5 测试与 L5/L6。全文历史保留，只改本 ADR / 0029 / 证据，不实现。 |

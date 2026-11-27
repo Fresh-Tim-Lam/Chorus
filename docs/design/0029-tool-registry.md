@@ -617,6 +617,90 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 - **不变项**：13 条 `id` / `granularity` / `riskLevel` / `escalation` / `autoAuthorize` / `tags.capability` 逐字段不变；13 条 `verification` 全为 `declared`；批准语义（绑定时提审、调用时按已批准绑定放行）不变；`tools[]` 本体因新增 `usage` 而变化，属预期，不等同于改了既有语义。
 - **可证命令**：JSON 解析、13/13/13/13 计数、immutable 六元组逐条比对、契约块只读/无执行声明字段检查，见本轮证据短注 §3；`git diff --check` 与三文件白名单核对由 Lead 复跑。
 
+## SUPERSEDE（D-255 / D-256，T-0057）— 同容器 accordion 与组级能力类别
+
+> **状态**：现行口径；**只设计、不实现**，L5 / L6 未做，T-0057 不因此标记完成。上文 §1–§6、R1–R8、R9–R16、R17–R24、R25–R26、R27–R29 及历史开放问题/验收清单**一律保留为历史、逐字未改**；凡与本节冲突，以本节为准，并按下列 `SUPERSEDES` 逐条追溯（D-237 / 不变量 L13，不做兼容补丁）。
+> **裁决来源**：[`../../todo/decisions.md`](../../todo/decisions.md) D-255（用户批注 `ann-mwyvoiyy`：「能力类别组是 evidence 不是『evidence.read』」）、D-256（用户批注 `ann-mwyvth1g`：「不要双栏的设计了，改成点击组或者 tool 按钮，组按钮可以角标显示该组绑定数量，点击之后可以把其内部的显示在这个容器，点击别的组按钮/再次点击这个 tool 组按钮就收起」）；原话留痕 [`../../evidence/AGENT-UI-ANNOTATIONS-001/tools-accordion-and-capability-group-d255-d256.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/tools-accordion-and-capability-group-d255-d256.md)。
+> **本轮落地**：只写本 ADR、`0027-agent-tools-display.md` 与该证据短注的 note additions；**未改** `team/tools.json`、产品代码、CSS、测试、`todo/`、任务状态、`team/agent-bindings.json`、既有证据或索引。`team/tools.json` 的字段对齐（见 R30 末段）与实现属后续独立任务与写域，本轮只定契约。
+
+### R30. D-255 — 详情「能力类别」取组级身份，禁止细项 ID
+
+- 悬浮详情的 `能力类别` 字段（`declaredDetailFields.fieldContract.capabilityCategory`）展示值 = **该工具在 `team/tools.json` 中的组级身份标签**，不是 `tools[].tags.capability` 的细项串。用户批注直译：`chorus.evidence.read` 的类别是 `evidence`，不是 `evidence.read`。
+- 归一算法（只读，全部源自注册表既有结构字段，不新增同义权威）：
+  1. `granularity = operation` → 用 `parent` **精确解析**到粗组条目 → 取该组 `name`（去 `chorus.` 命名空间前缀）⇒ `evidence` / `decision` / `task`；
+  2. `granularity = group` → 取自身 `name`（去前缀）⇒ 同上；
+  3. `granularity = atomic`（primitive）→ 取声明族组标签 `primitive`（registry `kind = primitive` 对应的组级身份），**不**展示 `read` / `grep` 这类细项；
+  4. `parent` 缺失、无法精确解析或组条目无 `name` ⇒ 显示 `未记录`（承接 D-248 缺失语义），**不得**回退到 `tags.capability` 细项值，也不得臆造组名。
+- 细项身份仍由 `tools[].id` / `description` / `usage` 表达；`tags.capability` 继续承担绑定与能力筛选的细粒度语义，**不删除、不改写**（不为 D-255 制造第二套权威）。
+- **SUPERSEDES**：R27 中 `capabilityCategory.sourcePath = tools[].tags.capability` 的直接渲染口径；`chorus.evidence.read → evidence.read` 的旧展示值判为非法。D-248 其余四项字段（工具作用 / agent 用法 / 风险含义 / 证据出处）与 `readOnly` / `noExecutionClaim` / `noAgentBindingsSource` / `missingValue = 未记录` / `cvn-kv` 渲染契约**不变**。
+- **注册表对齐（后续任务，非本轮改动）**：`declaredDetailFields.fieldContract.capabilityCategory` 的 `sourcePath` 须由本节归一算法取代（owner = team-architect，R1 门禁）。本轮未改 `tools.json`；在对齐完成前，实现只按本节从既有 `parent` / `granularity` / `name` 派生，**不得**把旧 `sourcePath` 当现行权威，也不得加兼容 shim。
+
+### R31. D-256 — 布局革命式替换为单一容器 accordion（SUPERSEDES R10 / R18 / R21.1 的双栏载体）
+
+- `uiModel.layout.type` 由 `two-column` 革命式替换为 `single-container-accordion`：一个 `data-testid="agent-tools"` 容器内**同时**列出组按钮与顶层 tool 按钮，展开的细项也在**同一容器**内、紧跟其组按钮之后；不再有左栏 / 右栏。
+- **状态模型**（每 agent detail panel mount 一份，不全局）：
+  ```text
+  expandedGroupId: string | null   // 初始 null（默认全部折叠）
+  ```
+  - 点击组按钮：若 `expandedGroupId === groupId` → 置 `null`（收起）；否则置 `groupId`（展开，且隐含收起上一组）。至多一个组处于展开态。
+  - 点击顶层 tool 按钮：只打开详情浮窗（`intent:'click'`），**不**改变 `expandedGroupId`、不展开/收起任何组。
+  - 展开/收起只改展示，不改 `toolIds` 绑定、不计为调用、不影响浮窗生命周期；切换 agent / 重新 mount → 状态重置为 `null`。
+- **顶层元素集合**（承接 D-234）：组按钮 = 被绑定的粗组（`granularity = group`）或有被绑定 operation 子项的 `parent` 组（细项单独绑定归入其父组展示）；顶层 tool 按钮 = 被绑定的 atomic primitive（无父组、独立按钮、无角标）。
+- **DOM / aria / 键盘**：
+  - 组按钮为原生 `<button type="button" data-testid="agent-tool-group" data-tool-group="..." aria-expanded="true|false" aria-controls="<唯一 id>">`；角标是视觉计数 `aria-hidden="true"`，可及名称含「<组名>，<n> 项」。
+  - 受控区 `<div id="<唯一 id>" role="group" aria-label="<组名>的内部工具" hidden>`；折叠用 `hidden` 移出可及树（非仅 CSS 隐藏），id 在折叠时仍留在 DOM 以保证 `aria-controls` 可解析。
+  - tool 按钮为原生 `<button type="button" data-testid="agent-tool-item" data-tool-id="...">`，可及名称 = 展示名；Enter / Space 原生激活，Tab 顺序 = DOM 顺序。
+  - 切换组后焦点保持在被点的组按钮上；若焦点位于被折叠区内，先移回组按钮再隐藏；本轮不新增自定义方向键导航。
+  - 计数标签 `Tools.<组数>.<项数>` 留在 header `data-testid="agent-tools-note"`，非 aria-live 区。
+- **SUPERSEDES**：R10「左栏组 / 右栏细项、右栏初始为空」、R18「组数 = 左栏组数」的**载体措辞**（计数语义本身保留，见 R32）、R21.1 `honestStatesTwoColumn` 的双栏重述、R22 对应行、`uiModel.layout.type = two-column`；`tools.json` 中的 `uiModel.layout` 与 `uiModel.honestStatesTwoColumn` 降为历史/待改写（见 R33），不得作为现行布局的第二权威。
+
+### R32. 组按钮角标 = D-234 叶子计数；顶层 tool 按钮独立；计数语义不变
+
+- 组按钮角标 = 该组**已绑定叶子项数**，严格按 D-234 项数口径：
+  ```text
+  badge(groupId) = | { leaf : (该组被绑定 ⇒ expandsTo 全部子项) ∪ (直接绑定到该组的 operation 子项) } |
+                   // 按 tool id 去重
+  ```
+- 顶层 tool 按钮**无角标**：按钮自身即一个叶子项，计 1。
+- `Tools.<组数>.<项数>` 语义**不变**：
+  - `组数` = 容器内顶层按钮数（组按钮 + 顶层 tool 按钮），对应 D-234 的「左栏组数」在新容器下的等价表达；
+  - `项数` = 全部已绑定叶子项，按 id 去重、与当前展开哪个组**无关**；粗组按 `expandsTo` 全计；
+  - 因此展开/收起**不改变** `Tools.<组数>.<项数>`，只改变同容器内可见的细项。
+- 派生示例（derived-illustrative，非真实 agent 数据）：绑定 `primitive.read` + `chorus.evidence` + `chorus.task.create` ⇒ 顶层按钮 3（`primitive.read` tool、`chorus.evidence` group、`chorus.task` group），叶子 4（`primitive.read`、`chorus.evidence.read`、`chorus.evidence.append`、`chorus.task.create`），角标 `evidence = 2` / `task = 1` ⇒ `Tools.3.4`；展开 `evidence` 后项数仍为 4。此例替换 R18 同例的双栏措辞，计数结论一致。
+- `unknown` / `failed` 态仍按 D-234 / R21.1 的诚实口径：单容器内不得用 `Tools.0.0` 冒充 `explicit-none`，不显示数字、不生成假工具；`explicit-none` 显示 `Tools.0.0` 与明确文案。
+
+### R33. 不变量 L13 — 删除双栏标记与 CSS 概念，无兼容 shim
+
+- **删除**（不是保留为隐藏 wrapper）：markup `.agent-tools-columns` / `data-testid="agent-tools-columns"`、`.agent-tools-left` / `agent-tools-left`、`.agent-tools-right` / `agent-tools-right`；`shell.css` 的双栏 grid 规则与 `:empty` 隐藏规则；事件处理中针对右栏容器的 `querySelector` 写入路径。
+- **禁止**：保留隐藏的 `.agent-tools-columns`、别名 data-attribute、左/右双渲染路径、把双栏降级为单列 grid 仍留在 DOM、以「旧 reader 还需要」为理由保留任何兼容层。
+- **历史只在 ADR / 证据 / supersede 留痕**：R10 双栏、R18「左栏组数」措辞、R21.1 `honestStatesTwoColumn`、`tools.json` 的相关历史 block 均不得作为现行配置继续生效；其字段改写由后续注册表任务（owner = team-architect，R1 门禁）革命式替换，改写前实现只认本节契约。
+- 不因本设计放宽 L12 行数棘轮；不新增 CSS 行数由实现任务按既有基线核对。
+
+### R34. 保留项 — D-234 / D-244 / D-247 / D-248
+
+- **D-234**：计数语义按 R32 原样保留，仅载体从双栏改为单容器；`selectionIndependent` 与 id 去重不变。
+- **D-244**：悬停任何组按钮 / tool 按钮 / 展开区内部按钮，**不得**关闭、替换、降级或重排任何 `unpinned` / `pinned` / `minimized` 详情窗；hover 预览只在无持久窗时创建至多一个；accordion 的指针处理不得调用浮窗 `show` / `hide`，`pointerout` 仍按 ownerId 只作用于本 mount 的瞬态预览（ADR-0031 的逐窗不变式）。
+- **D-247**：浮窗仍是程序级多窗口基础设施，`CAPACITY = 10`、逐窗 record、`windowId = toolId#ordinal`、`open({ toolId, tool, trigger, intent:'hover'|'click', ownerId })`、去重激活 → 回收唯一瞬态预览 → 显式拒绝（无队列、无 LRU、显式 `replaceId` 才替换、绝不静默关闭 pinned）、逐窗 aria / 焦点 / z 映射不变；展开组内 tool 点击同样走 `intent:'click'`，展开组本身不创建或关闭任何窗口。
+- **D-248**：详情字段仍是 `team/tools.json` 只读声明事实、缺失 `未记录`、无执行声明；R30 只替换「能力类别」一项的渲染来源。
+- 不引入新顶层页签、不新增 API（accordion 状态为组件内状态）、不把展开当调用、不改动 present / explicit-none / unknown / failed 四态集合。
+
+### R35. 测试与验收（L5 / L6）
+
+- **单测（后续实现任务编写，本轮不写）**：
+  1. 状态机：初始 `expandedGroupId = null`；点组 A → A 展开；再点 A → 收起；点 B → A 收起、B 展开；点 tool → `expandedGroupId` 不变且 `open` 收到 `intent:'click'`；切换 agent 重置。
+  2. 角标与计数：R32 公式、id 去重、粗组按 `expandsTo` 全计、展开后 `Tools.<组数>.<项数>` 不变、derived 例 `Tools.3.4`。
+  3. 能力类别标签：`evidence.read → evidence`、`decision.create → decision`、`primitive.read → primitive`、`parent` 未解析 → `未记录`；负向断言细项串不出现在能力类别字段。
+  4. L13 负向断言：DOM 无 `agent-tools-columns` / `-left` / `-right`；CSS 无双栏 grid 选择器；无 shim 标识。
+  5. aria / a11y：`aria-expanded` 恰 0 或 1、`aria-controls` 目标存在且折叠时 `hidden`、唯一 id、焦点保留、Tab 顺序；四态在单容器内互斥。
+  6. D-244 / D-247 回归：无关 hover 下 pinned 窗存活；10 窗上限与第 11 次拒绝播报；展开组内点击开窗与焦点归还。
+- **L5（Lead 真实 DSH / Electron 会话，逐步断言 + 截图 / 日志）**：单容器渲染 → 组角标与 `Tools.<组数>.<项数>` 对账 → 点组展开同容器细项 → 点另一组切换 → 再点同组收起 → 点 tool 打开详情且能力类别为 `evidence` → 悬停其他按钮时已固定窗存活 → 打开 10 窗后第 11 次被显式拒绝。
+- **L6（用户点检，Agent 不得替代）**：用户确认「能力类别为 evidence」、单容器 accordion 行为、角标数量、无双栏、详情窗未被误关；确认只写 `evidence/` 与 `todo/plan.md`，D-255 / D-256 不因本 ADR 关闭。
+- **决策留痕（L10）**：
+  ```
+  Decision: D-255 把详情「能力类别」归一到 tools.json 组级身份（evidence/decision/task/primitive），禁止细项 ID；D-256 把 Tools 双栏革命式替换为单容器 accordion（组按钮+顶层 tool 按钮、角标=D-234 已绑定叶子数、点击展开/切换/收起、tool 点击开详情）；按 L13 删除双栏 markup/CSS 且无兼容 shim；D-234 计数、D-244 持久 hover、D-247 多窗、D-248 详情契约全部保留；本轮只改 ADR/证据。
+  Why: 用户明确「能力类别组是 evidence 不是 evidence.read」且「不要双栏」；继续保留左右栏或把细项串当类别都是双语义/兼容污染，违反 L13。单容器 + 至多一组展开直接解决「有点乱」；角标复用 D-234 叶子计数避免两套口径；组级标签从 parent/granularity/name 派生不新增同义字段。设计通过不等于验收，L5/L6 由 Lead/用户执行，Agent 不代替。
+  ```
+
 ## 变更记录
 
 | 日期 | 变更 |
@@ -627,3 +711,4 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 | 2026-11-26 | 三次裁决修订（team-architect，T-0028 / D-233–D-236）：权威绑定落 `team/agent-bindings.json`（按 agent.id，集中写入/审计/回滚，闭合 Q15）；`Tools.组数.项数` 计数定稿（项数=全部已绑定细项，粗组按展开全计、id 去重、与选中无关）；撤销期后隐藏评审项 + 保留审计 + 有界 TTL/cap/归档/压缩提案（数值待拍板）；悬浮窗升为程序级独立基础设施（跨所有导航位置，区分进程内/重启持久化）。另修复评审 N1/N2/V8：组→子项审批派生、未批准/已撤销独立 reason code、四态按双栏重述。R9–R16 与历史保留并加覆盖标记，只设计不实现。 |
 | 2026-11-27 | 四次裁决修订（team-architect，T-0030 / D-237 + 不变量 L13）：权威源 `status` 从 `DEFINED-PATH-NOT-MATERIALIZED` / `materialized=false` 革命式替换为 `MATERIALIZED` / `materialized=true`，权威 per-agent 存储 = `team/agent-bindings.json`（已落地）；同步消除 `roleBindings` / `agentBindings` 的 `OPEN (Q15)` / `store not yet defined` 双语义；R17–R24 与历史保留，tools[] 本体逐字节未改，只改注册表/ADR/证据，不实现。 |
 | 2026-11-27 | 五次修订（product-architect，T-0049 / D-248）：为悬浮详情新增 `declaredDetailFields` 契约块（字段含义/权威/渲染契约）与 13 条 `tools[].usage` 声明字段；五项展示字段（作用/能力类别/agent 用法/风险含义/证据出处）均限定 `team/tools.json` 声明事实，只读、缺失=未记录、无执行声明、不读 agent-bindings；schema 未升版但按 R1 交 Lead 亲跑门禁；R25–R26 与历史保留，只改注册表/ADR/证据，不实现。 |
+| 2026-11-27 | SUPERSEDE（product-architect，T-0057 / D-255 + D-256）：R30 能力类别归一到组级身份（禁止细项 ID）；R31 双栏革命式替换为单容器 accordion（组/顶层 tool 按钮、状态、aria/键盘）；R32 角标=D-234 叶子计数、计数语义不变；R33 L13 删除双栏 markup/CSS、无兼容 shim；R34 保留 D-234/D-244/D-247/D-248；R35 测试与 L5/L6。R1–R29 与历史全文保留，只改本 ADR / 0027 / 证据，不改 tools.json、代码、CSS、测试、todo、任务状态或索引，不实现。 |
