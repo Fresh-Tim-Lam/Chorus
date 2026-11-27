@@ -1181,3 +1181,5 @@
 {"ts":"2026-11-27T12:02:20.6889627Z","actor":"lead","phase":"lead-verdict","target":"dev-reviewer","task":"T-0061","verdict":"approve","evidence":[".chorus/reviews/REV-T-0061-dev-reviewer.md"],"desc":"Accordion implementation dev review approved"}
 {"ts":"2026-11-27T12:02:20.7019757Z","actor":"lead","phase":"lead-verdict","target":"design-lead","task":"T-0061","verdict":"approve","evidence":[".chorus/reviews/REV-T-0061-design-lead.md"],"desc":"Accordion implementation design review approved"}
 {"ts":"2026-11-27T12:02:20.7019757Z","actor":"lead","phase":"lead-verdict","target":"visual-designer","task":"T-0061","verdict":"approve","evidence":[".chorus/reviews/REV-T-0061-visual-designer.md"],"desc":"Accordion implementation visual review approved"}
+{"ts":"2026-11-27T13:14:19.8206557Z","actor":"lead","phase":"lead-verdict","target":"user","desc":"Frontend assigned to read latest annotations and fix region isolation plus numeric corner badge"}
+{"ts":"2026-11-27T13:14:19.8331688Z","actor":"lead","phase":"lead-spawn","target":"dev-implementer","task":"T-0062","mode":"mechanical","desc":"Apply D-259/D-260 frontend annotation fixes"}
