@@ -12,7 +12,7 @@
  *   - ADR-0029 R21.3 / review N1 (group→child high-risk approval derivation)
  */
 
-/** Four mutually exclusive honest states (mirrors agent-tools.js TOOL_STATE, kept local: I/O-free). */
+/** Locally authoritative four mutually exclusive honest states for the I/O-free resolver; aligned with ADR-0029 / team/tools.json / agent-tools-ui.js as applicable. */
 export const BINDING_STATE = Object.freeze({
   PRESENT: 'present',
   EXPLICIT_NONE: 'explicit-none',
