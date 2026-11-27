@@ -136,7 +136,8 @@
 | [`AGENT-UI-ANNOTATIONS-001/t0053-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0053-review-gate.json) | T-0053 D-251 guard 与词汇返工复审通过 | D-251 | narrow rechecks complete |
 | [`AGENT-UI-ANNOTATIONS-001/t0054-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0054-review-gate.json) | T-0054 D-252/D-253 修复复审通过 | D-252/D-253 | narrow rechecks complete / L5+L6 pending |
 | [`AGENT-UI-ANNOTATIONS-001/t0047-popover-button-art.md`](AGENT-UI-ANNOTATIONS-001/t0047-popover-button-art.md) | D-246 悬浮窗按钮组矢量设计 | D-246 | conditional sign-off / conditions in ADR §19 |
-| [`AGENT-UI-ANNOTATIONS-001/button-art-conditions-d254.md`](AGENT-UI-ANNOTATIONS-001/button-art-conditions-d254.md) | D-254 按钮实现 C1–C5 前置条件 | D-254 | ADR synced / narrow recheck pending |
+| [`AGENT-UI-ANNOTATIONS-001/button-art-conditions-d254.md`](AGENT-UI-ANNOTATIONS-001/button-art-conditions-d254.md) | D-254 按钮实现 C1–C5 前置条件 | D-254 | ADR gate approved / implementation conditional |
+| [`AGENT-UI-ANNOTATIONS-001/t0055-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0055-review-gate.json) | T-0055 ADR §19 文档门禁复审 | D-254 | gate approved / implementation recheck required |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |
 

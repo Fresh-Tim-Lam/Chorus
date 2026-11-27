@@ -1,0 +1,24 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0055",
+  "decisions": ["D-254"],
+  "status": "narrow-design-gate-approved-implementation-conditional",
+  "review": { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0055-design-lead.md" },
+  "implementation": { "commit": "565bc6a" },
+  "confirmed": [
+    "ADR-0030 section 19 records C1-C5 with SUPERSEDE S19-S23",
+    "9 source SHA-256 values (8 SVG + manifest) match disk byte-for-byte",
+    "C1 forbids runtime artifacts reads and requires tracked icon authority",
+    "C2 stable aria labels",
+    "C3 10% close hover tint with combined contrast row",
+    "C4 seven 16px optical variants required before L6",
+    "C5 hit targets and CSS residue removal specified",
+    "no product code changed in documentation task"
+  ],
+  "conditionalRequirementsForImplementation": [
+    "design-lead narrow recheck of actual implementation for C1/C3/C4/C5",
+    "Lead gates L0/L1/L4",
+    "L5 real GUI and L6 user point-check"
+  ],
+  "note": "This approves only the documentation gate; Q12 conditional sign-off is not unconditional implementation approval."
+}
