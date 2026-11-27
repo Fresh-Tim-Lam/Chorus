@@ -135,6 +135,7 @@
 | [`AGENT-UI-ANNOTATIONS-001/t0049-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0049-review-gate.json) | T-0049 三类评审与 R1 门禁汇总 | D-248/D-249 | reviews complete / rendering implementation pending |
 | [`AGENT-UI-ANNOTATIONS-001/t0053-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0053-review-gate.json) | T-0053 D-251 guard 与词汇返工复审通过 | D-251 | narrow rechecks complete |
 | [`AGENT-UI-ANNOTATIONS-001/t0054-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0054-review-gate.json) | T-0054 D-252/D-253 修复复审通过 | D-252/D-253 | narrow rechecks complete / L5+L6 pending |
+| [`AGENT-UI-ANNOTATIONS-001/t0047-popover-button-art.md`](AGENT-UI-ANNOTATIONS-001/t0047-popover-button-art.md) | D-246 悬浮窗按钮组矢量设计 | D-246 | design delivered / 待 design-lead 评审 |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |
 
