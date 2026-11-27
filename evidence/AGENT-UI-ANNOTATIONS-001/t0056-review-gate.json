@@ -1,0 +1,29 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0056",
+  "decisions": ["D-246", "D-254"],
+  "status": "implementation-design-recheck-approved",
+  "review": { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0056-design-lead.md" },
+  "implementation": { "commit": "630b0c3" },
+  "gates": {
+    "pnpm test": "161 files / 1158 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; WARN 25 unchanged"
+  },
+  "confirmed": [
+    "C1 tracked POPOVER_ICONS with 8 exact SVG strings, anchors and SHA-256; no runtime artifacts reads",
+    "C2 stable aria labels and ARIA/data hooks preserved",
+    "C3 close hover uses 10% danger tint; no 18% or candidate token",
+    "C4 16px optical variants implemented; copy@16 reused; resize purpose-drawn; grip native",
+    "C5 hit targets and CSS residue cleanup complete",
+    "glyphs removed without shim",
+    "10-window manager, five-field detail, rAF, Q11 and D-244 invariants unchanged"
+  ],
+  "carryForward": [
+    "L5 real Electron GUI and D-243 performance trace still owed by Lead",
+    "L6 user point-check still owed",
+    "D-239/D-246 remain open until user acceptance"
+  ],
+  "note": "Design-side Q12 conditionality is discharged by this recheck; this is not acceptance."
+}
