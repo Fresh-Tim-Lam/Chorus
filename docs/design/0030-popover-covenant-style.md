@@ -254,3 +254,80 @@ Why: 用户明确否决 T-0035 L6 的当前样式并要求参考 Covenant、可�
 
 - **⚠ SUPERSEDES**：§2.2「窗口外壳」中把 `border:2px solid var(--line)` 不作变体区分地借用的读法。§2.2 原文已引用 `covenant.html:123–126`（正确变体），本节补一句显式钉定，消除实现时混用两种变体的风险。
 - **现行**：`2px` 边框值来自**多小窗类 `.cvn-win`**（`covenant.html:123`：`border:2px solid var(--line)`；`covenant.html:126`：`border-bottom-width:2px`）。**主检查器 `#inspector`（`covenant.html:38`）是 `border:1px solid var(--line)`，不是本文基线。** D-236 把悬浮窗定位为程序级多窗基础设施，故 Chorus 取 `.cvn-win` 变体；实现不得把 `#inspector` 的 1px 外边框或 1px 头栏下边框混入本文口径。§2.2 的「2px 实线边框」、§10 的「2px 逐窗色边框」验收项均指 `.cvn-win`。
+
+## 14. 实现前置条件（append-only）：D-240 文件计划与统一 z-index 映射（T-0038，2026-11-27）
+
+> **状态**：现行口径（z 相关措辞的最新覆盖层）。**§1–§13 全文逐字保留为历史原文，未删改**；§13 的 N1–N5 修正继续有效。本节只以显式 `SUPERSEDES` 覆盖 §2.6 / §2.7 / §11 Q7 中与 D-240 冲突的 z 值措辞与 Q7 状态，其余一律不变（承接 §13 的「历史保留 + 覆盖标记」体例）。
+> **来源**：[`../../todo/decisions.md`](../../todo/decisions.md) D-240（Lead 拍板 2026-11-27）；[`.chorus/reviews/REV-T-0036-dev-reviewer.md`](../../.chorus/reviews/REV-T-0036-dev-reviewer.md) B1/B2/B3（verdict `request-changes`：按现状 NO-GO）；既有 [`../../evidence/AGENT-UI-ANNOTATIONS-001/popover-file-plan-zmap-d240.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/popover-file-plan-zmap-d240.md)。
+> **证据**：[`../../evidence/AGENT-UI-ANNOTATIONS-001/t0038-adr0030-d240-preconditions.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/t0038-adr0030-d240-preconditions.md)。本轮只写本 ADR 与该证据；未改产品代码/CSS/测试/todo/decisions/任务状态/任何索引/既有证据。
+> **定位**：D-240 是 D-239 的**实现前置**，不是实现批准。本节写入 ADR 只解除「文件落点未定 / z 值未定」两项派发阻塞；验收 L0–L6、L5 真实 GUI 与 L6 用户点检仍由 Lead 组织，D-239 关闭前 T-0035 L6 仍记失败。
+
+### 14.1 文件计划（D-240 ①；落实 B1/B2）
+
+- **新落点**：拖拽、缩放、引导线、键盘回退、逐窗配色与相应 markup/aria 等净新增职责，放进新建子文件夹 `src/desktop/renderer/shell/content/popover/`。该文件夹必须自带 **五段 README**（职责 / 边界 / 依赖 / 设计取舍 / 约束，验收 L12），新模块**每个 ≤300 行**（测试文件 ≤400 行）。
+- **禁止直接扩写**：**不得在 `content/` 下新增直接 `.js`** —— 该目录当前**恰为 10/10**，命中 `scripts/src-layout-core.mjs` 的 G3 `DIRECT_HARD_LIMIT`（软 6 / 硬 10）；`ui/` 亦为 16/16 债务登记，同样不得塞入新模块。
+- **旧宿主预算**：`agent-tools-ui.js` 243/300（余 57 行）、`shell.css` 1995/1995（余 0 行）均无法容纳 §3–§7 的净新增量（评审估算 JS ≈150–240 行、CSS ≈60–120 行），故拆出子文件夹是**唯一不破棘轮的落点**；`agent-tools-ui.js` 后续仍不得越过 300。
+- **不登记债务**：本路径**不得**以「G3 债务重登记 / 豁免」替代拆分；无新 debt、无新 rebaseline，除非另有 Lead 决策并写入决策索引。
+
+### 14.2 旧视觉基线删除与 CSS 棘轮（D-240 ②）
+
+- **⚠ 革命式替换**：`shell.css:953–955` 现有 `.agent-tool-detail-portal` / `.agent-tool-detail` 规则（`z-index:42`、原生 `resize:both`、`var(--color-*)` 令牌、`--radius-md`、`--shadow-2`、1px 边框）必须**删除/替换为 §2 的 Covenant 基线**，不得保留兼容 shim、双语义或「旧 reader 还需要」的残留（D-237 + L13）。
+- **行数棘轮**：实现提交后 `shell.css` 必须**净减或至少不增**（基线 1995 行；T-0031 已 ratify 1995）。新增的 Covenant 规则行数必须由同提交内删除的旧行数抵消；不得悄悄 re-baseline（REV-T-0017 N1 判例）。
+- **无新 G3 debt**：见 §14.1 末项。
+- **后续实现的连锁项（本轮不改）**：`tests/unit/t0031-agent-tools-ui.test.ts:238–240` 仍断言旧 `.agent-tool-detail` 的 `pointer-events:auto` / `resize:both` / `z-index:42` / `var(--color-bg-raised)`；派发实现时须同步改写这些断言，不得把测试留作旧视觉基线的权威。
+
+### 14.3 统一 z-index 映射（D-240 ③；SUPERSEDES §2.6 / §2.7 / §11 Q7）
+
+**canonical map（唯一权威，实现逐项照抄）：**
+
+| 用途 | z-index | 现行锚点 / 说明 |
+|---|---|---|
+| tab-context-menu | **20** | `shell.css:1482` / `:1567` |
+| history-menu | **40** | `shell.css:1134` |
+| history-detail | **41** | `shell.css:1140` |
+| tool-detail | **42** | `shell.css:954`（旧视觉基线；实现时由 popover 替代，不新增 42 的用途） |
+| guides（拖拽/锚点对齐辅助线） | **49** | 高于普通浮层、低于 popover |
+| popover（Covenant 风格小窗） | **50** | 新窗基值 |
+| dragging popover | **60** | 拖拽中临时值，仍低于 file-toc / toast / tooltip |
+| file-toc | **100** | `--z-popover:100`（`ui/tokens.css:82`）；`shell.css:1957` 的 `var(--z-popover, 40)` 回退值不是权威，实现不得依赖它 |
+| toast | **300** | `--z-toast:300`（`ui/tokens.css:85`、`shell.css:1547`） |
+| tooltip | **301** | `shell.css:1528`（`calc(var(--z-toast) + 1)`） |
+
+- **⚠ SUPERSEDES（a）**：§2.7 的固定分层带「画布/图 < 提示条 5 < 引导线 15 < 悬浮窗 20+ < toast 50」。
+- **现行（a）**：以本表为唯一权威；Covenant viewer 的 5 / 15 / 20+ / 50 仅作来源事实留痕，**不得作为 Chorus 实现值**。对应替换：引导线 15 → **49**，悬浮窗 20+ → **50**（拖拽 60），toast 50 → **300**。
+- **⚠ SUPERSEDES（b）**：§2.7 的激活公式「把 DOM 节点移到父容器末尾并置 `z-index = 20 + (++zSeq % 1000)`」。
+- **现行（b）**：无界公式作废（会撞进 40/41/42/49/100/300/301）。「DOM 移到父容器末尾」的置顶动作保留；若激活仍需 z 差异，只允许在小窗带内取值（`50 ≤ z < 60`，拖拽中的窗临时取 60），不得占用表中任一预留值。
+- **⚠ SUPERSEDES（c）**：§2.6「`#insp-guides` … `z-index:15`」中的引导线值（与 (a) 同一冲突点）。
+- **现行（c）**：Chorus 实现的引导线 z 固定为 **49**；§2.6 原文作为 Covenant 来源事实逐字保留。
+- **⚠ SUPERSEDES（d）**：§11 Q7 行「约定 15/20+/50 三段，集成时核对冲突」及其待集成核对的开放状态。
+- **现行（d）**：Q7 由 D-240 解析，见本表与 §14.4；「集成时核对冲突」作废，改为**实现前按本表逐项核对**，Q7 不再阻塞派发。
+- **范围**：本表是 D-240 的完备映射；未列出的其他 z 值（如 `file-citation-button` 的 80）保持现状，本次不重排，变更须另立决策。
+
+### 14.4 开放问题状态（D-240 后）
+
+| # | 状态 | 口径 |
+|---|---|---|
+| Q1 | **默认，待 L6** | 整窗留视口 + 8px 钳制维持 ADR 默认；L6 向用户明示与 Covenant 不钳制的有意差异 |
+| Q2 | **OPEN（未解决）** | 本轮不做跨进程持久化；D-236 Q22 仍开放。**不得写成已解决或已关闭** |
+| Q3 | **默认，待 L6** | 最小 280×200 不变 |
+| Q4 | **默认，待 L6** | minimize 折叠为仅头栏不变 |
+| Q5 | **默认，待 L6** | 缩放手柄常显不变 |
+| Q6 | **默认，待 L6** | 保留核验/复制、去掉连线控件不变 |
+| Q7 | **RESOLVED by D-240** | 统一 z 映射见 §14.3；不再是 B3 阻塞项 |
+
+> 即：**只有 Q7 被 D-240 解析**；Q1/Q3/Q4/Q5/Q6 仍是 ADR 默认值、等 L6 复核，Q2 保持 OPEN。
+
+### 14.5 §14 验收清单（供派发前与实现后核对）
+
+- [ ] `content/popover/` 已建、五段 README 齐备、每个模块 ≤300 行；`content/` 直接 `.js` 仍为 10、无新 G3 debt/rebaseline。
+- [ ] 旧 `.agent-tool-detail` 视觉规则已删除/替换、无兼容 shim；`shell.css` 行数 ≤1995 且净减或持平；相关单测断言已同步（由实现任务完成）。
+- [ ] z 值逐项等于 20/40/41/42/49/50/60/100/300/301；无 `20+(++zSeq%1000)`，无 5/15/20+/50 旧带残留；多窗激活不越带。
+- [ ] Q7 记为 RESOLVED by D-240；Q2 仍 OPEN；Q1/Q3/Q4/Q5/Q6 默认态未被误标为已确认。
+- [ ] 门禁：L0 typecheck、L1 test、`pnpm check`（G3）、L4 build 由 Lead 亲跑并贴输出；L5 真实会话 / L6 用户点检由 Lead 组织，Agent 不代替；D-239 未关闭前 T-0035 L6 仍失败。
+
+### 14.6 决策留痕（L10）
+
+```
+Decision: D-240 作为 D-239 的实现前置条件写入 ADR-0030 §14——净新增职责落 src/desktop/renderer/shell/content/popover/（五段 README、模块 ≤300 行、不在 content/ 新增直接 .js，仍 10/10）；旧 .agent-tool-detail CSS 删除/替换，shell.css 净减或至少不增，不登记新 G3 debt；统一 z 映射为 tab-context-menu=20、history-menu=40、history-detail=41、tool-detail=42、guides=49、popover=50、dragging=60、file-toc=100、toast=300、tooltip=301。Q7 由 D-240 解析；Q2 保持 OPEN；Q1/Q3/Q4/Q5/Q6 维持 ADR 默认待 L6。§1–§13 逐字保留，仅对 §2.6 / §2.7 / §11 Q7 加显式 SUPERSEDES 标记。
+Why: dev-reviewer B1/B2/B3 证明按现状直接实现必然违反 L12 行数棘轮与 G3 硬上限，且 Covenant 15/20+/50 z 带与 Chorus 实际浮层冲突；先把文件落点、行预算与 z 值固化为权威口径才能派发实现而不返工。按 D-237/L13 不做兼容 shim，按 L10 在提交内留 Decision/Why，按验收阶梯 L5/L6 不由 Agent 代替用户点检。
+```
