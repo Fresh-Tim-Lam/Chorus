@@ -16,6 +16,8 @@ const lineCount = (file: string): number => read(file).replace(/\r?\n$/, '').spl
 const MODULE = 'src/desktop/renderer/shell/content/agent-tools-ui.js';
 const PANE = 'src/desktop/renderer/shell/content/agent-detail-content.js';
 const CSS = 'src/desktop/renderer/shell/shell.css';
+const POPOVER = 'src/desktop/renderer/shell/content/popover/';
+const popoverSrc = (name: string): string => read(`${POPOVER}${name}`);
 const store = JSON.parse(read('team/agent-bindings.json'));
 const registry = JSON.parse(read('team/tools.json'));
 const AGENT_ID = 'agent.fixture.lead';
@@ -177,8 +179,11 @@ describe('T-0031 / R21.2 six reason codes and state exclusivity', () => {
   });
 });
 
-describe('T-0031 / D-236 app-wide read-only popover states', () => {
+describe('T-0031/D-236 / read-only popover delegated to content/popover (T-0040)', () => {
   const src = read(MODULE);
+  const controller = popoverSrc('controller.js');
+  const markup = popoverSrc('markup.js');
+  const stateSrc = popoverSrc('state.js');
 
   it('has exactly the five vocabulary words and Covenant hover delay', () => {
     expect(Object.values(POPOVER_STATE)).toEqual(['hover', 'unpinned', 'pinned', 'minimized', 'resizable']);
@@ -187,25 +192,28 @@ describe('T-0031 / D-236 app-wide read-only popover states', () => {
   });
 
   it('is a single process-level portal that survives pane teardown', () => {
-    expect(src).toContain('document.body.appendChild(portal);');
+    expect(controller).toContain('document.body.appendChild(portal);');
     expect(src).toContain('if (app) return app;');
     expect(src).toContain('pane teardown never removes it');
     expect(src).toContain('stop: () => {');
-    expect(src).not.toContain('localStorage');
-    expect(src).not.toContain('sessionStorage');
-    expect(src).not.toContain('indexedDB');
+    for (const forbidden of ['localStorage', 'sessionStorage', 'indexedDB']) {
+      expect(src).not.toContain(forbidden);
+      expect(controller).not.toContain(forbidden);
+    }
   });
 
-  it('exposes hover/unpinned/pinned/minimized via one state attribute and resizable as a capability', () => {
-    expect(src).toContain('data-popover-state="${state.mode}"');
-    expect(src).toContain('data-popover-resizable="true"');
-    expect(src).toContain("data-popover-action=\"pin\"");
-    expect(src).toContain("data-popover-action=\"minimize\"");
-    expect(src).toContain("addEventListener('pointerenter', cancelClose)");
-    expect(src).toContain('POPOVER_STATE.HOVER');
-    expect(src).toContain('POPOVER_STATE.PINNED');
-    expect(src).toContain('POPOVER_STATE.MINIMIZED');
-    expect(read(CSS)).toContain('resize: both');
+  it('exposes lifecycle state and resizable as a capability in the Covenant window markup', () => {
+    expect(markup).toContain('data-popover-state="${mode}"');
+    expect(markup).toContain('data-popover-resizable="${state.resizable ? \'true\' : \'false\'}"');
+    expect(markup).toContain('data-popover-action="pin"');
+    expect(markup).toContain('data-popover-action="minimize"');
+    expect(markup).toContain('aria-pressed="${pinned}"');
+    expect(controller).toContain("addEventListener('pointerenter'");
+    expect(controller).toContain('cancelClose()');
+    expect(stateSrc).toContain('POPOVER_STATE.HOVER');
+    expect(stateSrc).toContain('POPOVER_STATE.PINNED');
+    expect(stateSrc).toContain('POPOVER_STATE.MINIMIZED');
+    expect(read(CSS)).not.toContain('resize: both'); // D-237/L13: native resize removed, no shim
   });
 
   it('the detail body is read-only: no approval writer, invocation or dispatch control', () => {
@@ -217,6 +225,7 @@ describe('T-0031 / D-236 app-wide read-only popover states', () => {
     }
     for (const forbidden of ['localStorage', 'approve(', 'dispatch(', 'writeFile(']) {
       expect(src).not.toContain(forbidden);
+      expect(markup).not.toContain(forbidden);
     }
   });
 });
@@ -231,13 +240,15 @@ describe('T-0031 / wiring, CSS and line budgets (L12)', () => {
     expect(pane.indexOf('${agentToolsPlaceholderMarkup()}')).toBe(pane.lastIndexOf('${agentToolsPlaceholderMarkup()}'));
   });
 
-  it('pins the two-column and popover CSS without growing the ratchet', () => {
+  it('pins the two-column CSS and the Covenant popover baseline without growing the ratchet', () => {
     const css = read(CSS);
     expect(css).toMatch(/\.agent-tools-columns\s*\{[^}]*display:\s*grid/);
     expect(css).toMatch(/\.agent-tools-right:empty\s*\{[^}]*display:\s*none/);
-    expect(css).toMatch(/\.agent-tool-detail\s*\{[^}]*pointer-events:\s*auto[^}]*resize:\s*both/);
-    expect(css).toMatch(/\.agent-tool-detail\s*\{[^}]*position:\s*fixed[^}]*z-index:\s*42[^}]*background:\s*var\(--color-bg-raised\)/);
-    expect(css).not.toMatch(/\.agent-tool-detail\s*\{[^}]*pointer-events:\s*none/); // no D-237 compat shim
+    expect(css).toMatch(/\.cvn-win\s*\{[^}]*position:\s*fixed[^}]*z-index:\s*50[^}]*border:\s*2px[^}]*border-radius:\s*10px/);
+    expect(css).toMatch(/\.cvn-guides\s*\{[^}]*z-index:\s*49/);
+    expect(css).toMatch(/\.cvn-win\[data-dragging="true"\]\s*\{[^}]*z-index:\s*60/);
+    expect(css).not.toMatch(/\.agent-tool-detail\s*\{/); // no old visual baseline or D-237 compat shim
+    expect(css).not.toContain('resize: both');
   });
 
   it('new module ≤300, pane ≤267, shell.css ≤1995, this test ≤400', () => {

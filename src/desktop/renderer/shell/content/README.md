@@ -40,3 +40,4 @@
 - `file-content.js`：FilePage 只读文件（markdown/text/binary/error/large）。
 - `agent-detail-content.js`：Agent 详情（overview/session/files）。
 - `file-locate.js`：证据定位结果上报（可见状态行 + dataset + 未 ready 排队），不实现滚动算法。
+- `popover/README.md`：T-0040 / D-239/D-240 Covenant 风格悬浮小窗（拖拽/缩放/键盘/同色引导线/五态），净新增职责均在此子目录。

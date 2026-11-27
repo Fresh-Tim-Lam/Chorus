@@ -109,8 +109,9 @@ afterEach(() => {
   for (const key of ['document', 'window', 'Element']) (globalThis as any)[key] = saved[key];
 });
 
+/** T-0040: the controller publishes the live window node; the portal also holds the guide overlay. */
 const popoverOf = (ctrl: ReturnType<typeof createPopoverController>): FakePopover => {
-  const popover = ctrl.portal.firstElementChild as FakePopover | null;
+  const popover = (ctrl as any).node as FakePopover | null;
   if (!popover) throw new Error('popover missing');
   return popover;
 };
@@ -177,7 +178,7 @@ describe('T-0034 / N2 hover delay, cancel and re-enter use one timer', () => {
     expect(ctrl.state.tool).not.toBeNull();
     clock.advance(1);
     expect(ctrl.state.tool).toBeNull();
-    expect(ctrl.portal.firstElementChild).toBeNull();
+    expect((ctrl as any).node).toBeNull();
   });
 
   it('popover pointerenter cancels; pointerleave re-arms the close', () => {
@@ -227,29 +228,31 @@ describe('T-0034 / N2 hover delay, cancel and re-enter use one timer', () => {
   });
 });
 
-describe('T-0034 / wiring, single lifecycle and budgets', () => {
+describe('T-0034 / wiring, single lifecycle and budgets (T-0040 relocated)', () => {
   const src = read(MODULE);
+  const controller = read('src/desktop/renderer/shell/content/popover/controller.js');
 
   it('host pointerout schedules hover close and no longer hides immediately', () => {
     const handler = src.match(/const onPointerOut = \(event\) => \{[\s\S]*?\n  \};/)?.[0] ?? '';
     expect(handler).toContain('popover.scheduleHoverClose()');
     expect(handler).not.toContain('popover.hide()');
-    expect(src).toContain("popover.addEventListener('pointerleave', scheduleHoverClose)");
-    expect(src).toContain("popover.addEventListener('pointerenter', cancelClose)");
+    expect(controller).toContain("windowNode.addEventListener('pointerleave', scheduleHoverClose)");
+    expect(controller).toContain("windowNode.addEventListener('pointerenter'");
+    expect(controller).toContain('cancelClose()');
   });
 
-  it('render() re-applies the anchor after every innerHTML replacement', () => {
-    const render = src.match(/function render\(\) \{[\s\S]*?\n  \}/)?.[0] ?? '';
-    expect(render).toContain('portal.innerHTML =');
-    expect(render).toContain('place(popover)');
-    expect(src).toContain('state.rect = trigger?.getBoundingClientRect?.() ?? null;');
+  it('render() re-applies the anchor after every node replacement', () => {
+    const render = controller.match(/function render\(\) \{[\s\S]*?\n  \}/)?.[0] ?? '';
+    expect(render).toContain('windowNode = fromMarkup(popoverMarkup(state))');
+    expect(render).toContain('place();');
+    expect(controller).toContain('trigger?.getBoundingClientRect?.() ?? null');
   });
 
   it('keeps exactly one popover lifecycle (no shim, no second controller)', () => {
-    expect((src.match(/document\.body\.appendChild\(portal\)/g) ?? []).length).toBe(1);
+    expect((controller.match(/document\.body\.appendChild\(portal\)/g) ?? []).length).toBe(1);
     expect((src.match(/if \(app\) return app;/g) ?? []).length).toBe(1);
     expect((src.match(/app = createPopoverController\(\);/g) ?? []).length).toBe(1);
-    expect((src.match(/window\.setTimeout/g) ?? []).length).toBe(1); // one close timer, no second lifecycle
+    expect((controller.match(/window\.setTimeout/g) ?? []).length).toBe(1); // one close timer, no second lifecycle
   });
 
   it('module ≤300, pane ≤267, CSS ≤1995, this test ≤400', () => {
