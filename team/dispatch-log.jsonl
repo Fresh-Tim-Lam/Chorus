@@ -1033,3 +1033,5 @@
 {"ts":"2026-11-27T02:35:07.9712088Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0031","mode":"mechanical","desc":"Review M2 tools UI commits f5b8939/e07838b/f2c8878; includes T-0032/T-0033 revolutionary cleanup"}
 {"ts":"2026-11-27T02:39:02.1561288Z","actor":"lead","phase":"lead-verdict","target":"visual-designer","task":"T-0031","verdict":"request-changes","evidence":[".chorus/reviews/REV-T-0031-visual-designer.md"],"desc":"N1 anchor loss on render; N2 hover-out lifecycle invalid"}
 {"ts":"2026-11-27T02:39:02.1666372Z","actor":"lead","phase":"lead-spawn","target":"dev-implementer","task":"T-0034","mode":"mechanical","desc":"Fix M2 popover anchoring and hover lifecycle per visual request-changes"}
+{"ts":"2026-11-27T02:45:56.2195394Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0034","mode":"mechanical","desc":"Narrow recheck N1/N2 fix commit 66a3e8d after Lead gates green"}
+{"ts":"2026-11-27T02:45:56.2310938Z","actor":"lead","phase":"lead-spawn","target":"dev-reviewer","task":"T-0034","mode":"mechanical","desc":"Narrow recheck N1/N2 fix commit 66a3e8d after Lead gates green"}
