@@ -14,7 +14,7 @@
 | `.../popover/geometry.js`（新增） | 唯一 z 映射、8 色板、窗口常量、拖拽/缩放/键盘/引导线纯几何 | 156 ≤300 |
 | `.../popover/state.js`（新增） | 五态词汇、生命周期/能力标志分离、纯 reducer | 62 ≤300 |
 | `.../popover/markup.js`（新增） | Covenant 窗口外壳/头栏/抓手/色点/控件/引导线覆盖层 + 只读详情正文 | 47 ≤300 |
-| `.../popover/controller.js`（新增） | 进程级 portal、指针捕获、拖拽/缩放、键盘等价、五态切换、焦点/播报 | 267 ≤300 |
+| `.../popover/controller.js`（新增） | 进程级 portal、指针捕获、拖拽/缩放、键盘等价、五态切换、aria-live 播报（**焦点转移未实现**；T-0040 评审 N1 指出，T-0041 补齐） | 267 ≤300 |
 | `src/desktop/renderer/shell/content/agent-tools-ui.js`（243 → 166） | 删除内联控制器，改为委托 `popover/`；保留全部既有导出与 `popoverApp()` 单例 | 166 ≤300 |
 | `src/desktop/renderer/shell/shell.css`（1995 → **1993**） | 删除旧 `.agent-tool-detail` 视觉基线（3 行），新增 27 行 `.cvn-*` Covenant 规则；另把 6 个既有规则块等价压行为单行（声明逐字保留）抵消 +24 行 | 1993 ≤1995，净 **−2** |
 | `tests/unit/t0040-popover.test.ts`（新增） | 20 个聚焦测试：z 映射、拖拽阈值/钳制、键盘、缩放、引导线/脱敏、五态、L12 预算 | 228 ≤400 |

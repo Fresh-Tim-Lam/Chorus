@@ -1,6 +1,6 @@
 /** T-0040: Covenant window markup (§2/§6) and the read-only detail body. No event wiring here. */
 import { escapeHtml } from '../../../render-utils.js';
-import { PALETTE, Z_INDEX, redactEvidencePath } from './geometry.js';
+import { PALETTE, Z_INDEX, headGradient, redactEvidencePath } from './geometry.js';
 import { POPOVER_STATE, effectiveMode } from './state.js';
 
 const shown = (value) => (value === undefined || value === null || value === '' ? '未记录' : String(value));
@@ -22,8 +22,9 @@ export function popoverMarkup(state) {
   const pinned = state.lifecycle === POPOVER_STATE.PINNED;
   const minimized = !!state.minimized;
   const color = state.color ?? PALETTE[0];
+  const headBg = headGradient(color) ?? '#f8fafc';
   const title = escapeHtml(shown(state.tool?.name));
-  const style = `--cvn-accent:${color};left:${round(state.left)}px;top:${round(state.top)}px;width:${round(state.width)}px;${state.height ? `height:${round(state.height)}px;` : ''}z-index:${state.dragging ? Z_INDEX.DRAGGING : Z_INDEX.POPOVER}`;
+  const style = `--cvn-accent:${color};--cvn-head-bg:${headBg};left:${round(state.left)}px;top:${round(state.top)}px;width:${round(state.width)}px;${state.height ? `height:${round(state.height)}px;` : ''}z-index:${state.dragging ? Z_INDEX.DRAGGING : Z_INDEX.POPOVER}`;
   return `<div class="cvn-win" data-testid="agent-tool-detail" role="dialog" aria-modal="false" aria-labelledby="cvn-title" data-popover-state="${mode}" data-popover-color="${color}" data-popover-resizable="${state.resizable ? 'true' : 'false'}" data-dragging="${state.dragging ? 'true' : 'false'}" style="${style}">
   <div class="cvn-head" data-testid="cvn-head" tabindex="0" role="toolbar" aria-label="窗口抓手：按住拖动，Alt 加方向键移动" title="按住拖动窗口">
     <span class="cvn-grip" aria-hidden="true"></span>

@@ -7,7 +7,7 @@
 - `geometry.js`：唯一权威 z 映射、8 色调色板、窗口尺寸常量，以及拖拽/缩放/键盘/引导线的纯几何函数（无 DOM）；
 - `state.js`：五态词汇与生命周期/能力标志分离的状态机（`hover`/`unpinned`/`pinned` 互斥，`resizable` 可叠加，`minimized` 遮蔽但不销毁生命周期）；
 - `markup.js`：Covenant 窗口外壳、38px 渐变头栏、点阵抓手、色点、控件、同色虚线引导线覆盖层，以及只读可证字段的详情正文；
-- `controller.js`：进程级 portal 的 DOM 编排——指针捕获、3px 曼哈顿阈值、260ms 封印、视口钳制、键盘等价、五态切换与焦点/播报。
+- `controller.js`：进程级 portal 的 DOM 编排——指针捕获、3px 曼哈顿阈值、260ms 封印、视口钳制、键盘等价、五态切换；点击打开焦点进入头栏抓手、关闭归还触发元素，hover 打开不抢焦点；aria-live 播报；捕获期滚动只在 `.cvn-body` 之外触发视口关闭。
 
 ## 边界
 
@@ -30,6 +30,7 @@
 - z 值只用 D-240 权威带：popover=50、dragging=60（临时）、guides=49；置顶靠 DOM 移到末尾，不在带外取 `20+(++zSeq%1000)` 无界值，也不占用 42/100/300/301；
 - `minimized` 仅折叠到 38px 头栏并保留原生命周期态与尺寸；`resizable` 作为能力标志与四态叠加，最小化时手柄隐藏但标志不丢；
 - 指针捕获替代 Covenant 的 window 级监听，在 `pointerup`/`pointercancel`/`lostpointercapture` 统一释放；未达 3px 阈值只置顶、不移动、不触发头栏动作。
+- 头栏浅色渐染由 `headGradient(color)` 从当前窗色派生到 `--cvn-head-bg`（对应 Covenant `paintWin()` 的 `colorAlpha(色,.16)`），CSS 不再硬编码蓝色；边框、头栏、内嵌色条、色点、引导线共用同一 `--cvn-accent`。当前仍为单窗实现：多窗并存、级联偏移与 400ms 同色记忆均未实现，不得据此声称。
 
 ## 约束
 

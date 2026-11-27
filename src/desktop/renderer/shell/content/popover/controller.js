@@ -28,6 +28,8 @@ export function createPopoverController() {
   let drag = null;
   let resize = null;
   const occupied = new Set();
+  let lastTrigger = null;
+  let returnFocus = false;
 
   const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
   const size = () => ({ width: state.width, height: state.height ?? WINDOW.MIN_HEIGHT });
@@ -37,6 +39,12 @@ export function createPopoverController() {
   const announce = (message) => {
     const node = portal.querySelector?.('[data-testid="cvn-live"]');
     if (node) node.textContent = message;
+  };
+
+  /** ADR §7.2: click-open moves focus into the header handle; hover-open must not steal focus. */
+  const focusHead = () => {
+    const head = windowNode?.querySelector?.('[data-testid="cvn-head"]');
+    if (typeof head?.focus === 'function') { head.focus(); returnFocus = true; }
   };
 
   /** Covenant §4.3: a 260ms seal covers hover/click landings at the release point. */
@@ -82,11 +90,15 @@ export function createPopoverController() {
   function hide() {
     cancelClose();
     if (state.color) occupied.delete(state.color);
+    const restore = returnFocus ? lastTrigger : null;
+    returnFocus = false;
+    lastTrigger = null;
     state = transition(state, 'close');
     windowNode?.remove?.();
     windowNode = null;
     drag = null;
     resize = null;
+    if (restore?.isConnected !== false && typeof restore?.focus === 'function') restore.focus();
   }
 
   function render() {
@@ -129,6 +141,7 @@ export function createPopoverController() {
     if (['pin', 'minimize', 'verify'].includes(action)) {
       state = transition(state, action === 'pin' ? 'pin' : action === 'minimize' ? 'minimize' : 'verify');
       render();
+      if (returnFocus) focusHead(); // node was replaced; keep the handle focused (§7.2)
       if (state.lifecycle === POPOVER_STATE.HOVER) scheduleHoverClose();
     }
   }
@@ -236,7 +249,9 @@ export function createPopoverController() {
   function onKeydown(event) {
     if (event.key === 'Escape' && state.tool && isCloseable(state)) hide();
   }
-  function onViewport() {
+  function onViewport(event) {
+    // The body scrolls independently (ADR §2.5/§6): scrolling it must not close the window.
+    if (event?.type === 'scroll' && event.target instanceof Element && event.target.closest?.('.cvn-body')) return;
     if (isCloseable(state)) hide();
   }
   document.addEventListener('click', onDocumentClick);
@@ -254,7 +269,10 @@ export function createPopoverController() {
     const opened = transition(state, 'show', { tool, transient, rect, color });
     const placed = openPosition(rect, size(), viewport(), occupied.size);
     state = { ...opened, color, left: placed.left, top: placed.top };
+    lastTrigger = trigger ?? null;
+    returnFocus = false;
     render();
+    if (!transient) focusHead();
     if (transient) scheduleHoverClose();
   };
 

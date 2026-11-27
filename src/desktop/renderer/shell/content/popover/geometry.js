@@ -134,6 +134,18 @@ export function pickColor(used) {
   return PALETTE.find((color) => !occupied.has(color)) ?? PALETTE[occupied.size % PALETTE.length];
 }
 
+/**
+ * Covenant paintWin() (covenant.html:617–627): the head tint is the window color at 0.16 alpha,
+ * so border / head / inset bar / dot / guides stay one color (ADR §2.2 / §2.3 / §13.4).
+ * Pure hex→rgba derivation; null for any non-#RRGGBB input so the caller can fall back to slate.
+ */
+export function headGradient(color) {
+  const hex = typeof color === 'string' ? color.trim().replace(/^#/, '') : '';
+  if (!/^[0-9a-fA-F]{6}$/.test(hex)) return null;
+  const rgb = [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16)).join(',');
+  return `linear-gradient(90deg, rgba(${rgb},.16), #f8fafc 62%)`;
+}
+
 export function cascadeOffset(index) {
   return WINDOW.CASCADE * (((Math.max(1, n(index)) - 1) % 8));
 }
