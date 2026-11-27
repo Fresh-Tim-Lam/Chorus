@@ -791,3 +791,137 @@ Why: 核验按钮只是本地 aria-pressed 视觉 toggle、不具真实验证语
 Decision: D-246 由 visual-designer 在 ADR-0030 追加 §18 定稿悬浮窗按钮组美术方案——以 8 个专业矢量符号取代 markup 中的 ⋮ / 📌 / — / ▢ / × / 复制 字符与 emoji：抓手(6×16 三点)、钉住/取消钉住(一态一符号，无 CSS rotate)、最小化(主线+短折线，无外框)/还原(双层叠方)、关闭(圆头交叉双线)、缩放手柄(双斜线)、复制(复用已 approve 几何，为核验删除后唯一保留的详情控件)；24 网格 / 1.5 描边 / currentColor / 透明底；图标视觉 16px、按钮命中 ≥32×32、手柄 10px/24px；状态走既有 --state-*/--color-danger/--color-highlight 令牌，焦点环恒为 --color-focus-ring，reduced-motion 直切、forced-colors 靠形状+ARIA；不新增全局令牌（候选 --color-control-close-hover 须 Lead R1）。SUPERSEDE S15–S18；§1–§17 逐字保留；核验删除、去 guide / rAF 拖拽、Chorus-native 令牌几何、z map 与五态全部不变。
 Why: 用户明确拒绝字符替代并要求美工团队做按钮，patch 式改单个 glyph 会重演 D-239/D-241 两次 L6 否决；按 D-237/L13 做革命式替换、不留字符 fallback 或兼容 shim。按 D-242 令牌/几何只取 ui/tokens.css、新增全局令牌须 Lead R1；按品牌 §3 状态不只靠颜色、焦点环可见、禁渐变发光。本轮只写 ADR + 证据 + artifacts/brand 新文件，按 L10 在提交内留 Decision/Why，按 D-246 经 design-lead 评审后再实现，按验收阶梯 L5 真实会话与 L6 用户点检不由 Agent 代替，D-239 未关闭前 T-0035 L6 仍记失败。
 ```
+
+## 19. §18 实现门禁（append-only）：REV-T-0047 C1–C5 / T-0055 / D-254，2026-11-27
+
+> **状态**：现行口径（§18 的**实现门禁**覆盖层）。**§1–§18 全文逐字保留为历史原文，未删改、无行内改写**；§13–§18 的既有 SUPERSEDE 标记继续有效。本节只以显式 `SUPERSEDES` 覆盖 §18 中下列冲突读法与措辞，未列出的内容一律不变（承接本 ADR 既有的「历史保留 + 覆盖标记」体例）。
+> **来源**：[`.chorus/reviews/REV-T-0047-design-lead.md`](../../.chorus/reviews/REV-T-0047-design-lead.md)（`verdict=approve_with_conditions`；Q12 有条件签核；§4 条件 C1–C5；§5 非阻塞 N1–N8；§2 / §3 MUST RULE）；[`../../todo/decisions.md`](../../todo/decisions.md) D-254（Lead 接受 design-lead conditional approval，C1–C5 为硬前置）；Lead 派发 T-0055（writeScopes 仅本 ADR 与该证据）。
+> **证据**：[`../../evidence/AGENT-UI-ANNOTATIONS-001/button-art-conditions-d254.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/button-art-conditions-d254.md)（本轮 append-only 落地记录：条件映射、只读核对、source SHA-256、门禁状态）。
+> **定位**：本节是**文档门禁记录**，不是实现批准、不是评审通过、不是 T-0047 / T-0055 关闭、不是验收 L0–L6 结果。Q12 的 **ADR 侧**条件由本节满足；**实现提交侧条件（C1 的可入库权威、C3 / C4 / C5 的落地）与 design-lead 窄复审仍须在派发 / 实现时逐项满足**。D-239 未关闭前 T-0035 L6 仍记失败；L5 真实会话与 L6 用户点检由 Lead / 用户执行，Agent 不代替。
+
+### 19.0 SUPERSEDE 索引（C1–C5 + 非阻塞更正）
+
+| 标记 | 来源 | 被覆盖的历史读法 / 措辞 | 现行口径 | 详见 |
+|---|---|---|---|---|
+| S19 | C1（评审 §2） | §18.2「文件落点…dev 按 §18.3 内联到图标工厂，不 fetch artifacts 路径」与 §18 头部「矢量源…gitignore 工作区」中把磁盘 SVG / §18.3 几何当作**运行时权威**的读法 | gitignored artifacts 仅为设计参考；权威必须是 tracked src 模块的精确 SVG 元素字符串（带 §18.3 锚点 + source SHA-256）或 force-add 的 8 SVG + manifest；运行时禁读 artifacts 路径 | §19.1 |
+| S20 | C2 / N2 | §18.3 表「ARIA 名称」列、§18.3.2 `钉住窗口`、§18.3.4 `关闭窗口` 等长名称作为**强制改名指令**的读法 | 逐字保留 shipped 稳定名称（`钉住` / `关闭` / `最小化`·`还原` / `复制详情` / `窗口抓手…` / `缩放手柄…`）；长名称仅描述；改名须另立决策 | §19.2 |
+| S21 | C3 / N4 | §18.3.4「hover / focus 底 `color-mix(... 18%, transparent)`」、§18.4 `close hover / focus` 行、§18.7 与 §18.9 Q13 的 **18%** 强度 | 改为 **10%** `--color-danger`；§18.4 追加组合对比度行（显式阈值声明）；更强 tint 须 Lead R1，不得就地改 | §19.3 |
+| S22 | C4 / N3 / Q14 | §18.2 尺寸档「是否补 16px 独立光学文件列 Q14」的开放措辞、§18.9 Q14「OPEN（待 design-lead）…本批交 24 网格主源 + 评审板缩略」 | Q14 裁定为 **L6 前必须**：7 图标的 16px 呈现（`copy@16` 复用、`resize` 小 viewBox 专绘、grip 原生）；评审板「8 icons + 16px 实机」措辞更正 | §19.4 |
+| S23 | C5 / N1 / N5 / N6 / N7 | §18.0 S16 与 §17.2 S10 的「…→ 复制 → 关闭」缺最小化/还原的顺序；§18.8 L5「头栏 5 控件 + 抓手 + 缩放手柄」计数；§18.8 设计门禁 R1 勾选措辞；§18.8 L6 / §18.9 Q12 的时点混写；以及把 §18.5 / §18.6 目标态当作现状已满足的读法 | 顺序补齐最小化/还原；计数改为「头栏 4 按钮 + 头栏自身抓手 + 右下缩放手柄 = 6 焦点位」；R1 勾选取消；Q12 现时、Q13/Q14 在 L6 前、L5/L6 仍 Lead / 用户-only；CSS 迁移清单进派发单 | §19.5–§19.6 |
+
+**明确不覆盖（继续强制）**：§15.2 去引导线、§15.3 rAF 合帧拖拽、§16 令牌 / 几何 / Q8–Q11、§17 核验整项删除、§18.1 一态一符号 / 禁 CSS `rotate()`、§18.2 的 24 网格 / 1.5 描边 / `currentColor` / 透明底 / 禁用内容、§18.3 精确几何（**作为设计规格**，不再是运行时权威）、§18.5 命中区 / 焦点环 / reduced-motion / forced-colors 目标态、§18.6 glyph 删除与无 shim、§18.7 不新增全局令牌、§18.10 Decision/Why；§14 文件计划与 CSS 棘轮；§13.1 键盘强制；§3 五态与 z map（`guides=49` 退役）。
+
+### 19.1 C1 — tracked 实现权威（SUPERSEDES S19）
+
+- **⚠ SUPERSEDES**：§18.2「文件落点：`artifacts/brand/ui/popover-controls/svg/popover-<name>.svg`…dev 按 §18.3 内联到图标工厂，不 fetch artifacts 路径」中把磁盘 SVG 与 §18.3 散文当作 shipped truth 的读法；§18 头部「矢量源与评审板在 `artifacts/brand/ui/popover-controls/`（gitignore 工作区，不随仓库分发）」不改变权威归属。
+- **现行（C1，硬前置）**：
+  1. `artifacts/brand/ui/popover-controls/**`（8 SVG、评审板、`manifest.json`、README）被 `.gitignore:15` `artifacts/*` 覆盖；本轮 `git check-ignore -v` 已独立复核。它只能是**设计参考 / 评审源**，**不是运行时权威**；§18.3 的几何散文是 design spec，不能替代可入库、可 diff 的 shipped 资产。
+  2. 实现提交必须二选一：
+     - **(a)（推荐）**保持 artifacts gitignored，把 **8 个精确 SVG 元素字符串**写入 **tracked src 模块**——扩展 `src/desktop/renderer/ui/icons.js`（既有 generated-icons 先例，已含 `copy@16/20/24`），或在 `content/popover/` 下新增 icon factory；每条带 **§18.3 锚点**（如 `§18.3.2 popover-pin`）与 **source SHA-256**（对应 `artifacts/.../svg/popover-<name>.svg` 的字节哈希）。
+     - **(b)**取消忽略 / `git add -f`，把 8 SVG + `manifest.json` 入库，使其可 diff、可复核。
+  3. **运行时不得读取 artifacts 路径**（不得 fetch / require / 拼接 `artifacts/brand/...`）；fresh clone 必须仅凭 tracked 模块即可渲染全部 8 个控件。
+  4. 本轮**不写 src 模块、不 force-add**（超出写域）；本节只固化门禁。证据文件记录本轮实测的 8 个 source SHA-256 与 manifest SHA-256，供实现提交原样引用；若 SVG 字节变更须重算并同步更新。
+
+### 19.2 C2 — 稳定可及名称（SUPERSEDES S20）
+
+- **⚠ SUPERSEDES**：§18.3 表「ARIA 名称」列与 §18.3.2 / §18.3.4 的 `钉住窗口` / `关闭窗口` 等长名称被当作**强制改名指令**的读法；§18.6 第 2 项「保留 `aria-label` 是行为契约」与长名称并列时的冲突读法。
+- **现行（C2）**：实现必须**逐字保留 `markup.js:77–87` 现行稳定名称**（共 6 处可及名称，minimize / restore 为同一按钮的两个值）：
+  - `.cvn-head` = `窗口抓手：按住拖动，Alt 加方向键移动`；
+  - pin = `钉住`（`title=钉住`，状态由 `aria-pressed` 表达）；
+  - copy = `复制详情`；
+  - minimize / restore = `最小化` / `还原`（状态由 `aria-expanded` 表达）；
+  - close = `关闭`；
+  - resize = `缩放手柄：按住拖动，Alt 加方向键调整尺寸`。
+  §18.3 的长名称（钉住窗口 / 关闭窗口 / 最小化窗口 / 还原窗口）只是**描述性说明**，不构成改名要求；**任何改名须另立显式决策**并同步测试。N2 的 spec 自相矛盾按本条 append-only 收敛。
+- 不变：`aria-pressed` / `aria-expanded` / `aria-hidden` / `role` / `tabindex` / `data-popover-action` / `class` / `data-testid` 全部保持（§18.6 第 2 项）。
+
+### 19.3 C3 — 关闭 hover 10% + 组合对比度行（SUPERSEDES S21）
+
+- **⚠ SUPERSEDES**：§18.3.4「hover / focus 底 `color-mix(in srgb, var(--color-danger) 18%, transparent)`」、§18.4 `close hover / focus` 行、§18.7「关闭 hover 用 18% 派生」、§18.9 Q13 的 18% 强度与「待 L6」表述。
+- **现行（C3）**：
+  1. 关闭 hover / focus 底改为 `color-mix(in srgb, var(--color-danger) 10%, transparent)`；图标 `--color-danger` 不变；pressed 仍 `--state-active-bg`。**18% 不得实现**。
+  2. **§18.4 追加行（append-only 更正，不改写原表）**：
+
+| 状态（追加行） | 按钮底 | 图标色 | 合成底（近似） | 图标对合成底 | 适用阈值 | 判定 |
+|---|---|---|---|---|---|---|
+| close hover / focus（10%，C3） | `color-mix(in srgb, var(--color-danger) 10%, transparent)` on `--color-bg-raised #1b2e2a` | `--color-danger #e06c75` | ≈`#2f3432` | ≈**3.96:1** | **非文本图形 ≥3:1（WCAG 1.4.11）** | **PASS（图形）；不声称文本 4.5:1** |
+
+  3. **阈值声明**：图标是**非文本图形**，适用 3:1；3.96:1 < 4.5:1，**不得**把该行写成「文本 AA 通过」。关闭按钮无可见文字标签，其余文字仍按 §18.1 的 ≥4.5:1。品牌表 5.27:1 测于 `#10201d` 而非本浮层 `#1b2e2a`，不得引用为本表面的通过依据。18% 合成 ≈`#3e3938` / ≈3.55:1（图形仍过 3:1 但余量更小、且低于文本 4.5:1）——这是降到 10% 的理由。
+  4. 若 L6 要求更强 tint：走 §18.7 候选 `--color-control-close-hover` + **design-lead 评审 + Lead R1**，**不得就地改百分比**（D-254 / Q13）。
+
+### 19.4 C4 — 16px 光学呈现（SUPERSEDES S22）
+
+- **⚠ SUPERSEDES**：§18.2 尺寸档末句「按品牌体系 16px 应独立光学绘制…是否补 16px 独立光学文件列 Q14」的开放措辞；§18.9 Q14「OPEN（待 design-lead）…本批交 24 网格主源 + 评审板缩略」。
+- **现行（C4，Q14 裁定）**：
+  1. **L6 前必须**完成 **7 个图标的 16px 呈现**（8 个控件中除 grip 外全部）：`popover-pin` / `popover-pin-on` / `popover-minimize` / `popover-restore` / `popover-close` / `popover-resize` / `popover-copy`。光学取值：viewBox 16、主描边 ≈1.3；minimize 主 ≈1.5 / 短 ≈1.1@.55；close ≈1.5；pin-on 卡箍 ≈1.65。24 网格主源缩放到 16px 只能作**显式标注 `non-final` 的临时稿**。
+  2. `popover-copy`：**复用 tracked `src/desktop/renderer/ui/icons.js` 的 `copy@16`**（本轮已核对存在），**禁止重画第二套形**。
+  3. `popover-resize`：**小 viewBox 专门绘制**（24 主源在 8px 呈现 ≈0.5px 描边，不可用）。
+  4. `popover-grip` 原生 6×16，**不生成缩放变体**。
+  5. **N3 措辞更正**：评审板 / README 声称「8 icons + 16px 实机尺寸」与事实不符（实测仅 grip 为 `scale(1)`，其余 7 为 `scale(2)` 放大）。本轮不写 `artifacts/brand/`，故在证据中把现行措辞更正为「**8 图标评审板；仅 grip 为 16px 实机实例，其余为放大图；16px 光学版为 L6 前待交付项**」；评审板重绘由后续美术写域任务完成，不由本节声称已交付。
+  6. Q14 状态改为 **RULED by REV-T-0047（design-lead）；实现交付前保持 OPEN**，不得写成已交付。
+
+### 19.5 C5 — 实现派发单必含的 CSS / 命中区增量（SUPERSEDES S23 部分）
+
+- **⚠ SUPERSEDES**：把 §18.5 / §18.6 的目标态描述当作**现状已满足**的读法（N5：当前 `markup.js:78–87` 仍是字符 glyph，`shell.css:955–980` 仍是迁移前 CSS；评审已实测这些 CSS 残留仍在生效）。
+- **现行（C5，派发单与实现提交逐项必写）**：
+  1. 所有头栏按钮命中区 **≥32×32px**（`--btn-height-md`）；缩放手柄命中区 **24px**（视觉 10px）。
+  2. **删除** `.cvn-grip { font-size:… }`（字符字形样式）、`.cvn-pin.is-on::after`（补丁圆点）、`transform: rotate(-30deg)`、`opacity:.6`（Covenant 残留）；一态一符号由 §18.3 矢量切换承担，**不留 fallback**（L13）。
+  3. `forced-colors: active` 的 `outline-color: Highlight` 从 `.cvn-head` / `.cvn-resize` **扩展到 `.cvn-btn` / `.cvn-pin`**（含关闭按钮）。
+  4. `prefers-reduced-motion: reduce` 的 `transition: 0ms` 从 `.cvn-win` **扩展到按钮 / 图标**（符号直切）。
+  5. C5 是**实现增量**，不是设计缺陷；本节不写 CSS、不改测试（写域限制），派发单与实现提交须逐项回报。
+
+### 19.6 非阻塞更正：头栏顺序 / 计数 / 勾选措辞 / 时点（SUPERSEDES S23 其余）
+
+1. **顺序（N1）**：现行头栏顺序固定为 **抓手 → 钉住 → ●色点 → 标题(省略) → 复制 → 最小化/还原 → 关闭**。⚠ SUPERSEDES §18.0 S16 与 §17.2 S10 中「…→ 复制 → 关闭」缺最小化/还原的顺序读法（§17.2 的 D-245「只删核验」语义不变，历史原文逐字保留，顺序表述按本条补齐）。这与 `markup.js:79–84` 的实际 DOM 顺序一致。
+2. **计数（N1）**：⚠ SUPERSEDES §18.8 L5「头栏 5 控件 + 抓手 + 缩放手柄」——抓手**不是**独立控件（§18.3.1：`aria-hidden`、非 tab stop；真实抓手是 `.cvn-head`）。现行计数：**头栏 4 个按钮（钉住 / 复制 / 最小化·还原 / 关闭）+ 头栏自身抓手（`.cvn-head`）+ 右下缩放手柄 = 6 个焦点位**，与 §18.5 焦点顺序一致。
+3. **R1 勾选（N6）**：⚠ SUPERSEDES §18.8 设计门禁「若引入 `--color-control-close-hover` 已有 Lead R1 记录」。现行措辞：**未引入；任何引入须先有 Lead R1 记录**（配合 §18.7 / C3）。
+4. **时点（N7）**：⚠ SUPERSEDES §18.8 L6「Q12 设计签核、Q13 关闭 hover 色、Q14 16px 光学版由 L6 / design-lead 收敛」的混写。**Q12 是派发前 design-lead 门禁（现时，见 §19.8）；Q13 / Q14 在 L6 前完成；L5 真实会话与 L6 用户点检仍 Lead / 用户-only**。
+5. **N4 / N5**：分别由 §19.3 组合对比度行、§19.5 迁移增量处理；**N8** 仅为评审范围 / 门禁说明，无需更正。
+
+### 19.7 实现门禁清单（派发前 / 实现提交 / L5 / L6）
+
+**派发前（design-lead 窄复审，本轮之后）**
+
+- [ ] 本 ADR §19 与 D-254 证据已落地，C1–C5 逐条可对照；§1–§18 逐字保留、无行内改写；只写两处路径、提交带 `Decision:` / `Why:`。
+- [ ] design-lead 对 §19 的窄复审通过（REV-T-0047 的 ADR 侧条件）；Q12 保持 conditional，不等于无条件放行。
+- [ ] 派发单显式引用 §19.1（C1）/ §19.3（C3）/ §19.4（C4）/ §19.5（C5）与 §19.6 顺序计数，不只引用 §18。
+
+**实现提交（dev-implementer）**
+
+- [ ] C1：8 个精确 SVG 元素字符串在 tracked src 模块（§18.3 锚点 + source SHA-256）或 SVG + manifest 已 force-add；运行时零 artifacts 路径读取。
+- [ ] C2：6 处稳定 aria-label 逐字不变；`aria-pressed` / `aria-expanded` / role / tabindex / data-* 不变。
+- [ ] C3：10% danger tint、无 18% 残留；无 `--color-control-close-hover` 除非 Lead R1 记录。
+- [ ] C4：7 图标的 16px 呈现（`copy@16` 复用、`resize` 小 viewBox 专绘、grip 原生）；临时稿显式 `non-final`；评审板措辞已更正。
+- [ ] C5：≥32×32 / resize 24；`.cvn-grip` font-size、`.cvn-pin.is-on::after`、`rotate(-30deg)`、`opacity:.6` 全删；forced-colors `Highlight` 与 reduced-motion 0ms 扩到按钮 / 图标；无字符 fallback / shim（L13）。
+- [ ] 不回退：§15.2 去 guide、§15.3 rAF 拖拽、§16 令牌几何、§17 核验删除、§18.1 一态一符号、§14 CSS 棘轮（≤1995、净减或持平）、§14.1 无新 G3 debt。
+
+**L5（Lead 组织真实会话；mock ≠ 真实会话，自报不算）**
+
+- [ ] 计算样式 / 命中区 / 状态切换 / 键盘 / reduced-motion / forced-colors 逐项对照 §18.4–§18.5 + §19.3–§19.5；关闭 hover 组合对比度按非文本 3:1 阈值核对。
+- [ ] 门禁 L0 typecheck、L1 test、`pnpm check`（G3）、L4 build 由 Lead 亲跑并贴输出。
+
+**L6（用户点检，Agent 不得代替）**
+
+- [ ] 用户确认按钮不再是字符 / emoji、无丑外框、一眼 Chorus、关闭 hover 不过强、16px 图标不糊；Q13 / Q14 由 L6 收口但结论由用户给出。
+- [ ] 否决 / 确认只写 `evidence/` 与 `todo/plan.md`；D-239 未关闭前 T-0035 L6 仍记失败。
+
+### 19.8 开放问题状态（承接 §18.9）
+
+| # | 状态（现行） | 口径 |
+|---|---|---|
+| Q12 | **CONDITIONALLY GRANTED by REV-T-0047（design-lead）** | 派发前门禁已给条件签核；C1–C5 未满足则签核失效；ADR 侧由 §19 满足，实现提交侧仍待核；R1 由 Lead 守。不是无条件通过、不是任务关闭。 |
+| Q13 | **RULED by design-lead：10%** | §19.3 组合对比度行已补；更强须 §18.7 候选 + Lead R1；L5 核对、L6 用户收口。 |
+| Q14 | **RULED by design-lead：L6 前必须** | §19.4 七图标 16px 呈现 + `copy@16` 复用 + `resize` 专绘 + grip 原生；实现交付前保持 OPEN，不得写成已交付。 |
+| Q8 / Q11 | 见 §16.7 | 不变。 |
+| Q9 / Q10 | 见 §16.7 | 不变。 |
+| Q1 / Q3 / Q4 / Q5 | 默认，待 L6 | 不变。 |
+| Q2 | OPEN | 跨进程位置 / 尺寸持久化仍不做（D-236 Q22）。 |
+| Q7 | RESOLVED by D-240 | z map 保留，唯 `guides=49` 退役。 |
+| Q6 | RESOLVED by D-245 / T-0045 | 复制保留、核验删除、连线永久去掉。 |
+
+### 19.9 决策留痕（L10）
+
+```
+Decision: D-254 / T-0055 由 visual-designer 在 ADR-0030 追加 §19 作为 §18 的显式实现门禁（append-only，§1–§18 逐字保留），以 SUPERSEDE S19–S23 固化 design-lead REV-T-0047 的 C1–C5：C1 gitignored artifacts 不是运行时权威，8 个精确 SVG 元素字符串须进 tracked src 模块（§18.3 锚点 + source SHA-256）或 SVG + manifest force-add，运行时禁读 artifacts 路径；C2 保留 shipped 稳定 aria-label，长名称仅描述、改名须另立决策；C3 关闭 hover 由 18% 降为 10% danger 并在 §18.4 追加组合对比度行（非文本图形 3:1，≈3.96:1 PASS，不声称文本 4.5:1），更强须 Lead R1；C4 L6 前完成 7 图标的 16px 呈现（copy@16 复用、resize 小 viewBox 专绘、grip 原生）；C5 派发单含 ≥32×32 / resize 24、删除 .cvn-grip font-size / .cvn-pin.is-on::after / rotate(-30deg) / opacity:.6、forced-colors Highlight 与 reduced-motion 0ms 扩到按钮。并以 S23 更正头栏顺序（…复制→最小化/还原→关闭）、计数（4 按钮 + 头栏抓手 + resize = 6 焦点位）、R1 勾选措辞（未引入；引入须先 Lead R1）与 Q12 / Q13 / Q14 时点。Q12 记为 conditionally granted、Q13 记为 10% ruled、Q14 记为 L6 前必须。
+Why: design-lead 对 T-0047 判 approve_with_conditions 且 Q12 仅为有条件签核；gitignored SVG 在 fresh clone 不存在、不可 diff，不能当 shipped truth；18% 关闭 hover 对比余量不足、16px 缩放描边失真、字符 / CSS rotate 残留会形成 shim 并重演 D-239 / D-241 两次 L6 否决。按 D-237 / L13 不留兼容层，按 D-242 不新增全局令牌、强度升级须 Lead R1，按 L10 在提交内留 Decision/Why；本轮只写本 ADR 与 D-254 证据，按验收阶梯 L5 真实会话与 L6 用户点检不由 Agent 代替，D-239 未关闭前 T-0035 L6 仍记失败。
+```
