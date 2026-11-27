@@ -123,7 +123,8 @@
 | [`AGENT-UI-ANNOTATIONS-001/t0040-request-changes-d239.md`](AGENT-UI-ANNOTATIONS-001/t0040-request-changes-d239.md) | T-0040 焦点 / 窗口色 / 滚动返工项 | D-239 | fixed by T-0041 |
 | [`AGENT-UI-ANNOTATIONS-001/t0041-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0041-review-gate.json) | T-0041 三类窄复审通过 | D-239/D-240 | superseded by D-241 L6 failure |
 | [`AGENT-UI-ANNOTATIONS-001/t0042-adr0030-chorus-adapted-rework.md`](AGENT-UI-ANNOTATIONS-001/t0042-adr0030-chorus-adapted-rework.md) | ADR-0030 Chorus 自适应 / 去连线 / 流畅拖拽修订 | D-241 | reviews complete |
-| [`AGENT-UI-ANNOTATIONS-001/t0043-adr0030-q8-chorus-native-tokens.md`](AGENT-UI-ANNOTATIONS-001/t0043-adr0030-q8-chorus-native-tokens.md) | Q8 Chorus-native 悬浮窗令牌 / 几何提案 | D-242 | proposal / 待评审 |
+| [`AGENT-UI-ANNOTATIONS-001/t0043-adr0030-q8-chorus-native-tokens.md`](AGENT-UI-ANNOTATIONS-001/t0043-adr0030-q8-chorus-native-tokens.md) | Q8 Chorus-native 悬浮窗令牌 / 几何提案 | D-242 | reviews complete / Q11 light solid tint |
+| [`AGENT-UI-ANNOTATIONS-001/t0043-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0043-review-gate.json) | T-0043 评审闭合；实现前置条件 | D-242/D-243 | ready for implementation |
 | [`AGENT-UI-ANNOTATIONS-001/l5-drag-performance-preregistration-d243.md`](AGENT-UI-ANNOTATIONS-001/l5-drag-performance-preregistration-d243.md) | L5 拖拽性能环境与帧口径预注册 | D-243 | 生效 |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |

@@ -1,0 +1,27 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0043",
+  "decisions": ["D-242", "D-243"],
+  "status": "reviews-complete-ready-for-implementation",
+  "reviews": [
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0043-design-lead.md", "q11": "light solid tint (color-mix 12% identity + bg-raised); no gradient" },
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0043-dev-reviewer.md", "scope": "design feasibility only" }
+  ],
+  "confirmed": [
+    "Q8 resolved by concrete Chorus-native tokens and geometry derived from Chorus tokens",
+    "no literal Covenant palette/360px/38px/10px/2px/shadow/type scale copy",
+    "no new global token; --popover-identity is component-local and R1-gated if promoted",
+    "no guide/connector line and z=49 retired",
+    "rAF drag strategy preserved",
+    "Q9 performance preregistration matches D-243",
+    "Q11 = light solid tint"
+  ],
+  "implementationPrerequisites": [
+    "rewrite old guide/z49/.agent-tool-detail test assertions",
+    "add requestAnimationFrame stubs and coalescing/single-write/final-flush tests",
+    "keep source<=300, shell.css<=1995, content direct .js=10; no re-baseline",
+    "use Q11 light solid tint; do not restore gradient",
+    "express literal caps as calc() from tokens where feasible; reconcile body line-height with --fs-sm 1.5"
+  ],
+  "note": "Review approval is not implementation acceptance; L5 real GUI and L6 user point-check remain."
+}
