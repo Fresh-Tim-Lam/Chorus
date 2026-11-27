@@ -1171,3 +1171,4 @@
 {"ts":"2026-11-27T11:24:37.6723118Z","actor":"lead","phase":"lead-verdict","target":"team-architect","task":"T-0058","verdict":"request-changes","desc":"Lead R1 gates green but schemaChange.supersedes still falsely states no field replaced/deleted; fix before closure"}
 {"ts":"2026-11-27T11:28:29.7033699Z","actor":"lead","phase":"lead-verdict","target":"dev-reviewer","task":"T-0057","verdict":"request-changes","evidence":[".chorus/reviews/REV-T-0057-dev-reviewer.md"],"desc":"B3-B5 accepted as implementation preconditions; D-258 recorded"}
 {"ts":"2026-11-27T11:28:29.7145288Z","actor":"lead","phase":"lead-spawn","target":"product-architect","task":"T-0060","mode":"standard","desc":"Revise accordion ADR with B3-B5 implementation preconditions"}
+{"ts":"2026-11-27T11:32:47.1522560Z","actor":"lead","phase":"lead-spawn","target":"dev-reviewer","task":"T-0060","mode":"mechanical","desc":"Narrow recheck D-258 B3-B5 ADR implementation preconditions"}
