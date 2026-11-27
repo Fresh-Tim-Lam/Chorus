@@ -1085,3 +1085,4 @@
 {"ts":"2026-11-27T05:15:58.2639855Z","actor":"lead","phase":"lead-verdict","target":"dev-reviewer","task":"T-0042","verdict":"approve","evidence":[".chorus/reviews/REV-T-0042-dev-reviewer.md"],"desc":"D-241 ADR dev feasibility approved with dispatch prerequisites"}
 {"ts":"2026-11-27T05:15:58.2654881Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0043","mode":"mechanical","desc":"Review Chorus-native popover tokens and geometry proposal"}
 {"ts":"2026-11-27T05:15:58.2654881Z","actor":"lead","phase":"lead-spawn","target":"dev-reviewer","task":"T-0043","mode":"mechanical","desc":"Review feasibility of Chorus-native popover tokens and geometry"}
+{"ts":"2026-11-27T05:20:19.7030727Z","actor":"lead","phase":"lead-verdict","target":"design-lead","task":"T-0043","verdict":"dispatch-failed","desc":"Design-lead review agent failed without closing message after HEAD advanced; retry required"}
