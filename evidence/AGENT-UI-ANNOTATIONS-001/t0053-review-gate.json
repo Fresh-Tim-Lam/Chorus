@@ -1,0 +1,30 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0053",
+  "decisions": ["D-251"],
+  "status": "narrow-rechecks-complete",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0053-dev-reviewer.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0053-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0053-visual-designer.md" }
+  ],
+  "implementation": { "commit": "3416e96" },
+  "gates": {
+    "pnpm test": "158 files / 1118 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; 24 pre-existing WARN only"
+  },
+  "confirmed": [
+    "runtime string concatenation removed",
+    "FORBIDDEN_CLAIM is a single named strip-only literal",
+    "negative wording remains negative and bare token is dropped",
+    "D-245 guard corrected and strengthened",
+    "RISK_LEVELS drift guarded by full-key deep-equal and unknown-level detection",
+    "five-field detail rendering unchanged"
+  ],
+  "carryForward": [
+    "full single-source propagation of riskMeaning requires agent-tools-ui.js and a separate Lead dispatch",
+    "L5 real GUI and L6 user point-check outstanding"
+  ]
+}
