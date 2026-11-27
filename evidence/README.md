@@ -121,7 +121,8 @@
 | [`AGENT-UI-ANNOTATIONS-001/t0038-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0038-review-gate.json) | ADR 前置条件复审通过 | D-237/D-239/D-240 | recheck approved |
 | [`AGENT-UI-ANNOTATIONS-001/t0040-covenant-popover-implementation.md`](AGENT-UI-ANNOTATIONS-001/t0040-covenant-popover-implementation.md) | D-239 Covenant 风格可拖拽悬浮窗实现证据 | D-239/D-240 | request-changes fixed / L5+L6 pending |
 | [`AGENT-UI-ANNOTATIONS-001/t0040-request-changes-d239.md`](AGENT-UI-ANNOTATIONS-001/t0040-request-changes-d239.md) | T-0040 焦点 / 窗口色 / 滚动返工项 | D-239 | fixed by T-0041 |
-| [`AGENT-UI-ANNOTATIONS-001/t0041-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0041-review-gate.json) | T-0041 三类窄复审通过 | D-239/D-240 | rechecks complete / L5+L6 pending |
+| [`AGENT-UI-ANNOTATIONS-001/t0041-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0041-review-gate.json) | T-0041 三类窄复审通过 | D-239/D-240 | superseded by D-241 L6 failure |
+| [`AGENT-UI-ANNOTATIONS-001/t0042-adr0030-chorus-adapted-rework.md`](AGENT-UI-ANNOTATIONS-001/t0042-adr0030-chorus-adapted-rework.md) | ADR-0030 Chorus 自适应 / 去连线 / 流畅拖拽修订 | D-241 | design revised / 待评审 |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |
 

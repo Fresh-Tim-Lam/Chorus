@@ -1078,3 +1078,5 @@
 {"ts":"2026-11-27T04:37:34.5885823Z","actor":"lead","phase":"lead-verdict","target":"visual-designer","task":"T-0041","verdict":"approve","evidence":[".chorus/reviews/REV-T-0041-visual-designer.md"],"desc":"Narrow recheck approved after focus/head-color/scroll fixes; L5/L6 remain"}
 {"ts":"2026-11-27T05:01:34.1006469Z","actor":"lead","phase":"lead-verdict","target":"user","task":"D-239","verdict":"request-changes","desc":"Second L6 rejection: not literal Covenant copy, remove connector line, fix drag lag"}
 {"ts":"2026-11-27T05:01:34.1126753Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0042","mode":"standard","desc":"Revise ADR-0030 per D-241 after second L6 rejection"}
+{"ts":"2026-11-27T05:06:17.8360256Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0042","mode":"mechanical","desc":"Review ADR-0030 section 15 Chorus-adapted visual and smooth drag design"}
+{"ts":"2026-11-27T05:06:17.8485254Z","actor":"lead","phase":"lead-spawn","target":"dev-reviewer","task":"T-0042","mode":"mechanical","desc":"Review feasibility of guide removal and rAF drag design in ADR-0030 section 15"}
