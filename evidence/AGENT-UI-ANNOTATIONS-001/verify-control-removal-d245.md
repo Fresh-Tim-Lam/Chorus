@@ -21,7 +21,9 @@ state.verified + reducer
 
 ## 剩余同步任务
 
-ADR-0030 §2.2、§11 Q6、§14.4 Q6 与头栏草图仍写“保留核验/复制”，必须追加显式 SUPERSEDE。不能只靠 dispatch-log / task acceptance 留痕。
+ADR-0030 的历史口径仍写“保留核验/复制”，必须追加显式 SUPERSEDE。不能只靠 dispatch-log / task acceptance 留痕。
+
+坐标更正（T-0046）：`.verify-top-btn` 实际位于 ADR-0030 §2.4（控件表，行 58），不是 §2.2；§2.2 是窗口外壳。该坐标差异保留为历史，由 ADR §17.0 supersede，不回写旧正文。
 
 ## 边界
 
