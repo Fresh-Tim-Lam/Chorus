@@ -1,0 +1,38 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0063",
+  "decisions": ["D-261", "D-262", "D-263", "D-264"],
+  "status": "reviews-complete-doc-followup-pending-l5-l6-outstanding",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0063-dev-reviewer.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0063-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0063-visual-designer.md" }
+  ],
+  "implementation": { "commit": "af41693" },
+  "gates": {
+    "pnpm test": "162 files / 1173 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; WARN 25 unchanged"
+  },
+  "confirmed": [
+    "agent-tool-region block wrapper removed; fine buttons are direct children of agent-tool-buttons",
+    "flex/wrap reflow with group and top-level tool buttons; no forced new line",
+    "aria-controls enumerates exact fine-button ids; hidden per button; focus returned before collapse",
+    "group buttons tinted with existing --color-highlight versus base tool-button tokens",
+    "numeric corner badge and full aria-label preserved",
+    "capability derivation, vector buttons, Q11, ten-window manager and rAF unchanged"
+  ],
+  "followUps": [
+    "ADR-0027/0029 still describe the removed role=group region; D-261 decision index is authoritative, docs sync required",
+    "fine-button ids are container-local; cross-panel id uniqueness remains an L5/L6 observation",
+    "group/tool color distinction and natural flex wrapping require L6 visual confirmation"
+  ],
+  "outstanding": [
+    "docs ADR sync via resident slow-leader",
+    "验收 L5 real Electron blocked by missing CDP target",
+    "验收 L6 user point-check",
+    "Lead closure of D-261/D-262"
+  ],
+  "note": "Review approval is not acceptance. Standing-team dispatch D-263/D-264 applies to all follow-up work."
+}
