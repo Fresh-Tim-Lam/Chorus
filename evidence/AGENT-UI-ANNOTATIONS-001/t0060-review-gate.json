@@ -1,0 +1,27 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0060",
+  "decisions": ["D-255", "D-256", "D-257", "D-258"],
+  "status": "implementation-preconditions-cleared",
+  "reviews": [
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0057-design-lead.md", "scope": "accordion design" },
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0060-dev-reviewer.md", "scope": "B3-B5 implementation preconditions" }
+  ],
+  "registryR1": {
+    "commits": ["933a7cd", "0ab9ba9"],
+    "leadGates": { "pnpm test": "1158 pass", "pnpm typecheck": "exit 0", "pnpm build": "exit 0", "pnpm check": "exit 0; WARN 25 unchanged" },
+    "evidence": "t0058-t0059-r1-gate.json"
+  },
+  "confirmed": [
+    "B3 legacy two-column and tags.capability assertions are named for deletion/rewrite",
+    "B4 group capability derivation path is executable with unresolved -> 未记录 and no fallback/prefix fabrication",
+    "B5 frozen budgets 182/1989 with module/focus/surgical DOM plan",
+    "history-only B1/B2/B6 statements are not falsely claimed cleared"
+  ],
+  "implementationDispatch": {
+    "mustWire": "capabilityCategoryDisplay from popover.open through manager/WindowRecord/popoverMarkup to toolDetailMarkup(tool, derived)",
+    "mustDelete": "two-column markup/CSS/testid/write path and fine-capability expectation",
+    "frozenBudgets": { "agentToolsUiJs": 182, "shellCss": 1989 }
+  },
+  "note": "This clears design/implementation preconditions only; implementation, L5 real GUI and L6 user point-check remain outstanding."
+}

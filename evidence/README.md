@@ -140,7 +140,8 @@
 | [`AGENT-UI-ANNOTATIONS-001/t0055-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0055-review-gate.json) | T-0055 ADR §19 文档门禁复审 | D-254 | gate approved / implementation recheck required |
 | [`AGENT-UI-ANNOTATIONS-001/t0056-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0056-review-gate.json) | T-0056 矢量按钮实现复审通过 | D-254 | implementation approved / L5+L6 pending |
 | [`AGENT-UI-ANNOTATIONS-001/tools-accordion-and-capability-group-d255-d256.md`](AGENT-UI-ANNOTATIONS-001/tools-accordion-and-capability-group-d255-d256.md) | D-255/D-256 accordion 与组级能力设计 | D-255/D-256 | registry synced / preconditions added |
-| [`AGENT-UI-ANNOTATIONS-001/tools-accordion-implementation-blockers-d258.md`](AGENT-UI-ANNOTATIONS-001/tools-accordion-implementation-blockers-d258.md) | D-258 B3–B5 实现前置条件 | D-258 | ADR synced / narrow recheck pending |
+| [`AGENT-UI-ANNOTATIONS-001/tools-accordion-implementation-blockers-d258.md`](AGENT-UI-ANNOTATIONS-001/tools-accordion-implementation-blockers-d258.md) | D-258 B3–B5 实现前置条件 | D-258 | narrow recheck approved |
+| [`AGENT-UI-ANNOTATIONS-001/t0060-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0060-review-gate.json) | accordion 实现前置与 registry R1 汇总 | D-255/D-256/D-257/D-258 | implementation ready |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |
 
