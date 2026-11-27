@@ -1,0 +1,39 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0061",
+  "decisions": ["D-255", "D-256", "D-258"],
+  "status": "reviews-complete-l5-l6-outstanding",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0061-dev-reviewer.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0061-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0061-visual-designer.md" }
+  ],
+  "implementation": { "commit": "bd4c1e6" },
+  "gates": {
+    "pnpm test": "161 files / 1164 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; WARN 25 unchanged"
+  },
+  "confirmed": [
+    "two-column markup, CSS, testids and write path removed without shim",
+    "single-container accordion with one expandedGroupId and D-234 leaf badges",
+    "group-level capability derived from exact registry identity with no fine-id fallback",
+    "legacy t0031/t0051 assertions deleted or rewritten in place",
+    "frozen budgets agent-tools-ui.js 147/182 and shell.css 1988/1989",
+    "vector buttons, five-field detail, Q11, 10-window manager and rAF preserved"
+  ],
+  "l6FollowUps": [
+    "badge renders on its own line under label",
+    "tool button focus ring is UA default, pre-existing",
+    "forced-colors may flatten badge pill",
+    "index-based aria-controls id cross-panel uniqueness",
+    "expanded state not passed into render function, no current visible bug"
+  ],
+  "outstanding": [
+    "验收 L5 real Electron blocked by missing CDP target",
+    "验收 L6 user point-check",
+    "Lead closure of D-255/D-256"
+  ],
+  "note": "Review approval is not acceptance. D-255/D-256 remain open until user point-check."
+}
