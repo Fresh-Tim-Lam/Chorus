@@ -1,0 +1,50 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0031",
+  "relatedTasks": ["T-0032", "T-0033", "T-0034"],
+  "decisions": ["D-229", "D-230", "D-234", "D-236", "D-237"],
+  "status": "reviews-complete-after-n1-n2-fix-l5-l6-outstanding",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0031-dev-reviewer.md", "scope": "pre-N1/N2 implementation" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0031-design-lead.md", "scope": "design semantics unchanged by N1/N2 fix" },
+    { "role": "visual-designer", "verdict": "request-changes-then-approve", "files": [".chorus/reviews/REV-T-0031-visual-designer.md", ".chorus/reviews/REV-T-0034-visual-designer.md"] },
+    { "role": "dev-reviewer-narrow-recheck", "verdict": "approve", "file": ".chorus/reviews/REV-T-0034-dev-reviewer.md" }
+  ],
+  "implementation": {
+    "m2": "f5b893948fb65ba63f6401d7d289b658aadf93d6",
+    "coverageLedger": "e07838b",
+    "lineageComment": "f2c8878",
+    "popoverFix": "66a3e8d"
+  },
+  "gates": {
+    "pnpm test": "152 files / 1037 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; 24 pre-existing WARN only"
+  },
+  "lineBudget": { "agentToolsUi": "243 <= 300", "agentDetailContent": "267 <= 267", "shellCss": "1995 <= 1995", "t0034Test": "261 <= 400", "contentDirectJs": 10 },
+  "confirmed": [
+    "Tools group/item counts are selection-independent and deduped",
+    "two-column groups and fine items implemented",
+    "four states and six reason codes with distinct unapproved/revoked reasons",
+    "high-risk group approval derives from expanded children",
+    "app-wide read-only popover implemented",
+    "N1 anchor loss and N2 hover lifecycle fixed with single lifecycle",
+    "legacy agent-tools.js removed under D-237/L13 with coverage ledger"
+  ],
+  "outstanding": [
+    "验收 L5 real GUI popover flow and team/*.json read path",
+    "验收 L6 user point-check",
+    "Lead closure of T-0031/T-0032/T-0033/T-0034 and T-0029"
+  ],
+  "l6Focus": [
+    "Tools.<groups>.<items> count label",
+    "left groups / right fine items after click",
+    "unknown/BINDING_ABSENT with current empty store",
+    "hover → unpinned → pinned → minimized → restore",
+    "120ms close feel, pointerenter cancel, pointerleave rearm",
+    "resize, z-order and short-window placement",
+    "no click interception, no approval writer, no runtime-verified claim"
+  ],
+  "note": "Review approval is not acceptance. T-0024 L6 closure remains void per D-222."
+}

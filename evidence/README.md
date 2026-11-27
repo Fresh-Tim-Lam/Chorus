@@ -113,6 +113,7 @@
 | [`AGENT-UI-ANNOTATIONS-001/t0029-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0029-review-gate.json) | T-0029 M1 resolver 三类评审通过；数据层验收口径待定 | D-233–D-236 | reviews complete / acceptance pending |
 | [`AGENT-UI-ANNOTATIONS-001/t0030-no-compat-authoritative-source-applied.md`](AGENT-UI-ANNOTATIONS-001/t0030-no-compat-authoritative-source-applied.md) | 革命式替换过时权威标记 | D-237 / L13 | completed |
 | [`AGENT-UI-ANNOTATIONS-001/t0030-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0030-review-gate.json) | T-0030 配置层评审通过 | D-237 / L13 | completed |
+| [`AGENT-UI-ANNOTATIONS-001/t0031-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0031-review-gate.json) | T-0031 M2 双栏 tools UI，N1/N2 修复后评审通过 | D-229/D-230/D-234/D-236/D-237 | reviews complete / L5+L6 pending |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |
 
