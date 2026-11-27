@@ -1157,3 +1157,6 @@
 {"ts":"2026-11-27T09:19:14.7570983Z","actor":"lead","phase":"lead-verdict","target":"design-lead","task":"T-0047","verdict":"approve_with_conditions","evidence":[".chorus/reviews/REV-T-0047-design-lead.md"],"desc":"D-254 records C1-C5 as implementation preconditions"}
 {"ts":"2026-11-27T09:19:14.7681297Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0055","mode":"mechanical","desc":"Append D-254 C1-C5 to ADR-0030"}
 {"ts":"2026-11-27T09:23:16.8554700Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0055","mode":"mechanical","desc":"Narrow recheck ADR-0030 section 19 C1-C5 implementation gate"}
+{"ts":"2026-11-27T09:26:29.2990061Z","actor":"lead","phase":"lead-verdict","target":"design-lead","task":"T-0055","verdict":"approve","evidence":[".chorus/reviews/REV-T-0055-design-lead.md"],"desc":"ADR-0030 section 19 C1-C5 documentation gate approved"}
+{"ts":"2026-11-27T09:26:29.3110341Z","actor":"lead","phase":"message","target":"lead","task":"T-0056","desc":"Correction: earlier spawned task id T-0057 was invalid; canonical implementation task is T-0056"}
+{"ts":"2026-11-27T09:26:29.3110341Z","actor":"lead","phase":"lead-spawn","target":"dev-implementer","task":"T-0056","mode":"standard","desc":"Implement tracked vector popover button group per D-254"}
