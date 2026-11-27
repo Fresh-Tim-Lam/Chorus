@@ -30,6 +30,20 @@ M6 aria-live：
    删除/不使用 per-window live span
 ```
 
+## 追加：design-lead N1–N5（T-0048 复审）
+
+```text
+N1 §5.1 “持久窗最多 9 个”是错误的无条件表述。
+   正确口径：存在 transient hover preview 时持久窗 ≤9；
+             没有 transient 时，10 次显式点击必须得到 10 个持久窗。
+   必须加 10 explicit clicks → 10 persistent windows 单测验收。
+
+N2 重复 toolId 的 ordinal 必须可见，不只是 windowId 内部字段。
+N3 activeId 需明确为 topmost / last-activated，不等同焦点拥有者。
+N4 dedup 激活 minimized 窗口时是否自动 un-minimize，必须写明。
+N5 L5 验收清单必须包含 D-243 第 4 指标：位置偏差 ≤1 帧。
+```
+
 ## 行数风险
 
 ```text
