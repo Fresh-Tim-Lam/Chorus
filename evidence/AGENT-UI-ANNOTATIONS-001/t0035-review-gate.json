@@ -1,0 +1,37 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0035",
+  "decision": "D-238",
+  "status": "reviews-complete-r1-gate-passed-l5-l6-outstanding",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0035-dev-reviewer.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0035-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0035-visual-designer.md" }
+  ],
+  "implementation": { "commit": "460e564", "writer": "src/team-bindings/writer.ts", "matrix": "src/team-bindings/d238.ts" },
+  "gates": {
+    "pnpm test": "153 files / 1051 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; 24 pre-existing WARN only"
+  },
+  "confirmed": [
+    "12-agent matrix matches D-238 id-for-id and tool-for-tool",
+    "all 12 agents resolve PRESENT through the T-0029 resolver",
+    "9 high-risk approvals use decisionRef D-238 and binding-time approval",
+    "writer is the sole programmatic writer with audit and rollback",
+    "no runtime-verified claim, no role-template authority",
+    "Q20/Q21/Q22/Q23 remain open"
+  ],
+  "nonBlockingNotes": [
+    "24 audit records are two real API applications; metadata-reword cause is implementer-reported",
+    "applyApprovedMatrix is per-agent atomic, not whole-matrix transactional",
+    "actor=user is validated but not persisted; traceability relies on D-238 evidence and dispatch log"
+  ],
+  "outstanding": [
+    "验收 L5 real GUI: actual tools display and api.getWorkspaceFile('team/*.json') path",
+    "验收 L6 user point-check",
+    "Lead closure of T-0035"
+  ],
+  "note": "Review approval is not acceptance. L5/L6 must confirm the GUI now shows real tools instead of BINDING_ABSENT."
+}
