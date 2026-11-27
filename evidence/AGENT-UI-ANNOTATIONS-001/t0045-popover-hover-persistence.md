@@ -4,7 +4,7 @@
 > task: T-0045（实现派发；**不是**任务关闭、D-239 关闭、验收 L5/L6 或评审通过）
 > decision: [`../../todo/decisions.md`](../../todo/decisions.md) D-244（commit `e3307598457b171fece323725cb52ee1d915f020`）；bug 登记 [`popover-hover-state-bug-d244.md`](popover-hover-state-bug-d244.md)
 > date: 2026-11-27
-> implementation commit: 由后续证据提交补记（含 `Decision:` / `Why:`）
+> implementation commit: `64c91eb2b2c0a613d01528e5b4ccc5e31d0b29a3`（`fix(popover): T-0045 keep persistent windows alive on hover; remove verify`，含 `Decision:` / `Why:`；提交仅含本证据所列 12 个文件）
 > status: implementation-written-gates-green-re-review-pending-not-accepted
 
 ## 1. 根因与修复
