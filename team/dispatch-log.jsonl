@@ -1061,3 +1061,4 @@
 {"ts":"2026-11-27T04:03:15.1654729Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0038","mode":"mechanical","desc":"Narrow recheck ADR-0030 N1/N2/N3/N5 and D-240 supersede markers"}
 {"ts":"2026-11-27T04:07:11.9901559Z","actor":"lead","phase":"lead-verdict","target":"design-lead","task":"T-0038","verdict":"approve","evidence":[".chorus/reviews/REV-T-0038-design-lead.md"],"desc":"Narrow recheck approved; ADR preconditions resolved"}
 {"ts":"2026-11-27T04:07:12.0045746Z","actor":"lead","phase":"lead-verdict","target":"dev-reviewer","task":"T-0038","verdict":"approve","evidence":[".chorus/reviews/REV-T-0038-dev-reviewer.md"],"desc":"Narrow recheck approved; ADR preconditions resolved"}
+{"ts":"2026-11-27T04:07:19.2994382Z","actor":"lead","phase":"lead-spawn","target":"dev-implementer","task":"T-0040","mode":"standard","desc":"Implement Covenant-style draggable popover per ADR-0030 sections 13-14 and D-240 constraints"}
