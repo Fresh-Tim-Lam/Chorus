@@ -614,3 +614,180 @@ Why: 用户已两次 L6 否决照抄与卡顿，§15.1 只给「不得照抄」�
 Decision: D-245 用户拍板删除悬浮窗核验/verify 按钮，T-0045 已把它从 markup 节点、controller action、state.verified/reducer、shell.css .cvn-btn.is-on、单测与证据现行措辞整项删除（不改名、不迁移、不留 shim）。本轮由 visual-designer 在 ADR-0030 追加 §17 做文档口径同步：§1–§16 逐字保留，仅以 SUPERSEDE S9/S10/S11/S12/S13/S14 覆盖 §2.4 控件表「复制 / 核验」行（D-245 所称「§2.2」的实际坐标）、§6 头栏草图的「核验」、§11 Q6、§14.4 Q6 及摘要、§15.6/§15.7 与 §16.6/§16.7 的 Q6 默认态；Q6 收敛为 RESOLVED by D-245 / T-0045（复制保留、核验删除、连线仍去掉），其余问题状态、§13–§16 全部覆盖与保留项、去 guide / rAF 拖拽 / Chorus-native 令牌几何 / T-0041 三修复均不变。
 Why: 核验按钮只是本地 aria-pressed 视觉 toggle、不具真实验证语义，用户明确否定并要求删除；shipped UI 已删而 ADR 仍写「保留核验/复制」，后续实现与评审会按错误口径误判，故必须在 ADR 内以显式 SUPERSEDE 收敛，不能只靠 dispatch-log / task acceptance 留痕。按 D-237/L13 不留兼容 shim、不双语义，不重命名、不迁移；按 L10 在提交内留 Decision/Why；本轮只写 ADR 与本证据两处，按验收阶梯 L5 真实会话与 L6 用户点检不由 Agent 代替，D-239 未关闭前 T-0035 L6 仍记失败。
 ```
+
+## 18. 悬浮窗按钮组美术设计（append-only）：D-246 / T-0047，2026-11-27
+
+> **状态**：现行口径（头栏与手柄控件**视觉**的最新覆盖层）。**§1–§17 全文逐字保留为历史原文，未删改、无行内改写**；§13 N1–N5、§14 D-240、§15 D-241、§16 D-242、§17 D-245 的既有标记继续有效。本节只以显式 `SUPERSEDES` 覆盖「字符/emoji 临时控件」的历史描述，未列出的内容一律不变（承接本 ADR 既有的「历史保留 + 覆盖标记」体例）。
+> **来源**：用户 D-246 原话「**不要用字符替代，我们有美工团队，做好这几个按钮**」（[`../../todo/decisions.md`](../../todo/decisions.md) D-246，2026-11-27 用户拍板）；既有留痕 [`../../evidence/AGENT-UI-ANNOTATIONS-001/popover-buttons-art-team-d246.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/popover-buttons-art-team-d246.md)；Lead 派发 T-0047（D-246 独立美术线，见 `evidence(ui): approve T-0054 and dispatch button art design` 提交）。
+> **证据**：[`../../evidence/AGENT-UI-ANNOTATIONS-001/t0047-popover-button-art.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/t0047-popover-button-art.md)；矢量源与评审板在 `artifacts/brand/ui/popover-controls/`（gitignore 工作区，不随仓库分发）。本轮只写本 ADR、该证据与 `artifacts/brand/` 下新文件；未改产品代码 / CSS / 测试 / todo / decisions / 任务状态 / dispatch-log / 索引 / 既有证据。
+> **定位**：**设计交付，不是实现批准、不是评审通过、不是验收 L0–L6 结果**。按 D-246 须经 design-lead 评审（必要时 Lead 守 R1）后才可派实现；dev-implementer 不得自造图标或回退字符。D-239 未关闭前 T-0035 L6 仍记失败；L5 真实会话与 L6 用户点检仍由 Lead / 用户执行。
+
+### 18.0 SUPERSEDE 索引（本节覆盖点）
+
+| 标记 | 被覆盖的历史点 | 现行口径 | 详见 |
+|---|---|---|---|
+| S15 | §2.4 控件表把 `📌` / `×` / 点阵抓手 / 「两点斜线」缩放手柄当作控件视觉的读法 | 全部改为**矢量符号**；字符/emoji 仅作历史留痕，不得实现 | §18.3 |
+| S16 | §6 头栏草图第 132 行控件排布中的字形 | **顺序不变**（抓手→钉住→●色点→标题→复制→关闭），符号改为矢量名；核验已由 §17 删除 | §18.3 |
+| S17 | §16.3「抓手 6×16 三点 / 缩放手柄 10px 两点斜线」的视觉措辞 | 几何与色源不变，视觉换为 `popover-grip` / `popover-resize` 矢量 | §18.3 |
+| S18 | §16.6 / §16.7 未设按钮美术评审门槛 | 新增 Q12（design-lead 签核，必要时 Lead R1）；其余令牌 / 几何 / 开放问题状态不变 | §18.9 |
+
+**明确不覆盖（继续强制）**：§17 核验整项删除（不改名、不迁移、不留 shim）；§16 全部令牌映射、几何定稿、`--popover-identity` 三令牌轮换、Q8–Q11 状态；§15.2 去引导线 / 连线（无 guide SVG、无 `updateGuides()` / `guideGeometry()`、`z=49` 退役）；§15.3 rAF 合帧 + 帧边界提交 + 每帧至多一次位置写入；§14.1 文件计划、§14.2 CSS 棘轮、§14.3 z map（除 49 外）；§13.1 键盘强制；§13.2 回收桶只读；T-0041 三修复语义；§3 五态模型；**复制 / 关闭 / 钉住 / 最小化 / 抓手 / 缩放手柄继续保留**，本轮只改它们的视觉载体。
+
+### 18.1 令牌来源与总原则
+
+1. **唯一令牌源**：`src/desktop/renderer/ui/tokens.css`。本节所有颜色、尺寸、圆角、动效、焦点值必须由它推导；不得从 Covenant viewer 取任何色值 / 字号 / 尺寸 / 阴影。
+2. **品牌约束**：`docs/design/brand/frontend-system.md` §3——正文对比度 ≥4.5:1；状态不得只靠颜色区分（必须同时有形状 / 文字 / ARIA）；禁渐变 / 3D / 发光；`:focus-visible` 为 `2px solid var(--color-focus-ring)` + `outline-offset:2px`，禁止无替代地 `outline:none`。
+3. **一态一符号**：钉住/取消钉住、最小化/还原用**两个独立矢量符号**切换；**不做字符替换、不做 CSS `rotate()` 态变**（D-246 明确否定 patch 式 glyph 改动）。
+4. **语义色只做状态**：控件色随交互态走 `--state-*` / `--color-danger`；**逐窗身份色 `--popover-identity` 只进缩放手柄与窗框**，不进按钮图标；焦点环恒为 `--color-focus-ring`，不随身份色变化。
+5. **图标是装饰、按钮是语义**：每个 `<svg>` 带 `aria-hidden="true" focusable="false"`；可及名称、ARIA 状态与 `data-popover-action` 挂在**按钮元素**上，不挂在 SVG 上。
+
+### 18.2 图标系统规范
+
+- **主源**：24×24 viewBox，`fill="none"`，`stroke="currentColor"`，`stroke-width="1.5"`，`stroke-linecap="round"`，`stroke-linejoin="round"`，`aria-hidden="true"`，`focusable="false"`；路径坐标保留 2 位小数；透明背景；留白 ≥2px。
+- **有意的例外**：`popover-grip` 为 6×16 viewBox、3 个 `r=1` 实心圆点（`fill="currentColor"`）；`popover-minimize` 主线 1.75、短线 1.25@opacity .55；`popover-close` 1.75；`popover-pin-on` 头部 / 卡箍 / 针尖为实心。其余一律 1.5 描边。
+- **颜色入口**：所有图标内 `fill` / `stroke` 只能为 `none` 或 `currentColor`；**不得硬编码十六进制**（评审板 SVG 是暗底预览，不是运行时资产）。
+- **禁用内容**：图标 SVG 内不得出现 `<text>` / `<image>` / `<filter>` / `<style>` / 渐变 / `href` / `url(` / `data:` / emoji / 文字字形。
+- **尺寸档**：按钮内图标视觉 **16px**（24 网格主源的 16px 呈现）；抓手 6×16px；缩放手柄内图形 8px，手柄视觉 10px（`--space-5`）、命中区 24px。按品牌体系 16px 应独立光学绘制；本批提供 24 网格主源与评审板缩略，是否补 16px 独立光学文件列 **Q14**。
+- **文件落点**：`artifacts/brand/ui/popover-controls/svg/popover-<name>.svg`；清单 `manifest.json`（`chorus-popover-controls/v1`）；评审板 `preview/popover-controls-sheet.svg`。dev 按 §18.3 内联到图标工厂，**不 fetch artifacts 路径**。
+
+### 18.3 控件清单与精确矢量概念
+
+> 核验 / `verify` 已在 §17 整项删除；连线属写操作从未借用。因此**核验删除后剩余的详情控件只有「复制」**（+ 窗口管理控件：抓手、钉住、最小化/还原、关闭、缩放手柄）。下表即当前完整集合。
+
+| 控件 | 矢量名 | 视口 / 视觉 | ARIA 名称 | 状态 | 令牌 |
+|---|---|---|---|---|---|
+| 拖拽抓手 | `popover-grip` | 6×16 / 6×16 | 装饰，父头栏 `aria-label` | normal | `--color-text-tertiary`（仅装饰） |
+| 钉住 | `popover-pin` | 24 / 16 | `钉住窗口` + `aria-pressed=false` | normal/hover/focus/pressed | `--color-text-secondary` |
+| 取消钉住 | `popover-pin-on` | 24 / 16 | 同按钮名 + `aria-pressed=true` | pinned | `--state-selected-fg` |
+| 最小化 | `popover-minimize` | 24 / 16 | `最小化窗口` + `aria-expanded=true` | normal/hover/focus/pressed | `--color-text-secondary` |
+| 还原 | `popover-restore` | 24 / 16 | `还原窗口` + `aria-expanded=false` | minimized | `--color-text-secondary` |
+| 关闭 | `popover-close` | 24 / 16 | `关闭窗口` | normal/hover/focus/pressed | 常态 secondary / hover `--color-danger` |
+| 缩放手柄 | `popover-resize` | 24 / 8（手柄 10px） | `缩放手柄：按住拖动，Alt 加方向键调整尺寸` | normal/hover/focus/disabled | `--popover-identity` |
+| 复制详情 | `popover-copy` | 24 / 16 | `复制详情` | normal/hover/focus/pressed | `--color-text-secondary` |
+
+#### 18.3.1 抓手 `popover-grip`（S15）
+- 源：`artifacts/brand/ui/popover-controls/svg/popover-grip.svg`；几何：`<svg viewBox="0 0 6 16" fill="currentColor"><circle cx="3" cy="3" r="1"/><circle cx="3" cy="8" r="1"/><circle cx="3" cy="13" r="1"/></svg>`。三点间距 5px，纵向居中于 16px。
+- 语义：`aria-hidden="true"`，**不是 tab stop**；实际抓手是 `.cvn-head`（`role="toolbar"`、`tabindex="0"`、`aria-label="窗口抓手：按住拖动，Alt 加方向键移动"`、`title="按住拖动窗口"`），与 §4 指针捕获 / 3px 阈值 / 钳制 / 键盘回退完全一致。
+- 视觉：色取 `--color-text-tertiary`（装饰，不承载信息）；`cursor:grab`，拖拽中 `grabbing`。**不是字符 `⋮`**。
+
+#### 18.3.2 钉住 / 取消钉住 `popover-pin` / `popover-pin-on`（S15）
+- 未钉源几何(`popover-pin.svg`)：`circle(cx=15.6, cy=8.4, r=2.6)` 描边圆头 + `path "M13.7 10.3 8.4 15.6"` 斜杆 + `path "m11.6 10.4 2 2"` 卡箍（垂直于杆，交于 12.6,11.4）。
+- 已钉源几何(`popover-pin-on.svg`)：同几何，头部改为 `fill="currentColor" stroke="none"`、卡箍加粗至 1.9、针尖加 `r=1` 实心点。**符号整体替换**，不做 `transform: rotate(-30deg)`（那是 Covenant 的视觉度量，D-241 已禁照搬）。
+- 可及：按钮 `aria-label="钉住窗口"`（**稳定名称**）+ `aria-pressed`（false/true）；`title` 在已钉时写「取消钉住」。状态同时由**形状（实心）+ ARIA + 选中底色**三路表达，不只靠颜色（品牌 §3.1③）。
+- 令牌：已钉底 `--state-selected-bg`、图标 `--state-selected-fg`（`--color-highlight`）；`--color-danger` 不参与钉住态。
+
+#### 18.3.3 最小化 / 还原 `popover-minimize` / `popover-restore`（S15）
+- 最小化源几何：`path "M6.5 11.5h11"`（1.75 圆头主线）+ `path "M9.5 15.5h5"`（1.25、opacity .55 短折线，表达「折到头栏」）。**这是一个有结构的矢量图标，不是字符 `—`，也没有外框**（对应用户「这个外包框好丑」的批注）。
+- 还原源几何：`path "M9.5 4.5h8a2 2 0 0 1 2 2v8"`（后层方仅画上边+右边）+ `rect(x=4.5,y=9,w=11,h=11,rx=2)`（前层方）→ 双层叠方，透明底即可读出层次。与最小化**互为独立符号**，不用 `▢` 字符。
+- 可及：同一按钮按 `aria-expanded` 切换——展开时图标 `popover-minimize`、`aria-label="最小化窗口"`、`aria-expanded="true"`；最小化时图标 `popover-restore`、`aria-label="还原窗口"`、`aria-expanded="false"`。`title` 同步。
+- 语义不变：`data-popover-action="minimize"` 保持（state/reducer 不改）；最小化仅剩头栏、位置 / 宽度 / 内容 / 表单状态保留，缩放手柄隐藏（§3 / §16.3）。
+
+#### 18.3.4 关闭 `popover-close`（S15）
+- 源几何：`path "M7 7 17 17"` + `path "M17 7 7 17"`，1.75 圆头交叉双线，端点留白 7px。干净、对称，是专业窗口关闭形；**不是字符 `×`**，无 emoji、无边框盒。
+- 可及：`aria-label="关闭窗口"`、`title="关闭窗口"`；`data-popover-action="close"` 不变。
+- 令牌：常态图标 `--color-text-secondary`；hover / focus 底 `color-mix(in srgb, var(--color-danger) 18%, transparent)`、图标 `--color-danger`（既有语义令牌，关闭=不可逆的离散动作）；pressed 底 `--state-active-bg`。**不新增令牌**（见 §18.7）。
+- 纪律：只关闭本窗；钉住窗也可显式关闭；`Esc` 仅关未钉住窗（§7.6 不变）。
+
+#### 18.3.5 缩放手柄 `popover-resize`（S17）
+- 源几何：`path "M13.5 19.5 19.5 13.5"` + `path "m17.5 19.5 2-2"`，两条平行斜线（右下角抓握语义），1.5 圆头。
+- 视觉：手柄本体 10×10px（`--space-5`，`--radius-sm`=6px），图形 8px 置中；`minimized` 或 `resizable=false` 时 `hidden`（§5 / §16.3）。
+- 可及：`tabindex="0"`、`role="button"`、`aria-label="缩放手柄：按住拖动，Alt 加方向键调整尺寸"`、`title="拖动缩放"`——**沿用现行契约**，不擅自改 `role="slider"`（那属语义变更，需 Lead 决策）。
+- 令牌：图标色 `--popover-identity`（三令牌轮换之一）；hover 底 `--state-hover-bg`；focus 环仍 `--color-focus-ring`（**不随身份色**）；disabled 走 `--state-disabled-opacity`。
+- 交互不变：指针捕获 + 3px 阈值 + rAF 合帧 + 288×160px 下限（§16.3）+ 视口钳制 + 键盘 `Alt/Shift+Alt` 方向键。
+
+#### 18.3.6 复制详情 `popover-copy`（核验删除后唯一保留的详情控件）
+- 源几何：`rect(4.4,7.6,10.4,10.4,rx=2.2)` + `rect(9.2,4.4,10.4,10.4,rx=2.2)`——与已 approve 的 `artifacts/brand/ui/icons/copy.svg` **同几何**，只迁移不新造（避免同一概念两套形）。
+- 可及：`aria-label="复制详情"`、`title="复制详情"`、`data-popover-action="copy"` 不变；只做剪贴板写，不改窗状态 / 不产生连线。
+- 令牌：同普通按钮（§18.4）。**不得改名、不得迁移**核验按钮到此处（§17.1）。
+
+### 18.4 状态 × 颜色 / 填充 / 描边规则
+
+> 下表是**按钮元素**的计算样式；图标 SVG 自身只提供 `currentColor` 形状。所有值来自 `ui/tokens.css`；解析值仅为核对用，不是新常量。
+
+| 状态 | 按钮底 | 图标色 | 图标填充/描边 | ARIA | 触发 |
+|---|---|---|---|---|---|
+| normal | `transparent` | `--color-text-secondary` (#8fa39d) | 描边（pin-on / resize 例外为实心） | `aria-pressed=false` / `aria-expanded=true` | 默认 |
+| hover | `--state-hover-bg` (rgba(246,237,225,.10)) | `--state-hover-fg` = `--color-text-primary` (#f6ede1) | 同上 | 不变 | 指针进入 |
+| focus-visible | 底同 normal 或 hover | `--color-text-primary` | 同上 | 不变 | 键盘聚焦；**2px `--color-focus-ring` + 2px offset** |
+| pressed / active | `--state-active-bg` (rgba(246,237,225,.14)) | `--color-text-primary` | 同上 | 不变 | 按下未释放 |
+| pinned（仅钉住按钮） | `--state-selected-bg` (rgba(242,169,59,.14)) | `--state-selected-fg` = `--color-highlight` (#f2a93b) | `popover-pin-on` 实心头+卡箍 | `aria-pressed=true` | 钉住 |
+| minimized（仅最小化按钮） | `transparent` | `--color-text-secondary` | 换 `popover-restore` 符号 | `aria-expanded=false` | 已折叠 |
+| disabled（仅 resize，`minimized`时） | `transparent` | `--color-text-disabled` | 手柄 `hidden` | `hidden`（非 `aria-disabled` 双语义） | 最小化 / `resizable=false` |
+| close hover / focus | `color-mix(in srgb, var(--color-danger) 18%, transparent)` | `--color-danger` (#e06c75) | 1.75 描边 | 不变 | 指针进入 / 键盘聚焦关闭按钮 |
+
+- **对比度核对**：#f6ede1 on `#1b2e2a` ≫ 4.5:1；#8fa39d on `#1b2e2a` ≈ 5.7:1（AA 可用）；#f2a93b 为焦点环色（8.44:1，见品牌 §3 表）。`--color-text-disabled` 只用于 disabled，**不用来传达常态状态**。
+- **状态不只靠颜色**：钉住有形状变化 + `aria-pressed`；最小化有符号变化 + `aria-expanded`；关闭 hover 叠加底色 + 图标色 + `title`；焦点有 outline。符合品牌 §3.1③。
+- **禁止**：Covenant 的 `filter:grayscale(1)` / `opacity:.55` 常态弱化、`rotate(-30deg)` 钉住态、`#dbeafe`/`#bfdbfe` 蓝底、`.verify-top-btn` 绿底——这些是 D-241 已否的照搬度量，不因本轮按钮重做而复活。
+
+### 18.5 命中区 / 焦点环 / 减弱动效 / 强制颜色
+
+1. **命中区**：每个头栏按钮 **≥32×32px**（`--btn-height-md`），图标视觉 16px、四周 8px padding；头栏 40px 高（§16.3），水平内边距 8px、垂直内边距 4px，使 32px 按钮容于头栏且按钮之间留 `var(--space-2)`=4px 间隙。抓手为 `.cvn-head` 除控件外的整块区域（≥32px 高），`popover-grip` 仅视觉提示。缩放手柄视觉 10px 但命中区扩到 24px（透明 padding，不常驻粗条）。
+2. **焦点环**：`:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; border-radius: inherit; }` 覆盖头栏、全部按钮、缩放手柄；**恒为 `--color-focus-ring`，不取 --popover-identity**；`outline:none` 只允许在同步提供等价可见环时使用。焦点顺序：抓手 → 钉住 → 复制 → 最小化/还原 → 关闭 → 缩放手柄（`hidden` 时跳过）。
+3. **减弱动效**：`prefers-reduced-motion: reduce` 下按钮 / 图标 / 叠方的 `transition` 全降为 0ms，状态即时切换；钉住、最小化/还原为**符号直切**，不做旋转 / 缩放 / 位移过渡；拖拽位置**无** CSS `transition`（§15.3 / §16.5）。`--dur-fast`(120ms) / `--dur-base`(160ms) + `--ease-standard` 只用于常态 hover / focus 与开窗 / 关窗。
+4. **强制颜色** `forced-colors: active`：
+   - 图标用 `currentColor`（映射系统 `CanvasText` / `Highlight`），`forced-color-adjust: auto`，**不得**设 `none`；
+   - 焦点环 `outline-color: Highlight`（系统色），2px + 2px offset 保留；
+   - 钉住 / 最小化 / 关闭态不得靠底色区分：靠**符号形状 + `aria-pressed` / `aria-expanded` + `title`**表达；边框 / outline 用 `CanvasText` 保留可见轮廓；
+   - disabled 手柄 `hidden`，不靠 0.45 透明度（透明在强制颜色下会被压平）。
+5. **hover 不抢焦点**（§7.2 / T-0041）：指针 hover 只改视觉态，不移动 DOM 焦点；点击打开聚焦头栏；关闭归还焦点给触发对象。
+
+### 18.6 迁移说明（glyph / markup → 矢量，L13 革命式替换）
+
+1. **`markup.js` 现状（只读核对）**：`popoverMarkup()` 中 `cvn-grip` 文本为 `⋮`、`cvn-pin` 文本为 `📌`、`cvn-btn[data-popover-action="copy"]` 文本为 `复制`、`minimize` 文本为 `—/▢`、`cvn-close` 文本为 `×`。**全部是字符 / emoji 临时替代**，正是 D-246 否定的对象。
+2. **替换动作（由实现任务执行，本轮不改）**：上述文本节点改为图标工厂返回的 `<svg>`（§18.3 精确几何）；**保留** `class="cvn-grip|cvn-pin|cvn-btn|cvn-close|cvn-resize"`、`data-popover-action`、`data-testid`、`aria-label`、`aria-pressed`、`aria-expanded`、`title`、`role`、`tabindex`——它们是语义与行为契约，不是 glyph。
+3. **删除不保留**：不得新增「字符 fallback」、 `@font-face` 字形补丁、`::before` 内容字符串、`.pin-btn` 的 grayscale/rotate、任何 `verify` / 核验残留（§17）。按 L13 **不留兼容 shim、不双语义**。
+4. **测试影响（本轮不改测试）**：现有单测以 `data-popover-action` / `cvn-pin.is-on` / `data-popover-state` 断言（如 `tests/unit/t0040-popover.test.ts:249`、`t0052-window-manager.test.ts`），未断言 glyph 文本；实现时只需补「SVG 存在 + `aria-hidden` + `aria-pressed/expanded` 正确」的正向断言，不得把字符文本写回测试作权威。
+5. **状态与行为零变更**：本轮只换视觉载体；五态、拖拽 / 缩放 / 键盘 / 焦点 / z 映射 / 去 guide 全部沿用 §3–§17。
+
+### 18.7 新全局令牌判定
+
+- **本批不新增全局设计令牌**。§18.4 全部值都来自 `ui/tokens.css` 既有令牌；关闭 hover 用 `color-mix(in srgb, var(--color-danger) 18%, transparent)` 由既有 `--color-danger` 派生，不是新色板；`--popover-identity` 仍是 §16.1 定义的**组件内本地变量**，值域限三个既有语义令牌。
+- **条件性候选（若 design-lead / Lead 要求把关闭 hover 独立成令牌）**：命名为 `--color-control-close-hover`，取值由 `--color-danger` 派生并用 `color-mix`，用于统一「离散破坏性动作 hover 底」。**必须经 design-lead 评审 + Lead 守 R1 批准后方可加入 `ui/tokens.css`**（D-242 / §16.1）；未批准前实现不得自行定义该全局变量，也不得就地硬编码色值。
+- 任何本节未列出的几何 / 颜色常量同理：先 Lead R1，后落 `tokens.css`，不得由 dev-implementer 自造。
+
+### 18.8 L5 / L6 验收清单（具体可点检）
+
+**设计门禁（派发前，design-lead 评审；必要时 Lead R1）**
+
+- [ ] §18 的 8 个矢量源可单独 XML 解析；图标内无 `<text>/<image>/<filter>/<style>`/渐变/`href`/`url(`/`data:`；`fill`/`stroke` 仅 `none` 或 `currentColor`；无 emoji / 字符 / 硬编码色值。
+- [ ] 一态一符号：钉住/取消钉住、最小化/还原为两组独立 SVG；无 CSS `rotate()` 态变、无字符 fallback；S15–S18 标记齐全、§1–§17 逐字保留。
+- [ ] 每个可及名称与 ARIA（`aria-pressed` / `aria-expanded` / `aria-label` / `aria-hidden` / `tabindex`）在 §18.3 表逐项可对照；`data-popover-action` / `class` / `data-testid` 保持不变。
+- [ ] 无新全局令牌；关闭 hover 由 `--color-danger` 派生；若引入 `--color-control-close-hover` 已有 Lead R1 记录。
+- [ ] 只写 ADR + 证据 + `artifacts/brand/` 新文件；未改产品代码 / CSS / 测试 / todo / decisions / 状态 / 索引 / 既有证据；提交带 `Decision:` / `Why:`。
+
+**验收 L5（Lead 组织真实 DSH 会话；mock ≠ 真实会话，自报不算）**
+
+- [ ] 头栏 5 控件 + 抓手 + 缩放手柄在真实会话中全部渲染为 SVG；计算样式命中 §18.4：常态 secondary、hover `--state-hover-bg`、focus 环 2px `--color-focus-ring` + 2px offset、钉住 `--state-selected-bg`/`--state-selected-fg`、关闭 hover `--color-danger` 派生底。
+- [ ] 命中区实测 ≥32×32px；头栏 40px、按钮间 4px、抓手可达；缩放手柄视觉 10px / 命中 24px，最小化时 `hidden`。
+- [ ] 点击钉住 → `aria-pressed=true` 且图标切 `popover-pin-on`；最小化 → `aria-expanded=false` 且图标切 `popover-restore`、仅剩头栏、手柄隐藏；还原恢复原位置/尺寸/内容；关闭只关本窗。
+- [ ] 键盘全路径：抓手 / 按钮 / 手柄均可 `:focus-visible` 到达，焦点环可见；`Alt+方向` / `Shift+Alt+方向` 移动与缩放、`aria-live` 播报、关闭归还焦点全部通过（§13.1 / T-0041）。
+- [ ] `prefers-reduced-motion: reduce` 下所有按钮过渡 0ms、符号直切；`forced-colors: active` 下图标 / 焦点环 / 状态轮廓可见，钉住与最小化靠形状 + ARIA 区分。
+- [ ] 不回退：§15.2 无 guide SVG / `z=49`；§15.3 pointermove 不读布局、每帧至多一次位置写入；§16 几何 320px/40px/12px/1px/`--shadow-2`/288×160；§17 无 verify 残留；`pnpm typecheck` / `pnpm test` / `pnpm check`(G3) / `pnpm build` 由 Lead 亲跑贴输出。
+
+**验收 L6（用户点检，Agent 不得代替）**
+
+- [ ] 用户确认「不再是字符/emoji 按钮」，钉住 / 最小化 / 还原 / 关闭 / 抓手 / 缩放手柄 / 复制 一眼可辨且互不相同；确认关闭按钮不再有「丑外框」。
+- [ ] 用户确认按钮视觉与 Chorus 浮层一体（不是 Covenant 移植面板）、hover / 焦点 / 按下 / 钉住 / 最小化态肉眼可辨；焦点环不随窗色乱变。
+- [ ] 用户确认键盘可达、拖拽与缩放手感不回退、画布无连线；Q12 设计签核、Q13 关闭 hover 色、Q14 16px 光学版由 L6 / design-lead 收敛。
+- [ ] 否决 / 确认只写 `evidence/` 与 `todo/plan.md`；D-239 未关闭前 T-0035 L6 仍记失败。
+
+### 18.9 开放问题状态（承接 §14.4 / §15.7 / §16.7）
+
+| # | 状态 | 口径 |
+|---|---|---|
+| Q12 | **NEW / OPEN（派发前必决）** | §18 按钮组矢量概念须 design-lead 评审；若 Lead 判定 R1 则亲跑门禁。未签核不得派实现、不得由 dev 自造图标。 |
+| Q13 | OPEN（待 L6） | 关闭 hover 采用 `--color-danger` 18% 派生底；若用户嫌弱走 §18.7 候选令牌（Lead R1），不得就地改数值。 |
+| Q14 | OPEN（待 design-lead） | 16px 是否补独立光学版（品牌体系要求）；本批交 24 网格主源 + 评审板缩略。 |
+| Q8 / Q11 | 见 §16.7 | Q8 RESOLVED by T-0043（design proposal）；Q11 头栏表现形式仍待 design-lead 签核。 |
+| Q9 / Q10 | 见 §16.7 | Q9 性能参考环境待 Lead 预注册；Q10 拖拽手感待 L6 用户判定。 |
+| Q1 / Q3 / Q4 / Q5 | 默认，待 L6 | 维持 §14.4；本轮未改。 |
+| Q2 | OPEN | 跨进程位置/尺寸持久化仍不做（D-236 Q22）。 |
+| Q7 | RESOLVED by D-240 | z map 保留，唯 `guides=49` 退役。 |
+| Q6 | RESOLVED by D-245 / T-0045 | 复制保留、核验删除、连线永久去掉；L6 只确认现行集合可见可用。 |
+
+### 18.10 决策留痕（L10）
+
+```
+Decision: D-246 由 visual-designer 在 ADR-0030 追加 §18 定稿悬浮窗按钮组美术方案——以 8 个专业矢量符号取代 markup 中的 ⋮ / 📌 / — / ▢ / × / 复制 字符与 emoji：抓手(6×16 三点)、钉住/取消钉住(一态一符号，无 CSS rotate)、最小化(主线+短折线，无外框)/还原(双层叠方)、关闭(圆头交叉双线)、缩放手柄(双斜线)、复制(复用已 approve 几何，为核验删除后唯一保留的详情控件)；24 网格 / 1.5 描边 / currentColor / 透明底；图标视觉 16px、按钮命中 ≥32×32、手柄 10px/24px；状态走既有 --state-*/--color-danger/--color-highlight 令牌，焦点环恒为 --color-focus-ring，reduced-motion 直切、forced-colors 靠形状+ARIA；不新增全局令牌（候选 --color-control-close-hover 须 Lead R1）。SUPERSEDE S15–S18；§1–§17 逐字保留；核验删除、去 guide / rAF 拖拽、Chorus-native 令牌几何、z map 与五态全部不变。
+Why: 用户明确拒绝字符替代并要求美工团队做按钮，patch 式改单个 glyph 会重演 D-239/D-241 两次 L6 否决；按 D-237/L13 做革命式替换、不留字符 fallback 或兼容 shim。按 D-242 令牌/几何只取 ui/tokens.css、新增全局令牌须 Lead R1；按品牌 §3 状态不只靠颜色、焦点环可见、禁渐变发光。本轮只写 ADR + 证据 + artifacts/brand 新文件，按 L10 在提交内留 Decision/Why，按 D-246 经 design-lead 评审后再实现，按验收阶梯 L5 真实会话与 L6 用户点检不由 Agent 代替，D-239 未关闭前 T-0035 L6 仍记失败。
+```
