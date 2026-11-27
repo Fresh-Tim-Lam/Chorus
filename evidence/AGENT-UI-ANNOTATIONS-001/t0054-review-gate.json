@@ -1,0 +1,31 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0054",
+  "decisions": ["D-252", "D-253"],
+  "status": "narrow-rechecks-complete",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0054-dev-reviewer.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0054-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0054-visual-designer.md" }
+  ],
+  "implementation": { "commit": "84821e8" },
+  "gates": {
+    "pnpm test": "160 files / 1144 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; WARN 25 unchanged"
+  },
+  "confirmed": [
+    "D-252 dedup-activate minimized window rerenders DOM and restores body/resize handle",
+    "D-253 background pin/minimize control click activates window so activeId equals visually topmost",
+    "DOM order equals registry.order and last node equals activeId",
+    "Esc/outside-click targets the newly active window",
+    "non-vacuity proof: reverting manager.js makes 3 targeted tests fail",
+    "10-window manager, five-field detail and D-240/241/242/244 invariants unchanged"
+  ],
+  "carryForward": [
+    "literal 'sole DOM-order writer' nuance: rerender re-appends but every production caller is paired with activate",
+    "real CSS visibility and focus landing remain L5/L6 observations",
+    "stray untracked draft t0052-request-changes-d252.md noted for cleanup discipline"
+  ]
+}
