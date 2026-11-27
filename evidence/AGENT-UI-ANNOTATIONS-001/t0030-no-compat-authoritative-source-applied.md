@@ -39,3 +39,58 @@ bindingModel.authoritativeSource  : status=MATERIALIZED, materialized=true, path
 - 未改产品代码、CSS、测试、todo、`todo/decisions.md`、任务状态、`team/roles/manifest.json`、`team/agent-bindings.json`、既有证据、索引或 AOCI 索引。
 - 这是注册表/schema 语义决策，不是产品实现证明：L5 真实 GUI 与 L6 用户点检仍未做；T-0024 关闭按 D-222 仍无效。
 - T-0030 **未标记完成**；验收与关闭权不在本执行者。
+
+---
+
+## 附：tools[] SHA-256 的可复现命令（N1 结案 / dev-reviewer 复核）
+
+> 本节为 **append-only 证据补录**：只记录可复现方法，不改写上文任何字句；不改产品代码、测试、CSS、config、ADR 正文、决策或任务状态。**T-0030 仍未标记完成。**
+
+### 背景
+
+`REV-T-0030-design-lead.md` 的 N1 曾指出：本证据第 29 行与 ADR-0029 R25 引用的 `tools[]` 段指纹 `206e91cc1a33432022c444ab438020eeacc0adcc2512caa1ec444644ab36163b` 当时无法用常规 JSON 规范化复现（原始 blob 切片、`JSON.stringify`、2 空格 pretty、键排序紧凑/pretty、Python 风格间距均得其他值；Node 原始切片得 `4eab4798…`）。dev-reviewer 复核确认：**该哈希可复现，但只对「原始字节切片 + trim」这一种口径成立**。以下记录精确口径与命令。
+
+### 精确方法
+
+1. 取目标提交的 `team/tools.json` **原始字节**（`git show <ref>:team/tools.json`，不经文本转码或规范化）。
+2. 在原始字节中定位字面量 `b'"tools":'` 的起点 `s`，与字面量 `b'"roleBindings":'` 的起点 `e`。
+3. 取原始字节切片 `[s, e)`：即从 `"tools":` 起、到 `"roleBindings":` 之前止的 span。
+4. 对该 span 做 `bytes.strip()`（去掉首尾 ASCII 空白；此处仅去掉结尾的 LF + 2 个空格，共 3 字节）。
+5. 对 **trim 后的原始字节**做 SHA-256，取小写十六进制。
+
+计数口径：未 trim 的 span 为 **7303 个 UTF‑8 字符**；trim 后为 **7300 字符 / 8360 字节**（span 含 1592 个非 ASCII 字节，故字符数 ≠ 字节数）。**产生目标哈希的是 trim 后的 8360 字节**；若误用未 trim 的 7303 字符 span，得到 `3933f945…`，并非引用值。
+
+### 可复现命令（已在 b13b55b 与 7e31fc3 亲跑）
+
+```python
+import subprocess, hashlib, sys
+ref = sys.argv[1]                                  # 7e31fc3 / b13b55b
+b = subprocess.check_output(["git", "show", ref + ":team/tools.json"])
+s = b.index(b'"tools":')
+e = b.index(b'"roleBindings":')
+span = b[s:e].strip()                              # 原始字节切片 + trim
+print(len(span), hashlib.sha256(span).hexdigest())
+```
+
+在 Chorus 仓库根运行（Python 3.12.4）：
+
+```text
+$ python repro.py 7e31fc3
+8360 206e91cc1a33432022c444ab438020eeacc0adcc2512caa1ec444644ab36163b
+$ python repro.py b13b55b
+8360 206e91cc1a33432022c444ab438020eeacc0adcc2512caa1ec444644ab36163b
+```
+
+### 结论
+
+| 提交 | `team/tools.json` blob | trim 后字节 | SHA-256 |
+|---|---|---|---|
+| `b13b55b`（父） | `965c2927de94efdbf93bfc3907c05cd654324bb5` | 8360 | `206e91cc…36163b` |
+| `7e31fc3`（本任务） | `c3328981372f54d59815685ce1d93cc7ce194715` | 8360 | `206e91cc…36163b` |
+
+两个提交的 `tools[]` span 字节级完全一致（同哈希），证明 T-0030 革命式替换前后 `tools[]` 逐字节未变；第 29 行引用的哈希值据此**可机器复现**，N1 关闭。上文第 29 行与 ADR-0029 R25 的引用值无需改写。
+
+### 边界
+
+- 仅追加本节到本证据文件；不改产品代码、测试、CSS、config、ADR 正文、决策、任务状态或其他文件。
+- 不新增实现或验收声明；**T-0030 未标记完成**，验收与关闭权仍在 Lead。
