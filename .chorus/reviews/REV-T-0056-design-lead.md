@@ -76,6 +76,6 @@ The accessibility contract (C2) and the mechanical cleanup (C5) are complete: al
 
 ## 3. Boundary of this verdict
 
-Per `docs/conventions/review-protocol.md` and `AGENTS.md` §0.5 L2/L10/L12/L13 + §4 验收 L0–L6, this approves **only the narrow design compliance of the implementation in commit `630b0c3`**. The design-compliance conditions C1–C5 previously attached to Q12 are now landed and verified here, so the design-side conditionality is discharged. It does not re-run any gate (the recorded 161/1158 tests, typecheck/build/check and WARN 25 remain Lead-owned L0/L1/L2/L4 self-report until Lead pastes output), does not convert Q12 into an unconditional approval, and does not close tasks or substitute for 验收 L5 (Lead, real session) and 验收 L6 (user point-check). 
+Per `docs/conventions/review-protocol.md` and `AGENTS.md` §0.5 L2/L10/L12/L13 + §4 验收 L0–L6, this approves **only the narrow design compliance of the implementation in commit `630b0c3`**. The design-compliance conditions C1–C5 previously attached to Q12 are now landed and verified here, so the design-side conditionality is discharged. It does not re-run any gate (the recorded 161/1158 tests, typecheck/build/check and WARN 25 remain Lead-owned L0/L1/L2/L4 self-report until Lead pastes output), does not convert Q12 into an unconditional approval, and does not close tasks or substitute for 验收 L5 (Lead, real session) and 验收 L6 (user point-check).
 
 **No task was marked complete, and nothing was modified except this verdict file.**
