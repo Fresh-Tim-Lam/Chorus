@@ -1048,3 +1048,5 @@
 {"ts":"2026-11-27T03:31:34.7958277Z","actor":"lead","phase":"lead-verdict","target":"visual-designer","task":"T-0035","verdict":"approve","evidence":[".chorus/reviews/REV-T-0035-visual-designer.md"],"desc":"D-238 bindings writer and matrix review recorded after Lead R1 gate"}
 {"ts":"2026-11-27T03:49:47.8270249Z","actor":"lead","phase":"lead-verdict","target":"user","task":"T-0035","verdict":"request-changes","desc":"User rejected popover visual style and required Covenant-style redesign plus drag-to-move"}
 {"ts":"2026-11-27T03:49:47.8396485Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0036","mode":"standard","desc":"Design Covenant-style draggable popover specification"}
+{"ts":"2026-11-27T03:53:21.8159295Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0036","mode":"mechanical","desc":"Review ADR-0030 Covenant-style draggable popover"}
+{"ts":"2026-11-27T03:53:21.8286556Z","actor":"lead","phase":"lead-spawn","target":"dev-reviewer","task":"T-0036","mode":"mechanical","desc":"Review ADR-0030 feasibility and open implementation questions"}
