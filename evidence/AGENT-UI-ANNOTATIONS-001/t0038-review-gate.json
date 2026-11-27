@@ -1,0 +1,23 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0038",
+  "decisions": ["D-237", "D-239", "D-240"],
+  "status": "narrow-recheck-approved-implementation-not-approved",
+  "reviews": [
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0038-design-lead.md" },
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0038-dev-reviewer.md" }
+  ],
+  "confirmed": [
+    "N1 keyboard fallback mandatory",
+    "N2 recycle-bin read-only and stale edge wording removed",
+    "N3 D-237 added to decision trace",
+    "N5 2px border pinned to .cvn-win",
+    "B1/B2 file plan: content/popover subfolder, README, modules<=300, no new direct content .js",
+    "B3 canonical z-index map with Q7 resolved"
+  ],
+  "implementationCarryForwards": [
+    "shell.css old .agent-tool-detail block is only 3 lines; implementer must offset new Covenant CSS with deletions elsewhere or stop for explicit re-baseline",
+    "tests/unit/t0031-agent-tools-ui.test.ts:238-240 old visual assertions must be rewritten"
+  ],
+  "note": "Approval is for ADR preconditions only; implementation requires its own task, gates and reviews."
+}
