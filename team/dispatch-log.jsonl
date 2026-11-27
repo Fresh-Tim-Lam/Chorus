@@ -1039,3 +1039,4 @@
 {"ts":"2026-11-27T02:49:51.2708616Z","actor":"lead","phase":"lead-verdict","target":"visual-designer","task":"T-0034","verdict":"approve","evidence":[".chorus/reviews/REV-T-0034-visual-designer.md"],"desc":"N1/N2 narrow recheck approved; M2 reviews complete; L5/L6 pending"}
 {"ts":"2026-11-27T03:16:33.0791031Z","actor":"lead","phase":"lead-verdict","target":"user","desc":"User approved D-238 initial per-agent binding matrix and binding-time high-risk approval"}
 {"ts":"2026-11-27T03:16:33.0901083Z","actor":"lead","phase":"lead-spawn","target":"dev-implementer","task":"T-0035","mode":"standard","desc":"Implement programmatic bindings writer API and apply D-238 matrix"}
+{"ts":"2026-11-27T03:19:26.2285777Z","actor":"lead","phase":"lead-verdict","target":"dev-implementer","task":"T-0035","verdict":"scope-expansion-approved","desc":"Approve minimal src/README.md G8 index line and t0029 stale assertion updates; require per-file disclosure in evidence"}
