@@ -147,15 +147,16 @@
     "supersedes": "D-224/R2 — authoritative binding was team/roles/manifest.json roles.*.toolIds; now per-agent, role is template reference only",
     "authoritySupersedes": "D-233/R17 — Q15 CLOSED: role.toolIds and this file's agentBindings/roleBindings are no longer authoritative; authoritative per-agent bindings live in team/agent-bindings.json keyed by agent.id",
     "authoritativeSource": {
-      "status": "DEFINED-PATH-NOT-MATERIALIZED",
+      "status": "MATERIALIZED",
       "path": "team/agent-bindings.json",
+      "schema": "chorus/agent-bindings/v1",
       "bindingKey": "agent.id",
-      "basis": "D-233/R17 (closes Q15)",
+      "basis": "D-233/R17 (closes Q15); D-237; 不变量 L13",
       "centralized": ["programmatic-write", "audit", "rollback"],
-      "materialized": false,
-      "supersedes": "OPEN (Q15) — authority path was undefined; now fixed to team/agent-bindings.json",
-      "historicalNote": "权威 per-agent 绑定的存储/owner/写域尚未定义；本文件 agentBindings 仅为示意，不得当作权威源。manifest 的 role toolIds（若存在）只作默认模板。（此句保留为历史；T-0028 起权威落点已固定。）",
-      "note": "本轮不创建 team/agent-bindings.json（写域之外）；由 M1 独立任务建立。在其存在且可解析前，真实 agent 仍落 unknown（BINDING_ABSENT / REGISTRY_NOT_LOADED），不得用 tools.json 示意数据冒充已绑定。"
+      "materialized": true,
+      "state": "权威 per-agent 绑定 = team/agent-bindings.json（已 materialized，agents={}，零批准）；本文件 agentBindings / roleBindings 与 manifest 的 role toolIds 仅为示意/默认模板，不具权威、不得覆盖任何 agent 自身绑定。",
+      "unboundAgentResolution": "unknown + BINDING_ABSENT（无绑定 ≠ explicit-none）",
+      "supersedes": "设计期 DEFINED-PATH-NOT-MATERIALIZED / materialized=false 与 Q15 OPEN 已按 D-237 / 不变量 L13 直接替换为现行事实；无兼容 shim、无双语义、不以旧 reader 为理由。"
     },
     "resolutionOrder": [
       "1. agent.id → team/agent-bindings.json[agent.id] (exact key match; authoritative store)",
@@ -595,8 +596,8 @@
   "roleBindings": {
     "_status": "illustrative-draft-not-authoritative",
     "supersedesAsAuthority": "D-233/R17 — this roleBindings block is a template illustration only; authoritative per-agent bindings live in team/agent-bindings.json keyed by agent.id",
-    "_note": "仅为展示 role→tool 模板模型；D-228 起 role 不再是权威绑定主体，权威改为 per-agent（见 bindingModel / agentBindings，落点 Q15 未定）。本草案不写入角色、不接 UI、不授权实现；未记录任何批准状态。所有 toolIds 必须能在 tools[] 中按 id 精确解析；未解析时一律落 unknown、原因固定为「绑定 ID 未解析」，不伪造、不静默跳过、不新增第五态。D-223：可绑定粗组或细项；D-230：高风险细项须在绑定时提用户拍板，本草案未记录批准。",
-    "authoritativeSource": "OPEN (Q15) — role toolIds in team/roles/manifest.json are now a default/composition template only; authoritative binding is per-agent (D-228). T-0027 本轮未改 manifest。",
+    "_note": "仅为展示 role→tool 模板模型；D-228 起 role 不再是权威绑定主体，权威改为 per-agent（见 bindingModel，落点 = team/agent-bindings.json，D-233，已 materialized）。本草案不写入角色、不接 UI、不授权实现；未记录任何批准状态。所有 toolIds 必须能在 tools[] 中按 id 精确解析；未解析时一律落 unknown、原因固定为「绑定 ID 未解析」，不伪造、不静默跳过、不新增第五态。D-223：可绑定粗组或细项；D-230：高风险细项须在绑定时提用户拍板，本草案未记录批准。",
+    "authoritativeSource": "team/roles/manifest.json role toolIds are a default/composition template only (not authoritative); authoritative per-agent bindings = team/agent-bindings.json (D-233), materialized.",
     "supersedes": "D-224 authoritativeSource pointing to team/roles/manifest.json — superseded by D-228",
     "bindings": {
       "lead": ["primitive.read", "primitive.grep", "chorus.evidence", "chorus.decision", "chorus.task"],
@@ -616,8 +617,8 @@
     "_status": "illustrative-draft-not-authoritative",
     "supersedesAsAuthority": "D-233/R17 — this in-file agentBindings block is illustrative only and is NO LONGER the authoritative per-agent store; authority = team/agent-bindings.json (agent.id), programmatic write/audit/rollback centralized; this file is not that store",
     "basis": "D-228",
-    "_note": "per-agent 权威绑定模型示意：agentId 为占位符，未读取任何真实 agent 清单；权威 per-agent 绑定的存储/owner/写域未定（Q15），本块不得当作权威源或已批准配置。高风险工具须在绑定时经用户批准（D-230）；本示意未记录任何批准状态，不得视为已批准。审批后写入与撤销期/销毁见 bindingLifecycle（D-231，未实现）。",
-    "authoritativeSource": "OPEN (Q15): per-agent binding store not yet defined",
+    "_note": "per-agent 权威绑定模型示意：agentId 为占位符，未读取任何真实 agent 清单；权威 per-agent 绑定已落 team/agent-bindings.json（D-233，已 materialized），本块不得当作权威源或已批准配置。高风险工具须在绑定时经用户批准（D-230）；本示意未记录任何批准状态，不得视为已批准。审批后写入与撤销期/销毁见 bindingLifecycle（D-231，未实现）。",
+    "authoritativeSource": "MATERIALIZED: team/agent-bindings.json (chorus/agent-bindings/v1), keyed by agent.id; this illustrative block is not that store",
     "agents": [
       {
         "agentId": "agent.example.lead-01",

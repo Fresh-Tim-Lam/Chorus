@@ -557,6 +557,27 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 - [ ] 只写三处（本 ADR、`team/tools.json`、本轮证据短注）；未改产品代码、CSS、测试、todo、任务状态、manifest、`team/agent-bindings.json`、既有证据或索引；L5/L6 仍未做，T-0024 关闭仍无效。
 - [ ] Q20–Q23 在对应实现任务前拍板；提交带 `Decision:` + `Why:`；自报 PASS 不算验收（验收 L0–L6）。
 
+## 四次裁决修订（D-237，T-0030）— 权威源革命式替换（不变量 L13）
+
+> **状态**：现行事实口径；**只改注册表 / ADR / 证据，不实现**，L5 / L6 仍未做，T-0030 **不因此标记完成**。上文 §1–§6、R1–R8、R9–R16、R17–R24 及历史开放问题/验收清单**一律保留为历史**，未逐条改写；冲突时以本节为准。
+> **裁决来源**：[`../../todo/decisions.md`](../../todo/decisions.md) D-237（用户 2026-11-27：“我们不做兼容，一律革命式”）；[`../../evidence/AGENT-UI-ANNOTATIONS-001/tool-registry-no-compat-d237.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/tool-registry-no-compat-d237.md)（用户原话留痕）；[`../../AGENTS.md`](../../AGENTS.md) 不变量 L13（禁止补丁式设计）。
+> **本轮落地**：本节 ADR 增补、`team/tools.json` 权威源字段的革命式替换、证据短注 [`../../evidence/AGENT-UI-ANNOTATIONS-001/t0030-no-compat-authoritative-source-applied.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/t0030-no-compat-authoritative-source-applied.md)。未改产品代码、CSS、测试、todo、任务状态、`team/agent-bindings.json`、既有证据或索引。
+
+### R25. D-237 + 不变量 L13 — `authoritativeSource` 从设计期标记替换为现行事实
+
+- **现行事实**：权威 per-agent 绑定存储 = `team/agent-bindings.json`（`chorus/agent-bindings/v1`，按 `agent.id` 键控，程序化写入/审计/回滚集中）；该文件**已 materialized**（当前 `agents={}`、零批准）。真实 agent 无绑定 → `unknown + BINDING_ABSENT`，绝不落 `explicit-none`。
+- **革命式替换**：`team/tools.json` 的 `bindingModel.authoritativeSource.status = DEFINED-PATH-NOT-MATERIALIZED`、`materialized=false` 被直接改写为 `status = MATERIALIZED`、`materialized=true`，并删除原 `historicalNote` / “本轮不创建权威文件”的设计期口径。**这不是兼容债务**：不保留兼容 shim、不保留双语义、不以“旧 reader 还需要”为理由。
+- 同步改写 `roleBindings` / `agentBindings` 两块示意数据中仍称“权威源 `OPEN (Q15)` / store not yet defined / 落点未定”的 `authoritativeSource` 字段：它们现在指向同一现行事实，消除同一文件内“已 materialized”与“尚未定义”的双语义；示意块本身仍不具权威、不得覆盖任何 agent 自身绑定。
+- **SUPERSEDES**：R17 中“本轮不创建 `team/agent-bindings.json`（写域之外）/ 权威文件尚未创建”的设计期表述——该表述只作为 ADR / 证据 / supersede 留痕存在，不再作为现行配置生效。权威落点仍为 D-233 / R17 固定的 `team/agent-bindings.json`；本轮只把其状态从“计划中”替换为“已落地”。
+- **不变项**：`schema = chorus/tool-registry/v2` 不升版；13 条工具 id 唯一、全部 `verification: declared`，`tools[]` 本体逐字节未改（前后 SHA-256 同为 `206e91cc1a33432022c444ab438020eeacc0adcc2512caa1ec444644ab36163b`）；四态、`unknown ≠ none`、`declared ≠ runtime-verified`、`BINDING_ABSENT` 负例等语义不变；不创建/修改任何 agent 绑定、不提升任何 `verification`、不宣称任何 tool 为 `runtime-verified`。
+
+### R26. 本轮验收要点（并入历史验收清单，原清单不删）
+
+- [ ] `team/tools.json` 通过 JSON 解析；`schema = chorus/tool-registry/v2`；13 条工具 id 唯一、13 条 `verification: declared`；`tools[]` 本体逐字节未改。
+- [ ] `bindingModel.authoritativeSource.status = MATERIALIZED`、`materialized = true`、`path = team/agent-bindings.json`、`bindingKey = agent.id`；无 `DEFINED-PATH-NOT-MATERIALIZED` 现行标记、无兼容 shim、无“旧 reader”理由。
+- [ ] 权威源双语义消除：`roleBindings` / `agentBindings` 的 `authoritativeSource` 不再写 `OPEN (Q15)` / `store not yet defined` / “落点未定”。
+- [ ] 只写三处（本 ADR、`team/tools.json`、本轮证据短注）；未改产品代码、CSS、测试、todo、任务状态、`team/agent-bindings.json`、既有证据或索引；提交带 `Decision:` + `Why:`（不变量 L10）；L5 / L6 未做，T-0024 关闭按 D-222 仍无效，T-0030 不因此标记完成。
+
 ## 变更记录
 
 | 日期 | 变更 |
@@ -565,3 +586,4 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 | 2026-11-26 | 裁决修订（team-architect，T-0026 / D-223–D-227）：粗细分级（保留粗组 + 新增 6 细项）、权威绑定归 manifest、owner=team-architect + Lead、未解析原因固定、riskLevel 分级与高风险可提用户拍板；历史提案保留，只设计不实现。 |
 | 2026-11-26 | 二次裁决修订（team-architect，T-0027 / D-228–D-232）：权威绑定改 per-agent（role 降模板，覆盖 D-224）、`Tools.组数.项数` 双栏 + 核心悬浮窗（Covenant 状态词汇）、高风险审批前移到绑定时、审批后程序化写入 + 评审项撤销期/销毁（时长与存储开放）、schema 升 `chorus/tool-registry/v2`；R1–R8 与历史正文保留并加覆盖标记，只设计不实现。 |
 | 2026-11-26 | 三次裁决修订（team-architect，T-0028 / D-233–D-236）：权威绑定落 `team/agent-bindings.json`（按 agent.id，集中写入/审计/回滚，闭合 Q15）；`Tools.组数.项数` 计数定稿（项数=全部已绑定细项，粗组按展开全计、id 去重、与选中无关）；撤销期后隐藏评审项 + 保留审计 + 有界 TTL/cap/归档/压缩提案（数值待拍板）；悬浮窗升为程序级独立基础设施（跨所有导航位置，区分进程内/重启持久化）。另修复评审 N1/N2/V8：组→子项审批派生、未批准/已撤销独立 reason code、四态按双栏重述。R9–R16 与历史保留并加覆盖标记，只设计不实现。 |
+| 2026-11-27 | 四次裁决修订（team-architect，T-0030 / D-237 + 不变量 L13）：权威源 `status` 从 `DEFINED-PATH-NOT-MATERIALIZED` / `materialized=false` 革命式替换为 `MATERIALIZED` / `materialized=true`，权威 per-agent 存储 = `team/agent-bindings.json`（已落地）；同步消除 `roleBindings` / `agentBindings` 的 `OPEN (Q15)` / `store not yet defined` 双语义；R17–R24 与历史保留，tools[] 本体逐字节未改，只改注册表/ADR/证据，不实现。 |
