@@ -1,0 +1,38 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0044",
+  "decisions": ["D-241", "D-242", "D-243"],
+  "status": "reviews-complete-l5-l6-outstanding",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0044-dev-reviewer.md" },
+    { "role": "design-lead", "verdict": "approve", "file": ".chorus/reviews/REV-T-0044-design-lead.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0044-visual-designer.md" }
+  ],
+  "implementation": { "commit": "462a1ec", "evidenceCommit": "e0a0a52" },
+  "gates": {
+    "pnpm test": "156 files / 1089 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; 24 pre-existing WARN only"
+  },
+  "confirmed": [
+    "all guide/connector artifacts removed including z=49",
+    "rAF coalesced drag with one position write per frame and no layout reads",
+    "Chorus-native tokens and geometry with Q11 light solid tint and no gradient",
+    "T-0041 focus, identity and body-scroll fixes preserved",
+    "D-240 budgets preserved: controller 295, shell.css 1992, content direct .js=10"
+  ],
+  "nonBlockingNotes": [
+    "t0041 evidence line count 280 stale vs actual 283",
+    "4px identity strip not materialized; border/head/dot/handle identity chain is used",
+    "120ms exit animation absent; instant close disclosed",
+    "CASCADE:18 and some comments still mention Covenant as historical anchor; inert in single-window mode",
+    "pointercancel/lostpointercapture real sequence left to L5"
+  ],
+  "outstanding": [
+    "验收 L5 real Electron session with D-243 compositor frame trace",
+    "验收 L6 user point-check: Chorus native look, no guide lines, smooth drag",
+    "Lead closure of T-0044/D-239 after acceptance"
+  ],
+  "note": "Review approval is not acceptance. T-0035 L6 remains failed until D-239 is accepted."
+}

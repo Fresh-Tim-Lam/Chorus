@@ -1,0 +1,78 @@
+---
+reviewer: "dev-reviewer"
+task: "T-0044 / D-241/D-242/D-243 — implementation review of commits 462a1ec (feat, 13 files, +681/-219) and e0a0a52 (evidence commit-hash annotation, +1/-1); read-only, this verdict file is the sole write"
+review_task: "Independent read-only dev review of the two commits, evidence/AGENT-UI-ANNOTATIONS-001/t0044-chorus-native-smooth-popover.md, ADR-0030 §15-§16, D-241/D-242/D-243 (todo/decisions.md:235-237), and prior REV-T-0043 verdicts, against live source/tests. Verify eight lead gates: (1) all guide/connector artifacts removed with no shim; (2) rAF drag one-shot slot, coalescing, one position write/frame, zero frame-path DOM/layout reads, final flush on pointerup/cancel/lostpointercapture, threshold/clamp/capture/keyboard retained; (3) resize coalesced and origin.height bug fixed; (4) Chorus-native tokens/geometry + Q11 light solid tint, no gradient, no new global token; (5) T-0041 focus/identity/body-scroll preserved; (6) rewritten tests preserve behavior and new rAF tests are non-vacuous; (7) line budgets/z map/evidence honesty; (8) D-243 L5 perf harness still Lead/user-owned and not falsely claimed."
+risk: R1
+verdict: approve   # implementation review only — NOT 验收 L0-L6 acceptance, NOT task/D-239/T-0035 closure; no task marked complete
+checklist:
+  acceptance: pass       # eight requested checks all satisfied; see §1-§8
+  evidence: pass         # self-reported line counts/gates match independent measurement except two immaterial precision nits N1/N2
+  scope: pass            # 462a1ec touches only evidence/, popover modules, shell.css and five test files; e0a0a52 one evidence line; no out-of-domain write by this review
+  gate: pass             # independently re-ran: pnpm test 156/156 files, 1089/1089 tests; typecheck exit 0; check exit 0 (24 pre-existing WARN, no new debt); build exit 0
+  regression: unclear    # unit-level behavior verified non-vacuously; 验收 L5 real-session trace and L6 user point-check remain Lead/user-owned and undone
+reasons:
+  - "Commit identity (§0) PASS: 462a1ec is the sole implementation commit; e0a0a52 changes only the evidence's commit anchor (+1/-1). `git diff --stat 462a1ec HEAD -- src tests` is empty, so reviewed source is byte-identical to the submitted implementation. 462a1ec carries Decision:/Why: (L10)."
+  - "Check 1 guide removal PASS: repo-wide grep of src/ and tests/ finds zero live guide artifacts — no guidesMarkup, updateGuides, guideGeometry, headGradient, GUIDES:49, .cvn-guides, .cvn-guide-line, #insp-guides or z-index:49. The only src hit for 'linear-gradient(90deg' is styles.css:61 (.nav-item, unrelated); the only src hits for guide words are README negative statements. shell.css:953-981 is wholly Chorus-native. No shim: controller.js has one portal, one close timer; agent-tools-ui.js:10 is a single re-export; t0034:251-256 asserts one lifecycle / no second controller. t0040:47-59 adds identifier-level negative assertions over all five modules, runtime exports and CSS."
+  - "Check 2 rAF drag PASS: frame.js:10-42 implements an overwriting one-shot slot, at-most-one pending rAF, flush()/cancel() with no DOM access. controller.js:156-160 pointermove only calls frame.schedule({kind:'drag',point}); commitDrag (163-172) computes via pure geometry and writes exactly one left/top direct-position pair; viewport/layout are snapshotted once at pointerdown (136-147); no render/innerHTML/appendChild/place/getBoundingClientRect/offset*/scroll* in the frame path. End handlers on pointerup/pointercancel/lostpointercapture (102-104) all call endDrag, which flushes before releasePointerCapture (174-185); resize mirrors this (192-221). 3px Manhattan threshold, 8px clamp with lower bound first, pointer capture, 16/64px keyboard fallback and aria-live all retained (geometry.js:44-51,53-75,90-113; controller.js:223-251)."
+  - "Check 3 resize/origin.height PASS: beginPointer now snapshots origin.height as state.height ?? WINDOW.MIN_HEIGHT (controller.js:144, previously null), and resize is coalesced through the same frame scheduler; commitResize legitimately writes width/height at its own frame boundary (198-210). t0044:327-340 is discriminating: with the old null origin the height would clamp to 160, not the asserted 192."
+  - "Check 4 Chorus-native tokens/geometry + Q11 PASS: geometry.js WINDOW = 320/288/448/40/42/160/8 and Z_INDEX has exactly the nine D-240 values without 49; shell.css:955-981 uses --color-bg-raised, 1px --color-border-strong, --panel-radius, --shadow-2, --color-focus-ring 2px+2px, --space-* calc() caps and opacity/transform-only motion with reduced-motion zeroing. PALETTE is the three existing semantic tokens; --popover-identity is local. Q11 is the design-lead-signed light solid tint: shell.css:957 color-mix(in srgb, var(--popover-identity) 12%, var(--color-bg-raised)). No gradient in popover markup/CSS; tokens.css untouched (no new global token). See N3 for a minor §16.3/§16.4 chrome tension."
+  - "Check 5 T-0041 preserved PASS: focusHead()/returnFocus restore (controller.js:41-45,76-89,272-287), scroll exclusion for .cvn-body (262-266), and identity derived from --popover-identity with no hardcoded blue are all intact. t0041:151-234 keeps the four focus tests plus the scroll-exclusion test verbatim and adds Q11 assertions at 236-268; all pass."
+  - "Check 6 tests PASS: t0040/t0041/t0031/t0034 rewrite the old 2px/10px, z=49, guide-geometry and gradient assertions into negative proofs and Chorus-token assertions while preserving threshold/clamp/keyboard/resize/five-state/focus/scroll/budget coverage. t0044 adds nine rAF tests with real discriminating power: coalescing yields commits [3] not [1,2,3]; three moves yield the last coordinate and exactly one left/top pair; layoutReads stays 0; pointerup flush moves 168px→228px before capture release and runFrame() does not double-commit; sub-threshold move leaves the position and live region untouched; keyboard commits synchronously; resize yields 360×192 (catches the origin.height bug). No tautology or empty-collection assertion. See N4 for an untested sibling release path."
+  - "Check 7 budgets/z map/evidence PASS: independently measured lines match the evidence — frame 42, geometry 140, markup 42, controller 295, state 62, README 42, agent-tools-ui 166, shell.css 1992 (≤1993, net −1; numstat 22+/23-), content direct .js 10/10, popover direct .js 5, tests t0044 341 / t0040 256 / t0041 283 / t0031 261 / t0034 264 (all ≤400). t0040:27-59 pins the exact nine-value z map and no 49. Two immaterial accuracy nits N1/N2; no budget or claim breach."
+  - "Check 8 D-243 honest PASS: no perf harness exists in package.json or tests; the evidence §4 and §5 explicitly state the rAF stub tests prove only coalescing/zero frame-path layout reads, that p95≤16.7ms/compositor-frame/≥120 moves/s belong to a Lead-supplied L5 harness in a real Electron window, and that L5/L6 were not run. No false performance claim."
+  - "Gates independently re-run PASS (this review did not rely on self-report): pnpm test = 156 passed / 1089 passed, exit 0; pnpm typecheck exit 0; pnpm check exit 0 with version/layout/granularity/src-layout/shared-nav/role-contracts OK and 24 pre-existing G3/G6/G7 WARN (no new G3 debt); pnpm build exit 0 with renderer contracts copied."
+  - "Workspace discipline: many unrelated uncommitted files from other agents were present; none were staged, modified or attributed to this review. This reviewer wrote only this verdict file and marked no task complete."
+evidence_refs:
+  - "git log --oneline -8; git show --stat --format=fuller 462a1ec (13 files +681/-219, Decision:/Why:); git show --stat --format=fuller e0a0a52 (evidence +1/-1); git diff --stat 462a1ec HEAD -- src tests (empty)"
+  - "evidence/AGENT-UI-ANNOTATIONS-001/t0044-chorus-native-smooth-popover.md (:1-62; §1 budgets :10-27, §2 requirements :29-36, §3 gates :38-47, §4 D-243/L5/L6 boundary :49-54)"
+  - "docs/design/0030-popover-covenant-style.md §15 :335-442 (S1-S5, §15.2 no-guide, §15.3 rAF, §15.4 retained T-0041, §15.6 perf gate), §16 :443-570 (S6-S8, token map §16.2, geometry §16.3, §16.4 identity/Q11, §16.5 no-guide, §16.6 motion/Q8-Q11)"
+  - "todo/decisions.md D-241 :235, D-242 :236, D-243 :237; evidence/l5-drag-performance-preregistration-d243.md (:1-41 compositor frame source, ≥120 moves/s, p95≤16.7ms, no cross-env compare)"
+  - ".chorus/reviews/REV-T-0043-dev-reviewer.md (P1-P7 dispatch prerequisites, Q11 brand note), .chorus/reviews/REV-T-0043-design-lead.md (Q11 decision: light solid tint), .chorus/reviews/REV-T-0041-dev-reviewer.md (:21/:55 T-0041 same-color head chain), docs/conventions/review-protocol.md §4-§6"
+  - "src/desktop/renderer/shell/content/popover/{frame.js:1-42, controller.js:1-295, geometry.js:1-140, markup.js:1-42, state.js:1-62, README.md:1-42}; src/desktop/renderer/shell/content/agent-tools-ui.js:1-10 (single re-export, 166 lines)"
+  - "src/desktop/renderer/shell/shell.css :953-981 (Chorus-native .cvn-* rules; :957 Q11 color-mix; no guide/49/gradient); grep across src/ and tests/ for guide artifact identifiers (no live hit)"
+  - "tests/unit/t0044-popover-smooth-drag.test.ts:179-341, t0040-popover.test.ts:27-256, t0041-popover-focus-color-scroll.test.ts:151-283, t0031-agent-tools-ui.test.ts:233-261, t0034-popover-anchor-hover.test.ts:231-264"
+  - "independent gate outputs: pnpm test 156/156 files, 1089/1089 tests; pnpm typecheck exit 0; pnpm check exit 0 (24 pre-existing WARN); pnpm build exit 0"
+notes:
+  - "N1 (non-blocking, evidence precision): t0044 evidence §1 (:24) lists t0041 as 280 lines; independent measurement of both the working tree and commit 462a1ec gives 283. Still ≤400; no budget breach."
+  - "N2 (non-blocking, evidence precision): t0044 evidence §1 (:21) describes shell.css as '30 lines replaced by 29'; git numstat for 462a1ec is 22 insertions / 23 deletions. Net −1 and the measured final 1992 are correct; only the per-line phrasing is imprecise."
+  - "N3 (non-blocking, design tension carried forward): ADR §16.3's '身份条 4px（窗口 chrome）' row is not materialized in shell.css — identity is conveyed by head tint, dot and resize-handle border instead. Also §16.2 fixes the outer border at --color-border-strong while §16.4 and the REV-T-0043 Q11 rationale describe the border as identity-derived (the former T-0041 'border=head' chain). The implementation follows the explicit §16.2 token map and preserves the no-hardcoded-blue head semantic; this is a pre-existing §16 internal ambiguity, not an implementation deviation. Flag to Lead/design-lead if L6 expects a 4px identity bar or identity-colored outer border."
+  - "N4 (non-blocking, test-coverage gap): the implementation registers final flush on pointerup/pointercancel/lostpointercapture (controller.js:102-104,109-111), but t0044 exercises only pointerup (t0044:273-294). A future test could drive pointercancel and lostpointercapture explicitly; real Electron pointer-capture sequencing remains an 验收 L5 item anyway."
+  - "Boundary: this R1 dev review approves the implementation against the eight requested checks and independently confirms the L0/L1/L4/check gates. It does not accept 验收 L0-L6 as a whole — 验收 L5 real DSH session trace (D-243 compositor harness) and 验收 L6 user point-check remain Lead/user-run; it does not close T-0044, D-239, D-242, D-243 or T-0035, and marks no task complete. T-0035 L6 stays failed until the rework is user-accepted."
+---
+
+# REV-T-0044 — dev-reviewer verdict (implementation)
+
+> Scope: read-only review of commits `462a1ec` and `e0a0a52`, the T-0044 evidence note, ADR-0030 §15–§16, D-241/D-242/D-243, and the prior T-0043 verdicts against live source and tests. **Nothing was modified except this verdict file.**
+> Verdict: **approve** for the implementation review. This is **not** 验收 L0–L6 acceptance, **not** a task / D-239 / D-243 closure, and no task is marked complete.
+
+## 1. Commit identity
+
+`462a1ec` is the only implementation commit (13 files, +681/−219, `Decision:`/`Why:` present). `e0a0a52` changes one evidence line to pin the commit hash. `git diff --stat 462a1ec HEAD -- src tests` is empty, so the reviewed source is byte-identical to what was submitted.
+
+## 2. Eight requested checks
+
+| # | Check | Result | Decisive evidence |
+|---|---|---|---|
+| 1 | Guide/connector artifacts removed, no shim | pass | No `guidesMarkup`/`updateGuides`/`guideGeometry`/`headGradient`/`GUIDES:49`/`.cvn-guides`/`#insp-guides`/`z-index:49` anywhere in live src/tests; `t0040:47-59` negative assertions; `t0034:251-256` single-lifecycle/no-shim |
+| 2 | rAF drag correct | pass | `frame.js:10-42` one-shot slot + coalescing + flush/cancel; `controller.js:156-172` pointermove slot-only, one left/top write, zero frame-path layout; 102-104 release trio flush; threshold/clamp/capture/keyboard retained |
+| 3 | Resize coalesced, origin.height fixed | pass | `controller.js:144` `state.height ?? WINDOW.MIN_HEIGHT`; 192-221 coalesced resize; `t0044:327-340` would fail with the old null origin |
+| 4 | Chorus tokens/geometry + Q11 tint | pass | `geometry.js:26-39`, `shell.css:955-981`, Q11 `color-mix(...12%...)` at `:957`; no gradient, no new global token (tokens.css untouched). See N3 |
+| 5 | T-0041 focus/identity/body-scroll preserved | pass | `controller.js:41-45,76-89,262-266,272-287`; `t0041:151-234` four focus tests + scroll test kept; `t0041:236-268` Q11 added |
+| 6 | Tests rewritten + non-vacuous rAF tests | pass | `t0040/t0041/t0031/t0034` rewritten without coverage loss; nine `t0044` rAF tests assert concrete values/write counts/layoutReads/live-region text. See N4 |
+| 7 | Budgets / z map / evidence honesty | pass | All line counts independently match (controller 295, shell.css 1992, content 10/10); z map exact nine values without 49. Two immaterial precision nits N1/N2 |
+| 8 | D-243 L5 harness ownership honest | pass | No harness in `package.json`/tests; evidence §4-§5 explicitly defers perf proof to Lead-supplied L5 and denies frame-rate claim |
+
+## 3. Gates independently re-run
+
+`pnpm test` 156/156 files, 1089/1089 tests, exit 0; `pnpm typecheck` exit 0; `pnpm check` exit 0 (version/layout/granularity/src-layout/shared-navigation/role-contracts all OK; 24 pre-existing G3/G6/G7 WARN, no new G3 debt or re-baseline); `pnpm build` exit 0 with renderer contracts copied. These confirm the self-report; they do not substitute for 验收 L5/L6.
+
+## 4. Non-blocking notes
+
+- **N1** — evidence lists t0041 at 280 lines; actual is 283 at both HEAD and `462a1ec`. Within the 400-line cap.
+- **N2** — evidence describes the shell.css edit as 30→29 lines; numstat is 22+/23−. Net −1 and final 1992 are correct.
+- **N3** — ADR §16.3's 4px identity bar is not materialized, and §16.2's neutral outer border conflicts with §16.4/Q11's "border derived from identity" phrasing. Implementation follows the explicit §16.2 map and keeps the no-hardcoded-blue head semantic; surface to Lead/design-lead only if L6 expects those chrome details.
+- **N4** — final flush is wired for `pointerup`/`pointercancel`/`lostpointercapture` but only `pointerup` is directly unit-tested; real capture sequencing is an 验收 L5 concern.
+
+## 5. Boundary
+
+This R1 review approves the implementation against the eight checks and confirms L0/L1/L4/check. It does **not** accept 验收 L0–L6 wholesale: 验收 L5 needs the Lead's D-243 compositor-frame harness in a real Electron window, and 验收 L6 remains the user's point-check for "no connector / smooth drag / looks like Chorus". T-0044, D-239, D-242 and D-243 stay open; T-0035 L6 stays failed until user-accepted. **No task was marked complete, and nothing was modified except this verdict file.**

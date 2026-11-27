@@ -126,6 +126,7 @@
 | [`AGENT-UI-ANNOTATIONS-001/t0043-adr0030-q8-chorus-native-tokens.md`](AGENT-UI-ANNOTATIONS-001/t0043-adr0030-q8-chorus-native-tokens.md) | Q8 Chorus-native 悬浮窗令牌 / 几何提案 | D-242 | reviews complete / Q11 light solid tint |
 | [`AGENT-UI-ANNOTATIONS-001/t0043-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0043-review-gate.json) | T-0043 评审闭合；实现前置条件 | D-242/D-243 | ready for implementation |
 | [`AGENT-UI-ANNOTATIONS-001/l5-drag-performance-preregistration-d243.md`](AGENT-UI-ANNOTATIONS-001/l5-drag-performance-preregistration-d243.md) | L5 拖拽性能环境与帧口径预注册 | D-243 | 生效 |
+| [`AGENT-UI-ANNOTATIONS-001/t0044-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0044-review-gate.json) | T-0044 三类评审通过，等真机 L5/L6 | D-241/D-242/D-243 | reviews complete / L5+L6 pending |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |
 
