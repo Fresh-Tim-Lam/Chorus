@@ -1053,3 +1053,6 @@
 {"ts":"2026-11-27T03:55:37.0419776Z","actor":"lead","phase":"lead-verdict","target":"visual-designer","task":"T-0036","verdict":"request-changes","evidence":[".chorus/reviews/REV-T-0036-design-lead.md"],"desc":"ADR precision N1/N2/N3 must be corrected before implementation"}
 {"ts":"2026-11-27T03:55:37.0550761Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0037","mode":"mechanical","desc":"Append-only ADR-0030 precision corrections N1/N2/N3"}
 {"ts":"2026-11-27T03:55:52.3176679Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0037","mode":"mechanical","desc":"Append-only ADR-0030 precision corrections N1/N2/N3/N5"}
+{"ts":"2026-11-27T03:57:49.9045521Z","actor":"lead","phase":"lead-verdict","target":"dev-reviewer","task":"T-0036","verdict":"request-changes","evidence":[".chorus/reviews/REV-T-0036-dev-reviewer.md"],"desc":"B1/B2/B3 NO-GO accepted; D-240 file plan and z-index map decided"}
+{"ts":"2026-11-27T03:57:49.9170558Z","actor":"lead","phase":"message","target":"lead","desc":"T-0039 is a duplicate of T-0038 created by command retry mistake; not dispatched, T-0038 is canonical"}
+{"ts":"2026-11-27T03:57:49.9180625Z","actor":"lead","phase":"message","target":"lead","task":"T-0038","desc":"T-0038 queued behind T-0037 to avoid concurrent edits to ADR-0030"}
