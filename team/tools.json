@@ -355,7 +355,7 @@
       ],
       "schemaVersion": "chorus/tool-registry/v2 (no bump)",
       "bumpRationale": "按 T-0028 先例：新增字段为 additive、非破坏性、无双语义；旧 reader 忽略未知字段不产生现行双义，故不升版本号。但字段语义变更仍按 R1 处理，Lead 亲跑门禁；执行者自报不算验收（不变量 L2）。",
-      "supersedes": "无：未替换或删除任何既有字段；既有 13 条 id / granularity / riskLevel / escalation / autoAuthorize 逐字段不变",
+      "supersedes": "D-255 / 0029 R30（T-0057）— declaredDetailFields.fieldContract[capabilityCategory] 由直接渲染 tools[].tags.capability 改写为组级身份派生；D-256 / 0029 R31（T-0057）— uiModel.layout.type 由 'two-column' 改写为 'single-container-accordion'，uiModel.honestStatesTwoColumn 字段删除、由 uiModel.honestStates 单容器四态取代；D-257（T-0058）— 将上述现行字段值/语义同步进注册表（schema 仍 chorus/tool-registry/v2）。T-0049 的 additive-only 陈述（『无：未替换或删除任何既有字段』）已 SUPERSEDED，仅作为历史保留于证据 tools-registry-current-state-d257.md 第 5 节（append-only）；13 条 id / granularity / riskLevel / escalation / autoAuthorize 逐字段仍不变",
       "gate": "Lead 亲跑 R1：JSON 解析、13 条 declared、immutable 字段逐条比对、渲染契约只读且无执行声明"
     },
     "fieldContract": [
