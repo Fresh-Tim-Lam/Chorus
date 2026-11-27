@@ -1,0 +1,23 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0030",
+  "decisions": ["D-237"],
+  "contract": ["AGENTS.md invariant L13"],
+  "status": "completed-config-only-no-visual-gate",
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0030-dev-reviewer.md" },
+    { "role": "design-lead", "verdict": "approve-with-hash-method-note", "file": ".chorus/reviews/REV-T-0030-design-lead.md" },
+    { "role": "visual-designer", "verdict": "waived", "reason": "no UI or visual artifact changed" }
+  ],
+  "implementation": { "commit": "7e31fc3850caaf36ccc5c02f13530bfafece79e9" },
+  "evidenceCorrection": { "commit": "a1c444e6f5667199fb8d0ccc520648b7543882e0", "note": "tools[] hash method made reproducible: raw span b'\"tools\":' to before b'\"roleBindings\":', bytes.strip(), SHA-256 over 8360 bytes / 7300 chars" },
+  "gates": { "pnpm check": "pass", "pnpm test": "150 files / 1018 tests pass", "json": "pass" },
+  "confirmed": [
+    "authoritative source is MATERIALIZED and points to team/agent-bindings.json",
+    "no live stale compatibility flags remain",
+    "old flag survives only in supersedes trace as L13 history",
+    "tools[] is byte-identical before and after",
+    "no product code, CSS, tests or task status changed"
+  ],
+  "note": "Config/design-only task; no L5/L6 GUI gate applicable."
+}
