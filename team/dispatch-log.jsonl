@@ -1168,3 +1168,4 @@
 {"ts":"2026-11-27T11:18:57.0914955Z","actor":"lead","phase":"lead-spawn","target":"team-architect","task":"T-0058","mode":"standard","desc":"Sync tools registry current fields to D-255/D-256 under R1"}
 {"ts":"2026-11-27T11:18:57.0914955Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0057","mode":"mechanical","desc":"Review tools accordion and capability ADR revisions"}
 {"ts":"2026-11-27T11:18:57.0914955Z","actor":"lead","phase":"lead-spawn","target":"dev-reviewer","task":"T-0057","mode":"mechanical","desc":"Review feasibility of accordion and group capability ADR revisions"}
+{"ts":"2026-11-27T11:24:37.6723118Z","actor":"lead","phase":"lead-verdict","target":"team-architect","task":"T-0058","verdict":"request-changes","desc":"Lead R1 gates green but schemaChange.supersedes still falsely states no field replaced/deleted; fix before closure"}
