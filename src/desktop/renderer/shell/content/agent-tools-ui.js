@@ -97,7 +97,8 @@ export function agentToolsPlaceholderMarkup() {
 }
 
 let app = null;
-/** One portal for the whole running process; pane teardown never removes it (in-process persistence; Q2 remains OPEN). */
+let mountSeq = 0;
+/** One portal / one manager for the whole running process; pane teardown never removes it (Q2 stays OPEN). */
 function popoverApp() {
   if (app) return app;
   app = createPopoverController();
@@ -109,6 +110,13 @@ export function mountAgentTools(element, agentId) {
   const host = element.querySelector('[data-testid="agent-tools"]');
   if (!host) return { stop: () => undefined };
   const popover = popoverApp();
+  // ADR §18.1-M1: the ONLY test seam — a read-only accessor to the one facade, zero business logic,
+  // never a second manager. Installed only for the L5 Electron harness URL (chorusTest=1).
+  if (typeof window !== 'undefined' && window.location?.search?.includes('chorusTest=1') && !window.__CHORUS_POPOVER__) {
+    window.__CHORUS_POPOVER__ = () => popover;
+  }
+  /** M2: a process-monotonic owner id scopes every window this mount opens to its own teardown. */
+  const ownerId = `tools:${agentId}:${++mountSeq}`;
   let disposed = false;
   let view = buildToolsView(agentId, { loadState: 'loading' });
   let registry = null;
@@ -141,16 +149,22 @@ export function mountAgentTools(element, agentId) {
       return;
     }
     const itemButton = event.target.closest('[data-tool-id]');
-    if (itemButton) popover.show(indexTools(registry)[itemButton.getAttribute('data-tool-id')], itemButton, false);
+    if (itemButton) {
+      const toolId = itemButton.getAttribute('data-tool-id');
+      popover.open({ toolId, tool: indexTools(registry)[toolId], trigger: itemButton, intent: 'click', ownerId });
+    }
   };
   /** D-244: a persistent window owns the screen; unrelated hover intent is ignored end to end. */
   const onPointerOver = (event) => {
     if (!(event.target instanceof Element) || disposed || popover.isPersistent()) return;
     const button = event.target.closest('[data-tool-id]');
-    if (button) popover.show(indexTools(registry)[button.getAttribute('data-tool-id')], button, true);
+    if (button) {
+      const toolId = button.getAttribute('data-tool-id');
+      popover.open({ toolId, tool: indexTools(registry)[toolId], trigger: button, intent: 'hover', ownerId });
+    }
   };
   const onPointerOut = (event) => {
-    if (event.target instanceof Element && event.target.closest('[data-tool-id]') && !popover.isPersistent()) popover.scheduleHoverClose();
+    if (event.target instanceof Element && event.target.closest('[data-tool-id]') && !popover.isPersistent()) popover.scheduleHoverClose(ownerId);
   };
   host.addEventListener('click', onClick);
   host.addEventListener('pointerover', onPointerOver);
@@ -162,6 +176,7 @@ export function mountAgentTools(element, agentId) {
     host.removeEventListener('click', onClick);
     host.removeEventListener('pointerover', onPointerOver);
     host.removeEventListener('pointerout', onPointerOut);
-    popover.hide();
+    // M2: no global hide(); collect only this mount's windows by ownerId.
+    popover.closeByOwner(ownerId);
   } };
 }

@@ -192,7 +192,8 @@ describe('T-0031/D-236 / read-only popover delegated to content/popover (T-0040)
   });
 
   it('is a single process-level portal that survives pane teardown', () => {
-    expect(controller).toContain('document.body.appendChild(portal);');
+    expect(popoverSrc('manager.js')).toContain('document.body.appendChild(portal);');
+    expect(controller).toContain("import { createWindowManager } from './manager.js';");
     expect(src).toContain('if (app) return app;');
     expect(src).toContain('pane teardown never removes it');
     expect(src).toContain('stop: () => {');
@@ -208,8 +209,12 @@ describe('T-0031/D-236 / read-only popover delegated to content/popover (T-0040)
     expect(markup).toContain('data-popover-action="pin"');
     expect(markup).toContain('data-popover-action="minimize"');
     expect(markup).toContain('aria-pressed="${pinned}"');
-    expect(controller).toContain("addEventListener('pointerenter'");
-    expect(controller).toContain('cancelClose()');
+    expect(popoverSrc('window-node.js')).toContain("addEventListener('pointerenter'");
+    expect(popoverSrc('manager.js')).toContain('cancelClose(');
+    // L13: no singleton fields / legacy show(tool,trigger,boolean) path survive in the thin controller.
+    for (const stale of ['windowNode', 'lastTrigger', 'returnFocus =', 'occupied', 'show(tool, trigger', 'const show =']) {
+      expect(controller).not.toContain(stale);
+    }
     expect(stateSrc).toContain('POPOVER_STATE.HOVER');
     expect(stateSrc).toContain('POPOVER_STATE.PINNED');
     expect(stateSrc).toContain('POPOVER_STATE.MINIMIZED');

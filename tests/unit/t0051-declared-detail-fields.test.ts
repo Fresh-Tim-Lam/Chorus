@@ -180,20 +180,23 @@ describe('T-0051 / D-240/241/242/244 invariants and L12 budgets', () => {
     expect(src).not.toContain('cvn-guide');
     expect(src).not.toContain('gradient');
     expect(src).not.toContain('z-index');
-    expect(read(`${POPOVER}controller.js`)).toContain('createFrameScheduler');
-    expect(read(`${POPOVER}controller.js`)).toContain("addEventListener('pointerenter'");
+    expect(read(`${POPOVER}interactions.js`)).toContain('createFrameScheduler');
+    expect(read(`${POPOVER}window-node.js`)).toContain("addEventListener('pointerenter'");
+    expect(read(`${POPOVER}controller.js`)).toContain('createWindowManager');
     expect(read(CSS)).not.toMatch(/z-index:\s*49/);
     expect(read(CSS)).toContain('color-mix(in srgb, var(--popover-identity)');
   });
 
   it('stays inside every declared line and file-count budget', () => {
-    for (const file of ['geometry.js', 'state.js', 'markup.js', 'controller.js', 'frame.js']) {
+    for (const file of ['geometry.js', 'state.js', 'markup.js', 'controller.js', 'frame.js',
+      'ids.js', 'registry.js', 'window-node.js', 'interactions.js', 'manager.js']) {
       expect(lineCount(`${POPOVER}${file}`)).toBeLessThanOrEqual(300);
     }
-    expect(lineCount(`${POPOVER}controller.js`)).toBeLessThanOrEqual(295);
+    expect(lineCount(`${POPOVER}controller.js`)).toBeLessThanOrEqual(180);
+    expect(lineCount(`${POPOVER}controller.js`)).toBeLessThan(295);
     expect(lineCount(CSS)).toBeLessThanOrEqual(1991);
     expect(readdirSync(path.join(repoRoot, CONTENT)).filter((file) => file.endsWith('.js'))).toHaveLength(10);
-    expect(readdirSync(path.join(repoRoot, POPOVER))).toHaveLength(6); // five modules + README
+    expect(readdirSync(path.join(repoRoot, POPOVER))).toHaveLength(11); // ten modules + README
     expect(lineCount(TEST)).toBeLessThanOrEqual(400);
   });
 });

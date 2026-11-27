@@ -13,8 +13,8 @@ const CSS = 'src/desktop/renderer/shell/shell.css';
 const POPOVER = 'src/desktop/renderer/shell/content/popover/';
 const CONTENT = 'src/desktop/renderer/shell/content';
 const TEST = 'tests/unit/t0041-popover-focus-color-scroll.test.ts';
+const OWNER = 't0041';
 
-/** Minimal DOM with querySelector/closest/remove and activeElement recording — no jsdom. */
 class FakeNode {
   attrs: Record<string, string> = {};
   children: FakeNode[] = [];
@@ -27,7 +27,6 @@ class FakeNode {
   removed = false;
   isConnected = true;
   focusCount = 0;
-
   getAttribute(name: string): string | null { return this.attrs[name] ?? null; }
   setAttribute(name: string, value: string): void { this.attrs[name] = value; }
   removeAttribute(name: string): void { delete this.attrs[name]; }
@@ -50,7 +49,6 @@ class FakeNode {
     if (this.parent) this.parent.children = this.parent.children.filter((child) => child !== this);
   }
   focus(): void { this.focusCount += 1; (globalThis as any).document.activeElement = this; }
-
   set innerHTML(value: string) {
     this.markup = value;
     this.children = [];
@@ -73,7 +71,6 @@ class FakeNode {
   }
   get innerHTML(): string { return this.markup; }
   get firstElementChild(): FakeNode | null { return this.children[0] ?? null; }
-
   private findIn(selector: string, nodes: FakeNode[]): FakeNode | null {
     const id = selector.match(/^\[data-testid="([^"]+)"\]$/)?.[1];
     for (const node of nodes) {
@@ -83,9 +80,7 @@ class FakeNode {
     }
     return null;
   }
-  querySelector(selector: string): FakeNode | null {
-    return this.findIn(selector, this.children);
-  }
+  querySelector(selector: string): FakeNode | null { return this.findIn(selector, this.children); }
   closest(selector: string): FakeNode | null {
     let node: FakeNode | null = this;
     while (node) {
@@ -104,6 +99,7 @@ class FakeNode {
 }
 
 const TOOL = { id: 'primitive.read', name: 'read', verification: 'declared' };
+const OTHER = { id: 'primitive.write', name: 'write' };
 const saved: Record<string, any> = {};
 let documentFake: any;
 let winListeners: Map<string, Array<(event: any) => void>>;
@@ -111,8 +107,19 @@ let winListeners: Map<string, Array<(event: any) => void>>;
 const fireWindow = (type: string, event: any = {}): void => {
   for (const fn of [...(winListeners.get(type) ?? [])]) fn({ type, ...event });
 };
-const headOf = (ctrl: ReturnType<typeof createPopoverController>): FakeNode => {
-  const head = (ctrl as any).node?.querySelector?.('[data-testid="cvn-head"]');
+type Ctrl = ReturnType<typeof createPopoverController>;
+const openClick = (ctrl: Ctrl, tool: any = TOOL, trigger: any = new FakeNode()): string => {
+  const result = ctrl.open({ toolId: tool.id, tool, trigger, intent: 'click', ownerId: OWNER });
+  if (!result.ok || !result.id) throw new Error(`open failed: ${result.reason}`);
+  return result.id;
+};
+const openHover = (ctrl: Ctrl, tool: any = TOOL, trigger: any = new FakeNode()): string => {
+  const result = ctrl.open({ toolId: tool.id, tool, trigger, intent: 'hover', ownerId: OWNER });
+  if (!result.ok || !result.id) throw new Error(`open failed: ${result.reason}`);
+  return result.id;
+};
+const headOf = (ctrl: Ctrl, id: string): FakeNode => {
+  const head = ctrl.nodeOf(id)?.querySelector?.('[data-testid="cvn-head"]') as FakeNode | null;
   if (!head) throw new Error('header handle missing');
   return head;
 };
@@ -148,40 +155,40 @@ afterEach(() => {
   for (const key of ['document', 'window', 'Element']) (globalThis as any)[key] = saved[key];
 });
 
-describe('T-0041 / ADR §7.2 focus ownership', () => {
-  it('click-open focuses the header handle; hover-open does not steal focus', () => {
+describe('T-0041 / ADR §7.2 per-record focus ownership', () => {
+  it('click-open focuses the header handle of that record; hover-open does not steal focus', () => {
     const trigger = new FakeNode();
     documentFake.activeElement = trigger;
     const clicked = createPopoverController();
-    clicked.show(TOOL, trigger, false);
-    expect(documentFake.activeElement).toBe(headOf(clicked));
-    expect(headOf(clicked).focusCount).toBe(1);
+    const clickedId = openClick(clicked, TOOL, trigger);
+    expect(documentFake.activeElement).toBe(headOf(clicked, clickedId));
+    expect(headOf(clicked, clickedId).focusCount).toBe(1);
     expect(trigger.focusCount).toBe(0);
 
     const hoverTrigger = new FakeNode();
     documentFake.activeElement = hoverTrigger;
     const hovered = createPopoverController();
-    hovered.show(TOOL, hoverTrigger, true);
+    const hoverId = openHover(hovered, TOOL, hoverTrigger);
     expect(documentFake.activeElement).toBe(hoverTrigger);
-    expect(headOf(hovered).focusCount).toBe(0);
+    expect(headOf(hovered, hoverId).focusCount).toBe(0);
   });
 
-  it('close returns focus to the triggering element (button and explicit hide)', () => {
+  it('close returns focus to that record\'s triggering element (action and explicit close)', () => {
     const trigger = new FakeNode();
     const ctrl = createPopoverController();
-    ctrl.show(TOOL, trigger, false);
-    expect(documentFake.activeElement).toBe(headOf(ctrl));
+    const id = openClick(ctrl, TOOL, trigger);
+    expect(documentFake.activeElement).toBe(headOf(ctrl, id));
 
     const close = new FakeNode();
     close.attrs['data-popover-action'] = 'close';
-    (ctrl as any).node.emit('click', { target: close });
-    expect(ctrl.state.tool).toBeNull();
+    ctrl.nodeOf(id)!.emit('click', { target: close });
+    expect(ctrl.getRecord(id)).toBeNull();
     expect(documentFake.activeElement).toBe(trigger);
     expect(trigger.focusCount).toBe(1);
 
-    ctrl.show(TOOL, trigger, false);
-    expect(documentFake.activeElement).toBe(headOf(ctrl));
-    ctrl.hide();
+    const again = openClick(ctrl, TOOL, trigger);
+    expect(documentFake.activeElement).toBe(headOf(ctrl, again));
+    ctrl.close(again);
     expect(documentFake.activeElement).toBe(trigger);
     expect(trigger.focusCount).toBe(2);
   });
@@ -191,45 +198,69 @@ describe('T-0041 / ADR §7.2 focus ownership', () => {
     const elsewhere = new FakeNode();
     documentFake.activeElement = elsewhere;
     const ctrl = createPopoverController();
-    ctrl.show(TOOL, trigger, true);
-    ctrl.hide();
+    const id = openHover(ctrl, TOOL, trigger);
+    ctrl.close(id);
     expect(documentFake.activeElement).toBe(elsewhere);
     expect(trigger.focusCount).toBe(0);
   });
 
-  it('pin re-render keeps focus on the header handle', () => {
+  it('pin re-render keeps focus on that record\'s header handle', () => {
     const trigger = new FakeNode();
     const ctrl = createPopoverController();
-    ctrl.show(TOOL, trigger, false);
+    const id = openClick(ctrl, TOOL, trigger);
     const pin = new FakeNode();
     pin.attrs['data-popover-action'] = 'pin';
-    (ctrl as any).node.emit('click', { target: pin });
-    expect(ctrl.state.mode).toBe('pinned');
-    expect(documentFake.activeElement).toBe(headOf(ctrl));
-    expect(headOf(ctrl).focusCount).toBe(1);
+    ctrl.nodeOf(id)!.emit('click', { target: pin });
+    expect(ctrl.getRecord(id)!.state.lifecycle).toBe('pinned');
+    expect(documentFake.activeElement).toBe(headOf(ctrl, id));
+    expect(headOf(ctrl, id).focusCount).toBe(1);
+  });
+
+  it('closing record A never returns focus to record B\'s trigger', () => {
+    const triggerA = new FakeNode();
+    const triggerB = new FakeNode();
+    const ctrl = createPopoverController();
+    const idA = openClick(ctrl, TOOL, triggerA);
+    const idB = openClick(ctrl, OTHER, triggerB);
+    expect(documentFake.activeElement).toBe(headOf(ctrl, idB));
+    ctrl.close(idA);
+    expect(documentFake.activeElement).toBe(headOf(ctrl, idB));
+    expect(triggerA.focusCount).toBe(0);
+    expect(ctrl.ids()).toEqual([idB]);
+  });
+
+  it('a detached trigger is skipped on focus restoration', () => {
+    const trigger = new FakeNode();
+    const ctrl = createPopoverController();
+    const id = openClick(ctrl, TOOL, trigger);
+    const focused = documentFake.activeElement;
+    trigger.isConnected = false;
+    ctrl.close(id);
+    expect(documentFake.activeElement).toBe(focused);
+    expect(trigger.focusCount).toBe(0);
   });
 });
 
-describe('T-0041 / capture-phase scroll exclusion', () => {
-  it('ignores scrolls whose target is inside .cvn-body, but still closes on viewport events', () => {
+describe('T-0041 / capture-phase scroll exclusion and resize re-clamp', () => {
+  it('ignores scrolls inside .cvn-body; outside scroll closes only the active window; resize only re-clamps', () => {
     const ctrl = createPopoverController();
-    ctrl.show(TOOL, new FakeNode(), false);
-    const body = (ctrl as any).node.querySelector('[data-testid="agent-tool-detail-body"]') as FakeNode;
+    const id = openClick(ctrl);
+    const body = ctrl.nodeOf(id)!.querySelector('[data-testid="agent-tool-detail-body"]') as FakeNode;
     expect(body).toBeTruthy();
 
     fireWindow('scroll', { target: body });
-    expect(ctrl.state.tool).not.toBeNull();
+    expect(ctrl.getRecord(id)).not.toBeNull();
     const nested = new FakeNode();
     body.appendChild(nested);
     fireWindow('scroll', { target: nested });
-    expect(ctrl.state.tool).not.toBeNull();
+    expect(ctrl.getRecord(id)).not.toBeNull();
 
     fireWindow('scroll', { target: documentFake });
-    expect(ctrl.state.tool).toBeNull();
+    expect(ctrl.getRecord(id)).toBeNull();
 
-    ctrl.show(TOOL, new FakeNode(), false);
+    const second = openClick(ctrl);
     fireWindow('resize', {});
-    expect(ctrl.state.tool).toBeNull();
+    expect(ctrl.getRecord(second)).not.toBeNull(); // ADR §10.4: resize never closes
   });
 });
 
@@ -258,7 +289,6 @@ describe('T-0044 / Q11 same-color light solid tint (REV-T-0043 design-lead)', ()
     expect(css).toMatch(/focus-visible[^{]*\{[^}]*outline:\s*2px solid var\(--color-focus-ring\)[^}]*outline-offset:\s*2px/);
     expect(css).not.toMatch(/z-index:\s*49/);
     expect(css).not.toContain('cvn-guide');
-    // Motion is opacity/transform only; never a transition on drag position.
     const win = css.match(/\.cvn-win\s*\{[^}]*\}/)?.[0] ?? '';
     expect(win).toMatch(/transition:\s*opacity var\(--dur-fast\)/);
     expect(win).not.toMatch(/transition:[^;]*(left|top|transform)/);
@@ -267,13 +297,14 @@ describe('T-0044 / Q11 same-color light solid tint (REV-T-0043 design-lead)', ()
   });
 });
 
-describe('T-0041 / D-240 budgets survive the fixes', () => {
-  it('modules ≤300, content/.js 10/10, shell.css ≤1995, README five sections, this test ≤400', () => {
-    for (const file of ['geometry.js', 'state.js', 'markup.js', 'controller.js']) {
-      expect(lineCount(`${POPOVER}${file}`)).toBeLessThanOrEqual(300);
-    }
+describe('T-0041 / D-240 budgets survive the multi-window split', () => {
+  it('modules ≤300, controller ≤180, content/.js 10/10, shell.css ≤1991, README five sections, test ≤400', () => {
+    const modules = ['geometry.js', 'state.js', 'markup.js', 'controller.js', 'frame.js',
+      'ids.js', 'registry.js', 'window-node.js', 'interactions.js', 'manager.js'];
+    for (const file of modules) expect(lineCount(`${POPOVER}${file}`)).toBeLessThanOrEqual(300);
+    expect(lineCount(`${POPOVER}controller.js`)).toBeLessThanOrEqual(180);
     expect(readdirSync(path.join(repoRoot, CONTENT)).filter((file) => file.endsWith('.js'))).toHaveLength(10);
-    expect(lineCount(CSS)).toBeLessThanOrEqual(1995);
+    expect(lineCount(CSS)).toBeLessThanOrEqual(1991);
     const readme = read(`${POPOVER}README.md`);
     for (const section of ['职责', '边界', '依赖', '设计取舍', '约束']) {
       expect(readme).toMatch(new RegExp(`^#{1,3}\\s*${section}`, 'm'));

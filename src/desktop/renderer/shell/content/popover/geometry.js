@@ -119,7 +119,7 @@ export function pickColor(used) {
 }
 
 export function cascadeOffset(index) {
-  return WINDOW.CASCADE * (((Math.max(1, n(index)) - 1) % 8));
+  return WINDOW.CASCADE * (((Math.max(1, n(index)) - 1) % 10)); // T-0052: 1..10 -> 0..162, never mod 8
 }
 
 /** Opening position: to the right of the trigger, flipped to its left when there is no room, then clamped. */

@@ -11,6 +11,7 @@ import {
   POPOVER_STATE, HOVER_CLOSE_MS, createPopoverState, effectiveMode, isCloseable, transition, lifecycleWords,
 } from '../../src/desktop/renderer/shell/content/popover/state.js';
 import { popoverMarkup, toolDetailMarkup } from '../../src/desktop/renderer/shell/content/popover/markup.js';
+import { titleIdFor, windowIdFor } from '../../src/desktop/renderer/shell/content/popover/ids.js';
 import * as geometry from '../../src/desktop/renderer/shell/content/popover/geometry.js';
 import * as markup from '../../src/desktop/renderer/shell/content/popover/markup.js';
 
@@ -45,7 +46,8 @@ describe('T-0044 / D-240 canonical z-index map (guide=49 retired)', () => {
   });
 
   it('no guide connector artifact survives in source or CSS (D-237/L13)', () => {
-    for (const file of ['geometry.js', 'state.js', 'markup.js', 'controller.js', 'frame.js']) {
+    for (const file of ['geometry.js', 'state.js', 'markup.js', 'controller.js', 'frame.js',
+      'ids.js', 'registry.js', 'window-node.js', 'interactions.js', 'manager.js']) {
       const src = read(`${POPOVER}${file}`);
       expect(src).not.toContain('guideGeometry');
       expect(src).not.toContain('guidesMarkup');
@@ -100,13 +102,20 @@ describe('T-0040 / drag threshold and viewport clamp (§4)', () => {
       .toEqual({ left: 8, top: 8, width: 384, height: 284 });
   });
 
-  it('cascade and opening position keep the window reachable', () => {
-    expect(cascadeOffset(1)).toBe(0);
-    expect(cascadeOffset(2)).toBe(18);
-    expect(cascadeOffset(9)).toBe(0);
+  it('cascade 1..10 is ten distinct values (no mod-8 overlap) and opening stays reachable', () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(cascadeOffset))
+      .toEqual([0, 18, 36, 54, 72, 90, 108, 126, 144, 162]);
+    expect(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(cascadeOffset)).size).toBe(10);
     expect(openPosition({ right: 500, top: 200 }, size, viewport, 2))
       .toEqual({ left: 526, top: 230, width: 320, height: 160 });
     expect(openPosition({ left: 4900, right: 5000, top: 5000 }, size, viewport, 1).left).toBe(952);
+  });
+
+  it('openPosition gives ten distinct coordinates for slots 1..10 in a large viewport', () => {
+    const big = { width: 3000, height: 2000 };
+    const coords = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((slot) => openPosition({ right: 100, top: 100 }, size, big, slot));
+    expect(new Set(coords.map((point) => `${point.left},${point.top}`)).size).toBe(10);
+    expect(coords[9]).toEqual({ left: 270, top: 274, width: 320, height: 160 });
   });
 });
 
@@ -212,35 +221,67 @@ describe('T-0040 / five-state model (§3)', () => {
     expect(effectiveMode(transition(shown, 'minimize'))).toBe('minimized');
   });
 
-  it('window markup carries dialog semantics, focus handles and the live region', () => {
-    const base = { ...createPopoverState(), tool: { name: 'decision.create' }, color: 'var(--color-highlight)', left: 50, top: 60 };
+  it('window markup carries dialog semantics, a visible ordinal and a unique titleId', () => {
+    const state = { ...createPopoverState(), tool: { name: 'decision.create' }, color: 'var(--color-highlight)', left: 50, top: 60 };
+    const base = { state, id: 'decision.create#2', ordinal: 2, titleId: 'cvn-title-decision-create-2-7', createSeq: 7, windowOrdinal: 2 };
     const html = popoverMarkup(base);
     expect(html).toContain('class="cvn-win"');
+    expect(html).toContain('data-window-id="decision.create#2"');
     expect(html).toContain('data-popover-state="unpinned"');
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-modal="false"');
-    expect(html).toContain('aria-labelledby="cvn-title"');
+    expect(html).toContain('aria-labelledby="cvn-title-decision-create-2-7"');
+    expect(html).toContain('id="cvn-title-decision-create-2-7"');
+    expect(html).toContain('decision.create #2');
     expect(html).toContain('--popover-identity:var(--color-highlight)');
     expect(html).not.toContain('z-index:');
     expect(html).not.toContain('gradient');
     expect(html).not.toContain('cvn-guide');
     expect(html).toContain('tabindex="0"');
-    expect(html).toContain('aria-live="polite"');
+    expect(html).not.toContain('aria-live'); // M6: no per-window live region
+    expect(html).not.toContain('cvn-live');
     expect(html).toContain('data-testid="cvn-resize"');
-    const minimized = popoverMarkup({ ...base, minimized: true });
+    const minimized = popoverMarkup({ ...base, state: { ...state, minimized: true } });
     expect(minimized).toContain('data-popover-state="minimized"');
     expect(minimized).toMatch(/data-testid="cvn-resize"[^>]*hidden/);
-    const pinned = popoverMarkup({ ...base, lifecycle: 'pinned' });
+    const pinned = popoverMarkup({ ...base, state: { ...state, lifecycle: 'pinned' } });
     expect(pinned).toContain('aria-pressed="true"');
     expect(pinned).toContain('cvn-pin is-on');
+  });
+
+  it('ten windows get ten distinct titleIds, each matching its own title node', () => {
+    const ids = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((ordinal) =>
+      titleIdFor(windowIdFor('chorus.task', ordinal), ordinal + 100));
+    expect(new Set(ids).size).toBe(10);
+    for (let index = 0; index < ids.length; index += 1) {
+      const ordinal = index + 1;
+      const html = popoverMarkup({
+        state: { ...createPopoverState(), tool: { name: 'task' } },
+        id: windowIdFor('chorus.task', ordinal),
+        ordinal,
+        titleId: ids[index],
+        createSeq: ordinal + 100,
+        windowOrdinal: ordinal,
+      });
+      expect(html).toContain(`aria-labelledby="${ids[index]}"`);
+      expect(html).toContain(`id="${ids[index]}"`);
+      expect(html).toContain(`task #${ordinal}`);
+      expect(html).not.toContain('id="cvn-title"');
+      expect(html).not.toContain('aria-labelledby="cvn-title"');
+    }
+    expect(read(`${POPOVER}markup.js`)).not.toContain('id="cvn-title"');
+    expect(read(`${POPOVER}markup.js`)).not.toContain('aria-labelledby="cvn-title"');
   });
 });
 
 describe('T-0040 / L12 budgets and file plan (D-240)', () => {
-  it('every popover module is ≤300 lines and the README has five sections', () => {
-    for (const file of ['geometry.js', 'state.js', 'markup.js', 'controller.js', 'frame.js']) {
+  it('every popover module is ≤300 lines, controller net-shrank and the README has five sections', () => {
+    for (const file of ['geometry.js', 'state.js', 'markup.js', 'controller.js', 'frame.js',
+      'ids.js', 'registry.js', 'window-node.js', 'interactions.js', 'manager.js']) {
       expect(lineCount(`${POPOVER}${file}`)).toBeLessThanOrEqual(300);
     }
+    expect(lineCount(`${POPOVER}controller.js`)).toBeLessThan(295);
+    expect(lineCount(`${POPOVER}controller.js`)).toBeLessThanOrEqual(180);
     const readme = read(`${POPOVER}README.md`);
     for (const section of ['职责', '边界', '依赖', '设计取舍', '约束']) {
       expect(readme).toMatch(new RegExp(`^#{1,3}\\s*${section}`, 'm'));
@@ -250,7 +291,7 @@ describe('T-0040 / L12 budgets and file plan (D-240)', () => {
   it('content/ stays at the 10/10 G3 hard limit and shell.css does not grow', () => {
     const directJs = readdirSync(path.join(repoRoot, CONTENT)).filter((file) => file.endsWith('.js'));
     expect(directJs).toHaveLength(10);
-    expect(lineCount(CSS)).toBeLessThanOrEqual(1993);
+    expect(lineCount(CSS)).toBeLessThanOrEqual(1991);
     expect(lineCount(TEST)).toBeLessThanOrEqual(400);
   });
 });
