@@ -83,3 +83,13 @@
 ## 8. 追加纠错（append-only）：§7 行数更正（2026-11-27）
 
 - §7 中 `tests/unit/t0024-agent-tools-display.test.ts` 的「63 行」为陈旧计数，从最终产物重新计数实际为 **67 行**（仍 ≤400）；其余行数（226 / 267 / 1995 / 249）不变，预算结论不变。本节仅更正该事实，不改产品代码、测试、CSS 或任务状态。
+
+## 9. 追加（append-only）：Coverage 迁移逐项交代与残留项（2026-11-27）
+
+> 本节只追加事实、不改写 §1–§8；对应派发 action 1「不得静默丢弃 coverage」。T-0031 / T-0032 仍未标记 complete。
+
+- **基线差额**：`tests/unit/t0024-agent-tools-display.test.ts` 在 HEAD 有 18 个用例，现为 5 个（2 个 D-204..D-220 保留行为原样留存 + 3 个 D-237/L13 移除回归），净减 13；与 §3 自报 1039 用例、本次 `pnpm test` 实测 1026 用例的差额一致。新增 `t0031-agent-tools-ui.test.ts` 21 个用例；`t0029-agent-bindings.test.ts` 21 个用例为 M1 resolver 基线，未在本次改动中删减。
+- **已定向到权威模块（行为仍有效）**：四态互斥/unknown≠none → `t0031`「four states are mutually exclusive and there is no fifth state」；PRESENT/显式 none/失败的数字语义 → `t0031`「D-234 count semantics」与「explicit-none is Tools.0.0；unknown and failed carry no numeric count」；非 present 态无 `data-tool-id` → `t0031`「never emits clickable tool items in a non-present state」；详情只读无审批/调用/派发 → `t0031`「the detail body is read-only」；portal/teardown → `t0031`「single process-level portal that survives pane teardown」与 pane wiring 用例；opaque/fixed/z-index 42 → `t0031` CSS pin 用例；行预算 → `t0031`「line budgets」（CSS 上限从 1998 收紧到 1995）。
+- **随角色自持模型退役（旧签名不再有对应行为，非静默丢弃）**：`resolveToolsView(tools, loadState)` / `agentToolsMarkup(tools)` / `toolDetailFields()` 的「调用方直接传 declared 数组」入口随 `agent-tools.js` 删除；现行入口为 `buildToolsView(agentId, { store, registry, loadState })` + `agentToolsUiMarkup(view, registry)` + `toolDetailMarkup(tool)`，数据只来自权威 `team/agent-bindings.json` 与 `team/tools.json`。旧「name 缺失退化 stable id」与「详情 5 字段齐全」的字面断言不再针对独立 `toolDetailFields()` 导出；等价字段仍由 `toolDetailMarkup` 的 `shown()` 给出（`未记录`），但无逐字 pin。
+- **未逐字移植的弱覆盖（如实披露，不声称等价）**：`未声明可调用 tools` 精确串、`thinking/计划` 禁词、`<script>` 转义精确串、`Overview panel only` 放置顺序四项未在新测试中逐字复现；对应行为仍存在于 `agent-tools-ui.js` / `agent-detail-content.js` 源码，且有较宽的同类断言（非 present 无按钮、只读详情、单次挂载、CSS pin）。逐字恢复属独立加测，不在本次写域裁决内。
+- **残留注释（已上报 Lead 并排队）**：`src/desktop/renderer/shell/content/agent-bindings.js:15` 仍有历史注释 `mirrors agent-tools.js TOOL_STATE`；无运行时 import，不构成兼容 shim 或双语义，且该文件不在 T-0031/T-0032 写域。Lead 已以 `a5997a7 chore(tasks): queue stale lineage comment rewrite` 排队独立改写；本提交不动该文件。
