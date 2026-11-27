@@ -1,0 +1,32 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0049",
+  "decisions": ["D-248", "D-249"],
+  "status": "dev-review-approved-other-reviews-pending",
+  "implementation": { "commit": "a8e6fcc", "type": "registry-and-design-only" },
+  "r1Gates": {
+    "pnpm test": "1100 pass",
+    "pnpm typecheck": "exit 0",
+    "pnpm build": "exit 0",
+    "pnpm check": "exit 0; 24 pre-existing WARN only",
+    "schema": "chorus/tool-registry/v2 additive by D-249"
+  },
+  "machineChecks": {
+    "tools": 13,
+    "usage": 13,
+    "declared": 13,
+    "fieldContract": 5,
+    "immutableSixTupleDiff": 0,
+    "usagePrefixOk": 13,
+    "usageSuffixOk": 13,
+    "basisOk": 13
+  },
+  "confirmedByDevReview": [
+    "declared fields only",
+    "no runtime claim",
+    "no agent-bindings source",
+    "no product code",
+    "R1 gates reproduced in dispatch log and decision index"
+  ],
+  "note": "Design-lead and visual-designer reviews pending; rendering implementation and L5/L6 remain outstanding."
+}

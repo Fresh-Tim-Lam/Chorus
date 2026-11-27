@@ -130,7 +130,8 @@
 | [`AGENT-UI-ANNOTATIONS-001/t0045-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0045-review-gate.json) | T-0045 hover bug 修复与核验删除评审通过 | D-244/D-245 | reviews complete / L5+L6 pending |
 | [`AGENT-UI-ANNOTATIONS-001/t0046-adr0030-verify-control-supersede.md`](AGENT-UI-ANNOTATIONS-001/t0046-adr0030-verify-control-supersede.md) | ADR-0030 核验保留口径 supersede | D-245 | synced |
 | [`AGENT-UI-ANNOTATIONS-001/t0048-multiwindow-design.md`](AGENT-UI-ANNOTATIONS-001/t0048-multiwindow-design.md) | D-247 多窗口管理器设计 | D-247 | design draft / 待评审 |
-| [`AGENT-UI-ANNOTATIONS-001/t0049-tool-detail-fields.md`](AGENT-UI-ANNOTATIONS-001/t0049-tool-detail-fields.md) | tools.json 声明详情字段与 R1 证据 | D-248/D-249 | R1 gates green / 待评审 |
+| [`AGENT-UI-ANNOTATIONS-001/t0049-tool-detail-fields.md`](AGENT-UI-ANNOTATIONS-001/t0049-tool-detail-fields.md) | tools.json 声明详情字段与 R1 证据 | D-248/D-249 | R1 gates green / dev approved |
+| [`AGENT-UI-ANNOTATIONS-001/t0049-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0049-review-gate.json) | T-0049 门禁输出与 dev-review 汇总 | D-248/D-249 | other reviews pending |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |
 
