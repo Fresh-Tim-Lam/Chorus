@@ -1174,3 +1174,4 @@
 {"ts":"2026-11-27T11:32:47.1522560Z","actor":"lead","phase":"lead-spawn","target":"dev-reviewer","task":"T-0060","mode":"mechanical","desc":"Narrow recheck D-258 B3-B5 ADR implementation preconditions"}
 {"ts":"2026-11-27T11:36:26.7719840Z","actor":"lead","phase":"lead-verdict","target":"dev-reviewer","task":"T-0060","verdict":"approve","evidence":[".chorus/reviews/REV-T-0060-dev-reviewer.md"],"desc":"D-258 B3-B5 implementation preconditions approved"}
 {"ts":"2026-11-27T11:36:26.7840041Z","actor":"lead","phase":"lead-spawn","target":"dev-implementer","task":"T-0061","mode":"standard","desc":"Implement accordion tools UI and group capability derivation"}
+{"ts":"2026-11-27T11:40:25.6632065Z","actor":"lead","phase":"lead-verdict","target":"dev-implementer","task":"T-0061","verdict":"dispatch-failed","desc":"Subagent failed without closing message; no commits or target write-scope diffs found; retry required"}
