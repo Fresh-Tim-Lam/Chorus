@@ -54,7 +54,7 @@ export function accordionMarkup(groups, registry, state) {
     const controls = `agent-tools-region-${index}`;
     const open = expandedGroupId === group.id;
     const count = group.leaves.length;
-    return `<button class="agent-tool-item" type="button" data-testid="agent-tool-group" data-tool-group="${id}" aria-label="${name}，${count} 项" aria-expanded="${open}" aria-controls="${controls}"><span class="agent-tool-name">${name}</span><span class="agent-tool-badge" aria-hidden="true">${count} 项</span></button>`
+    return `<button class="agent-tool-item" type="button" data-testid="agent-tool-group" data-tool-group="${id}" aria-label="${name}，${count} 项" aria-expanded="${open}" aria-controls="${controls}"><span class="agent-tool-name">${name}</span><span class="agent-tool-badge" aria-hidden="true">${count}</span></button>`
       + `<div id="${controls}" class="agent-tool-region" data-tool-region="${id}" role="group" aria-label="${name} 的内部工具"${open ? '' : ' hidden'}>${groupItemsMarkup(group, registry)}</div>`;
   });
   return `<div class="agent-tool-buttons" data-testid="agent-tool-buttons">${parts.join('')}</div>`;

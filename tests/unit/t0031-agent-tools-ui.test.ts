@@ -284,6 +284,9 @@ describe('T-0061 / D-256 accordion state, aria and focus (R35)', () => {
     expect(markup).not.toContain('aria-expanded="true"');
     expect(markup).toContain('aria-label="evidence，2 项"');
     expect(markup).toContain('aria-label="task，1 项"');
+    // D-260: visible badge is numeric only; the full readable count stays in aria-label.
+    expect(markup).toContain('<span class="agent-tool-badge" aria-hidden="true">2</span>');
+    expect(markup).not.toMatch(/class="agent-tool-badge"[^>]*>\d+\s*项/);
     expect((markup.match(/class="agent-tool-region"/g) ?? []).length).toBe(2);
     expect((markup.match(/ hidden>/g) ?? []).length).toBe(2);
     expect(markup).toContain('id="agent-tools-region-1"');
@@ -362,6 +365,12 @@ describe('T-0031 / wiring, CSS and line budgets (L12)', () => {
     for (const stale of ['agent-tools-columns', 'agent-tools-left', 'agent-tools-right']) expect(css).not.toContain(stale);
     expect(css).toContain('.agent-tool-region[hidden] { display: none; }');
     expect(css).toContain('.agent-tool-badge');
+    // D-259: the semantic region carries no border/background/indentation/standalone margin.
+    expect(css).toMatch(/\.agent-tool-region\s*\{\s*margin:\s*0;\s*padding:\s*0;\s*border:\s*0;\s*\}/);
+    expect(css).not.toMatch(/\.agent-tool-region\s*\{[^}]*(border-left|padding-left|background)/);
+    // D-260: numeric corner badge, not a text pill.
+    expect(css).toMatch(/\.agent-tool-badge\s*\{[^}]*position:\s*absolute[^}]*\}/);
+    expect(css).not.toMatch(/\.agent-tool-badge\s*\{[^}]*margin-left/);
     expect(css).toMatch(/\.cvn-win\s*\{[^}]*position:\s*fixed[^}]*z-index:\s*50[^}]*width:\s*calc\(var\(--space-12\)\s*\*\s*10\)/);
     expect(css).toMatch(/\.cvn-win\[data-dragging="true"\]\s*\{[^}]*z-index:\s*60/);
     expect(css).not.toMatch(/z-index:\s*49/); // guide band retired (ADR §15.2)
