@@ -1195,3 +1195,4 @@
 {"ts":"2026-11-27T13:47:32.0618497Z","actor":"lead","phase":"lead-spawn","target":"dev-reviewer","task":"T-0063","mode":"mechanical","desc":"Review T-0063 inline expanded tools and group/tool color distinction af41693"}
 {"ts":"2026-11-27T13:47:32.0754012Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0063","mode":"mechanical","desc":"Review T-0063 inline expanded tools and group/tool color distinction af41693"}
 {"ts":"2026-11-27T13:47:32.0764021Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0063","mode":"mechanical","desc":"Review T-0063 inline expanded tools and group/tool color distinction af41693"}
+{"ts":"2026-11-27T13:50:06.7111623Z","actor":"lead","phase":"lead-verdict","target":"user","desc":"User corrected dispatch policy: reuse standing specialist team instead of spawning new subagents; D-263 recorded"}
