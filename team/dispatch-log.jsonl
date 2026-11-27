@@ -1056,3 +1056,4 @@
 {"ts":"2026-11-27T03:57:49.9045521Z","actor":"lead","phase":"lead-verdict","target":"dev-reviewer","task":"T-0036","verdict":"request-changes","evidence":[".chorus/reviews/REV-T-0036-dev-reviewer.md"],"desc":"B1/B2/B3 NO-GO accepted; D-240 file plan and z-index map decided"}
 {"ts":"2026-11-27T03:57:49.9170558Z","actor":"lead","phase":"message","target":"lead","desc":"T-0039 is a duplicate of T-0038 created by command retry mistake; not dispatched, T-0038 is canonical"}
 {"ts":"2026-11-27T03:57:49.9180625Z","actor":"lead","phase":"message","target":"lead","task":"T-0038","desc":"T-0038 queued behind T-0037 to avoid concurrent edits to ADR-0030"}
+{"ts":"2026-11-27T03:59:41.6768548Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0038","mode":"mechanical","desc":"Append D-240 file plan and z-index map to ADR-0030 after T-0037 completed"}
