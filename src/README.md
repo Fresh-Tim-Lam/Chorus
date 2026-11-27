@@ -15,6 +15,7 @@
 | [`document/`](document/README.md) | 文档编译/预览能力：格式无关 AST、Markdown 适配器、安全 HTML、源码范围映射 | 首版（Markdown 子集） |
 | [`contracts/`](contracts/README.md) | 跨模块 DTO/协议/纯校验（B2 已迁入 daemon-api 与 decision） | 部分实现（B2） |
 | [`team/`](team/README.md) | 团队编制、生态位、派发不变量与路由 | 骨架 |
+| [`team-bindings/`](team-bindings/README.md) | per-agent 绑定写入器：校验 / 原子写入 / 审计 / 回滚（T-0035 / D-238） | 已实现（API；验收 L5/L6 待办） |
 | [`tasks/`](tasks/README.md) | 任务板、就绪、CAS 认领、写域、证据 | 部分实现（task-board） |
 | [`mechanisms/`](mechanisms/README.md) | M1–M6 状态机、开关、失效条件、健康检查 | 骨架 |
 | [`metrics/`](metrics/README.md) | 事件日志、G 指标计算、基线、窗口切片 | 部分实现（event-log；指标在 benchmarks） |

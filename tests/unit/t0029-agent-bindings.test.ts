@@ -51,10 +51,11 @@ describe('T-0029 / D-233 authoritative store schema', () => {
   });
 
   it('fabricates no agent, no approval and no runtime-verified claim', () => {
-    expect(Object.keys(store.agents)).toHaveLength(0);
+    // T-0035 / D-238 superseded the original zero-binding starting state with 12 approved per-agent bindings.
+    expect(Object.keys(store.agents)).toHaveLength(12);
     expect(store.verification.fabricatedApproval).toBe(false);
     expect(store.verification.registryTools).toBe('declared-not-runtime-verified');
-    expect(store.verification.bindings).toContain('zero-agent-bindings-zero-approvals');
+    expect(store.verification.bindings).toContain('12-agent-bindings-9-approvals-not-runtime-verified');
     // A field whose exact value is "runtime-verified" would be a claim; negations/prose are not.
     const hasRuntimeClaim = (value: any): boolean => {
       if (typeof value === 'string') return value === 'runtime-verified';
@@ -132,7 +133,8 @@ describe('T-0029 / R21.2 all six reason codes', () => {
   });
 
   it('BINDING_ABSENT (unknown): authoritative store has no entry for a real agent', () => {
-    for (const id of ['lead', 'dev-implementer', 'dev-reviewer', 'agent.example.lead-01']) {
+    // D-238 bound those three real ids; only never-bound ids remain BINDING_ABSENT.
+    for (const id of ['agent.fixture.unbound', 'agent.example.lead-01']) {
       const view = resolveAgentBindings({ agent: { id }, store, registry });
       expect(view.state).toBe(BINDING_STATE.UNKNOWN);
       expect(view.reason).toBe(REASON_CODE.BINDING_ABSENT);

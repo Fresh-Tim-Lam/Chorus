@@ -30,6 +30,7 @@
 - `t0023-n1-js-ratchet-fix.md`：dev-review N1（JS 269→300 棘轮偏差）的拆分修复证据——D-220 职责迁到 `history-hover-detail.js`、内容文件回到 268 行、哈希/行数/门禁与不 rebaseline 声明（T-0023 仍未 complete）；
 - `t0018-hide-declared-edges.md`：T-0018 按 D-216 隐藏概览 `detail-edges` 入边/出边的实现证据——行数/哈希、隐藏非否定的行为核对、门禁与未决风险（T-0018 未 complete）；
 - `t0024-agent-tools-display.md`：T-0024 按 D-217/D-218 在概览渲染 tools 四态、点击真实工具打开只读悬浮详情窗的实现证据——字段来源、无伪造纪律、门禁与未决风险（替代 T-0019；T-0024 未标记 complete）；
+- `t0035-bindings-writer.md`：T-0035 / D-238 通过 bindings writer API 落 12-agent 矩阵与高风险批准的实现证据——校验/审批/原子写/审计/回滚契约、门禁自报与未决风险（append-only；T-0035 未 complete）；
 - 本 README：索引。
 
 ## 边界

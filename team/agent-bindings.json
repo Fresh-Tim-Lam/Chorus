@@ -1,23 +1,32 @@
 {
   "schema": "chorus/agent-bindings/v1",
-  "status": "authoritative-store-materialized-zero-bindings-zero-approvals",
-  "basis": ["D-233", "ADR-0029 R17", "T-0028 design-review-gate m1Preconditions"],
-  "task": "T-0029",
-  "date": "2026-11-26",
+  "status": "authoritative-store-materialized-12-agent-bindings-9-approvals",
+  "basis": [
+    "D-233",
+    "D-238",
+    "ADR-0029 R17",
+    "T-0028 design-review-gate m1Preconditions"
+  ],
+  "task": "T-0035",
+  "date": "2026-11-27",
   "designRef": "docs/design/0029-tool-registry.md",
   "registryRef": "team/tools.json",
   "bindingKey": "agent.id",
   "materialized": true,
   "authority": {
     "scope": "authoritative-per-agent-bindings",
-    "centralized": ["programmatic-write", "audit", "rollback"],
+    "centralized": [
+      "programmatic-write",
+      "audit",
+      "rollback"
+    ],
     "supersedes": [
       "team/tools.json#agentBindings (illustrative placeholder only; not authoritative)",
       "team/tools.json#roleBindings (template illustration only; not authoritative)",
       "team/roles/manifest.json roles.*.toolIds (default/composition template only; not authoritative)"
     ],
     "basis": "D-233 / ADR-0029 R17 (closes Q15)",
-    "note": "这是 per-agent 权威绑定的唯一落点，按 agent.id 精确键控。role 模板与本文件之外的示意数据都不具权威性，也不得覆盖任何 agent 自身绑定。文件已创建（materialized=true）但 agents 为空：真实 agent 在此落 unknown + BINDING_ABSENT，绝不落 explicit-none。"
+    "note": "这是 per-agent 权威绑定的唯一落点，按 agent.id 精确键控；12 个 agent 的绑定由 src/team-bindings/writer.ts 依 D-238 程序化写入。role 模板与本文件之外的示意数据不具权威性，也不得覆盖任何 agent 自身绑定。"
   },
   "owner": {
     "maintainer": "Lead",
@@ -37,16 +46,22 @@
     },
     "approvalGranularity": "per-resolved-fine-item-not-per-group",
     "groupBindingRule": "绑定粗组（granularity=group）时，审批要求从其 expandsTo 展开子项派生；任一高风险子项未获批 → unknown + BINDING_NOT_APPROVED；已撤销 → unknown + BINDING_REVOKED；不静默放行（R21.3 / N1）",
-    "note": "此块是条目契约说明；下方 agents 为空，未materialize任何具体 agent entry、工具 id 引用或批准记录。"
+    "note": "本块是条目契约说明；下方 agents 由 D-238 写入 12 条，高风险细项以 D-238 为 decisionRef 记录用户提供批准，低/中风险细项不生成批准记录。"
   },
   "writeAuditRollback": {
-    "entryPoint": "team/agent-bindings.json（本文件）— 唯一集中入口",
-    "write": "仅在绑定时高风险审批已记录（D-230/R11）后程序化写入：原子替换 agents[agent.id]，写入前校验 toolIds 全部能在 team/tools.json 按 id 精确解析；不得臆造工具 id、role、批准状态或 decisionRef；不把任何条目的 verification 提升为 runtime-verified。",
+    "entryPoint": "src/team-bindings/writer.ts（writeAgentBinding / applyApprovedMatrix / rollbackAgentBinding）— 唯一程序化入口，写入 team/agent-bindings.json",
+    "write": "仅在 toolIds 全部按 id 精确解析为 fine/atomic 细项、且所有高风险细项的绑定时用户审批已记录（decisionRef=D-238）后，按 agent.id 原子写入；不臆造工具 id、批准或 role 权威，不提升 verification。",
     "audit": "每次写入（含回滚）追加一条审计记录：{ ts, actor, agentId, action: 'write'|'rollback', toolIds, decisionRef, sha256 }；追加不改写，纠错用新条目 + supersede（不变量 L10 / AGENTS.md §6）。",
     "rollback": "经同一集中入口按审计条目恢复 agents[agent.id] 上一版本，并追加一条 rollback 审计；不删除决策、证据、constraint 或 L10 审计记录。",
     "appendOnlyAudit": true,
     "centralized": true,
-    "neverDelete": ["decision records", "evidence records", "constraint records", "invariant L10 audit", "superseded history (supersede only)"],
+    "neverDelete": [
+      "decision records",
+      "evidence records",
+      "constraint records",
+      "invariant L10 audit",
+      "superseded history (supersede only)"
+    ],
     "boundedRetention": {
       "basis": "D-235 / ADR-0029 R19（proposal，pending final user confirmation）",
       "status": "explicit-open-parameter",
@@ -61,10 +76,865 @@
   },
   "verification": {
     "registryTools": "declared-not-runtime-verified",
-    "bindings": "declared-zero-agent-bindings-zero-approvals",
+    "bindings": "declared-12-agent-bindings-9-approvals-not-runtime-verified",
     "fabricatedApproval": false,
-    "note": "权威 store 已建立，但未登记任何真实 agent、未记录任何批准；不得据此声称某 agent 已绑定、已批准或工具 runtime-verified。L5 真实 GUI 与 L6 用户点检未做，T-0024 关闭按 D-222 仍无效。"
+    "note": "权威 store 已含 D-238 批准的 12 个 agent 绑定与 9 条高风险批准；所有 tools 仍为 declared，未 runtime-verified。L5 真实 GUI 与 L6 用户点检未做，T-0035 未标记 complete。"
   },
-  "agents": {},
-  "note": "T-0029（M1 foundation）：建立权威 per-agent store 与只读 resolver 的数据契约。文件存在但 agents={}，任何真实 agent 解析为 unknown + BINDING_ABSENT，而非 explicit-none；这是 D-233/R17 + T-0028 gate『do not treat absent store as explicit-none / no fabricated approval』的落地。本文件不是 UI、计数、悬浮窗或审批流实现；Q20/Q21/Q22/Q23 仍为开放参数。"
+  "agents": {
+    "lead": {
+      "toolIds": [
+        "primitive.read",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.evidence.append",
+        "chorus.decision.create",
+        "chorus.decision.wait",
+        "chorus.task.create",
+        "chorus.task.claim"
+      ],
+      "bindingSource": "agent",
+      "approvals": {
+        "chorus.decision.create": {
+          "state": "approved",
+          "decisionRef": "D-238",
+          "ts": "2026-11-27T03:16:33.079Z"
+        },
+        "chorus.task.create": {
+          "state": "approved",
+          "decisionRef": "D-238",
+          "ts": "2026-11-27T03:16:33.079Z"
+        },
+        "chorus.task.claim": {
+          "state": "approved",
+          "decisionRef": "D-238",
+          "ts": "2026-11-27T03:16:33.079Z"
+        }
+      }
+    },
+    "dev-implementer": {
+      "toolIds": [
+        "primitive.read",
+        "primitive.write",
+        "primitive.edit",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.evidence.append",
+        "chorus.task.create",
+        "chorus.task.claim"
+      ],
+      "bindingSource": "agent",
+      "approvals": {
+        "chorus.task.create": {
+          "state": "approved",
+          "decisionRef": "D-238",
+          "ts": "2026-11-27T03:16:33.079Z"
+        },
+        "chorus.task.claim": {
+          "state": "approved",
+          "decisionRef": "D-238",
+          "ts": "2026-11-27T03:16:33.079Z"
+        }
+      }
+    },
+    "dev-reviewer": {
+      "toolIds": [
+        "primitive.read",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.decision.wait"
+      ],
+      "bindingSource": "agent"
+    },
+    "docs-curator": {
+      "toolIds": [
+        "primitive.read",
+        "primitive.write",
+        "primitive.edit",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.evidence.append"
+      ],
+      "bindingSource": "agent"
+    },
+    "design-lead": {
+      "toolIds": [
+        "primitive.read",
+        "primitive.grep",
+        "chorus.evidence.read"
+      ],
+      "bindingSource": "agent"
+    },
+    "visual-designer": {
+      "toolIds": [
+        "primitive.read",
+        "primitive.grep",
+        "chorus.evidence.read"
+      ],
+      "bindingSource": "agent"
+    },
+    "todo-curator": {
+      "toolIds": [
+        "primitive.read",
+        "primitive.write",
+        "primitive.edit",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.evidence.append",
+        "chorus.decision.create",
+        "chorus.decision.wait"
+      ],
+      "bindingSource": "agent",
+      "approvals": {
+        "chorus.decision.create": {
+          "state": "approved",
+          "decisionRef": "D-238",
+          "ts": "2026-11-27T03:16:33.079Z"
+        }
+      }
+    },
+    "slow-leader": {
+      "toolIds": [
+        "primitive.read",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.decision.wait"
+      ],
+      "bindingSource": "agent"
+    },
+    "markdown-porter": {
+      "toolIds": [
+        "primitive.read",
+        "primitive.write",
+        "primitive.edit",
+        "primitive.grep",
+        "chorus.evidence.read"
+      ],
+      "bindingSource": "agent"
+    },
+    "team-architect": {
+      "toolIds": [
+        "primitive.read",
+        "primitive.write",
+        "primitive.edit",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.evidence.append",
+        "chorus.decision.create",
+        "chorus.decision.wait",
+        "chorus.task.create",
+        "chorus.task.claim"
+      ],
+      "bindingSource": "agent",
+      "approvals": {
+        "chorus.decision.create": {
+          "state": "approved",
+          "decisionRef": "D-238",
+          "ts": "2026-11-27T03:16:33.079Z"
+        },
+        "chorus.task.create": {
+          "state": "approved",
+          "decisionRef": "D-238",
+          "ts": "2026-11-27T03:16:33.079Z"
+        },
+        "chorus.task.claim": {
+          "state": "approved",
+          "decisionRef": "D-238",
+          "ts": "2026-11-27T03:16:33.079Z"
+        }
+      }
+    },
+    "product-architect": {
+      "toolIds": [
+        "primitive.read",
+        "primitive.write",
+        "primitive.edit",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.evidence.append",
+        "chorus.decision.wait"
+      ],
+      "bindingSource": "agent"
+    },
+    "open-source-researcher": {
+      "toolIds": [
+        "primitive.read",
+        "primitive.grep",
+        "chorus.evidence.read"
+      ],
+      "bindingSource": "agent"
+    }
+  },
+  "note": "T-0035 依 D-238 通过 bindings writer API 落 12 个 agent 的权威 per-agent 绑定与审计链（含回滚快照）。D-233/R17 的零绑定起点已被本轮真实绑定革命式替换，无兼容 shim、无双语义。本文件不是 UI、计数、悬浮窗或审批流实现；Q20/Q21/Q22/Q23 仍为开放参数。",
+  "audit": [
+    {
+      "ts": "2026-11-27T03:22:23.039Z",
+      "actor": "dev-implementer",
+      "agentId": "lead",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.evidence.append",
+        "chorus.decision.create",
+        "chorus.decision.wait",
+        "chorus.task.create",
+        "chorus.task.claim"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "5072b4e42b105066555cb7dd08f39d454779cb32cf3c66d0a5b3fcdaaa13256e"
+    },
+    {
+      "ts": "2026-11-27T03:22:23.042Z",
+      "actor": "dev-implementer",
+      "agentId": "dev-implementer",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.write",
+        "primitive.edit",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.evidence.append",
+        "chorus.task.create",
+        "chorus.task.claim"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "9aae1d7fe81a09155cb1a3fe74659e5a1353247097fe5cdc144c6d785275f0e0"
+    },
+    {
+      "ts": "2026-11-27T03:22:23.044Z",
+      "actor": "dev-implementer",
+      "agentId": "dev-reviewer",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.decision.wait"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "bef6bc3ed4b4e1139731c4a7e1c76259f43346e0a461d740f103041f7f2cbcf9"
+    },
+    {
+      "ts": "2026-11-27T03:22:23.046Z",
+      "actor": "dev-implementer",
+      "agentId": "docs-curator",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.write",
+        "primitive.edit",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.evidence.append"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "659bb9aa46e2d365a4ef068b26536ae504bda297ab21b4c4ef9f2d66f1ddc1b4"
+    },
+    {
+      "ts": "2026-11-27T03:22:23.048Z",
+      "actor": "dev-implementer",
+      "agentId": "design-lead",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.grep",
+        "chorus.evidence.read"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "66af7b5f86c4721581654f8e3627baa34ec2e3ce65a364d15a0ab38e372fb673"
+    },
+    {
+      "ts": "2026-11-27T03:22:23.049Z",
+      "actor": "dev-implementer",
+      "agentId": "visual-designer",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.grep",
+        "chorus.evidence.read"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "baf4119650e63aaa45897fe3075f26bc08a9cebacb89f43930cdf595b2c92279"
+    },
+    {
+      "ts": "2026-11-27T03:22:23.051Z",
+      "actor": "dev-implementer",
+      "agentId": "todo-curator",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.write",
+        "primitive.edit",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.evidence.append",
+        "chorus.decision.create",
+        "chorus.decision.wait"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "d300bf76f6a22c13b95f780122ba1ed7fcbd46a5ec8b2dd723eafdcd65c762ff"
+    },
+    {
+      "ts": "2026-11-27T03:22:23.053Z",
+      "actor": "dev-implementer",
+      "agentId": "slow-leader",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.decision.wait"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "fb88cd3831442323d798a2f411b507df14806e114e1c4760924ed9daa880e761"
+    },
+    {
+      "ts": "2026-11-27T03:22:23.055Z",
+      "actor": "dev-implementer",
+      "agentId": "markdown-porter",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.write",
+        "primitive.edit",
+        "primitive.grep",
+        "chorus.evidence.read"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "acd469207997e343837133839f3bfd0e3abb82dea2efd050b6ef9fe71e66ce4d"
+    },
+    {
+      "ts": "2026-11-27T03:22:23.057Z",
+      "actor": "dev-implementer",
+      "agentId": "team-architect",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.write",
+        "primitive.edit",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.evidence.append",
+        "chorus.decision.create",
+        "chorus.decision.wait",
+        "chorus.task.create",
+        "chorus.task.claim"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "d7348a6e5a8dfd738360958dc6049cdfd5ea982c9e63b3a47859a42664f84400"
+    },
+    {
+      "ts": "2026-11-27T03:22:23.058Z",
+      "actor": "dev-implementer",
+      "agentId": "product-architect",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.write",
+        "primitive.edit",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.evidence.append",
+        "chorus.decision.wait"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "ed83168c222e5d3b7a04bd34e64274ced81143a8a98c4fef111e238883a21d8a"
+    },
+    {
+      "ts": "2026-11-27T03:22:23.060Z",
+      "actor": "dev-implementer",
+      "agentId": "open-source-researcher",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.grep",
+        "chorus.evidence.read"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "e0887255477783c4ba815e56394df4b5d30d846df6da65bd2880f61b5c374187"
+    },
+    {
+      "ts": "2026-11-27T03:23:13.880Z",
+      "actor": "dev-implementer",
+      "agentId": "lead",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.evidence.append",
+        "chorus.decision.create",
+        "chorus.decision.wait",
+        "chorus.task.create",
+        "chorus.task.claim"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "e0887255477783c4ba815e56394df4b5d30d846df6da65bd2880f61b5c374187"
+    },
+    {
+      "ts": "2026-11-27T03:23:13.883Z",
+      "actor": "dev-implementer",
+      "agentId": "dev-implementer",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.write",
+        "primitive.edit",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.evidence.append",
+        "chorus.task.create",
+        "chorus.task.claim"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "e0887255477783c4ba815e56394df4b5d30d846df6da65bd2880f61b5c374187"
+    },
+    {
+      "ts": "2026-11-27T03:23:13.886Z",
+      "actor": "dev-implementer",
+      "agentId": "dev-reviewer",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.decision.wait"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "e0887255477783c4ba815e56394df4b5d30d846df6da65bd2880f61b5c374187"
+    },
+    {
+      "ts": "2026-11-27T03:23:13.888Z",
+      "actor": "dev-implementer",
+      "agentId": "docs-curator",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.write",
+        "primitive.edit",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.evidence.append"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "e0887255477783c4ba815e56394df4b5d30d846df6da65bd2880f61b5c374187"
+    },
+    {
+      "ts": "2026-11-27T03:23:13.890Z",
+      "actor": "dev-implementer",
+      "agentId": "design-lead",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.grep",
+        "chorus.evidence.read"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "e0887255477783c4ba815e56394df4b5d30d846df6da65bd2880f61b5c374187"
+    },
+    {
+      "ts": "2026-11-27T03:23:13.892Z",
+      "actor": "dev-implementer",
+      "agentId": "visual-designer",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.grep",
+        "chorus.evidence.read"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "e0887255477783c4ba815e56394df4b5d30d846df6da65bd2880f61b5c374187"
+    },
+    {
+      "ts": "2026-11-27T03:23:13.894Z",
+      "actor": "dev-implementer",
+      "agentId": "todo-curator",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.write",
+        "primitive.edit",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.evidence.append",
+        "chorus.decision.create",
+        "chorus.decision.wait"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "e0887255477783c4ba815e56394df4b5d30d846df6da65bd2880f61b5c374187"
+    },
+    {
+      "ts": "2026-11-27T03:23:13.896Z",
+      "actor": "dev-implementer",
+      "agentId": "slow-leader",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.decision.wait"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "e0887255477783c4ba815e56394df4b5d30d846df6da65bd2880f61b5c374187"
+    },
+    {
+      "ts": "2026-11-27T03:23:13.898Z",
+      "actor": "dev-implementer",
+      "agentId": "markdown-porter",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.write",
+        "primitive.edit",
+        "primitive.grep",
+        "chorus.evidence.read"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "e0887255477783c4ba815e56394df4b5d30d846df6da65bd2880f61b5c374187"
+    },
+    {
+      "ts": "2026-11-27T03:23:13.900Z",
+      "actor": "dev-implementer",
+      "agentId": "team-architect",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.write",
+        "primitive.edit",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.evidence.append",
+        "chorus.decision.create",
+        "chorus.decision.wait",
+        "chorus.task.create",
+        "chorus.task.claim"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "e0887255477783c4ba815e56394df4b5d30d846df6da65bd2880f61b5c374187"
+    },
+    {
+      "ts": "2026-11-27T03:23:13.903Z",
+      "actor": "dev-implementer",
+      "agentId": "product-architect",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.write",
+        "primitive.edit",
+        "primitive.grep",
+        "chorus.evidence.read",
+        "chorus.evidence.append",
+        "chorus.decision.wait"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "e0887255477783c4ba815e56394df4b5d30d846df6da65bd2880f61b5c374187"
+    },
+    {
+      "ts": "2026-11-27T03:23:13.906Z",
+      "actor": "dev-implementer",
+      "agentId": "open-source-researcher",
+      "action": "write",
+      "toolIds": [
+        "primitive.read",
+        "primitive.grep",
+        "chorus.evidence.read"
+      ],
+      "decisionRef": "D-238",
+      "sha256": "e0887255477783c4ba815e56394df4b5d30d846df6da65bd2880f61b5c374187"
+    }
+  ],
+  "revisions": {
+    "lead": [
+      {
+        "entry": null,
+        "decisionRef": "D-238"
+      },
+      {
+        "entry": {
+          "toolIds": [
+            "primitive.read",
+            "primitive.grep",
+            "chorus.evidence.read",
+            "chorus.evidence.append",
+            "chorus.decision.create",
+            "chorus.decision.wait",
+            "chorus.task.create",
+            "chorus.task.claim"
+          ],
+          "bindingSource": "agent",
+          "approvals": {
+            "chorus.decision.create": {
+              "state": "approved",
+              "decisionRef": "D-238",
+              "ts": "2026-11-27T03:16:33.079Z"
+            },
+            "chorus.task.create": {
+              "state": "approved",
+              "decisionRef": "D-238",
+              "ts": "2026-11-27T03:16:33.079Z"
+            },
+            "chorus.task.claim": {
+              "state": "approved",
+              "decisionRef": "D-238",
+              "ts": "2026-11-27T03:16:33.079Z"
+            }
+          }
+        },
+        "decisionRef": "D-238"
+      }
+    ],
+    "dev-implementer": [
+      {
+        "entry": null,
+        "decisionRef": "D-238"
+      },
+      {
+        "entry": {
+          "toolIds": [
+            "primitive.read",
+            "primitive.write",
+            "primitive.edit",
+            "primitive.grep",
+            "chorus.evidence.read",
+            "chorus.evidence.append",
+            "chorus.task.create",
+            "chorus.task.claim"
+          ],
+          "bindingSource": "agent",
+          "approvals": {
+            "chorus.task.create": {
+              "state": "approved",
+              "decisionRef": "D-238",
+              "ts": "2026-11-27T03:16:33.079Z"
+            },
+            "chorus.task.claim": {
+              "state": "approved",
+              "decisionRef": "D-238",
+              "ts": "2026-11-27T03:16:33.079Z"
+            }
+          }
+        },
+        "decisionRef": "D-238"
+      }
+    ],
+    "dev-reviewer": [
+      {
+        "entry": null,
+        "decisionRef": "D-238"
+      },
+      {
+        "entry": {
+          "toolIds": [
+            "primitive.read",
+            "primitive.grep",
+            "chorus.evidence.read",
+            "chorus.decision.wait"
+          ],
+          "bindingSource": "agent"
+        },
+        "decisionRef": "D-238"
+      }
+    ],
+    "docs-curator": [
+      {
+        "entry": null,
+        "decisionRef": "D-238"
+      },
+      {
+        "entry": {
+          "toolIds": [
+            "primitive.read",
+            "primitive.write",
+            "primitive.edit",
+            "primitive.grep",
+            "chorus.evidence.read",
+            "chorus.evidence.append"
+          ],
+          "bindingSource": "agent"
+        },
+        "decisionRef": "D-238"
+      }
+    ],
+    "design-lead": [
+      {
+        "entry": null,
+        "decisionRef": "D-238"
+      },
+      {
+        "entry": {
+          "toolIds": [
+            "primitive.read",
+            "primitive.grep",
+            "chorus.evidence.read"
+          ],
+          "bindingSource": "agent"
+        },
+        "decisionRef": "D-238"
+      }
+    ],
+    "visual-designer": [
+      {
+        "entry": null,
+        "decisionRef": "D-238"
+      },
+      {
+        "entry": {
+          "toolIds": [
+            "primitive.read",
+            "primitive.grep",
+            "chorus.evidence.read"
+          ],
+          "bindingSource": "agent"
+        },
+        "decisionRef": "D-238"
+      }
+    ],
+    "todo-curator": [
+      {
+        "entry": null,
+        "decisionRef": "D-238"
+      },
+      {
+        "entry": {
+          "toolIds": [
+            "primitive.read",
+            "primitive.write",
+            "primitive.edit",
+            "primitive.grep",
+            "chorus.evidence.read",
+            "chorus.evidence.append",
+            "chorus.decision.create",
+            "chorus.decision.wait"
+          ],
+          "bindingSource": "agent",
+          "approvals": {
+            "chorus.decision.create": {
+              "state": "approved",
+              "decisionRef": "D-238",
+              "ts": "2026-11-27T03:16:33.079Z"
+            }
+          }
+        },
+        "decisionRef": "D-238"
+      }
+    ],
+    "slow-leader": [
+      {
+        "entry": null,
+        "decisionRef": "D-238"
+      },
+      {
+        "entry": {
+          "toolIds": [
+            "primitive.read",
+            "primitive.grep",
+            "chorus.evidence.read",
+            "chorus.decision.wait"
+          ],
+          "bindingSource": "agent"
+        },
+        "decisionRef": "D-238"
+      }
+    ],
+    "markdown-porter": [
+      {
+        "entry": null,
+        "decisionRef": "D-238"
+      },
+      {
+        "entry": {
+          "toolIds": [
+            "primitive.read",
+            "primitive.write",
+            "primitive.edit",
+            "primitive.grep",
+            "chorus.evidence.read"
+          ],
+          "bindingSource": "agent"
+        },
+        "decisionRef": "D-238"
+      }
+    ],
+    "team-architect": [
+      {
+        "entry": null,
+        "decisionRef": "D-238"
+      },
+      {
+        "entry": {
+          "toolIds": [
+            "primitive.read",
+            "primitive.write",
+            "primitive.edit",
+            "primitive.grep",
+            "chorus.evidence.read",
+            "chorus.evidence.append",
+            "chorus.decision.create",
+            "chorus.decision.wait",
+            "chorus.task.create",
+            "chorus.task.claim"
+          ],
+          "bindingSource": "agent",
+          "approvals": {
+            "chorus.decision.create": {
+              "state": "approved",
+              "decisionRef": "D-238",
+              "ts": "2026-11-27T03:16:33.079Z"
+            },
+            "chorus.task.create": {
+              "state": "approved",
+              "decisionRef": "D-238",
+              "ts": "2026-11-27T03:16:33.079Z"
+            },
+            "chorus.task.claim": {
+              "state": "approved",
+              "decisionRef": "D-238",
+              "ts": "2026-11-27T03:16:33.079Z"
+            }
+          }
+        },
+        "decisionRef": "D-238"
+      }
+    ],
+    "product-architect": [
+      {
+        "entry": null,
+        "decisionRef": "D-238"
+      },
+      {
+        "entry": {
+          "toolIds": [
+            "primitive.read",
+            "primitive.write",
+            "primitive.edit",
+            "primitive.grep",
+            "chorus.evidence.read",
+            "chorus.evidence.append",
+            "chorus.decision.wait"
+          ],
+          "bindingSource": "agent"
+        },
+        "decisionRef": "D-238"
+      }
+    ],
+    "open-source-researcher": [
+      {
+        "entry": null,
+        "decisionRef": "D-238"
+      },
+      {
+        "entry": {
+          "toolIds": [
+            "primitive.read",
+            "primitive.grep",
+            "chorus.evidence.read"
+          ],
+          "bindingSource": "agent"
+        },
+        "decisionRef": "D-238"
+      }
+    ]
+  }
 }
