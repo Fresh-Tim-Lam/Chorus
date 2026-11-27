@@ -1,0 +1,24 @@
+{
+  "schema": "chorus/registry-r1-gate/v1",
+  "tasks": ["T-0058", "T-0059"],
+  "decisions": ["D-255", "D-256", "D-257"],
+  "status": "r1-gates-green",
+  "commits": { "registrySync": "933a7cd", "statementFix": "0ab9ba9" },
+  "currentRegistry": {
+    "schema": "chorus/tool-registry/v2",
+    "tools": 13,
+    "layoutType": "single-container-accordion",
+    "honestStatesTwoColumnPresent": false,
+    "honestStatesPresent": true,
+    "capabilityCategorySource": "tools[].granularity + tools[].parent / tools[].name (group-level derivation)",
+    "tagsCapabilityExcludedFromCapabilityCategory": true,
+    "immutableSixTupleMismatch": 0
+  },
+  "leadGates": {
+    "pnpm test": "1158 pass",
+    "pnpm typecheck": "exit 0",
+    "pnpm build": "exit 0",
+    "pnpm check": "exit 0; 25 debt WARN unchanged"
+  },
+  "note": "The T-0049 phrase 'no fields replaced/deleted' appears only inside the current supersedes value as explicitly SUPERSEDED history; it is not a current-state claim in team/tools.json."
+}
