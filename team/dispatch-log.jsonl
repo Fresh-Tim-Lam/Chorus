@@ -1081,3 +1081,7 @@
 {"ts":"2026-11-27T05:06:17.8360256Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0042","mode":"mechanical","desc":"Review ADR-0030 section 15 Chorus-adapted visual and smooth drag design"}
 {"ts":"2026-11-27T05:06:17.8485254Z","actor":"lead","phase":"lead-spawn","target":"dev-reviewer","task":"T-0042","mode":"mechanical","desc":"Review feasibility of guide removal and rAF drag design in ADR-0030 section 15"}
 {"ts":"2026-11-27T05:10:29.4806610Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0043","mode":"standard","desc":"Define Chorus-native popover tokens and geometry under D-242"}
+{"ts":"2026-11-27T05:15:58.2529873Z","actor":"lead","phase":"lead-verdict","target":"design-lead","task":"T-0042","verdict":"approve","evidence":[".chorus/reviews/REV-T-0042-design-lead.md"],"desc":"D-241 ADR design-lead recheck approved"}
+{"ts":"2026-11-27T05:15:58.2639855Z","actor":"lead","phase":"lead-verdict","target":"dev-reviewer","task":"T-0042","verdict":"approve","evidence":[".chorus/reviews/REV-T-0042-dev-reviewer.md"],"desc":"D-241 ADR dev feasibility approved with dispatch prerequisites"}
+{"ts":"2026-11-27T05:15:58.2654881Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0043","mode":"mechanical","desc":"Review Chorus-native popover tokens and geometry proposal"}
+{"ts":"2026-11-27T05:15:58.2654881Z","actor":"lead","phase":"lead-spawn","target":"dev-reviewer","task":"T-0043","mode":"mechanical","desc":"Review feasibility of Chorus-native popover tokens and geometry"}
