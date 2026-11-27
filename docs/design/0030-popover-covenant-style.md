@@ -439,4 +439,132 @@ Why: dev-reviewer B1/B2/B3 证明按现状直接实现必然违反 L12 行数棘
 ```
 Decision: D-241 二次 L6 否决后修订 ADR-0030 §15——Covenant 降为参考源而非模板，Chorus 浮层必须形成自适应视觉语言：窗口外壳 / 可读头部 / 稳定焦点 / 逐窗同色身份作为灵感保留，Covenant 的逐项测量、色板、字阶、阴影与「与原文一致」验收措辞不得照搬；整体删除引导线 / 连线视觉与计算（无 guide SVG、无 updateGuides / guideGeometry、z=49 退役不用）；拖拽改为 pointermove 只记录最新坐标 + requestAnimationFrame 合帧、帧边界提交 state、每帧至多一次 transform / 直接定位写入，指针捕获 / 3px 阈值 / 视口钳制 / 键盘回退保留，T-0041 焦点 / 头色 / body 滚动修复保留，D-240 文件计划与 z map 除 guide=49 外保留。新增 §15.6 性能验收门槛交由 L5 真机核对。
 Why: 用户 L6 明确否决照抄、连线和卡顿；T-0040 / T-0041 不作为通过基线，继续补丁式调色或保留 guide 会重复错误。按 D-237 / L13 做革命式替换、不留 shim；卡顿根因是 pointermove 同步 place + SVG guide 更新（含 getBoundingClientRect 强制布局），必须先删 guide 再合帧。按 D-240 保持文件落点与 z 权威，按 L10 在提交内留 Decision/Why，按验收阶梯 L5 / L6 不由 Agent 代替用户点检。
+
+## 16. Q8 定稿：Chorus-native 浮层令牌与几何（append-only：T-0043 / D-242，2026-11-27）
+
+> **状态**：Q8 的**设计提案**（visual-designer，T-0043 / D-242）；按 D-242 须经 **design-lead 评审**，必要时 **Lead 守 R1** 后方可进入实现；`dev-implementer` 不得自行发明新 token 或几何数值。本节**不是**实现批准、评审通过、验收 L0–L6 结果或任务/D-239 关闭。
+> **来源**：[`../../todo/decisions.md`](../../todo/decisions.md) D-242（Q8 归属拍板）；[`../../evidence/AGENT-UI-ANNOTATIONS-001/popover-q8-q9-rulings-d242.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/popover-q8-q9-rulings-d242.md)；ADR §15.7 Q8（OPEN）；`.chorus/reviews/REV-T-0042-design-lead.md` N3（Q8 必须在实现前定稿）。
+> **证据**：[`../../evidence/AGENT-UI-ANNOTATIONS-001/t0043-adr0030-q8-chorus-native-tokens.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/t0043-adr0030-q8-chorus-native-tokens.md)。本轮只写本 ADR 与该证据；未改产品代码 / CSS / 测试 / todo / decisions / 任务状态 / dispatch-log / 索引 / 既有证据。
+> **令牌唯一来源**：本文 `ui/tokens.css` 指 `src/desktop/renderer/ui/tokens.css`（Chorus 设计令牌唯一来源）；`shell.css` 指 `src/desktop/renderer/shell/shell.css`。Covenant viewer 仅作语义参考，**不提供任何数值**。
+
+### 16.0 SUPERSEDE 边界与开放问题状态
+
+| 标记 | 被覆盖点 | 现行口径 | 详见 |
+|---|---|---|---|
+| S6 | §15.1 不得照搬清单中的「`280×200` 最小尺寸」占位 | Q8 给出 Chorus 令牌推导的**具体**尺寸下限，不再是占位 | §16.3 |
+| S7 | §15.3 第 5 项「钳制与 280×200 下限保留」中的下限数值 | 下限改为 §16.3 的 Chorus-native 值；钳制规则本身不变 | §16.3 / §16.5 |
+| S8 | §15.7 Q8 行「OPEN，需 Lead / design-lead 确认令牌 owner 与落点」 | Q8 → **RESOLVED by T-0043**（design proposal，落地前 still pending design-lead / Lead R1） | §16.7 |
+
+**明确不覆盖（继续强制）**：§15.2 去引导线 / 连线（无 guide SVG、无 `updateGuides()` / `guideGeometry()`、z=49 退役）；§15.3 rAF 合帧 + 帧边界提交 + 每帧至多一次位置写入；§14.1 文件计划（`content/popover/`、五段 README、模块 ≤300 行、无新 G3 debt）与 §14.2 CSS 棘轮；§14.3 z map 除 49 外逐项保留；§13.1 键盘强制；T-0041 三修复的**语义**；Q1 / Q3 / Q4 / Q5 / Q6 默认待 L6；Q2 OPEN；Q7 RESOLVED by D-240；Q9 / Q10 状态不变。
+
+### 16.1 令牌来源优先级（Q8 的直接答案）
+
+1. **既有 Chorus 设计令牌**：`src/desktop/renderer/ui/tokens.css` 的语义色、字号、间距、圆角、阴影、动效、焦点令牌——本节所有数值必须由它推导；
+2. **既有 shell 浮层先例**：`shell.css` 的 history-menu / history-detail / file-toc 已用 `--color-bg-raised` + 1px `--color-border-strong` + `--shadow-2` 做浮层，新窗沿用同一视觉族，不另起体系；
+3. **品牌规范**：`docs/design/brand/frontend-system.md` §3（不透明底、对比度、语义用色、禁渐变/发光、动效白名单）；
+4. **Covenant viewer**：只保留「窗口外壳 / 可读头部 / 稳定焦点 / 逐窗同色身份」的语义灵感，**不取任何色值、字号、尺寸、阴影或停靠点**。
+
+**新令牌判定**：本节**不新增全局设计令牌**。唯一新增的是组件内逐窗本地 CSS 自定义属性 `--popover-identity`，它的值只能取既有语义令牌（`--color-highlight` / `--color-success` / `--color-action`），不是新色板。若实现要把任何本地变量提升为 `ui/tokens.css` 全局令牌，或引入本节未列出的几何/颜色常量，**必须先获 Lead R1 批准**（D-242），不得由实现者自造。
+
+### 16.2 令牌映射（角色 → 唯一来源）
+
+| 角色 | Chorus 令牌（唯一来源） | 解析值 | 备注 |
+|---|---|---|---|
+| 窗口底 | `--color-bg-raised` | `#1b2e2a` | **不透明**，满足 D-208；不得用半透明 `--color-bg-panel` |
+| 外边框 | `--color-border-strong` | `rgba(246,237,225,.22)` | 1px，非 2px |
+| 内分隔线 | `--color-border` | `rgba(246,237,225,.1)` | 1px |
+| 标题 | `--color-text-primary` + `--fs-h2` | `#f6ede1` / 15px / 600 | 语义令牌映射，非 Covenant 15px/650 |
+| 正文 / KV 值 | `--color-text-primary` + `--fs-sm` | `#f6ede1` / 13px | ID / 路径用 `--font-mono` + `overflow-wrap:anywhere` |
+| 次级 / 元信息 | `--color-text-secondary` + `--fs-xs` | `#8fa39d` / 12px | `--color-text-tertiary` 仅装饰，不承载正文 |
+| 微标 / chip | `--fs-2xs` | 11px | 严重度仍用 `--color-danger` 等语义色 + 文字，不只靠颜色 |
+| 悬浮 / 选中 | `--state-hover-bg` / `--state-selected-bg` / `--state-selected-fg` | — | 不引入新状态色 |
+| 焦点环 | `--color-focus-ring` | `#f2a93b` | 2px 实线 + 2px offset，`:focus-visible`；**全局色，不随逐窗身份变色** |
+| 阴影 | `--shadow-2` | `0 8px 24px rgba(0,0,0,.35)` | 只用该令牌；L6 若嫌弱须回报设计组，禁止就地改数值 |
+| 圆角 | `--panel-radius`（=`--radius-xl`） / `--radius-md` / `--radius-pill` | 12px / 8px / 999px | 外壳 12px，内部卡片 8px，chip pill |
+| 字体 | `--font-ui` / `--font-mono` | — | 行高沿用体系：正文 1.6、标题 1.35 |
+| 间距 | `--space-1..12` | 2/4/6/8/10/12/14/16/18/22/28/32px | 见 §16.3 |
+| 动效 | `--dur-fast` / `--dur-base` / `--ease-standard` | 120ms / 160ms / cubic-bezier(.2,.8,.2,1) | 见 §16.6 |
+| 层级 | §14.3 canonical map | popover=50、dragging=60 | **不取** `--z-popover:100`（那是 file-toc） |
+
+> 字号数值与 Covenant 个别重合（如 12/13/15px）纯属 Chorus 令牌表独立取值，**不得**作为「照抄正确」的证明；权威是令牌身份，不是像素相等。
+
+### 16.3 几何定稿（Chorus-native，Covenant 参考但不照搬）
+
+| 项 | 取值（令牌推导） | 计算值 | 与 Covenant 的区别 |
+|---|---|---|---|
+| 默认宽 | `calc(var(--space-12) * 10)` | **320px** | 非 360px |
+| 宽度范围 | `calc(var(--space-12) * 9)` … `calc(var(--space-12) * 14)` | **288–448px** | 区间由 32px 节奏推导 |
+| 宽度硬上限 | `min(448px, 100vw - 2 * var(--space-4))` | `min(448px, 100vw-16px)` | 保留 8px 边距钳制 |
+| 头栏高 | `calc(var(--btn-height-md) + var(--space-4))` | **40px** | 非 38px；≥32px 命中区 |
+| 头栏内边距 / 间隙 | `var(--space-4)` / `var(--space-2)` | 8px / 4px | 非 10px / 6px |
+| 抓手 | `var(--space-3) × var(--space-8)`，三点 `--space-1` | 6×16px | 非 14×16 点阵；`aria-hidden` |
+| 逐窗身份点 | `var(--space-4)` 圆点 | 8px | 非 9px |
+| 最小化高 | `calc(40px + 2 * 1px)` | **42px**（仅头栏 + 上下 1px 边框） | 由头栏推导，非 38px+2px |
+| 正文内边距 | `var(--space-6) var(--space-8) var(--space-8)` | 12 / 16 / 16px | 非 10/14/14 |
+| 行距 / 段落距 | `var(--space-4)` / `var(--space-6)` | 8px / 12px | 取自间距令牌 |
+| 外壳圆角 | `var(--panel-radius)` | **12px** | 非 10px；头栏上两角继承 |
+| 边框 | `1px solid var(--color-border-strong)` | 1px + 1px 头栏分隔 | **非 2px** |
+| 身份条 | 左侧内嵌 `var(--space-2)` | 4px，窗口 chrome | **不是**锚点/连线（§16.5） |
+| 阴影 | `var(--shadow-2)` | `0 8px 24px rgba(0,0,0,.35)` | 非 `0 14px 36px rgba(15,23,42,.2)` |
+| 缩放手柄 | `var(--space-5)` 方块 + `--radius-sm` | 10px / 6px | 非 12px |
+| 缩放下限 | 宽 `288px` × 高 `calc(var(--space-12)*5)` | **288×160px**（SUPERSEDES S6/S7） | 非 280×200 |
+| 缩放上限 | `min(448px,100vw-16px)` × `100vh-16px` | 视口留 8px 边距 | 与 §4.4 钳制一致 |
+| 默认高度 | 内容驱动 + `max-height:100vh-16px` | 正文独立滚动 | 头栏固定不滚 |
+
+### 16.4 逐窗色彩身份与「一眼可辨为 Chorus」
+
+- **身份色源**：只用三个**既有语义令牌**做确定性轮换：`--color-highlight` → `--color-success` → `--color-action`，按稳定键（对象 kind/id）分配、同会话内稳定；`--color-danger` **保留**给错误/阻塞语义，不当作中性身份色；不使用 Covenant 的 8 个十六进制色。
+- **本地变量**：`--popover-identity` 仅持上述三令牌之一；边框、身份点、头栏染色、缩放手柄从它派生（§15.4 的「头栏由窗色派生、无硬编码蓝」语义保留）。焦点环始终 `--color-focus-ring`，不随身份色变化。
+- **头栏表现形式（需 design-lead 签核）**：优先采用**纯色浅染** `color-mix(in srgb, var(--popover-identity) 12%, var(--color-bg-raised))`，以符合品牌规范 §3.1⑤「禁渐变/发光」，也彻底避开 Covenant 的 `.16 → 62%` 停靠点；若 design-lead 决定保留 T-0041 既有同色渐变，则停靠点须按本节令牌重新推导，不得回退到 Covenant 数值或硬编码蓝。此项作为 **Q11** 单列（§16.7），签核前不得据此改代码。
+- **为何仍像窗口**：不透明 `--color-bg-raised` 实底 + 1px `--color-border-strong` 闭合轮廓 + `--shadow-2` 抬升 + 固定可抓头栏 + 独立滚动正文 + 50/60 层级与置顶动作——这些是「窗口」的结构信号；而配色、圆角、阴影、字号、间距、动效全部来自 Chorus 令牌，因此读起来是 Chorus 的浮层，不是浅色 slate/blue 的嵌入面板或 Covenant iframe。
+
+### 16.5 与 D-241 的兼容（不得回退）
+
+- **无引导线**：本节全部令牌与几何都只作用于窗口自身；**不绘制**任何连接线/引导线/锚点 overlay，不设 `#insp-guides`、不引入 guide 几何或 `z=49`，不留兼容开关。§16.3 的身份条是窗框装饰，不与画布对象建立任何视觉或计算连接。
+- **流畅拖拽不变**：§15.3 的 rAF 合帧、一次性坐标槽、帧边界提交、每帧至多一次 `transform`/直接定位写入、零每帧 DOM/布局读取、宽高/zIndex 不进每帧路径，全部继续强制；§16.6 的动效只用于开/关与 hover/焦点，**禁止**给拖拽位置加 CSS `transition`（会与 rAF 竞争并制造拖影/迟滞）。
+- **几何只做静态约束**：`min/max/clamp/40px/42px` 都是帧边界计算所需的常量，实现不得因此在 `pointermove` 中读 `getBoundingClientRect()` / `offset*` / `scroll*`（§15.6 L5 负向检查）。
+
+### 16.6 动效与验收清单
+
+**动效**：开窗 `opacity 0→1` + `translateY(var(--space-1))→0`，`--dur-base`（160ms）；关窗反相 `--dur-fast`（120ms）；缓动 `--ease-standard`。hover 预览关闭延时 `--dur-fast`（120ms，与 §3 一致）。仅动 `opacity`/`transform`，不做 height/宽度动画。`prefers-reduced-motion: reduce` 下全部降为 0ms。拖拽/缩放位置**无** CSS 过渡。
+
+**design-lead 评审（R1 若 Lead 介入）**
+
+- [ ] Q8 已解析：§16.2/§16.3 每个值可追溯到 `ui/tokens.css` / `shell.css` / 品牌 §3；无 Covenant 色板、360/38/10/2px、阴影值、字阶、`280×200` 残留。
+- [ ] `--popover-identity` 仅为本地变量、值域限于三个既有语义令牌；无新全局令牌；任何新增常量已获 Lead R1 批准。
+- [ ] `--color-danger` 只用于严重度；身份轮换确定性；正文/次要在实底上对比度 ≥4.5:1；状态不只靠颜色。
+- [ ] 头栏表现形式（Q11）已签核：纯色浅染或经令牌重推导的渐变；无硬编码蓝、无 Covenant `.16/62%` 停靠点。
+- [ ] §15.2 去 guide 与 §15.3 rAF 拖拽未被本节改写；z=49 仍退役；§1–§15 逐字保留、只写两处路径、提交带 `Decision:` / `Why:`。
+
+**验收 L5（Lead 组织；mock ≠ 真实会话，自报不算）**
+
+- [ ] 计算样式逐项命中 §16.3：默认 320px、范围 288–448px、头栏 40px、最小化 42px、外壳圆角 12px、1px 边框、`--shadow-2`、不透明底、缩放下限 288×160。
+- [ ] 焦点环为 `--color-focus-ring` 2px + 2px offset；`--font-mono` 用于 ID/路径；正文独立滚动、头栏固定。
+- [ ] §15.6 性能契约仍成立：无 guide SVG / `z=49`，pointermove 不读布局、不重渲染、每帧至多一次写入，p95 帧间隔 ≤16.7ms（参考环境由 Lead 预注册，Q9）。
+- [ ] 门禁 L0 typecheck、L1 test、`pnpm check`（G3）、L4 build 由 Lead 亲跑并贴输出；本节为设计，不代替任何门禁。
+
+**验收 L6（用户点检，Agent 不得代替）**
+
+- [ ] 用户确认「一眼是 Chorus 浮层」、正文可读、头栏可抓、拖拽流畅无卡顿、画布上无连线/引导线。
+- [ ] Q1 / Q3 / Q4 / Q5 / Q6 默认态由 L6 复核（本轮未改）；Q2 保持 OPEN；Q10 拖拽手感仍由用户判定。
+- [ ] 否决/确认只写 `evidence/` 与 `todo/plan.md`；D-239 未关闭前 T-0035 L6 仍记失败。
+
+### 16.7 开放问题状态（承接 §14.4 / §15.7）
+
+| # | 状态 | 口径 |
+|---|---|---|
+| Q8 | **RESOLVED by T-0043** | Chorus-native 令牌与几何见 §16.2/§16.3；属 design proposal，实现前须 design-lead 评审、必要时 Lead 守 R1；dev-implementer 不得自造数值 |
+| Q9 | OPEN（待 L5 前） | 性能参考环境与帧基线由 Lead 固定并预注册（D-242），无基线不跨环境比较 |
+| Q10 | OPEN（待 L6） | 拖拽主观手感由用户判定；Agent 只提供 trace / 帧统计 |
+| Q11 | **NEW / OPEN** | 头栏身份表现形式：纯色浅染（合品牌 §3.1⑤）vs 保留 T-0041 同色渐变（§15.4）——design-lead 签核；两案都不得用 Covenant 数值/硬编码蓝 |
+| Q1 / Q3 / Q4 / Q5 / Q6 | 默认，待 L6 | 维持 §14.4；Q3 的 280×200 仅为历史占位，现行下限见 §16.3 |
+| Q2 | OPEN | 跨进程位置/尺寸持久化仍不做（D-236 Q22） |
+| Q7 | RESOLVED by D-240 | z map 保留，唯 `guides=49` 退役 |
+
+### 16.8 决策留痕（L10）
+
+```
+Decision: D-242 归属下由 visual-designer 在 ADR-0030 §16 定稿 Q8——Chorus-native 浮层令牌与几何全部取自 src/desktop/renderer/ui/tokens.css / shell.css 既有令牌与品牌 §3：不透明 --color-bg-raised 底、1px --color-border-strong 边框、--panel-radius 12px、--shadow-2、--color-focus-ring 2px+2px、320px 默认宽（288–448px 范围）、40px 头栏（最小化 42px）、12/16/16px 正文内边距、288×160px 缩放下限、120/160ms 开关动效；逐窗身份由 --color-highlight/--color-success/--color-action 三令牌轮换的本地 --popover-identity 派生，danger 保留给严重度，不新增全局令牌（若需新增必须 Lead R1）。Covenant 仅参考，不取其色板/360/38/10/2/阴影/字阶/280×200。SUPERSEDE S6/S7/S8：§15.1/§15.3 的 280×200 占位由具体值替代、Q8 由 RESOLVED 替代 OPEN。§15.2 去引导线与 §15.3 rAF 流畅拖拽不变，z=49 仍退役。§1–§15 逐字保留。
+Why: 用户已两次 L6 否决照抄与卡顿，§15.1 只给「不得照抄」而未给数值，实现者若自造数值会变成第二次乱调；D-242 把 Q8 交给设计角色提案、design-lead 评审、Lead 守 R1，故本节只定稿令牌/几何并显式标注签核前置，不实现、不代替验收。按 D-237/L13 不做兼容 shim，按 L10 在提交内留 Decision/Why，按验收阶梯 L5/L6 不由 Agent 代替用户点检。
+```
 ```
