@@ -1,0 +1,220 @@
+# 0030 — Covenant 风格悬浮小窗：视觉基线重做 + 拖拽移动 + 五态模型
+
+> **用途**：响应 T-0035 L6 否决与 [D-239](../../todo/decisions.md)（用户原话：「悬浮小窗设计不好，首先式前端样式不好，你可以参考covenant的前端样式设计，其次式这个小窗要可以拖拽移动啊」），把悬浮详情窗的**视觉基线**改为 `tool/covenant/viewer/covenant.html` 现有前端样式语言，并把**拖拽移动**升为硬要求。本文**只设计、不实现**。
+> **状态**：设计完成（visual-designer，2026-11-27，T-0036 / D-239）；**proposal**——待 design-lead / dev-reviewer 评审与 Lead 采纳；未授权改实现。T-0035 L6 **失败**，其当前小窗不得作为视觉基线继续微调。L5（真实 GUI）与 L6（用户点检）未做，本文不关闭任何批注或任务。
+> **日期**：2026-11-27
+> **读者**：用户（L6 点检）、Lead（派发/门禁/裁决）、dev-implementer（后续实现）、design-lead、dev-reviewer、visual-designer、todo-curator（原话留痕）。
+> **关联**：[`../../todo/decisions.md`](../../todo/decisions.md) D-215 / D-218 / D-220 / D-229 / D-236 / D-239；[`0026-agent-workflow-tab.md`](0026-agent-workflow-tab.md)、[`0027-agent-tools-display.md`](0027-agent-tools-display.md)、[`0029-tool-registry.md`](0029-tool-registry.md) R10 / R20（五态词汇与程序级基础设施归属）；[`../../evidence/AGENT-UI-ANNOTATIONS-001/popover-redesign-d239.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/popover-redesign-d239.md)（否决留痕）；[`../../evidence/AGENT-UI-ANNOTATIONS-001/t0036-covenant-popover-design-evidence.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/t0036-covenant-popover-design-evidence.md)（本轮只读核对证据）；`tool/covenant/viewer/covenant.html`、`tool/covenant/viewer/chorus.html`（只读参考，原文未改）。
+
+## 1. 背景与约束
+
+T-0035 的评审与门禁只证明数据层与当前实现可运行，不能替代用户点检。用户明确否定当前小窗的**前端样式**，并要求**参考 Covenant** 与**可拖拽移动**。按不变量 L13，这是**革命式替换**：旧小窗的配色、圆角、阴影、控件排布不得作为基线保留，也不得用「加一点阴影 / 换个颜色」的补丁方式交付。
+
+本轮**只读**核对 Covenant viewer 的两个 HTML（样式内联在 `<style>`，逻辑内联在 `<script>`，无外部 CSS/JS 文件）。下文所有数值均来自该文件原文并标出行号；**不复制整段 CSS/JS**，只提取可复用的视觉语言与交互语义。
+
+## 2. 视觉语言（从 Covenant 逐项借用）
+
+### 2.1 设计令牌（`covenant.html:9`，与 `chorus.html:9` 同）
+
+| 令牌 | 值 | 语义 |
+|---|---|---|
+| `--bg` | `#f8fafc` | 画布/页面底（slate-50） |
+| `--panel` | `#fff` | 面板/窗口底 |
+| `--ink` | `#0f172a` | 主文字（slate-900） |
+| `--muted` | `#64748b` | 次级文字（slate-500） |
+| `--line` | `#cbd5e1` | 边框（slate-300） |
+| `--accent` | `#2563eb` | 主操作/选中（blue-600） |
+| `--danger` | `#dc2626` | 删除/高风险（red-600） |
+
+字体栈借用 `covenant.html:12`：`14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif`。Chorus 详情窗正文用 12–13px，窗口标题用 15px 同族字重 650。
+
+### 2.2 窗口外壳（`covenant.html:123–126`）
+
+```
+position:absolute; left:16px; top:16px;
+width:360px; max-width:calc(100vw - 24px); max-height:calc(100% - 24px);
+display:flex; flex-direction:column; overflow:hidden;
+background:var(--panel); border:2px solid var(--line); border-radius:10px;
+box-shadow:0 14px 36px rgba(15,23,42,.2)
+```
+
+- 借用：固定 360px 默认宽、`max-width` 留 24px 边距、`flex` 纵向「固定头 + 可滚体」、10px 圆角、**2px 实线边框**、`0 14px 36px rgba(15,23,42,.2)` 大扩散柔和阴影。
+- 逐窗着色：`paintWin()`（`covenant.html:617–627`）把 `borderColor` 覆写为该窗颜色，头栏下边框同色，并加 `inset 4px 0 0 0 <色>` 左侧色条——**边框 = 头栏 = 锚点 = 引导线同色**是 Covenant 的核心识别特征，必须借用。
+- 8 色确定性调色板（`covenant.html:288`）：`#2563eb, #dc2626, #059669, #d97706, #7c3aed, #db2777, #0891b2, #65a30d`；按占用优先分配，占满循环。
+
+### 2.3 头栏 / 抓手 / 色点（`covenant.html:40–51, 126–127, 1109–1114`）
+
+- 头栏：高 **38px**，`flex:0 0 38px`，`padding:0 10px`，`gap:6px`，`border-radius:10px 10px 0 0`，`cursor:grab`（按下 `grabbing`），`user-select:none`。底色在 Covenant 为 `linear-gradient(#f8fafc,#f1f5f9)`；逐窗时由 `paintWin()` 覆写为 `linear-gradient(90deg, rgba(<色>,0.16), #f8fafc 62%)`——**浅色渐染而非深色标题条**，必须借用。
+- 抓手：`.grip` 为 `14×16px` 的点阵（`radial-gradient(#94a3b8 1px,transparent 1.3px)`，`background-size:5px 5px`，`opacity:.75`），`aria-hidden="true"`，`title="按住拖动窗口"`；实际可拖区域是**整个头栏除控件外**（`covenant.html:1188–1193` 过滤 `button`）。
+- 色点：`.win-dot` `9×9px` 圆，`box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(15,23,42,.12)`，与边框同色。
+- 头栏内容顺序：抓手 → 钉住 → 色点 → 省略号标题（`flex:1;min-width:0;text-overflow:ellipsis;white-space:nowrap;color:#475569`）→ 右侧操作组。
+
+### 2.4 控件（`covenant.html:45–51, 109–112, 181–182, 1113`）
+
+| 控件 | Covenant 原文 | 借用后的 Chorus 口径 |
+|---|---|---|
+| 钉住 `📌` | `.pin-btn`：1px `--line` 边、6px 圆角、`font-size:13px`、`padding:2px 7px`、常态 `opacity:.55;filter:grayscale(1)`；`on`：`background:#dbeafe;border-color:var(--accent);opacity:1;transform:rotate(-30deg);box-shadow:0 0 0 2px #bfdbfe`，并带 `::after` 小圆点；`aria-pressed` 同步（`covenant.html:1147–1162`） | 原样借用视觉与 `aria-pressed`；`on` 态必须肉眼可辨 |
+| 关闭 `×` | `.insp-close`：无边框透明底、`font-size:17px`、muted 色，`hover` 变 `--ink` | 原样借用 |
+| 复制 / 核验 | `.copy-btn`、`.verify-top-btn`：12px 边、6px 圆角、白底；核验 `on` 为绿底 `#16a34a` | 原样借用；只读语义不变 |
+| 连线 `⇒` | `.connect-top-btn`：1px `--line` 边白底 | Chorus 详情窗**不提供写操作**，该控件不借用（见非目标） |
+| 按钮通用 | `font:inherit;font-size:11.5–12px;padding:2–7px;border-radius:6px;border:1px solid var(--line)` | 沿用同一控件尺度 |
+
+### 2.5 排版与间距（`covenant.html:74–93, 41, 152–169`）
+
+- 标题 `h3` 13px、`margin:0 0 8px`；`.meta` 12px muted、`margin-bottom:10px`；`.kv` 12.5px 且 `b` 为 `min-width:52px` 的 muted 标签；`.hint` 12px muted。
+- 批注卡：1px `--line` 边 + 8px 圆角 + `padding:9px 10px` + `margin-bottom:8px`；严重度 chip 11px 圆胶囊（`low #94a3b8 / medium #d97706 / high #dc2626 / blocker #7f1d1d`）；`.ann-hint` 为左边框 3px `--accent` + `#dbeafe` 底 + 4px 右下圆角。
+- 表单：label 12px muted；输入/文本域 12.5px、1px `--line` 边、6px 圆角、`padding:6px 8px`；文本域 `min-height:52px;resize:vertical`；提交按钮 6px 圆角、`--accent` 底。
+- 滚动体：`.insp-body{flex:1;min-height:0;overflow:auto;padding:10px 14px 14px}`——**头部永不滚动，正文独立滚动**。
+
+### 2.6 引导线与锚点高亮（`covenant.html:128–131, 548–610`）
+
+- `#insp-guides` 为覆盖 `main` 的 SVG，`z-index:15`，`pointer-events:none`；线为 `stroke-width:1.5;stroke-dasharray:5 4;stroke-opacity:.85;stroke-linecap:round`，颜色取该窗色。
+- 几何：从**离锚点最近的窗口边中点**连到锚点（元素中心 / 关系整边中点 / 多段边中点）；平移缩放时实时跟随（`updateGuides()` 在 `applyTransform()` 中调用）。
+- 锚点高亮：`.node.hl / .edge.hl` 用 `--hl` 覆写 `stroke` 且 `stroke-width:2.5!important`。
+- 悬停同目标在 400ms 内重开复用同色（`hoverColorMemo`，`covenant.html:304–306, 712–714`），防「窗口盖住元素 → 闪色」。
+
+### 2.7 z-order（`covenant.html:37–38, 128, 113, 659–670`）
+
+固定分层带：画布/图 `< 提示条 5 < 引导线 15 < 悬浮窗 20+ < toast 50`。激活窗口时把 DOM 节点移到父容器末尾并置 `z-index = 20 + (++zSeq % 1000)`（`covenant.html:666`），保证「最后接触的窗在最上」，且钉住不会静默沉底。
+
+## 3. 状态模型
+
+五态沿用 [D-229 / 0029 R10](0029-tool-registry.md)。**诚实标注**：`hover / unpinned / pinned` 在 Covenant 有直接对应实现；`minimized / resizable` 是 **Chorus 设计扩展**，Covenant viewer 没有同名小窗状态（只有侧栏 `nav-collapsed` 与 `textarea{resize:vertical}`），不得写成「参考了现成实现」。
+
+状态拆成两个正交维度：**生命周期态**（互斥）与**能力标志**（可叠加）。
+
+| 状态 | 触发 | 视觉 / 行为 | 退出 |
+|---|---|---|---|
+| `hover` | 指针进入可详情对象 | 瞬态预览；120ms 后关闭（`HOVER_CLOSE_MS=120`，`scheduleHoverClose()`）；指针移入窗口或回到锚对象则取消关闭 | 延时关闭 / 点击升 `unpinned` / 钉住升 `pinned` |
+| `unpinned` | 点击对象（`clicked` 是 `hover→clicked` 过渡，**归入本态**） | 保留显示；点空白画布、点窗口/侧栏/工具条以外区域或 `Esc` 时 `closeUnpinned()` | 关闭 / 钉住 |
+| `pinned` | 点 `📌`，`pinned=true`，清 `closeTimer`，`state` 转 `clicked` | 点别处不关；`aria-pressed=true`；再点取消回 `unpinned` | 显式取消 / 关闭按钮 |
+| `minimized` | 头栏最小化控件（扩展） | 折叠为**仅头栏 38px**，保留位置、宽度、内容、表单状态与颜色；正文 `hidden`，引导线保留但端点连到头栏 | 再点展开回原生命周期态 |
+| `resizable` | 右下角缩放手柄（扩展，能力标志） | 可与前四态叠加；`minimized` 时手柄隐藏；尺寸变更实时更新引导线 | 关闭手柄或窗口关闭 |
+
+补充纪律：
+
+1. 同 `(kind,id,segment)` 只保留一个窗；再次命中只激活置顶并重绘（`findWin()` / `openWindow()`）。
+2. 多窗并存采用级联偏移 `18 × ((n-1) % 8)`，开窗位置 `at + (16,12)`，`openWindow` 时按父容器边界钳制（`positionWin()`，`covenant.html:522–537`）。
+3. 切文档/切页签时 `closeAll()` 清掉全部瞬态（含钉住与内联编辑残留），防止「回来自动复现」。
+4. 状态归属遵循 [D-236 / 0029 R20](0029-tool-registry.md)：悬浮窗是程序级基础设施，状态在 MainState，DOM 不自管权威副本。
+
+## 4. 拖拽移动语义（硬要求）
+
+Covenant 原文（`covenant.html:1187–1218`）：抓手 = 头栏（排除 `button`）；`pointerdown` 仅左键、`preventDefault + stopPropagation`（防画布平移）；记录 `sx,sy,l,t,moved`；`window` 级 `pointermove/pointerup`；**阈值 `|dx|+|dy| > 3`** 才置 `moved` 并移动；`draggingWin` 标志 + `pointerSuppressedUntil = now + 260ms` 封印释放瞬间的残余 hover/click。注意：Covenant **开窗时钳制、拖拽时不钳制**（注释明说允许拖出边界，靠缩放/平移找回）。
+
+Chorus 决策（借用 + 一处有意差异）：
+
+1. **抓手**：头栏除控件外区域；`.grip` 点阵作为视觉提示；`cursor:grab/grabbing`。按钮、输入框内按下不发起拖拽。
+2. **指针捕获**：`pointerdown` 后 `setPointerCapture(pointerId)`，在 `pointerup / pointercancel / lostpointercapture` 统一释放（比 Covenant 的全局监听更稳，Electron 下指针移出窗口仍连续）。`stopPropagation` 保留，避免触发画布平移。
+3. **点击 vs 拖拽阈值**：沿用 **3px 曼哈顿距离**。未达阈值即 `pointerup` ⇒ 视为「仅激活/置顶」，**不移动、不触发头栏点击动作**；达阈值后才首次写 `left/top`。每次拖拽结束设置 260ms 指针封印，覆盖释放瞬间落到别的对象上的 `pointerenter/click`。
+4. **视口钳制（有意差异）**：Covenant 不钳制是因为画布可缩放平移找回；Chorus 详情窗无此恢复手势，拖出视口将不可达。故拖拽时**整窗必须留在视口内并留 8px 边距**：`left ∈ [8, W-viewW-8]`、`top ∈ [8, H-viewH-8]`；当窗大于视口时先把 `width/height` 压到 `视口-16` 再钳制。下界优先于上界（`max(8, min(...))`），保证抓手与缩放手柄始终可达。
+5. **层级与跟随**：按下先 `activateWin()`（置顶 + DOM 移末）；每次 `move` 调 `updateGuides()` 让同色引导线跟随。
+6. **键盘回退（if feasible）**：头栏 `tabindex="0"`；聚焦后 `Alt+←/↑/→/↓` 每次移动 16px，`Shift+Alt+方向` 每次 64px；到边界无动作（不回绕）；`aria-live="polite"` 播报「窗口已移动」。这是可访问性必需的等价路径，不是可选装饰。
+7. **多窗不互锁**：拖拽任一窗不影响其他窗的位置、颜色与钉住态。
+
+## 5. 缩放语义（Chorus 扩展，非 Covenant 借用）
+
+Covenant `.cvn-win` 固定 360px、没有窗口缩放手柄，只有 `textarea{resize:vertical}` 与浏览器 `resize` 事件。因此本节为**新增设计**，不得声称 borrowed。
+
+1. 仅 `resizable` 能力标志开启时，在右下角显示 12×12px 手柄：视觉沿用 `--line` 1px 边、白底、6px 圆角与两点斜线，颜色取该窗色 `accent`。
+2. 指针捕获 + 3px 曼哈顿阈值 + 260ms 封印，与拖拽一致；缩放锚定**左上角不变**，宽高独立调整。
+3. 约束：最小 **280×200px**；最大 `视口宽/高 - 16px`；缩放后重新执行 §4.4 钳制并 `updateGuides()`。
+4. 键盘等价：手柄 `tabindex="0"`，`Alt+方向` 每次 16px、`Shift+Alt+方向` 每次 64px；`aria-live` 播报尺寸。
+5. `minimized` 时隐藏手柄且禁止缩放；恢复后维持原尺寸。
+6. 不做 maximize / 吸附 / 平铺 / 多窗自动避让（见非目标）。
+
+## 6. 内容布局
+
+沿用 `.insp-head + .insp-body` 骨架：
+
+```
+┌ 38px 头栏 ────────────────────────────────────┐
+│ 抓手  钉住  ●色点  标题(省略)   核验 复制 关闭 │
+└──────────────────────────────────────────────┘
+│ 标题 h3 / meta（id · kind）                    │
+│ KV 行：职责 / 技术 / 语义（可证字段）          │
+│ 实现状态 chip（implemented/partial/...）       │
+│ 证据列表（kind 标签 + 路径 + 复制）            │
+│ 批注列表（严重度/类型 chip、标题、正文、AI 指令）│
+│ 折叠式「新增批注」（默认收起）                  │
+│ 回收桶（有删除项时才出现）                     │
+└ 正文独立滚动 ─────────────────────────────────┘
+```
+
+字段纪律：只呈现来自现有可证记录（如 `CommandRecord` / `CommandResult` / 注册表条目）的字段；缺失显示「未记录」，**不生成模型思考链、工具调用过程或猜测的 session 内容**。`evidence` 路径需脱敏，不出现绝对本机路径。正文滚动条使用 `scrollbar-width:thin`，滚动不带动页面。
+
+## 7. 无障碍与焦点
+
+1. 窗口 `role="dialog"` + `aria-modal="false"` + `aria-labelledby` 指向头栏标题；非模态，不强制焦点陷阱。
+2. **hover 打开不抢焦点**；点击打开时把焦点移入头栏抓手；关闭后焦点回到触发对象。
+3. 对比度：正文用 `--muted #64748b`（白底约 4.8:1，AA 可用）；`#94a3b8` 只用于抓手点阵与分组标题等装饰，不承载正文信息。
+4. 焦点环：2px `--accent` 实线 + 2px offset；按钮/抓手/手柄/表单控件均可见。
+5. `aria-pressed`（钉住）、`aria-expanded`（折叠表单/整条边）、`aria-hidden="true"`（抓手点阵、`#insp-guides`）、`title` 提示沿用 Covenant。
+6. `Esc` 关闭未钉住窗；钉住窗需显式关闭。拖拽/缩放键盘路径见 §4.6 / §5.4。
+7. `prefers-reduced-motion` 下去掉 `transition`；`forced-colors` 下边框与焦点环仍可见。
+
+## 8. 非目标
+
+- 不实现；不改产品代码、CSS、测试、todo/decisions、任务状态、任何索引或既有证据。
+- 不复制整段 CSS/JS，不修改 `tool/covenant/viewer/*`。
+- 不以当前 T-0035 小窗为基线做局部调色/补阴影。
+- 不新增写回、派单、连线或任何运行时副作用；详情窗只读。
+- 不做多窗吸附/平铺/自动避让、窗口最大化、移动端专属手势、主题覆盖。
+- 不定义跨进程重启的位置/尺寸持久化（D-236 Q22 仍开放）。
+- 不关闭 D-239 / T-0036；L5 真实 GUI 与 L6 用户点检由 Lead 组织，Agent 不得替代。
+
+## 9. 后果
+
+**正**：视觉有可复查的唯一参考源（Covenant viewer），「样式不好」的返工有明确验收基准；拖拽/缩放/键盘路径让小窗真正可用；五态语义与 D-229/D-236 对齐。
+
+**负**：拖拽钳制与 Covenant 原文不同，需在 L6 向用户说明并确认；`minimized/resizable` 为新增设计，需额外评审与测试；多窗 z-index 带需与 Chorus 其他浮层协调。
+
+## 10. 验收清单（供后续 L5 / L6 逐项点检）
+
+**来源与视觉保真**
+
+- [ ] 头栏 38px、360px 默认宽、10px 圆角、2px 逐窗色边框、`0 14px 36px rgba(15,23,42,.2)` 阴影与 Covenant 原文一致；浅色渐染头栏、左侧 4px 色条、9px 色点齐备。
+- [ ] 8 色调色板、同色边框/头栏/引导线/锚点高亮、`1.5px/5 4` 虚线引导线可肉眼辨认。
+- [ ] 控件尺度与态样（尤其钉住 `rotate(-30deg)` + `aria-pressed`）与 Covenant 一致；无深色标题条、无 New York 式补丁残留。
+
+**拖拽**
+
+- [ ] 头栏可拖、控件内按下不拖；`grab/grabbing` 光标正确。
+- [ ] 3px 阈值：轻点头栏只置顶不移动；拖后 260ms 内不会误触下方元素。
+- [ ] 四方向拖动均钳制在视口内、8px 边距；抓手始终可达；引导线实时跟随；层级置顶。
+- [ ] 键盘 `Alt+方向` / `Shift+Alt+方向` 可等价移动并有 `aria-live` 播报。
+
+**状态与缩放**
+
+- [ ] hover 120ms 关闭、移入窗体取消关闭；点击保留；钉住后点空白不关；`Esc` 只关未钉住。
+- [ ] minimize 仅剩 38px 头栏且可恢复原内容与位置；resizable 手柄最小 280×200、左上锚定、缩放后仍钳制。
+- [ ] 同目标不重复开窗；切页签/切文档清空全部窗。
+
+**内容/无障碍**
+
+- [ ] 只显示可证字段；缺失「未记录」；无模型思考链或伪造工具；证据路径无绝对本机路径。
+- [ ] 正文独立滚动、头栏固定；焦点环可见；hover 不抢焦点；对比度达标。
+
+**门禁纪律**
+
+- [ ] 本文与证据只写两处路径；未改产品代码/CSS/测试/todo/状态/索引。
+- [ ] L5 真实 DSH 会话逐步断言 + 截图/日志（mock ≠ 真实会话）；L6 用户点检由 Lead 组织；自报 PASS 不算验收；D-239 未关闭前 T-0035 L6 仍记为失败。
+
+## 11. 开放问题
+
+| # | 问题 | 本 ADR 建议 | 影响 |
+|---|---|---|---|
+| Q1 | 拖拽钳制改为「整窗留视口」是否符合用户预期（Covenant 原文不钳制）？ | 先按本文钳制，L6 直接向用户确认 | 决定拖拽实现边界 |
+| Q2 | 位置/尺寸是否跨进程重启持久化？（D-236 Q22） | 本轮不做；仅进程内导航保持 | 决定状态存储与审批 |
+| Q3 | 最小尺寸 280×200 是否合适？ | 先按此值，L6 复核 | 决定缩放下限 |
+| Q4 | minimize 折叠到「仅头栏」还是「停驻色点/角标」？ | 先按仅头栏 | 决定折叠态视觉 |
+| Q5 | 缩放手柄常显还是 hover/聚焦才显？ | 先按常显（`resizable` 开启时） | 决定视觉密度 |
+| Q6 | Chorus 详情窗是否保留 Covenant 的核验/复制控件，连线控件是否永久去掉？ | 保留核验/复制；连线属写操作，去掉 | 决定头栏控件集合 |
+| Q7 | 悬浮窗 z-index 带与 Chorus 现有浮层（下拉、toast、模态）如何统一？ | 约定 15/20+/50 三段，集成时核对冲突 | 决定层叠回归测试 |
+
+## 12. 决策留痕
+
+```
+Decision: D-239 悬浮小窗以 tool/covenant/viewer/covenant.html 的现有前端样式语言作为唯一视觉基线重做（窗口外壳/头栏/边框/阴影/排版/控件/同色引导线/z-order 逐项借用），并把拖拽移动升为硬要求；保留 hover/unpinned/pinned/minimized/resizable 五态，其中 minimized/resizable 诚实标为 Chorus 扩展。本轮只产出 ADR 与证据，不实现。
+Why: 用户明确否决 T-0035 L6 的当前样式并要求参考 Covenant、可拖拽；按不变量 L13 必须革命式替换而非补丁式调色，按 L10 在提交内留 Decision/Why，按验收阶梯 L5/L6 不由 Agent 代替用户点检。
+```
