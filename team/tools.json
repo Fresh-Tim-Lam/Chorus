@@ -6,7 +6,7 @@
     "note": "v2 为显式升版：细项 id、hierarchy、riskModel、unresolvedToolId 不再伪装为 v1 兼容扩展；旧 reader 不得按 v1 静默读取 v2 结构。v1 草案保留于 git 历史与 docs/design/0029-tool-registry.md §2（标注为历史）。破坏性变更属 R1 门禁，Lead 亲跑。"
   },
   "status": "declared-not-runtime-verified",
-  "note": "D-221/D-222 + T-0025 初始目录草案：tools 是独立能力砖块，role 只引用 tool id。所有条目 verification=declared，未 runtime-verified。D-223–D-227 + T-0026 修订：wrapped 粗细分级、owner=team-architect + Lead、未解析 toolId → unknown + 原因「绑定 ID 未解析」、riskLevel 分级。D-228–D-232 + T-0027 二次修订：schema 升 chorus/tool-registry/v2；权威绑定改 per-agent（role 仅默认/组合模板，覆盖 D-224）；Tools.组数.项数 双栏 UI + 核心详情悬浮窗（Covenant 状态词汇）；高风险审批前移到绑定时、调用时按已批准绑定放行；审批后程序化写入 + 评审项撤销期/销毁（时长与存储为显式开放参数）。roleBindings / agentBindings 均为 illustrative 示意，不写入角色契约、不授权实现。设计见 docs/design/0029-tool-registry.md。",
+  "note": "D-221/D-222 + T-0025 初始目录草案：tools 是独立能力砖块，role 只引用 tool id。所有条目 verification=declared，未 runtime-verified。D-223–D-227 + T-0026 修订：wrapped 粗细分级、owner=team-architect + Lead、未解析 toolId → unknown + 原因「绑定 ID 未解析」、riskLevel 分级。D-228–D-232 + T-0027 二次修订：schema 升 chorus/tool-registry/v2；权威绑定改 per-agent（role 仅默认/组合模板，覆盖 D-224）；Tools.组数.项数 双栏 UI + 核心详情悬浮窗（Covenant 状态词汇）；高风险审批前移到绑定时、调用时按已批准绑定放行；审批后程序化写入 + 评审项撤销期/销毁（时长与存储为显式开放参数）。roleBindings / agentBindings 均为 illustrative 示意，不写入角色契约、不授权实现。设计见 docs/design/0029-tool-registry.md。D-255/D-256 + D-257 + T-0058：现行字段已同步为组级能力类别派生与单容器 accordion（schema 仍 chorus/tool-registry/v2，字段值/语义同步，D-249 先例）；旧 tags.capability 类别来源与双栏字段按 L13 删除，历史只在 0029 R30–R35 与证据 supersede 留痕。",
   "designRef": "docs/design/0029-tool-registry.md",
   "revision": {
     "basis": "D-228/D-229/D-230/D-231/D-232",
@@ -35,7 +35,7 @@
     "reviewGapFixes": {
       "N1": "group→child binding-time approval derivation written into riskModel.approvalModel.groupToChildDerivation",
       "N2": "closed reason-code vocabulary in unresolvedToolId.reasonCodes; '绑定 ID 未解析' scoped to unresolved id only",
-      "V8": "four honest states re-specified for the two-column layout in uiModel.honestStatesTwoColumn"
+      "V8": "four honest states re-specified for the then two-column layout in uiModel.honestStatesTwoColumn (historical field name; D-256 / 0029 R31 replaced it with uiModel.honestStates for the single-container accordion)"
     },
     "note": "只设计、不实现；本轮未创建 team/agent-bindings.json（写域之外），未改 manifest、todo、任务状态、既有证据或索引；13 条工具保持 declared、id 唯一、tools[] 本体未改。L5/L6 仍未做，T-0024 关闭按 D-222 仍无效。"
   },
@@ -53,7 +53,8 @@
     "fineBindsSingleOperation": true,
     "roleMayBindEitherLevel": true,
     "uiExpandsHierarchy": true,
-    "note": "粗组 chorus.evidence/decision/task 保留；细项以 parent 指向粗组，粗组以 expandsTo 列出细项。primitive 为 atomic（无子层级）。展开是展示行为，不代表调用过，也不改变 toolIds 声明。D-229 的双栏 UI 按本层级展开（左组、右细项）。"
+    "note": "粗组 chorus.evidence/decision/task 保留；细项以 parent 指向粗组，粗组以 expandsTo 列出细项。primitive 为 atomic（无子层级）。展开是展示行为，不代表调用过，也不改变 toolIds 声明。D-256 单容器 accordion 按本层级展开（组按钮展开同容器细项）；D-229 双栏左组/右细项措辞已由 0029 R31 显式 SUPERSEDE，不作现行配置。",
+    "supersedes": "D-229 / R10 '双栏 UI 按本层级展开（左组、右细项）' — SUPERSEDED by D-256 / 0029 R31 (T-0057); history retained in 0029 R10/R31/R33"
   },
   "unresolvedToolId": {
     "basis": "D-226",
@@ -178,51 +179,57 @@
     },
     "counting": {
       "basis": "D-234/R18 (closes Q18 counting semantics; refines R10/Q11)",
-      "groups": "left-column bound group count: each bound coarse group (granularity=group) counts 1; each bound atomic primitive counts as a single group; a fine-only binding is shown under its parent group (V3 default, L6 reviewable)",
+      "groups": "container top-level button count per D-256 / 0029 R32: each bound coarse group (granularity=group) is one group button; each bound atomic primitive is one top-level tool button; a fine-only binding is shown under its parent group button with a badge (V3 default, L6 reviewable); equivalent to D-234 'left-column group count' under the single-container carrier",
       "items": "ALL bound fine/leaf items total: bound atomic primitive counts 1; bound operation counts 1; a bound coarse group contributes ALL its expandsTo children; the same leaf id hit by both a group and a direct binding is deduplicated by id (counted once)",
       "selectionIndependent": true,
       "coarseBindsAllChildren": true,
       "dedupeByToolId": true,
       "status": "semantics-fixed-by-D-234-wording-pending-L6",
-      "supersedes": "R10/Q11 'item=bound items, expanded children not double-counted' two-readable ambiguity (review V1/V2) and Q18 pending counting rule",
+      "supersedes": "R10/Q11 'item=bound items, expanded children not double-counted' two-readable ambiguity (review V1/V2) and Q18 pending counting rule; D-256 / 0029 R32 replaces the two-column carrier wording (groups = container top-level buttons) while the D-234 counting semantics stay unchanged",
       "derivedExample": {
         "_status": "derived-illustrative-not-live-data",
         "bindings": ["primitive.read", "chorus.evidence", "chorus.task.create"],
-        "leftGroups": ["primitive.read", "chorus.evidence", "chorus.task"],
+        "topLevelButtons": ["primitive.read (tool)", "chorus.evidence (group)", "chorus.task (group)"],
         "leafItems": ["primitive.read", "chorus.evidence.read", "chorus.evidence.append", "chorus.task.create"],
+        "groupBadges": { "chorus.evidence": 2, "chorus.task": 1 },
         "label": "Tools.3.4",
-        "note": "由 D-234 计数规则推导，非任何真实 agent 数据；组数=3、项数=4。"
-      },
-      "history": "groups: bound group-level entries shown in left column (primitive atomic counts as a single group); items: bound atomic/operation items; expanded children are details and not double-counted (inherits Q11 proposal); status: pending-L6-confirmation — 保留为历史，已被 D-234 替换"
+        "note": "由 D-234 计数规则 + D-256 / 0029 R32 单容器载体推导，非任何真实 agent 数据；顶层按钮=3（1 tool + 2 group）、项数=4、角标 evidence=2 / task=1。展开 evidence 后项数仍为 4。",
+        "supersedes": "R18 同例的 leftGroups / 左栏措辞 — SUPERSEDED by D-256 / 0029 R32 (T-0057); 计数结论一致。"
+      }
     },
-    "honestStatesTwoColumn": {
-      "basis": "T-0028 review V8 / ADR R21.1 (re-specifies §5 four states for the two-column layout)",
+    "honestStates": {
+      "basis": "D-256 / 0029 R31 (T-0057); D-257 registry sync (T-0058)",
+      "carrier": "single-container-accordion: one data-testid=\"agent-tools\" container holds group buttons, top-level tool buttons, and the expanded fine items directly after their group button; no left/right columns",
+      "stateModel": {
+        "scope": "per-agent-detail-panel-mount-not-global",
+        "expandedGroupId": { "type": "string|null", "initial": null, "maxExpandedGroups": 1 },
+        "onGroupClick": "expandedGroupId === groupId -> null (collapse); else -> groupId (expand, implicitly collapses the previous group)",
+        "onToolClick": "open detail popover with intent:'click'; expandedGroupId is unchanged (no group expand/collapse)",
+        "onAgentSwitchOrRemount": "reset expandedGroupId to null (all groups collapsed)",
+        "invariants": ["expand/collapse is display-only", "no toolIds change", "not a call", "no popover lifecycle change"]
+      },
       "states": [
         {
           "id": "present",
-          "left": "bound groups (coarse groups + atomic primitives as single-item groups)",
-          "right": "fine items of the selected group; atomic shows its own detail",
-          "countLabel": "Tools.<groups>.<items> per D-234",
-          "forbidden": ["fabricated tool item", "treating expansion as a call"]
+          "presentation": "container lists bound group buttons and top-level tool buttons; clicking a group button reveals its fine items in the same container directly after that button; badge = D-234 bound-leaf count",
+          "countLabel": "Tools.<groups>.<items> per D-234/R32 (groups = container top-level buttons; items = all deduped bound leaves)",
+          "forbidden": ["fabricated tool item", "treating expansion as a call", "left/right column carrier"]
         },
         {
           "id": "explicit-none",
-          "left": "empty, with explicit '未声明可调用 tools' message",
-          "right": "empty",
+          "presentation": "container empty, with explicit '未声明可调用 tools' message",
           "countLabel": "Tools.0.0",
           "forbidden": ["render as unknown", "empty chips"]
         },
         {
           "id": "unknown",
-          "left": "empty or only the resolvable part",
-          "right": "reason message from unresolvedToolId.reasonCodes; no fabricated tool",
+          "presentation": "container empty or only the resolvable part; reason message from unresolvedToolId.reasonCodes; no fabricated tool",
           "countLabel": "Tools.unknown + reason (no numeric count)",
           "forbidden": ["Tools.0.0 impersonating explicit-none", "fabricated item"]
         },
         {
           "id": "failed",
-          "left": "read-failure + retry message",
-          "right": "same or empty with failure explanation",
+          "presentation": "read-failure + retry message in the same container",
           "countLabel": "no numeric count",
           "forbidden": ["empty list impersonating success"]
         }
@@ -230,14 +237,22 @@
       "mutuallyExclusive": true,
       "fifthState": false,
       "invariants": ["unknown ≠ none", "failure ≠ empty", "declared ≠ runtime-verified", "role-template ≠ explicit-agent-declaration"],
-      "note": "popover 'clicked' remains folded into unpinned and is NOT a tool-data state. Historical §5 four-state table defined against the single-list model; this block is the current two-column re-specification."
+      "supersedes": "0029 R21.1 / R22 honestStatesTwoColumn (two-column left/right re-specification) and the former uiModel.honestStatesTwoColumn field — SUPERSEDED by D-256 / 0029 R31 (T-0057); history retained only in ADR 0029 R21.1/R31/R33 and evidence tools-accordion-and-capability-group-d255-d256.md",
+      "note": "popover 'clicked' remains folded into unpinned and is NOT a tool-data state. D-244 / D-247 hover and multi-window invariants are unchanged; this block is the current single-container re-specification."
     },
     "layout": {
-      "type": "two-column",
-      "left": "tool groups (granularity=group; atomic primitives as single-item groups)",
-      "right": "fine items of the clicked group (expandsTo / parent operations)",
-      "rightInitial": "empty until a group is selected",
-      "note": "用户明确拒绝只列名字或简单单列表；左组右细项由点击驱动，展开是展示行为，不改变 toolIds 声明，也不把子项当成调用过。"
+      "basis": "D-256 / 0029 R31 (T-0057); D-257 registry sync (T-0058)",
+      "type": "single-container-accordion",
+      "container": "one data-testid=\"agent-tools\" container holds group buttons, top-level tool buttons, and the expanded fine items directly after their group button",
+      "topLevelButtons": {
+        "groupButton": "bound coarse group (granularity=group) or a parent group with bound operation children; badge = D-234 bound-leaf count; aria-expanded / aria-controls; native <button type=\"button\">",
+        "toolButton": "bound atomic primitive; independent top-level button; no badge; click opens detail popover with intent:'click'; native <button type=\"button\">"
+      },
+      "expansion": "at most one group expanded per mount; clicking the same group toggles closed; clicking another group switches; collapsed fine items are hidden via the hidden attribute (role=group, aria-label)",
+      "stateModelRef": "uiModel.honestStates.stateModel",
+      "note": "用户 D-256 明确撤回双栏；展开是展示行为，不改变 toolIds 声明，也不把子项当成调用过。D-234 计数语义保留，载体改单容器（0029 R32）。计数标签仍在 header data-testid=\"agent-tools-note\"，非 aria-live 区。",
+      "noCompatShim": true,
+      "supersedes": "D-229 / R10 two-column (left group, right fine items) layout and uiModel.layout.type='two-column' — SUPERSEDED by D-256 / 0029 R31 (T-0057); history retained only in ADR 0029 R10/R31/R33 and evidence tools-accordion-and-capability-group-d255-d256.md"
     },
     "detailPopover": {
       "isCoreDesign": true,
@@ -326,7 +341,7 @@
   "declaredDetailFields": {
     "basis": "D-248 / T-0049",
     "status": "declared-design-not-implemented",
-    "note": "悬浮详情字段契约：只读展示 team/tools.json 中的声明事实；缺失=未记录；不宣称任何执行/调用事实，不把 agent-bindings 当来源。实现属后续任务，L5/L6 未做。",
+    "note": "悬浮详情字段契约：只读展示 team/tools.json 中的声明事实；缺失=未记录；不宣称任何执行/调用事实，不把 agent-bindings 当来源。实现属后续任务，L5/L6 未做。D-255 / 0029 R30（T-0057）已把『能力类别』一项改为组级身份派生（见 fieldContract.capabilityCategory.derivation），不再读 tags.capability；D-248 其余四项与渲染契约不变。",
     "sourceScope": {
       "authoritative": "team/tools.json declared fields only",
       "excluded": ["team/agent-bindings.json", "runtime call events", "source import lists", "MCP server lists"],
@@ -355,10 +370,19 @@
       {
         "key": "capabilityCategory",
         "label": "能力类别",
-        "sourcePath": "tools[].tags.capability",
+        "basis": "D-255 / 0029 R30 (T-0057); D-257 registry sync (T-0058)",
+        "sourcePath": "tools[].granularity + tools[].parent / tools[].name (group-level derivation)",
+        "derivation": {
+          "operation": "resolve tools[].parent by exact id to the coarse group, then take that group's name with the 'chorus.' namespace prefix stripped (evidence.read -> evidence, decision.create -> decision, task.claim -> task)",
+          "group": "take the tool's own name with the 'chorus.' namespace prefix stripped (chorus.evidence -> evidence, chorus.decision -> decision, chorus.task -> task)",
+          "primitive": "emit the declared family label 'primitive' (registry kind = primitive); never the fine name such as read / grep",
+          "unresolved": "missing parent, unresolvable parent, or group without name -> '未记录'; never fall back to tags.capability, never fabricate a group name"
+        },
         "authority": "declared",
         "missing": "未记录",
-        "executionClaim": false
+        "executionClaim": false,
+        "notSource": "tools[].tags.capability (retained unchanged for binding/capability filtering only, never rendered into this field)",
+        "supersedes": "R27/D-248 direct rendering of tools[].tags.capability into this field — SUPERSEDED by D-255 / 0029 R30 (T-0057); history retained in 0029 R30 and evidence tools-accordion-and-capability-group-d255-d256.md"
       },
       {
         "key": "agentUsage",

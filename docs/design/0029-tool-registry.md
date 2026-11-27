@@ -712,3 +712,18 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 | 2026-11-27 | 四次裁决修订（team-architect，T-0030 / D-237 + 不变量 L13）：权威源 `status` 从 `DEFINED-PATH-NOT-MATERIALIZED` / `materialized=false` 革命式替换为 `MATERIALIZED` / `materialized=true`，权威 per-agent 存储 = `team/agent-bindings.json`（已落地）；同步消除 `roleBindings` / `agentBindings` 的 `OPEN (Q15)` / `store not yet defined` 双语义；R17–R24 与历史保留，tools[] 本体逐字节未改，只改注册表/ADR/证据，不实现。 |
 | 2026-11-27 | 五次修订（product-architect，T-0049 / D-248）：为悬浮详情新增 `declaredDetailFields` 契约块（字段含义/权威/渲染契约）与 13 条 `tools[].usage` 声明字段；五项展示字段（作用/能力类别/agent 用法/风险含义/证据出处）均限定 `team/tools.json` 声明事实，只读、缺失=未记录、无执行声明、不读 agent-bindings；schema 未升版但按 R1 交 Lead 亲跑门禁；R25–R26 与历史保留，只改注册表/ADR/证据，不实现。 |
 | 2026-11-27 | SUPERSEDE（product-architect，T-0057 / D-255 + D-256）：R30 能力类别归一到组级身份（禁止细项 ID）；R31 双栏革命式替换为单容器 accordion（组/顶层 tool 按钮、状态、aria/键盘）；R32 角标=D-234 叶子计数、计数语义不变；R33 L13 删除双栏 markup/CSS、无兼容 shim；R34 保留 D-234/D-244/D-247/D-248；R35 测试与 L5/L6。R1–R29 与历史全文保留，只改本 ADR / 0027 / 证据，不改 tools.json、代码、CSS、测试、todo、任务状态或索引，不实现。 |
+| 2026-11-27 | 附录（team-architect，T-0058 / D-257）：D-257 注册表字段值/语义同步落地；只改 `team/tools.json`、本附录与证据短注；R1–R35 与历史正文逐字未改；schema 仍 v2；13 条工具本体与既有语义不变。 |
+
+## 附录：D-257 注册表字段同步落地记录（T-0058）
+
+> **状态**：append-only 更正记录（2026-11-27，team-architect，T-0058 / D-257）；**不改写**上文 R1–R35 与历史正文，只登记 D-257 已把 `team/tools.json` 的现行字段对齐到 R30 / R31 / R32。**只设计、不实现**，L5 / L6 未做，T-0058 不因此标记完成。
+> **裁决来源**：[`../../todo/decisions.md`](../../todo/decisions.md) D-257（Lead 拍板 2026-11-27）；原话与缺口留痕 [`../../evidence/AGENT-UI-ANNOTATIONS-001/tools-accordion-and-capability-group-d255-d256.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/tools-accordion-and-capability-group-d255-d256.md)（D-255 / D-256）；本轮证据短注 [`../../evidence/AGENT-UI-ANNOTATIONS-001/tools-registry-current-state-d257.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/tools-registry-current-state-d257.md)。
+> **本轮落地**：只写 `team/tools.json`、本附录与上述证据短注；未改产品代码、CSS、测试、`todo/`、任务状态、`team/agent-bindings.json`、既有证据文件或索引。
+
+- **R30 对齐（能力类别）**：`declaredDetailFields.fieldContract.capabilityCategory` 的 `sourcePath` 由 `tools[].tags.capability` 改为组级派生（`tools[].granularity + tools[].parent / tools[].name`），新增 `derivation` 四分支（operation → parent 组名、group → 自身名、primitive → `primitive`、unresolved → `未记录`），并显式 `notSource` 排除 `tags.capability`。`tags.capability` 保留不改，仅供绑定/能力筛选。SUPERSEDE 追溯见 R30。
+- **R31 对齐（布局）**：`uiModel.layout.type` 由 `two-column` 革命式替换为 `single-container-accordion`；新增单容器、组按钮/顶层 tool 按钮、角标、展开/切换/收起与 aria 描述，`noCompatShim=true`。SUPERSEDE 追溯见 R31 / R33。
+- **R21.1 对齐（诚实态）**：`uiModel.honestStatesTwoColumn` → `uiModel.honestStates`，四态按单容器重述；`stateModel.expandedGroupId` 为每 agent detail panel mount 一份、初始 `null`、至多一组展开；点 tool 只开详情不改展开态；无第五态。SUPERSEDE 追溯见 R31 / R21.1。
+- **R32 对齐（计数载体）**：`uiModel.counting.groups` 的「左栏组数」措辞改为容器内顶层按钮数（D-234 计数语义不变）；derived 示例去掉 `leftGroups`、改 `topLevelButtons` 并补组按钮角标。SUPERSEDE 追溯见 R32。
+- **历史清理（L13）**：删除 `uiModel.counting.history` 中原「left column」现行残留；`hierarchy.note` 与 `thirdRevision.reviewGapFixes.V8` 的双栏措辞改为带 SUPERSEDE 的历史标注；旧字段不保留兼容 shim、不做双语义。历史只在 ADR R10/R18/R21.1/R30–R33 与证据短注中留痕。
+- **schema 不变项**：仍 `chorus/tool-registry/v2`——本次为字段值/语义同步，非新增全局结构（D-249 先例）；13 条 `id` / `granularity` / `riskLevel` / `escalation` / `autoAuthorize` / `tags.capability` 逐字段未改，`verification` 全 `declared`，批准语义与四态集合不变，`tools[]` 本体未改。
+- **R30 末段 / R31 / R33 的「注册表字段改写属后续任务（team-architect，R1 门禁）」由 T-0058 完成**；此前 ADR 的 SUPERSEDE 历史表述不变。机器核验命令与输出见本轮证据短注；R1 门禁由 Lead 亲跑，执行者自报不算验收（不变量 L2）。
