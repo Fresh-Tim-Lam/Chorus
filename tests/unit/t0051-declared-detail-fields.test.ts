@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { toolDetailMarkup, popoverMarkup } from '../../src/desktop/renderer/shell/content/popover/markup.js';
+import { toolDetailMarkup, popoverMarkup, RISK_LEVELS } from '../../src/desktop/renderer/shell/content/popover/markup.js';
 import { redactEvidencePath } from '../../src/desktop/renderer/shell/content/popover/geometry.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -22,8 +22,8 @@ type Row = { label: string; value: string };
 const rows = (html: string): Row[] => [...html.matchAll(/<div class="cvn-kv"><span>([^<]*)<\/span><strong>([^<]*)<\/strong><\/div>/g)]
   .map((match) => ({ label: match[1], value: match[2] }));
 const values = (html: string): string[] => rows(html).map((row) => row.value);
-/** Rendering boundary in markup.js: the forbidden token is rewritten, not promoted. */
-const scrub = (text: string): string => text.replace(/未\s*runtime-verified/g, '未运行验证').replace(/runtime-verified/g, '运行验证');
+/** Rendering boundary in markup.js (D-251): negation is kept; a bare claim is dropped, never promoted. */
+const scrub = (text: string): string => text.replace(/未\s*runtime-verified/g, '未运行验证').replaceAll('runtime-verified', '');
 
 describe('T-0051 / D-248 field contract is the single source of truth', () => {
   it('declares exactly five fields with declared authority and 未记录 fallback', () => {
@@ -119,10 +119,40 @@ describe('T-0051 / read-only, no execution / binding / approval claim', () => {
     for (const token of ['contenteditable', 'onclick', 'onchange', '<form']) expect(html).not.toContain(token);
   });
 
-  it('rewrites the forbidden verification token at the render boundary instead of promoting it', () => {
+  it('strips the forbidden token at the render boundary and never promotes negation into a claim', () => {
     const html = toolDetailMarkup(registry.tools[0]);
     expect(html).toContain('未运行验证');
     expect(html).not.toContain('runtime-verified');
+    expect(rows(toolDetailMarkup({ description: '未 runtime-verified' }))[0].value).toBe('未运行验证');
+    expect(rows(toolDetailMarkup({ description: 'runtime-verified' }))[0].value).not.toContain('运行验证');
+    expect(rows(toolDetailMarkup({ description: 'runtime-verified' }))[0].value).not.toContain('runtime-verified');
+  });
+});
+
+describe('T-0051 / D-251 N2: risk vocabulary drift guard (authority = team/tools.json)', () => {
+  it('deep-equals every authoritative level key and meaning (no copied drift)', () => {
+    const authoritative = registry.riskModel.levels;
+    expect(Object.keys(RISK_LEVELS)).toEqual(Object.keys(authoritative));
+    expect({ ...RISK_LEVELS }).toEqual(authoritative);
+  });
+
+  it('renders every authoritative level, including any newly added registry key', () => {
+    for (const [level, meaning] of Object.entries(registry.riskModel.levels)) {
+      const row = rows(toolDetailMarkup({ riskLevel: level, tags: { risk: ['probe-tag'] } }))[3];
+      expect(row.value).toContain(meaning as string);
+      expect(row.value).toContain('probe-tag');
+    }
+  });
+
+  it('detects an unknown risk level instead of borrowing a known meaning', () => {
+    const unknown = ['unlisted', 'constructor', '__proto__', ''];
+    for (const level of unknown) {
+      if (Object.prototype.hasOwnProperty.call(registry.riskModel.levels, level)) continue;
+      const row = rows(toolDetailMarkup({ riskLevel: level, tags: { risk: ['probe-tag'] } }))[3];
+      expect(row.value).not.toContain(' · ');
+      for (const meaning of Object.values(registry.riskModel.levels)) expect(row.value).not.toContain(meaning as string);
+    }
+    expect(rows(toolDetailMarkup({ riskLevel: 'unlisted' }))[3].value).toBe(MISSING);
   });
 });
 

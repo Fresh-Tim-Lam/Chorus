@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createPopoverController, mountAgentTools } from '../../src/desktop/renderer/shell/content/agent-tools-ui.js';
 import { createPopoverState, transition } from '../../src/desktop/renderer/shell/content/popover/state.js';
+import { toolDetailMarkup } from '../../src/desktop/renderer/shell/content/popover/markup.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (file: string): string => readFileSync(path.join(repoRoot, file), 'utf8');
@@ -294,8 +295,29 @@ describe('T-0045 / mount wiring and verify removal', () => {
     const out = src.match(/const onPointerOut = \(event\) => \{[\s\S]*?\n  \};/)?.[0] ?? '';
     expect(over).toContain('popover.isPersistent()');
     expect(out).toContain('!popover.isPersistent()');
+    // D-251 / D-245: the guard is corrected to the real intent, not weakened. The retired
+    // claim token is permitted ONLY as one named sanitization constant in markup.js (used
+    // solely for stripping); every other occurrence in the three guarded files still fails.
+    const CLAIM = 'runtime-verified';
+    const DECLARATION = `const FORBIDDEN_CLAIM = '${CLAIM}';`;
+    const markup = read(`${POPOVER}markup.js`);
+    expect(markup.split(DECLARATION)).toHaveLength(2); // exactly one declaration, exactly one literal
+    expect(markup.match(/runtime-verified/g) ?? []).toHaveLength(1); // no second token source / concatenation
+    for (const line of markup.split(/\r?\n/)) {
+      if (!line.includes('FORBIDDEN_CLAIM')) continue;
+      expect(line).not.toMatch(/cvn-|<div|data-testid|return\s*`/); // never interpolated into DOM markup
+    }
     for (const file of ['markup.js', 'controller.js', 'state.js']) {
-      expect(read(`${POPOVER}${file}`)).not.toMatch(/verify|核验|verified/);
+      const source = read(`${POPOVER}${file}`);
+      const guarded = file === 'markup.js' ? source.replace(DECLARATION, '') : source;
+      expect(guarded).not.toMatch(/verify|核验|verified/);
+      expect(guarded).not.toMatch(/verify-top-btn|data-popover-action=["'][^"']*verify|state\.verified|\.verified\b/);
+    }
+    // A bare positive claim is dropped, never rewritten into a positive 声称.
+    for (const tool of [{ description: `${CLAIM}` }, { description: `未 ${CLAIM}` }, { name: `${CLAIM}` }]) {
+      const html = toolDetailMarkup(tool);
+      expect(html).not.toContain(CLAIM);
+      if (tool.description === CLAIM) expect(html).not.toContain('运行验证');
     }
     expect(transition(createPopoverState(), 'verify' as any)).toEqual(createPopoverState());
     expect(read('src/desktop/renderer/shell/shell.css')).not.toContain('.cvn-btn.is-on');
