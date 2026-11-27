@@ -5,12 +5,14 @@ import { fileURLToPath } from 'node:url';
 import {
   Z_INDEX, PALETTE, WINDOW, manhattan, crossedThreshold, clampPosition,
   dragPosition, resizeSize, keyboardDelta, moveByKeyboard, resizeByKeyboard,
-  guideGeometry, pickColor, cascadeOffset, openPosition, redactEvidencePath,
+  pickColor, cascadeOffset, openPosition, redactEvidencePath,
 } from '../../src/desktop/renderer/shell/content/popover/geometry.js';
 import {
   POPOVER_STATE, HOVER_CLOSE_MS, createPopoverState, effectiveMode, isCloseable, transition, lifecycleWords,
 } from '../../src/desktop/renderer/shell/content/popover/state.js';
-import { popoverMarkup, toolDetailMarkup, guidesMarkup } from '../../src/desktop/renderer/shell/content/popover/markup.js';
+import { popoverMarkup, toolDetailMarkup } from '../../src/desktop/renderer/shell/content/popover/markup.js';
+import * as geometry from '../../src/desktop/renderer/shell/content/popover/geometry.js';
+import * as markup from '../../src/desktop/renderer/shell/content/popover/markup.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (file: string): string => readFileSync(path.join(repoRoot, file), 'utf8');
@@ -20,24 +22,56 @@ const CSS = 'src/desktop/renderer/shell/shell.css';
 const CONTENT = 'src/desktop/renderer/shell/content';
 const TEST = 'tests/unit/t0040-popover.test.ts';
 const viewport = { width: 1280, height: 800 };
+const size = { width: 320, height: 160 };
 
-describe('T-0040 / D-240 canonical z-index map', () => {
-  it('is exactly the ten authoritative values, nothing derived', () => {
+describe('T-0044 / D-240 canonical z-index map (guide=49 retired)', () => {
+  it('is exactly the nine authoritative values, nothing derived', () => {
     expect(Z_INDEX).toEqual({
       TAB_CONTEXT_MENU: 20, HISTORY_MENU: 40, HISTORY_DETAIL: 41, TOOL_DETAIL: 42,
-      GUIDES: 49, POPOVER: 50, DRAGGING: 60, FILE_TOC: 100, TOAST: 300, TOOLTIP: 301,
+      POPOVER: 50, DRAGGING: 60, FILE_TOC: 100, TOAST: 300, TOOLTIP: 301,
     });
     expect(Object.isFrozen(Z_INDEX)).toBe(true);
+    expect(Object.values(Z_INDEX)).not.toContain(49);
   });
 
-  it('CSS uses the popover band and no Covenant band formula', () => {
+  it('CSS uses the popover band and no retired guide band', () => {
     const css = read(CSS);
     expect(css).toMatch(/\.cvn-win\s*\{[^}]*z-index:\s*50/);
     expect(css).toMatch(/\.cvn-win\[data-dragging="true"\]\s*\{[^}]*z-index:\s*60/);
-    expect(css).toMatch(/\.cvn-guides\s*\{[^}]*z-index:\s*49/);
+    expect(css).not.toMatch(/z-index:\s*49/);
     expect(css).not.toContain('20+(++zSeq%1000)');
     expect(css).not.toMatch(/\.agent-tool-detail\s*\{/);
     expect(css).not.toContain('resize: both');
+  });
+
+  it('no guide connector artifact survives in source or CSS (D-237/L13)', () => {
+    for (const file of ['geometry.js', 'state.js', 'markup.js', 'controller.js', 'frame.js']) {
+      const src = read(`${POPOVER}${file}`);
+      expect(src).not.toContain('guideGeometry');
+      expect(src).not.toContain('guidesMarkup');
+      expect(src).not.toContain('updateGuides');
+      expect(src).not.toContain('cvn-guides');
+      expect(src).not.toMatch(/GUIDES:\s*49/);
+    }
+    expect((geometry as any).guideGeometry).toBeUndefined();
+    expect((markup as any).guidesMarkup).toBeUndefined();
+    expect(read(CSS)).not.toContain('cvn-guide');
+  });
+});
+
+describe('T-0044 / Chorus-native geometry (ADR §16.3)', () => {
+  it('uses token-derived 320/288/448/40/42/160 values, not Covenant literals', () => {
+    expect(WINDOW).toMatchObject({
+      WIDTH: 320, MIN_WIDTH: 288, MAX_WIDTH: 448, HEAD: 40, MINIMIZED: 42,
+      MIN_HEIGHT: 160, MARGIN: 8, DRAG_THRESHOLD: 3, SUPPRESS_MS: 260,
+    });
+    expect(Object.values(WINDOW)).not.toContain(360);
+    expect(Object.values(WINDOW)).not.toContain(200);
+    expect(read(CSS)).toMatch(/\.cvn-win\s*\{[^}]*width:\s*calc\(var\(--space-12\)\s*\*\s*10\)/);
+    expect(read(CSS)).toMatch(/\.cvn-win\s*\{[^}]*border:\s*1px solid var\(--color-border-strong\)/);
+    expect(read(CSS)).toMatch(/\.cvn-win\s*\{[^}]*border-radius:\s*var\(--panel-radius\)/);
+    expect(read(CSS)).toMatch(/\.cvn-win\s*\{[^}]*background:\s*var\(--color-bg-raised\)/);
+    expect(read(CSS)).toMatch(/\.cvn-win\s*\{[^}]*box-shadow:\s*var\(--shadow-2\)/);
   });
 });
 
@@ -48,17 +82,17 @@ describe('T-0040 / drag threshold and viewport clamp (§4)', () => {
     expect(crossedThreshold({ x: 100, y: 100 }, { x: 103, y: 100 })).toBe(false);
     expect(crossedThreshold({ x: 100, y: 100 }, { x: 103, y: 101 })).toBe(true);
     const origin = { left: 200, top: 150 };
-    expect(dragPosition({ x: 100, y: 100 }, { x: 102, y: 100 }, origin, { width: 360, height: 200 }, viewport))
+    expect(dragPosition({ x: 100, y: 100 }, { x: 102, y: 100 }, origin, size, viewport))
       .toEqual({ left: 200, top: 150, moved: false });
-    expect(dragPosition({ x: 100, y: 100 }, { x: 104, y: 100 }, origin, { width: 360, height: 200 }, viewport))
+    expect(dragPosition({ x: 100, y: 100 }, { x: 104, y: 100 }, origin, size, viewport))
       .toEqual({ left: 204, top: 150, moved: true });
   });
 
   it('clamps all four directions with an 8px margin; lower bound wins', () => {
-    expect(clampPosition(1200, 700, 360, 200, viewport)).toEqual({ left: 912, top: 592, width: 360, height: 200 });
-    expect(clampPosition(-80, -40, 360, 200, viewport)).toEqual({ left: 8, top: 8, width: 360, height: 200 });
-    expect(dragPosition({ x: 500, y: 300 }, { x: 9000, y: -9000 }, { left: 100, top: 100 }, { width: 360, height: 200 }, viewport))
-      .toEqual({ left: 912, top: 8, moved: true });
+    expect(clampPosition(1200, 700, 320, 160, viewport)).toEqual({ left: 952, top: 632, width: 320, height: 160 });
+    expect(clampPosition(-80, -40, 320, 160, viewport)).toEqual({ left: 8, top: 8, width: 320, height: 160 });
+    expect(dragPosition({ x: 500, y: 300 }, { x: 9000, y: -9000 }, { left: 100, top: 100 }, size, viewport))
+      .toEqual({ left: 952, top: 8, moved: true });
   });
 
   it('oversized windows are compressed to viewport-16 before clamping', () => {
@@ -70,9 +104,9 @@ describe('T-0040 / drag threshold and viewport clamp (§4)', () => {
     expect(cascadeOffset(1)).toBe(0);
     expect(cascadeOffset(2)).toBe(18);
     expect(cascadeOffset(9)).toBe(0);
-    const placed = openPosition({ right: 500, top: 200 }, { width: 360, height: 200 }, viewport, 2);
-    expect(placed).toEqual({ left: 526, top: 230, width: 360, height: 200 });
-    expect(openPosition({ left: 4900, right: 5000, top: 5000 }, { width: 360, height: 200 }, viewport, 1).left).toBe(912);
+    expect(openPosition({ right: 500, top: 200 }, size, viewport, 2))
+      .toEqual({ left: 526, top: 230, width: 320, height: 160 });
+    expect(openPosition({ left: 4900, right: 5000, top: 5000 }, size, viewport, 1).left).toBe(952);
   });
 });
 
@@ -86,17 +120,17 @@ describe('T-0040 / keyboard equivalents (§13.1 mandatory)', () => {
   });
 
   it('moving at an edge is a no-op, not a wrap', () => {
-    expect(moveByKeyboard({ left: 8, top: 8 }, { x: -16, y: -16 }, { width: 360, height: 200 }, viewport))
-      .toEqual({ left: 8, top: 8, width: 360, height: 200 });
-    expect(moveByKeyboard({ left: 912, top: 592 }, { x: 16, y: 16 }, { width: 360, height: 200 }, viewport))
-      .toEqual({ left: 912, top: 592, width: 360, height: 200 });
+    expect(moveByKeyboard({ left: 8, top: 8 }, { x: -16, y: -16 }, size, viewport))
+      .toEqual({ left: 8, top: 8, width: 320, height: 160 });
+    expect(moveByKeyboard({ left: 952, top: 632 }, { x: 16, y: 16 }, size, viewport))
+      .toEqual({ left: 952, top: 632, width: 320, height: 160 });
   });
 
-  it('resize keyboard path is 16/64 with a 280x200 floor and viewport-16 ceiling', () => {
-    expect(resizeByKeyboard({ width: 360, height: 200 }, { x: -16, y: 16 }, { left: 100, top: 100 }, viewport))
-      .toEqual({ left: 100, top: 100, width: 344, height: 216 });
-    expect(resizeByKeyboard({ width: 360, height: 200 }, { x: -1000, y: -1000 }, { left: 100, top: 100 }, viewport).width).toBe(280);
-    expect(resizeByKeyboard({ width: 360, height: 200 }, { x: 1000, y: 1000 }, { left: 100, top: 100 }, viewport).width).toBe(1264);
+  it('resize keyboard path is 16/64 with a 288x160 floor and 448px width cap', () => {
+    expect(resizeByKeyboard(size, { x: -16, y: 16 }, { left: 100, top: 100 }, viewport))
+      .toEqual({ left: 100, top: 100, width: 304, height: 176 });
+    expect(resizeByKeyboard(size, { x: -1000, y: -1000 }, { left: 100, top: 100 }, viewport).width).toBe(288);
+    expect(resizeByKeyboard(size, { x: 1000, y: 1000 }, { left: 100, top: 100 }, viewport).width).toBe(448);
   });
 });
 
@@ -104,40 +138,31 @@ describe('T-0040 / resize semantics (§5, Chorus extension)', () => {
   const anchor = { left: 100, top: 100 };
 
   it('does not resize under the 3px threshold', () => {
-    expect(resizeSize({ x: 0, y: 0 }, { x: 1, y: 2 }, { width: 360, height: 200 }, anchor, viewport))
-      .toEqual({ width: 360, height: 200, left: 100, top: 100, moved: false });
+    expect(resizeSize({ x: 0, y: 0 }, { x: 1, y: 2 }, size, anchor, viewport))
+      .toEqual({ width: 320, height: 160, left: 100, top: 100, moved: false });
   });
 
-  it('anchors top-left, enforces 280x200 min and viewport-16 max', () => {
-    const grown = resizeSize({ x: 0, y: 0 }, { x: 40, y: 25 }, { width: 360, height: 200 }, anchor, viewport);
-    expect(grown).toEqual({ width: 400, height: 225, left: 100, top: 100, moved: true });
-    const shrunk = resizeSize({ x: 0, y: 0 }, { x: -200, y: -100 }, { width: 360, height: 200 }, anchor, viewport);
-    expect(shrunk).toEqual({ width: 280, height: 200, left: 100, top: 100, moved: true });
-    const capped = resizeSize({ x: 0, y: 0 }, { x: 5000, y: 5000 }, { width: 360, height: 200 }, anchor, viewport);
-    expect(capped.width).toBe(1264);
+  it('anchors top-left, enforces 288x160 min, 448px cap and viewport-16 height max', () => {
+    expect(resizeSize({ x: 0, y: 0 }, { x: 40, y: 25 }, size, anchor, viewport))
+      .toEqual({ width: 360, height: 185, left: 100, top: 100, moved: true });
+    expect(resizeSize({ x: 0, y: 0 }, { x: -200, y: -100 }, size, anchor, viewport))
+      .toEqual({ width: 288, height: 160, left: 100, top: 100, moved: true });
+    const capped = resizeSize({ x: 0, y: 0 }, { x: 5000, y: 5000 }, size, anchor, viewport);
+    expect(capped.width).toBe(448);
     expect(capped.height).toBe(784);
-    // A maxed window cannot stay at (100,100): §4.4 re-clamp keeps it reachable with an 8px margin.
-    expect(capped.left).toBe(8);
+    // A tall window cannot stay at top=100: §4.4 re-clamp keeps it reachable with an 8px margin.
+    expect(capped.left).toBe(100);
     expect(capped.top).toBe(8);
   });
 });
 
-describe('T-0040 / guides, palette and path discipline (§2)', () => {
-  it('draws from the nearest window edge midpoint to the anchor center', () => {
-    const win = { left: 100, top: 100, width: 360, height: 200 };
-    expect(guideGeometry(win, { left: 980, top: 180, width: 40, height: 40 }))
-      .toEqual({ x1: 460, y1: 200, x2: 1000, y2: 200 });
-    expect(guideGeometry(win, { left: 260, top: -20, width: 40, height: 40 }))
-      .toEqual({ x1: 280, y1: 100, x2: 280, y2: 0 });
-    expect(guideGeometry(null, null)).toBeNull();
-    expect(guidesMarkup()).toContain('aria-hidden="true"');
-  });
-
-  it('allocates the eight Covenant colors by occupancy and cycles when full', () => {
-    expect(PALETTE).toHaveLength(8);
-    expect(pickColor([])).toBe('#2563eb');
-    expect(pickColor(['#2563eb'])).toBe('#dc2626');
-    expect(pickColor([...PALETTE])).toBe('#2563eb');
+describe('T-0044 / per-window identity and path discipline (§16.4)', () => {
+  it('rotates the three existing Chorus semantic tokens, not the Covenant hex palette', () => {
+    expect(PALETTE).toEqual(['var(--color-highlight)', 'var(--color-success)', 'var(--color-action)']);
+    expect(pickColor([])).toBe('var(--color-highlight)');
+    expect(pickColor(['var(--color-highlight)'])).toBe('var(--color-success)');
+    expect(pickColor([...PALETTE])).toBe('var(--color-highlight)');
+    expect(PALETTE.join(' ')).not.toMatch(/#[0-9a-f]{6}/i);
   });
 
   it('never leaks an absolute host path into the detail body', () => {
@@ -172,7 +197,7 @@ describe('T-0040 / five-state model (§3)', () => {
     const minimized = transition(pinned, 'minimize');
     expect(effectiveMode(minimized)).toBe('minimized');
     expect(minimized.previous).toBe('pinned');
-    expect(isCloseable(minimized)).toBe(false); // minimized never cancels pin protection
+    expect(isCloseable(minimized)).toBe(false);
     expect(effectiveMode(transition(minimized, 'minimize'))).toBe('pinned');
     expect(effectiveMode(transition(pinned, 'pin'))).toBe('unpinned');
     expect(transition(pinned, 'close').tool).toBeNull();
@@ -188,14 +213,17 @@ describe('T-0040 / five-state model (§3)', () => {
   });
 
   it('window markup carries dialog semantics, focus handles and the live region', () => {
-    const base = { ...createPopoverState(), tool: { name: 'decision.create' }, color: '#2563eb', left: 50, top: 60 };
+    const base = { ...createPopoverState(), tool: { name: 'decision.create' }, color: 'var(--color-highlight)', left: 50, top: 60 };
     const html = popoverMarkup(base);
     expect(html).toContain('class="cvn-win"');
     expect(html).toContain('data-popover-state="unpinned"');
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-modal="false"');
     expect(html).toContain('aria-labelledby="cvn-title"');
-    expect(html).toContain('z-index:50');
+    expect(html).toContain('--popover-identity:var(--color-highlight)');
+    expect(html).not.toContain('z-index:');
+    expect(html).not.toContain('gradient');
+    expect(html).not.toContain('cvn-guide');
     expect(html).toContain('tabindex="0"');
     expect(html).toContain('aria-live="polite"');
     expect(html).toContain('data-testid="cvn-resize"');
@@ -210,7 +238,7 @@ describe('T-0040 / five-state model (§3)', () => {
 
 describe('T-0040 / L12 budgets and file plan (D-240)', () => {
   it('every popover module is ≤300 lines and the README has five sections', () => {
-    for (const file of ['geometry.js', 'state.js', 'markup.js', 'controller.js']) {
+    for (const file of ['geometry.js', 'state.js', 'markup.js', 'controller.js', 'frame.js']) {
       expect(lineCount(`${POPOVER}${file}`)).toBeLessThanOrEqual(300);
     }
     const readme = read(`${POPOVER}README.md`);
@@ -222,7 +250,7 @@ describe('T-0040 / L12 budgets and file plan (D-240)', () => {
   it('content/ stays at the 10/10 G3 hard limit and shell.css does not grow', () => {
     const directJs = readdirSync(path.join(repoRoot, CONTENT)).filter((file) => file.endsWith('.js'));
     expect(directJs).toHaveLength(10);
-    expect(lineCount(CSS)).toBeLessThanOrEqual(1995);
+    expect(lineCount(CSS)).toBeLessThanOrEqual(1993);
     expect(lineCount(TEST)).toBeLessThanOrEqual(400);
   });
 });

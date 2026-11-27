@@ -3,7 +3,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createPopoverController } from '../../src/desktop/renderer/shell/content/agent-tools-ui.js';
-import { headGradient } from '../../src/desktop/renderer/shell/content/popover/geometry.js';
 import { popoverMarkup } from '../../src/desktop/renderer/shell/content/popover/markup.js';
 import { createPopoverState } from '../../src/desktop/renderer/shell/content/popover/state.js';
 
@@ -234,25 +233,37 @@ describe('T-0041 / capture-phase scroll exclusion', () => {
   });
 });
 
-describe('T-0041 / same-color head gradient (ADR §2.2 / §13.4, paintWin)', () => {
-  it('derives the rgba tint from the window hex, with a neutral fallback', () => {
-    expect(headGradient('#2563eb')).toBe('linear-gradient(90deg, rgba(37,99,235,.16), #f8fafc 62%)');
-    expect(headGradient('#dc2626')).toBe('linear-gradient(90deg, rgba(220,38,38,.16), #f8fafc 62%)');
-    expect(headGradient('#059669')).toContain('rgba(5,150,105,.16)');
-    expect(headGradient(null)).toBeNull();
-    expect(headGradient('not-a-color')).toBeNull();
+describe('T-0044 / Q11 same-color light solid tint (REV-T-0043 design-lead)', () => {
+  it('injects a local --popover-identity from the three semantic tokens; no hex or gradient', () => {
+    const html = popoverMarkup({ ...createPopoverState(), tool: { name: 'read' }, color: 'var(--color-action)', left: 10, top: 10 });
+    expect(html).toContain('--popover-identity:var(--color-action)');
+    expect(html).not.toContain('--cvn-head-bg');
+    expect(html).not.toContain('--cvn-accent');
+    expect(html).not.toContain('gradient');
+    expect(html).not.toMatch(/#[0-9a-f]{6}/i);
+    expect(html).toContain('data-popover-color="var(--color-action)"');
   });
 
-  it('injects the derived gradient as --cvn-head-bg and CSS consumes it', () => {
-    const html = popoverMarkup({ ...createPopoverState(), tool: { name: 'read' }, color: '#dc2626', left: 10, top: 10 });
-    expect(html).toContain('--cvn-accent:#dc2626');
-    expect(html).toContain('--cvn-head-bg:linear-gradient(90deg, rgba(220,38,38,.16), #f8fafc 62%)');
+  it('CSS derives the head from color-mix 12% identity into bg-raised, with Chorus tokens', () => {
     const css = read(CSS);
-    expect(css).toMatch(/\.cvn-head\s*\{[^}]*background:\s*var\(--cvn-head-bg/);
-    expect(css).not.toContain('rgba(37,99,235,.16)');
-    expect(css).toMatch(/\.cvn-win\s*\{[^}]*border:\s*2px solid var\(--cvn-accent/);
-    expect(css).toMatch(/\.cvn-dot\s*\{[^}]*background:\s*var\(--cvn-accent/);
-    expect(css).toMatch(/\.cvn-guides\s*\{[^}]*z-index:\s*49/);
+    const start = css.indexOf('/* T-0044');
+    const popoverCss = css.slice(start, css.indexOf('.detail-fields', start));
+    expect(popoverCss.length).toBeGreaterThan(0);
+    expect(css).toMatch(/\.cvn-head\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--popover-identity\) 12%, var\(--color-bg-raised\)\)/);
+    expect(popoverCss).not.toContain('gradient');
+    expect(popoverCss).not.toContain('#f8fafc');
+    expect(css).toMatch(/\.cvn-win\s*\{[^}]*border:\s*1px solid var\(--color-border-strong\)/);
+    expect(css).toMatch(/\.cvn-dot\s*\{[^}]*background:\s*var\(--popover-identity\)/);
+    expect(css).toMatch(/\.cvn-resize\s*\{[^}]*border:\s*1px solid var\(--popover-identity\)/);
+    expect(css).toMatch(/focus-visible[^{]*\{[^}]*outline:\s*2px solid var\(--color-focus-ring\)[^}]*outline-offset:\s*2px/);
+    expect(css).not.toMatch(/z-index:\s*49/);
+    expect(css).not.toContain('cvn-guide');
+    // Motion is opacity/transform only; never a transition on drag position.
+    const win = css.match(/\.cvn-win\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(win).toMatch(/transition:\s*opacity var\(--dur-fast\)/);
+    expect(win).not.toMatch(/transition:[^;]*(left|top|transform)/);
+    expect(css).toMatch(/@keyframes cvn-in[^}]*\}[^}]*\}/);
+    expect(css).toMatch(/animation:\s*cvn-in var\(--dur-base\)/);
   });
 });
 

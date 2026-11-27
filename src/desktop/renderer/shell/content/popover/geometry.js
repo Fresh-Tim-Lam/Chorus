@@ -1,12 +1,11 @@
-/** T-0040 / D-239/D-240: pure geometry + canonical constants for the Covenant popover. No DOM, no side effects. */
+/** T-0044 / D-241/D-242: pure geometry + canonical constants for the Chorus-native popover. No DOM, no side effects. */
 
-/** D-240 §14.3 — the single authoritative z-index map. Do not derive z values elsewhere. */
+/** D-240 §14.3 — the single authoritative z-index map. guides=49 retired (ADR §15.2); do not derive z elsewhere. */
 export const Z_INDEX = Object.freeze({
   TAB_CONTEXT_MENU: 20,
   HISTORY_MENU: 40,
   HISTORY_DETAIL: 41,
   TOOL_DETAIL: 42,
-  GUIDES: 49,
   POPOVER: 50,
   DRAGGING: 60,
   FILE_TOC: 100,
@@ -14,17 +13,23 @@ export const Z_INDEX = Object.freeze({
   TOOLTIP: 301,
 });
 
-/** Covenant covenant.html:288 eight-color palette; allocation by occupancy, cycling when full. */
+/** ADR §16.4: identity from three existing semantic tokens only; --color-danger stays reserved for severity. */
 export const PALETTE = Object.freeze([
-  '#2563eb', '#dc2626', '#059669', '#d97706',
-  '#7c3aed', '#db2777', '#0891b2', '#65a30d',
+  'var(--color-highlight)', 'var(--color-success)', 'var(--color-action)',
 ]);
 
-/** Covenant shell numbers (§2.2/§4/§5) plus the Chorus viewport-clamp choice. */
+/**
+ * ADR §16.3 Chorus-native values as offsets from ui/tokens.css (no new global token):
+ * 320=--space-12*10, 288=*9, 448=*14, 40=--btn-height-md+--space-4, 42=40+2px border, 160=--space-12*5.
+ * These are static frame-boundary constants — never read element layout in pointermove.
+ */
 export const WINDOW = Object.freeze({
-  WIDTH: 360,
-  MIN_WIDTH: 280,
-  MIN_HEIGHT: 200,
+  WIDTH: 320,
+  MIN_WIDTH: 288,
+  MAX_WIDTH: 448,
+  HEAD: 40,
+  MINIMIZED: 42,
+  MIN_HEIGHT: 160,
   MARGIN: 8,
   DRAG_THRESHOLD: 3,
   SUPPRESS_MS: 260,
@@ -36,7 +41,7 @@ export const WINDOW = Object.freeze({
 const n = (value) => (Number.isFinite(value) ? value : 0);
 const r = (value) => Math.round(n(value) * 100) / 100;
 
-/** Manhattan distance; the threshold is strictly `> 3` (Covenant §4). */
+/** Manhattan distance; the threshold is strictly `> 3` (ADR §4.3). */
 export function manhattan(ax, ay, bx, by) {
   return Math.abs(n(ax) - n(bx)) + Math.abs(n(ay) - n(by));
 }
@@ -69,12 +74,12 @@ export function dragPosition(start, current, origin, size, viewport) {
   return { left: placed.left, top: placed.top, moved: true };
 }
 
-/** Resize: top-left anchored, 280x200 min, viewport-16 max, then re-clamp (§5). */
+/** Resize: top-left anchored, 288x160 min (S6/S7), viewport-16 max, then re-clamp (§5). */
 export function resizeSize(start, current, origin, anchor, viewport) {
   if (!crossedThreshold(start, current)) {
     return { width: n(origin?.width), height: n(origin?.height), left: n(anchor?.left), top: n(anchor?.top), moved: false };
   }
-  const maxW = Math.max(WINDOW.MIN_WIDTH, n(viewport?.width) - 16);
+  const maxW = Math.min(WINDOW.MAX_WIDTH, Math.max(WINDOW.MIN_WIDTH, n(viewport?.width) - 16));
   const maxH = Math.max(WINDOW.MIN_HEIGHT, n(viewport?.height) - 16);
   const width = Math.max(WINDOW.MIN_WIDTH, Math.min(maxW, n(origin?.width) + n(current?.x) - n(start?.x)));
   const height = Math.max(WINDOW.MIN_HEIGHT, Math.min(maxH, n(origin?.height) + n(current?.y) - n(start?.y)));
@@ -100,50 +105,17 @@ export function moveByKeyboard(position, delta, size, viewport) {
 }
 
 export function resizeByKeyboard(size, delta, anchor, viewport) {
-  const maxW = Math.max(WINDOW.MIN_WIDTH, n(viewport?.width) - 16);
+  const maxW = Math.min(WINDOW.MAX_WIDTH, Math.max(WINDOW.MIN_WIDTH, n(viewport?.width) - 16));
   const maxH = Math.max(WINDOW.MIN_HEIGHT, n(viewport?.height) - 16);
   const width = Math.max(WINDOW.MIN_WIDTH, Math.min(maxW, n(size?.width) + n(delta?.x)));
   const height = Math.max(WINDOW.MIN_HEIGHT, Math.min(maxH, n(size?.height) + n(delta?.y)));
   return clampPosition(n(anchor?.left), n(anchor?.top), width, height, viewport);
 }
 
-/** Dashed guide from the nearest window edge midpoint to the anchor center (§2.6). */
-export function guideGeometry(win, anchor) {
-  if (!win || !anchor) return null;
-  const w = n(win.width);
-  const h = n(win.height);
-  const ax = n(anchor.left) + n(anchor.width) / 2;
-  const ay = n(anchor.top) + n(anchor.height) / 2;
-  const candidates = [
-    { x: n(win.left) + w / 2, y: n(win.top) },
-    { x: n(win.left) + w / 2, y: n(win.top) + h },
-    { x: n(win.left), y: n(win.top) + h / 2 },
-    { x: n(win.left) + w, y: n(win.top) + h / 2 },
-  ];
-  let best = candidates[0];
-  let bestDistance = Infinity;
-  for (const point of candidates) {
-    const distance = (point.x - ax) ** 2 + (point.y - ay) ** 2;
-    if (distance < bestDistance) { bestDistance = distance; best = point; }
-  }
-  return { x1: r(best.x), y1: r(best.y), x2: r(ax), y2: r(ay) };
-}
-
+/** Deterministic identity rotation over the three allowed semantic tokens. */
 export function pickColor(used) {
   const occupied = new Set(used ?? []);
   return PALETTE.find((color) => !occupied.has(color)) ?? PALETTE[occupied.size % PALETTE.length];
-}
-
-/**
- * Covenant paintWin() (covenant.html:617–627): the head tint is the window color at 0.16 alpha,
- * so border / head / inset bar / dot / guides stay one color (ADR §2.2 / §2.3 / §13.4).
- * Pure hex→rgba derivation; null for any non-#RRGGBB input so the caller can fall back to slate.
- */
-export function headGradient(color) {
-  const hex = typeof color === 'string' ? color.trim().replace(/^#/, '') : '';
-  if (!/^[0-9a-fA-F]{6}$/.test(hex)) return null;
-  const rgb = [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16)).join(',');
-  return `linear-gradient(90deg, rgba(${rgb},.16), #f8fafc 62%)`;
 }
 
 export function cascadeOffset(index) {

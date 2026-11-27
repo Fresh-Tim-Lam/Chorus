@@ -1,10 +1,9 @@
-/** T-0040: DOM orchestration — pointer capture, drag/resize, keyboard, guides, five-state lifecycle. */
-import {
-  Z_INDEX, WINDOW, PALETTE, clampPosition, dragPosition, resizeSize, keyboardDelta,
-  moveByKeyboard, resizeByKeyboard, guideGeometry, pickColor, openPosition,
-} from './geometry.js';
+/** T-0044 / D-241/D-242: DOM orchestration — rAF-coalesced drag/resize, pointer capture, keyboard, five-state lifecycle. */
+import { WINDOW, PALETTE, clampPosition, dragPosition, resizeSize, keyboardDelta,
+  moveByKeyboard, resizeByKeyboard, pickColor, openPosition } from './geometry.js';
 import { POPOVER_STATE, HOVER_CLOSE_MS, createPopoverState, effectiveMode, isCloseable, transition } from './state.js';
-import { popoverMarkup, guidesMarkup } from './markup.js';
+import { popoverMarkup } from './markup.js';
+import { createFrameScheduler } from './frame.js';
 
 const fromMarkup = (html) => {
   const host = document.createElement('div');
@@ -19,7 +18,6 @@ export function createPopoverController() {
   const portal = document.createElement('div');
   portal.className = 'cvn-portal';
   portal.dataset.testid = 'agent-tool-detail-portal';
-  portal.appendChild(fromMarkup(guidesMarkup()));
   document.body.appendChild(portal);
 
   let state = createPopoverState();
@@ -33,13 +31,12 @@ export function createPopoverController() {
 
   const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
   const size = () => ({ width: state.width, height: state.height ?? WINDOW.MIN_HEIGHT });
-  const line = () => portal.querySelector?.('[data-testid="cvn-guide-line"]') ?? null;
   const suppressed = () => state.suppressedUntil > Date.now();
   const cancelClose = () => { if (timer) window.clearTimeout(timer); timer = null; };
-  const announce = (message) => {
-    const node = portal.querySelector?.('[data-testid="cvn-live"]');
-    if (node) node.textContent = message;
-  };
+  const announce = (message) => { const node = portal.querySelector?.('[data-testid="cvn-live"]'); if (node) node.textContent = message; };
+
+  /** Frame-boundary commits. Drag writes only left/top; resize writes its own box. No layout read, no DOM rebuild. */
+  const frame = createFrameScheduler((value) => { if (value.kind === 'drag' && drag) commitDrag(value.point); else if (value.kind === 'resize' && resize) commitResize(value.point); });
 
   /** ADR §7.2: click-open moves focus into the header handle; hover-open must not steal focus. */
   const focusHead = () => {
@@ -56,16 +53,7 @@ export function createPopoverController() {
     }, HOVER_CLOSE_MS);
   };
 
-  function updateGuides() {
-    const guide = line();
-    if (!guide) return;
-    const geometry = guideGeometry(windowNode?.getBoundingClientRect?.() ?? null, state.rect);
-    if (!geometry) { guide.setAttribute?.('visibility', 'hidden'); return; }
-    guide.removeAttribute?.('visibility');
-    for (const [key, value] of Object.entries(geometry)) guide.setAttribute?.(key, String(value));
-    if (guide.style) guide.style.stroke = state.color ?? PALETTE[0];
-  }
-
+  /** Static placement (render / keyboard / resize end only); never called from pointermove. */
   function place() {
     if (!windowNode) return;
     const placed = clampPosition(state.left, state.top, state.width, state.height ?? WINDOW.MIN_HEIGHT, viewport());
@@ -76,19 +64,18 @@ export function createPopoverController() {
       top: `${placed.top}px`,
       width: `${placed.width}px`,
       ...(state.height ? { height: `${placed.height}px` } : {}),
-      zIndex: String(state.dragging ? Z_INDEX.DRAGGING : Z_INDEX.POPOVER),
     });
     if (windowNode.dataset) windowNode.dataset.dragging = state.dragging ? 'true' : 'false';
-    updateGuides();
   }
 
-  /** Last touched window on top: DOM move to the end, z stays inside the D-240 band. */
+  /** Last touched window on top: DOM move to the end; z stays inside the D-240 band via shell.css. */
   function activate() {
     if (windowNode) portal.appendChild(windowNode);
   }
 
   function hide() {
     cancelClose();
+    frame.cancel();
     if (state.color) occupied.delete(state.color);
     const restore = returnFocus ? lastTrigger : null;
     returnFocus = false;
@@ -154,7 +141,8 @@ export function createPopoverController() {
     event.currentTarget.setPointerCapture?.(event.pointerId);
     return {
       id: event.pointerId, element: event.currentTarget, start: point(event),
-      origin: { left: state.left, top: state.top, width: state.width, height: state.height }, moved: false,
+      origin: { left: state.left, top: state.top, width: state.width, height: state.height ?? WINDOW.MIN_HEIGHT },
+      viewport: viewport(), moved: false, // snapshot once: no layout read in the frame path
     };
   }
 
@@ -163,23 +151,34 @@ export function createPopoverController() {
     const next = beginPointer(event);
     if (next) drag = next;
   }
+
+  /** pointermove writes ONLY the one-shot slot — no state, no DOM, no layout, no width/height/zIndex. */
   function onHeadPointerMove(event) {
     if (!drag || event.pointerId !== drag.id) return;
     event.stopPropagation();
-    const result = dragPosition(drag.start, point(event), drag.origin, size(), viewport());
+    frame.schedule({ kind: 'drag', point: point(event) });
+  }
+
+  /** Frame boundary: pure geometry + ONE direct-position write (left/top pair). */
+  function commitDrag(p) {
+    if (!windowNode || !drag) return;
+    const result = dragPosition(drag.start, p, drag.origin, size(), drag.viewport);
     if (!result.moved) return;
-    if (!drag.moved) { drag.moved = true; state.dragging = true; activate(); }
+    if (!drag.moved) { drag.moved = true; state.dragging = true; if (windowNode.dataset) windowNode.dataset.dragging = 'true'; }
     state.left = result.left;
     state.top = result.top;
-    place();
+    windowNode.style.left = `${result.left}px`;
+    windowNode.style.top = `${result.top}px`;
   }
+
   function endDrag(event) {
     if (!drag || (event && event.pointerId !== undefined && event.pointerId !== drag.id)) return;
+    frame.flush(); // final frame first: displayed position == pointer position (§15.3.4)
     if (drag.element?.hasPointerCapture?.(drag.id)) drag.element.releasePointerCapture(drag.id);
     if (drag.moved) {
       state.suppressedUntil = Date.now() + WINDOW.SUPPRESS_MS;
       state.dragging = false;
-      place();
+      if (windowNode?.dataset) windowNode.dataset.dragging = 'false';
       announce('窗口已移动');
     }
     drag = null;
@@ -189,20 +188,30 @@ export function createPopoverController() {
     const next = beginPointer(event);
     if (next) resize = next;
   }
+
   function onResizePointerMove(event) {
     if (!resize || event.pointerId !== resize.id) return;
     event.stopPropagation();
-    const result = resizeSize(resize.start, point(event), resize.origin, { left: state.left, top: state.top }, viewport());
+    frame.schedule({ kind: 'resize', point: point(event) });
+  }
+
+  /** Resize also coalesces, but its frame boundary legitimately writes width/height (not the drag path). */
+  function commitResize(p) {
+    if (!windowNode || !resize) return;
+    const anchor = { left: resize.origin.left, top: resize.origin.top };
+    const result = resizeSize(resize.start, p, resize.origin, anchor, resize.viewport);
     if (!result.moved) return;
     resize.moved = true;
     state.width = result.width;
     state.height = result.height;
     state.left = result.left;
     state.top = result.top;
-    place();
+    Object.assign(windowNode.style, { width: `${result.width}px`, height: `${result.height}px`, left: `${result.left}px`, top: `${result.top}px` });
   }
+
   function endResize(event) {
     if (!resize || (event && event.pointerId !== undefined && event.pointerId !== resize.id)) return;
+    frame.flush();
     if (resize.element?.hasPointerCapture?.(resize.id)) resize.element.releasePointerCapture(resize.id);
     if (resize.moved) {
       state.suppressedUntil = Date.now() + WINDOW.SUPPRESS_MS;
@@ -224,6 +233,7 @@ export function createPopoverController() {
     place();
     announce('窗口已移动');
   }
+
   function onResizeKeyDown(event) {
     const delta = keyboardDelta(event);
     if (!delta) return;

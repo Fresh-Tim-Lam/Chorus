@@ -32,6 +32,7 @@
 - `t0024-agent-tools-display.md`：T-0024 按 D-217/D-218 在概览渲染 tools 四态、点击真实工具打开只读悬浮详情窗的实现证据——字段来源、无伪造纪律、门禁与未决风险（替代 T-0019；T-0024 未标记 complete）；
 - `t0035-bindings-writer.md`：T-0035 / D-238 通过 bindings writer API 落 12-agent 矩阵与高风险批准的实现证据——校验/审批/原子写/审计/回滚契约、门禁自报与未决风险（append-only；T-0035 未 complete）；
 - `t0041-focus-color-scroll-fixes.md`：T-0041 / D-239 按 T-0040 request-changes 补齐焦点所有权、同色头栏渐变、`.cvn-body` 滚动排除与证据更正的实现证据（append-only；T-0040 / T-0041 / D-239 均未关闭）；
+- `t0044-chorus-native-smooth-popover.md`：T-0044 / D-241/D-242/D-243 去引导线、Q11 纯色浅染、Chorus-native 令牌几何与 rAF 合帧拖拽的实现证据（append-only；T-0044 / D-239 未关闭，L5/L6 未做）；
 - 本 README：索引。
 
 ## 边界

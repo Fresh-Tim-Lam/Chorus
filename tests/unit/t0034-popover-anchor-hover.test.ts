@@ -81,7 +81,7 @@ function makeClock() {
 }
 
 const TOOL = { id: 'primitive.read', name: 'read', verification: 'declared' };
-/** Rect near the bottom-right: top must clamp to 592 and left must flip to 8 in an 800x1000 viewport. */
+/** Rect near the bottom-right: top must clamp to 632 and left must flip to 8 in a 1000x800 viewport. */
 const EDGE_TRIGGER = { getBoundingClientRect: () => ({ top: 790, left: 200, right: 990, bottom: 810, width: 60, height: 20 }) };
 const TRIGGER = { getBoundingClientRect: () => ({ top: 700, left: 200, right: 260, bottom: 720, width: 60, height: 20 }) };
 const saved: Record<string, any> = {};
@@ -109,7 +109,7 @@ afterEach(() => {
   for (const key of ['document', 'window', 'Element']) (globalThis as any)[key] = saved[key];
 });
 
-/** T-0040: the controller publishes the live window node; the portal also holds the guide overlay. */
+/** T-0044: the controller publishes the live window node; the portal holds only the window. */
 const popoverOf = (ctrl: ReturnType<typeof createPopoverController>): FakePopover => {
   const popover = (ctrl as any).node as FakePopover | null;
   if (!popover) throw new Error('popover missing');
@@ -121,7 +121,7 @@ describe('T-0034 / N1 state changes keep the anchored, clamped position', () => 
   it('show() writes clamped top/left from the trigger rect', () => {
     const ctrl = createPopoverController();
     ctrl.show(TOOL, EDGE_TRIGGER, false);
-    expect(coords(popoverOf(ctrl))).toEqual({ top: '592px', left: '8px' });
+    expect(coords(popoverOf(ctrl))).toEqual({ top: '632px', left: '8px' });
     expect(ctrl.state.mode).toBe(POPOVER_STATE.UNPINNED);
   });
 
@@ -130,7 +130,7 @@ describe('T-0034 / N1 state changes keep the anchored, clamped position', () => 
     ctrl.show(TOOL, TRIGGER, false);
     const first = popoverOf(ctrl);
     const anchored = coords(first);
-    expect(anchored).toEqual({ top: '592px', left: '268px' });
+    expect(anchored).toEqual({ top: '632px', left: '268px' });
 
     first.click('pin');
     expect(ctrl.state.mode).toBe(POPOVER_STATE.PINNED);
@@ -157,10 +157,10 @@ describe('T-0034 / N1 state changes keep the anchored, clamped position', () => 
     const ctrl = createPopoverController();
     ctrl.show(TOOL, EDGE_TRIGGER, false);
     const anchored = coords(popoverOf(ctrl));
-    expect(anchored).toEqual({ top: '592px', left: '8px' });
+    expect(anchored).toEqual({ top: '632px', left: '8px' });
     popoverOf(ctrl).click('pin');
     expect(coords(popoverOf(ctrl))).toEqual(anchored);
-    expect(Number.parseFloat(anchored.top)).toBeLessThanOrEqual(800 - 200 - 8);
+    expect(Number.parseFloat(anchored.top)).toBeLessThanOrEqual(800 - 160 - 8);
     expect(Number.parseFloat(anchored.left)).toBeGreaterThanOrEqual(8);
   });
 });

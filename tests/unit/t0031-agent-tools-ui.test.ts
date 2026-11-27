@@ -240,13 +240,14 @@ describe('T-0031 / wiring, CSS and line budgets (L12)', () => {
     expect(pane.indexOf('${agentToolsPlaceholderMarkup()}')).toBe(pane.lastIndexOf('${agentToolsPlaceholderMarkup()}'));
   });
 
-  it('pins the two-column CSS and the Covenant popover baseline without growing the ratchet', () => {
+  it('pins the two-column CSS and the Chorus-native popover baseline without growing the ratchet', () => {
     const css = read(CSS);
     expect(css).toMatch(/\.agent-tools-columns\s*\{[^}]*display:\s*grid/);
     expect(css).toMatch(/\.agent-tools-right:empty\s*\{[^}]*display:\s*none/);
-    expect(css).toMatch(/\.cvn-win\s*\{[^}]*position:\s*fixed[^}]*z-index:\s*50[^}]*border:\s*2px[^}]*border-radius:\s*10px/);
-    expect(css).toMatch(/\.cvn-guides\s*\{[^}]*z-index:\s*49/);
+    expect(css).toMatch(/\.cvn-win\s*\{[^}]*position:\s*fixed[^}]*z-index:\s*50[^}]*width:\s*calc\(var\(--space-12\)\s*\*\s*10\)/);
     expect(css).toMatch(/\.cvn-win\[data-dragging="true"\]\s*\{[^}]*z-index:\s*60/);
+    expect(css).not.toMatch(/z-index:\s*49/); // guide band retired (ADR §15.2)
+    expect(css).not.toContain('cvn-guide');
     expect(css).not.toMatch(/\.agent-tool-detail\s*\{/); // no old visual baseline or D-237 compat shim
     expect(css).not.toContain('resize: both');
   });
