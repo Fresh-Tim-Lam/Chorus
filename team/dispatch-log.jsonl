@@ -1105,3 +1105,4 @@
 {"ts":"2026-11-27T07:43:16.8930953Z","actor":"lead","phase":"lead-verdict","target":"visual-designer","task":"T-0045","verdict":"approve","evidence":[".chorus/reviews/REV-T-0045-visual-designer.md"],"desc":"D-244 hover bug fix and verify removal approved; doc sync and art design pending"}
 {"ts":"2026-11-27T07:43:16.8930953Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0046","mode":"mechanical","desc":"Sync ADR-0030 verify button removal"}
 {"ts":"2026-11-27T07:43:16.8946001Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0047","mode":"standard","desc":"Design professional popover button group with art team"}
+{"ts":"2026-11-27T07:43:26.1631011Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0046","mode":"mechanical","desc":"Append verify-removal SUPERSEDE to ADR-0030 after T-0045 review"}
