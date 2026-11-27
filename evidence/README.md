@@ -116,6 +116,7 @@
 | [`AGENT-UI-ANNOTATIONS-001/t0031-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0031-review-gate.json) | T-0031 M2 双栏 tools UI，N1/N2 修复后评审通过 | D-229/D-230/D-234/D-236/D-237 | reviews complete / L5+L6 pending |
 | [`AGENT-UI-ANNOTATIONS-001/t0035-bindings-writer.md`](AGENT-UI-ANNOTATIONS-001/t0035-bindings-writer.md) | 封装写入接口 + D-238 12-agent 真实绑定矩阵 | D-238 | reviews complete / L5+L6 pending |
 | [`AGENT-UI-ANNOTATIONS-001/t0035-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0035-review-gate.json) | T-0035 三类评审通过；R1 门禁通过，L5/L6 待点检 | D-238 | reviews complete / L5+L6 pending |
+| [`AGENT-UI-ANNOTATIONS-001/t0036-covenant-popover-design-evidence.md`](AGENT-UI-ANNOTATIONS-001/t0036-covenant-popover-design-evidence.md) | D-239 Covenant 风格可拖拽悬浮窗设计证据 | D-239 | design draft / 待评审 |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |
 

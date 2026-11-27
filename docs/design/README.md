@@ -37,6 +37,7 @@
 | [`0027-agent-tools-display.md`](0027-agent-tools-display.md) | D-213 Agent tools 优先展示、协议架构后置 | 设计草案已产出，待拍板 |
 | [`0028-agent-detail-edges-semantics.md`](0028-agent-detail-edges-semantics.md) | D-212 入边/出边当前是声明式示意数据的澄清 | 设计澄清已产出，待拍板 |
 | [`0029-tool-registry.md`](0029-tool-registry.md) | D-221/D-222 独立工具注册表与角色工具绑定 | 提议，待用户拍板 |
+| [`0030-popover-covenant-style.md`](0030-popover-covenant-style.md) | D-239 Covenant 风格可拖拽悬浮窗设计 | 设计草案，待评审 |
 | [`brand/README.md`](brand/README.md) | 品牌与视觉设计小组：职责、边界、产出与验收 | 生效（设计小组） |
 
 ## ADR 规则
