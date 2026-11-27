@@ -1022,3 +1022,4 @@
 {"ts":"2026-11-27T02:16:27.9625350Z","actor":"lead","phase":"lead-spawn","target":"dev-implementer","task":"T-0030","mode":"mechanical","desc":"Append exact tools[] SHA-256 canonicalization method to evidence"}
 {"ts":"2026-11-27T02:16:36.9435818Z","actor":"lead","phase":"lead-verdict","target":"dev-reviewer","task":"T-0030","verdict":"approve","evidence":[".chorus/reviews/REV-T-0030-dev-reviewer.md"],"desc":"D-237/L13 replacement verified; hash method reproduced; config-only task"}
 {"ts":"2026-11-27T02:16:36.9560873Z","actor":"lead","phase":"lead-verdict","target":"visual-designer","task":"T-0030","verdict":"waived","desc":"No UI/visual artifact changed; visual review waived by Lead"}
+{"ts":"2026-11-27T02:20:29.3707214Z","actor":"lead","phase":"lead-spawn","target":"dev-implementer","task":"T-0031","mode":"standard","desc":"Implement M2 two-column tools UI and app-wide detail popover per D-229/D-234/D-236"}
