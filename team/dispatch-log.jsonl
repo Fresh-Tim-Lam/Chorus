@@ -1057,3 +1057,5 @@
 {"ts":"2026-11-27T03:57:49.9170558Z","actor":"lead","phase":"message","target":"lead","desc":"T-0039 is a duplicate of T-0038 created by command retry mistake; not dispatched, T-0038 is canonical"}
 {"ts":"2026-11-27T03:57:49.9180625Z","actor":"lead","phase":"message","target":"lead","task":"T-0038","desc":"T-0038 queued behind T-0037 to avoid concurrent edits to ADR-0030"}
 {"ts":"2026-11-27T03:59:41.6768548Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0038","mode":"mechanical","desc":"Append D-240 file plan and z-index map to ADR-0030 after T-0037 completed"}
+{"ts":"2026-11-27T04:03:15.1514617Z","actor":"lead","phase":"lead-spawn","target":"dev-reviewer","task":"T-0038","mode":"mechanical","desc":"Narrow recheck D-240 B1/B2/B3 resolution in ADR-0030"}
+{"ts":"2026-11-27T04:03:15.1654729Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0038","mode":"mechanical","desc":"Narrow recheck ADR-0030 N1/N2/N3/N5 and D-240 supersede markers"}
