@@ -1040,3 +1040,6 @@
 {"ts":"2026-11-27T03:16:33.0791031Z","actor":"lead","phase":"lead-verdict","target":"user","desc":"User approved D-238 initial per-agent binding matrix and binding-time high-risk approval"}
 {"ts":"2026-11-27T03:16:33.0901083Z","actor":"lead","phase":"lead-spawn","target":"dev-implementer","task":"T-0035","mode":"standard","desc":"Implement programmatic bindings writer API and apply D-238 matrix"}
 {"ts":"2026-11-27T03:19:26.2285777Z","actor":"lead","phase":"lead-verdict","target":"dev-implementer","task":"T-0035","verdict":"scope-expansion-approved","desc":"Approve minimal src/README.md G8 index line and t0029 stale assertion updates; require per-file disclosure in evidence"}
+{"ts":"2026-11-27T03:26:06.4273693Z","actor":"lead","phase":"lead-spawn","target":"dev-reviewer","task":"T-0035","mode":"mechanical","desc":"Review D-238 bindings writer API and applied 12-agent matrix after Lead gates green"}
+{"ts":"2026-11-27T03:26:06.4398760Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0035","mode":"mechanical","desc":"Review D-238 bindings writer API and applied 12-agent matrix after Lead gates green"}
+{"ts":"2026-11-27T03:26:06.4408835Z","actor":"lead","phase":"lead-spawn","target":"visual-designer","task":"T-0035","mode":"mechanical","desc":"Review D-238 bindings writer API and applied 12-agent matrix after Lead gates green"}
