@@ -323,6 +323,88 @@
     "supersedes": "R10/Q19 — Tools-list-local popover framing; uiModel.detailPopover retained as one usage instance",
     "note": "设计声明，非已实现基础设施；L5 真实 GUI 与 L6 用户点检未做。"
   },
+  "declaredDetailFields": {
+    "basis": "D-248 / T-0049",
+    "status": "declared-design-not-implemented",
+    "note": "悬浮详情字段契约：只读展示 team/tools.json 中的声明事实；缺失=未记录；不宣称任何执行/调用事实，不把 agent-bindings 当来源。实现属后续任务，L5/L6 未做。",
+    "sourceScope": {
+      "authoritative": "team/tools.json declared fields only",
+      "excluded": ["team/agent-bindings.json", "runtime call events", "source import lists", "MCP server lists"],
+      "note": "来源限定为注册表声明字段；绑定批准状态、agent 实例、实际调用次数一律不进入详情。"
+    },
+    "schemaChange": {
+      "classification": "R1",
+      "changes": [
+        "新增 tools[].usage 声明对象（text / basis / verification）",
+        "新增顶层 declaredDetailFields 契约块（字段含义 / 权威 / 渲染契约）"
+      ],
+      "schemaVersion": "chorus/tool-registry/v2 (no bump)",
+      "bumpRationale": "按 T-0028 先例：新增字段为 additive、非破坏性、无双语义；旧 reader 忽略未知字段不产生现行双义，故不升版本号。但字段语义变更仍按 R1 处理，Lead 亲跑门禁；执行者自报不算验收（不变量 L2）。",
+      "supersedes": "无：未替换或删除任何既有字段；既有 13 条 id / granularity / riskLevel / escalation / autoAuthorize 逐字段不变",
+      "gate": "Lead 亲跑 R1：JSON 解析、13 条 declared、immutable 字段逐条比对、渲染契约只读且无执行声明"
+    },
+    "fieldContract": [
+      {
+        "key": "toolPurpose",
+        "label": "工具作用",
+        "sourcePath": "tools[].description",
+        "authority": "declared",
+        "missing": "未记录",
+        "executionClaim": false
+      },
+      {
+        "key": "capabilityCategory",
+        "label": "能力类别",
+        "sourcePath": "tools[].tags.capability",
+        "authority": "declared",
+        "missing": "未记录",
+        "executionClaim": false
+      },
+      {
+        "key": "agentUsage",
+        "label": "agent 用法（声明）",
+        "sourcePath": "tools[].usage.text",
+        "supportingPath": ["tools[].usage.basis", "tools[].usage.verification"],
+        "authority": "declared",
+        "missing": "未记录",
+        "executionClaim": false
+      },
+      {
+        "key": "riskMeaning",
+        "label": "风险含义",
+        "sourcePath": "riskModel.levels[tools[].riskLevel]",
+        "supportingPath": "tools[].tags.risk",
+        "authority": "declared",
+        "missing": "未记录",
+        "executionClaim": false
+      },
+      {
+        "key": "evidenceSource",
+        "label": "证据/出处",
+        "sourcePath": "tools[].evidenceRef",
+        "supportingPath": ["tools[].source", "tools[].verification"],
+        "authority": "declared",
+        "missing": "未记录",
+        "dehostPaths": true,
+        "executionClaim": false
+      }
+    ],
+    "renderingContract": {
+      "readOnly": true,
+      "noExecutionClaim": true,
+      "noAgentBindingsSource": true,
+      "missingValue": "未记录",
+      "absentBySchema": "字段未在本 schema 声明 ⇒ 显示 未记录；不生成占位项、不臆造值",
+      "structure": "沿用现有 cvn-kv 键值对渲染（每字段一行 label / value）；本轮只定契约，不改 markup.js",
+      "evidenceDehost": true,
+      "forbidden": [
+        "渲染实际调用次数/时间戳",
+        "渲染 agent 绑定或批准状态",
+        "渲染 runtime-verified 字样",
+        "缺失时留空或删除该行"
+      ]
+    }
+  },
   "bindingLifecycle": {
     "basis": "D-231",
     "enforcement": "declared-design-not-implemented",
@@ -384,6 +466,11 @@
       "kind": "primitive",
       "name": "read",
       "description": "读取文件内容的基础能力砖块（声明语义；未 runtime-verified）。",
+      "usage": {
+        "text": "声明用法：agent 在需要读取文件内容时声明绑定本工具，按 filesystem.read 能力读取。本句为声明语义，非运行调用事实。",
+        "basis": ["description", "tags.capability"],
+        "verification": "declared"
+      },
       "source": "registry",
       "verification": "declared",
       "evidenceRef": "docs/design/0029-tool-registry.md §3 初始目录草案",
@@ -399,6 +486,11 @@
       "kind": "primitive",
       "name": "write",
       "description": "写入/创建文件的基础能力砖块（声明语义；未 runtime-verified）。",
+      "usage": {
+        "text": "声明用法：agent 在需要写入或创建文件时声明绑定本工具，按 filesystem.write 能力写入。本句为声明语义，非运行调用事实。",
+        "basis": ["description", "tags.capability"],
+        "verification": "declared"
+      },
       "source": "registry",
       "verification": "declared",
       "evidenceRef": "docs/design/0029-tool-registry.md §3 初始目录草案",
@@ -414,6 +506,11 @@
       "kind": "primitive",
       "name": "edit",
       "description": "对已有文件做定向修改的基础能力砖块（声明语义；未 runtime-verified）。",
+      "usage": {
+        "text": "声明用法：agent 在需要对已有文件做定向修改时声明绑定本工具，按 filesystem.edit 能力修改。本句为声明语义，非运行调用事实。",
+        "basis": ["description", "tags.capability"],
+        "verification": "declared"
+      },
       "source": "registry",
       "verification": "declared",
       "evidenceRef": "docs/design/0029-tool-registry.md §3 初始目录草案",
@@ -429,6 +526,11 @@
       "kind": "primitive",
       "name": "grep",
       "description": "按模式检索文本的基础能力砖块（声明语义；未 runtime-verified）。",
+      "usage": {
+        "text": "声明用法：agent 在需要按模式检索文本时声明绑定本工具，按 text.search 能力检索。本句为声明语义，非运行调用事实。",
+        "basis": ["description", "tags.capability"],
+        "verification": "declared"
+      },
       "source": "registry",
       "verification": "declared",
       "evidenceRef": "docs/design/0029-tool-registry.md §3 初始目录草案",
@@ -444,6 +546,11 @@
       "kind": "chorus-wrapped",
       "name": "evidence",
       "description": "Chorus 封装的证据登记/读取能力砖块（声明语义；未 runtime-verified）。粗粒度工具组，按 D-223 保留并展开为细项。",
+      "usage": {
+        "text": "声明用法：agent 在需要登记或读取证据时声明绑定本粗组；按 expandsTo 展开为 evidence.read 与 evidence.append 两个操作。本句为声明语义，非运行调用事实。",
+        "basis": ["description", "tags.capability", "expandsTo"],
+        "verification": "declared"
+      },
       "source": "registry",
       "verification": "declared",
       "evidenceRef": "docs/design/0029-tool-registry.md 裁决修订 R1",
@@ -461,6 +568,11 @@
       "kind": "chorus-wrapped",
       "name": "evidence.read",
       "description": "Chorus 封装的证据读取操作（声明语义；未 runtime-verified）。D-223 细粒度操作项，属 chorus.evidence 粗组。",
+      "usage": {
+        "text": "声明用法：agent 在需要读取证据时声明绑定本操作，按 evidence.read 能力读取。本句为声明语义，非运行调用事实。",
+        "basis": ["description", "tags.capability"],
+        "verification": "declared"
+      },
       "source": "registry",
       "verification": "declared",
       "evidenceRef": "docs/design/0029-tool-registry.md 裁决修订 R1",
@@ -477,6 +589,11 @@
       "kind": "chorus-wrapped",
       "name": "evidence.append",
       "description": "Chorus 封装的证据追加操作（声明语义；未 runtime-verified）。D-223 细粒度操作项，属 chorus.evidence 粗组。",
+      "usage": {
+        "text": "声明用法：agent 在需要追加证据时声明绑定本操作，按 evidence.append 能力追加。本句为声明语义，非运行调用事实。",
+        "basis": ["description", "tags.capability"],
+        "verification": "declared"
+      },
       "source": "registry",
       "verification": "declared",
       "evidenceRef": "docs/design/0029-tool-registry.md 裁决修订 R1",
@@ -493,6 +610,11 @@
       "kind": "chorus-wrapped",
       "name": "decision",
       "description": "Chorus 封装的决策提交/等待能力砖块（声明语义；未 runtime-verified）。粗粒度工具组，按 D-223 保留并展开为细项。",
+      "usage": {
+        "text": "声明用法：agent 在需要提交或等待决策时声明绑定本粗组；按 expandsTo 展开为 decision.create 与 decision.wait。含高风险子项的绑定须按绑定时审批口径处理（声明策略，非实现门禁）。本句为声明语义，非运行调用事实。",
+        "basis": ["description", "tags.capability", "expandsTo", "riskLevel", "riskModel.approvalModel"],
+        "verification": "declared"
+      },
       "source": "registry",
       "verification": "declared",
       "evidenceRef": "docs/design/0029-tool-registry.md 裁决修订 R1",
@@ -510,6 +632,11 @@
       "kind": "chorus-wrapped",
       "name": "decision.create",
       "description": "Chorus 封装的决策提交操作（声明语义；未 runtime-verified）。D-223 细粒度操作项，属 chorus.decision 粗组；高风险在绑定时提用户拍板（D-230），不默认自动授权。",
+      "usage": {
+        "text": "声明用法：agent 在需要提交决策时声明绑定本操作，按 decision.create 能力提交；riskLevel=high，绑定时须用户批准（D-230），调用时按已批准绑定放行（声明策略，非实现门禁）。本句为声明语义，非运行调用事实。",
+        "basis": ["description", "tags.capability", "riskLevel", "escalation", "autoAuthorize"],
+        "verification": "declared"
+      },
       "source": "registry",
       "verification": "declared",
       "evidenceRef": "docs/design/0029-tool-registry.md 裁决修订 R1/R5；二次裁决 R11",
@@ -528,6 +655,11 @@
       "kind": "chorus-wrapped",
       "name": "decision.wait",
       "description": "Chorus 封装的决策等待操作（声明语义；未 runtime-verified）。D-223 细粒度操作项，属 chorus.decision 粗组。",
+      "usage": {
+        "text": "声明用法：agent 在需要等待决策结果时声明绑定本操作，按 decision.wait 能力等待。本句为声明语义，非运行调用事实。",
+        "basis": ["description", "tags.capability"],
+        "verification": "declared"
+      },
       "source": "registry",
       "verification": "declared",
       "evidenceRef": "docs/design/0029-tool-registry.md 裁决修订 R1",
@@ -544,6 +676,11 @@
       "kind": "chorus-wrapped",
       "name": "task",
       "description": "Chorus 封装的任务创建/认领能力砖块（声明语义；未 runtime-verified）。粗粒度工具组，按 D-223 保留并展开为细项。",
+      "usage": {
+        "text": "声明用法：agent 在需要创建或认领任务时声明绑定本粗组；按 expandsTo 展开为 task.create 与 task.claim。含高风险子项的绑定须按绑定时审批口径处理（声明策略，非实现门禁）。本句为声明语义，非运行调用事实。",
+        "basis": ["description", "tags.capability", "expandsTo", "riskLevel", "riskModel.approvalModel"],
+        "verification": "declared"
+      },
       "source": "registry",
       "verification": "declared",
       "evidenceRef": "docs/design/0029-tool-registry.md 裁决修订 R1",
@@ -561,6 +698,11 @@
       "kind": "chorus-wrapped",
       "name": "task.create",
       "description": "Chorus 封装的任务创建操作（声明语义；未 runtime-verified）。D-223 细粒度操作项，属 chorus.task 粗组；高风险在绑定时提用户拍板（D-230），不默认自动授权。",
+      "usage": {
+        "text": "声明用法：agent 在需要创建任务时声明绑定本操作，按 task.create 能力创建；riskLevel=high，绑定时须用户批准（D-230），调用时按已批准绑定放行（声明策略，非实现门禁）。本句为声明语义，非运行调用事实。",
+        "basis": ["description", "tags.capability", "riskLevel", "escalation", "autoAuthorize"],
+        "verification": "declared"
+      },
       "source": "registry",
       "verification": "declared",
       "evidenceRef": "docs/design/0029-tool-registry.md 裁决修订 R1/R5；二次裁决 R11",
@@ -579,6 +721,11 @@
       "kind": "chorus-wrapped",
       "name": "task.claim",
       "description": "Chorus 封装的任务认领操作（声明语义；未 runtime-verified）。D-223 细粒度操作项，属 chorus.task 粗组；高风险在绑定时提用户拍板（D-230），不默认自动授权。",
+      "usage": {
+        "text": "声明用法：agent 在需要认领任务时声明绑定本操作，按 task.claim 能力认领；riskLevel=high，绑定时须用户批准（D-230），调用时按已批准绑定放行（声明策略，非实现门禁）。本句为声明语义，非运行调用事实。",
+        "basis": ["description", "tags.capability", "riskLevel", "escalation", "autoAuthorize"],
+        "verification": "declared"
+      },
       "source": "registry",
       "verification": "declared",
       "evidenceRef": "docs/design/0029-tool-registry.md 裁决修订 R1/R5；二次裁决 R11",

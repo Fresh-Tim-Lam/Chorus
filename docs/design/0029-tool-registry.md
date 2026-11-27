@@ -9,6 +9,8 @@
 > **二次裁决修订（T-0027，2026-11-26）**：用户已就 D-228–D-232 拍板。下文 §1–§6、历史提案开放问题/验收清单，以及「裁决修订（D-223–D-227）」R1–R8 **一律保留为历史**；现行口径见文末「## 二次裁决修订（D-228–D-232，T-0027）」R9–R16，冲突时以 R9–R16 为准。**显式覆盖**：D-228 覆盖 D-224 / R2 的「role 级权威绑定」；D-230 覆盖 R5 / Q12 的「绑定时或调用时皆可提审」；D-232 覆盖 `chorus/tool-registry/v1`（升 v2）；D-231 细化 Q13 的写入方式并新增撤销期/销毁口径（时长与存储仍为开放参数）。本轮只改本 ADR、`team/tools.json` 与证据短注；未改产品代码、CSS、测试、todo、任务状态、`team/roles/manifest.json` 或索引；L5 / L6 仍未做。
 > **三次裁决修订（T-0028，2026-11-26）**：用户已就 D-233–D-236 拍板。§1–§6、R1–R8、R9–R16、历史开放问题与验收清单**一律保留为历史**；现行口径见文末「## 三次裁决修订（D-233–D-236，T-0028）」R17–R24，冲突时以该节为准。D-233 闭合 Q15（权威绑定固定为 `team/agent-bindings.json`，按 `agent.id`，程序化写入/审计/回滚集中）；D-234 定稿 `Tools.组数.项数` 计数语义（项数=全部已绑定细项，与选中无关，粗组按展开全部细项计入）；D-235 给出有界保留/上限提案（精确数字仍待用户拍板，不承诺无限保留）；D-236 把悬浮窗上升为程序级独立基础设施（跨所有导航位置，区分进程内与进程重启持久化）。评审 N1 / N2 / V8 的缺口在 R21 修正。本轮只改本 ADR、`team/tools.json` 与本轮证据短注；未改产品代码、CSS、测试、todo、任务状态、`team/roles/manifest.json`、`team/agent-bindings.json`（本轮未创建）、既有证据或索引；L5 / L6 仍未做。
 
+> **五次修订（T-0049，2026-11-27）**：用户批注「显示信息不够详细，补充工具作用以及 agent 怎么使用」，并拍板来源 = `team/tools.json` 声明字段（D-248）。本轮新增 `declaredDetailFields` 契约块与 13 条 `tools[].usage` 声明字段，定义字段含义、权威与悬浮详情渲染契约（declared facts only、readonly、missing=未记录、no execution claim）。字段语义变更属 R1，Lead 亲跑门禁；只改注册表 / ADR / 证据，不实现。现行口径见文末「## 五次修订（D-248，T-0049）— 悬浮详情声明字段」R27–R29，冲突时以该节为准。
+
 ## 背景与用户原话
 
 用户纠正（登记于 `evidence/AGENT-UI-ANNOTATIONS-001/t0024-closure-correction.md`，D-221 / D-222）：
@@ -578,6 +580,43 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 - [ ] 权威源双语义消除：`roleBindings` / `agentBindings` 的 `authoritativeSource` 不再写 `OPEN (Q15)` / `store not yet defined` / “落点未定”。
 - [ ] 只写三处（本 ADR、`team/tools.json`、本轮证据短注）；未改产品代码、CSS、测试、todo、任务状态、`team/agent-bindings.json`、既有证据或索引；提交带 `Decision:` + `Why:`（不变量 L10）；L5 / L6 未做，T-0024 关闭按 D-222 仍无效，T-0030 不因此标记完成。
 
+## 五次修订（D-248，T-0049）— 悬浮详情声明字段
+
+> **状态**：现行声明字段口径；**只改注册表 / ADR / 证据，不实现**，L5 / L6 仍未做，T-0049 不因此标记完成。上文 §1–§6、R1–R8、R9–R16、R17–R24、R25–R26 及历史开放问题/验收清单一律保留为历史，冲突时以本节为准。
+> **裁决来源**：[`../../todo/decisions.md`](../../todo/decisions.md) D-248（用户 2026-11-27：「显示信息不够详细……补充工具作用以及 agent 怎么使用」，并拍板来源为 `team/tools.json` 声明字段）；[`../../evidence/AGENT-UI-ANNOTATIONS-001/multiwindow-and-tool-details-d247-d248.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/multiwindow-and-tool-details-d247-d248.md)（用户原话留痕）。
+> **本轮落地**：`team/tools.json` 新增 `declaredDetailFields` 契约块 + 13 条 `tools[].usage` 声明字段；本节 ADR 增补；证据短注 [`../../evidence/AGENT-UI-ANNOTATIONS-001/t0049-tool-detail-fields.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/t0049-tool-detail-fields.md)。未改产品代码、CSS、测试、todo、任务状态、`team/agent-bindings.json`、既有证据或索引。
+
+### R27. 字段含义与权威（declared facts only）
+
+| 展示项（悬浮详情 label） | 注册表字段 | 含义 | 权威 | 缺失值 |
+|---|---|---|---|---|
+| 工具作用 | `tools[].description` | 该工具做什么；声明语义，非运行验证 | `declared` | `未记录` |
+| 能力类别 | `tools[].tags.capability` | 能力分类标签，供角色筛选与 UI 分类 | `declared` | `未记录` |
+| agent 用法（声明） | `tools[].usage.text`；支撑 `tools[].usage.basis` / `tools[].usage.verification` | agent 在什么声明场景下会绑定并使用该工具；派生自 `description` + `tags.capability`（高风险项另引用 `riskLevel` / `escalation` / `autoAuthorize` / `riskModel.approvalModel`） | `declared` | `未记录` |
+| 风险含义 | `riskModel.levels[tools[].riskLevel]`；支撑 `tools[].tags.risk` | `low`=read-only、`medium`=write / targeted-write / audit-visible、`high`=shared-state / user-gated，加细粒度风险标注 | `declared` | `未记录` |
+| 证据/出处 | `tools[].evidenceRef`；支撑 `tools[].source` / `tools[].verification` | 可复查的声明出处（渲染时去主机化脱敏）与声明/验证状态 | `declared` | `未记录` |
+
+- **权威单一**：五项全部来自 `team/tools.json` 的声明字段；不读 `team/agent-bindings.json`，不从运行调用事件、源码 import 或 MCP server 列表反推。`authority` 一律 `declared`，`executionClaim` 一律 `false`。
+- **`usage` 构造纪律**：`text` 一律以「声明用法：」开头、以「非运行调用事实。」结尾；`basis` 逐项列出派生所据的既有声明字段；`verification` 固定 `declared`。无来源时整字段缺失 → 显示「未记录」，不臆造、不把声明意图写成「agent 实际调用过」。
+- **不重复造字段**：工具作用 / 能力类别 / 风险含义 / 证据出处四项已由既有声明字段承载，本轮不新增同义字段，避免同一事实两套权威（不变量 L13）。唯一新增的 per-tool 字段是 `usage`。
+- **13 条 materialized 覆盖**：`primitive.read/write/edit/grep` 与 `chorus.evidence/decision/task` 及其 6 条 operation 全部有 `usage`；`usage` 不替代 `description`，也不提升任何条目的 `verification`。
+
+### R28. 悬浮详情渲染契约（只读、无执行声明）
+
+- **来源**：只读 `team/tools.json` 声明字段；按 R27 五项展示，沿用现有 `cvn-kv` 键值对结构（每字段一行 label / value），`evidenceRef` 走 `redactEvidencePath` 去主机化。
+- **只读**：`readOnly = true`；详情窗不得提供编辑/写入/绑定/批准入口，不得把展示的声明字段回写为配置。
+- **缺失**：字段 `undefined` / `null` / `''` 或 schema 未声明 ⇒ 显示「未记录」；不生成占位项、不留空、不删行；`unknown` / `failed` 态仍按 R21.1 处理，不用详情内容冒充成功。
+- **无执行声明**：`noExecutionClaim = true`；禁止渲染实际调用次数/时间戳、agent 实例、绑定批准状态、`runtime-verified` 字样；展开或双击不等于「调用过」。
+- **不污染来源**：`noAgentBindingsSource = true`；`team/agent-bindings.json` 只服务绑定解析，不进入详情字段。
+- **本轮只定契约**：不改 `src/desktop/renderer/shell/content/popover/markup.js`、不改 CSS；实现与 L5 真实 GUI、L6 用户点检由后续任务与 Lead 组织，Agent 自报不算验收。
+
+### R29. R1 边界与验证
+
+- **R1 声明**：新增 `tools[].usage` 与顶层 `declaredDetailFields` 属 schema 语义变更 ⇒ **R1**；Lead 亲跑门禁，执行者自报不算验收（不变量 L2、验收 L0–L6）。
+- **不升版本号**：按 T-0028 先例，本次为 additive、非破坏性、无双语义，旧 reader 忽略未知字段不产生现行双义，故 schema 仍 `chorus/tool-registry/v2`；门禁照跑，不因不升版而豁免。
+- **不变项**：13 条 `id` / `granularity` / `riskLevel` / `escalation` / `autoAuthorize` / `tags.capability` 逐字段不变；13 条 `verification` 全为 `declared`；批准语义（绑定时提审、调用时按已批准绑定放行）不变；`tools[]` 本体因新增 `usage` 而变化，属预期，不等同于改了既有语义。
+- **可证命令**：JSON 解析、13/13/13/13 计数、immutable 六元组逐条比对、契约块只读/无执行声明字段检查，见本轮证据短注 §3；`git diff --check` 与三文件白名单核对由 Lead 复跑。
+
 ## 变更记录
 
 | 日期 | 变更 |
@@ -587,3 +626,4 @@ docs-curator    → [primitive.read, primitive.write, primitive.edit, primitive.
 | 2026-11-26 | 二次裁决修订（team-architect，T-0027 / D-228–D-232）：权威绑定改 per-agent（role 降模板，覆盖 D-224）、`Tools.组数.项数` 双栏 + 核心悬浮窗（Covenant 状态词汇）、高风险审批前移到绑定时、审批后程序化写入 + 评审项撤销期/销毁（时长与存储开放）、schema 升 `chorus/tool-registry/v2`；R1–R8 与历史正文保留并加覆盖标记，只设计不实现。 |
 | 2026-11-26 | 三次裁决修订（team-architect，T-0028 / D-233–D-236）：权威绑定落 `team/agent-bindings.json`（按 agent.id，集中写入/审计/回滚，闭合 Q15）；`Tools.组数.项数` 计数定稿（项数=全部已绑定细项，粗组按展开全计、id 去重、与选中无关）；撤销期后隐藏评审项 + 保留审计 + 有界 TTL/cap/归档/压缩提案（数值待拍板）；悬浮窗升为程序级独立基础设施（跨所有导航位置，区分进程内/重启持久化）。另修复评审 N1/N2/V8：组→子项审批派生、未批准/已撤销独立 reason code、四态按双栏重述。R9–R16 与历史保留并加覆盖标记，只设计不实现。 |
 | 2026-11-27 | 四次裁决修订（team-architect，T-0030 / D-237 + 不变量 L13）：权威源 `status` 从 `DEFINED-PATH-NOT-MATERIALIZED` / `materialized=false` 革命式替换为 `MATERIALIZED` / `materialized=true`，权威 per-agent 存储 = `team/agent-bindings.json`（已落地）；同步消除 `roleBindings` / `agentBindings` 的 `OPEN (Q15)` / `store not yet defined` 双语义；R17–R24 与历史保留，tools[] 本体逐字节未改，只改注册表/ADR/证据，不实现。 |
+| 2026-11-27 | 五次修订（product-architect，T-0049 / D-248）：为悬浮详情新增 `declaredDetailFields` 契约块（字段含义/权威/渲染契约）与 13 条 `tools[].usage` 声明字段；五项展示字段（作用/能力类别/agent 用法/风险含义/证据出处）均限定 `team/tools.json` 声明事实，只读、缺失=未记录、无执行声明、不读 agent-bindings；schema 未升版但按 R1 交 Lead 亲跑门禁；R25–R26 与历史保留，只改注册表/ADR/证据，不实现。 |
