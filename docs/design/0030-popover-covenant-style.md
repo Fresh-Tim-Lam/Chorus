@@ -331,3 +331,112 @@ Why: 用户明确否决 T-0035 L6 的当前样式并要求参考 Covenant、可�
 Decision: D-240 作为 D-239 的实现前置条件写入 ADR-0030 §14——净新增职责落 src/desktop/renderer/shell/content/popover/（五段 README、模块 ≤300 行、不在 content/ 新增直接 .js，仍 10/10）；旧 .agent-tool-detail CSS 删除/替换，shell.css 净减或至少不增，不登记新 G3 debt；统一 z 映射为 tab-context-menu=20、history-menu=40、history-detail=41、tool-detail=42、guides=49、popover=50、dragging=60、file-toc=100、toast=300、tooltip=301。Q7 由 D-240 解析；Q2 保持 OPEN；Q1/Q3/Q4/Q5/Q6 维持 ADR 默认待 L6。§1–§13 逐字保留，仅对 §2.6 / §2.7 / §11 Q7 加显式 SUPERSEDES 标记。
 Why: dev-reviewer B1/B2/B3 证明按现状直接实现必然违反 L12 行数棘轮与 G3 硬上限，且 Covenant 15/20+/50 z 带与 Chorus 实际浮层冲突；先把文件落点、行预算与 z 值固化为权威口径才能派发实现而不返工。按 D-237/L13 不做兼容 shim，按 L10 在提交内留 Decision/Why，按验收阶梯 L5/L6 不由 Agent 代替用户点检。
 ```
+
+## 15. L6 二次否决后的重做（append-only）：Chorus 自适应视觉语言 + 去引导线 + 流畅拖拽（T-0042 / D-241，2026-11-27）
+
+> **状态**：现行口径（视觉与拖拽的最新覆盖层）。**§1–§14 全文逐字保留为历史原文，未删改**；§13 / §14 的既有标记继续有效。本节只以显式 `SUPERSEDES` 覆盖下列冲突点，未列出的内容一律不变（承接本 ADR 既有的「历史保留 + 覆盖标记」体例）。
+> **来源**：用户 L6 点检（D-241 原话：「没让你完全照抄 covenant 的样式，还有就是 covenant 的那个连线你不用搬过来，还有就是拖拽卡顿」）；[`../../todo/decisions.md`](../../todo/decisions.md) D-241（用户点检 2026-11-27）；既有否决留痕 [`../../evidence/AGENT-UI-ANNOTATIONS-001/popover-l6-rework-d241.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/popover-l6-rework-d241.md)。
+> **证据**：[`../../evidence/AGENT-UI-ANNOTATIONS-001/t0042-adr0030-chorus-adapted-rework.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/t0042-adr0030-chorus-adapted-rework.md)（本轮只读核对与写入清单）。本轮只写本 ADR 与该证据；未改产品代码/CSS/测试/todo/decisions/任务状态/任何索引/既有证据。
+> **定位**：本节是**设计修订**，不是实现批准，也不是 T-0040 / T-0041 的通过认定；D-239 未关闭前 T-0035 L6 仍记失败。验收 L0–L6、L5 真实会话与 L6 用户点检仍由 Lead 组织，Agent 不代替用户。
+
+### 15.0 SUPERSEDES 索引（本节覆盖点）
+
+| 标记 | 被覆盖的历史点 | 现行口径 | 详见 |
+|---|---|---|---|
+| S1 | §2.1–§2.5、§10「来源与视觉保真」、§13.4 中「逐项借用 / 实现逐项照抄 / 与 Covenant 原文一致」的读法 | Covenant 降为参考源，逐项照抄作废 | §15.1 |
+| S2 | §2.6 引导线/锚点 overlay、§3 minimized 行「引导线保留」、§7.5 `#insp-guides` 措辞、§10 引导线三项断言 | 引导线视觉与计算整体删除 | §15.2 |
+| S3 | §4 第 5 项「每次 move 调 `updateGuides()`」、§5 第 3 项「缩放后 … `updateGuides()`」 | move / resize 路径零 guide 更新 | §15.2 / §15.3 |
+| S4 | §14.3 canonical map 的 `guides=49` 行、§14.5 中把 49 列为必检值 | guide=49 退役、不再使用；其余 z 值不变 | §15.2 / §15.4 |
+| S5 | §4 中「每次 pointermove 同步 `place()`（clamp + 写 left/top/width/height/zIndex + `updateGuides()`）」的执行方式 | rAF 合帧 + 帧边界提交 | §15.3 |
+
+**明确不覆盖（继续强制）**：§14.1 文件计划、§14.2 CSS 棘轮、§13.1 键盘强制、T-0041 三项修复、§4 第 2/3/4/6 项（指针捕获 / 3px 阈值 / 视口钳制 / 键盘回退）、§11 Q1–Q6 默认态与 Q2 OPEN。
+
+### 15.1 Chorus 自适应视觉语言（SUPERSEDES S1）
+
+- **⚠ SUPERSEDES**：§2.1–§2.5、§10「来源与视觉保真」、§13.4 中把 Covenant 的测量值/色值当作「逐项借用」「实现逐项照抄」「与 Covenant 原文一致」的读法。该读法仅作历史留痕，**不再是现行口径**；任何 L5 / L6 断言不得以「数值等于 Covenant」为通过条件。
+- **现行**：Covenant viewer 是**参考源而非模板**。保留的是**语义级灵感**：
+  1. 窗口外壳语义：一个可识别的浮层窗口，含固定头栏 + 可滚正文；头栏滚动时保持可达（stable hit target）；
+  2. 可读头部：标题可读、超长省略、对比度达标、有明确拖拽抓手；不是深色标题条的复制；
+  3. 稳定焦点：点击打开聚焦头栏、hover 不抢焦点、关闭归还焦点、焦点环可见（T-0041 已实现，见 §15.4）；
+  4. 逐窗色彩身份：每窗一色，边框与头栏渐染同源（同色身份保留，§15.2 缩减掉 guide / 锚点成员）；
+  5. 非模态、只读、键盘等价，以及 `prefers-reduced-motion` / `forced-colors` 兜底（§7 保留）。
+- **不得逐项照搬（literal，须 Chorus 自定）**：Covenant 的 slate/blue 令牌（`#f8fafc` / `#0f172a` / `#64748b` / `#cbd5e1` / `#2563eb` / `#dc2626`）与 8 色板（`§2.2` 所列）；字体栈与 12 / 13 / 15px 字阶；`360px` 默认宽、`38px` 头栏、`10px` 圆角、`2px` 边框、`9px` 色点、`14×16` 抓手点阵、`18px` 级联、`280×200` 最小尺寸；`0 14px 36px rgba(15,23,42,.2)` 阴影与 `.16 → 62%` 头栏渐变停靠点；以及「与 Covenant 原文一致」的验收措辞。
+- **Chorus-native 要求**：上述尺寸、颜色、阴影、字阶必须由 Chorus 现行 `ui/tokens.css` / `shell.css` 约定与本窗所在面板上下文推导；若需新令牌，走既有令牌 owner / Lead 流程，**不得从 `covenant.html` 复制**。数值偶然与 Covenant 相同，只能是独立选择的结果，不得作为「照抄正确」的证据。评审判据从「逐项相等」改为「一眼可辨为 Chorus 浮层，不是 Covenant iframe / 移植面板」。
+- 保留的前置约束：§14.1 文件计划、§14.2 `shell.css` 行数棘轮（≤1995、净减或持平）、D-240「无新 G3 debt」不因本节放松。
+
+### 15.2 引导线/连线整体删除（SUPERSEDES S2 / S3 / S4）
+
+- **⚠ SUPERSEDES**：§2.6 的 `#insp-guides` SVG overlay、`guideGeometry()` 几何、`updateGuides()` 跟随与锚点连线；§3 minimized 行「引导线保留但端点连到头栏」；§5 第 3 项「缩放后重新执行钳制并 `updateGuides()`」；§7.5 对 `#insp-guides` 的 `aria-hidden` 措辞；§10 中「`1.5px/5 4` 虚线引导线可肉眼辨认」「同色边框/头栏/引导线/锚点高亮」「引导线实时跟随」三项断言；§14.3 的 `guides=49` 行与 §14.5 中把 49 列为必检值。**§2.6 原文保留为 Covenant 来源事实，不作为 Chorus 实现项。**
+- **现行**：
+  1. Chorus 详情窗**不绘制任何连接线 / 引导线 / 锚点 overlay**；窗口与画布对象之间没有视觉连线，也没有对应几何计算。
+  2. markup 中**不得存在** `#insp-guides` / guide SVG 节点（现状 `markup.js:45–47` 的 `guidesMarkup()` 与 `controller.js:22` 的注入须由实现任务删除）；controller 中**不得存在** `updateGuides()` / `guideGeometry()` 的调用或残留；`pointermove` / `resize` / `place()` 路径零 guide 更新。
+  3. **z=49 退役（retired / not used）**：§14.3 canonical map 中 `guides=49` 用途作废；实现不得占用 49，也不得留「预留给 guide」的常量或注释（`geometry.js:9` 的 `Z_INDEX.GUIDES:49` 由实现任务移除）。其余 z 值见 §15.4。
+  4. 「边框 = 头栏 = 锚点 = 引导线同色」的识别链缩减为**边框 = 头栏同色**（T-0041 同色头栏渐变保留）；不再有锚点 / 引导线成员。
+  5. §15.3 的拖拽路径因此不再有 SVG 属性写入与 `getBoundingClientRect()` 引导几何读取——这既是用户明确要求，也是卡顿源之一。
+
+### 15.3 流畅拖拽策略（SUPERSEDES S5）
+
+- **⚠ SUPERSEDES**：§4 中「每次 `move` 调 `place()`（同步 clamp + 写 left/top/width/height/zIndex + `updateGuides()`）」的每事件执行方式，以及 §10 拖拽清单中依赖该方式的措辞。§4 第 2/3/4/6 项（指针捕获 / 3px 阈值 / 视口钳制 / 键盘回退）**不被覆盖，继续强制**。
+- **现行拖拽管线**：
+  1. `pointerdown`（头栏除控件外）：保留 `preventDefault + stopPropagation`、`setPointerCapture(pointerId)`、记录 `sx,sy,origin,moved`；未达 **3px 曼哈顿阈值**不移动、不触发头栏动作；释放统一在 `pointerup / pointercancel / lostpointercapture`，继续 260ms 指针封印。
+  2. `pointermove`：**只把最新指针坐标写入一次性槽位**（覆盖式，不排队、不累积），若当前无待执行帧则 `requestAnimationFrame` 调度一帧；回调内**不写 DOM、不改 state、不读布局、不做 guide 计算**。
+  3. rAF 回调（帧边界）：用最新坐标经 `dragPosition()` + `clampPosition()` 求位置；**每帧至多一次**位置写入，使用 `transform: translate3d()` 或等价的直接 `left/top` 定位，写在一个稳定节点上；同一帧内提交 `state.left/top` 与 `state.dragging`。宽高 / zIndex 仅在 resize / 激活时写，**不进每帧路径**。
+  4. 末帧一致性：`pointerup / pointercancel` 时若有未执行的 rAF，先同步 flush 最后一帧再释放捕获、清 `dragging`、置 260ms 封印、`aria-live` 播报「窗口已移动」，避免「松手位置 ≠ 显示位置」。
+  5. 缩放同理套用 rAF 合帧 + 帧边界提交；钳制与 280×200 下限保留（该值仍待 L6 复核，非本轮改动）；`minimized` 时手柄隐藏。
+  6. 键盘路径（`Alt+方向` 16px / `Shift+Alt+方向` 64px、到边界无动作、`aria-live` 播报）为强制等价路径，按 §13.1 保留；它可按事件即时提交，不强制走 rAF。
+  7. 多窗不互锁、激活置顶（DOM 移末 + z 在 50–60 带内）保持不变。
+
+### 15.4 保留项（明确不 SUPERSEDE）
+
+- **D-240**：§14.1 文件计划（`content/popover/` 子文件夹、五段 README、模块 ≤300 行、`content/` 直接 `.js` 仍 10/10、无新 G3 debt）与 §14.2 CSS 棘轮（删/换旧 `.agent-tool-detail`、净减或持平 ≤1995）全部保留。
+- **z map**：§14.3 canonical map 除 `guides=49` 退役外逐项保留——tab-context-menu=20、history-menu=40、history-detail=41、tool-detail=42（旧视觉基线，实现时由 popover 替代）、popover=50、dragging=60、file-toc=100、toast=300、tooltip=301。未列出的值（如 `file-citation-button` 的 80）保持现状。Q7 仍为 RESOLVED by D-240。
+- **T-0041 修复**：焦点所有权（点击聚焦头栏 / hover 不抢焦点 / 关闭归还）、同色头栏渐变（由窗色派生、无硬编码蓝）、`.cvn-body` 内部滚动不误关——三项继续有效，**不因本节「不照抄 Covenant」而回退**；它们正是「稳定焦点 / 可读头部」灵感的 Chorus 落点。
+- **状态模型**：§3 五态、§13.1 键盘强制、§13.2 回收桶只读、§13.3 D-237 追溯、§13.4 `.cvn-win` 变体来源事实保留为历史/来源口径；其中与 §15.1 / §15.2 冲突的部分按对应 SUPERSEDES 执行。
+
+### 15.5 非目标（本轮与后续实现均适用）
+
+- 本轮只写 ADR 与证据；不改产品代码/CSS/测试/todo/decisions/任务状态/dispatch-log/索引，不关闭 D-239 / T-0042，不认定 T-0040 / T-0041 为通过基线。
+- 不做「Covenant 像素级复刻」，不把 `covenant.html` / `chorus.html` 的 CSS/JS 整段搬入 Chorus。
+- 不保留任何引导线/连线的兼容开关、常量或「暂时隐藏」实现（L13：不留 shim、不双语义）。
+- 不实现写回、派单、吸附/平铺/自动避让、最大化、跨进程位置/尺寸持久化（Q2 仍 OPEN）。
+- 不用 mock / fake DOM 结果替代 L5 真实会话或 L6 用户点检；Agent 不代替用户判定「拖拽流畅」。
+
+### 15.6 L5 / L6 验收清单（含性能验收）
+
+**设计门禁（派发前）**
+
+- [ ] 本文与证据只写两处路径；§1–§14 逐字保留；SUPERSEDES S1–S5 齐全；无产品代码/CSS/测试/todo/状态/索引改动。
+- [ ] 实现派发单明确引用 §15.2（去 guide / 49 退役）与 §15.3（rAF 合帧），不得再引用 §2.6 / §4 的旧同步拖拽口径。
+
+**L5（真实 DSH 会话，Lead 组织；mock ≠ 真实会话，自报不算验收）**
+
+- [ ] markup 无 guide SVG；controller 无 `updateGuides()` / `guideGeometry()` 调用；z 值无 49（其余 20/40/41/42/50/60/100/300/301 不变）。
+- [ ] 拖拽路径零 `getBoundingClientRect()` / `offset*` / `scroll*` 读取；DevTools Performance trace 中 pointermove 与 paint 之间无 Layout / Recalc Style 事件。
+- [ ] `pointermove` 不触发 `render()` / `innerHTML` / 节点增删；每渲染帧至多一次位置写入；宽高 / zIndex 不进每帧路径。
+- [ ] 性能门槛（参考环境由 Lead 在 L5 前固定并记录：设备 / OS / 浏览器版本 / 分辨率 / DPR / 帧率基线；不同口径不混比）：连续 2s、≥60 个 pointermove 的**真实会话脚本化拖拽**中，p95 帧间隔 ≤ 16.7ms（60Hz），>50ms long task = 0，可见连续丢帧 ≤ 2 帧，视觉位置与指针偏差 ≤ 1 帧；trace + 帧统计落盘证据，路径写入当轮报告。
+- [ ] 功能不回退：3px 阈值、pointer capture 释放、四方向钳制 + 8px 边距、键盘 `Alt/Shift+Alt` 移动与 `aria-live` 播报、T-0041 焦点/头色/body 滚动修复全部通过。
+- [ ] 门禁 L0 typecheck、L1 test、`pnpm check`（G3）、L4 build 由 Lead 亲跑并贴输出；本文为设计，不代替任何门禁。
+
+**L6（用户点检，Agent 不得代替）**
+
+- [ ] 用户确认「一眼是 Chorus 浮层，不是 Covenant 照抄」；确认画布上**没有连线 / 引导线**；确认**拖拽流畅、无卡顿**。
+- [ ] 用户确认窗口外壳仍可读、头栏可抓、焦点与键盘行为符合预期；Q1 / Q3 / Q4 / Q5 / Q6 默认态由 L6 复核（本轮未改）；Q2 保持 OPEN。
+- [ ] 否决/确认只写 `evidence/` 与 `todo/plan.md`；D-239 未关闭前 T-0035 L6 仍记失败。
+
+### 15.7 开放问题（承接 §11 / §14.4）
+
+| # | 状态 | 口径 |
+|---|---|---|
+| Q8 | OPEN | Chorus-native 令牌与几何的具体来源/取值由谁定稿？本轮只定「不得逐项照抄」，不造新数值；需 Lead / design-lead 确认令牌 owner 与落点。 |
+| Q9 | OPEN（待 L5 前） | 性能门槛的参考环境（设备 / 浏览器 / DPR / 帧率基线）由 Lead 固定并写入预注册；无基线不得跨口径比较。 |
+| Q10 | OPEN（待 L6） | 「拖拽流畅」含主观手感，L6 由用户判定；Agent 只提供 trace 与帧统计，不代替结论。 |
+| Q1 / Q3 / Q4 / Q5 / Q6 | 默认，待 L6 | 维持 §14.4，本轮未改。 |
+| Q2 | OPEN | 跨进程持久化仍不做（D-236 Q22）。 |
+| Q7 | RESOLVED by D-240 | z map 保留，唯 `guides=49` 退役（§15.2）。 |
+
+### 15.8 决策留痕（L10）
+
+```
+Decision: D-241 二次 L6 否决后修订 ADR-0030 §15——Covenant 降为参考源而非模板，Chorus 浮层必须形成自适应视觉语言：窗口外壳 / 可读头部 / 稳定焦点 / 逐窗同色身份作为灵感保留，Covenant 的逐项测量、色板、字阶、阴影与「与原文一致」验收措辞不得照搬；整体删除引导线 / 连线视觉与计算（无 guide SVG、无 updateGuides / guideGeometry、z=49 退役不用）；拖拽改为 pointermove 只记录最新坐标 + requestAnimationFrame 合帧、帧边界提交 state、每帧至多一次 transform / 直接定位写入，指针捕获 / 3px 阈值 / 视口钳制 / 键盘回退保留，T-0041 焦点 / 头色 / body 滚动修复保留，D-240 文件计划与 z map 除 guide=49 外保留。新增 §15.6 性能验收门槛交由 L5 真机核对。
+Why: 用户 L6 明确否决照抄、连线和卡顿；T-0040 / T-0041 不作为通过基线，继续补丁式调色或保留 guide 会重复错误。按 D-237 / L13 做革命式替换、不留 shim；卡顿根因是 pointermove 同步 place + SVG guide 更新（含 getBoundingClientRect 强制布局），必须先删 guide 再合帧。按 D-240 保持文件落点与 z 权威，按 L10 在提交内留 Decision/Why，按验收阶梯 L5 / L6 不由 Agent 代替用户点检。
+```
