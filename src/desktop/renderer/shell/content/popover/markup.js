@@ -3,6 +3,15 @@ import { escapeHtml } from '../../../render-utils.js';
 import { PALETTE, redactEvidencePath } from './geometry.js';
 import { POPOVER_STATE, effectiveMode } from './state.js';
 import { titleIdFor } from './ids.js';
+import { getPopoverIcon } from '../../../ui/icons.js';
+
+/** D-254 / T-0056: tracked vector controls only — no character glyph, no fallback, no runtime artifacts read. */
+const vectorIcon = (name, size) => {
+  const v = getPopoverIcon(name, size);
+  const [width, height] = v.display;
+  const paint = v.fill ? `fill="${v.fill}"` : 'fill="none" stroke="currentColor"';
+  return `<svg class="cvn-icon" width="${width}" height="${height}" viewBox="${v.viewBox}" ${paint} stroke-linecap="round" stroke-linejoin="round"${v.strokeWidth ? ` stroke-width="${v.strokeWidth}"` : ''} aria-hidden="true" focusable="false">${v.elements.join('')}</svg>`;
+};
 
 /**
  * D-251 / D-245: the ONLY source occurrence of the retired claim token. It exists solely
@@ -75,15 +84,15 @@ export function popoverMarkup(record) {
   const style = `--popover-identity:${color};left:${round(state.left)}px;top:${round(state.top)}px;width:${round(state.width)}px;${state.height ? `height:${round(state.height)}px;` : ''}`;
   return `<div class="cvn-win" data-testid="agent-tool-detail" data-window-id="${escapeHtml(record?.id ?? '')}" role="dialog" aria-modal="false" aria-labelledby="${escapeHtml(titleId)}" data-popover-state="${mode}" data-popover-color="${color}" data-popover-resizable="${state.resizable ? 'true' : 'false'}" data-dragging="${state.dragging ? 'true' : 'false'}" style="${style}">
   <div class="cvn-head" data-testid="cvn-head" tabindex="0" role="toolbar" aria-label="窗口抓手：按住拖动，Alt 加方向键移动" title="按住拖动窗口">
-    <span class="cvn-grip" aria-hidden="true">⋮</span>
-    <button class="cvn-pin${pinned ? ' is-on' : ''}" type="button" data-popover-action="pin" aria-pressed="${pinned}" aria-label="钉住" title="钉住">📌</button>
+    <span class="cvn-grip" aria-hidden="true">${vectorIcon('popover-grip', 16)}</span>
+    <button class="cvn-pin${pinned ? ' is-on' : ''}" type="button" data-popover-action="pin" aria-pressed="${pinned}" aria-label="钉住" title="钉住">${vectorIcon(pinned ? 'popover-pin-on' : 'popover-pin', 16)}</button>
     <span class="cvn-dot" aria-hidden="true"></span>
     <span class="cvn-title" id="${escapeHtml(titleId)}">${title}</span>
-    <button class="cvn-btn" type="button" data-popover-action="copy" aria-label="复制详情" title="复制详情">复制</button>
-    <button class="cvn-btn" type="button" data-popover-action="minimize" aria-expanded="${!minimized}" aria-label="${minimized ? '还原' : '最小化'}" title="${minimized ? '还原' : '最小化'}">${minimized ? '▢' : '—'}</button>
-    <button class="cvn-btn cvn-close" type="button" data-popover-action="close" aria-label="关闭" title="关闭">×</button>
+    <button class="cvn-btn" type="button" data-popover-action="copy" aria-label="复制详情" title="复制详情">${vectorIcon('popover-copy', 16)}</button>
+    <button class="cvn-btn" type="button" data-popover-action="minimize" aria-expanded="${!minimized}" aria-label="${minimized ? '还原' : '最小化'}" title="${minimized ? '还原' : '最小化'}">${vectorIcon(minimized ? 'popover-restore' : 'popover-minimize', 16)}</button>
+    <button class="cvn-btn cvn-close" type="button" data-popover-action="close" aria-label="关闭" title="关闭">${vectorIcon('popover-close', 16)}</button>
   </div>
   ${toolDetailMarkup(state.tool)}
-  <div class="cvn-resize" data-testid="cvn-resize" tabindex="0" role="button" aria-label="缩放手柄：按住拖动，Alt 加方向键调整尺寸" title="拖动缩放"${minimized || !state.resizable ? ' hidden' : ''}></div>
+  <div class="cvn-resize" data-testid="cvn-resize" tabindex="0" role="button" aria-label="缩放手柄：按住拖动，Alt 加方向键调整尺寸" title="拖动缩放"${minimized || !state.resizable ? ' hidden' : ''}>${vectorIcon('popover-resize', 8)}</div>
 </div>`;
 }

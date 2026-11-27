@@ -285,7 +285,9 @@ describe('T-0044 / Q11 same-color light solid tint (REV-T-0043 design-lead)', ()
     expect(popoverCss).not.toContain('#f8fafc');
     expect(css).toMatch(/\.cvn-win\s*\{[^}]*border:\s*1px solid var\(--color-border-strong\)/);
     expect(css).toMatch(/\.cvn-dot\s*\{[^}]*background:\s*var\(--popover-identity\)/);
-    expect(css).toMatch(/\.cvn-resize\s*\{[^}]*border:\s*1px solid var\(--popover-identity\)/);
+    // T-0056 / D-254 C5: the 24px hit box is transparent; the 10px identity border
+    // now lives on its visual child. The D-241 identity-color contract is unchanged.
+    expect(css).toMatch(/\.cvn-resize \.cvn-icon\s*\{[^}]*border:\s*1px solid var\(--popover-identity\)/);
     expect(css).toMatch(/focus-visible[^{]*\{[^}]*outline:\s*2px solid var\(--color-focus-ring\)[^}]*outline-offset:\s*2px/);
     expect(css).not.toMatch(/z-index:\s*49/);
     expect(css).not.toContain('cvn-guide');
