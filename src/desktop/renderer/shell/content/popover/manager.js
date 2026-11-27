@@ -83,6 +83,11 @@ export function createWindowManager() {
       return;
     }
     if (action === 'pin' || action === 'minimize') {
+      // D-253: isControl() short-circuits beginPointer(), so a control click on a
+      // background window never activates it. Activate explicitly before rerender()
+      // re-appends the node; otherwise DOM order drifts from registry.order/activeId
+      // and Esc / outside-click target the wrong window.
+      activate(record.id);
       record.state = transition(record.state, action === 'pin' ? 'pin' : 'minimize');
       record.view?.rerender();
       if (record.returnFocus) record.view?.focusHead();
@@ -112,8 +117,14 @@ export function createWindowManager() {
     if (!forceNew) {
       const existing = registry.findByToolId(toolId);
       if (existing) {
-        // N4: a minimized target must be restored to its previous lifecycle, not left as a 42px header.
-        if (existing.state.minimized) existing.state = transition(existing.state, 'minimize');
+        // N4 / D-252: a minimized target must be restored to its previous lifecycle
+        // *in the DOM*, not left as a 42px header with a hidden body. State restore is
+        // not view restore: rerender() rebuilds data-popover-state / aria-expanded /
+        // the body and resize handle before activate() moves the fresh node to the top.
+        if (existing.state.minimized) {
+          existing.state = transition(existing.state, 'minimize');
+          existing.view?.rerender();
+        }
         activate(existing.id);
         if (intent === 'click') existing.view?.focusHead();
         if (intent === 'hover') armHoverClose(existing);

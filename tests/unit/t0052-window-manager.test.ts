@@ -61,12 +61,16 @@ class FakeNode {
       const label = attrs.match(/aria-labelledby="([^"]+)"/)?.[1];
       const windowId = attrs.match(/data-window-id="([^"]+)"/)?.[1];
       const cls = attrs.match(/class="([^"]+)"/)?.[1];
+      // D-252: parse the DOM-level markers so a state-only restore is detectable.
+      const state = attrs.match(/data-popover-state="([^"]+)"/)?.[1];
       if (testid) node.attrs['data-testid'] = testid;
       if (action) node.attrs['data-popover-action'] = action;
       if (id) node.attrs['id'] = id;
       if (label) node.attrs['aria-labelledby'] = label;
       if (windowId) node.attrs['data-window-id'] = windowId;
       if (cls) node.attrs['class'] = cls;
+      if (state) node.attrs['data-popover-state'] = state;
+      if (/\bhidden\b/.test(attrs)) node.attrs['hidden'] = '';
       stack[stack.length - 1].appendChild(node);
       if (match[4] !== '/') stack.push(node);
     }
@@ -98,8 +102,12 @@ class FakeNode {
 
 const saved: Record<string, any> = {};
 let documentFake: any;
+let documentListeners = new Map<string, Array<(event: any) => void>>();
 let frames: Array<() => void> = [];
 const runFrames = () => { const due = frames; frames = []; for (const cb of due) cb(); };
+const emitDocument = (type: string, event: any = {}) => {
+  for (const fn of [...(documentListeners.get(type) ?? [])]) fn({ type, preventDefault() {}, stopPropagation() {}, ...event });
+};
 const OWNER = 't0052';
 const TOOLS = Array.from({ length: 10 }, (_, index) => ({ id: `tool${index}`, name: `tool-${index}` }));
 const TRIGGER = { getBoundingClientRect: () => ({ left: 100, top: 100, right: 160, bottom: 120, width: 60, height: 20 }) };
@@ -108,6 +116,11 @@ type Ctrl = ReturnType<typeof createPopoverController>;
 const openClick = (ctrl: Ctrl, tool: any, extra: Record<string, any> = {}) =>
   ctrl.open({ toolId: tool.id, tool, trigger: TRIGGER, intent: 'click', ownerId: OWNER, ...extra });
 const headOf = (ctrl: Ctrl, id: string) => ctrl.nodeOf(id)!.querySelector('[data-testid="cvn-head"]') as FakeNode;
+/** A control click target: closest('[data-popover-action]') resolves to itself. */
+const control = (action: string) => Object.assign(new FakeNode(), { attrs: { 'data-popover-action': action } });
+/** Portal children that are actual windows, in DOM order (excludes the one aria-live node). */
+const domWindows = (ctrl: Ctrl) => ctrl.portal.children.filter((node: FakeNode) => node.attrs['data-testid'] === 'agent-tool-detail');
+const domIds = (ctrl: Ctrl) => domWindows(ctrl).map((node: FakeNode) => node.attrs['data-window-id']);
 
 beforeEach(() => {
   saved.document = (globalThis as any).document;
@@ -125,11 +138,18 @@ beforeEach(() => {
     }),
   });
   frames = [];
+  documentListeners = new Map();
   documentFake = {
     body: new FakeNode(),
     createElement: () => new FakeNode(),
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
+    addEventListener: (type: string, fn: (event: any) => void) => {
+      const list = documentListeners.get(type) ?? [];
+      list.push(fn);
+      documentListeners.set(type, list);
+    },
+    removeEventListener: (type: string, fn: (event: any) => void) => {
+      documentListeners.set(type, (documentListeners.get(type) ?? []).filter((entry) => entry !== fn));
+    },
     activeElement: null,
   };
   (globalThis as any).document = documentFake;
@@ -203,17 +223,38 @@ describe('T-0052 / ten concurrent windows', () => {
     expect(ctrl.size()).toBe(4);
   });
 
-  it('dedup activation restores a minimized window to its previous lifecycle', () => {
+  it('dedup activation restores a minimized window in state AND in the DOM', () => {
     const ctrl = createPopoverController();
     const id = openClick(ctrl, TOOLS[0]).id!;
-    ctrl.nodeOf(id)!.emit('click', { target: Object.assign(new FakeNode(), { attrs: { 'data-popover-action': 'minimize' } }) });
+    ctrl.nodeOf(id)!.emit('click', { target: control('minimize') });
     expect(ctrl.getRecord(id)!.state.minimized).toBe(true);
+    const shrunk = ctrl.nodeOf(id) as FakeNode;
+    expect(shrunk.attrs['data-popover-state']).toBe('minimized');
+    expect((shrunk.querySelector('[data-testid="cvn-resize"]') as FakeNode).attrs['hidden']).toBe('');
+
     const again = openClick(ctrl, TOOLS[0]);
     expect(again.action).toBe('activated');
     expect(again.id).toBe(id);
     expect(ctrl.size()).toBe(1);
     expect(ctrl.getRecord(id)!.state.minimized).toBe(false);
     expect(ctrl.getRecord(id)!.state.lifecycle).toBe('unpinned');
+
+    // D-252 DOM-level assertions: a state-only restore must fail these.
+    const restored = ctrl.nodeOf(id) as FakeNode;
+    expect(restored).not.toBe(shrunk); // rerender() rebuilt the node from current state
+    expect(restored.attrs['data-popover-state']).not.toBe('minimized');
+    expect(restored.attrs['data-popover-state']).toBe('unpinned');
+    // shell.css:969 hides .cvn-body only while data-popover-state="minimized".
+    const body = restored.querySelector('[data-testid="agent-tool-detail-body"]') as FakeNode;
+    expect(body).toBeTruthy();
+    expect(body.attrs['hidden']).toBeUndefined();
+    const handle = restored.querySelector('[data-testid="cvn-resize"]') as FakeNode;
+    expect(handle).toBeTruthy();
+    expect(handle.attrs['hidden']).toBeUndefined(); // resize handle restored
+    // click intent keeps focusHead on the rebuilt head, not the stale one.
+    const head = headOf(ctrl, id);
+    expect(head.focusCount).toBe(1);
+    expect(documentFake.activeElement).toBe(head);
   });
 });
 
@@ -287,5 +328,69 @@ describe('T-0052 / isolation, focus, cleanup and the read-only bridge', () => {
     handle.stop();
     expect(app.size()).toBe(0);
     expect(app.liveText()).toContain('已关闭 1 个小窗');
+  });
+});
+
+describe('T-0054 / D-253 — DOM order == registry.order and activeId == visually topmost', () => {
+  it('the last DOM window is always activeId, including after a background head pointerdown', () => {
+    const ctrl = createPopoverController();
+    const a = openClick(ctrl, TOOLS[0]).id!;
+    const b = openClick(ctrl, TOOLS[1]).id!;
+    const c = openClick(ctrl, TOOLS[2]).id!;
+    expect(ctrl.ids()).toEqual([a, b, c]);
+    expect(domIds(ctrl)).toEqual([a, b, c]);
+    expect(domIds(ctrl).at(-1)).toBe(ctrl.snapshot().activeId);
+
+    // beginPointer() activation of a background window must raise DOM and registry together.
+    const headA = headOf(ctrl, a);
+    headA.emit('pointerdown', { pointerId: 1, button: 0, clientX: 10, clientY: 10, target: headA });
+    expect(ctrl.snapshot().activeId).toBe(a);
+    expect(ctrl.ids()).toEqual([b, c, a]);
+    expect(domIds(ctrl)).toEqual([b, c, a]);
+    expect(domIds(ctrl).at(-1)).toBe(a);
+  });
+
+  it('a pin/minimize control click on a background window activates it (registry + DOM)', () => {
+    const ctrl = createPopoverController();
+    const a = openClick(ctrl, TOOLS[0]).id!;
+    const b = openClick(ctrl, TOOLS[1]).id!;
+    expect(ctrl.snapshot().activeId).toBe(b);
+
+    ctrl.nodeOf(a)!.emit('click', { target: control('pin') });
+    expect(ctrl.getRecord(a)!.state.lifecycle).toBe('pinned');
+    expect(ctrl.getRecord(b)!.state.lifecycle).toBe('unpinned');
+    expect(ctrl.snapshot().activeId).toBe(a);
+    expect(ctrl.ids().at(-1)).toBe(a);
+    expect(domIds(ctrl)).toEqual(ctrl.ids());
+    expect(domIds(ctrl).at(-1)).toBe(a);
+
+    ctrl.nodeOf(b)!.emit('click', { target: control('minimize') });
+    expect(ctrl.getRecord(b)!.state.minimized).toBe(true);
+    expect(ctrl.snapshot().activeId).toBe(b);
+    expect(domIds(ctrl)).toEqual(ctrl.ids());
+    expect(domIds(ctrl).at(-1)).toBe(b);
+  });
+
+  it('Esc and outside-click target the active window after a background control click', () => {
+    const ctrl = createPopoverController();
+    const a = openClick(ctrl, TOOLS[0]).id!;
+    const b = openClick(ctrl, TOOLS[1]).id!;
+    ctrl.nodeOf(a)!.emit('click', { target: control('minimize') });
+    expect(ctrl.snapshot().activeId).toBe(a);
+
+    // Outside click closes active (a), not the previously active (b).
+    emitDocument('click', { target: new FakeNode() });
+    expect(ctrl.getRecord(a)).toBeNull();
+    expect(ctrl.getRecord(b)).not.toBeNull();
+    expect(ctrl.snapshot().activeId).toBe(b);
+
+    const c = openClick(ctrl, TOOLS[2]).id!;
+    ctrl.nodeOf(b)!.emit('click', { target: control('minimize') });
+    expect(ctrl.snapshot().activeId).toBe(b);
+    emitDocument('keydown', { key: 'Escape' });
+    expect(ctrl.getRecord(b)).toBeNull();
+    expect(ctrl.getRecord(c)).not.toBeNull();
+    expect(ctrl.snapshot().activeId).toBe(c);
+    expect(domIds(ctrl)).toEqual(ctrl.ids());
   });
 });
