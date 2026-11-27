@@ -218,3 +218,39 @@ Covenant `.cvn-win` 固定 360px、没有窗口缩放手柄，只有 `textarea{r
 Decision: D-239 悬浮小窗以 tool/covenant/viewer/covenant.html 的现有前端样式语言作为唯一视觉基线重做（窗口外壳/头栏/边框/阴影/排版/控件/同色引导线/z-order 逐项借用），并把拖拽移动升为硬要求；保留 hover/unpinned/pinned/minimized/resizable 五态，其中 minimized/resizable 诚实标为 Chorus 扩展。本轮只产出 ADR 与证据，不实现。
 Why: 用户明确否决 T-0035 L6 的当前样式并要求参考 Covenant、可拖拽；按不变量 L13 必须革命式替换而非补丁式调色，按 L10 在提交内留 Decision/Why，按验收阶梯 L5/L6 不由 Agent 代替用户点检。
 ```
+
+## 13. 更正（append-only）：design-lead 评审 N1 / N2 / N3 / N5（T-0037，2026-11-27）
+
+> **状态**：现行口径。**§1–§12 全文逐字保留为历史原文，未删改**；本节只以显式 `SUPERSEDES` 覆盖下列四处冲突点，未列出的内容一律不变（承接本 ADR 既有的「历史保留 + 覆盖标记」体例）。
+> **来源**：[`.chorus/reviews/REV-T-0036-design-lead.md`](../../.chorus/reviews/REV-T-0036-design-lead.md) 的 `non_blocking_notes` N1 / N2 / N3 / N5（verdict=approve、零 blocker；正文 §4 :76–80）；Lead 派发 T-0037（mode=mechanical）。评审意见本身不改本文，本节由 visual-designer 落地。
+> **证据**：[`../../evidence/AGENT-UI-ANNOTATIONS-001/t0037-adr0030-precision-corrections.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/t0037-adr0030-precision-corrections.md)。本轮只写本 ADR 与该证据；未改产品代码/CSS/测试/todo/decisions/任务状态/任何索引/既有证据。N4（T-0036 自报 completed）与 N6（门禁/L5/L6）属 Lead 动作，不在本任务范围。
+
+| 评审 note | 被覆盖的历史点 | 现行口径 | 详见 |
+|---|---|---|---|
+| N1 | §4 第 6 项「键盘回退（if feasible）」 | 键盘回退强制，限定语作废 | §13.1 |
+| N2 | §6 回收桶行 / §7.5「整条边」从句 | 回收桶只读；「整条边」删除 | §13.2 |
+| N3 | §关联 决策列表缺 D-237 | 补全 D-237 并指向 L13 依据 | §13.3 |
+| N5 | §2.2 的 2px 边框未钉变体 | 2px 属 `.cvn-win`，非 `#inspector` | §13.4 |
+
+### 13.1 C1（N1）— 键盘回退为强制要求（SUPERSEDES §4 第 6 项的 "(if feasible)"）
+
+- **⚠ SUPERSEDES**：§4 第 6 项标题「键盘回退（if feasible）」中的 **"(if feasible)"** 限定语。该短语仅作历史留痕，**不再构成现行口径**，不得被实现者读作可选项。
+- **现行（superseding sentence）**：**键盘回退是强制要求（mandatory），不是可选装饰，也不得因可行性理由省略。** 头栏 `tabindex="0"`、`Alt+←/↑/→/↓` 每次 16px、`Shift+Alt+方向` 每次 64px、到边界无动作（不回绕）、`aria-live="polite"` 播报「窗口已移动」，全部按 §4 第 6 项原文实现；缩放手柄的键盘等价（§5.4）同样强制。§10「拖拽」验收清单的键盘复选框保持为必检项。
+- 依据：§4 原文已写明「这是可访问性必需的等价路径，不是可选装饰」，§10 已将其列为验收项；本节只消除限定语歧义，不改变设计内容。
+
+### 13.2 C2（N2）— 回收桶只读化 + 删除「整条边」措辞（SUPERSEDES §6 / §7.5）
+
+- **⚠ SUPERSEDES（a）**：§6 内容布局图「回收桶（有删除项时才出现）」中仅表示出现条件的原文。
+- **现行（a）**：回收桶是**对已删除记录的只读展示区**，仅在存在已删除记录时出现；**不提供恢复、还原、撤销删除或任何写回动作**，与 §8「详情窗只读 / 不新增写回」一致。它不得被实现为可操作的删除/恢复控件，仍受 §6 字段纪律约束（只显示可证字段、缺失「未记录」、证据路径脱敏）。
+- **⚠ SUPERSEDES（b）**：§7.5 的 `aria-expanded`（折叠表单/**整条边**）中的「整条边」从句。
+- **现行（b）**：Chorus 无障碍口径中 `aria-expanded` 只用于**本布局内实际存在的折叠区块**（折叠式「新增批注」，以及只读回收桶区块若采用折叠呈现）。「整条边」是 Covenant 的边批注 UI 控件，§6 的 Chorus 内容布局**不含**该对象；该词从 Chorus a11y 措辞中删除，不得写入实现或验收。§2.6 中涉及「关系整边中点」的描述仅为 Covenant 来源事实的只读核对，不是 Chorus 内容对象。
+
+### 13.3 C3（N3）— D-237 进入决策追溯（SUPERSEDES §关联 决策列表）
+
+- **⚠ SUPERSEDES**：§关联（第 7 行）决策追溯列表 `D-215 / D-218 / D-220 / D-229 / D-236 / D-239` —— 该列表**遗漏 D-237**。
+- **现行**：决策追溯补全为 **D-215 / D-218 / D-220 / D-229 / D-236 / D-237 / D-239**。其中 **D-237**（2026-11-27，用户原话「我们不做兼容，一律革命式」）是 §1 / §8 / §9 / §12 所引 **L13 革命式替换**的**用户裁决依据**；本 ADR 以 D-237 + L13 共同构成 D-239 视觉基线重做的决策基础，实现不得保留旧小窗的兼容 shim 或双语义。§1/§8/§9/§12 原文对 L13 的引用无需改写，其**依据现显式指向 D-237**，满足 L10 机器可核对。
+
+### 13.4 C4（N5）— 2px 边框钉在 `.cvn-win`，不是 `#inspector`（SUPERSEDES §2.2 变体歧义）
+
+- **⚠ SUPERSEDES**：§2.2「窗口外壳」中把 `border:2px solid var(--line)` 不作变体区分地借用的读法。§2.2 原文已引用 `covenant.html:123–126`（正确变体），本节补一句显式钉定，消除实现时混用两种变体的风险。
+- **现行**：`2px` 边框值来自**多小窗类 `.cvn-win`**（`covenant.html:123`：`border:2px solid var(--line)`；`covenant.html:126`：`border-bottom-width:2px`）。**主检查器 `#inspector`（`covenant.html:38`）是 `border:1px solid var(--line)`，不是本文基线。** D-236 把悬浮窗定位为程序级多窗基础设施，故 Chorus 取 `.cvn-win` 变体；实现不得把 `#inspector` 的 1px 外边框或 1px 头栏下边框混入本文口径。§2.2 的「2px 实线边框」、§10 的「2px 逐窗色边框」验收项均指 `.cvn-win`。
