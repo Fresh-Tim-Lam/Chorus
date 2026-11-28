@@ -1,0 +1,32 @@
+{
+  "schema": "team-plugin-contract/v1",
+  "contractVersion": 9,
+  "reviewedChanges": [
+    "protocol-registry",
+    "member-group-membership",
+    "peer-message-governance",
+    "peer-budget-visibility",
+    "member-limit-removed",
+    "group-quota-primary",
+    "optional-active-cap",
+    "member-group-scope",
+    "group-scoped-seminar-preflight",
+    "group-quota-visibility",
+    "group-disband",
+    "cross-domain-borrow-approval",
+    "work-kind-seminar-obligation",
+    "task-decline-and-domain-fit",
+    "borrow-return-notes",
+    "member-model-roster-sync",
+    "spawn-resume-session",
+    "pro-model-forbidden-by-default",
+    "plan-ref-required",
+    "retire-fail-closed",
+    "retire-lead-ruling-required",
+    "same-name-generation-resolution",
+    "new-tools-team-preflight-team-trajectory",
+    "memory-card-attribution-and-scope",
+    "completed-task-owner-correction",
+    "per-task-trajectory-storage"
+  ]
+}

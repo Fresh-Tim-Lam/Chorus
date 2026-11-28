@@ -1,4 +1,4 @@
-﻿# 开发团队协作与组织模型 v0（2026-11-20）
+# 开发团队协作与组织模型 v0（2026-11-20）
 
 > **状态**：提议 v0（team-architect，task-138）——**不是现行契约**。Lead/用户裁决前只作派单、评审、交接的参考；裁决后由 Lead 改 `AGENTS.md`/`.chorus/workspace.json` 等权威文件，本文件再升版。
 > **用途**：定义开发团队的职责拓扑、角色/写域、动态契约 owner、1–2 并行上限、fresh context、契约文件为事实源、退出/收口/冲突升级、通信与上下文治理，并严格区分“当前可执行”与“Chorus 规划”。
@@ -150,7 +150,7 @@ Reviewer: <独立评审 target>
 |---|---|---|
 | 组织规则机器化 | 任务卡 schema 增加 contract owner/并行计数/写域锁；违规拒绝 | Chorus 任务板/daemon；未排期 |
 | 派发审计命令 | `chorus audit` 检查 A1–A3/A7（spawn mode/task、done evidence、幽灵 owner） | AGENTS §5 待实现 |
-| Team plugin 契约声明 | `team/plugin-contract.json` + `team/protocols.json`（协议 id/版本/owner/检查） | 插件 v9 已支持；项目未声明 |
+| Team plugin 契约声明 | `team/plugin-contract.json` + `team/protocols.json`（协议 id/版本/owner/检查） | 契约 v9 已声明（26 项）；protocol registry 仍未配置，保持 v8 行为 |
 | 契约 owner 注册表运行时化 | 登记表 → 持久 JSON + CAS/lease + 交接事件 | Chorus 规划 |
 | 上下文预算遥测 | 每任务读取量/上下文长度/压缩次数，超限告警 | Chorus 规划 |
 | 团队组织可视化 | 0016 的 Team 屏/图（roles/write scopes/任务归属） | 0016 提议，未实施 |

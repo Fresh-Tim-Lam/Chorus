@@ -1,4 +1,4 @@
-﻿# 团队组织与协作结构审计（2026-11-20）
+# 团队组织与协作结构审计（2026-11-20）
 
 > **状态**：审计 + 提议（team-architect，task-138）；不改任何权威文件。
 > **用途**：用可复核证据回答“当前团队到底谁是谁、写域在哪、哪里角色错配、契约 owner 缺什么、上下文/并行风险在哪、哪些规则只有口头没有机器检查”，作为 [`operating-model.md`](operating-model.md) 的输入。
@@ -14,7 +14,7 @@
 | 运行时 roster | `list_agents`：Lead + 9 名 teammate = 10 个 target |
 | 任务板 | `team_snapshot`（`team-board-snapshot/v3`，`exportedAt=2026-11-20T06:15:40Z`）：**138 个任务**，completed 132 / pending 5 / in_progress 1 |
 | 派发流水 | `team/dispatch-log.jsonl`：**432 行**，phase = message 286 / done 136 / spawn 9 / contract 1 |
-| 契约工具 | `team_contract`：插件 v9，项目**未声明**（`team/plugin-contract.json` 缺失，26 项 change 未登记）；`team_protocol_list`：**protocol registry 未配置** |
+| 契约工具 | 历史快照：插件 v9，项目未声明（`team/plugin-contract.json` 缺失，26 项 change 未登记）；2026-11-28 补记：`team/plugin-contract.json` 已按 v9 + 26 项声明并通过 `team_contract` 复验；`team_protocol_list` 仍未配置 registry |
 | 文档 | `AGENTS.md`、`.chorus/workspace.json`、`team/module-owners.md`、`docs/architecture/**`、`docs/design/0018–0021`、`todo/plan.md`、`todo/decisions.md`、`team/memory/*.md` |
 
 > 本审计只写可复核事实；对“角色应不应该这样”的判断放在 §7（辩证判断），与事实分节。
@@ -97,7 +97,7 @@
 ### 6.3 机器强制缺口（AGENTS §5 A1–A3 当前会 FAIL）
 
 - `spawn` 行 **9/9 缺 `mode` 与 `task`**（宿主插件只写 `ts/actor/phase/target/desc`）；**没有任何 `lead-spawn` / `lead-verdict` 行**。按 AGENTS §3 兜底规则，应有 Lead 追加行；当前没有。→ 不变量 L1/L9 无法从“自报”变“机器可证”。
-- `team/plugin-contract.json` 缺失（`team_contract` notice=missing，26 项 change 未登记）；`team/protocols.json` 缺失（protocol registry 未配置）。→ 团队协作协议没有注册表，写域/并行/直通规则无法被插件或审计读取。
+- 历史快照：`team/plugin-contract.json` 缺失（`team_contract` notice=missing，26 项 change 未登记）；`team/protocols.json` 缺失。2026-11-28 补记：契约已声明 v9 且 `team_contract` 复验通过；registry 仍缺失并保持 v8 行为。团队协作协议注册本身仍未机器化。
 - dispatch-log 有 1 行 `phase=contract`、`target=9`（历史格式异常），说明流水本身也缺少 schema 校验。
 - 结论：团队组织规则**目前全是人工约定**；本目录的模型必须区分“现在靠人执行”和“将来靠 Chorus/脚本执行”，不能把人工约定写成已具备的机器能力。
 
