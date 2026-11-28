@@ -925,3 +925,158 @@ Why: 用户明确拒绝字符替代并要求美工团队做按钮，patch 式改
 Decision: D-254 / T-0055 由 visual-designer 在 ADR-0030 追加 §19 作为 §18 的显式实现门禁（append-only，§1–§18 逐字保留），以 SUPERSEDE S19–S23 固化 design-lead REV-T-0047 的 C1–C5：C1 gitignored artifacts 不是运行时权威，8 个精确 SVG 元素字符串须进 tracked src 模块（§18.3 锚点 + source SHA-256）或 SVG + manifest force-add，运行时禁读 artifacts 路径；C2 保留 shipped 稳定 aria-label，长名称仅描述、改名须另立决策；C3 关闭 hover 由 18% 降为 10% danger 并在 §18.4 追加组合对比度行（非文本图形 3:1，≈3.96:1 PASS，不声称文本 4.5:1），更强须 Lead R1；C4 L6 前完成 7 图标的 16px 呈现（copy@16 复用、resize 小 viewBox 专绘、grip 原生）；C5 派发单含 ≥32×32 / resize 24、删除 .cvn-grip font-size / .cvn-pin.is-on::after / rotate(-30deg) / opacity:.6、forced-colors Highlight 与 reduced-motion 0ms 扩到按钮。并以 S23 更正头栏顺序（…复制→最小化/还原→关闭）、计数（4 按钮 + 头栏抓手 + resize = 6 焦点位）、R1 勾选措辞（未引入；引入须先 Lead R1）与 Q12 / Q13 / Q14 时点。Q12 记为 conditionally granted、Q13 记为 10% ruled、Q14 记为 L6 前必须。
 Why: design-lead 对 T-0047 判 approve_with_conditions 且 Q12 仅为有条件签核；gitignored SVG 在 fresh clone 不存在、不可 diff，不能当 shipped truth；18% 关闭 hover 对比余量不足、16px 缩放描边失真、字符 / CSS rotate 残留会形成 shim 并重演 D-239 / D-241 两次 L6 否决。按 D-237 / L13 不留兼容层，按 D-242 不新增全局令牌、强度升级须 Lead R1，按 L10 在提交内留 Decision/Why；本轮只写本 ADR 与 D-254 证据，按验收阶梯 L5 真实会话与 L6 用户点检不由 Agent 代替，D-239 未关闭前 T-0035 L6 仍记失败。
 ```
+
+## 20. 顶栏视觉层级重做（append-only）：D-266 / D-269 / T-0067，2026-11-28
+
+> **状态**：现行口径（顶栏**构图与层级**的最新覆盖层）。**§1–§19 全文逐字保留为历史原文，未删改、无行内改写**；§13–§19 的既有 SUPERSEDE 标记继续有效。本节只重做悬浮小窗**顶部 header** 的构图、分组、视觉权重、间距与顶栏级状态；**不重定义 §18 单个矢量图标、不改 §16 令牌/几何值、不改 §19 门禁**。
+> **来源**：D-265 / D-266 用户原话与截图（[`../../evidence/AGENT-UI-ANNOTATIONS-001/popover-header-redesign-d265-d266.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/popover-header-redesign-d265-d266.md)）；D-269「不管了直接重新招募」用户授权（[`../../evidence/AGENT-UI-ANNOTATIONS-001/fresh-recruit-authorization-d269.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/fresh-recruit-authorization-d269.md)）；改派留痕（[`../../evidence/AGENT-UI-ANNOTATIONS-001/popover-header-redesign-reassign-d267.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/popover-header-redesign-reassign-d267.md)）。T-0065（visual-designer）与 T-0066（design-lead）两次运行时失败、无写域改动，**不复用其路径**。
+> **截图依据**：[`../../evidence/AGENT-UI-ANNOTATIONS-001/screenshots/popover-header-2026-11-27.png`](../../evidence/AGENT-UI-ANNOTATIONS-001/screenshots/popover-header-2026-11-27.png)（340×48，sha256 `08c3acc11f5dcdff1f2ec9c9a2593781b6179b994772491425bc486986ca2cde`，只读目视）：橙色整圈 2px 边框、点阵抓手、方框小图标、橙点、`task.create #9` 扁平标题、复制/最小化/关闭三个方框按钮。
+> **设计资产/规范**：`artifacts/brand/ui/popover-header/`（gitignore 工作区，仅设计参考/评审，不是运行时权威；权威口径在本文与 §16/§18/§19）。证据：[`../../evidence/AGENT-UI-ANNOTATIONS-001/popover-header-redesign-reassign-d267.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/popover-header-redesign-reassign-d267.md) §T-0067（授权/截图/边界/未做）。
+> **定位**：**设计交付，不是实现批准、不是评审通过、不是验收 L0–L6 结果**。按 D-246 / 设计组规则，须经 design-lead 评审（必要时 Lead 守 R1）后才可派实现；Q11 头栏染色仍待签核。D-239 未关闭前 T-0035 L6 仍记失败；L5 真实会话与 L6 用户点检由 Lead / 用户执行，Agent 不代替。
+
+### 20.0 SUPERSEDE 索引（本节覆盖点）
+
+| 标记 | 被覆盖的历史读法 | 现行口径 | 详见 |
+|---|---|---|---|
+| S24 | 截图中的橙色整圈 2px 身份边框，或把 §2.2 的 2px 逐窗色边框当作**顶栏**身份载体的读法（§2.2 已被 §13.4 / §16.3 钉为 `.cvn-win` 来源事实、1px 中性边框为现行） | 顶栏**不得**用整圈身份色框；身份只经 **4px 左轨 + 8px 身份点 + 1px 中性容器边框**表达 | §20.1 / §20.2 |
+| S25 | §6 头栏草图的扁平单项「标题(省略)」 | 标题拆**两层**：主标签（`task.create`）+ 次级实例序号（`#9`），主次权重分离 | §20.1 / §20.3 |
+| S26 | 截图中每个控件各自套一个可见方框（点阵抓手/方框小图标/三个方框按钮） | 顶栏控件一律**无可见方框**：透明底命中区 + 16px 矢量图标，只靠状态底色区分 | §20.1 / §20.2 |
+
+**明确不覆盖（继续强制）**：§13.1 键盘强制；§13.2 回收桶只读；§15.2 去引导线/连线（无 guide、`z=49` 退役）；§15.3 rAF 合帧流畅拖拽；§16 全部令牌/几何（40px 头栏、最小化 42px、320px 默认宽、288×160 下限、`--popover-identity` 三令牌轮换、Q8–Q11 状态）；§17 核验整项删除；§18 全部矢量图标定义、一态一符号、禁字符/CSS rotate、命名与精确几何、稳定可及名（§19.2 C2）；§19 C1–C5 门禁（tracked 权威、10% 关闭 hover、16px 光学版、命中区/焦点/强制颜色增量）；§14 文件计划与 CSS 棘轮；§14.3 z map（除 49 外）；§3 五态模型；**D-265 外部点击语义（只有 pinned 不被外部点击关闭）不改**；tools 列表、详情正文、多窗口管理器逻辑不改。
+
+### 20.1 顶栏视觉方案（构图与层级）
+
+设计母题：**一条安静的窗口栏，身份是点不是框，控件是图标不是盒子**。把截图里「整圈橙框 + 四个方框 + 扁平标题」拆成三段式层级：
+
+```
+ 40px ┌──────────────────────────────────────────────────────────┐
+      │▏ grip  pin   ●   task.create   #9        copy  min  close │
+      └──────────────────────────────────────────────────────────┘
+       ↑    ← 身份区 →   ←── 标题区 ──→   ←── 动作簇 ──→
+      4px 左轨(identity)                 
+```
+
+| 分区 | 元素（沿用 §18 命名） | 视觉处理 | 可及性 |
+|---|---|---|---|
+| 窗口 chrome | 4px 左轨（`--popover-identity`） | 左边缘内嵌 4px 竖条，全头栏高；**唯一**的身份边框载体；装饰 | `aria-hidden` |
+| 身份区 | `popover-grip`（6×16 三点） | `--color-text-tertiary`，`cursor:grab/grabbing`；`aria-hidden`，真实抓手是 `.cvn-head` | 抓手 `tabindex=0`，稳定名 §19.2 |
+| 身份区 | `popover-pin` / `popover-pin-on`（16px） | 常态无底无框；钉住态换 `popover-pin-on` + `--state-selected-bg` | `aria-pressed`，稳定名「钉住」 |
+| 身份区 | 身份点（8px 圆） | `--popover-identity` 实心点，紧贴标题左侧；与左轨同色、同批次轮换 | `aria-hidden` |
+| 标题区 | 主标签 `task.create` | `--fs-h2` 15px/600 `--color-text-primary`；超长 `ellipsis` | 对话框 `aria-labelledby` 指向标题容器 |
+| 标题区 | 次级序号 `#9` | `--fs-xs` 12px `--font-mono` `--color-text-secondary`，`tabular-nums`；与主标签间 `--space-2` | 在 DOM 文本内，计入可及名 |
+| 动作簇 | `popover-copy` / `popover-minimize`·`popover-restore` / `popover-close` | 透明底、无方框、16px currentColor；32×32 命中；簇内 4px 间隙 | 6 焦点位顺序见 §20.4 |
+
+**层级规则**：身份（左轨/抓手/钉住/点）→ 标题（主/次）→ 动作（复制/最小化·还原/关闭）三段由左到右权重递减；标题 `flex:1; min-width:0` 吸收剩余宽度并保证超长省略，动作簇 `flex:none` 靠右不被挤压。**动作簇内不设分隔线**，仅以 `--space-4` 与标题区拉开（避免新增视觉噪音；可选细分隔线列 Q17）。顺序固定为 §19.6：`抓手 → 钉住 → ●色点 → 标题(主+次) → 复制 → 最小化/还原 → 关闭`。
+
+### 20.2 尺寸 / 间距 / 颜色 token（全部来自 `ui/tokens.css`）
+
+**尺寸与间距**（计算值由 §16.3 几何 + 令牌推导，不新增几何常量）：
+
+| 项 | 令牌表达式 | 计算值 |
+|---|---|---|
+| 头栏高 | `calc(var(--btn-height-md) + var(--space-4))` | 40px（最小化 42px，§16.3） |
+| 头栏水平内边距 | `var(--space-4)` | 8px |
+| 左轨宽 | `var(--space-2)` | 4px（左内嵌，装饰） |
+| 抓手 → 钉住 / 钉住 → 点 / 点 → 标题 | `var(--space-2)` | 各 4px |
+| 标题 → 动作簇 | `var(--space-4)` | 8px（最小） |
+| 动作簇内间隙 | `var(--space-2)` | 4px |
+| 身份点直径 | `var(--space-4)` | 8px |
+| 图标视觉 / 命中 | 16px / `var(--btn-height-md)` | 16 / 32px |
+| 抓手图形 | `var(--space-3) × var(--space-8)` | 6×16px |
+
+**颜色**（解析值仅核对用；权威是令牌身份）：
+
+| 角色 | 令牌 | 解析值 |
+|---|---|---|
+| 头栏底 | `--color-bg-raised`（不透明） | `#1b2e2a` |
+| 容器边框 | `--color-border-strong`（1px，中性） | `rgba(246,237,225,.22)` |
+| 左轨 / 身份点 | `--popover-identity` ∈ {`--color-highlight`,`--color-success`,`--color-action`} | `#f2a93b` / `#46c2b0` / `#e4572e` |
+| 标题主标签 | `--color-text-primary` + `--fs-h2` | `#f6ede1` / 15px·600 |
+| 次级序号 | `--color-text-secondary` + `--fs-xs` + `--font-mono` | `#8fa39d` / 12px |
+| 抓手 | `--color-text-tertiary`（仅装饰） | `rgba(246,237,225,.62)` |
+| 控件图标常态 | `--color-text-secondary` | `#8fa39d` |
+| 控件图标 hover/focus | `--state-hover-fg`（=`--color-text-primary`） | `#f6ede1` |
+| 钉住 on | `--state-selected-bg` / `--state-selected-fg` | — / `#f2a93b` |
+| 关闭 hover/focus | `color-mix(in srgb, var(--color-danger) 10%, transparent)` + `--color-danger`（§19.3 C3） | ≈`#2f3432` / `#e06c75` |
+| 焦点环 | `--color-focus-ring`（2px + 2px offset，全局色不随身份变） | `#f2a93b` |
+
+**头栏染色**：底为不透明 `--color-bg-raised`；身份色**只**由左轨 + 点承担。若采用浅染，走 §16.4 / Q11 推荐的 `color-mix(in srgb, var(--popover-identity) 12%, var(--color-bg-raised))`（合品牌 §3.1⑤ 禁渐变），**签核前不得据此改代码**（Q11 仍 OPEN）。
+
+**新全局令牌**：本节**不新增全局令牌**，全部可从上表令牌推导。条件性候选（仅设计建议、**Lead R1** 后方可入 `ui/tokens.css`，实现不得自造）：`--popover-header-rail-width`（若要把 4px 左轨统一成全局值）、`--popover-title-ordinal-color`（若要固定序号色）；未批准前用本节令牌表达式。
+
+### 20.3 状态矩阵
+
+**A. 生命周期 × 顶栏**（生命周期语义沿用 §3，不改）：
+
+| 顶栏状态 | 头栏底/边框 | 左轨·身份点 | 标题 | 控件 | 备注 |
+|---|---|---|---|---|---|
+| `hover`（瞬态） | 不透明底 + 1px 中性边框 | 身份色常显 | 主/次全显 | 常态图标，不抢焦点 | 120ms 关闭延时（§3） |
+| `unpinned` | 同上 | 同上 | 同上 | 同上 | **外部点击关闭**（D-265 语义不改） |
+| `pinned` | 同上 | 同上 | 同上 | `popover-pin-on` + `--state-selected-bg/fg` | `aria-pressed=true` |
+| `minimized` | 同上，仅头栏 42px | 左轨·点·标题保留 | 主/次保留 | 换 `popover-restore`；缩放手柄隐藏 | `aria-expanded=false` |
+| `dragging` | 同上 | 同上 | 同上 | 指针捕获期不响应点击 | `cursor:grabbing`、z=60（§14.3） |
+| `resizable` 叠加 | 同上 | 同上 | 同上 | 右下缩放手柄另有态（§18.3.5） | 不改变顶栏控件 |
+
+**B. 交互 × 控件**（顶栏层精简版，逐图标细则以 §18.4 为准）：
+
+| 交互态 | 按钮底 | 图标色 | 焦点环 | ARIA |
+|---|---|---|---|---|
+| normal | `transparent` | `--color-text-secondary` | 无 | 稳定名 §19.2；`aria-pressed=false`/`aria-expanded=true` |
+| hover | `--state-hover-bg` | `--state-hover-fg` | 无 | 不变 |
+| focus-visible | 同 normal/hover | `--color-text-primary` | `2px --color-focus-ring` + 2px | 不变 |
+| pressed | `--state-active-bg` | `--color-text-primary` | 无 | 不变 |
+| close hover/focus | 10% danger 派生底（C3） | `--color-danger` | 同上 | 不变 |
+| pin on | `--state-selected-bg` | `--state-selected-fg` + `popover-pin-on` | 同上 | `aria-pressed=true` |
+
+**状态不只靠颜色**：钉住靠 `popover-pin-on` 实心形状 + `aria-pressed`；最小化靠 `popover-restore` 双叠方 + `aria-expanded`；关闭 hover 叠加底色 + 图标色 + `title`；焦点有 outline。符合品牌 §3.1③。
+
+### 20.4 a11y / focus / forced-colors / reduced-motion
+
+1. **可及名稳定**：逐字保留 §19.2 C2 的六处稳定名（`.cvn-head`=「窗口抓手：按住拖动，Alt 加方向键移动」、pin=「钉住」、copy=「复制详情」、minimize/restore=「最小化」/「还原」、close=「关闭」、resize=「缩放手柄：按住拖动，Alt 加方向键调整尺寸」）；本节**不改名、不新增按钮**。
+2. **焦点顺序**（6 焦点位，§19.6）：`.cvn-head`（抓手，`tabindex=0`）→ 钉住 → 复制 → 最小化/还原 → 关闭 → 右下缩放手柄（`hidden` 时跳过）。抓手三点、身份点、左轨均 `aria-hidden`、非 tab stop。
+3. **对话框语义**：`role="dialog"` + `aria-modal="false"` + `aria-labelledby` 指向**标题容器**；标题容器文本含主标签与序号（如 `task.create #9`）。点击打开聚焦头栏、hover 不抢焦点、关闭归还焦点（§7.2 / T-0041）。
+4. **焦点环**：`:focus-visible` → `2px solid var(--color-focus-ring)` + `outline-offset:2px`，覆盖头栏与全部按钮；恒为全局焦点色，**不随 `--popover-identity`**；禁止无替代地 `outline:none`。
+5. **forced-colors: active**：图标 `currentColor` + `forced-color-adjust:auto`；焦点环 `outline-color:Highlight`；左轨/身份点的身份色在强制颜色下会被压平——**身份不是功能信息**，靠 `popover-pin-on` 形状 + `aria-pressed` 承担可辨状态；边框/outline 用 `CanvasText` 保留轮廓；不得靠底色区分状态（§18.5 / §19 C5）。
+6. **prefers-reduced-motion: reduce**：头栏与按钮一切 `transition` 降为 0ms；钉住/最小化走**符号直切**（无 rotate/scale/位移）；拖拽位置**无** CSS 过渡（§16.5 / §15.3）。
+7. **对比度**：标题 `#f6ede1` on `#1b2e2a` ≫4.5:1；序号 `#8fa39d` ≈5.7:1（AA）；抓手三级色仅装饰；关闭 hover 图标 ≈3.96:1 按**非文本图形 ≥3:1**（§19.3 C3）判定，不声称文本 4.5:1。任何可见文本不低于 4.5:1。
+8. **无字符 fallback**：抓手/钉住/复制/最小化/还原/关闭全部走 §18 矢量；不得回退 `⋮`/`📌`/`—`/`▢`/`×`/`复制` 文本或 `@font-face` 字形补丁（D-246 / L13）。
+
+### 20.5 L5 / L6 验收清单（顶栏专项）
+
+**设计门禁（派发前，design-lead 评审；必要时 Lead R1）**
+
+- [ ] 本节与证据只写三处写域内路径；§1–§19 逐字保留、无行内改写；S24–S26 齐全；无产品代码/CSS/测试/todo/任务状态/索引改动；提交带 `Decision:` / `Why:`。
+- [ ] 不新增全局令牌（候选仅设计建议 + Lead R1）；身份色值域限三语义令牌；焦点环恒 `--color-focus-ring`。
+- [ ] §18 矢量图标、§19 C1–C5、D-265 外部点击语义均未被本节改写；Q11 仍待签核。
+
+**验收 L5（Lead 组织真实 DSH 会话；mock ≠ 真实会话，自报不算）**
+
+- [ ] 计算样式命中 §20.2：头栏 40px（最小化 42px）、1px 中性 `--color-border-strong` 边框、**无橙色整圈 2px 框**、4px 左轨 + 8px 身份点、标题主 15px/600 + 次 12px mono、动作簇 16px 图标/32px 命中/4px 间隙。
+- [ ] 六焦点位顺序、稳定可及名、`aria-pressed`/`aria-expanded`、`aria-labelledby` 指向标题容器全部通过；无字符 glyph。
+- [ ] 关闭 hover 10% danger 派生底 + 非文本 3:1；`prefers-reduced-motion` 0ms 符号直切；`forced-colors` 下轮廓/形状可辨、身份丢失不造成信息损失。
+- [ ] 不回退：D-265 外部点击（仅 pinned 不关）、§15.2 无 guide / `z=49`、§15.3 rAF 拖拽、§16 几何、§17 无 verify、§18 矢量、§19 C1–C5；门禁 L0–L4 由 Lead 亲跑贴输出。
+
+**验收 L6（用户点检，Agent 不得代替）**
+
+- [ ] 用户确认「橙色整圈框/方框图标/扁平标题」已去掉：顶栏是一条安静的栏，身份是点+轨，控件是图标不是盒子；标题主次一眼可辨。
+- [ ] 用户确认钉住/最小化/还原/关闭/复制/抓手可辨、hover/焦点/按下/钉住态清楚；拖拽流畅、画布无连线；外部点击行为符合 D-265（仅 pinned 不关）。
+- [ ] Q11 头栏染色、Q15 序号语义、Q16 可选分隔线由 L6 / design-lead 收敛；否决/确认只写 `evidence/` 与 `todo/plan.md`；D-239 未关闭前 T-0035 L6 仍记失败。
+
+### 20.6 开放问题（承接 §19.8）
+
+| # | 状态 | 口径 |
+|---|---|---|
+| Q11 | OPEN（见 §16.7） | 头栏身份表现形式：纯色浅染（§16.4 推荐）vs T-0041 同色渐变；本节默认不透明底 + 左轨 + 点，染色待 design-lead 签核 |
+| Q15 | **NEW / OPEN** | `#9` 的语义（窗口实例序号？ID？）——视觉上按次级序号处理；确切来源语义超出本任务范围，需产品确认 |
+| Q16 | **NEW / OPEN** | 标题区与动作簇之间是否加 1px `--color-border` 细分隔线——默认**不加**（仅 `--space-4` 间距），L6 可复核 |
+| Q1 / Q3 / Q4 / Q5 | 默认，待 L6 | 维持 §14.4 / §19.8，本节未改 |
+| Q2 | OPEN | 跨进程位置/尺寸持久化仍不做（D-236 Q22） |
+| Q7 | RESOLVED by D-240 | z map 保留，唯 `guides=49` 退役 |
+| Q6 | RESOLVED by D-245 / T-0045 | 复制保留、核验删除、连线永久去掉 |
+
+### 20.7 决策留痕（L10）
+
+```
+Decision: D-269 授权下由常驻成员 header-art-designer（T-0067）在 ADR-0030 追加 §20——只重做悬浮小窗顶栏构图/层级：以 1px 中性 --color-border-strong 容器边框 + 4px --popover-identity 左轨 + 8px 身份点替代截图橙色整圈 2px 框；抓手/钉住/身份点/标题/复制/最小化·还原/关闭按「身份区→标题区→动作簇」三段分组并固定 §19.6 顺序；标题拆主标签(task.create)+次级序号(#9)两层；动作簇改无可见方框的扁平 32×32 命中 + 16px §18 矢量图标（关闭 hover 沿用 §19.3 10% danger）。给出顶栏尺寸/间距/颜色令牌（全部来自 ui/tokens.css、不新增全局令牌）、生命周期×顶栏与交互×控件双状态矩阵、6 焦点位顺序/稳定可及名/forced-colors/reduced-motion/对比度规则与 L5/L6 清单。SUPERSEDE S24/S25/S26；§1–§19 逐字保留；不改 tools 列表/详情正文/多窗管理器/D-265 外部点击语义。
+Why: 用户 D-266 明确只要求重做顶栏 UI，D-269 授权重新招募；截图中的橙色整圈框、点阵抓手、方框图标与方框按钮视觉噪音大、层级不清，是两次 L6 否决后仍未解决的顶栏问题。按 D-237/L13 对顶栏做革命式重构而不在旧框上补色；按 §16/§18/§19 复用既有令牌与已签核矢量，避免重演「照抄/字符 glyph/新令牌」错误；按 D-246 不用字符 fallback；按验收阶梯 L5 真实会话与 L6 用户点检不由 Agent 代替，D-239 未关闭前 T-0035 L6 仍记失败。
+```
