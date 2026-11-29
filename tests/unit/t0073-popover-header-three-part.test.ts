@@ -117,6 +117,31 @@ describe('T-0073 §21.7 C1-4 / §16.3 C2-a — the 4px rail is a real element', 
   });
 });
 
+describe('T-0077 / D-273 — the rail wins the stacking order explicitly, without a border', () => {
+  it('declares z-index: 1 on .cvn-rail so visibility never depends on flex paint order', () => {
+    const rail = ruleOf(css, '.cvn-rail');
+    expect(rail).toContain('z-index: 1');
+    expect(rail).toContain('position: absolute');
+    // the rail must be a positioned box for z-index to take effect
+    expect(rail).toMatch(/position:\s*absolute/);
+  });
+
+  it('does not restore a border on the rail to fake visibility', () => {
+    const rail = ruleOf(css, '.cvn-rail');
+    expect(rail).not.toMatch(/(^|;|\s)border(-left|-inline-start)?\s*:/);
+    expect(rail).not.toContain('--color-border');
+    // negative control: the matcher does fire on a border declaration
+    expect('position: absolute; border-left: 1px solid red;').toMatch(/(^|;|\s)border(-left|-inline-start)?\s*:/);
+  });
+
+  it('keeps the identity carrier as the rail background, not a boxed outline', () => {
+    const rail = ruleOf(css, '.cvn-rail');
+    expect(rail).toContain('background: var(--popover-identity)');
+    expect(rail).toContain('width: var(--space-2)');
+    expect(rail).toContain('pointer-events: none');
+  });
+});
+
 describe('T-0073 §21.7 C1-5 / §21.5 — titleId → aria-labelledby chain unchanged', () => {
   it('keeps titleId on the container that aria-labelledby points at', () => {
     expect(html).toContain('aria-labelledby="cvn-title-task-create-9-12"');
@@ -128,9 +153,30 @@ describe('T-0073 §21.7 C1-5 / §21.5 — titleId → aria-labelledby chain unch
     const open = html.indexOf('<span class="cvn-title"');
     const container = html.slice(open, html.indexOf('class="cvn-actions"', open));
     expect(container).toContain('<span class="cvn-title-label">task.create</span>');
-    expect(container).toContain('<span class="cvn-title-ordinal" aria-hidden="true">#9</span>');
-    // negative control: a flat "name #n" string is no longer produced.
+    // D-273: the ordinal is NOT aria-hidden, so it contributes to the dialog accessible name.
+    expect(container).toContain('<span class="cvn-title-ordinal">#9</span>');
+    expect(container).not.toContain('cvn-title-ordinal" aria-hidden');
+    // negative control: the flat single-node "name #n" string is still not produced.
     expect(html).not.toContain('task.create #9');
+  });
+
+  it('yields the dialog accessible name "task.create #9" through aria-labelledby (D-273)', () => {
+    // Resolve the label chain the way an AT does: aria-labelledby → element → its text content.
+    const labelId = html.match(/aria-labelledby="([^"]+)"/)?.[1];
+    expect(labelId).toBe('cvn-title-task-create-9-12');
+    const at = html.indexOf(`id="${labelId}"`);
+    // the title container ends where the title-group closes (immediately before the action cluster)
+    const target = html.slice(at, html.indexOf('class="cvn-actions"', at));
+    const textContent = [...target.matchAll(/>([^<>]+)</g)]
+      .map((match) => match[1])
+      .filter((chunk) => !chunk.startsWith('cvn-'))
+      .join('');
+    expect(textContent.replace(/\s+/g, '')).toBe('task.create#9');
+    // whitespace-tolerant display form, which is how the requirement is stated
+    expect(textContent.trim()).toBe('task.create#9');
+    // negative controls: the ordinal is no longer suppressed, and no glyph fallback appeared.
+    expect(html).not.toMatch(/cvn-title-ordinal[^>]*aria-hidden/);
+    expect(html).not.toMatch(/[⋮📌▢×]/);
   });
 
   it('allocates a distinct id per window so ten windows never collide', () => {
@@ -213,6 +259,26 @@ describe('T-0073 §21.1 C3 — close has no pressed state', () => {
   });
 });
 
+describe('T-0077 / D-273 — focus-visible turns the icon primary without adding pressed', () => {
+  it('sets --color-text-primary on .cvn-btn/.cvn-pin :focus-visible (ADR §20.3 row focus-visible)', () => {
+    const focusRule = css.slice(
+      css.indexOf('.cvn-btn:focus-visible, .cvn-pin:focus-visible'),
+      css.indexOf('}', css.indexOf('.cvn-btn:focus-visible, .cvn-pin:focus-visible')),
+    );
+    expect(focusRule).toContain('color: var(--color-text-primary)');
+    expect(focusRule).toContain('outline: 2px solid var(--color-focus-ring)');
+    expect(focusRule).toContain('outline-offset: 2px');
+  });
+
+  it('still adds no pressed state for close (D-273 keeps C3 as-is)', () => {
+    expect(css).not.toMatch(/\.cvn-close[^{}]*:active/);
+    expect(css).not.toMatch(/\.cvn-close[^{}]*pressed/);
+    // the close rule keeps its 10% danger hover/focus unchanged by D-273
+    const close = css.match(/\.cvn-close\s*\{[^}]*\}[^}]*\}/)?.[0] ?? '';
+    expect(close).toContain('color-mix(in srgb, var(--color-danger) 10%, transparent)');
+  });
+});
+
 describe('T-0073 §21.4 C2-b + §21.6 — Q11 no tint, Q16 no divider', () => {
   it('paints no identity tint anywhere in the popover rules (Q11 stays OPEN)', () => {
     expect(css).not.toContain('color-mix(in srgb, var(--popover-identity)');
@@ -278,7 +344,8 @@ describe('T-0073 §21.2 C5 — de-boxing, with copy geometry untouched', () => {
   });
 });
 
-describe('T-0073 §21.7 C1-1/C4 — tracked authority and the shell.css ratchet', () => {  it('reads no artifacts path at runtime from either edited module', () => {
+describe('T-0073 §21.7 C1-1/C4 — tracked authority and the shell.css ratchet', () => {
+  it('reads no artifacts path at runtime from either edited module', () => {
     for (const source of [markupSrc, css]) {
       expect(source).not.toMatch(/artifacts\/brand/);
       expect(source).not.toMatch(/fetch\s*\(|readFileSync\s*\(|require\s*\(/);

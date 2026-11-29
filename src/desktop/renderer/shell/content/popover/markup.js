@@ -75,7 +75,9 @@ export function toolDetailMarkup(tool, derived) {
  * the head keeps the 1px neutral container frame from .cvn-win, so there is no outer identity ring.
  * Q11 stays OPEN -> no head tint is painted here or in shell.css; identity is rail + dot only.
  * Q15 RULED -> '#ordinal' is record.ordinal (per-tool nextOrdinal window instance number), rendered
- * as a secondary leaf inside the aria-labelledby container; no new id, no new ARIA.
+ * as a secondary leaf inside the aria-labelledby container; no new id. D-273: the ordinal is NOT
+ * aria-hidden, so the dialog accessible name is 'task.create #9' (ten same-tool windows stay
+ * distinguishable); the six button aria-labels are untouched.
  * Every window owns a unique titleId for its aria-labelledby pair.
  * The live region is NOT here — there is exactly one portal-level node owned by manager.js (M6).
  * z comes from shell.css, never from markup. Accepts a full WindowRecord or a bare state (unit fixtures).
@@ -97,7 +99,7 @@ export function popoverMarkup(record) {
       <button class="cvn-pin${pinned ? ' is-on' : ''}" type="button" data-popover-action="pin" aria-pressed="${pinned}" aria-label="钉住" title="钉住">${vectorIcon(pinned ? 'popover-pin-on' : 'popover-pin', 16)}</button>
       <span class="cvn-dot" aria-hidden="true"></span>
     </span>
-    <span class="cvn-title-group" data-testid="cvn-title-group"><span class="cvn-title" id="${escapeHtml(titleId)}"><span class="cvn-title-label">${escapeHtml(shown(state.tool?.name))}</span>${ordinal ? `<span class="cvn-title-ordinal" aria-hidden="true">#${escapeHtml(ordinal)}</span>` : ''}</span></span>
+    <span class="cvn-title-group" data-testid="cvn-title-group"><span class="cvn-title" id="${escapeHtml(titleId)}"><span class="cvn-title-label">${escapeHtml(shown(state.tool?.name))}</span>${ordinal ? `<span class="cvn-title-ordinal">#${escapeHtml(ordinal)}</span>` : ''}</span></span>
     <span class="cvn-actions" data-testid="cvn-actions">
       <button class="cvn-btn" type="button" data-popover-action="copy" aria-label="复制详情" title="复制详情">${vectorIcon('popover-copy', 16)}</button>
       <button class="cvn-btn" type="button" data-popover-action="minimize" aria-expanded="${!minimized}" aria-label="${minimized ? '还原' : '最小化'}" title="${minimized ? '还原' : '最小化'}">${vectorIcon(minimized ? 'popover-restore' : 'popover-minimize', 16)}</button>

@@ -1,0 +1,17 @@
+{
+  "schema": "chorus/role-manifest/v1",
+  "common": [
+    "AGENTS.md",
+    "todo/plan.md"
+  ],
+  "missionContract": "team/mission-contract.md",
+  "memoryDisclaimer": "记忆卡不是客观事实，注入时先验证再采信。",
+  "roles": {
+    "dev-reviewer": {
+      "spec": "team/roles/dev-reviewer.md",
+      "memoryCard": "team/memory/dev-reviewer.md",
+      "writeScopes": [".chorus/reviews/"],
+      "requiredReads": ["AGENTS.md §0.5"]
+    }
+  }
+}
