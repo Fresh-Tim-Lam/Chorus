@@ -1,34 +1,12 @@
 # 记忆卡：design-lead
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 24 older section(s) · truncated: true -->
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 46 older section(s) · truncated: true -->
 
-## design-lead · 设计 v1.1：Intent 协议拍板 + Chorus 确认交互
-<!-- task-id: task-136 -->
+## design-lead · Activity 点击展开收起侧栏 + hover 样式修复
+<!-- task-id: task-193 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
 authority: machine
-- 完成任务 task-136「设计 v1.1：Intent 协议拍板 + Chorus 确认交互」：docs/design/brand/intent-alignment.md, docs/design/brand/README.md, docs/design/brand/frontend-inventory.md, artifacts/design/main-state-v06/index.html, artifacts/design/main-state-v06/README.md, artifacts/design/README.md
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\design\brand\intent-alignment.md": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\design\brand\README.md": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\design\brand\frontend-inventory.md": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: old_string and new_string must differ
-- 工具 team_task_update 失败：Error: evidence sha256 must be 64 lowercase hex characters, got "a265bc1e6804a4eeba5478411b4460771d1f9e76fe10bd1e3f1376b6a4774b8"
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-
-
-## design-lead · 设计 v1.2：Intent Confirm MVP（确认/评论、左栏、仅用户）
-<!-- task-id: task-139 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-139「设计 v1.2：Intent Confirm MVP（确认/评论、左栏、仅用户）」：docs/design/brand/intent-alignment.md, docs/design/brand/README.md, docs/design/brand/frontend-inventory.md, artifacts/design/main-state-v06/index.html, artifacts/design/main-state-v06/README.md, artifacts/design/README.md
+- 完成任务 task-193「Activity 点击展开收起侧栏 + hover 样式修复」：docs/design/brand/activity-expand-and-hover-fix.md, artifacts/design/activity-expand-and-hover-fix/index.html, artifacts/design/activity-expand-and-hover-fix/activity-collapsed-before.png, artifacts/design/activity-expand-and-hover-fix/activity-after-click.png, artifacts/design/activity-expand-and-hover-fix/activity-hover-focus.png, artifacts/design/activity-expand-and-hover-fix/activity-narrow.png, artifacts/design/activity-expand-and-hover-fix/README.md, docs/design/brand/frontend-main-state.md
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
 （本段会话没有记录到失败的调用）
@@ -41,16 +19,18 @@ authority: machine
 
 
 
-## design-lead · 设计 v1.3：确认事件为事实源 + 评论治理 + 左栏效果演示
-<!-- task-id: task-141 -->
+
+
+
+## design-lead · TOC 固定展缩 + 自由填写输入即选中
+<!-- task-id: task-197 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
 authority: machine
-- 完成任务 task-141「设计 v1.3：确认事件为事实源 + 评论治理 + 左栏效果演示」：docs/design/brand/intent-alignment.md, docs/design/brand/README.md, docs/design/brand/frontend-inventory.md, artifacts/design/main-state-v06/index.html, artifacts/design/main-state-v06/README.md, artifacts/design/main-state-v06/prototype-intent-badge.png, artifacts/design/main-state-v06/prototype-intent-drawer.png, artifacts/design/main-state-v06/prototype-intent-confirmed.png
+- 完成任务 task-197「TOC 固定展缩 + 自由填写输入即选中」：docs/design/brand/toc-sticky-and-freeform-inline-fix.md, artifacts/design/toc-sticky-and-freeform-inline-fix/index.html, artifacts/design/toc-sticky-and-freeform-inline-fix/file-toc-sticky.png, artifacts/design/toc-sticky-and-freeform-inline-fix/file-toc-collapsed.png, artifacts/design/toc-sticky-and-freeform-inline-fix/file-toc-narrow.png, artifacts/design/toc-sticky-and-freeform-inline-fix/freeform-autoselect.png, artifacts/design/toc-sticky-and-freeform-inline-fix/freeform-a-draft.png, artifacts/design/toc-sticky-and-freeform-inline-fix/README.md, docs/design/brand/decisions-page-ui-fix.md
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\design\brand\intent-alignment.md": file has not been read — read the file, then retry
-- 工具 read 失败：Error: offset 478 is out of range for "D:\AAA_Project\Chorus\docs\design\brand\intent-alignment.md" (475 lines)
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\artifacts\design\main-state-v06\index.html": file has not been read — read the file, then retry
+- 工具 read 失败：Error: offset 215 is out of range for "D:\AAA_Project\Chorus\artifacts\design\toc-sticky-and-freeform-inline-fix\index.html" (188 lines)
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\design\brand\decisions-page-ui-fix.md": file has not been read — read the file, then retry
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）
@@ -59,11 +39,14 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
-## design-lead · 设计 v0.7：Intent 全主区 + Agent 单 agent 详情页签 + 文件树上下文
-<!-- task-id: task-144 -->
+
+
+
+## design-lead · 设计：源码/预览/分栏控件位置对齐 Memoria
+<!-- task-id: task-234 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
 authority: machine
-- 完成任务 task-144「设计 v0.7：Intent 全主区 + Agent 单 agent 详情页签 + 文件树上下文」：docs/design/brand/intent-contract-ia-v07.md, docs/design/brand/frontend-main-state.md, docs/design/brand/README.md, docs/design/brand/frontend-inventory.md, artifacts/design/main-state-v07/index.html, artifacts/design/main-state-v07/README.md, artifacts/design/README.md, artifacts/design/main-state-v07/prototype-contract-full.png, artifacts/design/main-state-v07/prototype-agent-atlas.png, artifacts/design/main-state-v07/prototype-agent-switch.png
+- 完成任务 task-234「设计：源码/预览/分栏控件位置对齐 Memoria」：docs/design/brand/preview-source-split-placement.md, artifacts/design/preview-source-split-placement/index.html, artifacts/design/preview-source-split-placement/preview-mode.png, artifacts/design/preview-source-split-placement/source-mode.png, artifacts/design/preview-source-split-placement/split-mode.png, artifacts/design/preview-source-split-placement/narrow-split-disabled.png, artifacts/design/preview-source-split-placement/README.md
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
 （本段会话没有记录到失败的调用）
@@ -74,20 +57,60 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
-## design-lead · 确认 v0.7 Intent Contract（A1–A7）
-<!-- task-id: task-145 -->
+
+
+
+## design-lead · 设计：分栏预览/源码内容对应（读 Memoria 实现）
+<!-- task-id: task-236 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
 authority: machine
-- 完成任务 task-145「确认 v0.7 Intent Contract（A1–A7）」：docs/design/brand/intent-contract-ia-v07.md, docs/design/brand/README.md, docs/design/brand/frontend-inventory.md, docs/design/brand/frontend-main-state.md
+- 完成任务 task-236「设计：分栏预览/源码内容对应（读 Memoria 实现）」：docs/design/brand/split-content-correspondence.md, docs/design/brand/preview-source-split-placement.md, docs/design/brand/README.md
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\design\brand\README.md": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\design\brand\frontend-inventory.md": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\design\brand\frontend-main-state.md": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\artifacts\design\main-state-v07\README.md": file has not been read — read the file, then retry
+（本段会话没有记录到失败的调用）
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+## design-lead · 设计：TOC 顶栏下拉 + 源码左预览右 + 拥挤换行
+<!-- task-id: task-238 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-238「设计：TOC 顶栏下拉 + 源码左预览右 + 拥挤换行」：docs/design/brand/toc-dropdown-and-split-wrap.md, docs/design/brand/toc-sticky-and-freeform-inline-fix.md, docs/design/brand/preview-source-split-placement.md, docs/design/brand/split-content-correspondence.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+## design-lead · 设计：拍板内容可编辑 + 证据文件打开后定位
+<!-- task-id: task-246 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-246「设计：拍板内容可编辑 + 证据文件打开后定位」：docs/design/brand/decision-edit-and-evidence-locate.md, docs/design/brand/decisions-board-mvp.md, docs/design/brand/README.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## design-lead · Lead 裁决
+### Lead 裁决（下一个人该知道的 3 件事）
+authority: lead
+- v10 已生效：team/model-overrides.json 由 hy4-flash 改为 deepseek-flash，team/plugin-contract.json 升至 v10（33 项）。旧 inactive session 的 creation-time model 仍是 hy4-flash，不再唤醒；本次退役后同名重建以应用新模型。
+- 新 generation 只承接 T-0070：评审 b6bf778 顶栏设计交付（docs/design/0030 §20），写域 .chorus/reviews；不改产品代码/CSS/tests，不拉 subagent。
+- T-0066 是旧模型路由阻塞记录，已关闭；T-0067 设计交付已完成；评审通过 ≠ 实现或验收。
