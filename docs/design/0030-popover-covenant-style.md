@@ -1080,3 +1080,113 @@ Why: design-lead 对 T-0047 判 approve_with_conditions 且 Q12 仅为有条件�
 Decision: D-269 授权下由常驻成员 header-art-designer（T-0067）在 ADR-0030 追加 §20——只重做悬浮小窗顶栏构图/层级：以 1px 中性 --color-border-strong 容器边框 + 4px --popover-identity 左轨 + 8px 身份点替代截图橙色整圈 2px 框；抓手/钉住/身份点/标题/复制/最小化·还原/关闭按「身份区→标题区→动作簇」三段分组并固定 §19.6 顺序；标题拆主标签(task.create)+次级序号(#9)两层；动作簇改无可见方框的扁平 32×32 命中 + 16px §18 矢量图标（关闭 hover 沿用 §19.3 10% danger）。给出顶栏尺寸/间距/颜色令牌（全部来自 ui/tokens.css、不新增全局令牌）、生命周期×顶栏与交互×控件双状态矩阵、6 焦点位顺序/稳定可及名/forced-colors/reduced-motion/对比度规则与 L5/L6 清单。SUPERSEDE S24/S25/S26；§1–§19 逐字保留；不改 tools 列表/详情正文/多窗管理器/D-265 外部点击语义。
 Why: 用户 D-266 明确只要求重做顶栏 UI，D-269 授权重新招募；截图中的橙色整圈框、点阵抓手、方框图标与方框按钮视觉噪音大、层级不清，是两次 L6 否决后仍未解决的顶栏问题。按 D-237/L13 对顶栏做革命式重构而不在旧框上补色；按 §16/§18/§19 复用既有令牌与已签核矢量，避免重演「照抄/字符 glyph/新令牌」错误；按 D-246 不用字符 fallback；按验收阶梯 L5 真实会话与 L6 用户点检不由 Agent 代替，D-239 未关闭前 T-0035 L6 仍记失败。
 ```
+
+## 21. §20 的评审前置修正（append-only）：REV-T-0067 C1–C5 / Q11·Q15·Q16 收敛 / T-0072，2026-11-29
+
+> **状态**：现行口径（§20 的**评审前置修正层**）。**§1–§20 全文逐字保留为历史原文，未删改、无行内改写**；§20 的 S24/S25/S26 与 §13–§19 的既有 SUPERSEDE 标记继续有效。本节只以显式 `SUPERSEDES` 覆盖 §20 中下列**事实性错误**与**会误导实现的表述**，未列出的内容一律不变。
+> **来源**：[`.chorus/reviews/REV-T-0067-design-lead.md`](../../.chorus/reviews/REV-T-0067-design-lead.md)（`verdict=approve_with_conditions`；条件 C1–C5；非阻塞 N1–N8；MUST RULE：Q11 / Q15 / Q16）；Lead 派发 T-0072（writeScopes 仅本 ADR 与该证据）。
+> **证据**：[`../../evidence/AGENT-UI-ANNOTATIONS-001/popover-header-redesign-reassign-d267.md`](../../evidence/AGENT-UI-ANNOTATIONS-001/popover-header-redesign-reassign-d267.md) §T-0072（修改依据、C1–C5 逐条闭合、仍 OPEN 项、L5/L6）。
+> **定位**：本节是**文档修正记录**，不是实现批准、不是 L5/L6 结果、不关闭 T-0067 / D-239 / D-266 / D-269。C3 / C4 / C5 的**实现侧**要求与 C1 / C2 的全部内容仍须在派发单与实现提交逐项满足；L5 真实会话与 L6 用户点检仍由 Lead / 用户执行，Agent 不代替。
+
+### 21.0 SUPERSEDE 索引（本节覆盖点）
+
+| 标记 | 来源 | 被覆盖的读法 / 表述 | 现行口径 | 详见 |
+|---|---|---|---|---|
+| S27 | C3 / N-§20.3 | §20.3 表 B 的 `pressed` 行「按钮底 `--state-active-bg`」被读成**含关闭按钮**的现行矩阵（`.cvn-close` 无 `:active`，仅 10% danger 的 `:hover/:focus-visible`） | 关闭按钮**没有** pressed 底色；`--state-active-bg` 只适用于 `.cvn-btn`/`.cvn-pin`；若要给关闭按钮加 pressed，属**新决策**，不得由实现自行补 | §21.1 |
+| S28 | C5 / N-§20.5 | §20.5「未做清单」把 §20 读成整体纯文档变更 | 顶栏 **16px 图标网格**不是本批变更（`markup.js` 现行即 16px 视觉），**去盒化（透明底 + 无可见方框）才是真正的运行时视觉变更**，并连带 `popover-copy` 的观感/几何复核 | §21.2 |
+| S29 | C2-a | §20.1 / §20.2 的 4px 左轨被读成**新几何值** | 4px 身份条在 **§16.3 早已定稿**（`左侧内嵌 var(--space-2)`）；§20/§21 只是把它落成可见载体，不是新值 | §21.3 |
+| S30 | C2-b | §20.2「头栏底为不透明 `--color-bg-raised`」被读成**已批准的不透明底口径** | Q11 **仍 OPEN**；现行 `shell.css` 的 12% 浅染是**待迁移实现态**，既不是已批准的最终态，也不得被读成 '§20 已改为不透明底' | §21.4 |
+| S31 | C2-c / Q15 | §20.6 Q15「`#9` 的语义…超出本任务范围，需产品确认」 | Q15 **RULED by design-lead**：`#9` 是 `createSeq` 链产生的**窗口实例序号**；视觉保持次级序号，主标签不动 | §21.5 |
+
+**明确不覆盖（继续强制）**：§19.6 顺序与计数（6 焦点位）；§19.2 C2 六处稳定可及名；§19.3 C3 关闭 hover 10% danger；§19.4 C4 16px 光学版；§19.5 C5 迁移增量；§19.1 C1 tracked 运行时权威；§18 全部矢量定义与一态一符号；§16 全部令牌/几何与 Q8–Q11 状态；§15.2 无 guide / `z=49` 退役；§15.3 rAF 拖拽；§17 核验整项删除；§14 文件计划与 CSS 棘轮（`shell.css` 冻结实测 1988 行 / `\n` 计数，只许减不许增）；§14.3 z map；§3 五态；**D-265 外部点击语义（只有 pinned 不被外部点击关闭）**；tools 列表、详情正文、多窗口管理器逻辑。
+
+### 21.1 C3 — 关闭按钮没有 pressed 态（SUPERSEDES S27）
+
+- **⚠ SUPERSEDES**：§20.3 表 B 的 `pressed` 行在**关闭按钮**上被当作现行矩阵的读法。表 B 其余各行（normal / hover / focus-visible / close hover·focus / pin on）与 `.cvn-close` 现状一致，**不改**。
+- **现行（C3）**：
+  1. `.cvn-btn` / `.cvn-pin` 的按下态是 `--state-active-bg`（现行 `shell.css` 已有 `:active` 规则）；**关闭按钮没有 `:active` 规则**，只有 `:hover` / `:focus-visible` 的 `color-mix(in srgb, var(--color-danger) 10%, transparent)` 底 + `--color-danger` 图标色。
+  2. 因此 §20.3 表 B `pressed` 行现行口径为：**「pressed — 仅 `.cvn-btn`/`.cvn-pin`（含复制、钉住、最小化/还原）；关闭按钮无 pressed 底色」**。
+  3. **若实现要给关闭按钮补 pressed 态，属新决策**：须写明底色（只能是既有状态令牌或 §19.3 已批准的 10% danger 派生，不得升级百分比）、写进派发单、并在 L5 与 L6 逐项点检；未立项前实现**不得**自行补规则。
+  4. 本节只更正文档，**不改 CSS**（写域限制）；实现提交须回报该行是「补规则」还是「维持无 pressed」。
+- **与本条无关的回退检查**：`--state-active-bg` 仍用于 `.cvn-btn`/`.cvn-pin`；§18.4 的 pressed 行不受影响。
+
+### 21.2 C5 — 「未做事项」补充：16px 视觉不是本批变更，去盒化才是（SUPERSEDES S28）
+
+- **⚠ SUPERSEDES**：§20.5 与证据 §T-0067「未做事项」给人「§20 整体为纯文档变更」的读法。
+- **现行（C5）**：
+  1. **不是本批变更**：顶栏控件 **16px 图标视觉**——`markup.js` 现行即用 `getPopoverIcon(name, 16)`（缩放手柄 8px），`icons.js` 的 16px 光学版（§19.4 C4）已交付。故「16px 矢量/命中 32×32」网格本身是**现状**，§20 只是把它写成规范。
+  2. **是本批真正的运行时视觉变更**：**去盒化**——把 `.cvn-btn`/`.cvn-pin` 的 `1px var(--color-border-strong)` 边与不透明底改为无可见方框的透明底，只靠状态底色区分（§20.0 S26 / §20.1 动作簇行 / §20.3 表 B normal 行 `transparent`）；**标题拆主次两层**（`#9` 由与主标签同层同色改为次级 12px mono secondary + `--space-2` 间隔，§20.0 S25）；**4px 左轨**落成可见载体（§20.1 chrome 行）。
+  3. 连带项：`popover-copy` 在去盒化后与其余按钮同观感，其**几何**仍须逐字复用 §18.3.6 / §19.4 的已签核 16px 光学版（禁止重画第二套形）；去盒化**不得**顺带改动图标路径或描边。
+  4. 本批新增的**派生令牌表达式**不得超过既有令牌 + §16.1 局部变量 + §19.3 已批准的 10% danger 派生；任何新全局令牌仍须 Lead R1。
+
+### 21.3 C2-a — 4px 身份条不是新几何值（SUPERSEDES S29）
+
+- **⚠ SUPERSEDES**：把 §20.1「4px 左轨」读成 §20 新引入几何常量的读法。
+- **现行（C2-a）**：**§16.3 早已定稿「身份条 = 左侧内嵌 `var(--space-2)` = 4px，窗口 chrome」**；§16.4 亦已把「边框、身份点、头栏染色、缩放手柄从 `--popover-identity` 派生」列为令牌映射。§20/§21 的 4px 左轨是**落实该几何**，不是新值，也不是新令牌；实现不得为它引入 `--popover-header-rail-width`（该候选仍在 §20.2 中未被批准，须 Lead R1）。全头栏高、`aria-hidden`、不承载功能信息，均同 §16.3 / §20.1。
+
+### 21.4 C2-b — Q11 仍 OPEN；12% 浅染是待迁移实现态（SUPERSEDES S30）
+
+- **⚠ SUPERSEDES**：把 §20.2「头栏底为不透明 `--color-bg-raised`」读成 Q11 已定案、或把现行 12% 浅染读成已批准最终态的两种读法。
+- **现行（C2-b）**：
+  1. **Q11 保持 OPEN**（§16.7 状态不变）。§16.4 的「优先纯色浅染 `color-mix(in srgb, var(--popover-identity) 12%, var(--color-bg-raised))`」是**§16 当时的推荐**；它现在体现在 `shell.css` 的 `.cvn-head` 背景上，属**待迁移的现行实现态**——既不是本轮批准的新口径，也不能被写成「Q11 已按不透明底签核」。
+  2. **design-lead 的设计意见（推荐，非批准）**：最终态采用**不透明头栏底 + 4px 左轨 + 8px 身份点**，即身份只由 rail/dot 承担，头栏底回 `--color-bg-raised`。理由：与 §20.1「一条安静的窗口栏、身份是点不是框」的层级意图一致，避免「头栏染色 = 身份色 = 焦点色」三种身份信号挤在同一个 40px 带内。
+  3. **在 Q11 真正裁决前**：实现按 §20.2 的默认（不透明底 + 左轨 + 点）落地时，须在派发单显式写明「Q11 未决 → 暂不染色」，并把「是否保留 12% 浅染」作为 L5 计算样式核对项与 L6 用户点检项；**决策权在 Lead + 用户，不在实现者**。
+  4. 若 L6 最终选择保留浅染，则须走 append-only 更正并重新核对 `--popover-identity` 12% 与身份点/左轨同色是否造成层级重复；不得就地改百分比。
+
+### 21.5 Q15 RULED — `#9` 是 `createSeq` 链的窗口实例序号（SUPERSEDES S31）
+
+- **⚠ SUPERSEDES**：§20.6 Q15「`#9` 的语义…确切来源语义超出本任务范围，需产品确认」。
+- **现行（Q15 = RULED by design-lead）**：
+  1. **来源已成文**：标题由 `markup.js` 用 `record.ordinal` 渲染为 `名称 #<ordinal>`（`const ordinal = record?.ordinal;` / `` title = … + (ordinal ? ` #${ordinal}` : '') ``）。该 `ordinal` 是 `manager.js` 在开窗时经 `ids.js` **`nextOrdinal(toolId)`** 每 tool 单调递增分配、并与 `nextCreateSeq()` 一起写入 `record` 的**窗口实例序号**——同一 tool 的多个窗口依次为 `#1`、`#2`……关窗不回退、进程内不复用。
+  2. **`#9` 不是任务 ID、不是 createSeq**：`createSeq` 是进程级单调计数，只用于生成 `titleId`（`cvn-title-<slug>-<createSeq>`，供 `aria-labelledby` 配对的唯一 DOM id），**不直接显示**。视觉上 `#9` 只能读作「该 tool 的第 9 个实例窗口」。
+  3. **视觉处理不变**：`#9` 保持 §20.1 的**次级实例序号**（`--fs-xs` 12px / `--font-mono` / `--color-text-secondary` / `tabular-nums` / 与主标签间隔 `--space-2`）；**主标签（tool 名）不动**。
+  4. **可及性边界**：把序号纳入标题容器文本（进而进 `aria-labelledby` 的对话框名）是 **DOM 变更**，必须写进派发单；无论纳入与否，§19.2 C2 六处稳定可及名一字不变。
+  5. **不改语义**：本节只裁定 `#9` 的**含义与视觉归属**，不改窗口 id 规则（`windowIdFor(toolId, ordinal)`）、不改 `smallestFreeSlot` 的摆放序号（`windowOrdinal`，管理器内部用，**不上 UI**）、不改多窗口管理器逻辑。
+
+### 21.6 Q16 OPEN — 默认不加分隔线
+
+- **现行（Q16）**：**维持 OPEN**。标题区与动作簇之间默认**不加** 1px `--color-border` 分隔线，仅以 `--space-4`（8px）拉开间距（§20.1 / §20.2）。若 L6 认为过近，走 append-only 更正加线，**不得在实现里就地加**。
+
+### 21.7 C1 / C2 实现派发前置（原样保留，硬前置）
+
+> 本节把 REV-T-0067 的 C1 / C2 原样固化进 ADR，供派发单逐项引用；**不是**实现批准。
+
+**C1 — 运行时权威落 tracked `src`（MUST）**
+
+1. `artifacts/brand/ui/popover-header/**`（README / spec / preview）被 `.gitignore` 的 `artifacts/*` 覆盖，在 fresh clone 不存在、不可 diff，只能是**设计参考 / 评审源**，**不是运行时权威**。
+2. 实现提交必须把顶栏构图的**结构与类名**落在 tracked 模块（沿用 §19.1 C1 (a) 的先例 `src/desktop/renderer/ui/icons.js` 的 `POPOVER_ICONS`：§18.3 锚点 + source SHA-256）——三段式包装、4px 左轨、8px 身份点、独立序号元素、动作簇容器；**运行时零 `artifacts/` 路径读取**。
+3. **§20 / §21 不新增任何图标资产**：头栏 8 个控件（grip / pin / pin-on / minimize / restore / copy / close / resize）全部已在 `POPOVER_ICONS`，因此**不需要新的 source SHA-256**；实现提交必须**显式声明**这一点，不得留审计空洞。
+4. **4px 左轨用真实元素**（或被 `.cvn-head` padding 让位），**不用 `::before`/`::after`**：伪元素与 §19.5 C5 已命令删除的 `.cvn-pin.is-on::after` 同类，且会与 forced-colors 轮廓、pressed 底色互相打架。
+5. **`titleId` → `aria-labelledby` 链路不变**：`titleId` 必须继续落在 `aria-labelledby` 指向的容器上（现 `markup.js` 的 `id="${titleId}"` 与 `aria-labelledby="${titleId}"` 配对）；标题容器内新增序号元素不得拿走该 id。
+
+**C2 — 派发单必须写明的三处表述**（已由 §21.3 / §21.4 / §21.5 落进本 ADR，派发单仍须逐条引用）
+
+- (a) 4px 身份条是 §16.3 既定几何的落实，**不是新值**；
+- (b) Q11 未决 → 实现**暂不染色**（现行 12% 浅染为待迁移状态，不是已批准口径）；
+- (c) `#9` = 窗口实例序号（Q15 RULED）；把序号纳入 `aria-labelledby` 属 DOM 变更，须进派发单。
+
+**C4 — 冻结预算（`.cvn-*` 在 `shell.css`）**
+
+- `shell.css` 为冻结文件（只许减不许增，L12）；去盒化须是**净减或持平**的就地改写（删 1px 边框与不透明底、`background: transparent`），不得借机新增规则块；实现前后用仓库 pin 工具各测一次并回报两个测量值（同一工具、同一口径）。
+- 口径提示（本轮实测，**不是** pin 工具的权威值）：`shell.css` 的 `\n` 行数为 **1988**；仓库文档中 1989 / 1995 / 1991 等字面量并存，实现者须先确认 API 承认的行数口径（`split('\n')` 末尾残段计法等）再记录数字，不得用任一口径的 '看起来没变' 代替实际测量。
+
+### 21.8 仍 OPEN / 仍未做
+
+| 项 | 状态 | 口径 |
+|---|---|---|
+| Q11 头栏染色 | **OPEN** | 见 §21.4：设计侧推荐不染色；现行 12% 浅染为待迁移状态；决策权 Lead + 用户（L6） |
+| Q16 分隔线 | **OPEN** | 见 §21.6：默认不加，L6 可复核 |
+| C1 运行时权威 | **派发前置（未落地）** | 见 §21.7；实现提交逐项回报 |
+| C2 三处表述 | **ADR 侧已落（§21.3/§21.4/§21.5）** | 派发单仍须逐条引用 |
+| C3 关闭 pressed | **ADR 侧已更正（§21.1）** | 实现侧须回报「补规则（新决策）」或「维持无 pressed」 |
+| C4 预算 | **ADR 侧已写（§21.7）** | 实现前后实测并回报 |
+| C5 变更性质 | **ADR 侧已更正（§21.2）** | 证据 §T-0067 未做清单由 §T-0072 补齐 |
+| L5 真实会话 | **未做** | Lead 组织；mock ≠ 真实会话，自报不算 |
+| L6 用户点检 | **未做** | 用户 only；D-239 未关闭前 T-0035 L6 仍记失败 |
+
+### 21.9 决策留痕（L10）
+
+```
+Decision: T-0072 / REV-T-0067 C1–C5 在 ADR-0030 追加 §21 作为 §20 的评审前置修正层（append-only，§1–§20 逐字保留）：S27 更正 §20.3 pressed 行——关闭按钮无 pressed 底色（.cvn-close 无 :active），--state-active-bg 仅适用于 .cvn-btn/.cvn-pin，补 pressed 属新决策、须进派发单与 L5/L6；S28 更正 §20.5 未做清单——16px 图标视觉不是本批变更（markup.js 现行即 16px），去盒化（透明底/无可见方框 + 标题主次分层 + 4px 左轨落成可见载体）才是真正的运行时视觉变更，并连带复核 popover-copy 观感而几何仍复用 §18.3.6/§19.4 已签核光学版；S29 声明 4px 身份条是 §16.3 既定几何（左侧内嵌 var(--space-2)）的落实而非新值；S30 维持 Q11 OPEN 并写明 design-lead 推荐不染色（不透明底 + 轨 + 点）、现行 shell.css 12% 浅染是待迁移实现态而非已批准口径、染色决策权在 Lead + 用户；S31 裁定 Q15 RULED——#9 是 ids.js nextOrdinal(toolId) 产生并被 manager.js 写入 record 的窗口实例序号（非任务 ID、非 createSeq；createSeq 只生成 titleId），视觉保持次级实例序号、主标签不动、纳入 aria-labelledby 属 DOM 变更须进派发单；Q16 维持 OPEN 默认不加分隔线；C1/C2 原样固化为派发硬前置（运行时权威落 tracked src 沿用 POPOVER_ICONS 先例、§20/§21 不新增图标资产须显式声明、零 artifacts 读取、4px 左轨用真实元素不用伪元素、titleId→aria-labelledby 链路不变）。§1–§20 逐字保留；不改产品代码/CSS/测试/todo/任务状态/索引；不改 tools 列表/详情正文/多窗管理器/D-265 外部点击语义；不新增全局令牌。
+Why: REV-T-0067 判 approve_with_conditions 并明确要求 C1–C5 与 Q11/Q15/Q16 在派发前收敛；§20.3 的 pressed 行对关闭按钮不成立属事实性错误，若不更正会让实现者或 L5 把 '矩阵写错' 当成 '实现 bug'，或反过来就地补规则绕过决策；§20.5 的未做清单若维持原样会让评审误判 '§20 整体只是文档'，而真实风险集中在去盒化这一处可见变更；Q11 若被读成已定案，会在无人批准的情况下把现行 12% 浅染迁到不透明底；Q15 的 '#9 语义未知' 与 ids.js/manager.js 的既有实现矛盾，继续 OPEN 只会让同一字段在 L5 反复被质询；C1 若不落 tracked src，gitignored 设计目录会在 fresh clone 中消失，重演 §19.1 C1 已裁定的权威缺口。按 D-237/L13 不做兼容层，按 D-242/§16.1 不新增全局令牌、升级须 Lead R1，按 L10 在提交内留 Decision/Why，按验收阶梯 L5 真实会话与 L6 用户点检不由 Agent 代替，D-239 未关闭前 T-0035 L6 仍记失败。
+```

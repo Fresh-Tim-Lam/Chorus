@@ -147,3 +147,106 @@ Q16（NEW）：标题区与动作簇之间是否加 1px 分隔线，默认不加
 仅提交三个写域内路径；本段与 ADR §20 为 git 留痕，artifacts 目录被 gitignore 不入库。
 任务状态：未标记完成，等待 Lead 评审。
 ```
+
+---
+
+## T-0072 执行留痕（REV-T-0067 的 ADR 前置修正，2026-11-29）
+
+> 执行者：design-lead（generation 3，v10 model-routing re-spawn，deepseek-flash；domain=design）。本段只追加留痕，不改写上文 D-267 与 T-0067 历史原文。任务 T-0072，write_scopes 仅本证据与 ADR-0030。
+
+### 修改依据
+
+```text
+来源：.chorus/reviews/REV-T-0067-design-lead.md（verdict=approve_with_conditions）
+  条件 C1–C5 与本段逐条对应；MUST RULE 覆盖 Q11 / Q15 / Q16
+Lead 派发 T-0072：把 approve_with_conditions 的 ADR 前置修正落成 append-only 条文
+基线（本轮实证，非引用）：
+  b6bf778 交付版 ADR sha256 = b5d90d587334419aabc3f4815d09b14f126f8a10e279fab74dde9b6d0d3206da（84250 字符）
+  同版本证据 sha256 = a0ffdbfd4e69ee113e7afe52292d8f9281612a0aadcb1f0f56949708c720ca32（3634 字符 / 149 行 / 行尾无换行）
+  只读复核对象：tokens.css、markup.js(99 行)、shell.css(1988 个 \n、无 CRLF)、icons.js(57 行)、
+    popover/{ids.js,manager.js,state.js}（仅取证 ordinal/createSeq 与五态来源）
+```
+
+### 写入内容（append-only）
+
+```text
+docs/design/0030-popover-covenant-style.md
+  原 84250 字符 + 新增 §21「§20 的评审前置修正」；§1–§20 逐字保留、零行改写（前缀校验通过）
+  §21.0 S27–S31 SUPERSEDE 索引（新增 5 个标记，不改写 §20.0 的 S24–S26）
+  §21.1 C3 关闭按钮无 pressed（S27）
+  §21.2 C5 16px 视觉非本批变更、去盒化才是（S28）
+  §21.3 C2-a 4px 身份条是 §16.3 既定几何（S29）
+  §21.4 C2-b Q11 仍 OPEN、12% 浅染是待迁移状态（S30）
+  §21.5 Q15 RULED #9 = 窗口实例序号（S31）
+  §21.6 Q16 维持 OPEN 默认不加分隔线
+  §21.7 C1 / C2 / C4 实现派发硬前置（运行时权威、零 artifacts 读取、rail 用真实元素、
+         titleId→aria-labelledby 不变、§20/§21 不新增图标资产须显式声明、shell.css 冻结预算）
+  §21.8 仍 OPEN / 仍未做状态表
+  §21.9 Decision / Why（L10）
+
+evidence/AGENT-UI-ANNOTATIONS-001/popover-header-redesign-reassign-d267.md
+  本段 T-0072：修改依据、C1–C5 逐条闭合、仍 OPEN 项、L5/L6、未做事项。
+```
+
+### C1–C5 逐条闭合（ADR 侧）
+
+| # | 条件（REV-T-0067） | ADR 侧落地 | 状态 |
+|---|---|---|---|
+| C1 | 运行时权威落 tracked src；§20 不新增图标资产须显式声明；rail 用真实元素；`titleId`→`aria-labelledby` 不变；零 artifacts 读取 | §21.7「C1 — 运行时权威落 tracked src（MUST）」5 条 | **ADR 侧已写**；实现侧未落地 |
+| C2 | 派发单写清三处（4px 身份条非新值 / Q11 未决暂不染色 / `#9` 已有唯一含义） | §21.3（S29）/ §21.4（S30）/ §21.5（S31），§21.7「C2」再列引用清单 | **ADR 侧已落**；派发单仍须逐条引用 |
+| C3 | §20.3 pressed 行对 close 不成立，须更正或列实现前置 | §21.1（S27）：close 只有 10% danger hover/focus、无 pressed；补 pressed 属新决策 | **ADR 侧已更正**；实现侧回报「补/不补」 |
+| C4 | 去盒化须在冻结 `shell.css` 内净减或持平、前后实测回报 | §21.7「C4」：原地等价/净减改写；前后同一工具各测一次；口径提示（本轮 `\n` 计数 1988，非 pin 权威值） | **ADR 侧已写**；实现侧实测 |
+| C5 | §20.5 未做清单补「16px 视觉不是纯文档变更，去盒化才是」 | §21.2（S28）：16px 网格是现状；去盒化 + 标题主次 + 4px 左轨是真正的运行时视觉变更；copy 几何仍复用 §18.3.6/§19.4 | **ADR 侧已更正** + 本证据补齐 |
+
+### Q11 / Q15 / Q16 处置（MUST RULE）
+
+```text
+Q11 — 保持 OPEN（§16.7 状态不变）
+  设计侧推荐：不染色（不透明 --color-bg-raised 底 + 4px 左轨 + 8px 身份点）
+  现行 shell.css 的 12% 浅染 = 待迁移实现态，不写成已批准口径
+  染色/保留浅染的决策权在 Lead + 用户（L6）；实现落地期写「Q11 未决 → 暂不染色」
+
+Q15 — RULED by design-lead（§21.5）
+  #9 = ids.js nextOrdinal(toolId) 产生、manager.js 写入 record.ordinal 的窗口实例序号
+       （每 tool 单调递增、关窗不回退、进程内不复用；= 该 tool 的第 N 个实例窗口）
+  不是任务 ID；不是 createSeq（createSeq 只生成 titleId 的 DOM 唯一后缀，不直接显示）
+  视觉：保持次级实例序号（12px mono secondary、tabular-nums、--space-2 间隔），主标签不动
+  边界：序号纳入 aria-labelledby 容器属 DOM 变更，须进派发单；§19.2 C2 六处稳定名不变
+  不改：windowIdFor 规则、smallestFreeSlot 的 windowOrdinal（管理器内部，不上 UI）、多窗管理器逻辑
+
+Q16 — 保持 OPEN（§21.6）
+  默认不加 1px 分隔线，仅 --space-4（8px）间距；L6 可复核
+```
+
+### 部分更正的 N 项（顺手，不扩大范围）
+
+```text
+N1（尾随空格）：REV-T-0067 指出 ADR:956 尾随空格。该行属 §20.1 既有正文，
+  按 append-only 规则本轮不得改写 §1–§20，故未删除；留待后续显式章节修订时处理。
+N2（Q11 时点写法）：§21.4 已写清「Q11 只 OPEN、recommendation 不是签核」，不再出现「待签核」歧义。
+N5/N7（L5 项）：不改条文，已由 §20.5 L5 清单覆盖；§21 不新增 L5 条目，避免与 §20.5 重复。
+```
+
+### 仍 OPEN / 仍未做
+
+```text
+OPEN：Q11（染色，Lead+用户）、Q16（分隔线，L6 复核）、Q2（跨进程持久化，维持）
+未落地：C1 运行时权威（派发前置）、C3 实现侧回报、C4 前后实测
+未做：L5 真实 DSH 会话（Lead 组织）、L6 用户点检（用户 only）
+未跑门禁：pnpm typecheck / test / check / build 均未运行——本轮为文档修正，
+  提交集不含产品代码/CSS/测试；门禁由 Lead 在实现轮亲跑贴输出
+不改：产品代码 / CSS / 测试 / todo / decisions / 任务状态 / dispatch-log / 索引 / 既有证据
+不改：tools 列表、详情正文、多窗口管理器逻辑
+不改：D-265 外部点击语义（只有 pinned 不被外部点击关闭）
+不新增：全局令牌（候选 --popover-header-rail-width / --popover-title-ordinal-color /
+  --color-control-close-hover 仍须 Lead R1）
+不关闭：T-0067 / T-0072 / D-239 / D-266 / D-269
+```
+
+### 提交
+
+```text
+提交信息带 Decision: / Why:（不变量 L10）
+只提交 ADR-0030 与本证据两个写域内路径；artifacts/brand/ui/popover-header/ 仍 gitignored，不入库，不作运行时权威。
+任务状态：未标记完成，等 Lead 收口。
+```
