@@ -1,0 +1,38 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0072",
+  "decisions": ["D-266", "D-271", "D-272"],
+  "status": "conditions-documentation-closed-implementation-preconditions-active",
+  "designReview": {
+    "file": ".chorus/reviews/REV-T-0067-design-lead.md",
+    "verdict": "approve_with_conditions",
+    "commit": "1ebc826"
+  },
+  "amendment": {
+    "commit": "3a51ac5",
+    "file": "docs/design/0030-popover-covenant-style.md",
+    "section": "§21",
+    "appendOnly": true,
+    "newLines": 110
+  },
+  "conditions": {
+    "C1": "tracked src runtime authority; no artifacts read; rail is real element; titleId aria-labelledby unchanged",
+    "C2": "4px identity rail is existing §16.3 value; Q11 not decided -> no tint; Q15 is nextOrdinal window instance number",
+    "C3": "close has no pressed state; adding pressed would be a new decision",
+    "C4": "shell.css frozen at 1989; de-boxing must net reduce or stay equal; measure before and after",
+    "C5": "16px icon geometry already shipped; de-boxing and title hierarchy are real runtime visual changes"
+  },
+  "openQuestions": {
+    "Q11": "OPEN; design recommendation no tint; user/Lead decision",
+    "Q16": "OPEN; default no divider"
+  },
+  "ruled": {
+    "Q15": "#9 is nextOrdinal(toolId) window instance ordinal; secondary visual only; no aria change unless separately dispatched"
+  },
+  "outstanding": [
+    "dev-implementer implementation",
+    "Lead gates",
+    "L5 real Electron",
+    "L6 user point-check"
+  ]
+}
