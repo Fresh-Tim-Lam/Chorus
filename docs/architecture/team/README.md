@@ -1,4 +1,4 @@
-﻿# docs/architecture/team/ — 开发团队组织与协作模型（team-architect 工作区）
+# docs/architecture/team/ — 开发团队组织与协作模型（team-architect 工作区）
 
 > **状态**：提议 v0（2026-11-20，待 Lead/用户裁决；不是现行契约）。
 > **用途**：回答“谁负责团队拓扑、角色与写域、契约 owner、通信与派发、上下文治理、成员→用户通道”，给出一份可执行、可审计、可回滚的**开发团队组织模型**；不改写 `AGENTS.md`、产品代码、品牌设计文档。
@@ -24,7 +24,7 @@
 
 - 事实输入：`list_agents`、`team_task_list` / `team_snapshot`、`team/dispatch-log.jsonl`、`docs/architecture/overview.md`、`team/module-owners.md`、`todo/plan.md`、`todo/decisions.md`、`docs/chronicle/`、`.chorus/workspace.json`；
 - 设计输入：0018（快/慢 leader 与通道）、0019（人话输出）、0020（多层记忆）、0021（辩证与下游挑战）、`docs/requirements/`（分类/路由/评测）；
-- 契约输入：`AGENTS.md` §0.5 不变量 L1–L12、§3 派发记录、§6 记忆机制；Agent Teams plugin contract（`team_contract`，当前 v9，项目声明缺失）；
+- 契约输入：`AGENTS.md` §0.5 不变量 L1–L12、§3 派发记录、§6 记忆机制；Agent Teams plugin contract（`team_contract`，当前 v10，项目已声明 33 项 reviewedChanges）；
 - 输出消费者：Lead（派单/验收/改权威文件）、用户（拍板）、所有成员（角色与写域预期）、后续 Chorus 团队组织能力实现。
 
 ## 设计取舍

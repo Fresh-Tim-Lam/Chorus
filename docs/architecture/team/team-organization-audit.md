@@ -14,7 +14,7 @@
 | 运行时 roster | `list_agents`：Lead + 9 名 teammate = 10 个 target |
 | 任务板 | `team_snapshot`（`team-board-snapshot/v3`，`exportedAt=2026-11-20T06:15:40Z`）：**138 个任务**，completed 132 / pending 5 / in_progress 1 |
 | 派发流水 | `team/dispatch-log.jsonl`：**432 行**，phase = message 286 / done 136 / spawn 9 / contract 1 |
-| 契约工具 | 历史快照：插件 v9，项目未声明（`team/plugin-contract.json` 缺失，26 项 change 未登记）；2026-11-28 补记：`team/plugin-contract.json` 已按 v9 + 26 项声明并通过 `team_contract` 复验；`team_protocol_list` 仍未配置 registry |
+| 契约工具 | 历史快照：插件 v9，项目未声明（`team/plugin-contract.json` 缺失，26 项 change 未登记）；2026-11-28 补记 v9 声明通过；2026-11-29 补记：插件 v10，契约已升 v10（33 项 reviewedChanges）并再次通过 `team_contract` 复验；`team_protocol_list` 仍未配置 registry |
 | 文档 | `AGENTS.md`、`.chorus/workspace.json`、`team/module-owners.md`、`docs/architecture/**`、`docs/design/0018–0021`、`todo/plan.md`、`todo/decisions.md`、`team/memory/*.md` |
 
 > 本审计只写可复核事实；对“角色应不应该这样”的判断放在 §7（辩证判断），与事实分节。

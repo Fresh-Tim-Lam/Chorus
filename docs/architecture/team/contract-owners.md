@@ -34,7 +34,7 @@
 | C-13 | 独立评审协议 / verdict / 反例探针 | `.chorus/reviews/**`、`docs/conventions/review-protocol.md` | **dev-reviewer**（评审协调员角色，Ask First） | dev-reviewer | Lead | 生效 |
 | C-14 | 指标定义与机制开关 | `.chorus/metrics.yaml` | **指标官**（当前空缺，**Lead 代**） | Lead | Lead（改口径需批准 + `metrics_version` +1） | 生效（owner 空缺） |
 | C-15 | 架构图示契约（C4/流程） | `arch/*.cvn.yaml`、`arch/README.md` | **Lead**（module-owners 登记） | Lead | slow-leader | 生效 |
-| C-16 | Agent Teams 插件契约 / 协议注册表 | `team/plugin-contract.json`、`team/protocols.json` | **Lead** | Lead | team-architect | 契约已声明 v9（26 项 reviewedChanges，team_contract 接受）；registry 仍未配置（保持 v8 行为） |
+| C-16 | Agent Teams 插件契约 / 协议注册表 | `team/plugin-contract.json`、`team/protocols.json` | **Lead** | Lead | team-architect | 契约已升 v10（33 项 reviewedChanges，team_contract 接受）；registry 仍未配置（保持 v8 行为） |
 | C-17 | 版本号 / 发布 | `src/version.ts`、`package.json` | **用户**（人权限） | Lead（仅在授权后） | 用户 | 生效 |
 | C-18 | 团队直通用户通道（当前转发规则 / Chorus 规划） | [`direct-user-channel.md`](direct-user-channel.md) | **Lead**（当前规则）；team-architect 设计 Chorus 能力 | Lead（转发）；Chorus 实现待定 | 用户 + dev-reviewer | 硬需求 + 规划 |
 | C-19 | 组织模型 carve-out：`docs/architecture/team/` | 本目录 | **team-architect** | team-architect | Lead + slow-leader | 提议（需登记进 module-owners） |
@@ -56,7 +56,7 @@
 | D-2 | `docs/design/`（非 brand）owner 说法冲突：module-owners=Lead，实际 slow-leader 写 0018–0021 | module-owners §2；slow-leader 记忆卡 task-46/49/51/53 | Lead 明确：设计文档分“brand 设计契约（design-lead）/系统设计提案（slow-leader，Lead 批准）” |
 | D-3 | `docs/architecture/` 未切出 `team/`；team-architect 写域未登记 | module-owners §2 | Lead 在 module-owners 加 carve-out 行（C-19） |
 | D-4 | `team-architect`、`markdown-porter` 未进 AGENTS/workspace.json/module-owners | audit §3 | Lead 同步；markdown-porter 标专项/临时 |
-| D-5 | `team/plugin-contract.json`、`team/protocols.json` 缺失 | 历史：notice=missing；当前：契约 v9 已声明并通过 team_contract 复验，registry 仍 configured=false | 契约部分已关闭；protocols registry 暂不创建，缺失时保持 v8 行为 |
+| D-5 | `team/plugin-contract.json`、`team/protocols.json` 缺失 | 历史：notice=missing；当前：契约 v10 已声明并通过 team_contract 复验，registry 仍 configured=false | 契约部分已关闭；protocols registry 暂不创建，缺失时保持 v8 行为 |
 | D-6 | 指标官生态位空缺，C-14 owner 由 Lead 代 | AGENTS §7.3 生态位表 | 明确“当前 Lead 代”，或排期指定 owner |
 | D-7 | task-137（组织辩证分析）无 owner、写在 design 写域 | team 快照 | Lead 指派 design-lead；其结论作为 C-03 的异议输入 |
 | D-8 | 同 owner 多 pending 且写域重叠（task-84/85） | team 快照 | Lead 按 operating-model §4 重排 |
