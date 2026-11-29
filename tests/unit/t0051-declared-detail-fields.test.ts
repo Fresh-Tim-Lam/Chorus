@@ -217,7 +217,10 @@ describe('T-0051 / D-240/241/242/244 invariants and L12 budgets', () => {
     expect(read(`${POPOVER}window-node.js`)).toContain("addEventListener('pointerenter'");
     expect(read(`${POPOVER}controller.js`)).toContain('createWindowManager');
     expect(read(CSS)).not.toMatch(/z-index:\s*49/);
-    expect(read(CSS)).toContain('color-mix(in srgb, var(--popover-identity)');
+    // T-0073 / §20.2 + §21.4: identity is carried by the 4px rail + 8px dot; Q11 stays OPEN,
+    // so the former 12% `color-mix(... var(--popover-identity) ...)` head tint is gone, not re-introduced.
+    expect(read(CSS)).not.toContain('color-mix(in srgb, var(--popover-identity)');
+    expect(read(CSS)).toMatch(/\.cvn-rail\s*\{[^}]*background:\s*var\(--popover-identity\)/);
   });
 
   it('stays inside every declared line and file-count budget', () => {

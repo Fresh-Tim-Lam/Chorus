@@ -232,7 +232,9 @@ describe('T-0040 / five-state model (§3)', () => {
     expect(html).toContain('aria-modal="false"');
     expect(html).toContain('aria-labelledby="cvn-title-decision-create-2-7"');
     expect(html).toContain('id="cvn-title-decision-create-2-7"');
-    expect(html).toContain('decision.create #2');
+    // T-0073 / §20.1 S25: the title splits into a primary label and a secondary ordinal leaf.
+    expect(html).toContain('<span class="cvn-title-label">decision.create</span>');
+    expect(html).toContain('<span class="cvn-title-ordinal" aria-hidden="true">#2</span>');
     expect(html).toContain('--popover-identity:var(--color-highlight)');
     expect(html).not.toContain('z-index:');
     expect(html).not.toContain('gradient');
@@ -265,7 +267,7 @@ describe('T-0040 / five-state model (§3)', () => {
       });
       expect(html).toContain(`aria-labelledby="${ids[index]}"`);
       expect(html).toContain(`id="${ids[index]}"`);
-      expect(html).toContain(`task #${ordinal}`);
+      expect(html).toContain(`<span class="cvn-title-ordinal" aria-hidden="true">#${ordinal}</span>`);
       expect(html).not.toContain('id="cvn-title"');
       expect(html).not.toContain('aria-labelledby="cvn-title"');
     }

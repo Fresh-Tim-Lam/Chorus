@@ -264,7 +264,7 @@ describe('T-0041 / capture-phase scroll exclusion and resize re-clamp', () => {
   });
 });
 
-describe('T-0044 / Q11 same-color light solid tint (REV-T-0043 design-lead)', () => {
+describe('T-0044 / Q11 same-color light solid tint superseded by §21.4 (T-0073)', () => {
   it('injects a local --popover-identity from the three semantic tokens; no hex or gradient', () => {
     const html = popoverMarkup({ ...createPopoverState(), tool: { name: 'read' }, color: 'var(--color-action)', left: 10, top: 10 });
     expect(html).toContain('--popover-identity:var(--color-action)');
@@ -275,15 +275,20 @@ describe('T-0044 / Q11 same-color light solid tint (REV-T-0043 design-lead)', ()
     expect(html).toContain('data-popover-color="var(--color-action)"');
   });
 
-  it('CSS derives the head from color-mix 12% identity into bg-raised, with Chorus tokens', () => {
+  it('CSS carries identity by rail + dot only: Q11 stays OPEN, so no head tint is painted', () => {
     const css = read(CSS);
     const start = css.indexOf('/* T-0044');
     const popoverCss = css.slice(start, css.indexOf('.detail-fields', start));
     expect(popoverCss.length).toBeGreaterThan(0);
-    expect(css).toMatch(/\.cvn-head\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--popover-identity\) 12%, var\(--color-bg-raised\)\)/);
+    // ADR-0030 §21.4 C2-b: the 12% head tint was a to-be-migrated implementation state, not a ruling.
+    // T-0073 implements the §20.2 default instead: opaque head substrate + rail + dot.
+    expect(css).not.toMatch(/\.cvn-head\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--popover-identity\)/);
+    expect(css).not.toContain('color-mix(in srgb, var(--popover-identity)');
+    expect(css).toMatch(/\.cvn-head\s*\{[^}]*padding:\s*0 var\(--space-4\) 0 calc\(var\(--space-4\) \+ var\(--space-2\)\)/);
     expect(popoverCss).not.toContain('gradient');
     expect(popoverCss).not.toContain('#f8fafc');
     expect(css).toMatch(/\.cvn-win\s*\{[^}]*border:\s*1px solid var\(--color-border-strong\)/);
+    expect(css).toMatch(/\.cvn-rail\s*\{[^}]*width:\s*var\(--space-2\)[^}]*background:\s*var\(--popover-identity\)/);
     expect(css).toMatch(/\.cvn-dot\s*\{[^}]*background:\s*var\(--popover-identity\)/);
     // T-0056 / D-254 C5: the 24px hit box is transparent; the 10px identity border
     // now lives on its visual child. The D-241 identity-color contract is unchanged.

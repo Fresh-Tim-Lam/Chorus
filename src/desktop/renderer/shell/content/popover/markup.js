@@ -68,8 +68,15 @@ export function toolDetailMarkup(tool, derived) {
 }
 
 /**
- * T-0052 / D-247: one 40px identity-tinted head + scrolling body + optional resize handle per record.
- * Every window shows a visible '#ordinal' and owns a unique titleId for its aria-labelledby pair.
+ * T-0052 / D-247: one 40px head + scrolling body + optional resize handle per record.
+ * T-0073 / ADR-0030 §20+§21: the head is three ordered groups — identity (.cvn-identity), title
+ * (.cvn-title-group), action cluster (.cvn-actions). The 4px leading rail is a REAL element
+ * (.cvn-rail), never ::before/::after (§21.7 C1-4), and it is the only identity border carrier:
+ * the head keeps the 1px neutral container frame from .cvn-win, so there is no outer identity ring.
+ * Q11 stays OPEN -> no head tint is painted here or in shell.css; identity is rail + dot only.
+ * Q15 RULED -> '#ordinal' is record.ordinal (per-tool nextOrdinal window instance number), rendered
+ * as a secondary leaf inside the aria-labelledby container; no new id, no new ARIA.
+ * Every window owns a unique titleId for its aria-labelledby pair.
  * The live region is NOT here — there is exactly one portal-level node owned by manager.js (M6).
  * z comes from shell.css, never from markup. Accepts a full WindowRecord or a bare state (unit fixtures).
  */
@@ -81,17 +88,21 @@ export function popoverMarkup(record) {
   const pinned = state.lifecycle === POPOVER_STATE.PINNED;
   const minimized = !!state.minimized;
   const color = state.color ?? PALETTE[0];
-  const title = escapeHtml(shown(state.tool?.name)) + (ordinal ? ` #${ordinal}` : '');
   const style = `--popover-identity:${color};left:${round(state.left)}px;top:${round(state.top)}px;width:${round(state.width)}px;${state.height ? `height:${round(state.height)}px;` : ''}`;
   return `<div class="cvn-win" data-testid="agent-tool-detail" data-window-id="${escapeHtml(record?.id ?? '')}" role="dialog" aria-modal="false" aria-labelledby="${escapeHtml(titleId)}" data-popover-state="${mode}" data-popover-color="${color}" data-popover-resizable="${state.resizable ? 'true' : 'false'}" data-dragging="${state.dragging ? 'true' : 'false'}" style="${style}">
   <div class="cvn-head" data-testid="cvn-head" tabindex="0" role="toolbar" aria-label="窗口抓手：按住拖动，Alt 加方向键移动" title="按住拖动窗口">
-    <span class="cvn-grip" aria-hidden="true">${vectorIcon('popover-grip', 16)}</span>
-    <button class="cvn-pin${pinned ? ' is-on' : ''}" type="button" data-popover-action="pin" aria-pressed="${pinned}" aria-label="钉住" title="钉住">${vectorIcon(pinned ? 'popover-pin-on' : 'popover-pin', 16)}</button>
-    <span class="cvn-dot" aria-hidden="true"></span>
-    <span class="cvn-title" id="${escapeHtml(titleId)}">${title}</span>
-    <button class="cvn-btn" type="button" data-popover-action="copy" aria-label="复制详情" title="复制详情">${vectorIcon('popover-copy', 16)}</button>
-    <button class="cvn-btn" type="button" data-popover-action="minimize" aria-expanded="${!minimized}" aria-label="${minimized ? '还原' : '最小化'}" title="${minimized ? '还原' : '最小化'}">${vectorIcon(minimized ? 'popover-restore' : 'popover-minimize', 16)}</button>
-    <button class="cvn-btn cvn-close" type="button" data-popover-action="close" aria-label="关闭" title="关闭">${vectorIcon('popover-close', 16)}</button>
+    <span class="cvn-rail" aria-hidden="true"></span>
+    <span class="cvn-identity" data-testid="cvn-identity">
+      <span class="cvn-grip" aria-hidden="true">${vectorIcon('popover-grip', 16)}</span>
+      <button class="cvn-pin${pinned ? ' is-on' : ''}" type="button" data-popover-action="pin" aria-pressed="${pinned}" aria-label="钉住" title="钉住">${vectorIcon(pinned ? 'popover-pin-on' : 'popover-pin', 16)}</button>
+      <span class="cvn-dot" aria-hidden="true"></span>
+    </span>
+    <span class="cvn-title-group" data-testid="cvn-title-group"><span class="cvn-title" id="${escapeHtml(titleId)}"><span class="cvn-title-label">${escapeHtml(shown(state.tool?.name))}</span>${ordinal ? `<span class="cvn-title-ordinal" aria-hidden="true">#${escapeHtml(ordinal)}</span>` : ''}</span></span>
+    <span class="cvn-actions" data-testid="cvn-actions">
+      <button class="cvn-btn" type="button" data-popover-action="copy" aria-label="复制详情" title="复制详情">${vectorIcon('popover-copy', 16)}</button>
+      <button class="cvn-btn" type="button" data-popover-action="minimize" aria-expanded="${!minimized}" aria-label="${minimized ? '还原' : '最小化'}" title="${minimized ? '还原' : '最小化'}">${vectorIcon(minimized ? 'popover-restore' : 'popover-minimize', 16)}</button>
+      <button class="cvn-btn cvn-close" type="button" data-popover-action="close" aria-label="关闭" title="关闭">${vectorIcon('popover-close', 16)}</button>
+    </span>
   </div>
   ${toolDetailMarkup(state.tool, record?.capabilityCategoryDisplay)}
   <div class="cvn-resize" data-testid="cvn-resize" tabindex="0" role="button" aria-label="缩放手柄：按住拖动，Alt 加方向键调整尺寸" title="拖动缩放"${minimized || !state.resizable ? ' hidden' : ''}>${vectorIcon('popover-resize', 8)}</div>
