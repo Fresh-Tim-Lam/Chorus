@@ -1221,3 +1221,5 @@
 {"ts":"2026-11-29T14:58:08.755Z","actor":"lead","phase":"contract","target":"10","outcome":"ok","desc":"project contract declaration matches the plugin contract","source":"dsh-agent-team","org_revision":"sha256:05354dcd36c219dc81bc57a8ff2d9fc677f4883a4fe9a06c4875660654382ddb"}
 {"ts":"2026-11-29T15:00:15.1629675Z","actor":"lead","phase":"lead-verdict","target":"user","task":"T-0068","desc":"User confirmed v10 installed and provided exact 7 new change ids; Chorus v10 declaration accepted by team_contract"}
 {"ts":"2026-11-29T15:00:15.2085747Z","actor":"lead","phase":"lead-verdict","target":"user","desc":"Model overrides changed from hy4-flash to deepseek-flash after v10 model-routing evidence"}
+{"ts":"2026-11-29T15:01:14.3707608Z","actor":"lead","phase":"lead-spawn","target":"design-lead","task":"T-0070","mode":"mechanical","desc":"Rebuild design-lead after v10 model override fix to review T-0067 header design"}
+{"ts":"2026-11-29T15:01:14.4296841Z","actor":"lead","phase":"lead-spawn","target":"team-architect","task":"T-0071","mode":"mechanical","desc":"Rebuild team-architect after v10 model override fix to review v10 plugin contract"}
