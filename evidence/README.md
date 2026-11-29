@@ -145,6 +145,7 @@
 | [`AGENT-UI-ANNOTATIONS-001/t0061-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0061-review-gate.json) | T-0061 三类评审通过，等真机 L5/L6 | D-255/D-256 | reviews complete / L5+L6 pending |
 | [`AGENT-UI-ANNOTATIONS-001/t0062-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0062-review-gate.json) | T-0062 批注修复三类评审通过 | D-259/D-260 | reviews complete / L5+L6 pending |
 | [`AGENT-UI-ANNOTATIONS-001/t0063-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0063-review-gate.json) | T-0063 同容器重排与颜色区分评审通过 | D-261/D-262 | reviews complete / doc follow-up / L5+L6 pending |
+| [`AGENT-UI-ANNOTATIONS-001/t0077-review-gate.json`](AGENT-UI-ANNOTATIONS-001/t0077-review-gate.json) | T-0073 顶栏实现与 D-273 返工闭环 | D-266/D-272/D-273 | implementation rechecked / L5+L6 pending |
 | [`DESKTOP-EPIPE-001/README.md`](DESKTOP-EPIPE-001/README.md) | Electron 主进程 EPIPE 崩溃登记 | D-197 | closed / completed |
 | [`DESKTOP-IME-001/README.md`](DESKTOP-IME-001/README.md) | Windows 中文输入失效登记（批注板 + Agent 会话） | D-198 | open / registered |
 

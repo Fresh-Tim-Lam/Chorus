@@ -1,0 +1,50 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0077",
+  "relatedTasks": ["T-0073", "T-0074", "T-0075", "T-0076", "T-0077", "T-0078", "T-0079"],
+  "decisions": ["D-266", "D-269", "D-272", "D-273"],
+  "status": "implementation-and-targeted-rechecks-complete-l5-l6-outstanding",
+  "implementation": {
+    "initialCommit": "16cbd67",
+    "reworkCommit": "122db61"
+  },
+  "reviews": [
+    { "role": "dev-reviewer", "verdict": "approve_with_conditions", "file": ".chorus/reviews/REV-T-0073-dev-reviewer.md" },
+    { "role": "design-lead", "verdict": "approve_with_conditions", "file": ".chorus/reviews/REV-T-0073-design-lead.md" },
+    { "role": "visual-designer", "verdict": "request-changes", "file": ".chorus/reviews/REV-T-0073-visual-designer.md" },
+    { "role": "visual-designer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0077-visual-recheck.md" },
+    { "role": "dev-reviewer", "verdict": "approve", "file": ".chorus/reviews/REV-T-0077-dev-recheck.md" }
+  ],
+  "gates": {
+    "pnpm test": "163 files / 1208 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; WARN 25 unchanged"
+  },
+  "budgets": {
+    "shell.css": "1988 -> 1988; net 0 under all three conventions",
+    "popover/markup.js": "112 <= 300",
+    "tests/unit/t0073": "386 <= 400"
+  },
+  "confirmed": [
+    "rail has explicit z-index:1 and no border added back",
+    "dialog accessible name is task.create #9; six stable button aria-labels unchanged",
+    "focus-visible color matches ADR §20.3; close remains no pressed",
+    "Q11 no tint; Q16 no divider; D-265 outside-click semantics unchanged",
+    "context-packet test uses a fixed fixture and is immune to resident memory-card drift",
+    "six mutation classes replayed with snippets and hit test names"
+  ],
+  "l5Todo": [
+    "L5-1: 320px title ellipsis and #9 clipping",
+    "L5-2: 1x DPR rail width and icon stroke",
+    "L5-3: forced-colors flattening and z-index outline behavior",
+    "screen-reader pronunciation of #9",
+    "close focus color source-order coupling"
+  ],
+  "outstanding": [
+    "L5 real Electron session",
+    "L6 user point-check",
+    "Lead closure of D-266/D-272"
+  ],
+  "note": "Review approval is not acceptance. No L5/L6 claim."
+}

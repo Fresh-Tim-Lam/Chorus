@@ -1,0 +1,87 @@
+﻿---
+reviewer: "visual-designer"
+generation: "visual-designer v10ï¼ˆåŒåæ–° generationï¼Œdeepseek-flashï¼‰ï¼›æœ¬ verdict ä¸ºå”¯ä¸€å†™å…¥"
+task: "T-0078 â€” åŽŸ request-changes çš„é’ˆå¯¹æ€§å¤æ ¸ï¼ˆREV-T-0073-visual-designer çš„ R1 / C2 / C3 é—­åˆæƒ…å†µï¼‰ã€‚åªçœ‹ 122db61ï¼ˆD-273 / T-0077ï¼‰ç›¸å¯¹ 16cbd67 çš„å¢žé‡ã€‚å†™åŸŸï¼š.chorus/reviews/REV-T-0077-visual-recheck.md ä»…æ­¤ä¸€ä¸ªæ–‡ä»¶ã€‚"
+review_task: "å¢žé‡è§†è§‰å¤æ ¸ï¼š(1) R1 â€” .cvn-rail æ˜¯å¦æ˜¾å¼ z-index:1ï¼ˆæˆ–ç­‰æ•ˆ isolationï¼‰ä¸”æœªåŠ å›ž borderï¼Œå±‚çº§ä¿è¯ä¸å†ä¾èµ– flex å·§åˆï¼›(2) C3 â€” focus-visible æ˜¯å¦è¡¥ color:var(--color-text-primary) ä¸” close ä»æ—  pressedï¼›(3) D-273 çš„ #9 åŽ» aria-hidden æ˜¯å¦åªå½±å“å¯åŠåã€ä¸æ”¹è§†è§‰ï¼›(4) Q11 æ— æŸ“è‰² / Q16 æ— åˆ†éš”çº¿ / shell.css ä» 1988ï¼ˆâ‰¤1989ï¼‰å‡€ 0ï¼›(5) L5/L6 ä¸Ž forced-colors / 320px / 1Ã—DPR ä»è¯šå®žæœªåšã€‚"
+risk: "R1ï¼ˆè§†è§‰/å“ç‰Œä¸€è‡´æ€§ + a11y + CSS æ£˜è½®ï¼‰ï¼›L5/L6 ä¸ç”± Agent æ›¿ä»£"
+verdict: approve
+conditions: []
+non_blocking_notes:
+  - "N1ï¼ˆä½Žï¼Œè§†è§‰å£å¾„ â€” C2 ä»æœªé—­åˆï¼Œå±žä¸Žæˆ‘ä¸Šä¸€è½®ä¸€è‡´çš„è®¾è®¡ç¼ºå£è€Œéžæœ¬æ¬¡å›žå½’ï¼‰ï¼š`.cvn-rail` çš„ `left: 0` ä»å¯¹ `.cvn-win` å¤–æ¡†ï¼Œè€Œ head å†…ç¼˜åœ¨ x=1ï¼ˆ1px `--color-border-strong` è¾¹æ¡†ï¼‰ï¼›rail çš„ bottom ä¸Ž `.cvn-head` çš„ `border-bottom: 1px solid var(--color-border)` ä»å„è‡ªç»˜åˆ¶ã€‚D-273 åªè£å†³äº† R1 ä¸Ž C3ï¼Œæœªå¤„ç† C2ï¼Œå±ž**æ˜¾å¼æœªè£å†³**è€Œéžæ¼æŽ‰ã€‚**è§†è§‰æŽ¨è**ï¼šè‹¥ L5-2ï¼ˆ1Ã— DPRï¼‰æˆªå›¾æ˜¾ç¤º rail ä¸‹ç«¯ 1px ä¸­æ€§çº¿åŽ‹åœ¨èº«ä»½è‰²ä¸Šä¸åˆºçœ¼ï¼Œåˆ™ç»´æŒçŽ°çŠ¶å¹¶åœ¨ Â§20.1 append-only è¡¥ä¸€å¥ã€Œrail ä¸‹ç«¯ç”± head çš„ 1px border-bottom æ”¶æŸã€ï¼›è‹¥åˆºçœ¼ï¼Œåˆ™ rail æ”¹ `inset: 0 0 0 1px` + å·¦ä¸Š `calc(var(--panel-radius) - 1px)`ï¼ˆå‡€ 0ï¼‰ã€‚**ä¸å¾—**åœ¨æ— è£å†³æ—¶è‡ªæ”¹ã€‚"
+  - "N2ï¼ˆä½Žï¼Œè§†è§‰å‰¯ä½œç”¨ â€” ä¸Ž D-273 çš„ a11y ç›®æ ‡æ— å…³ï¼Œä½†å€¼å¾— L5 æ³¨æ„ï¼‰ï¼š`.cvn-title-ordinal` åŽ»æŽ‰ `aria-hidden` åŽï¼Œ`#9` ä¼šè¿›å…¥è®¡ç®—å¯åŠåï¼ˆ`task.create #9`ï¼Œæˆ‘ç”¨æäº¤å­—èŠ‚å®žé™…æ¸²æŸ“æ ¸å®žï¼‰ã€‚**è§†è§‰ä¸Šæ²¡æœ‰å˜åŒ–**ï¼ˆå®ƒæœ¬æ¥å°±åœ¨ DOM é‡Œæ˜¾ç¤ºï¼Œ`aria-hidden` åªå½±å“ AT ä¸å½±å“ç»˜åˆ¶ï¼‰ã€‚ä½†**æ–°å¼€çš„å¯åŠæ€§å‰¯ä½œç”¨**æ˜¯ï¼šè¯»å±ä¼šæŠŠ `#9` è¯»ä½œåºå·æ–‡æœ¬ï¼Œè¯»æ³•å–å†³äºŽ ATï¼ˆå¯èƒ½è¯»ã€Œäº•å· 9ã€æˆ–ã€Œ9ã€ï¼‰ï¼›è¿™å±ž L5 çš„è¯»å±èµ°æŸ¥é¡¹ï¼ˆD-273 å·²æŠŠå®ƒå†™æˆã€Œåçª—å¯åŒºåˆ†ã€çš„æ”¶ç›Šï¼Œä»£ä»·æœªå†™ï¼‰ã€‚å»ºè®® L5 è¡¥ä¸€æ¡ï¼šç¡®è®¤è¯»å±æ’­æŠ¥çš„å¯¹è¯æ¡†åä¸æ˜¯ã€Œtask.create # 9ã€è¢«é€å­—ç¬¦è¯»å‡ºã€‚"
+  - "N3ï¼ˆä½Žï¼Œè§‚å¯Ÿ â€” æˆ‘ä¸Šä¸€è½®çš„ C3 å»ºè®®å·²è¢«é‡‡çº³ï¼Œä½†å‰¯ä½œç”¨éœ€ç•™æ„ï¼‰ï¼š`.cvn-btn:focus-visible, .cvn-pin:focus-visible` çŽ°åœ¨**åŒæ—¶**æœ‰ `outline: 2px solid var(--color-focus-ring)` ä¸Ž `color: var(--color-text-primary)`ï¼›`.cvn-close` çš„ focus-visible èµ°çš„æ˜¯ `.cvn-close:hover, .cvn-close:focus-visible { background: 10% danger; color: var(--color-danger) }`ï¼Œ**ä¸**å—æ–°è§„åˆ™å½±å“ï¼ˆ`.cvn-close` æ—  `.cvn-btn` é€‰æ‹©å™¨ä¼˜å…ˆçº§å†²çªï¼Ÿâ€”â€”å®žé™… `.cvn-close` å…ƒç´ åŒæ—¶å¸¦ `cvn-btn` classï¼Œæ•… `.cvn-btn:focus-visible` çš„ `color: --color-text-primary` ä¸Ž `.cvn-close:focus-visible` çš„ `color: --color-danger` **åŒä¸º 0-2-0**ï¼ŒåŽè€…åœ¨æºåºæ›´åŽ â‡’ danger èƒœå‡ºï¼Œclose ä»æ˜¯çº¢è‰²ï¼Œç¬¦åˆ Â§20.3ã€Œclose hover/focus = `--color-danger`ã€ï¼‰ã€‚**è¿™ä¸€æ¡ç»ä¼˜å…ˆçº§æ ¸å¯¹æ— å†²çª**ï¼Œè®°å½•åœ¨æ­¤ä»¥é˜²åŽç»­æœ‰äººæŠŠ `.cvn-close` è§„åˆ™ç§»åˆ° `.cvn-btn` è§„åˆ™ä¹‹å‰è€Œé™é»˜æ”¹å˜ close ç„¦ç‚¹è‰²ï¼ˆL5 å»ºè®®çº³å…¥ã€Œclose ç„¦ç‚¹ä»ä¸º dangerã€ä¸€é¡¹ï¼‰ã€‚"
+  - "N4ï¼ˆä½Žï¼Œè§†è§‰å±€é™ â€” æœªå˜ï¼‰ï¼š`.cvn-title-group` ä»æ—  `align-items: center`ï¼Œæ ‡é¢˜åž‚ç›´å±…ä¸­ä»ä¾èµ– static-position ç»†èŠ‚ï¼ˆæˆ‘ä¸Šä¸€è½® N1ï¼‰ã€‚D-273 æœªå¤„ç†ã€ä¹Ÿä¸åœ¨å…¶èŒƒå›´ï¼›L5-1 å·²æŠŠå®ƒä¸Ž 320px çœç•¥æ”¾åœ¨ä¸€èµ·æ ¸å¯¹ï¼Œå¯æŽ¥å—ã€‚"
+  - "N5ï¼ˆä½Žï¼ŒèŒƒå›´è¯´æ˜Žï¼‰ï¼šæœ¬æ¬¡æäº¤è¿˜ä¿®äº† `tests/unit/context-packet.test.ts`ï¼ˆæ”¹ç”¨ `tests/fixtures/context-packet/` å›ºå®š fixtureï¼Œé¿å…è¯»æ¼‚ç§»çš„ `team/memory/dev-reviewer.md`ï¼‰ã€‚**ä¸Žè§†è§‰æ— å…³ã€ä¸é˜»å¡ž**ï¼›ä»…ç¡®è®¤å®ƒæ²¡æœ‰è§¦ç¢°ä»»ä½•æ¸²æŸ“è·¯å¾„ï¼š`src/` ä¸‹åªæœ‰ `popover/markup.js` ä¸Ž `shell.css` ä¸¤ä¸ªæ–‡ä»¶å˜åŒ–ï¼ˆ`git diff --numstat 16cbd67 122db61` æ ¸å¯¹ï¼‰ã€‚"
+checklist:
+  acceptance: pass
+  evidence: pass
+  scope: pass
+  gate: disclose_only
+  regression: pass
+  r1_rail_explicit_zindex_or_equivalent: pass
+  r1_no_border_reintroduced: pass
+  c3_focus_visible_primary_color: pass
+  c3_close_still_no_pressed: pass
+  ordinal_accessible_name_only_visual_unchanged: pass
+  q11_no_tint: pass
+  q16_no_divider: pass
+  shell_css_1988_net_zero: pass
+  l5_l6_forced_colors_320px_1x_dpr_honestly_undone: pass
+  task_not_complete: pass
+reasons:
+  - "R1 é—­åˆï¼š`.cvn-rail`(shell.css:959) çŽ°ä¸º `position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; width: var(--space-2); border-radius: var(--panel-radius) 0 0 0; background: var(--popover-identity); pointer-events: none;` â€”â€” `z-index: 1` æ˜¯æ˜¾å¼å£°æ˜Žï¼ˆéžä¾èµ– flex æŽ’å¸ƒï¼‰ï¼Œä¸”**æ— ä»»ä½• border å£°æ˜Ž**ï¼ˆ`border-radius` ä¸æ˜¯ borderï¼‰ï¼›rail ä»ä»¥ `background: var(--popover-identity)` æ‰¿æ‹…èº«ä»½ï¼Œä¸æ˜¯ç”»æ¡†ã€‚å±‚çº§ä¿è¯ä»Žã€Œflex å·§åˆã€å˜æˆã€Œæ˜¾å¼ stackingã€ã€‚t0073 æ–°å¢ž 3 ä¾‹é’‰ä½ï¼šz-index å­˜åœ¨ã€position:absolute å­˜åœ¨ã€ä¸”ç”¨æ­£åˆ™ `/(^|;|\\s)border(-left|-inline-start)?\\s*:/` **å¦å®š**è¾¹æ¡†å¹¶å¸¦æ­£æ ·æœ¬è´Ÿå¯¹ç…§ã€‚"
+  - "C3 é—­åˆï¼š`.cvn-btn:focus-visible, .cvn-pin:focus-visible`(shell.css:963) è¿½åŠ  `color: var(--color-text-primary)`ï¼Œä¸Ž Â§20.3 è¡¨ B focus-visible è¡Œä¸€è‡´ï¼›`.cvn-close`(shell.css:964) **æœªè¢«æ”¹åŠ¨**ï¼ˆdiff åªæœ‰ 2 è¡Œï¼Œ`.cvn-close` è¡Œä¸åœ¨å…¶ä¸­ï¼‰ï¼Œä»æ—  `:active`ï¼Œ`shell.css å…¨æ–‡ä»¶æ—  `18%` æ®‹ç•™ï¼ˆå®žæµ‹ `Match '18%'` = Falseï¼‰ã€‚æ–°å¢ž 2 ä¾‹é’‰ä½ focus çš„ color+outline ä¸Ž close æ—  pressedã€‚"
+  - "D-273 çš„ #9 åŽ» aria-hiddenï¼šmarkup.js:102 ç”± `<span class=\"cvn-title-ordinal\" aria-hidden=\"true\">` æ”¹ä¸º `<span class=\"cvn-title-ordinal\">`ã€‚**è§†è§‰é›¶å˜åŒ–**â€”â€”è¯¥ span åœ¨ä»»ä½•æƒ…å†µä¸‹éƒ½åœ¨ DOM ä¸­æ˜¾ç¤ºï¼ŒCSS æœªæ”¹ `.cvn-title-ordinal` è§„åˆ™ï¼›`aria-hidden` åªå½±å“ ATã€‚æˆ‘ç”¨æäº¤å­—èŠ‚å®žé™…æ¸²æŸ“æ ¸å®žï¼šæ ‡é¢˜ç»„æ–‡æœ¬ = `task.create#9`ï¼Œ`titleId`â†’`aria-labelledby` é“¾ä¸å˜ï¼ˆ`aria-labelledby=\"cvn-title-task-create-9-12\"` â†’ `id=\"cvn-title-task-create-9-12\"`ï¼‰ï¼Œå…­å¤„ç¨³å®š `aria-label` é€å­—æœªå˜ï¼ˆçª—å£æŠ“æ‰‹/é’‰ä½/å¤åˆ¶è¯¦æƒ…/æœ€å°åŒ–/å…³é—­/ç¼©æ”¾æ‰‹æŸ„ï¼‰ï¼Œæ—  `[â‹®ðŸ“Œâ–¢Ã—]` å­—ç¬¦ fallbackï¼Œrail/grip/dot ä» `aria-hidden=\"true\"`ã€‚"
+  - "Q11/Q16 æœªå›žå½’ï¼š`122db61` çš„ shell.css ä¸­ `color-mix(in srgb, var(--popover-identity` å‡ºçŽ° **0** æ¬¡ï¼›`.cvn-head` ä»æ—  `background:`ï¼›`.cvn-title-group`/`.cvn-actions` æ—  borderï¼ˆå”¯ä¸€çš„ border å‘½ä¸­æ˜¯ `.cvn-head` çš„ `border-bottom` ä¸Ž `border-radius`ï¼Œå‡ pre-existingï¼‰ã€‚"
+  - "shell.css å‡€ 0 ä¿æŒï¼š`git cat-file` å®žæµ‹ 16cbd67 ä¸Ž 122db61 å‡ä¸º newlines=1987 / split=1988ï¼ˆ`lineCount()` å£å¾„ 1988ï¼Œ`split('\\n')` å£å¾„ 1989ï¼‰ï¼›`git diff --numstat 16cbd67 122db61 -- src/desktop/renderer/shell/shell.css` = **2/2**ï¼ˆä¸¤è¡Œå„åŠ ä¸€ä¸ªå£°æ˜Žï¼Œæ— æ–°å¢žè¡Œï¼‰ã€‚"
+  - "L5/L6 è¯šå®žæœªåšï¼šè¯æ® Â§8.4 æ–°å¢ž L5-1ï¼ˆ320px æ ‡é¢˜çœç•¥ï¼‰/ L5-2ï¼ˆ1Ã—DPR rail ä¸Žå›¾æ ‡æè¾¹åƒç´ å–æ•´ï¼‰/ L5-3ï¼ˆforced-colors åŽ‹å¹³åŽçš„å¯è¾¨æ€§ + `z-index:1` ä¸å¼•å‡ºé¢å¤–è½®å»“ï¼‰ä¸‰é¡¹ï¼Œæ˜Žå†™ã€Œæœ¬è½®æœªåšï¼Œäº¤ Lead / ç”¨æˆ·ã€ï¼›Â§6 ä»å†™ L5/L6 æœªåšï¼›commit body æ˜Žå†™ã€ŒL5 and L6 remain undone on purposeã€ã€‚**æœ¬ verdict ä¸æ›¿ä»£ L5/L6ï¼Œä¹Ÿä¸æŠŠ forced-colors/320px/1Ã—DPR å†™æˆé€šè¿‡ã€‚**"
+evidence_refs:
+  - "git show --stat 122db61ï¼š11 æ–‡ä»¶ +305/âˆ’31ï¼›message å« `Decision:`/`Why:`ï¼ˆL10ï¼‰ï¼›çˆ¶ 25dd9f3"
+  - "git diff 16cbd67 122db61 -- src/desktop/renderer/shell/shell.cssï¼š`@@ -956,11 +956,11 @@`ï¼Œä»…ä¸¤è¡Œæ”¹åŠ¨ï¼ˆrail åŠ  `z-index: 1`ï¼›focus-visible åŠ  `color: var(--color-text-primary)`ï¼‰ï¼Œ`.cvn-close` è¡Œæœªåœ¨ diff ä¸­"
+  - "git diff 16cbd67 122db61 -- src/desktop/renderer/shell/content/popover/markup.jsï¼š`@@ -75,7 +75,9 @@` ä»…æ”¹æ³¨é‡Šï¼›`@@ -97,7 +99,7 @@` ä»…åŽ»æŽ‰ ordinal ä¸Šçš„ `aria-hidden=\"true\"`"
+  - "122db61:src/desktop/renderer/shell/shell.css `:959` .cvn-rail / `:963` .cvn-btn,.cvn-pin / `:964` .cvn-close é€å­—"
+  - "git diff 16cbd67 122db61 -- tests/unit/t0073-popover-header-three-part.test.tsï¼š+70/âˆ’3ï¼ˆæ–°å¢ž 3 ä¾‹ rail å±‚çº§/æ— è¾¹æ¡†/èº«ä»½è½½ä½“ã€1 ä¾‹å¯åŠåè§£æžã€2 ä¾‹ focus color ä¸Ž close æ—  pressedï¼›å¹¶æŠŠ describe/it æ‹†è¡Œï¼‰"
+  - "git diff 16cbd67 122db61 -- tests/unit/t0040-popover.test.tsï¼š+5/âˆ’2ï¼ˆordinal æ–­è¨€éš aria-hidden ç§»é™¤è¿ç§»ï¼Œå¹¶åŠ  `not.toMatch(/cvn-title-ordinal[^>]*aria-hidden/)` è´Ÿå‘æ–­è¨€ï¼‰"
+  - "git diff 16cbd67 122db61 --numstatï¼šsrc ä»… markup.js(4/2) ä¸Ž shell.css(2/2)ï¼›tests/fixtures/context-packet/** ä¸Ž context-packet.test.ts ä¸ºæµ‹è¯•åŸºå»ºï¼Œä¸è§¦ç¢°æ¸²æŸ“è·¯å¾„"
+  - "todo/decisions.md:267 D-273 å…¨æ–‡ï¼ˆæ˜Žç¡®åªè£å†³ rail å±‚çº§ã€#9 å¯åŠåã€focus color ä¸‰é¡¹ï¼Œæœªæ¶‰åŠ C2ï¼‰"
+  - "evidence/AGENT-UI-ANNOTATIONS-001/t0073-popover-header-three-part-implementation.md Â§8.4ï¼ˆL5-1/L5-2/L5-3ï¼‰ä¸Ž Â§3.1 å˜å¼‚è¡¨"
+  - "é™æ€æ¸²æŸ“è¯æ®ï¼šå¯¹ 122db61:markup.js å­—èŠ‚ä»¥æ¡©æ›¿æ¢ 5 ä¸ªç›¸å¯¹ import åŽç”± node æ‰§è¡Œï¼Œå¾—åˆ°æ ‡é¢˜ç»„ `task.create#9`ã€`aria-labelledby` é“¾ã€å…­å¤„ç¨³å®š labelã€æ— å­—ç¬¦ fallbackï¼ˆä¸´æ—¶è„šæœ¬è¯„å®¡åŽå·²åˆ é™¤ï¼Œå·¥ä½œåŒºæ— æ–°å¢žæ–‡ä»¶ï¼‰"
+  - "docs/design/0030-popover-covenant-style.md Â§20.3 è¡¨ Bï¼ˆfocus-visible è¡Œ = `--color-text-primary`ï¼‰/ Â§21.1 C3ï¼ˆclose æ—  pressedï¼‰/ Â§21.5 ç¬¬ 4 æ¡ï¼ˆåºå·çº³å…¥å¯åŠåå±ž DOM å˜æ›´ï¼‰/ Â§21.6ï¼ˆQ16 é»˜è®¤ä¸åŠ ï¼‰"
+  - ".chorus/reviews/REV-T-0073-visual-designer.mdï¼ˆæˆ‘ä¸Šä¸€è½® verdictï¼šR1 must-fixã€C2/C3 å¾…è£å†³ï¼‰"
+  - "HEAD = 51d501fï¼ˆä»…å…¶åŽæäº¤ä¸å« src/tests å˜æ›´ï¼›æœ¬ verdict åªçœ‹ 16cbd67â†’122db61 å¢žé‡ï¼‰"
+---
+
+# REV-T-0077 â€” visual-designer å¢žé‡å¤æ ¸ verdictï¼ˆR1 / C3 é—­åˆï¼‰
+
+> Scopeï¼šåªå¤æ ¸ `122db61` ç›¸å¯¹ `16cbd67` çš„**å¢žé‡**ï¼Œå¯¹ç…§æˆ‘ä¸Šä¸€è½® `REV-T-0073-visual-designer.md` çš„ R1 must-fix ä¸Ž C2/C3 ä¸¤æ¡å¾…è£å†³é¡¹ï¼Œå¤–åŠ  D-273 çš„ `#9` åŽ» `aria-hidden` çš„è§†è§‰å½±å“ã€‚**é™¤æœ¬ verdict æ–‡ä»¶å¤–æœªä¿®æ”¹ä»»ä½•æ–‡ä»¶**ï¼›ä¸´æ—¶æ¸²æŸ“è„šæœ¬è¯„å®¡åŽå·²åˆ é™¤ã€‚
+
+> Verdictï¼š**`approve`**ã€‚R1ï¼ˆæˆ‘ä¸Šä¸€è½®å”¯ä¸€çš„ must-fixï¼‰**çœŸå®žé—­åˆ**ï¼š`.cvn-rail` æ‹¿åˆ°æ˜¾å¼ `z-index: 1`ï¼Œä¸”**æ²¡æœ‰**åŠ å›žè¾¹æ¡† â€”â€” è¿™æ­£æ˜¯æˆ‘è¦æ±‚çš„ä¸¤ç§ä¿®æ³•ä¹‹ä¸€ï¼Œä¸”æ²¡æœ‰ç”¨ã€Œç”»ä¸€ä¸ªæ¡†æ¥ä¼ªè£…å¯è§ã€çš„æ·å¾„ã€‚C3 **é—­åˆ**ï¼š`.cvn-btn/.cvn-pin:focus-visible` è¡¥ä¸Š `color: var(--color-text-primary)`ï¼Œä¸Ž Â§20.3 è¡¨ B å¯¹é½ï¼›`.cvn-close` æœªè¢«è§¦ç¢°ï¼Œä»æ—  pressedã€‚`#9` åŽ» `aria-hidden` **åªæ”¹å¯åŠåã€ä¸æ”¹ä¸€ä¸ªåƒç´ **ï¼ˆæˆ‘ç”¨æäº¤å­—èŠ‚å®žé™…æ¸²æŸ“æ ¸å®žï¼‰ã€‚Q11/Q16 æ— å›žå½’ï¼Œshell.css ä» 1988 / â‰¤1989 å‡€ 0ã€‚**C2 ä»æœªè£å†³**ï¼ˆD-273 åªè£ R1/C3ï¼Œå±žæ˜¾å¼é—ç•™ï¼Œéžæœ¬æ¬¡å›žå½’ï¼‰ï¼Œæˆ‘ä¿ç•™ä¸º N1 å»ºè®®é¡¹ã€‚**L5/L6 ä¸Ž forced-colors / 320px / 1Ã—DPR ä»è¯šå®žæœªåšï¼Œæœ¬ verdict ä¸æ›¿ä»£å®ƒä»¬ï¼›ä¸æ ‡è®° T-0073 å®Œæˆã€ä¸å…³ D-239 / D-266 / D-269ã€‚**
+
+## 1. é¢˜é¢äº”é¡¹é€æ¡
+
+| # | æ ¸å¯¹é¡¹ | ç»“è®º | å†³å®šæ€§ä¾æ® |
+|---|---|---|---|
+| 1 | **R1**ï¼š`.cvn-rail` æ˜¯å¦æ˜¾å¼ `z-index:1`ï¼ˆæˆ–ç­‰æ•ˆ isolationï¼‰ï¼ŒæœªåŠ å›ž borderï¼›å±‚çº§ä¸å†ä¾èµ– flex å·§åˆ | **pass** | `shell.css:959`ï¼š`position: absolute; **z-index: 1**; top:0; bottom:0; left:0; width: var(--space-2); border-radius: var(--panel-radius) 0 0 0; background: var(--popover-identity); pointer-events: none;`ã€‚`z-index: 1` æ˜¯**æ˜¾å¼**å£°æ˜Žï¼ˆä¸å†æ˜¯æˆ‘ä¸Šä¸€è½®æŒ‡å‡ºçš„ã€Œé å·¦å†…è¾¹è· 12px æŠŠé‚»å±…æŒ¡å¼€ã€éšå¼å·§åˆï¼‰ï¼›**æ— ä»»ä½• `border` å±žæ€§**ï¼ˆ`border-radius` ä¸å±žäºŽ border å£°æ˜Žï¼‰ã€‚rail èº«ä»½ä»ç”± `background: var(--popover-identity)` æ‰¿æ‹…ï¼Œæœªè¢«æ”¹æˆ"ç”¨æ¡†ä¼ªè£…"ã€‚æ–°å¢ž t0073 ä¸‰ä¾‹é’‰ä½è¯¥å½¢æ€ï¼Œä¸”å¯¹ `border` æœ‰**æ­£æ ·æœ¬è´Ÿå¯¹ç…§**ï¼ˆ`expect(''...').toMatch('...border-left: 1px solid red;')` å¿…é¡»ä¸ºçœŸï¼‰ï¼Œè¯´æ˜Žæ£€æµ‹å™¨éžç©ºè½¬ã€‚ |
+| 2 | **C3**ï¼šfocus-visible æ˜¯å¦è¡¥ `color: var(--color-text-primary)`ï¼Œclose ä»æ—  pressed | **pass** | `shell.css:963` æœ«å°¾è¿½åŠ  `... outline: 2px solid var(--color-focus-ring); outline-offset: 2px; **color: var(--color-text-primary)**;` â€”â€” ä¸Ž Â§20.3 è¡¨ B `focus-visible` è¡Œã€Œå›¾æ ‡è‰² `--color-text-primary`ã€ä¸€è‡´ã€‚`shell.css:964` `.cvn-close` **ä¸åœ¨ diff å†…**ï¼ˆæœ¬æ¬¡ diff ä»… 2 è¡Œï¼‰ï¼Œä» `border: 0; background: transparent`ï¼Œä»æ—  `:active`ï¼›å…¨æ–‡ä»¶ `18%` é›¶å‘½ä¸­ã€‚æ³¨æ„ä¼˜å…ˆçº§ï¼š`.cvn-close` å…ƒç´ åŒæ—¶å¸¦ `.cvn-btn` classï¼Œæ–°è§„åˆ™ `color: --color-text-primary` ä¸Ž `.cvn-close:focus-visible{color: --color-danger}` **åŒä¸º 0-2-0**ï¼ŒåŽè€…æºåºæ›´åŽ â‡’ **close ç„¦ç‚¹ä»æ˜¯ danger çº¢**ï¼Œç¬¦åˆ Â§20.3ã€Œclose hover/focus = `--color-danger`ã€ï¼Œæ— å†²çªï¼ˆè¯¦è§ N3ï¼‰ã€‚ |
+| 3 | **D-273**ï¼š`#9` åŽ» `aria-hidden` æ˜¯å¦åªå½±å“å¯åŠåã€ä¸æ”¹è§†è§‰ | **passï¼ˆè§†è§‰é›¶å˜åŒ–ï¼‰** | `markup.js:102`ï¼š`<span class="cvn-title-ordinal">#${escapeHtml(ordinal)}</span>`ï¼ˆåŽŸå¸¦ `aria-hidden="true"`ï¼‰ã€‚è¯¥ span **æ­¤å‰ä¹Ÿä¸€ç›´åœ¨ DOM ä¸­å¯è§**ï¼ˆ`aria-hidden` åªä½œç”¨äºŽ ATï¼Œä¸å½±å“ç»˜åˆ¶ï¼‰ï¼ŒCSS `.cvn-title-ordinal` è§„åˆ™**æœªæ”¹**ï¼ˆdiff ä¸­æ— è¯¥è¡Œï¼‰â‡’ **è§†è§‰é›¶å˜åŒ–**ã€‚å¯åŠåå˜åŒ–ç»å®žé™…æ¸²æŸ“æ ¸å®žï¼šæ ‡é¢˜ç»„æ–‡æœ¬ = `task.create#9`ï¼›`aria-labelledby="cvn-title-task-create-9-12"` â†’ `id="cvn-title-task-create-9-12"` é“¾ä¸å˜ï¼›å…­å¤„ç¨³å®š `aria-label`ï¼ˆçª—å£æŠ“æ‰‹ï¼šæŒ‰ä½æ‹–åŠ¨ï¼ŒAlt åŠ æ–¹å‘é”®ç§»åŠ¨ / é’‰ä½ / å¤åˆ¶è¯¦æƒ… / æœ€å°åŒ– / å…³é—­ / ç¼©æ”¾æ‰‹æŸ„ï¼šâ€¦ï¼‰**é€å­—æœªå˜**ï¼›æ—  `[â‹®ðŸ“Œâ–¢Ã—]`ï¼›rail/grip/dot ä»å„è‡ª `aria-hidden="true"`ã€‚ |
+| 4 | Q11 æ— æŸ“è‰²ï¼›Q16 æ— åˆ†éš”çº¿ï¼›shell.css ä» 1988ï¼ˆâ‰¤1989ï¼‰å‡€ 0 | **pass** | `122db61` shell.css ä¸­ `color-mix(in srgb, var(--popover-identity` å‘½ä¸­ **0**ï¼›`.cvn-head` æ—  `background:`ï¼›`.cvn-title-group`/`.cvn-actions` æ—  borderï¼ˆå”¯ä¸€è¾¹æ¡†æ˜¯ `.cvn-head` çš„ pre-existing `border-bottom` + `border-radius`ï¼‰ã€‚è¡Œæ•°ï¼š`git cat-file` å®žæµ‹ 16cbd67 ä¸Ž 122db61 **å‡** newlines=1987 / split=1988ï¼ˆå³ `lineCount()` 1988ï¼Œ`split('\n')` 1989ï¼‰ï¼›numstat `2/2`ï¼ˆä¸¤è¡Œå„åŠ ä¸€ä¸ªå£°æ˜Žï¼Œ**æ— æ–°å¢žè¡Œ**ï¼‰ã€‚ |
+| 5 | L5/L6 ä¸Ž forced-colors / 320px / 1Ã—DPR ä»è¯šå®žæœªåš | **passï¼ˆæœªä¼ªé€ ï¼‰** | è¯æ® Â§8.4 æ–°å¢žä¸‰é¡¹å¹¶æ˜Žå†™ã€Œæœ¬è½®**æœªåš**ï¼Œäº¤ Lead / ç”¨æˆ·ã€ï¼š**L5-1** 320px æ ‡é¢˜çœç•¥ï¼ˆCSS æ–­è¨€ä¸èƒ½è¯æ˜Ž"è§†è§‰ä¸ŠçœŸçœç•¥"ï¼‰ã€**L5-2** 1Ã— DPR ä¸‹ rail ä¸Žå›¾æ ‡æè¾¹æŒ‰è®¾å¤‡åƒç´ å–æ•´å¯èƒ½ 1px æŠ–åŠ¨ã€**L5-3** forced-colors åŽ‹å¹³åŽçš„ä¿¡æ¯æŸå¤±ä¸Ž `z-index:1` æ˜¯å¦å¼•å‡ºé¢å¤–è½®å»“ã€‚commit body äº¦æ˜Žå†™ã€ŒL5 and L6 remain undone on purposeâ€¦ 320px ellipsis, 1x-DPR stroke and forced-colors rail flattening can only be judged thereã€ã€‚**æˆ‘åŽŸæ ·é‡‡ä¿¡"æœªåš"ï¼Œä¸å†™"å·²é€šè¿‡"ã€‚** |
+
+## 2. å¯¹ D-273 è£å†³èŒƒå›´çš„æ ¸å¯¹
+
+- `todo/decisions.md:267` çš„ D-273 åªåˆå¹¶è£å†³ä¸‰é¡¹ï¼š**rail æ˜¾å¼å±‚çº§ï¼ˆä¸å¾—åŠ å›žè¾¹æ¡†ï¼‰**ã€**`#9` åŽ» aria-hidden**ã€**focus-visible è¡¥ primary è‰²**ï¼Œå¤–åŠ æµ‹è¯•/è¯æ®å«ç”Ÿä¸Ž context-packet fixtureã€‚**æœªåŒ…å« C2**ã€‚
+- å› æ­¤ **C2ï¼ˆrail ä¸Žå®¹å™¨åœ†è§’/åº•è¾¹æ”¶æŸï¼‰åœ¨æˆ‘è¿™ä¸€ä¾§ä»æ˜¯ OPEN**ã€‚è¿™ä¸æ˜¯æœ¬æ¬¡æäº¤çš„å›žå½’ï¼Œä¹Ÿä¸æ˜¯"å·å·æ”¹äº†æ²¡å‘ŠçŸ¥"â€”â€”æ˜¯ D-273 æ˜¾å¼æœªæ¶‰åŠã€‚æˆ‘æŠŠå®ƒé™ä¸º **N1 å»ºè®®é¡¹**ï¼Œäº¤ç”± L5-2 çš„å®žæµ‹ï¼ˆ1Ã— DPR æˆªå›¾çœ‹ rail ä¸‹ç«¯ 1px ä¸­æ€§çº¿åŽ‹è‰²æ˜¯å¦åˆºçœ¼ï¼‰æ¥è§¦å‘æœ€ç»ˆè£å†³ã€‚**æˆ‘ä¸å› æ­¤æ‹¦ä¸‹æœ¬ verdict**ï¼šC2 çš„é‡çº§æ˜¯ â‰ˆ0.31px çš„å¼§åå·®ä¸Ž 1px ç«¯ç‚¹æ”¶æŸï¼Œå±žç¾Žæœ¯å£å¾„å¾®è°ƒï¼Œä¸å½±å“"èº«ä»½æ˜¯ç‚¹+è½¨"çš„åˆ¤æ®æˆç«‹ã€‚
+- C3 çš„è£å†³æ–¹å¼ä¸Žæˆ‘çš„å»ºè®®**ä¸€è‡´**ï¼ˆé‡‡çº³å®žçŽ°ä¾§è¡¥è‰²è€Œéžæ”¹æ–‡æ¡£ï¼‰ï¼Œä¸”é¢å¤–ç¡®è®¤äº† close ä¸è¢«æ–°è§„åˆ™æ³¢åŠï¼ˆN3ï¼‰ã€‚
+
+## 3. æœªåš / ä¸åœ¨æœ¬ verdict æƒé™å†…
+
+- æˆ‘**æ²¡æœ‰**è¿è¡Œä»»ä½•é—¨ç¦ã€‚Lead å·²äº²è·‘ 1208 tests / typecheck / build / check å…¨ç»¿ â€”â€” é‚£æ˜¯ Lead çš„äº‹å®žï¼Œæœ¬ verdict åª**å¤è¿°**ï¼Œä¸ä½œ"æˆ‘å·²éªŒè¯"ã€‚
+- æˆ‘**æ²¡æœ‰**åš L5 çœŸå®žä¼šè¯ã€**æ²¡æœ‰**åš L6 ç”¨æˆ·ç‚¹æ£€ã€**æ²¡æœ‰**æˆªå›¾æˆ– CDP è®¡ç®—æ ·å¼ã€‚æœ¬ verdict çš„"è§†è§‰é›¶å˜åŒ–"æ˜¯**æäº¤å­—èŠ‚ + å®žé™…æ¸²æŸ“äº§ç‰©**å±‚é¢çš„åˆ¤æ–­ï¼ˆ`aria-hidden` ä¸å½±å“ç»˜åˆ¶æ˜¯å®šä¹‰æ€§äº‹å®žï¼ŒéžæŽ¨æ–­ï¼‰ï¼Œä½† rail çš„æœ€ç»ˆåƒç´ ã€1Ã—DPR å–æ•´ã€forced-colors åŽ‹å¹³**éƒ½æ²¡æœ‰ç›®è§†è¯æ®**ã€‚
+- æˆ‘**æ²¡æœ‰**æ ‡è®° T-0073 å®Œæˆã€**æ²¡æœ‰**å…³é—­ D-239 / D-266 / D-269 / T-0067 / T-0072 / D-273ã€**æ²¡æœ‰**æ”¹ä»»ä½•ä»»åŠ¡çŠ¶æ€ã€ç´¢å¼•æˆ–è®¾è®¡æ–‡æ¡£ã€‚
+- **L5/L6 ä¸ç”± Agent æ›¿ä»£**ï¼ˆAGENTS Â§4 éªŒæ”¶é˜¶æ¢¯ã€Â§20.5ã€Â§21.8ï¼‰ã€‚æœ¬ verdict çš„ `approve` **åªè¦†ç›–**"æˆ‘ä¸Šä¸€è½® R1 must-fix å·²çœŸå®žé—­åˆã€C3 å·²é—­åˆã€ä¸”æ²¡æœ‰å¼•å…¥è§†è§‰å›žå½’"ï¼Œ**ä¸ç­‰äºŽ**éªŒæ”¶é€šè¿‡ã€‚
+
+## 4. Bottom line
+
+æˆ‘ä¸Šä¸€è½®å”¯ä¸€é˜»å¡žçš„ R1 **è¢«æ­£ç¡®ä¿®æŽ‰**ï¼š`.cvn-rail` åŠ äº†æ˜¾å¼ `z-index: 1`ã€æ²¡æœ‰èµ°"åŠ å›žè¾¹æ¡†"çš„æ·å¾„ã€æ²¡æœ‰æ–°å¢žè¡Œ/æ–°ä»¤ç‰Œï¼Œrail çš„èº«ä»½è½½ä½“ä»æ˜¯èƒŒæ™¯è€Œéžæ¡†ã€‚æˆ‘å»ºè®®çš„ C3 å¤„ç†æ–¹å¼ï¼ˆè¡¥ primary è‰²ï¼‰è¢«é‡‡çº³ï¼Œä¸” close æœªè¢«é¡ºå¸¦æ”¹åŠ¨ã€‚`#9` åŽ» `aria-hidden` æ˜¯ D-273 çš„å¯åŠæ€§è£å†³ï¼Œ**è§†è§‰ä¸Šä¸€ä¸ªåƒç´ éƒ½æ²¡åŠ¨**ã€‚Q11/Q16/æ£˜è½®å‡æ— å›žå½’ï¼ŒL5/L6 ä¸Žä¸‰é¡¹çœŸå®žæ¸²æŸ“é£Žé™©ï¼ˆ320px / 1Ã—DPR / forced-colorsï¼‰ä»å¦‚å®žæŒ‚ç€ã€‚
+
+**ç•™åœ¨å°è´¦ä¸Šçš„ä¸‰æ¡**ï¼ˆå‡ä¸é˜»å¡žï¼‰ï¼šC2 æœªè£å†³ï¼ˆN1ï¼‰ã€è¯»å±è¯»æ³•å¾… L5 èµ°æŸ¥ï¼ˆN2ï¼‰ã€close ç„¦ç‚¹è‰²ä¾èµ–æºåºçš„éšæ€§è€¦åˆï¼ˆN3ï¼‰ã€‚è‹¥ L5-2 æˆªå›¾æ˜¾ç¤º rail ä¸‹ç«¯ 1px åŽ‹è‰²åˆºçœ¼ï¼Œå†èµ° append-only å¤„ç† C2ã€‚
