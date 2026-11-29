@@ -19,6 +19,7 @@ authority: machine
 
 
 
+
 ## visual-designer · 视觉交付：Decisions 决策卡与控件状态美术资产
 <!-- task-id: task-61 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -33,6 +34,7 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
 
 
 ## visual-designer · 视觉：Files Explorer P0-E 8 个图标
@@ -50,6 +52,7 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## visual-designer · 视觉：Files Explorer P0-E 8 个图标
 <!-- task-id: task-72 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -64,3 +67,10 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## visual-designer · Lead 裁决
+### Lead 裁决（下一个人该知道的 3 件事）
+authority: lead
+- v10 模型路由修复后，旧 inactive session 仍是 hy4-flash；该 generation 退役后同名重建为 deepseek-flash，才能承接 T-0075 视觉评审。
+- 新 generation 只评审 T-0073 顶栏实现 commit 16cbd67；写域 .chorus/reviews，不拉 subagent，不改产品代码。
+- 重点看去盒化、真实 rail、8px 点、主次标题、透明动作簇、32x32 命中、4px gap、close hover/focus、320px 窄窗风险；L5/L6 未做不得虚报。

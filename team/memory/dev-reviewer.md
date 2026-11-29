@@ -1,47 +1,6 @@
 # 记忆卡：dev-reviewer
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 6 older section(s) · truncated: true -->
-
-## dev-reviewer · S3-3a 复审：read-only P0 修复
-<!-- task-id: task-37 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-37「S3-3a 复审：read-only P0 修复」：.chorus/reviews/S3-3a-rereview.md, artifacts/s3-lead/readonly-report.json, artifacts/s3-lead/command.png, src/runtime/dsh-runtime.ts
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-（本段会话没有记录到失败的调用）
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-
-
-
-
-
-## dev-reviewer · 独立评审：Memoria Markdown AST 内核
-<!-- task-id: task-87 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-87「独立评审：Memoria Markdown AST 内核」：.chorus/reviews/markdown-kernel-review.md, artifacts/markdown-kernel-review/probe.mjs, artifacts/markdown-kernel-review/probe.log, artifacts/markdown-kernel-review/probe2.mjs, artifacts/markdown-kernel-review/probe2.log
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-（本段会话没有记录到失败的调用）
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 8 older section(s) · truncated: true -->
 
 ## dev-reviewer · 复审：Markdown AST 内核 M1–M6 修复
 <!-- task-id: task-89 -->
@@ -57,6 +16,8 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
 
 
 
@@ -80,6 +41,8 @@ authority: machine
 
 
 
+
+
 ## dev-reviewer · 复审 R4：转义位置与 README/测试例外
 <!-- task-id: task-93 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -95,6 +58,8 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
 
 
 
@@ -114,6 +79,8 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
+
+
 ## dev-reviewer · 复审 B6：expiry/G7 去重/whitespace
 <!-- task-id: task-103 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -129,6 +96,8 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
+
 ## dev-reviewer · 复审 B6.1：selftest 生产 debt 覆盖
 <!-- task-id: task-105 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -143,3 +112,26 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+## dev-reviewer · 前端独立测试常驻职责与首轮验收
+<!-- task-id: task-252 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-252「前端独立测试常驻职责与首轮验收」：.chorus/reviews/frontend/FE-ACCEPTANCE-CHECKLIST.md, .chorus/reviews/frontend/REV-task-247-dev-reviewer.md, .chorus/reviews/frontend/REV-task-248-dev-reviewer.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## dev-reviewer · Lead 裁决
+### Lead 裁决（下一个人该知道的 3 件事）
+authority: lead
+- v10 模型路由修复后，旧 inactive session 仍是 hy4-flash；该 generation 退役后同名重建为 deepseek-flash，才能承接 T-0074 独立评审。
+- 新 generation 只评审 T-0073 顶栏实现 commit 16cbd67；写域 .chorus/reviews，不拉 subagent，不改产品代码。
+- Lead 门禁已亲跑：1200 tests / typecheck / build / check 全绿，shell.css 1988 净 0；评审需检查 C1-C5 实现侧闭合与变异测试证据，不是重复门禁。
