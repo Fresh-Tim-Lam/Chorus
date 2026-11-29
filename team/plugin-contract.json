@@ -1,6 +1,6 @@
 {
   "schema": "team-plugin-contract/v1",
-  "contractVersion": 9,
+  "contractVersion": 10,
   "reviewedChanges": [
     "protocol-registry",
     "member-group-membership",
@@ -27,6 +27,13 @@
     "new-tools-team-preflight-team-trajectory",
     "memory-card-attribution-and-scope",
     "completed-task-owner-correction",
-    "per-task-trajectory-storage"
+    "per-task-trajectory-storage",
+    "task-limit-removed",
+    "spawn-child-start-failure",
+    "model-routing-preflight",
+    "child-model-audit",
+    "model-selection-at-creation",
+    "wake-start-failure",
+    "wake-path-audit"
   ]
 }
