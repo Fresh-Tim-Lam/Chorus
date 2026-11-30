@@ -122,14 +122,15 @@ export function mountAgentTools(element, agentId) {
     const itemButton = event.target.closest('[data-tool-id]');
     if (itemButton) openDetail(itemButton, 'click');
   };
-  /** D-244: a persistent window owns the screen; unrelated hover intent is ignored end to end. */
+  /** D-244: a persistent window owns the screen; unrelated hover intent is ignored end to end.
+      D-274: and while any window is being dragged, hover intent must not start at all. */
   const onPointerOver = (event) => {
-    if (!(event.target instanceof Element) || disposed || popover.isPersistent()) return;
+    if (!(event.target instanceof Element) || disposed || popover.isPersistent() || popover.isDragging()) return;
     const button = event.target.closest('[data-tool-id]');
     if (button) openDetail(button, 'hover');
   };
   const onPointerOut = (event) => {
-    if (event.target instanceof Element && event.target.closest('[data-tool-id]') && !popover.isPersistent()) popover.scheduleHoverClose(ownerId);
+    if (event.target instanceof Element && event.target.closest('[data-tool-id]') && !popover.isPersistent() && !popover.isDragging()) popover.scheduleHoverClose(ownerId);
   };
   host.addEventListener('click', onClick);
   host.addEventListener('pointerover', onPointerOver);

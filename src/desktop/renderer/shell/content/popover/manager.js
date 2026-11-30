@@ -26,6 +26,13 @@ export function createWindowManager() {
 
   const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
   const suppressed = (record) => !!record && record.state.suppressedUntil > Date.now();
+  /**
+   * D-274: drag is an exclusive gesture. While ANY record is dragging, no window may start a
+   * hover preview / replacement / hover-close, and no hover timer may fire. This is manager-wide
+   * on purpose: per-record `suppressedUntil` cannot see another window's drag.
+   */
+  const isDragging = () => registry.list().some((record) => !!record.state.dragging);
+  const hoverBlocked = (record) => isDragging() || suppressed(record);
   const announce = (message) => { live.textContent = message; };
   const cancelClose = (record) => {
     if (record?.timer) window.clearTimeout(record.timer);
@@ -33,11 +40,11 @@ export function createWindowManager() {
   };
 
   function armHoverClose(record) {
-    if (!record || isPersistent(record) || suppressed(record)) return;
+    if (!record || isPersistent(record) || hoverBlocked(record)) return;
     cancelClose(record);
     record.timer = window.setTimeout(() => {
       record.timer = null;
-      if (registry.get(record.id) === record && !isPersistent(record) && !suppressed(record)) close(record.id);
+      if (registry.get(record.id) === record && !isPersistent(record) && !hoverBlocked(record)) close(record.id);
     }, HOVER_CLOSE_MS);
   }
 
@@ -99,10 +106,12 @@ export function createWindowManager() {
     portal,
     viewport,
     suppressed,
+    isDragging,
     activate,
     announce,
     onAction,
-    onPointerEnter: (record) => cancelClose(record),
+    /** D-274: entering any window during a drag must not cancel/replace/close anything. */
+    onPointerEnter: (record) => { if (!isDragging()) cancelClose(record); },
     onPointerLeave: (record) => armHoverClose(record),
   };
 
@@ -112,6 +121,10 @@ export function createWindowManager() {
     if (!tool) return { ok: false, reason: 'no-tool' };
     const toolId = String(params.toolId ?? tool.id ?? '');
     if (replaceId && !registry.has(replaceId)) return { ok: false, reason: 'no-such-id' };
+    // D-274: while any window is being dragged, hover intent is refused before any DOM/state
+    // mutation — no preview creation, no preview recycling, no replacement. Click intent is
+    // unaffected, and the dragged window itself is never closed or pinned here.
+    if (intent === 'hover' && isDragging()) return { ok: false, reason: 'dragging' };
 
     // 2. Dedup activation (unless the caller explicitly asked for a new instance).
     if (!forceNew) {
@@ -244,6 +257,7 @@ export function createWindowManager() {
     reclampAll,
     announce,
     isPersistent: () => registry.hasPersistent(),
+    isDragging,
     isCloseable: (id) => registry.isCloseable(id),
     size: () => registry.size,
     ids: () => registry.ids(),
