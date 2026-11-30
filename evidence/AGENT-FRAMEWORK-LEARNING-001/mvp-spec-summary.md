@@ -1,106 +1,134 @@
-# MVP 规格摘要（5 分钟版）：双视图 + agent tool 编辑 + 新 generation 记忆
+# MVP 规格摘要 v0.3（5 分钟版）：架构图实时投影 + editagent + apply 队列
 
-> **用途**：把 D-277 拍板与 T-0083 规格压缩成 5 分钟可读摘要：你定了什么、规格怎么落、最关键的三件事（tool 定性、apply 时机、记忆连续性）、还剩什么要你拍板。
+> **用途**：把 D-277 / D-279 / D-280 / D-281 与 T-0084 规格压缩成 5 分钟摘要：你最终定了什么、架构图怎么表示、编辑接口叫什么、apply 与记忆怎么工作、还剩什么需要你拍板。
 > **目标读者**：用户（主要）、Lead（转达）。
-> **关联文档**：[`../../docs/research/agent-framework/editable-mvp-spec.md`](../../docs/research/agent-framework/editable-mvp-spec.md)（完整规格）、[`mvp-decisions-d277.md`](mvp-decisions-d277.md)（你的原话）、[`../../todo/decisions.md`](../../todo/decisions.md) D-215 / D-221 / D-277。
-> **状态**：摘要 v1（2026-11-30，agent-framework-mentor，T-0083）；未实现，不改代码/决策/任务状态。
+> **关联文档**：[`../../docs/research/agent-framework/editable-mvp-spec.md`](../../docs/research/agent-framework/editable-mvp-spec.md)（完整规格 v0.3）、[`mvp-final-decisions-d279-d280.md`](mvp-final-decisions-d279-d280.md)、[`architecture-semantics-d281.md`](architecture-semantics-d281.md)、[`../../todo/decisions.md`](../../todo/decisions.md) D-215 / D-221 / D-279 / D-280 / D-281。
+> **状态**：摘要 v0.3（2026-11-30，agent-framework-mentor，T-0084）；未实现，不改代码/决策/任务状态。
 
-## 一、你拍板的 5 件事（D-277）
-
-1. 编辑定义，并**应用到运行态**（不是只存声明）。
-2. **团队架构视图 + 个人框架视图，两个都做**。
-3. MVP **不做人工编辑器**，只暴露接口给 agent；人通过 agent 间接改。
-4. apply 时机：**目标 agent 待命才立即生效**；要说明**记忆连续性**。
-5. 个人框架 MVP 单元：**身份画像 + tools + 上下文必读 + 工作循环/验收 + 记忆卡**。
-
-## 二、最关键的一个回答：这个接口是 tool，且是「封装型工具组」
-
-你问「这个应该叫 tool 吧？」——**是，但要限定**：
-
-- **是 Tool**：模型可调用、有 schema、有副作用（apply 会改定义/运行态），符合 D-221。
-- **是 chorus-wrapped tool**（D-221 的「Chorus 封装的底层能力砖块」），不是 read/write/grep 这类 primitive。
-- **是「粗组 + 细操作」**（D-223）：一个组下面挂 `read / propose / apply / rollback` 四个操作。
-- **不是 Skill**（Skill 是知识，不执行）、**不是 Capability**（Capability 是对外承诺，不是原子接口）、**不是角色字段**（D-221 明确 tools 独立，角色只引用 tool ID）。
-- **两个视图不是 tool**：视图是只读投影；tool 是 agent 用来读/改的接口。
-
-> 具体英文/中文 ID 还没定（候选 `chorus.framework.*`）；这属于工具注册表命名，留给你和 Lead 拍（问题 5）。
-
-## 三、两个视图长什么样（只读）
-
-**团队架构视图**：
-- 团队身份与状态、角色模板（12 角色）、成员行（身份/角色/域/组/阶段/运行状态/模型）、tools 摘要、任务与派发入口、协议注册表状态、完整性告警（如 roster 四源漂移）。
-- 当前能算的字段先做；**组/配额、拓扑边、generation 是规划字段**，视图会标 `unknown/planned`，不画假数据。
-
-**个人框架视图**（按你定的五单元）：
-- **身份画像**：agent id/名字/角色/画像/域/阶段/generation；
-- **tools**：绑定来源（agent/role-template/absent）、toolIds、展开细项、审批、最高风险；
-- **上下文必读**：requiredReads、common reads、记忆卡引用、缺失项；
-- **工作循环/验收**：触发、步骤、停止条件、交接、验收标准、证据要求、评审人（当前多为文字引用，结构化是规划）；
-- **记忆卡**：路径、摘要、权威段、注入到哪一代、状态。
-
-> 两个视图都只读；MVP 没有任何「编辑/保存」按钮。
-
-## 四、apply 怎么工作（关键规则）
+## 一、你最终定的范围（D-280/D-281）
 
 ```text
-read → propose（校验 + diff + 暂存，不改运行态）→ 用户批准（approvalRef）→ apply → 验证/审计
+范围   Chorus 开发态内部现有 agent（不含任务团队 agent、retired/历史 generation 主图）
+节点   member 实例粒度：一个 agent 圆角框 = 一个节点
+边     agent 间通信：可永久、可临时；架构界面必须实时正确显示
+类型   消息通信、控制通信（已知）；行为未设计完，必须可扩展
+本质   不是人工画图，也不是可选视图；是 Chorus 封装框架按设计自动推导的可交互界面
 ```
 
-- **没有人工编辑器**：apply 只能由 agent 调 tool 发起；人通过对话给批准。
-- **idle 才立即生效**：机器判据 = 成员 phase=active + 运行态 inactive + 无 owned in-progress 任务 + 无 pending inbox（宿主无该能力时记 `not-exposed`）+ 无 apply 锁；**任一 unknown 视为不 idle**（fail-closed）。
-- **不 idle 就拒绝**（MVP 不排队）；返回 `TARGET_NOT_IDLE` 并附证据。
-- **两类变更**：
-  - 团队分配类（域/组等）→ 原地改，**同一 session、同一记忆**；
-  - 个人组成类（画像/tools/上下文/工作循环）→ **新 generation**（见下）。
-- **审计**：每次 propose/apply/rollback 追加一条记录（diff hash、审批、idle 证据、结果、新版本/新 generation）。
-- **回滚**：apply 失败自动回滚；手动回滚要审批；旧 generation/session/审计**永不删除**。
-- **审批有两关**：① 工具绑定审批（D-230，已有）；② 具体变更审批（approvalRef）——第二关是对 D-230 的补充，需用户/Lead 另立决策确认后才算生效（问题 4）。
+## 二、架构图：节点 + 边 + 实时更新
 
-## 五、记忆连续性：同一身份 + 新 generation（提案）
+**节点**：只画开发态当前 member；一个 agent 一个节点；不按 role 模板拆；多个 generation 不拆节点，节点显示当前 active generation。
+
+**边**：来自 agent 间通信，有生命周期：
+
+| 边类型 | 何时出现 | 何时消失 |
+|---|---|---|
+| `permanent`（永久） | 设计态通信设定（谁可向谁发消息/控制、允许通道） | 设计删除/撤销 |
+| `message`（临时） | 消息发送 | 送达/处理 + 保留窗口结束；超时关闭 |
+| `control`（临时） | 控制请求 | 响应/取消/超时/撤销 |
+| 未来类型 | 通过 `edgeType` 注册扩展 | 同生命周期策略 |
+
+- 已知类型先做 `message` / `control`；其他类型不得静默丢弃，标 `unknown-type` 并告警。
+- 每条边有 `edgeId/type/from/to/lifetime/state/openedAt/closedAt/closeReason/sourceEvent`；不承载消息正文或密钥。
+- 关闭边不立即删除：主图显示“打开 + 最近关闭窗口”（默认最近 5 分钟，见 Q1）；更早只进事件日志/历史。
+
+**实时更新链（核心）**：
+
+```text
+agent 调 editagent / 消息收发 / 控制请求 / roster 变化
+  → 追加 architecture 事件（单调 seq）
+  → 投影服务折叠成图（graphRevision+1）+ 生成 delta
+  → SSE/WebSocket 推送
+  → UI 初始 snapshot + 按 seq 应用 delta；发现 gap 就重同步
+```
+
+验收“实时正确”= 事件提交后下一次推送必达、无幽灵 open 边、无漏节点、断线可重同步；不承诺固定毫秒（见 Q3）。
+
+**交互**：可点节点/边看详情、缩放/筛选、回链任务/证据；**不可**拖拽造节点、手动画边、图上编辑。
+
+## 三、editagent：架构组里的工具（D-279）
+
+- 工具名：**`editagent`**；所属组：**`architecture`**；替代之前候选 `chorus.framework`。
+- 按 D-221：它是 **chorus-wrapped tool**，不是 Skill、不是 Capability、不是角色字段；绑定走 per-agent bindings（D-233）。
+- 一个工具、多个 action：
+
+| action | 作用 | 风险 | approvalRef |
+|---|---|---|---|
+| `inspect` | 读架构图/个人视图/队列 | low | 不需要 |
+| `propose` | 校验 patch + diff + 暂存 | medium | 不需要 |
+| `create` | 创建新 agent | high | 需要 |
+| `apply` | 提交变更（idle 立即 / 非 idle 入队） | high | **高风险字段**需要 |
+| `rollback` | 前向回滚 | high | 需要 |
+
+- 它编辑 **member 定义** 与 **通信设定**（永久边）；临时通信边是观察事实，不能手改。
+- 架构图/个人视图不是 tool：它们是只读投影；tool 是 agent 用来读/改的接口。
+
+## 四、apply：先立即，忙则入队（D-279）
+
+```text
+inspect → propose（校验+diff）→ 高风险字段给 approvalRef → apply
+  → 目标 idle：立即执行
+  → 目标非 idle：作为事件进入目标 agent 的任务队列（QUEUED），不拒绝
+  → apply worker 在目标 idle 时消费：CAS 复核 → 执行 → 审计
+```
+
+- **idle 判据**：active 阶段 + inactive 运行态 + 无 owned in-progress 任务 + 无 pending inbox（或 not-exposed）+ 无 apply 锁；**unknown 一律视为不 idle**（fail-closed），转队列。
+- **self-target**（agent 改自己）：只能入队，等它下次 idle 由 worker 处理；不立即生效。
+- 队列同 target FIFO、一次一个；`baseRevision` 变了就 `STALE`，需要重新 propose。
+- 队列状态显示在架构图节点/`architecture.queue[]`，队列变化也推动实时更新。
+
+## 五、记忆连续性：同一身份 + 新 generation + 前向回滚（D-279）
 
 ```text
 agent 身份（id/名字）不变
   └── generation g0 → g1 → g2 ...
-        每次改「个人组成」+1；旧 generation 退役但保留 session/记忆卡
+        P1 类个人组成变更 → 新 generation；旧 generation 退役但保留 session/记忆卡
 ```
 
-- **不是同一个 session 热改**：DSH 的 preset/model 在会话创建时固定，热改会让同一 session 前后组成不一致。
+- **不是同一个 session 热改**：DSH 的 preset/model 在会话创建时固定；热改会让同一 session 前后组成不一致。
 - **不是新 agent**：id/名字/角色身份保留。
-- **不默认 fork/分支**：fork 适合并行探索，不作为改框架后的默认语义（后置）。
-- 新 generation 的「记忆」= **记忆卡快照 + 有界最终状态摘要 + 必读清单**，不注入完整旧对话（fresh context）。
-- 改记忆卡：**当前 agent 不会立刻变**；新卡对下一个 generation 生效，当前 session 不重写。
-- 回滚：默认「前向回滚」（用旧定义造新 generation）；旧 session 只审计保留。
+- **不默认 fork**：fork 是并行探索，不作为改框架后的默认语义。
+- 新 generation 的“记忆” = 记忆卡快照 + 有界最终状态摘要 + 必读清单；不注入完整旧对话。
+- 改记忆卡：当前 agent **不会立刻变**；新卡对下一次 generation 生效，当前 session 不重写。
+- **回滚 = 前向回滚**：用旧定义造新 generation/revision，旧 session 只作历史，不复活旧 session 当 active。
 
-## 六、与 D-215 的关系：MVP 不冲突、不需要改
+## 六、审批：只卡高风险字段（D-279）
 
-- D-215 管的是「工作流」页：只读查看/筛选/缩放/悬浮详情，不写回、不派发、不冒充 FSM。
-- MVP 的编辑只在 **agent tool 面**；两个视图只读；工作流页原样不动。
-- 只有未来把编辑搬进工作流页（图上直接改），才需要显式 supersede D-215 的 6 条条款（规格 §E.2 已列），**本轮不自行改**。
+- 两关：工具绑定审批（D-230）+ **高风险字段**变更审批（approvalRef）。
+- 高风险字段首版：身份/角色/域/组、tools 绑定、通信设定、create/apply 到运行态/rollback。
+- 非高风险：description、requiredReads、声明式 workLoop/acceptance 等；审计但不强制 approvalRef。
+- **记忆卡（P2）暂不强制 approvalRef**，可审计、不阻塞。
+- `approvalRef` 必须可复查（现有 decision 或新的最小 approval 记录）；agent 不能自报批准。
 
-## 七、还剩 5 个问题要你拍板
+## 七、与 D-215 的关系：MVP 不需要改
 
-| # | 问题 | 默认（若你不另行指定） |
-|---|---|---|
-| Q1 | 「团队」指开发团队（DSH 过渡团队）还是运行时任务团队 `chorus-dev`？ | 先做开发团队；`chorus-dev` 复用同一 schema |
-| Q2 | 目标不 idle 时 apply 怎么办：拒绝 / 排队到 idle / 下次 spawn？ | 直接拒绝（`TARGET_NOT_IDLE`），不排队 |
-| Q3 | 记忆连续性确认「同一身份 + 新 generation」？回滚用旧 session 复活还是前向回滚？ | 同一身份 + 新 generation；回滚默认前向回滚 |
-| Q4 | 审批粒度：所有 apply 都要 approvalRef，还是只有高风险字段？记忆卡（P2）要不要？ | T1/T2/T3/P1 要 approvalRef；P2 可审计但暂不强制 |
-| Q5 | 工具命名/粒度：一组 `chorus.framework` 四操作，还是拆 team/personal 两组？ID 现在定吗？ | 一组四操作；ID 可后定 |
+- D-215 管的是「工作流」页：只读查看/筛选/缩放 + 悬浮详情，不写回、不派发、不冒充 FSM。
+- MVP 的编辑只在 `editagent` tool 面；架构图/个人视图只读；工作流页原样不动。
+- 架构图不是工作流页，两者都是只读投影；只有未来要在图上直接编辑，才需要新的架构图决策（D-215 本身仍不需要改）。
 
 ## 八、MVP 明确不做
 
-人工编辑器/图编辑、正式 FSM、非 idle 自动排队、agent 自改、并发 apply、skills/model/mode 编辑、任务板/派发日志编辑、跨团队编辑、自由文本生成定义、删除历史、直接改 JSON 定义文档、watch 自动 apply、**双权威/双写**（定义权威迁移完成前，未迁移字段不开放 apply）。
+人工编辑器/图上拖拽造节点或边、正式 FSM、self-target 立即 apply、同 target 并发 apply、skills/model/mode 编辑、任务板/派发日志编辑、跨团队编辑、自由文本生成定义、删除历史、直接改 JSON/Markdown 定义文档、watch 自动 apply、双权威/双写、临时通信边人工编辑/隐藏、除 message/control 外的硬编码类型。
 
-## 九、建议阅读顺序
+## 九、还剩 3 个需要你拍板的问题（可接受默认）
+
+| # | 问题 | 默认 |
+|---|---|---|
+| Q1 | 临时通信边在架构图保留多久、是否聚合？ | 打开边全显示；关闭边保留最近 5 分钟；每条消息/控制一条边，不按会话聚合 |
+| Q2 | `control` 通信 MVP 做到什么程度？ | 只做通用 request→response/timeout/cancel 四态 + action 扩展字段，不内建业务动作 |
+| Q3 | “实时”的验收口径？ | 事件驱动、提交后下一次推送必达、断线可重同步；不承诺固定毫秒 |
+
+> 若没有额外答复，可按默认进入设计/实现任务拆分；Q1/Q2 影响最大，建议优先确认。
+
+## 十、建议阅读顺序
 
 1. 本摘要；
-2. [`editable-mvp-spec.md`](../../docs/research/agent-framework/editable-mvp-spec.md) §0–§1（范围与结论）；
-3. 同文 §A/§B（双视图 schema）；
-4. 同文 §C（tool 定性）与 §D（apply/记忆）；
-5. 同文 §E/§F（D-215 与剩余问题）。
+2. [`editable-mvp-spec.md`](../../docs/research/agent-framework/editable-mvp-spec.md) §0–§2.5（范围/架构图语义/实时链）；
+3. 同文 §4（`editagent` 契约）与 §5（apply 队列/记忆/审批）；
+4. 同文 §6–§8（D-215、不做项、冲突核对）。
 
 ## 变更记录
 
 | 日期 | 变更 | 作者 |
 |---|---|---|
-| 2026-11-30 | 首版：D-277 摘要 + tool 定性 + 双视图 + apply/idle/记忆 + D-215 + 5 问 | agent-framework-mentor（T-0083） |
+| 2026-11-30 | v0.3：合入 D-279/D-280/D-281；架构图/临时边/实时链；editagent；apply 队列；高风险字段审批；剩余 3 问 | agent-framework-mentor（T-0084） |
