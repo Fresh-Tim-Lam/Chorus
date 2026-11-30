@@ -10,6 +10,7 @@
 | 目录 | 职责 | 入口 |
 |---|---|---|
 | `vscode-layout-dnd/` | VS Code 布局拖拽/停靠术语、源码机制与 Chorus 实现方案映射 | [`vscode-layout-dnd/README.md`](vscode-layout-dnd/README.md) |
+| `agent-framework/` | DSH harness 与 Chorus 的 team/personal agent framework 概念对照、可编辑 MVP 建模选项 | [`agent-framework/README.md`](agent-framework/README.md) |
 
 ## 边界
 

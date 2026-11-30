@@ -1,0 +1,101 @@
+# docs/research/agent-framework/ — agent 团队框架与个人框架学习调研（T-0082）
+
+> **用途**：为用户「先学 DSH harness / agent framework 知识，再决定命名与可编辑 MVP」提供一份可讨论、可追溯的学习材料：把 DSH 的概念、Chorus 的现状与缺口、可编辑 MVP 的选项与待拍板问题摊开，**不替用户拍板术语，不把提议写成现状**。
+> **目标读者**：用户（先学概念、再答问题）、Lead（转达与排期）、product-architect / team-architect（后续建模）、design-lead（编辑面与视图）、dev-implementer（后续实现者）。
+> **关联文档**：[`dsh-harness-concepts.md`](dsh-harness-concepts.md)（DSH 概念表）、[`chorus-framework-gap.md`](chorus-framework-gap.md)（Chorus 对照与缺口）、[`editable-mvp-options.md`](editable-mvp-options.md)（可编辑 MVP 选项）、[`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/brief-and-questions.md`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/brief-and-questions.md)（5 分钟简报 + 问题）、[`../../design/0026-agent-workflow-tab.md`](../../design/0026-agent-workflow-tab.md)（D-215）、[`../../architecture/team/operating-model.md`](../../architecture/team/operating-model.md)、[`../../../todo/decisions.md`](../../../todo/decisions.md) D-276。
+> **状态**：学习材料 v1（2026-11-30，agent-framework-mentor，T-0082）；**只读调研与概念整理**，未改 `src/`、`tests/`、`todo/`、`decisions`、任务状态、索引。
+
+## 一句话结论
+
+「agent 团队框架」和「agent 个人框架」应分别建模；两者都至少分**定义（declare）/ 运行态（runtime）/ 历史（history）**三层。Chorus 现在有大量团队事实、几乎没有个人框架定义对象；DSH 有定义层与运行态层，个人框架（preset/persona/capability）没有可编辑 GUI，团队运行态有实验性 Team 面板可写 roster/task，但没有团队定义 spec 编辑器。因此「可编辑 MVP」的第一步不是画图，而是先定**编辑哪个定义对象、写到哪里、何时生效、如何校验/审计/回滚**；D-215 的只读边界只约束「工作流页」这一表面，与「另建编辑面」并不必然冲突。
+
+## 职责
+
+本目录只承载一件事：**把「agent 团队框架 + agent 个人框架」这两个概念讲清楚，并把它与 Chorus 现状、DSH 实现、可编辑 MVP 决策连接起来**。具体交付四项：
+
+1. DSH 概念表：agent / agent preset / persona / mode / model provider / session / turn-step-round / tool / skill / context / subagent / team / task / event / workflow 的定义、生命周期、证据路径；
+2. Chorus 对照：团队框架 vs 个人框架的现行事实、设计层、规划层，以及 G1–G14 缺口；
+3. 可编辑 MVP 的 2–3 种建模选项、代价、与 D-215 的关系、需用户拍板的问题；
+4. 给用户的 5 分钟学习简报 + 3–5 个精准问题。
+
+## 边界
+
+**不做实现**：不改 `src/`、`tests/`、产品代码、测试、todo、decisions、任务状态、索引；不 commit；不写产品补丁。
+**不替用户拍术语**：命名候选只以「槽位 + 候选词 + 碰撞说明」呈现，不推荐最终名；中文/英文命名由用户拍板。
+**不直接 supersede D-215**：只说明「什么会冲突、什么不会」，是否 amend/supersede 由用户拍板并另行登记决策。
+**不把 DSH 概念等同于 Chorus 事实**：DSH 是外部本地 checkout 的证据，不是 Chorus 已具备的能力；引用必须带路径与章节。
+**不覆盖相邻主题**：不做 UI 视觉设计、不做 schema 实现、不重写 0029 工具注册表、不定义正式 FSM。
+**不把「可编辑」写成需求定案**：D-276 只授权「先学习再讨论」，本目录不替 Lead 排期、不替用户定义 MVP 范围。
+
+## 依赖
+
+**上游（本次调研的输入）**：
+
+- 用户原话与边界：`evidence/AGENT-FRAMEWORK-LEARNING-001/user-clarifications.md`、`todo/decisions.md` D-211 / D-215 / D-221 / D-276；
+- Chorus 现行契约与概念：`AGENTS.md`、`docs/architecture/concepts/skill-tool-agent-capability.md`、`docs/architecture/concepts/task-run-session-workitem.md`、`docs/architecture/concepts/protocol-contract-spec.md`、`docs/architecture/team/operating-model.md`、`docs/architecture/team/contract-owners.md`；
+- Chorus 设计层：`docs/design/0023`–`0029`（尤其 0026 工作流页 / D-215、0029 工具注册表）；
+- Chorus 机器事实：`team/roles/manifest.json`、`team/tools.json`、`team/agent-bindings.json`、`team/dispatch-log.jsonl`、`.chorus/workspace.json`；
+- 外部证据：本地只读 DSH checkout `D:\deepseek-harness`（commit `9fb030ad35`，2026-11-02）的 `docs/` 与 `packages/*/README.md`。
+
+**下游（谁依赖本目录）**：
+
+- 用户：先读简报与概念表，再答 Q1–Q5；
+- Lead：把问题转给用户，决定是否开「建模 / schema / 编辑器」后续任务；
+- product-architect / team-architect：决定两层框架的字段与事实源；
+- design-lead：决定编辑面与只读视图的关系（是否触碰 D-215）；
+- dev-implementer：在拍板后才实现。
+
+**横洋依赖（写域限制）**：本目录不写 `docs/research/README.md` 与 `docs/conventions/docs-management.md` 的目录登记；父目录索引补登由 Lead / docs-curator 统一处理（先例：`vscode-layout-dnd/README.md` 同样注明）。
+
+## 设计取舍
+
+- **先分层再命名**：命名混乱的根因是定义/运行/历史三层混用；因此先给三层的判别方法，再给命名槽位，避免「先起名再找语义」。
+- **DSH 只作证据，不作 Chorus 蓝图**：DSH 的 preset/TeamSpec/TeamService 是重要参照，但 Chorus 的团队契约与运行时是另一套；文中显式区分「DSH 事实」与「Chorus 现状/建议」。
+- **把「可编辑」拆成四问**（对象、层、生效时机、安全证明）：这是本目录认为最容易被跳过、也最贵的一步；不拆就会把「保存按钮」当成 MVP。
+- **D-215 冲突分类而非一刀切**：区分「另建编辑面（不冲突）」与「在工作流页内编辑（冲突）」，避免把现行决策当成不可讨论的墙，也避免静默绕过。
+- **缺口按阻塞程度排序**：G1–G14 不是平等清单；先解决「没有统一对象」「三层混用」「role vs member」三项，才谈 UI。
+- **问题少而准**：只给 5 个问题，每个都附带「为什么问 / 可选方向 / 例子」，因为用户要的是快速讨论，不是 30 页问卷。
+
+## 约束
+
+- 写域仅 `docs/research/agent-framework/` 与 `evidence/AGENT-FRAMEWORK-LEARNING-001/`；
+- 遵守 `AGENTS.md` 不变量 L12：文件夹 README 五段语料、引用写「文件夹/文件」不写行号、现状与规划分开写；
+- 所有 DSH 证据必须可回到本地 checkout 的文档/README 章节；外部链接若使用必须可解析；
+- 不把「未实现/未验证」写成「已实现」；DSH 概念不得被读成 Chorus 能力；
+- 不伪造共识：本目录是单一知识角色的产出，未经独立评审，结论级别是「学习材料 + 建议」，不是验收结论；
+- 不替用户回答开放问题；Q1–Q5 必须原样交给用户。
+
+## 本目录内容
+
+| 文件 | 说明 |
+|---|---|
+| [`README.md`](README.md) | 本页：五段语料 + 目录索引 + 一句话结论 |
+| [`dsh-harness-concepts.md`](dsh-harness-concepts.md) | DSH 概念表：平台/个人/团队/任务/事件、生命周期、证据路径、DSH 未提供的项 |
+| [`chorus-framework-gap.md`](chorus-framework-gap.md) | Chorus team vs personal 对照、现行事实/设计/规划三层、DSH 映射、G1–G14 缺口 |
+| [`editable-mvp-options.md`](editable-mvp-options.md) | 可编辑 MVP 的 A/B/C 三选项、D-215 边界、对比表、命名槽位、5 个待拍板问题 |
+| [`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/brief-and-questions.md`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/brief-and-questions.md) | 给用户的 5 分钟学习简报 + 3–5 个精准问题（交付入口） |
+| [`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/user-clarifications.md`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/user-clarifications.md) | D-276 用户原话与 Lead 解释（既有输入，非本目录新增） |
+
+## 事实分级（本目录遵守）
+
+| 标签 | 含义 | 本目录例子 |
+|---|---|---|
+| **现行事实** | 当前生效、可指到文件/运行时的 | D-215 工作流页只读；`team/agent-bindings.json` 是权威绑定；`team/protocols.json` 缺失 |
+| **设计** | 已登记的设计文档，未实现 | 0026 工作流页（D-215 生效但未实现）；0029 工具注册表设计 |
+| **规划** | 已提议、未批准/未启动 | `team/skills/`（0013 提议）；6 角色任务团队；Capability 注册表 |
+| **外部证据** | 来自 DSH 本地 checkout 的概念与行为 | DSH preset 编辑只影响新 Agent；TeamSpec 是导入导出视图 |
+| **建议** | 本目录的判断，未经用户/Lead 拍板 | 「先定定义层再做编辑器」；A→B→C 的依赖关系 |
+
+## 关键结论（5 条）
+
+1. **两层必须分开**：team framework（多 agent 组织）与 personal framework（单 agent 组成）字段、生命周期、事实源都不同，不能共用一套对象。
+2. **三层必须分开**：定义/运行态/历史一混，就会出现「把 roster 当契约」「把投影当定义」「把记忆当事实」的旧问题。
+3. **Chorus 的团队事实很丰富，个人框架定义几乎为空**：编辑器若先做团队，会相对容易；若先做个人，需要先造定义对象。
+4. **DSH 的可编辑性有硬约束**：preset/model 在会话创建时固定，编辑只影响新 Agent；团队运行态有实验性 Team 面板（写 roster/task/message）与 Team API，但没有团队定义 spec 编辑器；TeamSpec 只是视图。Chorus 若要求「保存即生效」，必须自建 apply/回滚。
+5. **D-215 只锁「工作流页」这一表面**：独立编辑面不冲突；在图上编辑才冲突。这个区分决定 MVP 的第一步。
+
+## 变更记录
+
+| 日期 | 版本 | 变更 | 作者 |
+|---|---|---|---|
+| 2026-11-30 | v0.1 | 首版：五段语料 + 四份交付物索引 + 事实分级 + 关键结论 | agent-framework-mentor（T-0082） |
