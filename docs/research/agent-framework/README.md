@@ -1,9 +1,9 @@
-# docs/research/agent-framework/ — agent 团队框架与个人框架学习调研（T-0082）
+# docs/research/agent-framework/ — agent 团队框架与个人框架学习调研 / MVP 规格（T-0082 + T-0083）
 
-> **用途**：为用户「先学 DSH harness / agent framework 知识，再决定命名与可编辑 MVP」提供一份可讨论、可追溯的学习材料：把 DSH 的概念、Chorus 的现状与缺口、可编辑 MVP 的选项与待拍板问题摊开，**不替用户拍板术语，不把提议写成现状**。
-> **目标读者**：用户（先学概念、再答问题）、Lead（转达与排期）、product-architect / team-architect（后续建模）、design-lead（编辑面与视图）、dev-implementer（后续实现者）。
-> **关联文档**：[`dsh-harness-concepts.md`](dsh-harness-concepts.md)（DSH 概念表）、[`chorus-framework-gap.md`](chorus-framework-gap.md)（Chorus 对照与缺口）、[`editable-mvp-options.md`](editable-mvp-options.md)（可编辑 MVP 选项）、[`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/brief-and-questions.md`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/brief-and-questions.md)（5 分钟简报 + 问题）、[`../../design/0026-agent-workflow-tab.md`](../../design/0026-agent-workflow-tab.md)（D-215）、[`../../architecture/team/operating-model.md`](../../architecture/team/operating-model.md)、[`../../../todo/decisions.md`](../../../todo/decisions.md) D-276。
-> **状态**：学习材料 v1（2026-11-30，agent-framework-mentor，T-0082）；**只读调研与概念整理**，未改 `src/`、`tests/`、`todo/`、`decisions`、任务状态、索引。
+> **用途**：为用户「先学 DSH harness / agent framework 知识，再决定命名与可编辑 MVP」提供一份可讨论、可追溯的学习材料，并在 D-277 拍板后收敛出可执行 MVP 规格：把 DSH 的概念、Chorus 的现状与缺口、可编辑 MVP 的选项与待拍板问题摊开，**不替用户拍板术语，不把提议写成现状**。
+> **目标读者**：用户（先学概念、再答问题、确认剩余拍板点）、Lead（转达与排期）、product-architect / team-architect（后续建模）、design-lead（编辑面与视图）、dev-implementer（后续实现者）。
+> **关联文档**：[`dsh-harness-concepts.md`](dsh-harness-concepts.md)（DSH 概念表）、[`chorus-framework-gap.md`](chorus-framework-gap.md)（Chorus 对照与缺口）、[`editable-mvp-options.md`](editable-mvp-options.md)（可编辑 MVP 选项）、[`editable-mvp-spec.md`](editable-mvp-spec.md)（D-277 收敛规格）、[`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/brief-and-questions.md`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/brief-and-questions.md)（5 分钟简报 + 问题）、[`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-spec-summary.md`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-spec-summary.md)（MVP 摘要）、[`../../design/0026-agent-workflow-tab.md`](../../design/0026-agent-workflow-tab.md)（D-215）、[`../../architecture/team/operating-model.md`](../../architecture/team/operating-model.md)、[`../../../todo/decisions.md`](../../../todo/decisions.md) D-276 / D-277。
+> **状态**：学习材料 + 规格提案 v0.2（2026-11-30，agent-framework-mentor，T-0082 + T-0083）；**只读调研、概念整理与规格提案**，未改 `src/`、`tests/`、`todo/`、`decisions`、任务状态、索引。T-0082 交付学习材料与选项；T-0083 按 D-277 收敛出可执行规格（`editable-mvp-spec.md`）。
 
 ## 一句话结论
 
@@ -11,12 +11,13 @@
 
 ## 职责
 
-本目录只承载一件事：**把「agent 团队框架 + agent 个人框架」这两个概念讲清楚，并把它与 Chorus 现状、DSH 实现、可编辑 MVP 决策连接起来**。具体交付四项：
+本目录只承载一件事：**把「agent 团队框架 + agent 个人框架」这两个概念讲清楚，并把它与 Chorus 现状、DSH 实现、可编辑 MVP 决策连接起来**。具体交付五项：
 
 1. DSH 概念表：agent / agent preset / persona / mode / model provider / session / turn-step-round / tool / skill / context / subagent / team / task / event / workflow 的定义、生命周期、证据路径；
 2. Chorus 对照：团队框架 vs 个人框架的现行事实、设计层、规划层，以及 G1–G14 缺口；
 3. 可编辑 MVP 的 2–3 种建模选项、代价、与 D-215 的关系、需用户拍板的问题；
-4. 给用户的 5 分钟学习简报 + 3–5 个精准问题。
+4. 给用户的 5 分钟学习简报 + 3–5 个精准问题；
+5. D-277 拍板后的可执行规格：双视图 schema、agent-facing tool 定性、apply/idle/审批/审计/回滚/记忆连续性、D-215 保持方案、剩余拍板问题。
 
 ## 边界
 
@@ -25,7 +26,7 @@
 **不直接 supersede D-215**：只说明「什么会冲突、什么不会」，是否 amend/supersede 由用户拍板并另行登记决策。
 **不把 DSH 概念等同于 Chorus 事实**：DSH 是外部本地 checkout 的证据，不是 Chorus 已具备的能力；引用必须带路径与章节。
 **不覆盖相邻主题**：不做 UI 视觉设计、不做 schema 实现、不重写 0029 工具注册表、不定义正式 FSM。
-**不把「可编辑」写成需求定案**：D-276 只授权「先学习再讨论」，本目录不替 Lead 排期、不替用户定义 MVP 范围。
+**不把「可编辑」写成需求定案**：D-277 已拍板「编辑定义并应用到运行态」；本目录只把该目标收敛为规格与剩余问题，不替用户拍剩余术语、审批粒度、团队范围。
 
 ## 依赖
 
@@ -73,7 +74,10 @@
 | [`dsh-harness-concepts.md`](dsh-harness-concepts.md) | DSH 概念表：平台/个人/团队/任务/事件、生命周期、证据路径、DSH 未提供的项 |
 | [`chorus-framework-gap.md`](chorus-framework-gap.md) | Chorus team vs personal 对照、现行事实/设计/规划三层、DSH 映射、G1–G14 缺口 |
 | [`editable-mvp-options.md`](editable-mvp-options.md) | 可编辑 MVP 的 A/B/C 三选项、D-215 边界、对比表、命名槽位、5 个待拍板问题 |
-| [`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/brief-and-questions.md`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/brief-and-questions.md) | 给用户的 5 分钟学习简报 + 3–5 个精准问题（交付入口） |
+| [`editable-mvp-spec.md`](editable-mvp-spec.md) | D-277 收敛后的可执行规格：双视图 schema、tool 定性、apply/审计/回滚/idle/记忆连续性、D-215 保持方案、MVP 不做项与剩余问题 |
+| [`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/brief-and-questions.md`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/brief-and-questions.md) | 给用户的 5 分钟学习简报 + 3–5 个精准问题（T-0082 交付入口） |
+| [`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-spec-summary.md`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-spec-summary.md) | 给用户的 5 分钟 MVP 规格摘要（T-0083 交付入口） |
+| [`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-decisions-d277.md`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-decisions-d277.md) | D-277 用户拍板原话（既有输入，非本目录新增） |
 | [`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/user-clarifications.md`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/user-clarifications.md) | D-276 用户原话与 Lead 解释（既有输入，非本目录新增） |
 
 ## 事实分级（本目录遵守）
@@ -86,16 +90,18 @@
 | **外部证据** | 来自 DSH 本地 checkout 的概念与行为 | DSH preset 编辑只影响新 Agent；TeamSpec 是导入导出视图 |
 | **建议** | 本目录的判断，未经用户/Lead 拍板 | 「先定定义层再做编辑器」；A→B→C 的依赖关系 |
 
-## 关键结论（5 条）
+## 关键结论（6 条）
 
 1. **两层必须分开**：team framework（多 agent 组织）与 personal framework（单 agent 组成）字段、生命周期、事实源都不同，不能共用一套对象。
 2. **三层必须分开**：定义/运行态/历史一混，就会出现「把 roster 当契约」「把投影当定义」「把记忆当事实」的旧问题。
 3. **Chorus 的团队事实很丰富，个人框架定义几乎为空**：编辑器若先做团队，会相对容易；若先做个人，需要先造定义对象。
 4. **DSH 的可编辑性有硬约束**：preset/model 在会话创建时固定，编辑只影响新 Agent；团队运行态有实验性 Team 面板（写 roster/task/message）与 Team API，但没有团队定义 spec 编辑器；TeamSpec 只是视图。Chorus 若要求「保存即生效」，必须自建 apply/回滚。
 5. **D-215 只锁「工作流页」这一表面**：独立编辑面不冲突；在图上编辑才冲突。这个区分决定 MVP 的第一步。
+6. **D-277 收敛后（T-0083）**：MVP = 两个只读视图 + agent-facing `chorus-wrapped` 工具组（read/propose/apply/rollback）+ 两类 apply（团队 in-place / 个人新 generation）+ fail-closed idle 判据 + 审计/回滚；D-215 在 MVP 下不需要修改。
 
 ## 变更记录
 
 | 日期 | 版本 | 变更 | 作者 |
 |---|---|---|---|
 | 2026-11-30 | v0.1 | 首版：五段语料 + 四份交付物索引 + 事实分级 + 关键结论 | agent-framework-mentor（T-0082） |
+| 2026-11-30 | v0.2 | 增补 `editable-mvp-spec.md` 与 MVP 摘要入口；状态升 v0.2；职责/边界/关键结论同步 D-277 | agent-framework-mentor（T-0083） |
