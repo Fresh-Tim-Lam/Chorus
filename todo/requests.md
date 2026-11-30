@@ -265,3 +265,31 @@
 - 关联资产：`docs/architecture/memoria-markdown/migration-plan.md`（S1a 阅读骨架）、AOCI（`docs/design/0017-aoci-chorus-bootstrap.md`、`docs/design/0015-module-ownership-and-index.md`、plan D58 内建能力层）、`src/document/README.md`；
 - 前置：先完成 S1a 与 AOCI 现状梳理；实验需按 `docs/experiments/experiment-log.md` 预注册（指标/基线/成本/反作弊/kill switch），实验负责人待定；
 - 标签：`memoria` / `aoci` / `agent-reading` / `experiment`。
+
+## 2026-11-30 v0.3 三个默认值问题的用户裁决（D-282）
+
+**用户裁决**（来源：[`evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-defaults-rulings-d282.md`](../evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-defaults-rulings-d282.md) 的 `text` 块；按记录原样追加，不改写、不总结）：
+
+```text
+Q1 临时通信边：
+  按真实状态显示。
+  取决于 agent 之间的行为；它们想通信时就会注册出来；
+  有通信用户就会看到；通信关闭即按真实状态消失。
+  MVP 版本预计还不会出现临时通信，不为它造语义。
+  覆盖 v0.3 “关闭边保留 5 分钟”的默认。
+
+Q2 control 通信语义：
+  阻塞。
+  必须先完成 agent 框架 MVP 设计，用户理解后再决定。
+  按规范给 todo agent 维护任务前置项或阻塞项。
+
+Q3 实时：
+  事件驱动 + 断线重同步。
+  不承诺固定毫秒。
+```
+
+**处理**：
+
+- 决策记录：`todo/decisions.md` **D-282**（由 Lead 落盘，本任务不改 decisions）；
+- 计划落点：[`todo/plan.md`](plan.md) 新增「通信边 / control 语义 / 实时口径（T-0085，D-282，2026-11-30）」：临时通信边按真实状态显示（不采用 v0.3 5 分钟保留默认）；**Agent 框架 MVP 设计=前置任务（未完成）**；**control 通信语义=BLOCKED**（不得提前定义/实现/拍板）；实时=事件驱动 + 断线重同步（不承诺固定毫秒）；
+- 不改产品代码、不改正式规格（`docs/research/agent-framework/editable-mvp-spec.md` 的 v0.4 修订为后续任务）。

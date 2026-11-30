@@ -18,6 +18,23 @@
 
 **执行顺序**：A1 → A2 → A3 → A4 → A5。每完成一项立即跑 `pnpm test`、`pnpm check`、`pnpm build` 并更新本节状态。
 
+## 通信边 / control 语义 / 实时口径（T-0085，D-282，2026-11-30）
+
+> **来源**：用户裁决 D-282（[`evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-defaults-rulings-d282.md`](../evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-defaults-rulings-d282.md)；决策见 [`todo/decisions.md`](decisions.md) D-282）。本节只维护**计划事实与前置/阻塞关系**，不改 `docs/research/agent-framework/editable-mvp-spec.md` 正文（其 v0.4 修订是后续任务）；历史计划不删除、不覆盖。
+
+| 项 | 状态 | 口径（不得回退为 v0.3 默认） |
+|---|---|---|
+| 临时通信边 | **已裁决（覆盖 v0.3 Q1 默认）** | 按真实状态显示：agent 行为注册通信即显示边；通信关闭即消失。**MVP 预计不会出现临时通信，不为假想行为造语义**；不采用 v0.3 “关闭边保留 5 分钟”默认。边是观察事实，UI 只筛选不改写。 |
+| 实时刷新 | **已裁决** | 事件驱动 + 断线重同步；**不承诺固定毫秒**（不写 SLA/毫秒指标）。验收看事件增量与 seq/gap 重同步是否正确，不看延迟毫秒数。 |
+| **Agent 框架 MVP 设计** | **前置任务（尚未完成）** | control 通信语义的**唯一前置**；完成并让用户理解后，才能进入 control 语义裁决。 |
+| **control 通信语义** | **BLOCKED（被阻塞）** | 必须先完成 Agent 框架 MVP 设计并让用户理解后再定；**MVP 阶段不得提前定义/实现/拍板**，任何规格或代码不得先写 control 语义作为默认。 |
+
+**前置 → 阻塞关系（明确维护）**
+
+- **前置：Agent 框架 MVP 设计（尚未完成）** → 完成后需让用户理解 → 由用户裁决 control 通信语义；在此之前不得推进。
+- **被阻塞：control 通信语义（BLOCKED）**，不得提前定义；解除条件 = Agent 框架 MVP 设计完成 + 用户理解并明确裁决（由 Lead 记录新决策），否则保持 BLOCKED。
+- 生效裁决以 D-282 为准：临时通信边按真实状态、control 阻塞、实时事件驱动 + 重同步；本节的 BLOCKED 状态只能被新决策解除，不得由实现/规格自行解除。
+
 ## 运行时收尾计划（2026-11-24，长任务 `goal-212951f9-8e4c-4569-9c4e-52f7e45adc94`）
 
 | 项 | 目标 | 状态 | 用户参与 |
