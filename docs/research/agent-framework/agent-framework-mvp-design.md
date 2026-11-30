@@ -1,9 +1,9 @@
 # 单 agent 框架 MVP 设计（个人框架五类单元）
 
-> **用途**：基于 D-277 Q5，设计「单个 agent 的个人框架」MVP：五类单元（身份画像、tools、上下文必读、工作循环/验收、记忆卡）分别是什么、属于定义/运行态/历史哪一层、编辑后如何生成新 generation，以及它与团队架构图、个人视图、`editagent` 的关系。**本文不定义 control 通信语义**（D-282 仍 BLOCKED）；目标是让用户先理解单 agent 框架，再裁决 control。
+> **用途**：基于 D-277 Q5，设计「单个 agent 的个人框架」MVP：五类单元（身份画像、tools、上下文必读、工作循环/验收、记忆卡）分别是什么、属于定义/运行态/历史哪一层、编辑后如何生成新 generation，以及它与团队架构图、agent 页个人视图、`editagent` 的关系。**本文不定义 control 通信语义**（D-282 仍 BLOCKED）；目标是让用户先理解单 agent 框架，再裁决 control。
 > **目标读者**：用户（理解后裁决 control）、Lead（派发/转达）、product-architect / team-architect（建模）、design-lead（个人视图）、dev-implementer（后续实现者）。
-> **关联文档**：[`editable-mvp-spec.md`](editable-mvp-spec.md)（v0.3 总规格；D-282 后待 v0.4）、[`chorus-framework-gap.md`](chorus-framework-gap.md)、[`dsh-harness-concepts.md`](dsh-harness-concepts.md)、[`../../../todo/plan.md`](../../../todo/plan.md) §通信边/control（T-0086 前置）、[`../../../todo/decisions.md`](../../../todo/decisions.md) D-277 / D-279 / D-280 / D-281 / D-282、[`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-defaults-rulings-d282.md`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-defaults-rulings-d282.md)。
-> **状态**：设计简报 v1（2026-11-30，agent-framework-mentor，T-0086）；**只设计、不实现**；未改产品代码/测试/todo/decisions/任务状态/索引。control 通信仍 **BLOCKED**，本文不提供其语义。
+> **关联文档**：[`editable-mvp-spec.md`](editable-mvp-spec.md)（v0.4 总规格，Workflow FSM 见其 §5.11）、[`chorus-framework-gap.md`](chorus-framework-gap.md)、[`dsh-harness-concepts.md`](dsh-harness-concepts.md)、[`../../../todo/plan.md`](../../../todo/plan.md) §通信边/control（T-0086 前置）、[`../../../todo/decisions.md`](../../../todo/decisions.md) D-277 / D-279 / D-280 / D-281 / D-282 / D-283 / D-284、[`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-defaults-rulings-d282.md`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-defaults-rulings-d282.md)、[`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/d3-plain-language.md`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/d3-plain-language.md)、[`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/d284-executable-workloop.md`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/d284-executable-workloop.md)。
+> **状态**：设计简报 v0.2（2026-11-30，agent-framework-mentor，T-0086 + T-0087 同步）；**只设计、不实现**；未改产品代码/测试/todo/decisions/任务状态/索引。v0.1 的“工作循环/验收只是声明式 SOP”已被 D-284 supersede：现在由系统真正执行的 Workflow FSM（§3.4 已同步）。control 通信仍 **BLOCKED**，本文不提供其语义。
 
 ## 0. 一句话结论
 
@@ -11,8 +11,8 @@
 
 五类单元不在同一层：
 
-- **定义（declare）**：身份画像、tools、上下文必读、工作循环/验收、记忆卡的「引用与注入策略」；
-- **运行态（runtime）**：当前 generation 的 session、实际工具集、装配后的上下文、当前任务/阶段、记忆卡注入快照；
+- **定义（declare）**：身份画像、tools、上下文必读、工作循环/验收（v0.2 起为 Workflow FSM）、记忆卡的「引用与注入策略」；
+- **运行态（runtime）**：当前 generation 的 session、实际工具集、装配后的上下文、当前任务/阶段、WorkflowRun 状态、记忆卡注入快照；
 - **历史（history）**：generation 谱系、工具调用/审批审计、任务与证据、记忆卡内容（事实/失败/坑/被推翻假设）；
 - **apply（变更过程）**：编辑定义 → 生成新 generation；改记忆卡内容 → 下一次 generation 生效。
 
@@ -115,17 +115,17 @@ g0（初始）
 
 > 这是最容易造假的一类：编辑 requiredReads 后，新 generation 会把它作为 seed 输入；但“agent 真的读了吗”只能由运行态/历史证据回答。
 
-### 3.4 工作循环 / 验收（workLoop / acceptance）
+### 3.4 工作循环 / 验收（workLoop / acceptance，D-284 后为可执行 Workflow FSM）
 
 | 维度 | 内容 |
 |---|---|
-| **定义（declare）** | `workLoop.trigger`（任务分配/认领/消息触发等声明）、`steps[]`（声明式步骤/阶段，文字）、`stopWhen`、`handoff`；`acceptance.criteria[]`、`evidencePolicy`、`reviewer` |
-| **运行态（runtime）** | 当前任务、当前 turn/step、当前阶段（来自任务/会话投影）；验收结果（若有） |
-| **历史（history）** | 任务执行记录、证据路径、评审 verdict、失败/返工记录 |
-| **apply** | 改工作循环/验收 → **B 类：新 generation**（作为新 generation 的行为指引/上下文）；`reviewer`/`evidencePolicy` 若只用于任务引擎，可未来改为原地（需用户拍板，见 §9 D4） |
-| **MVP 边界** | **声明式 SOP，不是可执行正式 FSM**；不自动执行步骤、不自动判验收、不冒充状态机（D-215 的“不冒充 FSM”精神同样适用）；运行态只投影真实任务/会话事件 |
+| **定义（declare）** | `WorkflowDefinition`：states（id/kind/entryGuards/exitGuards/allowedActions/timeout）、transitions（from/to/trigger/guards/effects/approval）、exceptions、acceptance（criteria/evidencePolicy/reviewer/pass/fail/maxRework）、permissions；最小 schema 见 `editable-mvp-spec.md` §5.11 |
+| **运行态（runtime）** | `WorkflowRun`：当前 state/revision/attempts/status、当前任务、当前 turn/step、guard 求值结果、验收决策 |
+| **历史（history）** | 每次 transition/拒绝/重试/验收/override 的追加审计；证据、评审 verdict、失败/返工记录 |
+| **apply** | 改 WorkflowDefinition → **B 类：新 generation**；旧 run 钉旧定义版本、新 run 用新 generation；active run 未结束时 apply 入队/不换定义 |
+| **MVP 边界** | **系统真执行**：state/transition/guard/exception/permission/audit/rollback 都进入 MVP；不是状态机 UI 展示，也不是给 agent 看的说明书。仅限单 agent、单 active run、顺序状态、有限返工；不做并行分支/子 workflow/control 通信 |
 
-> 工作循环的“循环”在 MVP 里是**角色工作方式的声明**（接任务→执行→交证据→交接），不是运行时状态机。真正“跑到哪一步”由 runtime 投影回答，二者不能混。
+> D-284：工作循环的“循环”现在是**真实执行的 Workflow FSM**（待命→读上下文→执行→等结果→验收→完成 + 异常态）。系统按 state/transition 推进；agent 越权动作被拒；验收不能被 agent 自批。**“可执行 FSM”仅限个人框架工作循环/验收，不把整个工作流页 UI 改成可编辑**（D-215 UI 条款另议）。
 
 ### 3.5 记忆卡（memory card）
 
@@ -146,7 +146,7 @@ g0（初始）
 | 身份画像 | agentId/name/description/roleId/persona | active generation、session、status | 改名/改角色/谱系 | A（description）/B（其余） | 元数据原地；组成新 generation |
 | tools | toolIds/绑定来源/审批 | 实际工具集快照、调用结果 | 调用事件、审批/绑定审计 | B | 新 generation |
 | 上下文必读 | commonReads/requiredReads/注入策略 | 实际装配上下文、读取证据 | 读取证据、seed 快照 | B | 新 generation |
-| 工作循环/验收 | trigger/steps/stopWhen/handoff/criteria/evidencePolicy/reviewer | 当前任务/阶段、验收结果 | 任务、证据、评审 verdict | B | 新 generation（声明式 SOP，不执行） |
+| 工作循环/验收 | WorkflowDefinition（states/transitions/guards/exceptions/permissions/acceptance） | WorkflowRun（state/status/revision/attempts/验收决策） | transition/guard/验收/override 审计 | B | 新 generation；旧 run 钉旧版本 |
 | 记忆卡 | cardRef/注入策略 | 注入快照 | 卡片内容/authority/更新记录 | C（内容）/B（策略） | 内容下一次 generation；策略新 generation |
 
 > A 类 = 原地元数据（不影响模型行为）；B 类 = 新 generation；C 类 = 写历史/引用，下一次 generation 生效。
@@ -154,16 +154,18 @@ g0（初始）
 ## 5. 编辑后如何生成新 generation（流程）
 
 ```text
-1 inspect  → 取当前 generation、定义 revision、session 状态、队列状态
+1 inspect  → 取当前 generation、定义 revision、session 状态、队列状态、active WorkflowRun
 2 propose  → 把改动写成受限 patch；校验：
                - 字段属于个人框架，且没有跨到团队分配字段（domain/group 走团队层）
                - roleId/toolIds/path 可解析；requiredReads 路径存在
-               - 工作循环/验收仍是声明式，不引入可执行 FSM
+               - WorkflowDefinition 合法：states/transitions/guards/exceptions/permissions 可解析；
+                 无非法跳步、无未知 guard、acceptance 由 reviewer/系统判定（agent 不能自批）
                - 记忆卡 ≤100 行；无密钥
-3 审批     → 高风险字段（身份组成如 name/roleId/persona、tools、create/apply/rollback）需要 approvalRef；
-               上下文必读/工作循环/验收的声明文本按 v0.3 归为非高风险（可审计、不强制 approvalRef）；
+3 审批     → 高风险字段（身份组成如 name/roleId/persona、tools、WorkflowDefinition、
+               create/apply/rollback）需要 approvalRef；
+               上下文必读按 v0.3 归为非高风险（可审计、不强制 approvalRef）；
                记忆卡不强制
-4 apply    → 目标 idle：立即；非 idle：进入目标 agent 任务队列（D-279，worker 后续处理）
+4 apply    → 目标 idle（含无 active WorkflowRun）：立即；非 idle：进入目标 agent 任务队列（D-279，worker 后续处理）
                - B 类：新建 generation g+1（同一 agentId）
                    definitionRevision +1
                    新 session
@@ -196,11 +198,12 @@ g0（初始）
   Tab 2 tools：绑定来源、toolIds、展开细项、审批、最高风险；`unknown` 不伪造
   Tab 3 上下文必读：commonReads / requiredReads / 记忆卡引用 / 缺失项；
                      分开显示 declared 与 observed
-  Tab 4 工作循环/验收：声明式步骤/停止条件/交接/验收标准/证据要求/评审人；
-                       标注“声明，不是执行轨迹”
+  Tab 4 工作循环/验收：WorkflowDefinition（状态/转换/守卫/异常/权限）+ 当前 WorkflowRun
+                        （state/status/revision/attempts）+ 验收标准/证据要求/评审人 +
+                        状态转换历史；明确“FSM 真执行”，不是说明书
   Tab 5 记忆卡：卡片路径/摘要/authority/最后更新/注入到哪一代；不是当前 session 记忆
-  Tab 6 运行态：当前 session/任务/阶段/工具快照/最近活动
-  Tab 7 历史：generation 列表、apply 记录、工具调用、任务/证据、记忆卡更新
+  Tab 6 运行态：当前 session/任务/阶段/工具快照/WorkflowRun/最近活动
+  Tab 7 历史：generation 列表、apply 记录、工具调用、WorkflowRun transition/证据、记忆卡更新
 ```
 
 **状态规则**：每个字段带 `state`（present/explicit-none/unknown/failed）、`layer`、`source`；缺失写“未记录/未接入”，不推断；不提供编辑按钮（编辑走 `editagent`）。
@@ -243,13 +246,14 @@ editagent（architecture 工具组）
 2. `editagent` 编辑五类单元的定义字段（A/B/C 三类 apply）；
 3. B 类变更生成新 generation（同身份、记忆卡+摘要 seed、旧代保留）；
 4. C 类记忆卡写入（下一次 generation 生效、不阻塞）；
-5. 高风险字段 approvalRef；审计/回滚；非 idle 入队；
-6. 与团队架构图/个人视图共享 agentId/revision/generation。
+5. **可执行 Workflow FSM**：状态/转换/守卫/异常/权限/审计/回滚；系统真执行工作循环与验收（D-284）；
+6. 高风险字段 approvalRef；审计/回滚；非 idle 入队；
+7. 与团队架构图/agent 页个人视图共享 agentId/revision/generation。
 
 **MVP 不做**：
 
 - **control 通信语义**（BLOCKED；见 §10）；
-- 正式 FSM / 工作循环自动执行 / 自动验收；
+- 团队级/跨 agent FSM、并行分支、子 workflow、任意代码 guard；
 - skills、model/mode 编辑（D-277 Q5 未列；model 由部署固定）；
 - 人工编辑器 / UI 编辑；
 - 创建 role 模板、创建 tool 实现；
@@ -257,47 +261,58 @@ editagent（architecture 工具组）
 - 把 team domain/group 当个人框架字段编辑；
 - 删除历史/generation。
 
-## 9. 用户必须理解的 5 个决策点（本文建议，不替用户拍板）
+## 9. 已确认决策与剩余 3 个待用户确认点
 
-| # | 决策点 | 为什么重要 | 本文建议/默认 |
-|---|---|---|---|
-| D1 | **是否接受“同一身份 + 新 generation”作为 agent 变化单位？** | 决定“编辑后还是不是同一个 agent”的语义；也决定记忆连续性/回滚 | 接受；generation 变、身份不变；记忆靠卡片+摘要 |
-| D2 | **五类单元的分层是否认可？**（身份/画像、tools、必读、工作循环/验收=定义；记忆卡=历史；session/任务/注入快照=运行态） | 分层错了会把历史当定义、把运行态当可编辑 | 认可；记忆卡不是定义，注入策略才是定义 |
-| D3 | **工作循环/验收在 MVP 是否只做声明式 SOP（不执行、不冒充 FSM）？** | 决定是否要在 MVP 造执行引擎/状态机；与 D-215 精神一致 | 只做声明式；运行态只投影真实任务/会话 |
-| D4 | **哪些变更必须新 generation、哪些可原地？**（description/元数据可原地；身份组成/tools/必读/工作循环=新 generation；记忆卡=下次 generation） | 影响编辑体验与“是否立即生效”的预期 | 按 §4 表；若用户希望 acceptance 原地生效（由任务引擎执行），需明确改分类 |
-| D5 | **个人视图与团队架构图的关系是否接受“节点下钻 + 同一 agentId/revision/generation 共享”？** | 决定信息架构与事实源；避免两个视图各说各话 | 接受；个人视图是详情，不另建事实源；入口从节点下钻 |
+**已确认**：
 
-> 这 5 点理解后，control 通信的前置条件才算满足；control 本身**不在本文回答**。
+| # | 决策 | 状态 |
+|---|---|---|
+| D1 | 同一身份 + 新 generation 是 agent 变化单位 | **确认（D-283）** |
+| D2 | 五类单元按定义/运行态/历史/apply 分层 | **确认（D-283）** |
+| D4 | 元数据原地、组成变更新 generation、记忆卡下一次 generation 生效 | **确认（D-283）** |
+| D5 | 架构图成员节点下钻到 agent 页，并在 agent 页显示个人框架视图 | **确认（D-283）** |
+| D3 | 工作循环/验收由系统真执行 | **确认（D-284）；v0.2 已同步为 Workflow FSM** |
+
+**剩余 3 个待用户确认点**（与 `editable-mvp-spec.md` §7.2 一致）：
+
+| # | 待确认 | 默认 |
+|---|---|---|
+| R1 | D-215 的 UI 只读条款是否继续保留？（页签/只读/不写回） | 全部保留；FSM 在后端执行，工作流页不动 |
+| R2 | Workflow FSM 的最小状态集与验收权限是否接受？ | 接受 §5.11 最小集；验收由系统 criteria+reviewer 判定，agent 不能自批 |
+| R3 | 运行中 run 与定义变更规则是否接受？ | 旧 run 钉旧版本；新 run 用新 generation；active run 未结束时 apply 排队 |
+
+> control 通信**不在 R1–R3 内**，仍 BLOCKED，等用户理解单 agent 与 FSM 后由 Lead 另行提问。
 
 ## 10. control 通信：仍 BLOCKED（本文不定义）
 
 ```text
-状态：BLOCKED（D-282 / todo/plan T-0086 前置）
-前置：Agent 框架 MVP 设计完成 + 用户理解（本文）
+状态：BLOCKED（D-282 / todo/plan；D-283/D-284 不解除）
+前置：Agent 框架 MVP 设计完成 + 用户理解（本文 + D-284）
 解除：用户明确裁决 control 语义，由 Lead 记录新决策
 本文不做：
   - 不定义 control 的动作（不列举、不预设）
   - 不定义 control 边的字段/生命周期/显示
   - 不比较 control 与 message 的优先级
-  - 不把任何 control 语义写进单 agent 框架（个人框架不包含通信语义）
+  - 不把任何 control 语义写进单 agent 框架（个人框架不包含通信语义；FSM 也不定义通信）
 ```
 
 **为什么 control 不属于个人框架**：个人框架回答“一个 agent 由什么组成、怎样工作”；通信回答“两个 agent 之间如何交互”。把 control 写进个人框架会把“身份/能力”和“交互”混成一层，重复 D-215 之前的命名拉扯。等用户理解单 agent 后，再由 Lead 单独问 control 的语义、边、生命周期。
 
 ## 11. 依赖与风险
 
-- **依赖**：D-277 Q5（五类单元）、D-279（generation/queue/审批）、D-281（架构范围/节点）、D-282（临时边不造语义、control BLOCKED、实时事件驱动）。
-- **上游待修订**：`editable-mvp-spec.md` v0.3 中“临时边保留 5 分钟 / control 作为 Q2”已被 D-282 覆盖，v0.4 修订是后续任务；本文以 D-282 为准，不引用旧默认。
+- **依赖**：D-277 Q5（五类单元）、D-279（generation/queue/审批）、D-281（架构范围/节点）、D-282（临时边不造语义、control BLOCKED、实时事件驱动）、D-283（D1/D2/D4/D5 确认）、D-284（工作循环/验收改为可执行 Workflow FSM）。
+- **规格同步**：`editable-mvp-spec.md` 已升 v0.4，Workflow FSM 最小 schema 见其 §5.11；本文 §3.4/§4/§5/§8/§9 已同步 D-284；D-215 的有限 supersede 与保留条款见 spec §6。
 - **未知/待验证**：
   1. “实际读取证据”是否能从现有工具调用/事件中观测；不可观测就显示 `unknown`，不把 required 当 observed；
   2. 记忆卡结构（authority 段）在 Chorus Markdown 卡中如何映射；
-  3. acceptance 是否由任务/评审引擎执行（若执行，则分类可能从 B 改 A）；
+  3. Workflow FSM 的 guard/acceptance 判定与现有任务/评审引擎如何接线（实现设计）；
   4. `description` 之外是否还有“纯元数据”字段；
-  5. 个人视图若与团队视图同屏，信息架构由 design-lead 后续评审。
-- **不声称**：本文不是实现、不是验收、不是 control 语义；不替用户拍 D1–D5。
+  5. 个人视图与团队视图同屏的信息架构由 design-lead 后续评审。
+- **不声称**：本文不是实现、不是验收、不是 control 语义；R1–R3 仍需用户确认，但默认不阻塞设计/实现拆分。
 
 ## 变更记录
 
 | 日期 | 变更 | 作者 |
 |---|---|---|
 | 2026-11-30 | 首版：单 agent 五类单元设计、四层映射、generation 流程、个人视图、与团队/架构/editagent 关系、5 个决策点、control 保持 BLOCKED | agent-framework-mentor（T-0086） |
+| 2026-11-30 | v0.2：D-284 后同步——工作循环/验收改为可执行 Workflow FSM（§3.4/§4/§5/§8/§9）；D1/D2/D4/D5 确认；剩余 R1–R3；control 仍 BLOCKED | agent-framework-mentor（T-0087） |
