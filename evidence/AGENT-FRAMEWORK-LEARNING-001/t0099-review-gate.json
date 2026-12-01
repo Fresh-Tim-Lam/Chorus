@@ -1,0 +1,38 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0099",
+  "decisions": ["D-302", "D-305"],
+  "status": "implementation-approved-l5-l6-outstanding",
+  "implementation": { "commit": "f8b04d3" },
+  "gates": {
+    "pnpm test": "168 files / 1298 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; WARN 25 unchanged",
+    "shell.css": "1988 lines unchanged",
+    "team/tools.json": "v2 / 13 tools / effectiveNow false"
+  },
+  "confirmed": [
+    "AttentionItem discriminated union uses itemType, not instanceof",
+    "Notice and DecisionRequest share one parent field factory",
+    "comments aggregate into exactly one CommentBatchEvent per item",
+    "summaryRef is a bounded digest pointer and never contains comment bodies",
+    "ownerAgentId required; missing yields UNROUTED_ATTENTION and event null",
+    "owner is not guessed from audience or createdBy",
+    "drag anchor requires start/end/quote and quote matches body slice",
+    "user text and routed owner id are escaped in rendered HTML",
+    "control communication not defined"
+  ],
+  "boundaries": [
+    "object model and read-only HTML only",
+    "no persistence, routes, or DOM binding",
+    "CommentBatchEvent is produced but not delivered",
+    "product DecisionRequest is not connected to chorus/decision/v1 runtime decisions",
+    "unrouted item remains constructible; callers must inspect ownerRouting",
+    "anchor has no body-version validation",
+    "no CSS rules added; L6 point-check deferred until styles land",
+    "all-Chorus annotation extension and annotation-board fusion not done",
+    "L5/L6 not done"
+  ],
+  "next": ["adapter and delivery layer", "stylesheet and L6 point-check", "architecture graph Edge projection"]
+}
