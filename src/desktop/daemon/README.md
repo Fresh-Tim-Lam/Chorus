@@ -25,3 +25,4 @@ daemon/lifecycle 控制 API；Electron 窗口接口注入；不反向被 daemon 
 ## 文件
 
 - `daemon-session.ts`：DesktopAppOptions/startDesktopDaemon/createDaemonWatchdog
+- `protocol/README.md`：D-302 包 2 通信层（ProtocolDefinition / Channel / meta channel / D-305 工具粒度；message-only，control BLOCKED）
