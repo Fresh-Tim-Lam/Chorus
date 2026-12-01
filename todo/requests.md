@@ -293,3 +293,27 @@ Q3 实时：
 - 决策记录：`todo/decisions.md` **D-282**（由 Lead 落盘，本任务不改 decisions）；
 - 计划落点：[`todo/plan.md`](plan.md) 新增「通信边 / control 语义 / 实时口径（T-0085，D-282，2026-11-30）」：临时通信边按真实状态显示（不采用 v0.3 5 分钟保留默认）；**Agent 框架 MVP 设计=前置任务（未完成）**；**control 通信语义=BLOCKED**（不得提前定义/实现/拍板）；实时=事件驱动 + 断线重同步（不承诺固定毫秒）；
 - 不改产品代码、不改正式规格（`docs/research/agent-framework/editable-mvp-spec.md` 的 v0.4 修订为后续任务）。
+
+## 2026-12-01 Protocol / Channel / meta channel 用户原文（D-292）
+
+**来源**：[`evidence/AGENT-FRAMEWORK-LEARNING-001/protocol-meta-channel-user-original-d292.md`](../evidence/AGENT-FRAMEWORK-LEARNING-001/protocol-meta-channel-user-original-d292.md)。按用户要求“以上内容原文存起来”逐字复制 R1/R2/R3 三段 `text` block；不改写、不加工、不摘要替换。
+
+### R1 原文
+
+```text
+ProtocolDefinition注册得有开发态或者团队owner， Channel看情况处理注册，mvp版本 使用meta channel， 所有agent可以自由注册这个，发起者可以向任何允许（mvp中agent可以自行禁用协议）这个meta channel协议的agent直接通信，不需要发起建立该channel的请求事件给目的agent，直接就可以通过该channel向目的agent注入CI（ContentInput)事件， 程序设计上，这个channel只传输文本，我的原始想法(不知道是否合理）：通过这个channel传输的文本前面会拼接上“协议id 协议名称 协议规范：无。 两个想要新的通信范式agent之间可以协商新的channel协议，并且过程中由协议agent参与，三个人组成群组， 需要设计 meta group 协议， 这不是点到点，而是有一个共同群组看板，他们这时候正处于“协议设计事件”（增加、修改协议） ，当然，mvp版本可以避免复杂设计，直接用”协议设计事件“，两个agent点到点通信，按照这个事件定义的一些模式进行协议设计，  直到后面开发发现真的必要才采纳群组协议设计和专门的协议agent，  另外就是agent设计协议的时候可能会发现chorus底层不支持协议的某种操作（不支持的情况有，”只能通过agent记忆遵守规范“（我称之为”自然语言规范“，与之相对的，是我们的设计思想——”底层/框架规范“）等）， 这个时候就得  提事件，  完善协议层设计， 。 以上内容原文存起来
+```
+
+### R2 原文
+
+```text
+meta channel 发起者自己决定是否接收确认，是否接收失败，  因为确认会影响上下文，可以按需，但是失败可能得重传
+```
+
+### R3 原文
+
+```text
+Harness Contract是哪一层的，  R1门禁是什么，你得给我讲清楚
+```
+
+**说明**：原文中的空格/标点/大小写一律保留，未做任何清洗；解释、结构化或规格修订另写文件，不在本节处理。
