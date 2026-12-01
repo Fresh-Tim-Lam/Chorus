@@ -1,13 +1,13 @@
-# 自迭代 MVP 可执行规格：架构图语义 + editagent + apply 队列 + 可执行 Workflow FSM
+# 自迭代 MVP 可执行规格：Harness Contract + 架构图 + editagent + Workflow FSM + Protocol/Channel
 
-> **用途**：把 D-277 / D-279 / D-280 / D-281 / D-282 / D-283 / D-284 的拍板收敛为可执行规格：架构图/团队框架视图语义、个人框架视图、可执行工作循环/验收 Workflow FSM、`editagent` 工具契约、apply 队列/idle/generation 记忆连续性、审批/审计/回滚，以及与 D-215 的有限 supersede 关系。本文是**规格提案**，不是实现，也不是对用户术语的最终拍板。
+> **用途**：把 D-277 / D-279 / D-280 / D-281 / D-282 / D-283 / D-284 / D-285 / D-286 / D-287 / D-288 / D-289 / D-290 / D-291 的拍板收敛为可执行规格：Harness Contract、架构图/团队框架视图语义、个人框架视图、可执行 Workflow FSM、`editagent` 工具契约、apply 队列/idle/generation 记忆连续性、审批/审计/回滚、ProtocolDefinition/Channel（message-only），以及与 D-215 的有限 supersede 关系。本文是**规格提案**，不是实现，也不是对用户术语的最终拍板。
 > **目标读者**：用户（确认剩余拍板点）、Lead（排期与拆分）、product-architect / team-architect（schema 与语义 owner）、dev-implementer（后续实现者）、design-lead（只读视图）。
-> **关联文档**：[`README.md`](README.md)、[`editable-mvp-options.md`](editable-mvp-options.md)（T-0082 选项）、[`chorus-framework-gap.md`](chorus-framework-gap.md)（G1–G14）、[`dsh-harness-concepts.md`](dsh-harness-concepts.md)、[`agent-framework-mvp-design.md`](agent-framework-mvp-design.md)（单 agent 设计，D-284 后需同步修订）、[`../../../todo/decisions.md`](../../../todo/decisions.md) D-215 / D-221 / D-223 / D-230 / D-233 / D-238 / D-277 / D-278 / D-279 / D-280 / D-281 / D-282 / D-283 / D-284、[`../../design/0026-agent-workflow-tab.md`](../../design/0026-agent-workflow-tab.md)、[`../../design/0029-tool-registry.md`](../../design/0029-tool-registry.md)、[`../../../todo/plan.md`](../../../todo/plan.md) §通信边/control、[`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/)（d277/d279-d280/d281/d282/d283/d284 证据）。
-> **状态**：规格 v0.4（2026-11-30，agent-framework-mentor，T-0087）；**提议，未实现**；未改 `src/`、`tests/`、`todo/`、`decisions`、任务状态、索引。v0.1 为 T-0082 学习/选项；v0.2 为 T-0083 D-277 收敛；v0.3 合入 D-279/D-280/D-281；v0.4 合入 D-282/D-283/D-284（临时边真实状态、实时口径、D5 下钻、工作循环/验收改为可执行 Workflow FSM、D-215 有限 supersede）。历史章节不删除，变更记录 append-only。
+> **关联文档**：[`README.md`](README.md)、[`harness-state-machine-mapping.md`](harness-state-machine-mapping.md)、[`living-shell-layer-model.md`](living-shell-layer-model.md)、[`professional-terminology.md`](professional-terminology.md)、[`domain-model-draft-analysis.md`](domain-model-draft-analysis.md)、[`editable-mvp-options.md`](editable-mvp-options.md)、[`agent-framework-mvp-design.md`](agent-framework-mvp-design.md)、[`../../../todo/decisions.md`](../../../todo/decisions.md) D-215 / D-221 / D-223 / D-230 / D-233 / D-238 / D-277–D-291、[`../../design/0026-agent-workflow-tab.md`](../../design/0026-agent-workflow-tab.md)、[`../../design/0029-tool-registry.md`](../../design/0029-tool-registry.md)、[`../../../todo/plan.md`](../../../todo/plan.md) §通信边/control、[`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/)。
+> **状态**：规格 v0.6（2026-12-01，agent-framework-mentor，T-0092）；**提议，未实现**；未改 `src/`、`tests/`、`todo/`、`decisions`、任务状态、索引。v0.1 为 T-0082 学习/选项；v0.2 为 T-0083 D-277 收敛；v0.3 合入 D-279/D-280/D-281；v0.4 合入 D-282/D-283/D-284；v0.5 为 harness-first/术语边界的中间输入（未发布正文）；v0.6 合入 D-285–D-291（Harness Contract 固定但不完备、State/Definition 边界、Protocol/Channel 入 MVP、message-only、control 仍 BLOCKED）。历史章节不删除，变更记录 append-only。
 
 ## 0. 依据、范围与假设
 
-### 0.1 已拍板（D-277 / D-279 / D-280 / D-281 / D-282 / D-283 / D-284）
+### 0.1 已拍板（D-277 / D-279 / D-280 / D-281 / D-282 / D-283 / D-284 / D-285–D-291）
 
 ```text
 D-277（目标）：
@@ -46,6 +46,22 @@ D-284（D3 最终选择）：
 状态集合、转换规则、守卫、异常、权限、审计、回滚进入 MVP 语义。
 该决策仅 supersede D-215 中“工作循环/验收只读投影 / 不定义状态集合与转换 / 不冒充 FSM”的语义边界；
 D-215 对“工作流页 UI 只读”的约束仍需单独决定保留或改写，本文不自行扩大 supersede。
+
+D-285 / D-286 / D-287（范围与领域）：
+1. D-285：v0.4 的 R1–R3 用户接受默认；D-215 UI 继续只读，Workflow FSM 在后端执行。
+2. D-286：用户领域模型草案（tools / 事件任务队列 / 角色规范 / agent / protocol / channel / team）。
+3. D-287：正式化顺序 Q3 同意（Event/Queue → Protocol/Channel → RoleSpec/Team）；Q1/Q2 待继续澄清。
+
+D-288 / D-289 / D-290（harness 与术语）：
+1. D-288：单 agent harness（PENDING/REQUEST/WAIT/CALL/PROCESS、CI/TCRR/ERR、节律器、状态探针、watcher）作为 P0 运行时底座；与 Workflow FSM 分层，不合并。
+2. D-289：Q1 harness-first 同意；Q2 追问命名；Q3 提出“生命躯壳/框架封装/智能表现”层级。
+3. D-290：接受 `TurnState` / `WorkflowRunState` 内部命名；明确“State 不可直接编辑，Definition 可编辑”；Harness Contract 在 MVP 程序固定。
+
+D-291（本版核心修正）：
+1. `WorkflowDefinition` **可以定义**工作流状态/转换/守卫/异常/权限/验收；不可手改的是 `TurnState` / `WorkflowRunState` 等**运行态实例**。
+2. Harness 五状态内核 MVP **程序固定、但不声称完备**；若架构 agent 发现需要新状态，走 **ADR + 代码**，不走 `editagent`。
+3. MVP **不开放** Harness Contract / Turn scheduling rules 编辑；开放 `WorkflowDefinition` / `PersonalFrameworkDefinition`。
+4. **ProtocolDefinition / Channel 进入 MVP 必做层**（否则 Chorus 无法通信与自迭代）；Protocol MVP **只做 message**；control 通信仍 **BLOCKED**。
 ```
 
 ### 0.2 现行约束（不可绕过）
@@ -57,6 +73,8 @@ D-215 对“工作流页 UI 只读”的约束仍需单独决定保留或改写�
 - **D-230**：高风险工具在**绑定**时提审，调用时按已批准绑定放行；D-279 将具体变更审批限定为**高风险字段**，记忆卡不强制。
 - **D-233 / D-238**：per-agent 绑定权威在 `team/agent-bindings.json`；必须通过封装 writer 接口写入/审计/回滚，**不得直接改文档对象**。
 - **D-282**：临时边按真实状态（不加人工保留窗口）；实时事件驱动 + 断线重同步；control 仍 BLOCKED。
+- **D-288 / D-291（harness）**：单 agent harness 是 P0 运行时底座；五状态内核 MVP 程序固定，但**不声称完备**；升级走 ADR + 代码。
+- **D-291（Protocol/Channel）**：ProtocolDefinition/Channel 是 MVP 必做层；Protocol 只做 **message**；control 仍 BLOCKED。
 - **L13**：禁止补丁式设计/双语义；语义变更革命式替换，历史只在证据/ADR 保留。
 
 ### 0.3 本规格的假设（需用户确认，见 §F）
@@ -72,6 +90,10 @@ D-215 对“工作流页 UI 只读”的约束仍需单独决定保留或改写�
 - **A9**：个人框架视图在 **agent 页**内展示；入口 = 团队架构图成员节点下钻（D-283 D5）。
 - **A10**：工作循环/验收是**可执行 Workflow FSM**（D-284）：系统按定义推进状态，不是只要 agent 看的说明书；本文 §5.11 定义最小 schema。
 - **A11**：D-215 UI 只读条款默认保留；只有用户另行决定改写时才动 UI（§6）。
+- **A12**：`WorkflowDefinition` **可以定义**工作流状态/转换/守卫/异常/权限/验收；不可手改的是 `TurnState` / `WorkflowRunState` 等**运行态实例**（§3.5）。
+- **A13**：Harness 五状态内核 MVP **程序固定、但不声称完备**；新增/修改状态走 **ADR + 代码**，不通过 `editagent`，也不开放 Harness Contract 编辑（§2.6）。
+- **A14**：ProtocolDefinition / Channel 是 **MVP 必做层**；Protocol 只做 **message**，control 仍 BLOCKED；Channel/CommunicationEvent 投影到 Architecture Edge（§2.7）。
+- **A15**：MVP 可编辑范围 = `WorkflowDefinition` / `PersonalFrameworkDefinition`（+ RoleSpec/TeamDefinition 后续 ADR；Harness Contract 不开放）。
 
 ## 1. 结论摘要
 
@@ -85,6 +107,9 @@ D-215 对“工作流页 UI 只读”的约束仍需单独决定保留或改写�
 8. **记忆连续性（D-279）**：同一 agent 身份 + 新 generation；团队分配类 in-place 同 generation；个人组成类新 generation（记忆卡 + 有界摘要续接）；回滚 = 前向回滚。
 9. **审批**：工具绑定审批（D-230）+ **高风险字段**变更审批（approvalRef）；高风险字段包括工作循环/验收 FSM 定义；记忆卡（P2）可审计但不强制 approvalRef。
 10. **D-215 有限 supersede（D-284）**：仅“agent 个人框架工作循环/验收”的只读投影 / 不定义状态集合与转换 / 不冒充 FSM 三类语义条款被 supersede；工作流页 UI 只读、页签名、不写回/不派发等条款默认保留，需用户另行决定才改（§6）。
+11. **Harness Contract（D-288/D-291）**：单 agent turn-level harness 是 P0 运行时底座；MVP 五状态内核/调度规则程序固定、**不声称完备**；升级走 ADR+代码，不开放给 `editagent`（§2.6）。
+12. **Definition ≠ State（D-291）**：`WorkflowDefinition` 可定义状态/转换/守卫/异常/权限/验收；`TurnState`/`WorkflowRunState` 等运行态实例不可直接编辑；可编辑范围 = WorkflowDefinition/PersonalFrameworkDefinition（§3.5）。
+13. **Protocol/Channel 入 MVP（D-291）**：ProtocolDefinition（message-only）+ Channel + CommunicationEvent → Architecture Edge 是 MVP 必做层；control 仍 BLOCKED（§2.7）。
 
 ## 2. A. 团队架构图 / 团队框架视图 schema（development architecture）
 
@@ -317,6 +342,142 @@ permanent:
 - 禁止：拖拽创建/删除节点、手动画边、编辑通信、写回任何状态、把图当权限源/事实源。
 - 与 D-215 的关系：架构图是独立只读投影；不是「工作流」页，也不要求修改 D-215（§E）。
 
+### 2.6 Harness Contract（MVP 程序固定，但不完备）
+
+> D-288/D-291：单 agent turn-level harness 是运行时底座。本节只定义 **MVP 契约边界**，不是实现；五状态与调度规则**程序固定、不开放给 `editagent`**，但**不声称永远完备**。
+
+#### 2.6.1 五状态（turn-level）
+
+```text
+PENDING（本轮终态/待命，可被新事件重启）
+  → REQUEST（发送相 1）
+  → WAIT（等待相 2）
+  → CALL（执行工具） | PROCESS（处理返回）
+  → 回 PENDING
+```
+
+- 这是 **TurnState**，不是 Workflow 的 `idle`；两者分属快/慢两个时钟（§5.11.9）。
+- `REQUEST` 可展开为“发送/等待”两相；迟到 tool result 按 `toolCallId` 幂等；watcher 超时走快通道，不伪造 tool result。
+
+#### 2.6.2 事件队列分区
+
+| 分区 | 内容 | 入队规则 |
+|---|---|---|
+| 高优分区 | TCRR（工具结果）、ERR（模型/传输异常） | push 队首 |
+| CI 分区 | 正文输入（来源不限用户：前端/程序注入/外部系统/定时任务） | push 队尾，FIFO 保序 |
+
+- 调度先清高优，再按序取 CI；CI 队列可同时暴露给前端展示输入顺序。
+- 事件分类属于 **harness stream**，不是 agent 工作队列项（§3.5 / §2.7）。
+
+#### 2.6.3 调度/探针/watcher/外部适配
+
+| 组件 | MVP 契约 | 固定/不开放 |
+|---|---|---|
+| Scheduler（节律器） | 驱动“发送下一个事件”；空闲轮询；挂起/重启 | 程序固定 |
+| State Probe（状态探针） | 显式命令，可从运行态回探队列/打断；必须审计 | 命令，不是编辑 state |
+| Watcher | 工具超时快通道；默认超时；按 `toolCallId` 识别迟到结果 | 程序固定（agent 可设时长） |
+| Adapter | 模型/工具/上下文/前端/观测只被调用，不进内核 | 程序固定 |
+| Trace | 每次 transition/probe/bark/err 必写 | append-only |
+
+#### 2.6.4 固定但不完备：升级路径
+
+- MVP 的 Harness Contract **不开放编辑**；`editagent` 不能改五状态/调度规则。
+- 若架构 agent 发现需要**新增/修改状态**（例如新的失败/等待语义）：
+  1. 写 **ADR**（说明动机、状态/转换/不变量、兼容/迁移）；
+  2. 走**代码变更**与验收；
+  3. 更新本规格/实现，不通过 `editagent` 运行时热改。
+- 本文**不声称**五状态已经覆盖所有未来场景；只声称 MVP 固定这一版。
+
+### 2.7 ProtocolDefinition / Channel（MVP 必做，message-only）
+
+> D-291：Protocol/Channel 是 MVP 必做层；否则 Chorus 无法通信与自迭代。**Protocol 只做 message；control 仍 BLOCKED**（不定义动作/字段/生命周期/边语义）。
+
+#### 2.7.1 四层链路
+
+```text
+ProtocolDefinition（规则/契约）
+  → Channel（协议注册实例/管道）
+  → CommunicationEvent（一次 message 通信）
+  → Architecture Edge（图投影）
+```
+
+- ProtocolDefinition 是定义层；Channel 是运行实例（可配置）；CommunicationEvent 是事实；Edge 是投影。
+- Channel 不直接等于 Edge；Edge 由 Channel 状态与通信事件投影出来（open channel ≈ permanent edge；message event ≈ ephemeral edge）。
+- CommunicationItem（agent 队列项）可以引用 CommunicationEvent；adapter 可把 message 转成 harness CI（§3.5）。
+
+#### 2.7.2 最小字段
+
+```jsonc
+// ProtocolDefinition（message-only）
+{
+  "protocolId": "msg.basic",
+  "version": 1,
+  "name": "Basic message protocol",
+  "supportedTypes": ["message"],          // control 预留但 MVP 不启用
+  "owner": "development-team",
+  "status": "draft | active | deprecated",
+  "docsRef": "team/protocols/msg.basic.md",
+  "implementationRef": "team/protocols/msg.basic.mjs",
+  "enforcement": "registry-validated | advisory",
+  "lifecycle": {
+    "establish": "agent-registers | team-provisions",
+    "close": "explicit | participant-left | error"
+  }
+}
+
+// Channel（实例）
+{
+  "channelId": "chan-...",
+  "protocolRef": { "protocolId": "msg.basic", "version": 1 },
+  "participants": ["lead", "dev-implementer"],
+  "state": "establishing | open | closing | closed",
+  "config": {},
+  "openedAt": "RFC3339",
+  "closedAt": "RFC3339|null",
+  "closeReason": "explicit | participant-left | error | revoked"
+}
+
+// CommunicationEvent（一次 message）
+{
+  "eventId": "comm-...",
+  "category": "communication",
+  "type": "communication.message.sent | delivered | processed | failed",
+  "channelId": "chan-...",
+  "correlationId": "msg-...",
+  "from": "lead",
+  "to": "dev-implementer",
+  "payloadRef": "bounded-ref",
+  "ts": "RFC3339"
+}
+```
+
+#### 2.7.3 message 生命周期（MVP）
+
+```text
+register ProtocolDefinition（active）
+  → establish Channel（participants 校验）
+  → open
+  → message.sent
+  → message.delivered | message.processed | message.failed
+  → close Channel（显式/参与者离开/错误）
+```
+
+- 不设“关闭边保留窗口”；Channel 关闭/通信结束即按真实状态投影（D-282）。
+- 版本：`protocolRef.version` 固定；升级用新 version，不静默改已打开 Channel。
+- 文档/实现绑定：`docsRef` + `implementationRef` 必填；缺失则 registry 拒绝 active。
+- enforcement：`registry-validated` 才允许正式通信；`advisory` 仅研究/过渡。
+
+#### 2.7.4 control 边界（BLOCKED）
+
+- `supportedTypes` MVP 只允许 `message`；`control` 是**保留字**，但**不得注册/启用**，也不定义任何 control 动作、字段、生命周期、边语义。
+- control 将来仍在 ProtocolDefinition/Channel/CommunicationEvent 层，但解阻需用户明确裁决 + 新决策；本文不补。
+
+#### 2.7.5 与 D-286/D-287/harness 的一致性
+
+- D-286：Protocol → Channel → team 通信结构；本节的 ProtocolDefinition/Channel 是其正式对象。
+- D-287：CommunicationItem 是 agent 队列项；CommunicationEvent 是事实；Channel 是实例；三者不混。
+- Harness：message 可被 adapter 转成 CI 进入 turn loop；通信事件本身不是 TurnState/TCRR/ERR。
+
 ## 3. B. 个人框架视图 schema（personal framework view）
 
 > D-283 D5：个人框架视图挂在 **agent 页**内，入口 = 团队架构图 member 节点下钻；不是独立的一级页面，也不另建事实源。
@@ -416,6 +577,40 @@ permanent:
 3. 团队视图的 `members[].generation`、`architecture.nodes[].generation` 与个人视图 `identity.generation` 必须一致。
 4. 架构图的节点/边必须来自定义、运行时与通信事件；个人视图不得私自“补一个节点”。
 5. 两视图都**只读**；不提供内联编辑、不提供“点击改字段”。
+
+### 3.5 Definition vs Runtime State（D-291 澄清）
+
+> 用户问：“Definition 是否可以定义工作流状态？State 不可编辑是不是不能定义状态？”——不是。**定义层可以定义状态/转换/守卫/异常/权限/验收；不可手改的是运行态实例。**
+
+#### 3.5.1 三层可编辑性
+
+| 类别 | 对象 | 可编辑性 | 说明 |
+|---|---|---|---|
+| **Runtime observation** | `TurnState`、`WorkflowRunState`、Session、QueueItem 当前状态、Edge 当前状态、Agent runtimeStatus | **不可直接编辑** | 是“当前走到哪”的观察；只能通过执行/命令/事件变化 |
+| **Definition** | `WorkflowDefinition`（可定义状态/转换/守卫/异常/权限/验收）、`PersonalFrameworkDefinition`、`RoleSpec`、`ProtocolDefinition`、Channel 设定 | **可编辑（按 MVP 范围）** | `WorkflowDefinition` 的 states/transitions 是定义，不是运行态实例 |
+| **Behavior / projection** | 智能表现、Trace、UI 投影/架构图 | **不可直接编辑** | 行为/历史/派生显示；不能把手改投影当改事实 |
+
+- `Harness Contract` / Turn 调度规则属于定义层，但 **MVP 程序固定、不开放编辑**；升级走 ADR+代码（§2.6.4）。
+- `RoleSpec` / `TeamDefinition` 的编辑范围后续 ADR；`ProtocolDefinition`/Channel 按 §2.7 进入 MVP。
+
+#### 3.5.2 为什么 State 不可直接编辑
+
+直接改运行态 state 会：跳过 guard/transition、绕过审计（actor/evidence/approvalRef）、破坏回放、制造非法状态（例如未验收直接 completed）。正确方式：
+
+```text
+A. 改定义 → apply → 新 generation / 新 WorkflowRun / 新 Channel
+B. 显式命令触发合法 transition（cancel/pause/resume/reopen/retry/probe/close channel）
+   带权限 + 审计 + 幂等
+```
+
+- 不要直接改 JSON/数据库里的 state 字段（L13/D-238）。
+- 状态卡住用恢复命令，不是手改 state。
+
+#### 3.5.3 与 WorkflowDefinition 的关系
+
+- `WorkflowDefinition.states/transitions/guards/exceptions/permissions/acceptance` **全部是可编辑定义**（高风险字段需 approvalRef）。
+- `WorkflowRunState` 是该定义在某次 run 上的**运行态实例**；编辑定义不会改已存在 run 的状态（旧 run 钉旧版本），新 run 用新 generation/新版本（§5.11）。
+- 因此“不能改 State”与“能定义状态机”不矛盾：改的是**状态机定义**，不是当前运行实例的位置。
 
 ## 4. C. agent-facing 编辑接口：`editagent`（architecture 组）
 
@@ -950,6 +1145,36 @@ Guard（纯声明，引擎求值，未知/失败 = false，fail-closed）：
 - 状态数量上限（建议 ≤12）与 transition 上限（建议 ≤32）由实现约束；schema 校验必须拒绝未知/不可达状态（不可达告警，不静默）。
 - 自定义 state id 可以，但 kind/触发/守卫/权限必须按 schema；不能用自定义 id 绕过 acceptance/完成语义。
 
+### 5.11.9 与 Harness FSM 的嵌套契约（D-288/D-291）
+
+**两个 FSM，分属两个时钟，不合并：**
+
+| | Harness FSM（§2.6） | Workflow FSM（§5.11） |
+|---|---|---|
+| 状态类型 | `TurnState` | `WorkflowRunState` |
+| 管什么 | 一次 turn 的模型/工具循环 | 一项工作的生命周期 |
+| 时间尺度 | 快时钟（turn） | 慢时钟（可跨多个 turn） |
+| 驱动者 | harness scheduler | workflow engine |
+| 可编辑性 | 五状态/调度规则 MVP 程序固定 | `WorkflowDefinition` 可编辑（新 generation） |
+
+**嵌套**：
+
+```text
+WorkflowRun（一项工作）
+  executing / awaiting_result
+    → Harness turn #1：PENDING→REQUEST→WAIT→CALL→PROCESS→PENDING
+    → Harness turn #2：...
+  acceptance → completed
+```
+
+- 一个 WorkflowRun 可跨多个 harness turn；一个 harness turn 不包含多个 WorkflowRun。
+- Workflow `awaiting_result` ≠ harness `WAIT`：前者等工作/工具结果，后者等模型响应。
+- Workflow `acceptance` 由 workflow engine/reviewer 判；harness `PROCESS` 不判验收。
+- 协作只通过事件/命令（`turn.request`、`turn.started`、`turn.tool.result`、`turn.completed` 等，带 runId/turnId/toolCallId）；**不能互相写对方状态**。
+- 命名隔离：`HarnessState.PENDING`/`TurnState.PENDING` vs `WorkflowState.idle`；用户侧“运行循环状态 / 工作流程状态”。
+
+**与“State 不可编辑”的关系**：这里不可直接编辑的是两个 **运行态实例**；`WorkflowDefinition` 的状态/转换是可编辑定义（§3.5）。Harness 五状态内核固定但不完备，升级走 ADR+代码（§2.6.4）。
+
 ## 6. E. 与 D-215 的关系（有限 supersede）
 
 ### 6.1 D-215 被 supersede 的条款（仅限 agent 个人框架的工作循环/验收）
@@ -1021,16 +1246,19 @@ Guard（纯声明，引擎求值，未知/失败 = false，fail-closed）：
 11. 不做“保存即生效”的 watch/自动 apply。
 12. 不做双权威/双写：未完成定义权威迁移的字段不开放 apply（`POLICY_DENIED`）。
 13. 不做临时通信边的人工编辑/隐藏（边是观察事实；UI 只筛选，不改写）。
-14. MVP 只内建 `message` / `control` 两种边类型；其他类型走注册扩展，不硬编码。
+14. MVP 只内建并启用 `message` 边/协议；`control` 仅保留类型名，**不定义/不启用**（D-282/D-291）。
 15. 工作循环 FSM 不做并行分支、子 workflow、跨 agent 编排、动态生成状态、任意代码 guard（§5.11.8）。
+16. 不做 Harness Contract 的运行时编辑（五状态/调度规则程序固定；升级走 ADR+代码，§2.6.4）。
 
 ### 7.2 剩余待用户拍板问题（≤3）
 
-| # | 问题 | 为什么需要拍板 | 本 spec 的默认（若用户不另行指定） |
+| # | 问题 | 为什么需要确认 | 本 spec 的默认（若用户不另行指定） |
 |---|---|---|---|
-| R1 | **D-215 的 UI 只读条款是否继续保留？**（页签名「工作流」、只读查看/筛选/缩放+悬浮详情、不写回/不派发） | D-284 只 supersede「工作循环/验收」的语义边界；UI 条款仍需用户单独决定保留或改写。不确认会让“FSM 真执行”被误读为“工作流页可编辑” | **全部保留**；FSM 在后端执行，工作流页仍只读；若用户要改 UI，另开决策并逐条 supersede（§6.4） |
-| R2 | **工作循环 FSM 的最小状态集与验收权限是否接受本文默认？**（待命→读上下文→执行→等结果→验收→完成 + 异常态；验收由系统 criteria + reviewer 判定，agent 不能自批） | D-284 只定了“系统真执行”，未定状态集合与验收权；这决定实现边界与安全 | 接受 §5.11 最小状态集/转换/守卫/权限；自定义 state id 可保留，但不能绕过 acceptance/完成语义 |
-| R3 | **运行中 run 与定义变更的规则是否接受？**（旧 run 钉旧 WorkflowDefinition 版本；新定义走新 generation；未结束 run 时 apply 入队） | D-284 未定义“改定义时正在跑的流程怎么办”；这影响一致性/回滚 | 旧 run 继续用旧版本直到结束/取消；新 run 用新 generation；active run 结束前 apply 排队 |
+| R1 | **ProtocolDefinition / Channel 的注册权威**：谁可以注册/激活 Protocol、谁可以建 Channel？registry 放哪里？ | D-291 要求 Protocol/Channel 进 MVP，但未定 owner/注册权限；这决定通信是否可控 | 开发态/团队 owner（Lead 审批）维护 `team/protocols.json` 类 registry；agent 不能自批 active；MVP 只 message |
+| R2 | **message 生命周期的确认语义**：`sent/delivered/processed` 是否要求 ack？失败是否自动重试？参与者离开 Channel 怎么关？ | 影响“通信真实状态”与架构边/队列投影；不能伪造 delivered | `sent` 真实发出、`delivered/processed` 由真实事件确认；不伪造 ack；失败不自动重试（由调用者决定）；参与者离开 → `participant-left` 关闭 |
+| R3 | **Harness Contract 升级流程的 owner/评审**：谁提 ADR、谁批、如何验收？ | D-291 明确升级走 ADR+代码，但未定流程 owner | 架构 agent/architect 提 ADR，Lead 亲跑 R1 门禁，产品/架构 owner 批；MVP 不热改 |
+
+> **无阻塞问题**：D-291 已闭合 Q2/Q3（Protocol/Channel 入 MVP、Harness Contract 不开放编辑、control BLOCKED）；R1–R3 有默认且不阻塞设计/实现拆分。若用户接受默认，可进入设计/实现拆分；仍需 Lead/架构定：定义存储权威迁移、0029 schema R1 门禁、schema/view owner、approvalRef 载体、apply/FSM/Protocol registry 部署与故障恢复。**control 通信仍 BLOCKED**，不在 R1–R3 内。
 
 > 若 R1–R3 接受默认，则**无阻塞问题，可进入设计/实现任务拆分**（仍需 Lead/架构定：定义存储权威迁移、0029 schema R1 门禁、schema/view owner、approvalRef 载体、apply/FSM worker 部署）。**control 通信仍 BLOCKED**，不在 R1–R3 内；等用户理解单 agent 与 FSM 后由 Lead 另行提问。
 
@@ -1038,16 +1266,18 @@ Guard（纯声明，引擎求值，未知/失败 = false，fail-closed）：
 
 ```text
 S0 规格（本文）→ 用户确认 R1–R3（或接受默认）
-S1 只读架构图 + agent 页个人视图：节点/边/队列四态 + provenance + graphRevision/增量同步
-S2 `editagent` inspect/propose：schema/引用/语义校验 + diff + change 暂存 + 审计（不写运行态）
-S3 apply（T1 单字段）：idle 立即 + 非 idle 入队 + CAS + worker 消费 + 审计 + 自动回滚
-S4 apply（P1 新 generation）：seed 记忆卡+摘要 + 旧代保留 + 失败回退
-S5 Workflow FSM：最小状态机 + guard/exception/permission + run 审计 + 验收 + 失败/返工
-S6 临时通信边 instrumentation：message/control open/close 按真实状态 + 实时 delta + 断线重同步
-S7 rollback（前向回滚 + 补偿 transition）+ 高风险字段 approvalRef
+S1 Harness Contract：五状态 + CI/TCRR/ERR 分区 + scheduler/probe/watcher + trace（程序固定）
+S2 Protocol/Channel（message-only）：ProtocolDefinition registry + Channel + CommunicationEvent + Edge 投影
+S3 只读架构图 + agent 页个人视图：节点/边/队列四态 + provenance + graphRevision/增量同步
+S4 `editagent` inspect/propose：schema/引用/语义校验 + diff + change 暂存 + 审计（不写运行态）
+S5 apply（T1 单字段）：idle 立即 + 非 idle 入队 + CAS + worker 消费 + 审计 + 自动回滚
+S6 apply（P1 新 generation）：seed 记忆卡+摘要 + 旧代保留 + 失败回退
+S7 Workflow FSM：最小状态机 + guard/exception/permission + run 审计 + 验收 + 失败/返工
+S8 临时通信边 instrumentation：message open/close 按真实状态 + 实时 delta + 断线重同步（control 不启用）
+S9 rollback（前向回滚 + 补偿 transition）+ 高风险字段 approvalRef
 ```
 
-## 8. 与 D-221 / D-215 / D-230 / D-279 / D-284 的冲突核对
+## 8. 与 D-221 / D-215 / D-230 / D-279 / D-284 / D-288–D-291 的冲突核对
 
 | 决策 | 本 spec 是否冲突 | 说明 |
 |---|---|---|
@@ -1060,7 +1290,12 @@ S7 rollback（前向回滚 + 补偿 transition）+ 高风险字段 approvalRef
 | D-280/D-281（架构语义） | 不冲突 | 主图只含开发态 member 实例；边为通信（永久/临时）；图是自动推导的实时投影 |
 | D-282（通信/实时） | 不冲突 | 临时边按真实状态、无 5 分钟保留；实时事件驱动+重同步；control 仍 BLOCKED |
 | D-283（D5 下钻） | 不冲突 | 个人框架视图挂在 agent 页，从架构图 member 节点下钻 |
-| D-284（可执行工作循环） | 不冲突 | 本 spec v0.4 将其落为 Workflow FSM，并仅在其范围内有限 supersede D-215 语义 |
+| D-284（可执行工作循环） | 不冲突 | v0.6 将其落为 Workflow FSM，并仅在其范围内有限 supersede D-215 语义 |
+| D-285（v0.4 R1–R3） | 不冲突 | 已作为 v0.6 基线；D-215 UI 保留、Workflow FSM 后端执行 |
+| D-286/D-287（领域/队列） | 不冲突 | Protocol/Channel/CommunicationEvent 与带类型队列项对齐；v0.6 正式化 Protocol/Channel |
+| D-288（harness） | 不冲突 | §2.6 Harness Contract；harness 是 P0 运行时底座 |
+| D-289/D-290（层级/术语） | 不冲突 | `TurnState`/`WorkflowRunState`；Definition vs State 边界见 §3.5 |
+| D-291（本版修正） | 不冲突 | WorkflowDefinition 可定义状态；运行态不可手改；Harness 固定但不完备；Protocol/Channel 入 MVP；control BLOCKED |
 | L13（禁止双语义） | 需遵守 | 定义存储与运行时投影分离；旧字段/旧路径不得留作兼容；变更审计保留历史 |
 
 ## 变更记录
@@ -1071,3 +1306,5 @@ S7 rollback（前向回滚 + 补偿 transition）+ 高风险字段 approvalRef
 | 2026-11-30 | v0.2 | 合入 D-277 最终答复（编辑定义并应用、双视图、agent-facing 接口、idle、五类单元）；重写 A/B/C/D/E/F 与冲突表 | agent-framework-mentor（T-0083） |
 | 2026-11-30 | v0.3 | 合入 D-279/D-280/D-281：架构图语义（member 节点 + 通信边、永久/临时、实时增量事件链）、`editagent`（architecture 组）、非 idle 入队 + apply worker、高风险字段审批、D-215 只读边界与 3 个剩余问题 | agent-framework-mentor（T-0084） |
 | 2026-11-30 | v0.4 | 合入 D-282/D-283/D-284：临时边按真实状态（取消 5 分钟人工保留）、实时事件驱动+重同步、D5 架构节点下钻 agent 页；工作循环/验收升级为可执行 Workflow FSM（状态/转换/守卫/异常/权限/审计/回滚 + 最小 schema）；D-215 仅在个人工作循环/验收语义范围有限 supersede，UI 只读条款默认保留；剩余 R1–R3 | agent-framework-mentor（T-0087） |
+| 2026-12-01 | v0.5 | 中间输入（未发布正文）：D-288/D-289/D-290 的 harness-first、`TurnState`/`WorkflowRunState`、Definition vs State、专业术语/可编辑性分析；作为 v0.6 的输入，不改变 v0.4 正文 | agent-framework-mentor（T-0089–T-0091） |
+| 2026-12-01 | v0.6 | 合入 D-285–D-291：Harness Contract（五状态固定、不声称完备、升级走 ADR+代码）、Definition vs Runtime State 澄清（WorkflowDefinition 可定义状态，运行态实例不可手改）、ProtocolDefinition/Channel 入 MVP（message-only；control BLOCKED）、Protocol→Channel→CommunicationEvent→Edge、可编辑范围与 §3.5/§2.6/§2.7/§5.11.9 修订、R1–R3 更新 | agent-framework-mentor（T-0092） |
