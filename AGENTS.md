@@ -1,10 +1,10 @@
 # Chorus 开发团队契约（AGENTS.md）
 
-> **用途**：开发、维护、验收 Chorus 的团队（人 + AI）的强制契约，含 L0 可靠性规则与 L1 涌现层追加段。**不约束 Chorus 运行时里的任务团队**；任务团队契约将来另立（`mission contract`）。任何 agent 进入本仓库、任何 Lead 派发任务前必须读完本文件。
-> **当前团队事实（2026-11-19）**：开发团队（DSH 过渡）= 用户 + Lead + docs-curator（文档辅助，写域 `docs/working/`）+ dev-implementer（实现，写域 `src/`、`tests/`）+ dev-reviewer（独立评审，写域 `.chorus/reviews/`）+ **design-lead（品牌/Art Director，写域 `docs/design/brand/`）** + **visual-designer（视觉/图标，写域 `artifacts/brand/`）** + **todo-curator（需求/待办/原话留痕，写域 `todo/`、`docs/chronicle/`、`docs/working/`）** + **slow-leader（低频副手/架构与需求分析，写域 `docs/design/`、`docs/architecture/`、`docs/slow-leader/`）**；`chorus-dev` 任务团队 status=active（D-183，12 人范围见 `docs/migration/chorus-dev-2026-11-24/roster.json`）；`research/` 是计划中的研究任务团队，尚未 spawn。
+> **用途**：开发、维护、验收 Chorus 的团队（人 + AI）的强制契约，含 L0 可靠性规则与 L1 涌现层追加段。**不约束 Chorus 运行时里的任务团队**；任务团队契约将来另立（`mission contract`）。任何 agent 进入本仓库、任何执行 owner 派发任务前必须读完本文件。
+> **当前团队事实（2026-12-01）**：开发团队（DSH 过渡）= 用户 + Lead（仅人-agent 沟通；不派发/门禁/收口/架构审批）+ **team-architect（架构 leader + 执行 owner；架构审批、派发、门禁、收口、审计；规范通知用户）** + docs-curator（文档辅助，写域 `docs/working/`）+ dev-implementer（实现，写域 `src/`、`tests/`）+ dev-reviewer（独立评审，写域 `.chorus/reviews/`）+ design-lead（品牌/Art Director，写域 `docs/design/brand/`）+ visual-designer（视觉/图标，写域 `artifacts/brand/`）+ todo-curator（需求/待办/原话留痕，写域 `todo/`、`docs/chronicle/`、`docs/working/`）+ slow-leader（低频副手/架构与需求分析，写域 `docs/design/`、`docs/architecture/`、`docs/slow-leader/`）；`chorus-dev` 任务团队 status=active（D-183，12 人范围见 `docs/migration/chorus-dev-2026-11-24/roster.json`）；`research/` 是计划中的研究任务团队，尚未 spawn。宿主 Agent Teams 当前仅 Team Lead 可调 `spawn_teammate`：team-architect 提需求、Lead 代 spawn 属于宿主限制下的过渡，不代表 Lead 恢复派发/审批职责。
 > **目标读者**：项目负责人、Lead Agent、所有模块 owner、评审员、后续维护者。
 > **关联文档**：[`AGENT.md`](AGENT.md)（接入指南）、[`docs/README.md`](docs/README.md)（文档总索引）、[`.chorus/metrics.yaml`](.chorus/metrics.yaml)（指标与开关唯一事实源）、[`docs/experiments/experiment-log.md`](docs/experiments/experiment-log.md)（实验预注册）、[`docs/conventions/review-protocol.md`](docs/conventions/review-protocol.md)（评审协议）。
-> **状态**：生效中（核验于 2026-11-16）。
+> **状态**：生效中（核验于 2026-12-01）。
 
 ## 0. 优先级与编号消歧
 
@@ -14,17 +14,17 @@
 
 ---
 
-## 0.5 Lead 派发不变量（违反即返工）
+## 0.5 执行 owner 派发不变量（违反即返工）
 
 ```
 L1. spawn 前必须先建任务并声明 write_scopes；与存活成员写域重叠 ⇒ 排队，不许并行
-L2. 执行者自报 PASS 不算验收：R1 级（打包/发版/改 tag/强推/改 schema）必须 Lead 亲跑门禁并贴输出
+L2. 执行者自报 PASS 不算验收：R1 级（打包/发版/改 tag/强推/改 schema）必须由执行 owner（team-architect）亲跑门禁并贴输出
 L3. 关闭任务必须有 evidence（产物路径）；退役成员名下任务必须同轮收口，否则变幽灵 owner
-L4. 版本号与生成产物属人权限：Lead 只在人明确授权后动，且回报中披露
+L4. 版本号与生成产物属人权限：执行 owner 只在人明确授权后动，且回报中披露
 L5. 不可逆操作（删除/强推/发版/改 schema 破坏兼容）先给回滚方案再执行；发版前核对【远端】tag
 L6. "看起来成功其实没做"的路径，修法是【让失败可见】，不是"改对就完"
 L7. 对话被压缩后不凭记忆回答"还剩什么"：重查任务板 + 审计 + git log
-L8. 版本级规划必须由需求解读角色产出并写进计划文件；Lead 不得凭记忆排期
+L8. 版本级规划必须由需求解读角色产出并写进计划文件；执行 owner 不得凭记忆排期
 L9. spawn 必须【显式】传工作模式：扫一遍/跑一条命令得出结果的用 mechanical；不传 = 没做决策
 L10. 决策必须留索引：可回退决策在提交内写 `Decision:` + `Why:`；无提交的写入决策索引；
        无法指到现行条款的"发现"只能作为建议，不得直接变成检查
@@ -38,7 +38,7 @@ L13. 禁止补丁式设计：项目不做兼容式补丁，语义/结构/schema 
         历史只能在 ADR/证据/supersede 留痕中保留，不得作为现行配置继续生效；回退走显式 supersede/审计，不靠兼容层。
 ```
 
-> Chorus 当前处于 P0；已 spawn **DSH 过渡开发团队**（Lead + docs-curator + dev-implementer + dev-reviewer + design-lead + visual-designer），L1–L13 自第一个常驻成员起生效。
+> Chorus 当前处于 P0；已 spawn **DSH 过渡开发团队**（Lead + team-architect + docs-curator + dev-implementer + dev-reviewer + design-lead + visual-designer），L1–L13 自第一个常驻成员起生效。
 
 ---
 
@@ -47,17 +47,17 @@ L13. 禁止补丁式设计：项目不做兼容式补丁，语义/结构/schema 
 | 类别 | 唯一来源 | 写权限 |
 |---|---|---|
 | 边界 / 禁止行为 | [`AGENT.md`](AGENT.md) + 本文件 §0/§0.5 | 人（Agent 只读） |
-| 涌现层规则 | 本文件 §7 | 人 + Lead（Ask First） |
-| 指标定义与机制开关 | [`.chorus/metrics.yaml`](.chorus/metrics.yaml) | 指标官（改口径需 Lead 批且 `metrics_version` +1） |
-| 实验预注册与结论 | [`docs/experiments/experiment-log.md`](docs/experiments/experiment-log.md) | 实验负责人 / Lead |
+| 涌现层规则 | 本文件 §7 | 人 + team-architect（Ask First） |
+| 指标定义与机制开关 | [`.chorus/metrics.yaml`](.chorus/metrics.yaml) | 指标官（改口径需 team-architect 批且 `metrics_version` +1） |
+| 实验预注册与结论 | [`docs/experiments/experiment-log.md`](docs/experiments/experiment-log.md) | 实验负责人 / team-architect |
 | 评审流程细节 | [`docs/conventions/review-protocol.md`](docs/conventions/review-protocol.md) | 评审协调员（Ask First） |
-| 成员与生态位 | 本文件 §2 / §7.3 + 任务板成员表 | Lead |
-| 角色专属规范 | [`team/roles/`](team/roles/README.md)；运行时团队见 [`team/mission-contract.md`](team/mission-contract.md) | 各角色 owner / Lead |
-| 派发记录 | [`team/dispatch-log.jsonl`](team/dispatch-log.jsonl)（append-only） | Lead（追加） |
+| 成员与生态位 | 本文件 §2 / §7.3 + 任务板成员表 | team-architect |
+| 角色专属规范 | [`team/roles/`](team/roles/README.md)；运行时团队见 [`team/mission-contract.md`](team/mission-contract.md) | 各角色 owner / team-architect |
+| 派发记录 | [`team/dispatch-log.jsonl`](team/dispatch-log.jsonl)（append-only） | team-architect（追加） |
 | 任务板 | 共享任务系统（后续由 Chorus harness 提供） | 各 owner |
 | 计划 / 决策 / 开放问题 | [`todo/`](todo/README.md)（`plan.md`、`decisions.md`、`requests.md`） | 需求解读角色 |
 | 用户原话 | [`todo/requests.md`](todo/requests.md)（只追加） | 需求解读角色 |
-| 索引 | `arch/index.yaml`（待接入 AOCI，`--write` 生成） | Lead（合并后统一跑） |
+| 索引 | `arch/index.yaml`（待接入 AOCI，`--write` 生成） | team-architect（合并后统一跑） |
 | 架构图 | [`arch/`](arch/README.md) | 架构负责人 |
 | 版本号 | [`src/version.ts`](src/version.ts)（`package.json` 由脚本同步） | 人（`pnpm version:check` 校验） |
 | 生成产物 | `dist/**`（gitignore） | 构建脚本，**不手改** |
@@ -83,9 +83,9 @@ L13. 禁止补丁式设计：项目不做兼容式补丁，语义/结构/schema 
 
 | 角色 | 职责 | 写域（计划） | 对应生态位 |
 |---|---|---|---|
-| **Lead** | 拆解、派单、验收、发布决策、kill switch 执行 | `team/`、`todo/`、`docs/`（`docs/working/` 除外）、`.chorus/metrics/` | `lead` |
+| **Lead** | 仅人-agent 沟通、用户裁决转达；不派发、门禁、收口、架构审批 | 无写域（仅沟通） | `lead` |
 | **需求解读角色** | 读用户原话与需求，产出计划/决策/开放问题；维护 `todo/` | `todo/` | `requirements` |
-| **架构组织者 / 架构负责人** | 划分架构层次；保证本层内容与 Covenant 看板一致；维护 `arch/` | `arch/`、`docs/reference/` | `architect` |
+| **team-architect（架构 leader + 执行 owner）** | 架构设计审批与规范通知用户；派发、门禁、收口、审计；划分架构层次；保证本层内容与 Covenant 看板一致 | `team/`、`.chorus/`、`arch/`、`docs/reference/`、`docs/architecture/team/` | `architect` |
 | **混合角色（架构-开发交织）** | 最底部板块最小粒度架构人员兼职开发，同时负责该板块架构语义与实现 | `src/` | `core-dev` |
 | **开发成员** | 实现模块；遵守文件夹语义单元与 README 五段语料契约 | `src/` | `core-dev` |
 | **评审员 / 评审协调员** | 独立 verdict、盲评协调、汇总、升级 | `.chorus/reviews/` | `reviewer` |
@@ -105,15 +105,15 @@ L13. 禁止补丁式设计：项目不做兼容式补丁，语义/结构/schema 
 
 ## 3. 派发记录契约
 
-[`team/dispatch-log.jsonl`](team/dispatch-log.jsonl) 每行一条 JSON（append-only），必填字段：`ts` / `actor` / `phase` / `target` / `desc`；`phase` 取值 `spawn` / `message` / `retire` / `done` / `lead-spawn` / `lead-verdict` / `peer-mute` 等；spawn 行必带 `task` + `mode`；done 行必带 `evidence` + `verdict`。
+[`team/dispatch-log.jsonl`](team/dispatch-log.jsonl) 每行一条 JSON（append-only），必填字段：`ts` / `actor` / `phase` / `target` / `desc`；`phase` 取值 `spawn` / `message` / `retire` / `done` / `owner-spawn` / `owner-verdict` / `peer-mute` 等（`lead-spawn` / `lead-verdict` 只见于历史日志）；spawn 行必带 `task` + `mode`；done 行必带 `evidence` + `verdict`。
 
-**兜底规则**：宿主插件写入的行可能不捕获 `mode` / `task` / `evidence` / `verdict`，Lead 必须追加自己的 `lead-spawn` / `lead-verdict` 行。这两行是让不变量 L1/L3/L9 从「自报」变「机器可证」的唯一路径。
+**兜底规则**：宿主插件写入的行可能不捕获 `mode` / `task` / `evidence` / `verdict`，执行 owner（team-architect）必须追加 `owner-spawn` / `owner-verdict` 行。`lead-spawn` / `lead-verdict` 仅作为历史 phase 值保留在既有日志，不再表示现行职责。
 
-**当前状态**：Chorus harness 尚未实现审计命令；在实现前，Lead 每轮手工追加并在 `team/dispatch-log.jsonl` 留下全部派发与裁决记录。
+**当前状态**：Chorus harness 尚未实现审计命令；在实现前，执行 owner（team-architect）手工追加并在 `team/dispatch-log.jsonl` 留下全部派发与裁决记录。宿主限制下由 Lead 代写时必须标注为过渡。
 
 ---
 
-## 4. 验收阶梯（Lead 亲跑）
+## 4. 验收阶梯（执行 owner 亲跑）
 
 | 级 | 动作 | 何时必跑 | 状态记录位置 |
 |---|---|---|---|
@@ -154,10 +154,10 @@ L13. 禁止补丁式设计：项目不做兼容式补丁，语义/结构/schema 
 | 载体 | 内容 | 写入者 |
 |---|---|---|
 | [`team/memory/<member>.md`](team/memory/README.md) | 有界记忆卡：确认的事实（带证据）/ 失败路径 / 留下的坑 / 推翻的假设 | 任务完成/退役时追加 |
-| [`team/dispatch-log.jsonl`](team/dispatch-log.jsonl) | 派发与收口流水 | Lead |
+| [`team/dispatch-log.jsonl`](team/dispatch-log.jsonl) | 派发与收口流水 | team-architect |
 | [`todo/decisions.md`](todo/decisions.md) | 决策索引（含被推翻记录） | 需求解读角色 |
 | **文件夹 README（索引锚点）** | 职责 / 边界 / 依赖 / 设计取舍 / 约束——替代文件级索引 | 文件夹负责人（架构负责人或混合角色） |
-| FRAS 索引 | **模块（文件夹）级** f/r/a/s + 源哈希（AOCI，待接入） | Indexer / Lead |
+| FRAS 索引 | **模块（文件夹）级** f/r/a/s + 源哈希（AOCI，待接入） | Indexer / team-architect |
 
 **铁律**：记忆卡不是客观事实，注入时带「先验证再采信」；跨会话交接读「索引 + 文件夹 README + 决策」，不读聊天记录。
 
@@ -181,11 +181,11 @@ L13. 禁止补丁式设计：项目不做兼容式补丁，语义/结构/schema 
 
 | 机制 | 状态 | 负责人 | kill switch |
 |---|---|---|---|
-| M1 自组织认领 | `off` | Lead | `mechanisms.organisms.state: off` |
+| M1 自组织认领 | `off` | team-architect | `mechanisms.organisms.state: off` |
 | M2 群体适应度 | `measure` | 指标官 | `mechanisms.fitness.state: off`（采集停；`enforce` 另置 false） |
 | M3 痕迹 stigmergy | `off` | 痕迹管理员 | `mechanisms.stigmergy.state: off` |
 | M4 共识与互评 | `off` | 评审协调员 | `mechanisms.consensus.state: off` |
-| M5 策略更新 | `off`（`apply_mode: suggest`） | Lead | `mechanisms.policy_update.state: off` |
+| M5 策略更新 | `off`（`apply_mode: suggest`） | team-architect | `mechanisms.policy_update.state: off` |
 | M6 通信拓扑 | `off`（`preset: hub`） | 拓扑官 | `mechanisms.topology.state: off`（行为回落 hub） |
 
 ### 7.3 生态位与自组织（M1，默认 off）
@@ -194,9 +194,9 @@ L13. 禁止补丁式设计：项目不做兼容式补丁，语义/结构/schema 
 
 | 生态位 | 角色 | 领域 | 写域前缀 | 在飞上限 |
 |---|---|---|---|---|
-| `lead` | Lead | `coordination` | `team/`、`todo/`、`docs/`（`docs/working/` 除外）、`.chorus/metrics/` | 3 |
+| `lead` | Lead | `coordination` | 无写域（仅人-agent 沟通） | 0 |
 | `requirements` | 需求解读 | `requirements` | `todo/` | 2 |
-| `architect` | 架构组织者 / 架构负责人 | `architecture` | `arch/`、`docs/reference/` | 2 |
+| `architect` | team-architect / 架构 leader + 执行 owner | `architecture` | `team/`、`.chorus/`、`arch/`、`docs/reference/`、`docs/architecture/team/` | 3 |
 | `core-dev` | 混合角色 / 开发成员 | `core` | `src/` | 2 |
 | `reviewer` | 评审员 / 评审协调员 | `review` | `.chorus/reviews/` | 2 |
 | `support` | 辅助（指标官 / 痕迹管理员 / 拓扑官轮值） | `ops` | `scripts/`、`.chorus/traces/`、`benchmarks/` | 2 |
@@ -204,9 +204,9 @@ L13. 禁止补丁式设计：项目不做兼容式补丁，语义/结构/schema 
 - 认领唯一路径：读就绪任务 → 域匹配 → 写域不重叠 → CAS `claim`（revision 冲突就重读）→ 记录事件；
 - **前提**：任务建时留 `unassigned_reason`（不指派）或先由 owner release，成员才有可认领任务；对已指派任务 `claim` 的 CAS 行为**需实测确认**；
 - 跨域必须声明 borrow（为何非你不可 / 对 home 域影响 / 回归计划），完成时写 return_notes；
-- 已认领任务超过 `stale_sla_minutes`（30）无事件心跳 ⇒ Lead 释放并留 warning 痕迹；
-- 就绪任务超过 `stale_sla_minutes` 无人认领 ⇒ Lead 拆分 / 改域 / 指派；
-- 局部自治：A0/A1 允许；A2/A3 为 experimental，扩域需 Lead + 人类确认。
+- 已认领任务超过 `stale_sla_minutes`（30）无事件心跳 ⇒ team-architect 释放并留 warning 痕迹；
+- 就绪任务超过 `stale_sla_minutes` 无人认领 ⇒ team-architect 拆分 / 改域 / 指派；
+- 局部自治：A0/A1 允许；A2/A3 为 experimental，扩域需 team-architect + 人类确认。
 
 ### 7.4 适应度口径（M2，默认只测不奖）
 
@@ -232,22 +232,22 @@ L13. 禁止补丁式设计：项目不做兼容式补丁，语义/结构/schema 
 |---|---|---|---|
 | R0 | 0 | 否 | 自查记录 |
 | R1 | 1 | 是 | 检查单全项 |
-| R2 | 2（不同上下文） | 是 | 争议 Lead 裁决 + 人类确认 |
+| R2 | 2（不同上下文） | 是 | 争议 team-architect 裁决 + 人类确认 |
 | R3 | — | — | 走 L0 单向门 |
 
 - 独立 = 彼此不看结论；同一评审员 / 同一 agent 只计 1 票（DSH 无法验证模型多样性，不把「不同模型」当硬门槛；跨组 + 去署名 + 独立书写是主要隔离手段）；
 - 评审 payload 去除作者身份；verdict 先写后揭；
 - 检查单与 verdict 格式见 `docs/conventions/review-protocol.md`；
 - 禁止自评、同一对成员互评 ≥3 次、评审前私下对齐；
-- verdict：`approve / request-changes / block`；分歧升级：作者回应 → 换人复审 → Lead 裁决 → R2+ 人类确认；
-- **M4 只替代 Lead 初验**；不替代验收阶梯（**验收 L0–L6**，尤其 L6 人验）与 R1 门禁亲跑。评审通过 ≠ 验收通过。
+- verdict：`approve / request-changes / block`；分歧升级：作者回应 → 换人复审 → team-architect 裁决 → R2+ 人类确认；
+- **M4 只替代 team-architect 初验**；不替代验收阶梯（**验收 L0–L6**，尤其 L6 人验）与 R1 门禁亲跑。评审通过 ≠ 验收通过。
 
 ### 7.7 通信拓扑（M6，默认 off / 行为 = hub）
 
-- 默认全部协调经 Lead，跨组消息必须经 Lead；
+- 默认全部协调经 team-architect，跨组消息必须经 team-architect；
 - 组内 peer 直连仅在实验任务类上启用，且须留痕；
 - 消息预算：R1 ≤ 6 条/任务；同一决定转述 ≤ 1 次；
-- 升级路径：owner → 领域 owner → Lead → 人类；R2+ 才允许直接升级人类。
+- 升级路径：owner → 领域 owner → team-architect → 人类；R2+ 才允许直接升级人类。
 
 ### 7.8 策略更新（M5，默认 off）
 
@@ -290,3 +290,4 @@ L13. 禁止补丁式设计：项目不做兼容式补丁，语义/结构/schema 
 |---|---|---|---|
 | 2026-11-16 | v0 | 初始化：L0 团队契约 + L1 涌现层追加段（M2=measure，其余 off，基线留空） | Lead |
 | 2026-11-27 | v0.1 | 新增不变量 L13：禁止补丁式设计，语义/结构/schema 变更一律革命式替换；同步 L1–L13 引用 | Lead |
+| 2026-12-01 | v0.2 | Lead 只做人-agent 沟通；team-architect 成为架构 leader + 执行 owner，负责派发、门禁、收口、审计、规范通知；宿主受限代 spawn 标为过渡；生态位 lead 写域归零、architect 接管执行写域与在飞上限 | 用户授权，Lead 执行替换 |
