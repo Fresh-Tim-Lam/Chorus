@@ -1,9 +1,9 @@
-# 自迭代 MVP 可执行规格：Harness Contract + 架构图 + editagent + Workflow FSM + Protocol/Channel
+# 自迭代 MVP 可执行规格：Harness Contract + 架构图 + editagent + Workflow FSM + Protocol/Channel + 治理/通知
 
-> **用途**：把 D-277 / D-279 / D-280 / D-281 / D-282 / D-283 / D-284 / D-285 / D-286 / D-287 / D-288 / D-289 / D-290 / D-291 的拍板收敛为可执行规格：Harness Contract、架构图/团队框架视图语义、个人框架视图、可执行 Workflow FSM、`editagent` 工具契约、apply 队列/idle/generation 记忆连续性、审批/审计/回滚、ProtocolDefinition/Channel（message-only），以及与 D-215 的有限 supersede 关系。本文是**规格提案**，不是实现，也不是对用户术语的最终拍板。
-> **目标读者**：用户（确认剩余拍板点）、Lead（排期与拆分）、product-architect / team-architect（schema 与语义 owner）、dev-implementer（后续实现者）、design-lead（只读视图）。
-> **关联文档**：[`README.md`](README.md)、[`harness-state-machine-mapping.md`](harness-state-machine-mapping.md)、[`living-shell-layer-model.md`](living-shell-layer-model.md)、[`professional-terminology.md`](professional-terminology.md)、[`domain-model-draft-analysis.md`](domain-model-draft-analysis.md)、[`editable-mvp-options.md`](editable-mvp-options.md)、[`agent-framework-mvp-design.md`](agent-framework-mvp-design.md)、[`../../../todo/decisions.md`](../../../todo/decisions.md) D-215 / D-221 / D-223 / D-230 / D-233 / D-238 / D-277–D-291、[`../../design/0026-agent-workflow-tab.md`](../../design/0026-agent-workflow-tab.md)、[`../../design/0029-tool-registry.md`](../../design/0029-tool-registry.md)、[`../../../todo/plan.md`](../../../todo/plan.md) §通信边/control、[`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/)。
-> **状态**：规格 v0.6（2026-12-01，agent-framework-mentor，T-0092）；**提议，未实现**；未改 `src/`、`tests/`、`todo/`、`decisions`、任务状态、索引。v0.1 为 T-0082 学习/选项；v0.2 为 T-0083 D-277 收敛；v0.3 合入 D-279/D-280/D-281；v0.4 合入 D-282/D-283/D-284；v0.5 为 harness-first/术语边界的中间输入（未发布正文）；v0.6 合入 D-285–D-291（Harness Contract 固定但不完备、State/Definition 边界、Protocol/Channel 入 MVP、message-only、control 仍 BLOCKED）。历史章节不删除，变更记录 append-only。
+> **用途**：把 D-277–D-300 的拍板收敛为可执行规格：Harness Contract、架构图/团队框架视图语义、个人框架视图、可执行 Workflow FSM、`editagent` 工具契约、apply 队列/idle/generation 记忆连续性、审批/审计/回滚、ProtocolDefinition/Channel（message-only，含 meta channel）、治理角色/通知/拍板/comment/热改名，以及与 D-215 的有限 supersede 关系。本文是**规格提案**，不是实现，也不是对用户术语的最终拍板。
+> **目标读者**：用户（确认剩余拍板点）、Lead（人-agent 沟通/转达）、team-architect（架构 leader/审批）、product-architect / dev-implementer（schema/实现）、design-lead（通知/拍板/视图）。
+> **关联文档**：[`README.md`](README.md)、[`harness-state-machine-mapping.md`](harness-state-machine-mapping.md)、[`living-shell-layer-model.md`](living-shell-layer-model.md)、[`professional-terminology.md`](professional-terminology.md)、[`domain-model-draft-analysis.md`](domain-model-draft-analysis.md)、[`editable-mvp-options.md`](editable-mvp-options.md)、[`agent-framework-mvp-design.md`](agent-framework-mvp-design.md)、[`../../../todo/decisions.md`](../../../todo/decisions.md) D-215 / D-221 / D-223 / D-230 / D-233 / D-238 / D-277–D-300、[`../../design/0026-agent-workflow-tab.md`](../../design/0026-agent-workflow-tab.md)、[`../../design/0029-tool-registry.md`](../../design/0029-tool-registry.md)、[`../../../todo/requests.md`](../../../todo/requests.md)、[`../../../todo/plan.md`](../../../todo/plan.md) §通信边/control、[`../../../evidence/AGENT-FRAMEWORK-LEARNING-001/`](../../../evidence/AGENT-FRAMEWORK-LEARNING-001/)。
+> **状态**：规格 v0.7（2026-12-01，agent-framework-mentor，T-0095）；**提议，未实现**；未改 `src/`、`tests/`、`todo/`、`decisions`、任务状态、索引。v0.1 为 T-0082 学习/选项；v0.2 为 T-0083 D-277 收敛；v0.3 合入 D-279/D-280/D-281；v0.4 合入 D-282/D-283/D-284；v0.5 为 harness-first/术语边界中间输入（未发布正文）；v0.6 合入 D-285–D-291；v0.7 合入 D-292–D-300（meta channel、治理角色、通知/拍板/comment、热改名）。历史章节不删除，变更记录 append-only。
 
 ## 0. 依据、范围与假设
 
@@ -62,6 +62,25 @@ D-291（本版核心修正）：
 2. Harness 五状态内核 MVP **程序固定、但不声称完备**；若架构 agent 发现需要新状态，走 **ADR + 代码**，不走 `editagent`。
 3. MVP **不开放** Harness Contract / Turn scheduling rules 编辑；开放 `WorkflowDefinition` / `PersonalFrameworkDefinition`。
 4. **ProtocolDefinition / Channel 进入 MVP 必做层**（否则 Chorus 无法通信与自迭代）；Protocol MVP **只做 message**；control 通信仍 **BLOCKED**。
+
+D-292（Protocol/meta channel 用户原文）：
+1. ProtocolDefinition 由开发态/团队 owner 注册；Channel 看情况注册。
+2. MVP 使用 **meta channel**：所有 agent 可自由注册；发起者不需先发建立 channel 请求，可直接向允许该协议的 agent 注入 CI（ContentInput）事件；channel 只传文本。
+3. 可选文本前缀含协议 id/名称/规范；协议设计事件 MVP 先点到点，群组/协议 agent 后续。
+4. 区分“自然语言规范”（只能靠 agent 记忆遵守）与“底层/框架规范”；发现底层不支持时提事件完善协议层。
+5. R2：meta channel 发起者自行决定是否接收确认/失败；确认影响上下文可按需；失败可能需要重传。
+
+D-293–D-298（治理/通知/comment/热改名）：
+1. D-293：Lead 只做人-agent 沟通；架构设计审批交架构团队 leader；架构 leader 须规范通知用户。
+2. D-294：通知/拍板同一父类对象的不同子类，UI 各自设计但复用；MVP 文本通知；用户可 comment、拖拽选字 comment。
+3. D-297：一个通知/拍板内 comments 聚合注册成**一个事件**，分发给对应 owner；MVP 只做通知/拍板。
+4. D-298：agent name = display name，可热改；稳定 `agentId` 不变；历史按 id 追溯。
+
+D-299–D-300（治理最终裁决）：
+1. 当前开发 Lead 也只做人-agent 沟通；**执行 owner 另设**（是谁仍待用户裁决，本文不指定）。
+2. 架构 leader = team-architect；当前宿主 `spawn_teammate` 仅 Team Lead 可调，故“team-architect 提需求、Lead 代 spawn”是**宿主限制下的过渡**，不代表 Lead 恢复派发/审批/收口职责。
+3. Chorus 产品 MVP 目标：agent 可自由招募，不必经过 Lead。
+4. agent `displayName` 热改、`agentId` 稳定、历史按 id。
 ```
 
 ### 0.2 现行约束（不可绕过）
@@ -75,6 +94,8 @@ D-291（本版核心修正）：
 - **D-282**：临时边按真实状态（不加人工保留窗口）；实时事件驱动 + 断线重同步；control 仍 BLOCKED。
 - **D-288 / D-291（harness）**：单 agent harness 是 P0 运行时底座；五状态内核 MVP 程序固定，但**不声称完备**；升级走 ADR + 代码。
 - **D-291（Protocol/Channel）**：ProtocolDefinition/Channel 是 MVP 必做层；Protocol 只做 **message**；control 仍 BLOCKED。
+- **D-292（meta channel）**：ProtocolDefinition 由开发态/团队 owner 注册；Channel 看情况注册；meta channel 所有 agent 可自由注册；发起者可直接注入 CI，不需建立请求事件；channel 只传文本；control 不注册/不启用。
+- **D-293–D-300（治理）**：Lead 只做人-agent 沟通；架构审批交 team-architect；执行 owner 另设（待裁决）；当前宿主 spawn 仅 Team Lead 可调，代 spawn 是过渡；通知/拍板父类对象+子类；comment 聚合为一个事件分发；displayName 热改、agentId 稳定、历史按 id。
 - **L13**：禁止补丁式设计/双语义；语义变更革命式替换，历史只在证据/ADR 保留。
 
 ### 0.3 本规格的假设（需用户确认，见 §F）
@@ -94,6 +115,12 @@ D-291（本版核心修正）：
 - **A13**：Harness 五状态内核 MVP **程序固定、但不声称完备**；新增/修改状态走 **ADR + 代码**，不通过 `editagent`，也不开放 Harness Contract 编辑（§2.6）。
 - **A14**：ProtocolDefinition / Channel 是 **MVP 必做层**；Protocol 只做 **message**，control 仍 BLOCKED；Channel/CommunicationEvent 投影到 Architecture Edge（§2.7）。
 - **A15**：MVP 可编辑范围 = `WorkflowDefinition` / `PersonalFrameworkDefinition`（+ RoleSpec/TeamDefinition 后续 ADR；Harness Contract 不开放）。
+- **A16**：meta channel 是 MVP 的 message-only 通信简化：所有 agent 可自由注册；发起者直接向允许该协议的 agent 注入 CI；不先发建立请求事件；channel 只传文本；可选文本前缀含协议 id/名称/规范（§2.8）。
+- **A17**：协议设计事件 MVP 先点到点；“协议 agent / meta group”不进入 MVP，后续按需 ADR（§2.8）。
+- **A18**：Lead 只做人-agent 沟通；架构设计审批归 team-architect（架构 leader），且须规范通知用户；执行 owner 另设（待裁决，§9）。
+- **A19**：通知/拍板是同一父类对象的不同子类；MVP 文本通知；comment 聚合为一个事件分发给对应 owner；拖拽选字 comment 进入 MVP（§9.2）。
+- **A20**：agent `displayName` 可热改，稳定 `agentId` 不变，历史/路由按 id 追溯（§9.3）。
+- **A21**：当前宿主 `spawn_teammate` 仅 Team Lead 可调；team-architect 提需求、Lead 代 spawn 是过渡，不代表 Lead 恢复派发/审批/收口（§9.1）。
 
 ## 1. 结论摘要
 
@@ -110,6 +137,9 @@ D-291（本版核心修正）：
 11. **Harness Contract（D-288/D-291）**：单 agent turn-level harness 是 P0 运行时底座；MVP 五状态内核/调度规则程序固定、**不声称完备**；升级走 ADR+代码，不开放给 `editagent`（§2.6）。
 12. **Definition ≠ State（D-291）**：`WorkflowDefinition` 可定义状态/转换/守卫/异常/权限/验收；`TurnState`/`WorkflowRunState` 等运行态实例不可直接编辑；可编辑范围 = WorkflowDefinition/PersonalFrameworkDefinition（§3.5）。
 13. **Protocol/Channel 入 MVP（D-291）**：ProtocolDefinition（message-only）+ Channel + CommunicationEvent → Architecture Edge 是 MVP 必做层；control 仍 BLOCKED（§2.7）。
+14. **Meta Channel（D-292）**：所有 agent 可自由注册；发起者直接向允许该协议的 agent 注入 CI，不需建立请求事件；只传文本；可选协议前缀；ack/failure 由发起者按需；control 不注册/不启用（§2.8）。
+15. **治理（D-293–D-300）**：Lead 只做人-agent 沟通；架构审批归 team-architect；执行 owner 另设（待裁决）；当前宿主 spawn 仅 Lead 可调，代 spawn 是过渡；产品目标是 agent 自由招募（§9.1）。
+16. **通知/拍板/热改名（D-294–D-300）**：通知/拍板同父类不同子类；MVP 文本通知+comment/拖拽选字；comments 聚合为一个事件分发 owner；displayName 热改、agentId 稳定、历史按 id（§9.2/§9.3）。
 
 ## 2. A. 团队架构图 / 团队框架视图 schema（development architecture）
 
@@ -477,6 +507,77 @@ register ProtocolDefinition（active）
 - D-286：Protocol → Channel → team 通信结构；本节的 ProtocolDefinition/Channel 是其正式对象。
 - D-287：CommunicationItem 是 agent 队列项；CommunicationEvent 是事实；Channel 是实例；三者不混。
 - Harness：message 可被 adapter 转成 CI 进入 turn loop；通信事件本身不是 TurnState/TCRR/ERR。
+
+### 2.8 Meta Channel（MVP message-only 简化，D-292）
+
+> D-292 用户原文已保存于 evidence；本节是**规格化解释**，不是改写原文。meta channel 是 MVP 的 message-only 简化，**不是**群组协议/协议 agent。
+
+#### 2.8.1 注册与参与
+
+| 对象 | MVP 规则 |
+|---|---|
+| ProtocolDefinition | 由**开发态或团队 owner** 注册；`supportedTypes=["message"]`；版本/文档/实现绑定（§2.7） |
+| Channel | **看情况注册**：普通 Channel 可按需建立；meta channel 不要求目标先接受“建立请求” |
+| meta channel | 所有 agent 可自由注册；agent 可**自行禁用**某协议（禁用后不接收注入） |
+| 群组/协议 agent | **不进 MVP**；后续按需 ADR |
+
+- meta channel 不要求发起者先发 `channel.establish.request` 给目标；目标只需“允许该协议且未禁用”。
+- 不建立“双方接受的通道”语义；MVP 用共享协议 + 注入 CI 简化。
+
+#### 2.8.2 直接注入 CI
+
+```text
+发起者 → ProtocolDefinition（message/meta）
+        → meta channel 消息（只文本）
+        → adapter 将文本注入目标 agent 的 CI（ContentInput）
+        → 目标 harness 在下一次 turn 处理
+```
+
+- **不先建立 channel 请求事件**；直接注入 CI。
+- channel **只传文本**；不传工具调用、二进制、结构化控制指令。
+- 可选文本前缀（用户原始设想）：
+
+```text
+协议id 协议名称 协议规范：无。
+<正文>
+```
+
+- 前缀是**可选**，用于让目标 agent 识别协议；实现应优先用结构化字段（`protocolRef`/`channelId`），文本前缀仅作兼容/可读展示。
+- 仍记录 `CommunicationEvent`（`communication.message.sent`）用于 trace/审计；它是通信事实，不是 harness TCRR/ERR。
+
+#### 2.8.3 协议设计事件（MVP 点到点）
+
+```text
+agent A ↔ agent B 点到点协商协议定义
+  → 产生“协议设计事件”（proposal/comment/accept/reject）
+  → 需要时提事件给开发态/团队 owner 注册/完善 ProtocolDefinition
+```
+
+- MVP 不做“协议 agent 参与的群组协议设计”，也不做 meta group 看板；后续按需。
+- 协议设计事件是**message 类**（文本），不是 control；control 不注册/不启用。
+
+#### 2.8.4 自然语言规范 vs 底层/框架规范
+
+| 类型 | 含义 | MVP 处理 |
+|---|---|---|
+| **自然语言规范** | 只能靠 agent 记忆/理解遵守的规范（如“收到后要回复确认”） | 记录为协议文档；不声称框架强制执行；agent 可违反 |
+| **底层/框架规范** | 由 Chorus 代码/FSM/registry 强制执行的规范 | 可验证/可审计；发现不支持时提事件完善协议层 |
+
+- 当 agent 发现 Chorus 底层**不支持**某种协议操作（例如需要框架级确认/重传，但只有自然语言规范）：
+  - 提**协议层完善事件**（给 owner），走 ADR/代码，不假装已支持。
+- 不允许把自然语言规范冒充“已实现的框架规范”。
+
+#### 2.8.5 R2：确认/失败由发起者决定
+
+- meta channel 发起者**自行决定**是否接收确认（ack）或失败通知；
+- 确认会进入发起者上下文，**按需**启用；不默认强制 ack；
+- 失败可能需要**重传**；重传由发起者/调用方决定，不自动无限重试；
+- 不伪造 `delivered/processed`；没有真实确认事件就保持 `sent` 或 `unknown`。
+
+#### 2.8.6 control 边界（BLOCKED）
+
+- meta channel 只支持 **message/文本**；`control` 是保留字，**不注册、不启用**。
+- 不定义 control 的动作/字段/生命周期/边语义；不把 meta channel 注入当 control。
 
 ## 3. B. 个人框架视图 schema（personal framework view）
 
@@ -1249,18 +1350,19 @@ WorkflowRun（一项工作）
 14. MVP 只内建并启用 `message` 边/协议；`control` 仅保留类型名，**不定义/不启用**（D-282/D-291）。
 15. 工作循环 FSM 不做并行分支、子 workflow、跨 agent 编排、动态生成状态、任意代码 guard（§5.11.8）。
 16. 不做 Harness Contract 的运行时编辑（五状态/调度规则程序固定；升级走 ADR+代码，§2.6.4）。
+17. MVP 不做全 Chorus 的批注/comment，只做通知/拍板（D-294/D-297）；后续扩展另立规格。
+18. 不做协议 agent / meta group 群组协议设计；MVP 先点到点协议设计事件（§2.8.3）。
+19. 当前宿主下不做“agent 自由招募”实现；产品 MVP 目标是自由招募（D-300），但当前以 Lead 代 spawn 过渡（§9.1）。
 
 ### 7.2 剩余待用户拍板问题（≤3）
 
 | # | 问题 | 为什么需要确认 | 本 spec 的默认（若用户不另行指定） |
 |---|---|---|---|
-| R1 | **ProtocolDefinition / Channel 的注册权威**：谁可以注册/激活 Protocol、谁可以建 Channel？registry 放哪里？ | D-291 要求 Protocol/Channel 进 MVP，但未定 owner/注册权限；这决定通信是否可控 | 开发态/团队 owner（Lead 审批）维护 `team/protocols.json` 类 registry；agent 不能自批 active；MVP 只 message |
-| R2 | **message 生命周期的确认语义**：`sent/delivered/processed` 是否要求 ack？失败是否自动重试？参与者离开 Channel 怎么关？ | 影响“通信真实状态”与架构边/队列投影；不能伪造 delivered | `sent` 真实发出、`delivered/processed` 由真实事件确认；不伪造 ack；失败不自动重试（由调用者决定）；参与者离开 → `participant-left` 关闭 |
-| R3 | **Harness Contract 升级流程的 owner/评审**：谁提 ADR、谁批、如何验收？ | D-291 明确升级走 ADR+代码，但未定流程 owner | 架构 agent/architect 提 ADR，Lead 亲跑 R1 门禁，产品/架构 owner 批；MVP 不热改 |
+| R1 | **执行 owner 是谁？**（派发/门禁/收口/审计落盘从 Lead 移出后） | D-299 已定 Lead 只做沟通，但执行 owner 未指定；不指定则 AGENTS.md/任务流程无法同步，当前开发会悬空 | **本文不指定**；需用户裁决。产品规格实现可先拆分，但当前开发契约/派发/门禁不得在未指定 owner 时改 |
+| R2 | **架构 leader 的“规范通知用户”落在哪里？**（AGENTS / 架构团队文档 / Chorus 通知模块 / 全部） | D-293 要求 team-architect 规范通知，但未定承载；影响通知/拍板模块的范围 | 先落 **Chorus 通知/拍板模块**（产品内），AGENTS/架构文档同步为后续契约修订 |
+| R3 | **通知/拍板 comment 的 owner 路由与拖拽锚点**：`ownerAgentId` 必填、未填标 `UNROUTED_ATTENTION`；拖拽选区用 `start/end/quote` 是否接受？ | D-297 要求 comment 聚合成一个事件分发给 owner，但未定缺失 owner 的处理与最小锚点模型 | `ownerAgentId` 必填；缺失不猜、标未路由；锚点 `start/end/quote`（纯文本） |
 
-> **无阻塞问题**：D-291 已闭合 Q2/Q3（Protocol/Channel 入 MVP、Harness Contract 不开放编辑、control BLOCKED）；R1–R3 有默认且不阻塞设计/实现拆分。若用户接受默认，可进入设计/实现拆分；仍需 Lead/架构定：定义存储权威迁移、0029 schema R1 门禁、schema/view owner、approvalRef 载体、apply/FSM/Protocol registry 部署与故障恢复。**control 通信仍 BLOCKED**，不在 R1–R3 内。
-
-> 若 R1–R3 接受默认，则**无阻塞问题，可进入设计/实现任务拆分**（仍需 Lead/架构定：定义存储权威迁移、0029 schema R1 门禁、schema/view owner、approvalRef 载体、apply/FSM worker 部署）。**control 通信仍 BLOCKED**，不在 R1–R3 内；等用户理解单 agent 与 FSM 后由 Lead 另行提问。
+> **无阻塞问题，可进入设计/实现拆分**（R1 影响当前开发契约，不影响产品规格拆分；R2/R3 有默认）。仍需 Lead/架构定：定义存储权威迁移、0029 schema R1 门禁、schema/view owner、approvalRef 载体、apply/FSM/Protocol registry/通知模块部署与故障恢复。**control 通信仍 BLOCKED**，不在 R1–R3 内。
 
 ### 7.3 交付给下游的验收切片（建议，不是排期）
 
@@ -1277,7 +1379,7 @@ S8 临时通信边 instrumentation：message open/close 按真实状态 + 实时
 S9 rollback（前向回滚 + 补偿 transition）+ 高风险字段 approvalRef
 ```
 
-## 8. 与 D-221 / D-215 / D-230 / D-279 / D-284 / D-288–D-291 的冲突核对
+## 8. 与 D-221 / D-215 / D-230 / D-279 / D-284 / D-288–D-300 的冲突核对
 
 | 决策 | 本 spec 是否冲突 | 说明 |
 |---|---|---|
@@ -1296,9 +1398,112 @@ S9 rollback（前向回滚 + 补偿 transition）+ 高风险字段 approvalRef
 | D-288（harness） | 不冲突 | §2.6 Harness Contract；harness 是 P0 运行时底座 |
 | D-289/D-290（层级/术语） | 不冲突 | `TurnState`/`WorkflowRunState`；Definition vs State 边界见 §3.5 |
 | D-291（本版修正） | 不冲突 | WorkflowDefinition 可定义状态；运行态不可手改；Harness 固定但不完备；Protocol/Channel 入 MVP；control BLOCKED |
+| D-292（meta channel） | 不冲突 | Protocol owner 注册；meta channel 所有 agent 可注册；直接注入 CI；文本-only；可选前缀；ack/failure 发起者决定；control 不注册 |
+| D-293–D-298（治理/通知） | **待正式化** | Lead 只沟通、架构审批交 team-architect、通知/拍板父类子类、comment 聚合一个事件、displayName 热改；AGENTS/角色表待同步 |
+| D-299–D-300（执行 owner/招募） | **待用户裁决** | Lead 只沟通；执行 owner 未指定；当前宿主 spawn 仅 Lead 可用，代 spawn 是过渡；产品目标是自由招募 |
 | L13（禁止双语义） | 需遵守 | 定义存储与运行时投影分离；旧字段/旧路径不得留作兼容；变更审计保留历史 |
 
-## 变更记录
+## 9. G. 治理角色、通知/拍板与热改名（D-293–D-300）
+
+> 本节只定义 MVP 语义与边界，不改 `AGENTS.md`/角色表（D-295/D-299 明确：契约待改）；执行 owner 未指定。
+
+### 9.1 治理角色（方向已定，正式契约待改）
+
+| 角色 | MVP 方向 | 不负责 |
+|---|---|---|
+| **Lead** | 只做**人-agent 沟通**（转达、澄清、用户交互） | 不再做派发、门禁亲跑、任务收口、架构设计审批（D-299） |
+| **team-architect（架构 leader）** | 架构设计审批；须**规范通知用户**；可提招募需求 | 当前宿主不能自行 spawn（见下） |
+| **执行 owner（待设）** | 派发/门禁/收口/审计落盘（待用户裁决具体是谁，本文不指定） | 不替 Lead 做人-agent 沟通 |
+
+**宿主限制与过渡**：
+
+- 当前 Agent Teams 宿主**只有 Team Lead 可调 `spawn_teammate`**。
+- 因此 MVP 当前阶段：**team-architect 提招募需求 → 当前 Lead 代 spawn**；
+- 这是**宿主限制下的过渡**，不代表 Lead 恢复派发/审批/收口职责；
+- Chorus 产品 MVP 目标：**agent 可自由招募，不必经过 Lead**（后续实现/权限设计）。
+
+**架构审批与通知**：
+
+- 架构设计审批归 **team-architect**；Lead 不审批架构。
+- team-architect 必须“规范适当地通知用户”；通知的承载位置（AGENTS / 架构团队文档 / Chorus 通知模块）**待定**（见 §7.2 R1）。
+- 当前 `AGENTS.md` 仍写 Lead 派发/门禁/审批，与实际方向冲突；**不在本规格自行改契约**，需后续任务同步（D-295/D-299）。
+
+### 9.2 通知/拍板/comment（D-294/D-297）
+
+#### 9.2.1 对象模型
+
+```text
+AttentionItem（父类，一个通知或拍板）
+  ├── Notice（通知子类）
+  └── DecisionRequest（拍板子类）
+
+AttentionItem {
+  itemId, itemType: "notice" | "decision",
+  title, bodyText, createdAt, createdBy,
+  audience, ownerAgentId,          // owner 用于 comment 事件路由；MVP 必填
+  status: "open" | "acknowledged" | "resolved" | "closed",
+  comments: Comment[],
+  linkedRefs: []
+}
+
+Comment {
+  commentId, itemId, author, bodyText, createdAt,
+  anchor: null | { start, end, quote }   // 拖拽选字范围；MVP 纯文本
+}
+```
+
+- 通知/拍板是**同一父类对象的不同子类**；UI 各自设计但复用父类视图/组件（D-297）。
+- MVP 通知形式 = **文本**；拍板也以文本为主，可带最小选项（approve/reject/request-changes）与结果。
+- 用户可 comment；可**拖拽选择文字**后 comment；锚点存 `start/end/quote`，quote 用于校验/展示，不存富文本。
+
+#### 9.2.2 comment 聚合与事件分发
+
+```text
+同一 AttentionItem 内的 comments
+  → 聚合为 1 个 CommentBatchEvent
+  → 分发给 item.ownerAgentId
+  → owner 在自身队列/会话处理
+```
+
+- **一个通知/拍板内 comments 聚合成一个事件**，不是每条 comment 一个事件（D-297“暂时这么设计”）。
+- 事件字段建议：
+
+```jsonc
+{
+  "eventId": "attn-comment-batch-...",
+  "category": "attention",
+  "type": "attention.comment.batch",
+  "itemId": "attn-...",
+  "itemType": "notice | decision",
+  "ownerAgentId": "dev-implementer",
+  "commentIds": ["..."],
+  "summaryRef": "bounded-comment-digest",
+  "occurredAt": "RFC3339"
+}
+```
+
+- 路由：MVP 以 `ownerAgentId` 为准；未填 owner → 不自动猜，标 `UNROUTED_ATTENTION`，通知创建者/Lead 补 owner。
+- MVP 只对“通知/拍板”做 comment 事件化；后续扩展到全 Chorus（与批注版融合）另立规格。
+- comment 内容不直接改定义；若 owner 认为要改，走 `editagent` 正常 apply。
+
+#### 9.2.3 与现有 Decisions/批注版
+
+- 与 `todo/decisions.md` 的决策不同：`DecisionRequest` 是**产品内用户拍板对象**，不等于决策索引；是否落决策由后续流程决定。
+- 与 AGENT-UI-ANNOTATIONS 批注版的关系：MVP 只做通知/拍板，后续融合另立规格；不把批注系统强行塞进本对象。
+
+### 9.3 displayName 热改（D-298/D-300）
+
+```text
+agentId       = 稳定 canonical id（路由/历史/审计都用它）
+displayName   = 可热改的展示名（UI/消息/日志可显示）
+```
+
+- 热改 `displayName`：**不换 generation、不换 session、不改 agentId**；属元数据更新（A 类），审计记录 old/new。
+- 历史/审计：事件记录 `agentId`（canonical）+ 可选 `displayNameSnapshot`；查询历史按 `agentId`，展示可用当前 displayName 或快照。
+- 路由/权限/绑定：一律按 `agentId`，**不得用 displayName 当 key**；displayName 不要求唯一。
+- 旧记录不因改名而重写；改名不改变历史归属。
+
+## 10. 变更记录
 
 | 日期 | 版本 | 变更 | 作者 |
 |---|---|---|---|
@@ -1308,3 +1513,4 @@ S9 rollback（前向回滚 + 补偿 transition）+ 高风险字段 approvalRef
 | 2026-11-30 | v0.4 | 合入 D-282/D-283/D-284：临时边按真实状态（取消 5 分钟人工保留）、实时事件驱动+重同步、D5 架构节点下钻 agent 页；工作循环/验收升级为可执行 Workflow FSM（状态/转换/守卫/异常/权限/审计/回滚 + 最小 schema）；D-215 仅在个人工作循环/验收语义范围有限 supersede，UI 只读条款默认保留；剩余 R1–R3 | agent-framework-mentor（T-0087） |
 | 2026-12-01 | v0.5 | 中间输入（未发布正文）：D-288/D-289/D-290 的 harness-first、`TurnState`/`WorkflowRunState`、Definition vs State、专业术语/可编辑性分析；作为 v0.6 的输入，不改变 v0.4 正文 | agent-framework-mentor（T-0089–T-0091） |
 | 2026-12-01 | v0.6 | 合入 D-285–D-291：Harness Contract（五状态固定、不声称完备、升级走 ADR+代码）、Definition vs Runtime State 澄清（WorkflowDefinition 可定义状态，运行态实例不可手改）、ProtocolDefinition/Channel 入 MVP（message-only；control BLOCKED）、Protocol→Channel→CommunicationEvent→Edge、可编辑范围与 §3.5/§2.6/§2.7/§5.11.9 修订、R1–R3 更新 | agent-framework-mentor（T-0092） |
+| 2026-12-01 | v0.7 | 合入 D-292–D-300：meta channel（所有 agent 可注册、直接注入 CI、文本-only、可选前缀、ack/failure 发起者决定、协议设计事件点到点）；Lead 只沟通/team-architect 架构审批/执行 owner 待设；通知/拍板父类子类+comment 聚合事件+拖拽选字；displayName 热改/agentId 稳定；新增 §2.8/§9，更新 R1–R3 | agent-framework-mentor（T-0095） |
