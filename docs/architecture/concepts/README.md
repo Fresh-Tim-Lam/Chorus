@@ -1,4 +1,4 @@
-﻿# docs/architecture/concepts/ — Chorus 概念模型（Concept Model v0）
+# docs/architecture/concepts/ — Chorus 概念模型（Concept Model v0）
 
 > **状态**：提议 v0（2026-11-20，team-architect，task-140）；**不是机器强制契约**。本目录给“Chorus 的概念体系”一个可执行、可审计、可迭代的权威定义；与现有文档/代码冲突时先按 [`concept-audit.md`](concept-audit.md) 登记，再由 Lead/owner 裁决。
 > **用途**：回答“Chorus 的 Event / Log / Audit、Protocol / Contract / Spec、Pipeline / Workflow / Trigger、Skill / Tool / Agent / Capability、Task / Run / Session / Work Item、Intent Contract / Decision / Design Doc 到底各是什么、边界在哪、现在到哪一步”。**当前项目没有单一概念权威源**（见审计）；本目录是第一份成体系的定义，替代“散落定义 + 同词异义”。
@@ -94,6 +94,7 @@ flowchart TB
 | 意图契约 Intent Contract | L-G | 约束 | 仅文档约定（门禁规划） | [`intent-decision-design.md`](intent-decision-design.md) | `docs/design/brand/intent-alignment.md` |
 | 决策 Decision | L-G/L-R | 约束 | 已实现（两套） | [`intent-decision-design.md`](intent-decision-design.md) | `todo/decisions.md`、`.chorus/decisions.jsonl` |
 | 设计文档 Design Doc | L-G | 约束 | 已实现 | [`intent-decision-design.md`](intent-decision-design.md) | `docs/design/00NN-*.md`、`docs/design/brand/**` |
+| 定义存储 Definition Store | L-G/L-R | 约束 | **规划中**（提案 v0，T-0097/D-302） | [`definition-store-and-authority-migration.md`](definition-store-and-authority-migration.md) | 无（规划：`team/agent-framework/definitions.json`；现行分散于 workspace.json / manifest / agent-bindings / 角色规范） |
 
 ## 3. 命名规则（中英、禁用同义词）
 
@@ -153,6 +154,7 @@ flowchart TB
 | [`skill-tool-agent-capability.md`](skill-tool-agent-capability.md) | Skill / Tool / Agent / Capability | 定义 v0 |
 | [`task-run-session-workitem.md`](task-run-session-workitem.md) | Task / Run / Session / Work Item | 定义 v0 |
 | [`intent-decision-design.md`](intent-decision-design.md) | Intent Contract / Decision / Design Doc | 定义 v0 |
+| [`definition-store-and-authority-migration.md`](definition-store-and-authority-migration.md) | Definition Store（定义存储）/ 唯一 declared 权威 / 迁移三段式 / `migratedFields` 白名单 / `approvalRef ≠ Decision` | 提案 v0（规划中） |
 | [`concept-registry.md`](concept-registry.md) | 概念注册表 schema、准入、冲突、索引、机器化 | 机制 v0 |
 
 ## 变更记录
@@ -160,3 +162,4 @@ flowchart TB
 | 日期 | 变更 |
 |---|---|
 | 2026-11-20 | 首版（team-architect，task-140）：分层/关系图/总表/命名规则/状态标记/注册摘要；六组概念分文件；审计独立成文。 |
+| 2026-12-01 | 新增概念「定义存储 Definition Store」（team-architect，T-0097 / D-302 包 1）：总表与索引各增一行，状态标**规划中**；新增 `definition-store-and-authority-migration.md`（权威迁移三段式、`migratedFields` 白名单、`POLICY_DENIED`、四类状态、`approvalRef ≠ Decision`）。未改既有六组定义与命名规则；未改 `AGENTS.md`、产品代码或任何存储文件。 |

@@ -39,6 +39,7 @@
 | [`0029-tool-registry.md`](0029-tool-registry.md) | D-221/D-222 独立工具注册表与角色工具绑定 | 提议，待用户拍板 |
 | [`0030-popover-covenant-style.md`](0030-popover-covenant-style.md) | D-239/D-241/D-242/D-245 悬浮窗视觉、交互与口径修订 | 现行设计 |
 | [`0031-popover-multiwindow.md`](0031-popover-multiwindow.md) | D-247 最多 10 个悬浮窗管理器设计 | 设计草案，待评审 |
+| [`0032-tool-registry-architecture-group.md`](0032-tool-registry-architecture-group.md) | `architecture` 粗组与 `editagent`：注册表升 `chorus/tool-registry/v3`（非 v2 内增补）、action 级风险、R1 门禁；单工具 vs 拆两工具待用户拍板 | 提案，待用户拍板（Q-A） |
 | [`brand/README.md`](brand/README.md) | 品牌与视觉设计小组：职责、边界、产出与验收 | 生效（设计小组） |
 
 ## ADR 规则

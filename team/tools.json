@@ -784,9 +784,86 @@
       }
     }
   },
+  "architectureGroupProposal": {
+    "_status": "proposed-not-adopted-t0097-d302",
+    "basis": "T-0097 / D-302 包 1（规格 v0.8 §4 / §6 第 2 项）",
+    "designRef": "docs/design/0029-tool-registry.md R39；evidence/AGENT-FRAMEWORK-LEARNING-001/t0097-foundation-schema-adr.md §3",
+    "effectiveNow": false,
+    "note": "本块只是**提案声明**，不改变现行注册表：当前 schema 仍 chorus/tool-registry/v2、tools[] 仍 13 条、未新增任何工具条目。M1 采纳后才落 v3 与 2 条工具。在采纳前，任何 reader 都不得据此认为 architecture 组或 architecture.editagent 已存在（不存在 = unknown，不是 explicit-none）。",
+    "proposedSchemaBump": {
+      "from": "chorus/tool-registry/v2",
+      "to": "chorus/tool-registry/v3",
+      "whyBumpInsteadOfAdditive": "v2 内增补（T-0028 / T-0049 先例）的前提是旧 reader 忽略未知字段不产生现行双义；本次新增顶层工具组会改变 Tools.<组数>.<项数>（D-234/R32）的确定性输入，旧 reader 按 13 条会算出与新注册表不同但各自合法的结果 = 现行双义，违反 L13。升 v3 使旧 reader 显式失败。",
+      "toolCountChange": "13 -> 15",
+      "unchangedTools": "现有 13 条 id / kind / granularity / parent / riskLevel / escalation / autoAuthorize / verification 逐字节不变"
+    },
+    "proposedTools": [
+      {
+        "id": "architecture",
+        "kind": "chorus-wrapped",
+        "granularity": "group",
+        "parent": null,
+        "expandsTo": ["architecture.editagent"],
+        "riskLevel": "high",
+        "riskLevelFrom": "architecture.editagent"
+      },
+      {
+        "id": "architecture.editagent",
+        "kind": "chorus-wrapped",
+        "granularity": "operation",
+        "parent": "architecture",
+        "riskLevel": "high",
+        "escalation": "user-approval-at-binding-time",
+        "autoAuthorize": false
+      }
+    ],
+    "actions": {
+      "inspect": { "mutatesRuntime": false, "risk": "low", "approvalRef": "not-required" },
+      "propose": { "mutatesRuntime": false, "risk": "medium", "approvalRef": "not-required" },
+      "create": { "mutatesRuntime": true, "risk": "high", "approvalRef": "required" },
+      "apply": { "mutatesRuntime": true, "risk": "high", "approvalRef": "high-risk-fields-only" },
+      "rollback": { "mutatesRuntime": true, "risk": "high", "approvalRef": "required" },
+      "cancel": { "mutatesRuntime": "queue-only", "risk": "medium", "approvalRef": "not-required-audit" }
+    },
+    "identity": {
+      "isChorusWrapped": true,
+      "isSkill": false,
+      "isCapability": false,
+      "isRoleField": false,
+      "isEditorUi": false,
+      "singleToolMultipleActions": true
+    },
+    "inputContract": {
+      "writeActionsRequire": ["expectedRevision"],
+      "conflictCode": "REVISION_CONFLICT",
+      "patchModel": "restricted-json-merge-patch",
+      "patchRules": [
+        "only paths declared in migratedFields are accepted",
+        "arrays replaced wholesale (no element merge)",
+        "required fields may not be deleted via null",
+        "unknown paths rejected"
+      ],
+      "wholeDefinitionOverwrite": "refused (bypasses validation and audit)",
+      "diffResponse": "structured diff/validation only; never model free text"
+    },
+    "nonIdleBehavior": "QUEUED",
+    "selfTargetBehavior": "QUEUED-only",
+    "temporaryEdgeEditing": "forbidden",
+    "separations": {
+      "notAToolDataState": "POLICY_DENIED 属 editagent 写入拒绝码，**不得**混入 unresolvedToolId.reasonCodes 的四态闭集",
+      "notAReasonCode": "architecture 组未实现时，视图按 REGISTRY_NOT_LOADED / BINDING_ABSENT 处理，不新增码",
+      "approvalTwoGates": "工具绑定审批（kind=tool-binding，per-resolved-fine-item）≠ 变更审批（kind=field-change，单次 change）"
+    },
+    "supersedesCandidate": "chorus.framework.* 是 D-278 候选名，已由 editagent 替代；不保留别名条目（L13）",
+    "gate": {
+      "classification": "R1",
+      "by": "执行 owner team-architect 亲跑（不变量 L2）",
+      "risks": ["F1 tool-count pins 13->15", "F2 v2 reader silently reading v3", "F3 high-risk group bound without approval", "F4 POLICY_DENIED leaking into tool four-states", "F5 capability category must be 'architecture' not 'editagent'", "F6 chorus.framework alias retained", "F7 two approval gates merged"],
+      "rollback": "git revert 单文件回到 v2 + 删除本块；editagent 未实现故无运行态依赖；不提供兼容双读回滚路径（L13）"
+    }
+  },
   "agentBindings": {
-    "_status": "illustrative-draft-not-authoritative",
-    "supersedesAsAuthority": "D-233/R17 — this in-file agentBindings block is illustrative only and is NO LONGER the authoritative per-agent store; authority = team/agent-bindings.json (agent.id), programmatic write/audit/rollback centralized; this file is not that store",
+    "_status": "illustrative-draft-not-authoritative",    "supersedesAsAuthority": "D-233/R17 — this in-file agentBindings block is illustrative only and is NO LONGER the authoritative per-agent store; authority = team/agent-bindings.json (agent.id), programmatic write/audit/rollback centralized; this file is not that store",
     "basis": "D-228",
     "_note": "per-agent 权威绑定模型示意：agentId 为占位符，未读取任何真实 agent 清单；权威 per-agent 绑定已落 team/agent-bindings.json（D-233，已 materialized），本块不得当作权威源或已批准配置。高风险工具须在绑定时经用户批准（D-230）；本示意未记录任何批准状态，不得视为已批准。审批后写入与撤销期/销毁见 bindingLifecycle（D-231，未实现）。",
     "authoritativeSource": "MATERIALIZED: team/agent-bindings.json (chorus/agent-bindings/v1), keyed by agent.id; this illustrative block is not that store",
