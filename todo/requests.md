@@ -317,3 +317,27 @@ Harness Contract是哪一层的，  R1门禁是什么，你得给我讲清楚
 ```
 
 **说明**：原文中的空格/标点/大小写一律保留，未做任何清洗；解释、结构化或规格修订另写文件，不在本节处理。
+
+## 2026-12-01 Lead 职责与通知/comment 用户原文（D-293/D-294）
+
+**来源**：
+- [`evidence/AGENT-FRAMEWORK-LEARNING-001/lead-architecture-governance-d293.md`](../evidence/AGENT-FRAMEWORK-LEARNING-001/lead-architecture-governance-d293.md) 的“用户原话”块（D-293）
+- [`evidence/AGENT-FRAMEWORK-LEARNING-001/notification-comment-user-original-d294.md`](../evidence/AGENT-FRAMEWORK-LEARNING-001/notification-comment-user-original-d294.md) 的“用户原话”块（D-294）
+
+按用户原文存档要求逐字复制；不改写、不加工、不摘要替换。
+
+### D-293 用户原话
+
+```text
+lead只做 人-agent沟通，
+架构设计审批这些应该交给架构团队leader，
+并且他得有规范适当地通知用户
+```
+
+### D-294 用户原话
+
+```text
+在chorus中，通知和拍板放在一起， 用户可以对通知进行comment, mvp的通知形式是文本， 用户可以comment、拖拽选择文字然后comment（这个是重要的一个板块，mvp只把这个做在拍板和通知，后续要扩展到整个chorus的每个可选的角落，可能会和批注版融合，自动把批注/comment 注册成事件，智能地分发给对应负责的agent）
+```
+
+**说明**：原文空格/标点/大小写一律保留；解释、结构化、规格与任务拆分另写文件，不在本节处理。
