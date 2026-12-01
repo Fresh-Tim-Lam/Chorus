@@ -19,6 +19,7 @@
 - [`state/README.md`](state/README.md)：ShellState 保留 activity/sidebar/selection/agentContext/fileTree/contextMenu 等上下文；页面状态在 MainState；`regions` 只是 MainState 的 DOM 派生，`activeRegion` 不存顶层；
 - [`architecture/README.md`](architecture/README.md)：UI-28/31 架构占位（declared 8 节点/10 边、固定分层自动适配、节点 popover 仅【详情】，无 Fit/缩放）；
 - [`content/README.md`](content/README.md)：UI-35 tab 只读内容（File / Agent detail+session；简单缓存不重复请求）；
+- [`attention/README.md`](attention/README.md)：D-302 包 3 通知/拍板 + comment MVP（AttentionItem 父类 + Notice/DecisionRequest 子类、comment 聚合为单个 CommentBatchEvent、ownerAgentId 必填否则 `UNROUTED_ATTENTION`、拖拽锚点 `start/end/quote`；纯文本，只做通知/拍板范围）；
 - Files 页复用 [`../ui/files-tree.js`](../ui/files-tree.js) 的现有树/API，不复制到主区。
 
 ## 边界
