@@ -1,0 +1,34 @@
+{
+  "schema": "chorus/design-review-gate/v1",
+  "id": "T-0098",
+  "decisions": ["D-302", "D-305"],
+  "status": "implementation-approved-l5-l6-outstanding",
+  "implementation": { "commit": "894094a" },
+  "gates": {
+    "pnpm test": "166 files / 1260 tests pass",
+    "pnpm typecheck": "pass",
+    "pnpm build": "pass",
+    "pnpm check": "pass; WARN 25 unchanged"
+  },
+  "confirmed": [
+    "control is rejected before field validation and absent from type vocabulary",
+    "delivered requires requestAck; failed requires requestFailure; failed is retransmittable",
+    "meta channel injects CI directly without establishment request",
+    "recipient self-disable blocks delivery",
+    "channel transmits text only; prefix is display-only and not authority",
+    "participant leaving closes channel immediately; no retention window",
+    "protocol design events are point-to-point message events",
+    "D-305 split tools declared with effectiveNow false",
+    "AGENTS and team/tools.json unchanged"
+  ],
+  "boundaries": [
+    "domain model only: no HTTP routes, harness adapter, or persistence",
+    "CI object produced but not connected to real turn loop",
+    "MESSAGE_STATE.UNKNOWN defined but no producing path",
+    "CLOSING defined but close() goes directly to closed",
+    "recipientIsAgent unknown defaults allow; tighten when agent roster is integrated",
+    "control communication remains BLOCKED",
+    "edge projection and L5/L6 not done"
+  ],
+  "next": ["T-0099 notification/decision comment MVP"]
+}
