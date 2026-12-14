@@ -11,6 +11,7 @@
 |---|---|---|
 | `vscode-layout-dnd/` | VS Code 布局拖拽/停靠术语、源码机制与 Chorus 实现方案映射 | [`vscode-layout-dnd/README.md`](vscode-layout-dnd/README.md) |
 | `agent-framework/` | DSH harness 与 Chorus 的 team/personal agent framework 概念对照、可编辑 MVP 建模选项 | [`agent-framework/README.md`](agent-framework/README.md) |
+| `relic/` | Relic 论文资料卡：组织级持久协议与多智能体协作能力 | [`relic/README.md`](relic/README.md) |
 
 ## 边界
 
@@ -23,3 +24,4 @@
 | 日期 | 变更 | 作者 |
 |---|---|---|
 | 2026-11-21 | 建立 research 子目录并登记 VS Code 布局拖拽调研 | open-source-researcher / Lead |
+| 2026-12-14 | 登记 Relic 论文资料卡与原图证据 | Lead |
