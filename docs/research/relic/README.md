@@ -9,8 +9,9 @@
 
 ## 边界
 
-本资料卡记录公开页面与论文摘要中的事实。  
-GitHub 仓库链接来自用户图片和项目主页，但本轮抓取超时；本资料卡不声称已阅读仓库代码。
+本资料卡记录公开页面、论文摘要、仓库 README 与仓库元数据中的事实。  
+2026-12-14 二次抓取已通过 GitHub API 获取两个仓库的 README 与元数据；完整源码未逐文件阅读。  
+项目页面与 GitHub 元数据的许可声明存在冲突，资料卡如实登记，不替上游裁决。
 
 Chorus 关联部分明确标为“借鉴假设”，不是论文结论。
 
@@ -29,9 +30,16 @@ https://hongyidu.ai/relic
 实际访问跳转到：
 https://www.hongyidu.ai/relic/en
 
-代码仓库（来自用户图片与项目主页，本轮未读取代码）：
+代码仓库：
 https://github.com/Hongyi-Du/Relic
 https://github.com/Hongyi-Du/Relic-Agent
+- 2026-12-14 二次抓取通过 GitHub API 成功读取 README 与仓库元数据；完整源码未逐文件阅读。
+
+agent-readable 资料入口：
+https://www.hongyidu.ai/relic/llms.txt
+https://www.hongyidu.ai/relic/llms-full.txt
+https://www.hongyidu.ai/relic/research-brief.html
+https://www.hongyidu.ai/relic/research-data/manifest.json
 
 作者（arXiv 页面）：
 Hongyi Du, Tianyi Zhang, Weijia Zhang, Yi Yang, Haofei Yu,
@@ -90,6 +98,79 @@ CooperBench：
   executable protocols that persist across members.
 ```
 
+## 二次抓取补充事实
+
+### GitHub 仓库元数据
+
+```text
+Hongyi-Du/Relic
+  created: 2026-09-16T07:04:24Z
+  pushed:  2026-10-19T23:24:54Z
+  default_branch: main
+  language: Python
+  size: 9191 KB
+  license field: MIT
+  visibility: public
+
+Hongyi-Du/Relic-Agent
+  created: 2026-09-16T07:05:07Z
+  pushed:  2026-10-19T23:24:58Z
+  default_branch: main
+  language: Python
+  size: 1425 KB
+  license field: MIT
+  visibility: public
+```
+
+### 仓库 README 事实
+
+```text
+Relic README：
+  定位：paper experiments & reproduction。
+  包含：实验代码、配置、冻结 benchmark、evaluator、复现命令。
+  Python 3.12+；使用 uv sync --extra dev --frozen。
+  README 自述研究源码为 MIT。
+
+Relic-Agent README：
+  定位：organization runtime & Inspector。
+  运行 configurable agent organizations。
+  成员在共享任务上工作，反思 recurring friction，提出改进，
+  并 adopt / enforce / revise / retire organization protocols。
+  快速启动生成 two agents + one shared task + deterministic provider，无需 API key。
+  输出 config.yaml / run.json / status.json / trace.json。
+  README 自述源码为 MIT。
+```
+
+### 项目资源页事实
+
+```text
+Relic：论文实验与复现。
+Relic-Agent：organization runtime & Inspector。
+Relic-Plugins：Native App & Relic Bridge，v0.9.1-beta.1，2026-12-14，MIT。
+
+官方 llm 资料列出：
+  llms.txt
+  llms-full.txt
+  research-brief.html
+  research-data/manifest.json
+  overview-and-mechanisms.md
+  empirical-results-and-tables.md
+  case-p01-and-replay.md
+  app-and-repositories.md
+  paper-full.md
+```
+
+### 许可冲突
+
+```text
+GitHub API 与两个 README：MIT。
+项目资源页 / app-and-repositories.md：
+  Relic 与 Relic-Agent research repositories = PolyForm Noncommercial 1.0.0；
+  Relic-Plugins = MIT。
+
+结论：上游公开信息不一致。Chorus 只登记冲突，不采信其中一个作为最终结论。
+```
+
 ## Chorus 关注点
 
 这些是 Chorus 侧的借鉴假设，不是 Relic 论文结论：
@@ -119,7 +200,7 @@ CooperBench：
 ## 后续
 
 ```text
-1. 若需要进一步研究，读取 Relic PDF 与仓库 README，不把摘要之外的结论当事实。
+1. 若需要进一步研究，读取 Relic PDF、llms-full.txt 与仓库源码；README 已读，源码未逐文件读。
 2. 将 Relic 与 Chorus 的 CDV、Protocol/Channel、todo agent ownership、
    通知/拍板 comment 做结构化对照。
 3. 任何 Chorus 设计采纳都必须走 Chorus 决策流程，不直接引用为既有事实。

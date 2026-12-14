@@ -24,4 +24,4 @@
 | 日期 | 变更 | 作者 |
 |---|---|---|
 | 2026-11-21 | 建立 research 子目录并登记 VS Code 布局拖拽调研 | open-source-researcher / Lead |
-| 2026-12-14 | 登记 Relic 论文资料卡与原图证据 | Lead |
+| 2026-12-14 | 登记 Relic 论文资料卡与原图证据；二次抓取补充 GitHub API / README / agent-readable 资料入口与许可冲突 | Lead |
