@@ -1,0 +1,26 @@
+schema_version: 1
+file: API_Call/openai-chat-completions.md
+knowledge_points:
+- id: openai-chat-completions-request
+  name: 请求格式
+  range:
+    start:
+      snippet: '## 请求格式'
+      line_hint: 25
+    end:
+      snippet: '```'
+      line_hint: 99
+  tags:
+  - LLM
+  - API
+  - OpenAI
+  - 请求格式
+- id: openai-chat-completions-response
+  name: 返回格式
+  range:
+    start:
+      snippet: '## 返回格式'
+      line_hint: 101
+    end:
+      snippet: '- 函数调用：https://platform.openai.com/docs/guides/function-calling'
+      line_hint: 182

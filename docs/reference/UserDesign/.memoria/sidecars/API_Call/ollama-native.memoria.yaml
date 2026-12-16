@@ -1,0 +1,34 @@
+schema_version: 1
+file: API_Call/ollama-native.md
+knowledge_points:
+- id: ollama-chat-request
+  name: 请求格式
+  range:
+    start:
+      snippet: '## 请求格式'
+      line_hint: 24
+    end:
+      snippet: '- 工具结果回传：`{"role":"tool","content":"22℃","tool_name":"get_weather"}`（新版按
+        `tool_n'
+      line_hint: 62
+  tags:
+  - LLM
+  - API
+  - Ollama
+  - 本地推理
+  - 请求格式
+- id: ollama-chat-response
+  name: 返回格式（非流式）
+  range:
+    start:
+      snippet: '## 返回格式（非流式）'
+      line_hint: 64
+    end:
+      snippet: '- OpenAI 兼容说明：https://github.com/ollama/ollama/blob/main/docs/openai.md'
+      line_hint: 128
+  tags:
+  - LLM
+  - API
+  - Ollama
+  - 返回格式
+  - NDJSON

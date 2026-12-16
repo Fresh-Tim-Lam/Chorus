@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "kp_id": "ollama-chat-request",
+  "source_fingerprint": "4837f8a65d999ae4449b727fa802ddc7",
+  "model_set_id": "memoria-v1.5a-rule",
+  "auto_tags": [
+    "OpenAI",
+    "返回格式"
+  ],
+  "aliases": [
+    "ollama-chat-request"
+  ],
+  "key_phrases": [
+    "请求",
+    "格式",
+    "json",
+    "model",
+    "llama3.1",
+    "8b",
+    "messages",
+    "role"
+  ],
+  "summary_1l": "```json { \"model\": \"llama3.",
+  "query_hits": [],
+  "embed_text": "ollama-chat-request 请求格式 LLM API Ollama 本地推理 请求格式 OpenAI 返回格式 ollama-chat-request 请求 格式 json model llama3.1 8b messages role ```json { \"model\": \"llama3. 请求格式 ```json { \"model\": \"llama3.1:8b\", \"messages\": [ {\"role\": \"system\", \"content\": \"你是简洁的助手\"}, {\"role\": \"user\", \"content\": \"北京今天天气？\"} ], \"stream\": false, \"options\": { \"temperature\": 0.7, \"num_predict\": 256, \"top_p\": 0.9, \"seed\": 42, \"num_ctx\": 4096 } } ``` 请求字段 | 字段 | 类型 | 说明 | |---|---|---| | `model` | string | **必填**，如 `llama3.1:8b` | | `messages` | array | **必填**；`role` ∈ `system` / `user` / `assistant` / `tool` | | `stream` | bool | 缺省 `true`（**与 OpenAI 相反**） | | `format` | string 或 object | `\"json\"` 或 JSON Schema 对象（结构化输出） | | `options` | object | 采样参数：`temperature` / `top_p` / `top_k` / `num_predict`（输出上限）/ `num_ctx`（上下文窗口）/ `seed` / `stop` / `repeat_penalty` | | `tools` | array | **OpenAI 形状**：`[{\"type\":\"function\",\"function\":{name,description,parameters}}]` | | `think` | bool 或 stri",
+  "generated_by": [
+    {
+      "field": "auto_tags",
+      "pipeline": "suggest_tags"
+    },
+    {
+      "field": "summary_1l",
+      "pipeline": "suggest_description"
+    },
+    {
+      "field": "aliases",
+      "pipeline": "rule"
+    },
+    {
+      "field": "key_phrases",
+      "pipeline": "body_tokens"
+    }
+  ],
+  "promoted": {
+    "auto_tags": [],
+    "aliases": []
+  },
+  "updated_at": "2026-11-28T07:39:19.726598+00:00"
+}

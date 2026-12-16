@@ -1,0 +1,15 @@
+{"a":1795851946670,"f":"API_Call/anthropic-messages.md","t":"API_Call/openai-chat-completions.md"}
+{"a":1795852116291,"f":"API_Call/openai-chat-completions.md","t":"API_Call/openai-chat-completions.md\u0000openai-chat-completions-request"}
+{"a":1795852116762,"f":"API_Call/openai-chat-completions.md\u0000openai-chat-completions-request","t":"API_Call/openai-chat-completions.md\u0000openai-chat-completions-response"}
+{"a":1795852121929,"f":"API_Call/openai-chat-completions.md\u0000openai-chat-completions-response","t":"API_Call/openai-chat-completions.md\u0000openai-chat-completions-request"}
+{"a":1795852124705,"f":"API_Call/openai-chat-completions.md\u0000openai-chat-completions-request","t":"API_Call/openai-chat-completions.md\u0000openai-chat-completions-response"}
+{"a":1795852125678,"f":"API_Call/openai-chat-completions.md\u0000openai-chat-completions-response","t":"API_Call/openai-chat-completions.md\u0000openai-chat-completions-request"}
+{"a":1795852126367,"f":"API_Call/openai-chat-completions.md\u0000openai-chat-completions-request","t":"API_Call/openai-chat-completions.md\u0000openai-chat-completions-response"}
+{"a":1795852127062,"f":"API_Call/openai-chat-completions.md\u0000openai-chat-completions-response","t":"API_Call/openai-chat-completions.md\u0000openai-chat-completions-request"}
+{"a":1795852130260,"f":"API_Call/openai-chat-completions.md\u0000openai-chat-completions-request","t":"API_Call/anthropic-messages.md\u0000anthropic-messages-request"}
+{"a":1795852132476,"f":"API_Call/anthropic-messages.md\u0000anthropic-messages-request","t":"API_Call/google-gemini.md\u0000gemini-generatecontent-request"}
+{"a":1795852134506,"f":"API_Call/google-gemini.md\u0000gemini-generatecontent-request","t":"API_Call/openai-chat-completions.md"}
+{"a":1795852136083,"f":"API_Call/openai-chat-completions.md","t":"API_Call/google-gemini.md"}
+{"a":1795852498211,"f":"API_Call/google-gemini.md","t":"API_Call/openai-chat-completions.md"}
+{"a":1795852758270,"f":"API_Call/openai-chat-completions.md","t":"API_Call/openai-responses.md"}
+{"a":1795879413265,"f":"API_Call/openai-responses.md","t":"Tools/ToolsContract.md"}

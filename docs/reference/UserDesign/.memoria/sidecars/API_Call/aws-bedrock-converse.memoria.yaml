@@ -1,0 +1,33 @@
+schema_version: 1
+file: API_Call/aws-bedrock-converse.md
+knowledge_points:
+- id: bedrock-converse-request
+  name: 请求格式
+  range:
+    start:
+      snippet: '## 请求格式'
+      line_hint: 25
+    end:
+      snippet: '```'
+      line_hint: 67
+  tags:
+  - LLM
+  - API
+  - AWS
+  - Bedrock
+  - 请求格式
+- id: bedrock-converse-response
+  name: 返回格式
+  range:
+    start:
+      snippet: '## 返回格式'
+      line_hint: 69
+    end:
+      snippet: '- 工具使用：https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use.html'
+      line_hint: 137
+  tags:
+  - LLM
+  - API
+  - AWS
+  - Bedrock
+  - 返回格式

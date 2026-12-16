@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "kp_id": "gemini-generatecontent-response",
+  "source_fingerprint": "b7ac6f76a495c62e05354714b7e6d881",
+  "model_set_id": "memoria-v1.5a-rule",
+  "auto_tags": [
+    "请求格式",
+    "OpenAI",
+    "Google",
+    "SSE"
+  ],
+  "aliases": [
+    "gemini-generatecontent-response"
+  ],
+  "key_phrases": [
+    "返回",
+    "格式",
+    "json",
+    "candidates",
+    "content",
+    "parts",
+    "text",
+    "北京"
+  ],
+  "summary_1l": "```json { \"candidates\": [ { \"content\": {\"parts\": [{\"text\": \"北京晴，22℃。",
+  "query_hits": [],
+  "embed_text": "gemini-generatecontent-response 返回格式 LLM API Gemini 返回格式 请求格式 OpenAI Google SSE gemini-generatecontent-response 返回 格式 json candidates content parts text 北京 ```json { \"candidates\": [ { \"content\": {\"parts\": [{\"text\": \"北京晴，22℃。 返回格式 ```json { \"candidates\": [ { \"content\": {\"parts\": [{\"text\": \"北京晴，22℃。\"}], \"role\": \"model\"}, \"finishReason\": \"STOP\", \"index\": 0, \"safetyRatings\": [ {\"category\": \"HARM_CATEGORY_HARASSMENT\", \"probability\": \"NEGLIGIBLE\"} ] } ], \"promptFeedback\": {\"safetyRatings\": []}, \"usageMetadata\": { \"promptTokenCount\": 12, \"candidatesTokenCount\": 18, \"totalTokenCount\": 94, \"cachedContentTokenCount\": 0, \"thoughtsTokenCount\": 64 }, \"modelVersion\": \"gemini-2.5-flash\" } ``` 返回字段 | 字段 | 说明 | |---|---| | `candidates[]` | 候选列表；被安全策略整块拦下时可能为空或缺席 | | `candidates[].content.parts[]` | 文本在 `parts[*].text`；思考内容带 `thought: true` | | `finishReason` | `STOP` / `MAX_TOKENS` / `SAFETY` / `RECITATION` / `LANGUAGE` / `BLOCKLIST` / `PROHIBITED_CONTENT` / `SPII` / `MALFORMED_FUNCTION_CALL` / `OTHER` | | `promptFeedback.bloc",
+  "generated_by": [
+    {
+      "field": "auto_tags",
+      "pipeline": "suggest_tags"
+    },
+    {
+      "field": "summary_1l",
+      "pipeline": "suggest_description"
+    },
+    {
+      "field": "aliases",
+      "pipeline": "rule"
+    },
+    {
+      "field": "key_phrases",
+      "pipeline": "body_tokens"
+    }
+  ],
+  "promoted": {
+    "auto_tags": [],
+    "aliases": []
+  },
+  "updated_at": "2026-11-28T07:39:18.665141+00:00"
+}

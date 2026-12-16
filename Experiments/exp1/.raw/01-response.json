@@ -1,0 +1,48 @@
+{
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "index": 0,
+      "message": {
+        "content": "",
+        "reasoning_content": "Need to compute (12+30)*4. Must use tools. Need all calls in same reply once issued. We can call add then multiply referencing id. Need output final. Let's do tool calls in commentary. Need tool_call_id strings. Need note \"all calls in same reply once issued; 后一个可直接引用前一个的 tool_call_id，执行器按顺序执行.\" So one reply with multi_tool_use.parallel? The tools are functions.add and functions.multiply. Need put both calls in same tool call block? Use multi_tool_use.parallel wrapper. But note \"if parallel can operate in parallel\"; here second depends on first, but \"后一个可直接引用前一个的 tool_call_id，执行器按顺序执行\" suggests wrapper executes sequentially? Need use multi_tool_use.parallel with dependent call referencing tool_call_id. It says all calls in same reply once issued. Tool wrapper can accept multiple. Let's call add id \"sum\", then multiply id \"product\" a=\"sum\" b=4. Need ensure \"数字或 tool_call_id\". Good.",
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{\"a\": 12, \"b\": 30, \"tool_call_id\": \"sum\"}",
+              "name": "add"
+            },
+            "id": "chatcmpl-tool-958e4cf70d4bc70c",
+            "index": 0,
+            "type": "function"
+          },
+          {
+            "function": {
+              "arguments": "{\"a\": \"sum\", \"b\": 4, \"tool_call_id\": \"product\"}",
+              "name": "multiply"
+            },
+            "id": "chatcmpl-tool-ae803ad93108cb83",
+            "index": 1,
+            "type": "function"
+          }
+        ]
+      }
+    }
+  ],
+  "created": 1796116256,
+  "id": "37e866d8-c5de-4e11-8748-3a9e538a52f1",
+  "model": "hy4-flash",
+  "object": "chat.completion",
+  "usage": {
+    "prompt_tokens": 455,
+    "completion_tokens": 268,
+    "total_tokens": 723,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 217
+    }
+  }
+}

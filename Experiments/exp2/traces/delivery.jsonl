@@ -1,0 +1,34 @@
+{"seq":1,"ts":"2026-12-01T12:00:21.311Z","kind":"CI","at":"PENDING","id":"ci-mx4naofz-16"}
+{"seq":2,"ts":"2026-12-01T12:00:21.311Z","kind":"transition","from":"PENDING","to":"REQUEST","via":"new-CI"}
+{"seq":3,"ts":"2026-12-01T12:00:21.311Z","kind":"request","round":1,"messageCount":2}
+{"seq":4,"ts":"2026-12-01T12:00:21.313Z","kind":"transition","from":"REQUEST","to":"WAIT","via":"sent"}
+{"seq":5,"ts":"2026-12-01T12:00:21.313Z","kind":"response","round":1,"finish":"tool_calls","hasToolCalls":true,"content":""}
+{"seq":6,"ts":"2026-12-01T12:00:21.313Z","kind":"transition","from":"WAIT","to":"CALL","via":"tool_calls"}
+{"seq":7,"ts":"2026-12-01T12:00:21.314Z","kind":"detached-done-ignored","tool_call_id":"n1"}
+{"seq":8,"ts":"2026-12-01T12:00:21.408Z","kind":"bark","watcherMs":80,"attempt":1,"call_ids":["p1"]}
+{"seq":9,"ts":"2026-12-01T12:00:21.409Z","kind":"transition","from":"CALL","to":"REQUEST","via":"watcher-bark","attempt":1}
+{"seq":10,"ts":"2026-12-01T12:00:21.410Z","kind":"request","round":2,"messageCount":5}
+{"seq":11,"ts":"2026-12-01T12:00:21.413Z","kind":"transition","from":"REQUEST","to":"WAIT","via":"sent"}
+{"seq":12,"ts":"2026-12-01T12:00:21.626Z","kind":"late-tcrr-refresh","tool_call_id":"p1"}
+{"seq":13,"ts":"2026-12-01T12:00:22.021Z","kind":"response","round":2,"finish":"stop","hasToolCalls":false,"content":"refresh 不打断：我基于超时信息收尾（记忆已刷新）"}
+{"seq":14,"ts":"2026-12-01T12:00:22.022Z","kind":"transition","from":"WAIT","to":"PROCESS","via":"content"}
+{"seq":15,"ts":"2026-12-01T12:00:22.022Z","kind":"process","content":"refresh 不打断：我基于超时信息收尾（记忆已刷新）","truncated":false}
+{"seq":16,"ts":"2026-12-01T12:00:22.023Z","kind":"transition","from":"PROCESS","to":"PENDING","via":"processed"}
+{"seq":17,"ts":"2026-12-01T12:00:22.023Z","kind":"end","totals":{"prompt":0,"completion":0,"total":0},"rounds":2,"finalState":"PENDING"}
+{"seq":1,"ts":"2026-12-01T14:55:05.573Z","kind":"CI","at":"PENDING","id":"ci-mx4tje5h-1"}
+{"seq":2,"ts":"2026-12-01T14:55:05.574Z","kind":"transition","from":"PENDING","to":"REQUEST","via":"new-CI"}
+{"seq":3,"ts":"2026-12-01T14:55:05.575Z","kind":"request","round":1,"messageCount":2}
+{"seq":4,"ts":"2026-12-01T14:55:05.577Z","kind":"transition","from":"REQUEST","to":"WAIT","via":"sent"}
+{"seq":5,"ts":"2026-12-01T14:55:05.578Z","kind":"response","round":1,"finish":"tool_calls","hasToolCalls":true,"content":""}
+{"seq":6,"ts":"2026-12-01T14:55:05.578Z","kind":"transition","from":"WAIT","to":"CALL","via":"tool_calls"}
+{"seq":7,"ts":"2026-12-01T14:55:05.579Z","kind":"detached-done-ignored","tool_call_id":"n1"}
+{"seq":8,"ts":"2026-12-01T14:55:05.666Z","kind":"bark","watcherMs":80,"attempt":1,"call_ids":["p1"]}
+{"seq":9,"ts":"2026-12-01T14:55:05.666Z","kind":"transition","from":"CALL","to":"REQUEST","via":"watcher-bark","attempt":1}
+{"seq":10,"ts":"2026-12-01T14:55:05.667Z","kind":"request","round":2,"messageCount":5}
+{"seq":11,"ts":"2026-12-01T14:55:05.668Z","kind":"transition","from":"REQUEST","to":"WAIT","via":"sent"}
+{"seq":12,"ts":"2026-12-01T14:55:05.886Z","kind":"late-tcrr-refresh","tool_call_id":"p1"}
+{"seq":13,"ts":"2026-12-01T14:55:06.279Z","kind":"response","round":2,"finish":"stop","hasToolCalls":false,"content":"refresh 不打断：我基于超时信息收尾（记忆已刷新）"}
+{"seq":14,"ts":"2026-12-01T14:55:06.279Z","kind":"transition","from":"WAIT","to":"PROCESS","via":"content"}
+{"seq":15,"ts":"2026-12-01T14:55:06.280Z","kind":"process","content":"refresh 不打断：我基于超时信息收尾（记忆已刷新）","truncated":false}
+{"seq":16,"ts":"2026-12-01T14:55:06.280Z","kind":"transition","from":"PROCESS","to":"PENDING","via":"processed"}
+{"seq":17,"ts":"2026-12-01T14:55:06.280Z","kind":"end","totals":{"prompt":0,"completion":0,"total":0},"rounds":2,"finalState":"PENDING"}

@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "计算结果为：**168**",
+        "reasoning_content": "We need answer in Chinese probably concise, include tool result. Final can state result. Need maybe mention computed via tools. Ensure not reveal. Answer: (12+30)=42, ×4=168.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1796116262,
+  "id": "7a5fbc8f-86b1-480b-8f84-e9948f21076e",
+  "model": "hy4-flash",
+  "object": "chat.completion",
+  "usage": {
+    "prompt_tokens": 537,
+    "completion_tokens": 49,
+    "total_tokens": 586,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 42
+    }
+  }
+}

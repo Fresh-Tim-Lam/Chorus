@@ -1,0 +1,139 @@
+{
+  "model": "hy4-flash",
+  "messages": [
+    {
+      "role": "system",
+      "content": "计算必须用工具。所有调用放在同一条回复里一次发出；后一个可直接引用前一个的 tool_call_id，执行器按顺序执行。"
+    },
+    {
+      "role": "user",
+      "content": "计算 (12 + 30) × 4"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"a\": 12, \"b\": 30, \"tool_call_id\": \"sum\"}",
+            "name": "add"
+          },
+          "id": "chatcmpl-tool-958e4cf70d4bc70c",
+          "index": 0,
+          "type": "function"
+        },
+        {
+          "function": {
+            "arguments": "{\"a\": \"sum\", \"b\": 4, \"tool_call_id\": \"product\"}",
+            "name": "multiply"
+          },
+          "id": "chatcmpl-tool-ae803ad93108cb83",
+          "index": 1,
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "chatcmpl-tool-958e4cf70d4bc70c",
+      "content": "{\"call\":\"sum\",\"result\":42}"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "chatcmpl-tool-ae803ad93108cb83",
+      "content": "{\"call\":\"product\",\"result\":168}"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "add",
+        "description": "计算两个输入之和",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "description": "数字或 tool_call_id",
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "b": {
+              "description": "数字或 tool_call_id",
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "tool_call_id": {
+              "type": "string",
+              "description": "本次调用 id；操作数可填数字或此 id"
+            }
+          },
+          "required": [
+            "a",
+            "b",
+            "tool_call_id"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "multiply",
+        "description": "计算两个输入之积",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "description": "数字或 tool_call_id",
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "b": {
+              "description": "数字或 tool_call_id",
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "tool_call_id": {
+              "type": "string",
+              "description": "本次调用 id；操作数可填数字或此 id"
+            }
+          },
+          "required": [
+            "a",
+            "b",
+            "tool_call_id"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "tool_choice": "auto",
+  "stream": false
+}

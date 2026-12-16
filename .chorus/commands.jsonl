@@ -26,3 +26,26 @@
 {"id":"C-0026","text":"只回复 CHORUS_LEAD_OK，不要修改任何文件。","actor":"user","status":"pending","ts":1794982150443}
 {"id":"C-0027","text":"总结当前工作区的任务和团队状态","actor":"user","status":"pending","ts":1794982174583}
 {"id":"C-0028","text":"只回复 CHORUS_LEAD_OK，不要修改任何文件。","actor":"user","status":"pending","ts":1794982185203}
+{"id":"C-0029","text":"把团队内的人向我打招呼，信息整合发我","actor":"user","status":"pending","ts":1795065703083,"channel":"runtime"}
+{"id":"C-0030","text":"把团队内的成员向我简单自我介绍  整合发我","actor":"user","status":"pending","ts":1795066095409,"channel":"runtime"}
+{"id":"C-0031","text":"1+1=？","actor":"user","status":"pending","ts":1795066101287,"channel":"runtime"}
+{"id":"C-0032","text":"请评估一个高风险架构决策：把 Chorus 的命令存储从 JSONL 迁移到 SQLite，涉及不可逆 schema 变更、并发安全和历史数据迁移。请给出迁移方案、主要风险和替代方案；不要执行写操作。","actor":"user","status":"pending","ts":1795066821928,"channel":"runtime"}
+{"id":"C-0033","text":"我没有看到文件树以及它的配套文件编辑区域ui在哪里","actor":"user","status":"pending","ts":1795074138167,"channel":"runtime"}
+{"id":"C-0034","text":"只回复 OK","actor":"user","status":"pending","ts":1795147167072,"channel":"runtime"}
+{"id":"C-0035","text":"__probe__","actor":"user","status":"pending","ts":1795147197994,"channel":"runtime"}
+{"id":"C-0036","text":"只回复 OK","actor":"user","status":"pending","ts":1795147366156,"channel":"runtime"}
+{"id":"C-0037","text":"__probe3__","actor":"user","status":"pending","ts":1795147433970,"channel":"runtime"}
+{"id":"C-0038","text":"??? OK","actor":"user","status":"pending","ts":1795147568649,"channel":"runtime"}
+{"id":"C-0039","text":"你现在在chorus里面了，感受一下你的环境吧，然后说说接下来要做什么","actor":"user","status":"pending","ts":1795527349606,"channel":"runtime"}
+{"id":"C-0040","text":"????chorus???,?????????,???????????","actor":"user","status":"pending","ts":1795528441939,"channel":"runtime"}
+{"id":"C-0041","text":"????chorus???,?????????,???????????","actor":"user","status":"pending","ts":1795528633536,"channel":"runtime"}
+{"id":"C-0042","text":"你现在在chorus里面了，感受下你的环境吧，然后说说接下来要做什么","actor":"user","status":"pending","ts":1795529356384,"channel":"runtime"}
+{"id":"C-0043","text":"你现在在chorus里面了，感受一下你的环境吧，然后说说接下来要做什么","actor":"user","status":"pending","ts":1795529730670,"channel":"runtime"}
+{"id":"C-0044","text":"再重复一次，确认不是巧合","actor":"user","status":"pending","ts":1795529751356,"channel":"runtime"}
+{"id":"C-0045","text":"你现在在chorus里面了，感受一下你的环境吧，然后说说接下来要做什么","actor":"user","status":"pending","ts":1795529888575,"channel":"runtime"}
+{"id":"C-0046","text":"再重复一次，确认不是巧合","actor":"user","status":"pending","ts":1795529907231,"channel":"runtime"}
+{"id":"C-0047","text":"你现在在chorus，看看你的环境，然后想想我们要干啥","actor":"user","status":"pending","ts":1795530443632,"channel":"runtime"}
+{"id":"C-0048","text":"你现在在chorus里面了，感受一下你的环境吧，然后说说接下来要做什么","actor":"user","status":"pending","ts":1795530666680,"channel":"runtime"}
+{"id":"C-0049","text":"你现在在chorus里面了，感受一下你的环境吧，然后说说接下来要做什么","actor":"user","status":"pending","ts":1795531881828,"channel":"runtime"}
+{"id":"C-0050","text":"你现在在chorus里面了，感受一下你的环境吧，然后说说接下来要做什么","actor":"user","status":"pending","ts":1795532961720,"channel":"runtime"}
+{"id":"C-0051","text":"你现在能做什么，你有工作流吗","actor":"user","status":"pending","ts":1795878164270,"channel":"runtime"}

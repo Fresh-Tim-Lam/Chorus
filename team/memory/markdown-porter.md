@@ -23,6 +23,7 @@ authority: machine
 
 
 
+
 ## markdown-porter · 修复：Markdown AST 内核 review request-changes（M1–M6）
 <!-- task-id: task-88 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -43,6 +44,7 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
+
 ## markdown-porter · 修复 R2：Markdown position 残留 + L12 例外记录
 <!-- task-id: task-90 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -58,11 +60,27 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## markdown-porter · 修复 R3：转义位置映射 + README 口径 + 测试行数例外
 <!-- task-id: task-92 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
 authority: machine
 - 完成任务 task-92「修复 R3：转义位置映射 + README 口径 + 测试行数例外」：src/document/ast/text.ts, src/document/position/README.md, src/document/README.md, tests/unit/document-position.test.ts
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## markdown-porter · Memoria Markdown 内核移植方案（阅读用）
+<!-- task-id: task-175 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-175「Memoria Markdown 内核移植方案（阅读用）」：docs/architecture/memoria-markdown/README.md, docs/architecture/memoria-markdown/migration-plan.md, docs/architecture/README.md
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
 （本段会话没有记录到失败的调用）

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "kp_id": "bedrock-converse-request",
+  "source_fingerprint": "6baf2ec1de9434735f40becd4d37283e",
+  "model_set_id": "memoria-v1.5a-rule",
+  "auto_tags": [
+    "Claude",
+    "返回格式"
+  ],
+  "aliases": [
+    "bedrock-converse-request"
+  ],
+  "key_phrases": [
+    "请求",
+    "格式",
+    "json",
+    "messages",
+    "role",
+    "user",
+    "content",
+    "text"
+  ],
+  "summary_1l": "```json { \"messages\": [ {\"role\": \"user\", \"content\": [{\"text\": \"北京今天天气？",
+  "query_hits": [],
+  "embed_text": "bedrock-converse-request 请求格式 LLM API AWS Bedrock 请求格式 Claude 返回格式 bedrock-converse-request 请求 格式 json messages role user content text ```json { \"messages\": [ {\"role\": \"user\", \"content\": [{\"text\": \"北京今天天气？ 请求格式 ```json { \"messages\": [ {\"role\": \"user\", \"content\": [{\"text\": \"北京今天天气？\"}]} ], \"system\": [{\"text\": \"你是简洁的助手\"}], \"inferenceConfig\": { \"maxTokens\": 1024, \"temperature\": 0.7, \"topP\": 0.9, \"stopSequences\": [\"END\"] } } ``` 请求字段 | 字段 | 类型 | 说明 | |---|---|---| | `messages` | array | **必填**；`role` ∈ `user` / `assistant`；`content` 是 block 数组 | | `content[]` block | | `{\"text\":..}` / `{\"image\":{\"format\":\"png\",\"source\":{\"bytes\":\"<base64>\"}}}` / `{\"document\":{..}}` / `{\"toolUse\":..}` / `{\"toolResult\":..}` / `{\"guardContent\":{..}}` | | `system` | array | `[{\"text\":\"..\"}]`，**block 数组**而非字符串 | | `inferenceConfig` | object | `maxTokens`（必需）/ `temperature`（0～1）/ `topP` / `stopSequences` | | `toolConfig` | object | `{\"tools\":[{\"toolSpec\":{\"name\":..,\"description\":..,\"inputSchema\":{\"json\":{JSON Schema}}}}",
+  "generated_by": [
+    {
+      "field": "auto_tags",
+      "pipeline": "suggest_tags"
+    },
+    {
+      "field": "summary_1l",
+      "pipeline": "suggest_description"
+    },
+    {
+      "field": "aliases",
+      "pipeline": "rule"
+    },
+    {
+      "field": "key_phrases",
+      "pipeline": "body_tokens"
+    }
+  ],
+  "promoted": {
+    "auto_tags": [],
+    "aliases": []
+  },
+  "updated_at": "2026-11-28T07:39:18.993658+00:00"
+}

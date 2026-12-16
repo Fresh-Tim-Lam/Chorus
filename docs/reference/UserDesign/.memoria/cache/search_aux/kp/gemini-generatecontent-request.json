@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "kp_id": "gemini-generatecontent-request",
+  "source_fingerprint": "3d3438aaf14a66cefa5fa0e45096a920",
+  "model_set_id": "memoria-v1.5a-rule",
+  "auto_tags": [
+    "返回格式",
+    "Responses"
+  ],
+  "aliases": [
+    "gemini-generatecontent-request"
+  ],
+  "key_phrases": [
+    "请求",
+    "格式",
+    "json",
+    "systeminstruction",
+    "parts",
+    "text",
+    "简洁",
+    "助手"
+  ],
+  "summary_1l": "```json { \"systemInstruction\": {\"parts\": [{\"text\": \"你是简洁的助手\"}]}, \"contents\": [ {\"role\": \"user\", \"parts\": [{\"text\": \"北京今天天气？",
+  "query_hits": [],
+  "embed_text": "gemini-generatecontent-request 请求格式 LLM API Gemini Google 请求格式 返回格式 Responses gemini-generatecontent-request 请求 格式 json systeminstruction parts text 简洁 助手 ```json { \"systemInstruction\": {\"parts\": [{\"text\": \"你是简洁的助手\"}]}, \"contents\": [ {\"role\": \"user\", \"parts\": [{\"text\": \"北京今天天气？ 请求格式 ```json { \"systemInstruction\": {\"parts\": [{\"text\": \"你是简洁的助手\"}]}, \"contents\": [ {\"role\": \"user\", \"parts\": [{\"text\": \"北京今天天气？\"}]} ], \"generationConfig\": { \"temperature\": 1.0, \"topP\": 0.95, \"topK\": 40, \"maxOutputTokens\": 1024, \"stopSequences\": [\"END\"] } } ``` 请求字段 | 字段 | 类型 | 说明 | |---|---|---| | `contents` | array | **必填**；每项 `{role, parts[]}`，`role` 缺省视为 `user` | | `parts[]` | array | 内容单元：`{\"text\":..}` / `{\"inlineData\":{\"mimeType\":\"image/png\",\"data\":\"<base64>\"}}` / `{\"fileData\":{\"mimeType\":..,\"fileUri\":\"gs://..\"}}` / `{\"functionCall\":..}` / `{\"functionResponse\":..}` / `{\"thought\":true,..}` | | `systemInstruction` | object | `{role?, parts[]}`，系统提示（**不在 contents 里**） | | `generationConfig` | object | 采样与输出约束，见下表 | | `tools` | array | 函数工具：`[{\"functionDeclarations\":[{name,description,pa",
+  "generated_by": [
+    {
+      "field": "auto_tags",
+      "pipeline": "suggest_tags"
+    },
+    {
+      "field": "summary_1l",
+      "pipeline": "suggest_description"
+    },
+    {
+      "field": "aliases",
+      "pipeline": "rule"
+    },
+    {
+      "field": "key_phrases",
+      "pipeline": "body_tokens"
+    }
+  ],
+  "promoted": {
+    "auto_tags": [],
+    "aliases": []
+  },
+  "updated_at": "2026-11-28T07:39:18.358687+00:00"
+}

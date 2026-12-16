@@ -1,0 +1,33 @@
+schema_version: 1
+file: API_Call/openai-responses.md
+knowledge_points:
+- id: openai-responses-request
+  name: 请求格式
+  range:
+    start:
+      snippet: '## 请求格式'
+      line_hint: 25
+    end:
+      snippet: 3. 内置工具（web_search 等）由服务端自己执行，调用方无需回传结果。
+      line_hint: 91
+  tags:
+  - LLM
+  - API
+  - OpenAI
+  - Responses
+  - 请求格式
+- id: openai-responses-response
+  name: 返回格式
+  range:
+    start:
+      snippet: '## 返回格式'
+      line_hint: 93
+    end:
+      snippet: '- 流式事件：https://platform.openai.com/docs/guides/streaming-responses'
+      line_hint: 187
+  tags:
+  - LLM
+  - API
+  - OpenAI
+  - Responses
+  - 返回格式

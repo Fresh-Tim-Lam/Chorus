@@ -1,0 +1,36 @@
+{
+ "v": 1,
+ "txid": "20261128T075650Z-01",
+ "files": {
+  "API_Call/openai-chat-completions.md": {
+   "existed": true,
+   "sha256": "da134f9a16656d76974c593492a465fc96dff7ec0ef06fe507f30acacf1ce4ce",
+   "bytes": 8140
+  },
+  ".memoria/sidecars/API_Call/openai-chat-completions.memoria.yaml": {
+   "existed": true,
+   "sha256": "3ca9a088fb9dec9fea1ebf3894d09cfc92a8fd92691c6ab4aed95eea484313bd",
+   "bytes": 659
+  },
+  "API_Call/openai-responses.md": {
+   "existed": true,
+   "sha256": "b7b06af755cc38df2caa71d76afdcdd5d63e2ea4e91bbcf423571970463cddbd",
+   "bytes": 9156
+  },
+  ".memoria/sidecars/API_Call/openai-responses.memoria.yaml": {
+   "existed": true,
+   "sha256": "63c169beea44cefa06de238c2afde3a0fcaba012fb7149d1edd715d658e0c268",
+   "bytes": 748
+  },
+  ".memoria/manifest.yaml": {
+   "existed": true,
+   "sha256": "4b4d3d8ed084ab8ab6d04d85f9152e50dd9bf7b377ed76a5f28db1b99f3b3f91",
+   "bytes": 2280
+  },
+  ".memoria/pending.json": {
+   "existed": true,
+   "sha256": "ea34cff13afab4524c5132036559f114110aea6d78d1cd3d5a06c6814b521fe6",
+   "bytes": 40717
+  }
+ }
+}

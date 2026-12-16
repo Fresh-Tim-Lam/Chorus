@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "kp_id": "openai-chat-completions-request",
+  "source_fingerprint": "df03136ce694b3e78aa887aea1f702bd",
+  "model_set_id": "memoria-v1.5a-rule",
+  "auto_tags": [
+    "返回格式",
+    "SSE"
+  ],
+  "aliases": [
+    "openai-chat-completions-request"
+  ],
+  "key_phrases": [
+    "请求",
+    "格式",
+    "json",
+    "model",
+    "gpt",
+    "4o",
+    "mini",
+    "messages"
+  ],
+  "summary_1l": "```json { \"model\": \"gpt-4o-mini\", \"messages\": [ {\"role\": \"system\", \"content\": \"你是简洁的助手\"}, {\"role\": \"user\", \"content\": \"北京今天天气？",
+  "query_hits": [],
+  "embed_text": "openai-chat-completions-request 请求格式 LLM API OpenAI 请求格式 返回格式 SSE openai-chat-completions-request 请求 格式 json model gpt 4o mini messages ```json { \"model\": \"gpt-4o-mini\", \"messages\": [ {\"role\": \"system\", \"content\": \"你是简洁的助手\"}, {\"role\": \"user\", \"content\": \"北京今天天气？ 请求格式 ```json { \"model\": \"gpt-4o-mini\", \"messages\": [ {\"role\": \"system\", \"content\": \"你是简洁的助手\"}, {\"role\": \"user\", \"content\": \"北京今天天气？\"} ], \"temperature\": 0.7, \"max_completion_tokens\": 512, \"stream\": false } ``` 请求字段 | 字段 | 类型 | 说明 | |---|---|---| | `model` | string | **必填**，如 `gpt-4o-mini` | | `messages` | array | **必填**；`role` ∈ `system` / `developer` / `user` / `assistant` / `tool` | | `max_completion_tokens` | int | 输出 token 上限；旧字段 `max_tokens` 已废弃，推理模型不接受 | | `temperature` / `top_p` | number | 采样参数，建议只调其中一个 | | `n` | int | 候选条数，返回 `choices[]` 多条 | | `stream` | bool | 是否 SSE 流式 | | `stream_options` | object | `{\"include_usage\": true}` 让流末额外发一个 usage 块 | | `stop` | string 或 array | 停止序列（最多 4 个） | | `frequency_penalty` / `presence_penalty` | number | 取值 -2～2 | | `seed` | int | 尽力可复现 | | `lo",
+  "generated_by": [
+    {
+      "field": "auto_tags",
+      "pipeline": "suggest_tags"
+    },
+    {
+      "field": "summary_1l",
+      "pipeline": "suggest_description"
+    },
+    {
+      "field": "aliases",
+      "pipeline": "rule"
+    },
+    {
+      "field": "key_phrases",
+      "pipeline": "body_tokens"
+    }
+  ],
+  "promoted": {
+    "auto_tags": [],
+    "aliases": []
+  },
+  "updated_at": "2026-11-28T07:57:41.978551+00:00"
+}

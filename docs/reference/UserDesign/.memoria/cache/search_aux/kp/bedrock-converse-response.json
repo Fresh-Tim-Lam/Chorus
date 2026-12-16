@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "kp_id": "bedrock-converse-response",
+  "source_fingerprint": "a6d86c81f6b2807ba1d669be2c1d5355",
+  "model_set_id": "memoria-v1.5a-rule",
+  "auto_tags": [
+    "请求格式",
+    "SSE"
+  ],
+  "aliases": [
+    "bedrock-converse-response"
+  ],
+  "key_phrases": [
+    "返回",
+    "格式",
+    "json",
+    "output",
+    "message",
+    "role",
+    "assistant",
+    "content"
+  ],
+  "summary_1l": "```json { \"output\": { \"message\": { \"role\": \"assistant\", \"content\": [{\"text\": \"北京晴，22℃。",
+  "query_hits": [],
+  "embed_text": "bedrock-converse-response 返回格式 LLM API AWS Bedrock 返回格式 请求格式 SSE bedrock-converse-response 返回 格式 json output message role assistant content ```json { \"output\": { \"message\": { \"role\": \"assistant\", \"content\": [{\"text\": \"北京晴，22℃。 返回格式 ```json { \"output\": { \"message\": { \"role\": \"assistant\", \"content\": [{\"text\": \"北京晴，22℃。\"}] } }, \"stopReason\": \"end_turn\", \"usage\": { \"inputTokens\": 26, \"outputTokens\": 18, \"totalTokens\": 44, \"cacheReadInputTokens\": 0, \"cacheWriteInputTokens\": 0 }, \"metrics\": {\"latencyMs\": 812} } ``` 返回字段 | 字段 | 说明 | |---|---| | `output.message.role` | 恒为 `assistant` | | `output.message.content[]` | block 数组：`text` / `toolUse` / `reasoningContent`（部分模型） | | `stopReason` | `end_turn` / `max_tokens` / `stop_sequence` / `tool_use` / `guardrail_intervened` / `content_filtered` | | `usage` | `inputTokens` / `outputTokens` / `totalTokens`，附缓存 token 字段（看模型支持） | | `metrics.latencyMs` | 服务端耗时 | | 无 `id` / `created` | 请求标识看响应头 `x-amzn-RequestId` | 流式格式（AWS Event Stream） `POST .../model/{modelId}/converse-stream`",
+  "generated_by": [
+    {
+      "field": "auto_tags",
+      "pipeline": "suggest_tags"
+    },
+    {
+      "field": "summary_1l",
+      "pipeline": "suggest_description"
+    },
+    {
+      "field": "aliases",
+      "pipeline": "rule"
+    },
+    {
+      "field": "key_phrases",
+      "pipeline": "body_tokens"
+    }
+  ],
+  "promoted": {
+    "auto_tags": [],
+    "aliases": []
+  },
+  "updated_at": "2026-11-28T07:39:19.359286+00:00"
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "kp_id": "anthropic-messages-response",
+  "source_fingerprint": "f532f6e2e455fcb7300960f60e997a49",
+  "model_set_id": "memoria-v1.5a-rule",
+  "auto_tags": [
+    "OpenAI",
+    "SSE",
+    "请求格式"
+  ],
+  "aliases": [
+    "anthropic-messages-response"
+  ],
+  "key_phrases": [
+    "返回",
+    "格式",
+    "json",
+    "id",
+    "msg",
+    "01xyz",
+    "type",
+    "message"
+  ],
+  "summary_1l": "```json { \"id\": \"msg_01XyZ\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-sonnet-4-5\", \"content\": [ {\"type\": \"text\", \"text\": \"北京晴，22℃。",
+  "query_hits": [],
+  "embed_text": "anthropic-messages-response 返回格式 LLM API Anthropic Claude 返回格式 OpenAI SSE 请求格式 anthropic-messages-response 返回 格式 json id msg 01xyz type message ```json { \"id\": \"msg_01XyZ\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-sonnet-4-5\", \"content\": [ {\"type\": \"text\", \"text\": \"北京晴，22℃。 返回格式 ```json { \"id\": \"msg_01XyZ\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-sonnet-4-5\", \"content\": [ {\"type\": \"text\", \"text\": \"北京晴，22℃。\"} ], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": { \"input_tokens\": 2095, \"cache_creation_input_tokens\": 0, \"cache_read_input_tokens\": 0, \"output_tokens\": 503 } } ``` 返回字段 | 字段 | 说明 | |---|---| | `type` | 恒为 `message` | | `content[]` | block 数组：`text` / `thinking` / `redacted_thinking` / `tool_use` / `server_tool_use` / `web_search_tool_result` 等；文本要遍历取 `type == \"text\"` 的块 | | `stop_reason` | `end_turn` / `max_tokens` / `stop_sequence` / `tool_use` / `pause_turn` / `refusal` | | `stop_sequence` | 命中的停止序列原文 | | `usage` | `input_tokens` / `output_tokens` / `cache_creation_input_tokens` / `cache_read_input_tokens`；**无** `total_to",
+  "generated_by": [
+    {
+      "field": "auto_tags",
+      "pipeline": "suggest_tags"
+    },
+    {
+      "field": "summary_1l",
+      "pipeline": "suggest_description"
+    },
+    {
+      "field": "aliases",
+      "pipeline": "rule"
+    },
+    {
+      "field": "key_phrases",
+      "pipeline": "body_tokens"
+    }
+  ],
+  "promoted": {
+    "auto_tags": [],
+    "aliases": []
+  },
+  "updated_at": "2026-11-28T07:39:18.085628+00:00"
+}

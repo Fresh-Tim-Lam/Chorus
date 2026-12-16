@@ -1,0 +1,21 @@
+schema_version: 1
+updated_at: '2026-11-28T07:38:41.287985+00:00'
+files:
+- path: API_Call/anthropic-messages.md
+  md_mtime: 1795851506.4216433
+  md_size: 7572
+  md_sha256: f93b7e39726fadcc12fdb22cb17d4ff18695e4ae975d91e5452af1e9a3cdaad6
+  sidecar_mtime: null
+  sidecar_sha256: null
+- path: API_Call/openai-chat-completions.md
+  md_mtime: 1795851506.4056723
+  md_size: 7751
+  md_sha256: acccefb956db2d5709fd8ed5d403d8dd664b7f79cb864515705f78ad7091c019
+  sidecar_mtime: null
+  sidecar_sha256: null
+- path: API_Call/openai-responses.md
+  md_mtime: 1795851506.413644
+  md_size: 9127
+  md_sha256: f4f582495152e9b4147c96464393e6476359c84b783afd86fd75bbd49ae30b21
+  sidecar_mtime: null
+  sidecar_sha256: null

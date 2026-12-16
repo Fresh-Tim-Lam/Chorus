@@ -1,0 +1,74 @@
+{
+  "model": "hy4-flash",
+  "messages": [
+    {
+      "role": "system",
+      "content": "调用 unstable_op 获取一个数值，然后把数值告诉用户。"
+    },
+    {
+      "role": "user",
+      "content": "用 unstable_op 拿一个数并告诉我"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{}",
+            "name": "unstable_op"
+          },
+          "id": "chatcmpl-tool-af77d41fe29759a0",
+          "index": 0,
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "chatcmpl-tool-af77d41fe29759a0",
+      "content": "{\"status\":\"timeout\"}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{}",
+            "name": "unstable_op"
+          },
+          "id": "chatcmpl-tool-9fba3a27978627bc",
+          "index": 0,
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "chatcmpl-tool-9fba3a27978627bc",
+      "content": "{\"status\":\"timeout\"}"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "unstable_op",
+        "description": "获取一个外部数值。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "description": "可选的标签"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "tool_choice": "auto",
+  "stream": false
+}

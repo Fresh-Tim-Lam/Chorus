@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>最小 Harness MVP v2 — 状态机与事件调度</title>
+<style>
+  :root{
+    --ink:#0f172a;
+    --queue:#2563eb; --queue-bg:#eff6ff; --queue-bd:#bfdbfe;
+    --event:#7c3aed; --event-bg:#f5f3ff;
+    --state:#d97706; --state-bg:#fffbeb;
+    --ctx:#059669;   --ctx-bg:#ecfdf5;
+    --err:#dc2626;   --err-bg:#fef2f2;
+    --probe:#0891b2;
+    --grey:#64748b;
+    /* 线色语义：与 SVG 边使用的字面值一一对应 */
+    --edge:#475569;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:#f8fafc;color:var(--ink);padding:26px 22px 40px;
+  }
+  h1{font-size:21px;letter-spacing:.2px;}
+  .sub{color:var(--grey);font-size:12.5px;margin:6px 0 16px;line-height:1.7;}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#475569;margin-bottom:16px;}
+  .legend b{font-weight:600;}
+  .legend span{display:flex;align-items:center;gap:6px;}
+  /* —— 线型唯一声明处：图上每一种线都必须先在此定义，legend 与正文共用 —— */
+  .legend .line{width:22px;height:0;display:inline-block;}
+  .legend .line-gray {border-top:2px solid  var(--edge);}
+  .legend .line-red  {border-top:2px solid  #dc2626;}
+  .legend .line-cyan {border-top:2px solid  var(--probe);}
+  .legend .line-probe{border-top:2px dashed var(--probe);}
+  .legend .line-green{border-top:2px dashed var(--ctx);}
+  .legend .line-dashg{border-top:2px dashed var(--edge);}
+  
+  .dot{width:11px;height:11px;border-radius:3px;display:inline-block;}
+  .term{width:11px;height:11px;border-radius:50%;border:2px solid var(--state);box-shadow:0 0 0 2px #fff inset;display:inline-block;}
+
+  .canvas-wrap{overflow-x:auto;padding-bottom:6px;}
+  .canvas{position:relative;width:1560px;height:1020px;}
+
+  .panel{position:absolute;border-radius:16px;background:#fff;border:1.5px solid #e2e8f0;
+         box-shadow:0 2px 10px rgba(15,23,42,.05);}
+  .panel-label{position:absolute;left:14px;top:-11px;background:#fff;padding:0 8px;
+               font-size:11px;letter-spacing:1px;color:#94a3b8;text-transform:uppercase;}
+
+  svg.edges{position:absolute;left:0;top:0;width:1560px;height:1020px;pointer-events:none;}
+
+  .node{position:absolute;border-radius:12px;padding:10px 12px;border:1.6px solid;
+        display:flex;flex-direction:column;justify-content:center;}
+  .node-title{font-weight:700;font-size:13px;line-height:1.3;}
+  .node-sub{font-size:10.5px;line-height:1.46;opacity:.82;margin-top:4px;font-weight:400;}
+
+  .c-queue{border-color:var(--queue);background:var(--queue-bg);color:#1e3a8a;}
+  .c-event{border-color:var(--event);background:var(--event-bg);color:#4c1d95;}
+  .c-state{border-color:var(--state);background:var(--state-bg);color:#78350f;}
+  .c-ctx  {border-color:var(--ctx);  background:var(--ctx-bg);  color:#064e3b;border-style:dashed;}
+  .c-err  {border-color:var(--err);  background:var(--err-bg);  color:#7f1d1d;}
+  .terminal{border-width:3px;box-shadow:inset 0 0 0 2px #fff, inset 0 0 0 4px #d97706;}
+  .endmark{position:absolute;right:10px;top:8px;width:15px;height:15px;border:1.6px solid #78350f;border-radius:50%;}
+  .endmark i{position:absolute;inset:3px;background:#78350f;border-radius:50%;}
+  .c-note {border-color:#e2e8f0;background:#f8fafc;color:#475569;border-style:dashed;}
+
+  .inner-box{margin-top:9px;border:1.2px dashed #10b981;border-radius:8px;background:#fff;
+             padding:7px 9px;font-size:10px;line-height:1.5;color:#047857;}
+  .inner-box b{display:block;font-size:10.5px;color:#065f46;margin-bottom:2px;}
+
+  .inner-w{margin-top:6px;border:1px dashed #f59e0b;border-radius:8px;background:#fff;
+             padding:5px 6px;font-size:9px;line-height:1.45;color:#92400e;}
+  .inner-w b{color:#7c2d12;font-size:9.5px;}
+
+  .qgrp{display:flex;justify-content:space-between;font-size:10px;color:#1e40af;opacity:.8;margin:7px 0 3px;}
+  .slot{font-size:10.5px;line-height:1.35;padding:3px 7px;border-radius:6px;margin-bottom:3px;
+        background:#fff;border:1px solid var(--queue-bd);}
+  .slot.tail{background:#f1f5f9;border-color:#cbd5e1;color:#475569;}
+  .slot.fifo{background:#fff;border-color:#93c5fd;color:#1e3a8a;}
+  .src-note{margin-top:8px;font-size:9.5px;line-height:1.5;color:#475569;background:#fff;
+            border:1px dashed #cbd5e1;border-radius:7px;padding:6px 7px;}
+
+  .contract{position:absolute;border-radius:14px;background:#fff;border:1.5px solid #cbd5e1;
+            box-shadow:0 2px 10px rgba(15,23,42,.05);padding:14px 16px;}
+  .contract h4{font-size:12px;color:#475569;margin-bottom:2px;}
+  .contract .kind{font-size:10.5px;color:#94a3b8;margin-bottom:10px;}
+  .cg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .ct{border-radius:10px;padding:9px 11px;border:1.4px solid var(--event);background:var(--event-bg);}
+  .ct .code{font-weight:700;font-size:12px;color:#4c1d95;}
+  .ct .desc{font-size:10.5px;color:#5b21b6;line-height:1.5;margin-top:3px;}
+  .ct .src{font-size:10px;color:#7c3aed;opacity:.85;margin-top:5px;}
+
+  .lbl{font-size:10.5px;fill:#334155;font-family:inherit;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;}
+  .lbl-red{fill:#b91c1c;}
+  
+  .lbl-green{fill:#047857;}
+  .lbl-cyan{fill:#0e7490;}
+
+  .rules{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .card{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:14px 16px;
+        box-shadow:0 2px 8px rgba(15,23,42,.04);}
+  .card h3{font-size:12.5px;margin-bottom:9px;letter-spacing:.3px;}
+  .card ul{padding-left:16px;font-size:11.5px;line-height:1.65;color:#334155;}
+  .card li{margin-bottom:4px;}
+  .tip{margin-top:14px;font-size:11px;color:#94a3b8;line-height:1.7;}
+</style>
+</head>
+<body>
+
+<h1>最小 Harness MVP v2 — 状态机 + 事件调度</h1>
+<div class="sub">
+  内核 5 个状态：PENDING（终态）/ REQUEST（发送）/ WAIT（等待响应）/ CALL / PROCESS —— REQUEST 在时间上展开为「发送」与「等待」两相；迟到 TCRR 用 toolcall_id 幂等配对后打断重发<br>
+  事件队列分两个分区：高优插队（TCRR / ERR）+ CI 队列（FIFO 保序、挂给前端展示输入顺序）；队列与内核之间有「发送下一个事件」与「状态探针」两条腿<br>
+  v2 落地补充：工具结果按<b>投递三态</b>（fresh / refresh / ignore）决定迟到时如何投给模型；详见下方增补卡片。
+</div>
+
+<div class="legend">
+  <span><i class="dot" style="background:var(--queue-bg);border:1.5px solid var(--queue)"></i><b>调度层（运行时）</b></span>
+  <span><i class="dot" style="background:var(--state-bg);border:1.5px solid var(--state)"></i><b>状态</b></span>
+  <span><i class="term"></i><b>终态 PENDING（双框 + UML 终止符，无出边，仅被新事件重启）</b></span>
+  <span><i class="dot" style="background:var(--event-bg);border:1.5px solid var(--event)"></i><b>事件契约（类型声明，非组件）</b></span>
+  <span><i class="dot" style="background:var(--ctx-bg);border:1.5px dashed var(--ctx)"></i><b>外围支撑 / 外部能力</b></span>
+</div>
+
+<div class="legend">
+  <span><i class="line line-gray"></i><b>内核内部转移（实线）</b></span>
+  <span><i class="line line-dashg"></i><b>调度器投递下一个事件 / TCRR 入队（虚线 · 同灰）</b></span>
+  <span><i class="line line-red"></i><b>watcher bark / 超时快通道（实线 · CALL→REQUEST）</b></span>
+  <span><i class="line line-cyan"></i><b>打断重发（实线 · WAIT→REQUEST，toolcall_id 幂等）</b></span>
+  <span><i class="line line-probe"></i><b>状态探针（虚线 · 跨内核整框回探队列）</b></span>
+  <span><i class="line line-green"></i><b>支撑 / 外部调用（虚线：工具、注入与写回、前端、trace、模型服务 请求⇄响应）</b></span>
+  <span><b>规则：实线 = 内核内部状态转移；虚线 = 跨出内核的连接。新增任何视觉元素，须先在本图例声明。</b></span>
+</div>
+
+<div class="canvas-wrap">
+  <div class="canvas" id="canvas">
+    <div class="panel" style="left:20px;top:20px;width:370px;height:780px;">
+      <span class="panel-label">调度层</span>
+    </div>
+    <div class="panel" style="left:440px;top:20px;width:640px;height:780px;">
+      <span class="panel-label">状态机内核 · 状态探针挂在本框整体上</span>
+    </div>
+    <div class="panel" style="left:1110px;top:20px;width:430px;height:780px;">
+      <span class="panel-label">外围支撑 · 外部能力（非状态机 / 非状态转移）</span>
+    </div>
+
+    <div class="contract" style="left:440px;top:840px;width:1100px;height:170px;">
+      <h4>事件契约 · 共享协议</h4>
+      <div class="kind">定义在 events 模块，scheduler 与 fsm 共同 import；不属于调度层，也不是运行时组件</div>
+      <div class="cg">
+        <div class="ct">
+          <div class="code">CI</div>
+          <div class="desc">正文输入（原子性）；<b>不等于用户输入</b>，来源可以是前端、程序注入、外部系统、定时任务</div>
+          <div class="src">来源：不限用户 / 任何输入端</div>
+        </div>
+        <div class="ct">
+          <div class="code">TCRR</div>
+          <div class="desc">tool 调用结果返回；可能迟到，迟到时会打断 WAIT</div>
+          <div class="src">来源：CALL → 工具路由</div>
+        </div>
+        <div class="ct">
+          <div class="code">ERR</div>
+          <div class="desc">模型服务异常：HTTP / 超时 / 断网 / length</div>
+          <div class="src">来源：传输层 / 模型服务</div>
+        </div>
+      </div>
+    </div>
+
+    <svg class="edges" id="edges"></svg>
+    <div id="nodes"></div>
+  </div>
+</div>
+
+<div class="rules">
+  <div class="card">
+    <h3>✅ 已固化的 MVP 规则</h3>
+    <ul>
+      <li><b>5 状态</b>：PENDING（终态）→ REQUEST（发送）→ WAIT（等待）→ CALL / PROCESS → 回 PENDING</li>
+      <li><b>REQUEST 展开两相</b>：发出即进 WAIT；WAIT 被迫返回 REQUEST 重发时，<b>上一次 request 记录丢弃（幂等）</b></li>
+      <li>高优分区（TCRR / ERR）push <b>队首</b>；CI 进独立 <b>CI 队列</b>，push 队尾、<b>FIFO 保序</b></li>
+      <li>CI ≠ 用户输入：来源可为前端输入、程序注入、外部系统、定时任务</li>
+      <li>队列 ↔ 内核两条腿：<b>发送下一个事件</b>（调度投递）、<b>状态探针</b>（整机能力，由内核框侧探向队列，任意状态可触发，可打断）</li>
+      <li><b>meta tool</b>：每次请求可带一个可选的 set_watcher，只作用于 CALL；<b>不设置也有默认超时</b>，agent 可自行调时长</li>
+      <li><b>watcher bark</b>（超时）：不产 TCRR，快通道直回 REQUEST；识别迟到 TCRR 靠 <b>toolcall_id 相等</b>（结构化字段比对，不靠正文文本）</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>⚠️ MVP 阶段的技术债</h3>
+    <ul>
+      <li>重试计数器：防「超时 → 重试 → 再超时」无限循环，超阈值切 ERR</li>
+      <li>饥饿保护：高优持续插队时，CI 队列需提升优先级 / 限流</li>
+      <li>watcher bark 快通道不进队列 → 必须单独埋 trace 日志，否则回放断层</li>
+      <li>打断重发的幂等：丢弃旧 request 记录时，避免上下文留下双份 assistant 消息</li>
+      <li>length 截断时 tool_call 的 JSON 残缺校验</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>📌 finish_reason 分支判定（在 WAIT 内收口）</h3>
+    <ul>
+      <li><b>stop</b>：模型主动收尾 → PROCESS → PENDING</li>
+      <li><b>tool_calls</b>：要调工具 → CALL；结果回流为 TCRR 入队首</li>
+      <li><b>length</b>：输出被截断，意图未知；合法则继续，残缺则终止或有限续写</li>
+      <li><b>断网 / 504</b>：传输异常，无 finish_reason；走状态探针 + 幂等校验后谨慎重发</li>
+    </ul>
+  </div>
+</div>
+
+<div class="rules" style="margin-top:18px;">
+  <div class="card">
+    <h3>🧭 结果投递三态（v2 新增）</h3>
+    <ul>
+      <li><b>fresh</b>（默认）：迟到 → 追加 <b>role=user</b> 通告并打断重发，模型当新输入重处理</li>
+      <li><b>refresh</b>：迟到 → 就地改写该 tool 消息（记忆焕新），<b>不打断</b></li>
+      <li><b>ignore</b>：CALL 不阻塞、只回最小 ack、不参与 watcher、不 bark；迟到/失败只记 trace</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>🔒 协议硬约束（bark 与 tool 槽）</h3>
+    <ul>
+      <li>assistant(tool_calls) 后必须跟每个 tool_call_id 的 role=tool 回复，严格 provider 否则 400</li>
+      <li>bark 不产 TCRR，但为满足协议，给超时调用写 timeout 占位 {status:"timeout",attempt:N}</li>
+      <li>投递策略只决定「迟到那一刻」是否打断/更新/丢弃，不改变「槽必填」</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>🧱 ignore 的边界</h3>
+    <ul>
+      <li>模型调用完即「不负责」：不阻塞、不竞速、不出 bark</li>
+      <li>运行安全（计时 / 取消 / 清理 / 退出前 drain）由框架负责，<b>本 MVP 不建模</b></li>
+      <li>迟到结果三分支：fresh→user 通告+打断；refresh→原地改写；ignore→丢弃</li>
+    </ul>
+  </div>
+</div>
+
+<div class="rules">
+  <div class="card">
+    <h3>✅ 相对技术债已落地</h3>
+    <ul>
+      <li>重试计数器，超阈值切 ERR</li>
+      <li>watcher bark 单独 trace（回放不断层）</li>
+      <li>打断重发幂等（rollback，无重复 assistant）</li>
+      <li>length 时 tool_call 参数 JSON 残缺校验</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>🧪 实现验证（6 场景）</h3>
+    <ul>
+      <li>happy：真 API，2 轮，答案 168</li>
+      <li>bark：9 转移 / 3 轮，late-tcrr-fresh</li>
+      <li>retry：8 转移，err:network</li>
+      <li>interleave：ghost 丢弃 PASS，assistant=2</li>
+      <li>unstable：真 API，4 次超时→自止损（隐藏 attempt 则 5 次）；零提示则不调用</li>
+      <li>delivery：ignore ack / refresh 就地刷新 / 不打断，轮数=2</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>📎 配套</h3>
+    <ul>
+      <li>实现：Experiments/exp2/script/</li>
+      <li>报告：Experiments/exp2/report.md</li>
+      <li>运行：node Experiments/exp2/script/main.ts [1-6]</li>
+    </ul>
+  </div>
+</div>
+
+<div class="tip">
+  连线由节点坐标自动计算：锚点贴附边框、直角折弯、圆角、箭头。线型约定：内核内部的 5 条状态转移用实线；凡是跨出内核框的连接（调度投递、状态探针、TCRR 入队、请求⇄模型服务、工具调用、上下文读写）一律虚线。核心只保留状态，ToolsRouter 与模型服务、上下文、前端、观测同属核心之外。
+</div>
+
+<script>
+/* —— 颜色唯一来源：全部从 :root 读，脚本里不再出现字面色 —— */
+const C = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const EDGE=C('--edge'), WARN=C('--err'), EVENT=C('--event'),
+      CTX=C('--ctx'), PROBE=C('--probe');
+
+/* ============================================================
+   单一坐标源：节点矩形 → DOM 节点 + SVG 连线
+   ============================================================ */
+const NODES = [
+  /* ---------- 内核边框（伪节点，仅用于锚点，不渲染） ---------- */
+  { id:'CORE', x:440, y:20, w:640, h:780, phantom:true },
+
+  /* ---------- 调度层 ---------- */
+  {
+    id:'queue', x:40, y:40, w:340, h:320, cls:'c-queue',
+    title:'事件队列',
+    sub:'单一队列 · 两个分区：内部事件插队首，CI 保序',
+    html:`
+      <div class="qgrp"><span>分区 1 · 高优插队首</span><span>push ↑</span></div>
+      <div class="slot">TCRR · 工具调用结果返回</div>
+      <div class="slot">ERR · 断网 / HTTP / 超时 / length</div>
+      <div class="qgrp"><span>分区 2 · CI 队列（FIFO 保序）</span><span>push ↓</span></div>
+      <div class="slot fifo">CI · 正文输入（来源不限用户）</div>
+      <div class="src-note">CI 队列另挂一份给<b>前端</b>：按到达顺序展示输入顺序；CI 不只来自用户，程序注入 / 外部系统 / 定时任务都可能投递</div>`
+  },
+  {
+    id:'rhythm', x:40, y:392, w:340, h:88, cls:'c-queue',
+    title:'节律器',
+    sub:'挂起 / 重启；驱动事件消费（发送下一个事件），空闲时轮询队列'
+  },
+  {
+    id:'note', x:40, y:504, w:340, h:276, cls:'c-note',
+    title:'调度规则（运行时组件）',
+    sub:'1. 高优分区（TCRR / ERR）push 队首；CI 进独立 CI 队列，push 队尾且保序<br><br>2. 「发送下一个事件」：先清高优分区，再按序取 CI 队首 —— 输入顺序不被内部事件打乱<br><br>3. CI 来源不止用户：前端 / 程序注入 / 外部系统 / 定时任务<br><br>4. CI 队列同时暴露给前端，用于展示输入顺序<br><br>5. 「状态探针」：整机能力（挂在状态机框上，不是某个状态专有），任何运行态都可回探队列，探到事件即可打断<br><br>6. 工具超时走快通道，不产 TCRR，直回 REQUEST<br><br>7. 队列元素类型见下方「事件契约」'
+  },
+
+  /* ---------- 状态机内核 ---------- */
+  {
+    id:'PENDING', x:640, y:40, w:190, h:96, cls:'c-state terminal',
+    title:'PENDING · 待命（终态）',
+    html:'<div class="endmark"><i></i></div>',
+    sub:'消费 CI / TCRR / ERR 三类事件；一个周期在此结束'
+  },
+  {
+    id:'REQUEST', x:640, y:176, w:190, h:100, cls:'c-state',
+    title:'REQUEST · 发送（相 1）',
+    sub:'全量 messages；发出即转 WAIT<br>可带 meta tool（作用于 CALL）<br>打断则丢弃旧记录重发（幂等）'
+  },
+  {
+    id:'WAIT', x:640, y:312, w:190, h:96, cls:'c-state',
+    title:'WAIT · 等待响应（相 2）',
+    sub:'可被状态探针打断：探到 TCRR / 超时 → 回 REQUEST 重发，旧请求记录丢弃'
+  },
+  {
+    id:'CALL', x:470, y:480, w:196, h:150, cls:'c-state',
+    title:'CALL · 执行工具',
+    sub:'取原始 call → 交给 ToolsRouter；结果回流为 TCRR',
+    html:`<div class="inner-w"><b>meta tool · set_watcher（可选）</b><br>只作用于 CALL；不设置也有默认超时<br>（agent 可自调）；超时即 bark</div>`
+  },
+  {
+    id:'PROCESS', x:850, y:480, w:170, h:150, cls:'c-state',
+    title:'PROCESS · 处理返回',
+    sub:'追加消息 / 标记 finish_reason / 写回上下文 / 推前端'
+  },
+
+  /* ---------- 外围支撑 ---------- */
+  {
+    id:'SUPNOTE', x:1130, y:152, w:400, h:175, cls:'c-note',
+    title:'支撑 / 外部层约束（说明，非组件）',
+    sub:'· 只被调用，不改变状态<br>· 调用失败 → 生成 ERR 事件，不跳状态<br>· 无 in→out 状态对；无状态或幂等可重入<br><br>核心之外的四个：<b>模型服务</b>（请求真正出口）/ ToolsRouter / 上下文管理器 / 前端 · 观测。<br>顺序：注入 → 写回 → 推前端 → 回 PENDING。'
+  },
+  {
+    id:'TOOLS', x:1130, y:690, w:400, h:92, cls:'c-ctx',
+    title:'ToolsRouter · 外部能力（工具执行）',
+    sub:'参数校验 / 路由本地函数 / invoke_id 幂等；与上下文、前端、观测同属核心之外，只被 CALL 调用'
+  },
+  {
+    id:'MODEL', x:1130, y:40, w:400, h:100, cls:'c-ctx',
+    title:'Model Server · 模型服务',
+    sub:'无状态：每次请求独立完成（messages 全量上传）；返回 finish_reason（stop / tool_calls / length）；传输异常则不返回'
+  },
+  {
+    id:'CTX', x:1130, y:340, w:400, h:190, cls:'c-ctx',
+    title:'上下文管理器',
+    sub:'维护完整 messages：REQUEST 组装前注入全量，PROCESS 完成后写回；超窗裁剪 / 摘要',
+    html:`<div class="inner-box"><b>存储（内部数据块）</b>内存 / 持久化；API 无状态，会话状态全部由 harness 托管，不单独成为组件</div>`
+  },
+  {
+    id:'FRONT', x:1130, y:545, w:400, h:62, cls:'c-ctx',
+    title:'前端展示',
+    sub:'接收 PROCESS 推送；另读 CI 队列展示输入顺序；reasoning 与 content 分通道渲染'
+  },
+  {
+    id:'OBS', x:1130, y:617, w:400, h:58, cls:'c-ctx',
+    title:'观测 / trace',
+    sub:'订阅状态跳转与异常事件，落盘用于回放'
+  }
+];
+
+/* 连线：from / to = {id, side, f}，via = 折点；dash = 虚线 */
+const EDGES = [
+  /* ===== 队列 ↔ 内核 的两条腿 ===== */
+  { id:'e1', from:{id:'queue', side:'right', f:0.1313}, via:[],
+           to:{id:'PENDING', side:'left', f:0.4375},
+           color:EDGE, dash:true,
+           label:{x:452,y:104,t:'发送下一个事件（调度器投递）'} },
+
+  { id:'e2', from:{id:'CORE', side:'left', f:0.2308}, via:[],
+           to:{id:'queue', side:'right', f:0.5},
+           color:PROBE, dash:true, double:true,
+           label:{x:452,y:194,t:'状态探针', cls:'lbl-cyan'} },
+
+  /* ===== 主流程 ===== */
+  { id:'e3', from:{id:'PENDING', side:'bottom', f:0.5}, via:[],
+           to:{id:'REQUEST', side:'top', f:0.5},
+           color:EDGE,
+           label:{x:748,y:160,t:'新事件到达 → 重启周期'} },
+
+  { id:'e4', from:{id:'REQUEST', side:'bottom', f:0.5}, via:[],
+           to:{id:'WAIT', side:'top', f:0.5},
+           color:EDGE,
+           label:{x:748,y:298,t:'发送成功 → 进入等待'} },
+
+  { id:'e5', from:{id:'WAIT', side:'bottom', f:0.2526},
+           via:[[688,462],[568,462]],
+           to:{id:'CALL', side:'top', f:0.5},
+           color:EDGE,
+           label:{x:556,y:454,t:'返回 tool_calls'} },
+
+  { id:'e6', from:{id:'WAIT', side:'bottom', f:0.7526},
+           via:[[783,462],[910,462]],
+           to:{id:'PROCESS', side:'top', f:0.3529},
+           color:EDGE,
+           label:{x:790,y:454,t:'返回 content'} },
+
+  { id:'e7', from:{id:'PROCESS', side:'top', f:0.5529},
+           via:[[944,88]],
+           to:{id:'PENDING', side:'right', f:0.5},
+           color:EDGE,
+           label:{x:952,y:300,t:'处理完成 → 回待命', rotate:true} },
+
+  /* ===== 事件回流与异常 ===== */
+  { id:'e8', from:{id:'CALL', side:'left', f:0.7},
+           via:[[414,585],[414,230]],
+           to:{id:'queue', side:'right', f:0.5938},
+           color:EDGE, dash:true,
+           label:{x:402,y:430,t:'工具完成 → TCRR 入队首', rotate:true} },
+
+  { id:'e9', from:{id:'CALL', side:'left', f:0.24},
+           via:[[452,516],[452,258]],
+           to:{id:'REQUEST', side:'left', f:0.82},
+           color:WARN,
+           label:{x:464,y:300,t:'TCRR（tool call request return）/ watcher bark', cls:'lbl-red'} },
+
+  { id:'e11', from:{id:'WAIT', side:'right', f:0.5},
+           via:[[862,360],[862,224]],
+           to:{id:'REQUEST', side:'right', f:0.48},
+           color:PROBE,
+           label:{x:874,y:412,t:'toolcall_id 幂等 → 打断重发', cls:'lbl-cyan', rotate:true} },
+
+  /* ===== 支撑调用（绿色虚线） ===== */
+  { id:'s1', from:{id:'CALL', side:'bottom', f:0.5},
+           via:[[568,750]],
+           to:{id:'TOOLS', side:'left', f:0.6522},
+           color:CTX, dash:true,
+           label:{x:648,y:742,t:'调用工具（离开核心，进外部能力块）', cls:'lbl-green'} },
+
+  { id:'s2', from:{id:'PROCESS', side:'right', f:0.2867}, via:[],
+           to:{id:'CTX', side:'left', f:0.9632},
+           color:CTX, dash:true,
+           label:{x:1084,y:518,t:'写回', cls:'lbl-green'} },
+
+  { id:'s3', from:{id:'CTX', side:'left', f:0.1526},
+           via:[[1104,369],[1104,262]],
+           to:{id:'REQUEST', side:'right', f:0.86},
+           color:CTX, dash:true,
+           label:{x:1032,y:250,t:'上下文注入', cls:'lbl-green'} },
+
+  { id:'m1', from:{id:'REQUEST', side:'right', f:0.11},
+           via:[[1096,187],[1096,90]],
+           to:{id:'MODEL', side:'left', f:0.5},
+           color:CTX, dash:true, double:true,
+           label:{x:1012,y:180,t:'请求 ⇄ 响应', cls:'lbl-green'} },
+
+  { id:'s4', from:{id:'PROCESS', side:'right', f:0.7}, via:[],
+           to:{id:'FRONT', side:'left', f:0.645},
+           color:CTX, dash:true },
+
+  { id:'s5', from:{id:'PROCESS', side:'right', f:0.82},
+           via:[[1030,603],[1030,646]],
+           to:{id:'OBS', side:'left', f:0.5},
+           color:CTX, dash:true,
+           label:{x:1038,y:650,t:'trace', cls:'lbl-green', rotate:true} }
+];
+
+/* ---------- 锚点 ---------- */
+function nodeById(id){ return NODES.find(n => n.id === id); }
+
+function anchor(spec){
+  const n = nodeById(spec.id);
+  const f = Math.min(1, Math.max(0, spec.f));
+  const R = v => Math.round(v);
+  switch(spec.side){
+    case 'left':   return [n.x, R(n.y + n.h * f)];
+    case 'right':  return [n.x + n.w, R(n.y + n.h * f)];
+    case 'top':    return [R(n.x + n.w * f), n.y];
+    case 'bottom': return [R(n.x + n.w * f), n.y + n.h];
+  }
+  return [R(n.x + n.w/2), R(n.y + n.h/2)];
+}
+
+/* ---------- 圆角折线 ---------- */
+function roundedPolyline(pts, r){
+  r = r || 11;
+  if(pts.length < 2) return '';
+  let d = `M ${pts[0][0]} ${pts[0][1]}`;
+  for(let i = 1; i < pts.length - 1; i++){
+    const p0 = pts[i-1], p1 = pts[i], p2 = pts[i+1];
+    const l1 = Math.hypot(p1[0]-p0[0], p1[1]-p0[1]);
+    const l2 = Math.hypot(p2[0]-p1[0], p2[1]-p1[1]);
+    const cut = Math.min(r, l1/2, l2/2);
+    const u1x = (p1[0]-p0[0])/(l1||1), u1y = (p1[1]-p0[1])/(l1||1);
+    const u2x = (p2[0]-p1[0])/(l2||1), u2y = (p2[1]-p1[1])/(l2||1);
+    const ax = p1[0]-u1x*cut, ay = p1[1]-u1y*cut;
+    const bx = p1[0]+u2x*cut, by = p1[1]+u2y*cut;
+    d += ` L ${ax} ${ay} Q ${p1[0]} ${p1[1]} ${bx} ${by}`;
+  }
+  const last = pts[pts.length-1];
+  d += ` L ${last[0]} ${last[1]}`;
+  return d;
+}
+
+/* ---------- 渲染节点 ---------- */
+const nodeLayer = document.getElementById('nodes');
+NODES.filter(n => !n.phantom).forEach(n => {
+  const el = document.createElement('div');
+  el.className = 'node ' + n.cls;
+  el.style.cssText = `left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;`;
+  let inner = '';
+  if(n.title) inner += `<div class="node-title">${n.title}</div>`;
+  if(n.sub)   inner += `<div class="node-sub">${n.sub}</div>`;
+  if(n.html)  inner += n.html;
+  el.innerHTML = inner;
+  nodeLayer.appendChild(el);
+});
+
+/* ---------- 渲染连线 ---------- */
+const svg = document.getElementById('edges');
+const NS = 'http://www.w3.org/2000/svg';
+const MARKER = {[EDGE]:'a-gray',[WARN]:'a-red',[EVENT]:'a-purple',[CTX]:'a-green',[PROBE]:'a-cyan'};
+
+(function defsMarkers(){
+  const defs = document.createElementNS(NS, 'defs');
+  Object.entries(MARKER).forEach(([color, id]) => {
+    const m = document.createElementNS(NS, 'marker');
+    m.setAttribute('id', id);
+    m.setAttribute('viewBox', '0 0 10 10');
+    m.setAttribute('refX', '9.2');
+    m.setAttribute('refY', '5');
+    m.setAttribute('markerWidth', '7');
+    m.setAttribute('markerHeight', '7');
+    m.setAttribute('orient', 'auto');
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', 'M0,0.6 L10,5 L0,9.4 z');
+    p.setAttribute('fill', color);
+    m.appendChild(p);
+    defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+})();
+
+EDGES.forEach(e => {
+  const start = anchor(e.from);
+  const end   = anchor(e.to);
+  const pts = [start, ...(e.via || []), end];
+
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', roundedPolyline(pts, 11));
+  path.setAttribute('fill', 'none');
+  path.setAttribute('stroke', e.color);
+  path.setAttribute('stroke-width', e.dash ? 1.9 : 1.8);
+  path.setAttribute('stroke-linejoin', 'round');
+  if(e.dash) path.setAttribute('stroke-dasharray', '7 5');
+  path.setAttribute('marker-end', `url(#${MARKER[e.color]})`);
+  if(e.double) path.setAttribute('marker-start', `url(#${MARKER[e.color]})`);
+  svg.appendChild(path);
+
+  if(e.label){
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', e.label.x);
+    t.setAttribute('y', e.label.y);
+    t.setAttribute('class', 'lbl ' + (e.label.cls || ''));
+    t.setAttribute('text-anchor', 'start');
+    if(e.label.rotate){
+      t.setAttribute('text-anchor', 'middle');
+      t.setAttribute('transform', `rotate(-90 ${e.label.x} ${e.label.y})`);
+    }
+    t.textContent = e.label.t;
+    svg.appendChild(t);
+  }
+});
+</script>
+<!-- （注：内容由AI生成；v2 实现增补见上方卡片） -->
+</body>
+</html>

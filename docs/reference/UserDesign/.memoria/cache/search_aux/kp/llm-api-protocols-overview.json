@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "kp_id": "llm-api-protocols-overview",
+  "source_fingerprint": "ebc57b3158f184b4a9b9c1c6efe82ab2",
+  "model_set_id": "memoria-v1.5a-rule",
+  "auto_tags": [
+    "OpenAI",
+    "Anthropic",
+    "AWS",
+    "Bedrock",
+    "Claude",
+    "Gemini",
+    "Ollama",
+    "Responses",
+    "Google",
+    "NDJSON",
+    "SSE",
+    "请求格式"
+  ],
+  "aliases": [
+    "llm-api-protocols-overview"
+  ],
+  "key_phrases": [
+    "语言",
+    "模型",
+    "api",
+    "协议",
+    "总览",
+    "目录",
+    "记录",
+    "请求"
+  ],
+  "summary_1l": "> 本目录逐协议记录「请求怎么写、返回怎么读」，每个主流协议一篇。",
+  "query_hits": [],
+  "embed_text": "llm-api-protocols-overview 大语言模型 API 协议总览 LLM API 总览 协议对照 OpenAI Anthropic AWS Bedrock Claude Gemini Ollama Responses Google NDJSON SSE 请求格式 llm-api-protocols-overview 语言 模型 api 协议 总览 目录 记录 请求 > 本目录逐协议记录「请求怎么写、返回怎么读」，每个主流协议一篇。 大语言模型 API 协议总览 > 本目录逐协议记录「请求怎么写、返回怎么读」，每个主流协议一篇。内容以官方文档要点整理（2026-11），未逐字段实测，字段随版本演进以官方为准。 > 关联： · · · · · 协议清单 | 协议 | 端点形态 | 鉴权 | 角色命名 | 流式编码 | 文件 | |---|---|---|---|---|---| | OpenAI Chat Completions | `POST /v1/chat/completions` | `Authorization: Bearer` | system / user / assistant / tool | SSE + `[DONE]` | [openai-chat-completions.md](openai-chat-completions.md) | | OpenAI Responses | `POST /v1/responses` | `Authorization: Bearer` | user / assistant（系统走 `instructions`） | SSE 具名事件 | [openai-responses.md](openai-responses.md) | | Anthropic Messages | `POST /v1/messages` | `x-api-key` + `anthropic-version` | user / assistant（`system` 顶层） | SSE 具名事件 | [anthropic-messages.md](anthropic-messages.md) | | Google Gemini | `POST /v1beta/models/{model}:generateContent` | `x-goog-api-key` | user /",
+  "generated_by": [
+    {
+      "field": "auto_tags",
+      "pipeline": "suggest_tags"
+    },
+    {
+      "field": "summary_1l",
+      "pipeline": "suggest_description"
+    },
+    {
+      "field": "aliases",
+      "pipeline": "rule"
+    },
+    {
+      "field": "key_phrases",
+      "pipeline": "body_tokens"
+    }
+  ],
+  "promoted": {
+    "auto_tags": [],
+    "aliases": []
+  },
+  "updated_at": "2026-11-28T07:39:20.543083+00:00"
+}

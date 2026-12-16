@@ -1,0 +1,39 @@
+{
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "index": 0,
+      "message": {
+        "content": "",
+        "reasoning_content": "The tool keeps timing out. Let me try a few more times, maybe with different labels.",
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{\"label\": \"final-attempt\"}",
+              "name": "unstable_op"
+            },
+            "id": "chatcmpl-tool-b79793302f009aee",
+            "index": 0,
+            "type": "function"
+          }
+        ]
+      }
+    }
+  ],
+  "created": 1796137260,
+  "id": "e0bc36d6-f2a3-4bdd-9713-7662373d79c3",
+  "model": "hy4-flash",
+  "object": "chat.completion",
+  "usage": {
+    "prompt_tokens": 316,
+    "completion_tokens": 36,
+    "total_tokens": 352,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 19
+    }
+  }
+}

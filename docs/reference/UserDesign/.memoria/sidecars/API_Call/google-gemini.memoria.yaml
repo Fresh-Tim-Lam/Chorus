@@ -1,0 +1,32 @@
+schema_version: 1
+file: API_Call/google-gemini.md
+knowledge_points:
+- id: gemini-generatecontent-request
+  name: 请求格式
+  range:
+    start:
+      snippet: '## 请求格式'
+      line_hint: 25
+    end:
+      snippet: '`id` 用于对齐并行调用（新版与多工具场景必须回填，旧版可省）。'
+      line_hint: 86
+  tags:
+  - LLM
+  - API
+  - Gemini
+  - Google
+  - 请求格式
+- id: gemini-generatecontent-response
+  name: 返回格式
+  range:
+    start:
+      snippet: '## 返回格式'
+      line_hint: 88
+    end:
+      snippet: '- 函数调用：https://ai.google.dev/gemini-api/docs/function-calling'
+      line_hint: 158
+  tags:
+  - LLM
+  - API
+  - Gemini
+  - 返回格式

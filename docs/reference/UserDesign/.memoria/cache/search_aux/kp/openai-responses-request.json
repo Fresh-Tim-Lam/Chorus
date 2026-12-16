@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "kp_id": "openai-responses-request",
+  "source_fingerprint": "47336a8cdb3596e09925faca509e66ab",
+  "model_set_id": "memoria-v1.5a-rule",
+  "auto_tags": [
+    "SSE",
+    "返回格式",
+    "本地推理"
+  ],
+  "aliases": [
+    "openai-responses-request"
+  ],
+  "key_phrases": [
+    "请求",
+    "格式",
+    "json",
+    "model",
+    "gpt",
+    "instructions",
+    "简洁",
+    "助手"
+  ],
+  "summary_1l": "```json { \"model\": \"gpt-5\", \"instructions\": \"你是简洁的助手\", \"input\": [ {\"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"北京今天天气？",
+  "query_hits": [],
+  "embed_text": "openai-responses-request 请求格式 API OpenAI Responses 协议 请求格式 SSE 返回格式 本地推理 openai-responses-request 请求 格式 json model gpt instructions 简洁 助手 ```json { \"model\": \"gpt-5\", \"instructions\": \"你是简洁的助手\", \"input\": [ {\"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"北京今天天气？ 请求格式 ```json { \"model\": \"gpt-5\", \"instructions\": \"你是简洁的助手\", \"input\": [ {\"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"北京今天天气？\"}]} ], \"max_output_tokens\": 512, \"store\": true, \"reasoning\": {\"effort\": \"medium\", \"summary\": \"auto\"}, \"text\": {\"format\": {\"type\": \"text\"}} } ``` 请求字段 | 字段 | 类型 | 说明 | |---|---|---| | `model` | string | **必填** | | `input` | string 或 array | **必填**；字符串等价于一条 user 消息；数组元素为 item | | `instructions` | string | 系统级指令，替代 Chat Completions 的 `system` 消息 | | `previous_response_id` | string | 接续上一轮响应，无需重发历史 | | `max_output_tokens` | int | 输出上限（**含**推理 token） | | `store` | bool | 是否让服务端保存该响应（默认 true，保留期按官方策略） | | `stream` | bool | 是否 SSE 流式 | | `reasoning` | object | `{\"effort\":\"minimal|low|medium|high\",\"summary\":\"auto|concise|detailed\"}` | | `text` | object | 输出格式约",
+  "generated_by": [
+    {
+      "field": "auto_tags",
+      "pipeline": "suggest_tags"
+    },
+    {
+      "field": "summary_1l",
+      "pipeline": "suggest_description"
+    },
+    {
+      "field": "aliases",
+      "pipeline": "rule"
+    },
+    {
+      "field": "key_phrases",
+      "pipeline": "body_tokens"
+    }
+  ],
+  "promoted": {
+    "auto_tags": [
+      "API",
+      "OpenAI",
+      "Responses",
+      "协议",
+      "请求格式"
+    ],
+    "aliases": []
+  },
+  "updated_at": "2026-11-28T07:57:42.241178+00:00"
+}

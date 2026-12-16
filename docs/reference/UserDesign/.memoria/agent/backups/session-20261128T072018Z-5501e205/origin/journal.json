@@ -1,0 +1,87 @@
+{
+ "v": 1,
+ "session_id": "session-20261128T072018Z-5501e205",
+ "txid": "origin",
+ "files": {
+  "API_Call/openai-chat-completions.md": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  ".memoria/sidecars/API_Call/openai-chat-completions.memoria.yaml": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  "API_Call/openai-responses.md": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  ".memoria/sidecars/API_Call/openai-responses.memoria.yaml": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  "API_Call/anthropic-messages.md": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  ".memoria/sidecars/API_Call/anthropic-messages.memoria.yaml": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  ".memoria/manifest.yaml": {
+   "existed": true,
+   "sha256": "edaeefe7fc81c1301dbe4fffead408f4d8f53a7539c25c97c253106ed877d3a2",
+   "bytes": 660
+  },
+  ".memoria/pending.json": {
+   "existed": true,
+   "sha256": "c1f45815501d41d3562373d6a0044795c5270c0cefe865752b1f251cde889f5f",
+   "bytes": 84
+  },
+  "API_Call/google-gemini.md": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  ".memoria/sidecars/API_Call/google-gemini.memoria.yaml": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  "API_Call/aws-bedrock-converse.md": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  ".memoria/sidecars/API_Call/aws-bedrock-converse.memoria.yaml": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  "API_Call/ollama-native.md": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  ".memoria/sidecars/API_Call/ollama-native.memoria.yaml": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  "API_Call/README.md": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  ".memoria/sidecars/API_Call/README.memoria.yaml": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  }
+ }
+}

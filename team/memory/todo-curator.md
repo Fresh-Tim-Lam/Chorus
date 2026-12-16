@@ -1,25 +1,6 @@
 # 记忆卡：todo-curator
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 0 older section(s) · truncated: false -->
-
-## todo-curator · 规划：单 agent skill 沉淀 + 日志撰写机制
-<!-- task-id: task-42 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-42「规划：单 agent skill 沉淀 + 日志撰写机制」：docs/design/0013-agent-skill-and-worklog.md, docs/design/README.md, todo/plan.md, todo/requests.md, docs/working/2026-11-18-agent-skill-and-worklog.md, docs/working/README.md, docs/working/ideas.md
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-（本段会话没有记录到失败的调用）
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-
-
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 1 older section(s) · truncated: true -->
 
 ## todo-curator · 规划：软件工程知识团队（案例分析/方法研讨/基准实验基础设施）
 <!-- task-id: task-44 -->
@@ -36,6 +17,9 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
 
 
 
@@ -59,6 +43,9 @@ authority: machine
 
 
 
+
+
+
 ## todo-curator · 建立用户原话时间戳档案（chronicle）
 <!-- task-id: task-47 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -73,6 +60,9 @@ authority: machine
 ### 我推翻过的假设
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
 
 
 ## todo-curator · 留痕：人-agent沟通规范（快 leader 人话输出）
@@ -90,6 +80,9 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
+
+
 ## todo-curator · 留痕：多层记忆兜底/慢 leader 指引设计输入
 <!-- task-id: task-52 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -98,6 +91,56 @@ authority: machine
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
 （本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+## todo-curator · 原话存档：规范/协议类型与必读触发
+<!-- task-id: task-169 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-169「原话存档：规范/协议类型与必读触发」：docs/chronicle/user-words.md, docs/chronicle/README.md, todo/requests.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+## todo-curator · 纳入 todo：Memoria 知识点索引 × AOCI 实验
+<!-- task-id: task-199 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-199「纳入 todo：Memoria 知识点索引 × AOCI 实验」：docs/chronicle/user-words.md, docs/chronicle/README.md, todo/requests.md, todo/plan.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 unknown 失败：Error: grep search failed (exit 2): rg: C:\Users\Lam Tim\.dsh\profiles\node_modules\@anthropic-ai\sdk: 系统找不到指定的路径。 (os error 3)
+- 工具 team_task_update 失败：Error: stale team task "task-199" revision 2; current revision is 1
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+## todo-curator · 永久记录：AGPL 风险由用户承担
+<!-- task-id: task-206 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-206「永久记录：AGPL 风险由用户承担」：docs/chronicle/user-words.md, docs/chronicle/README.md, todo/decisions.md, team/memory/lead.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\chronicle\user-words.md": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\chronicle\README.md": file has not been read — read the file, then retry
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）

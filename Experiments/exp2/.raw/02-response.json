@@ -1,0 +1,39 @@
+{
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "index": 0,
+      "message": {
+        "content": "",
+        "reasoning_content": "The tool returned a timeout. Let me retry.",
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{}",
+              "name": "unstable_op"
+            },
+            "id": "chatcmpl-tool-9fba3a27978627bc",
+            "index": 0,
+            "type": "function"
+          }
+        ]
+      }
+    }
+  ],
+  "created": 1796137254,
+  "id": "1f10f504-be13-40d7-b645-00b45e2978aa",
+  "model": "hy4-flash",
+  "object": "chat.completion",
+  "usage": {
+    "prompt_tokens": 235,
+    "completion_tokens": 19,
+    "total_tokens": 254,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 10
+    }
+  }
+}

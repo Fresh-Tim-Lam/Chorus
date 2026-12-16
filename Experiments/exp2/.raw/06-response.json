@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "调用 `unstable_op` 返回了五次 `timeout`，没能拿到数值，因此我无法提供具体数字。如果工具恢复，我可以再试一次。",
+        "reasoning_content": "The tool keeps timing out. I should report that I couldn't get a value, rather than making one up.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1796137261,
+  "id": "5008a249-e77c-4b47-9b17-95a9af64791a",
+  "model": "hy4-flash",
+  "object": "chat.completion",
+  "usage": {
+    "prompt_tokens": 349,
+    "completion_tokens": 58,
+    "total_tokens": 407,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 23
+    }
+  }
+}

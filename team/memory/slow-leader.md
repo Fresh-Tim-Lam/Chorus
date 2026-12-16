@@ -1,16 +1,15 @@
 # 记忆卡：slow-leader
 
-<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 0 older section(s) · truncated: false -->
+<!-- team-memory-card/v1 · bounded to 8 KiB · omitted 10 older section(s) · truncated: true -->
 
-## slow-leader · 设计：快/慢 leader、抄录通道与需求分析/场景分类
-<!-- task-id: task-46 -->
+## slow-leader · 解释 mapper/懒加载/CSP 并修订 B 路线
+<!-- task-id: task-205 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
 authority: machine
-- 完成任务 task-46「设计：快/慢 leader、抄录通道与需求分析/场景分类」：docs/design/0018-fast-slow-leadership-and-requirement-triage.md, docs/design/README.md, docs/architecture/overview.md, docs/architecture/README.md, docs/slow-leader/README.md
+- 完成任务 task-205「解释 mapper/懒加载/CSP 并修订 B 路线」：docs/architecture/memoria-markdown/preview-and-citation.md, docs/architecture/memoria-markdown/README.md
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
-- 工具 read 失败：Error: cannot read "D:\AAA_Project\Chorus\docs\chronicle\user-words.md": not found
-- 工具 team_task_get 失败：Error: team task "task-48" not found
+- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\architecture\memoria-markdown\preview-and-citation.md": file has not been read — read the file, then retry
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）
@@ -24,14 +23,14 @@ authority: machine
 
 
 
-## slow-leader · D45/0018：需求路由规则 v0 + 3 条真实消息演练
-<!-- task-id: task-48 -->
+## slow-leader · B0：Memoria vendor 预览栈实验预注册
+<!-- task-id: task-208 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
 authority: machine
-- 完成任务 task-48「D45/0018：需求路由规则 v0 + 3 条真实消息演练」：docs/requirements/README.md, docs/requirements/scenarios.md, docs/requirements/triage-rules.md, docs/requirements/evaluation.md, docs/requirements/decisions.md, docs/requirements/drill-2026-11-19.md, docs/slow-leader/README.md
+- 完成任务 task-208「B0：Memoria vendor 预览栈实验预注册」：docs/experiments/exp-002-memoria-preview-protocol.md, docs/experiments/experiment-log.md, docs/experiments/README.md
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\slow-leader\README.md": file has not been read — read the file, then retry
+- 工具 read 失败：Error: offset 170 is out of range for "D:\AAA_Project\Chorus\docs\experiments\experiment-log.md" (146 lines)
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）
@@ -44,15 +43,14 @@ authority: machine
 
 
 
-## slow-leader · 设计：快 leader 的人-agent沟通规范与“人话翻译”skill
-<!-- task-id: task-49 -->
+## slow-leader · 把 Memoria CDP 纪律并入 EXP-002 B4
+<!-- task-id: task-213 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
 authority: machine
-- 完成任务 task-49「设计：快 leader 的人-agent沟通规范与“人话翻译”skill」：docs/design/0019-human-facing-communication-skill.md, docs/design/README.md, docs/requirements/human-communication.md, docs/requirements/README.md, docs/slow-leader/README.md
+- 完成任务 task-213「把 Memoria CDP 纪律并入 EXP-002 B4」：docs/experiments/exp-002-memoria-preview-protocol.md, docs/experiments/experiment-log.md, docs/experiments/README.md
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\slow-leader\README.md": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: old_string was not found in "D:\AAA_Project\Chorus\docs\design\0019-human-facing-communication-skill.md"
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\experiments\experiment-log.md": file has not been read — read the file, then retry
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）
@@ -64,15 +62,14 @@ authority: machine
 
 
 
-## slow-leader · 设计：多层记忆兜底 + 慢 leader 指引（避免多余消息跳）
-<!-- task-id: task-51 -->
+## slow-leader · Evidence 目录语义与 EXP-002 路径迁移
+<!-- task-id: task-217 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
 authority: machine
-- 完成任务 task-51「设计：多层记忆兜底 + 慢 leader 指引（避免多余消息跳）」：docs/design/0020-layered-memory-and-slow-leader-guidance.md, docs/fast-leader/README.md, docs/fast-leader/pointer-index.md, docs/architecture/overview.md, docs/requirements/context-recovery.md, docs/requirements/README.md, docs/slow-leader/README.md
+- 完成任务 task-217「Evidence 目录语义与 EXP-002 路径迁移」：evidence/README.md, evidence/EXP-002/B4/README.md, docs/experiments/exp-002-memoria-preview-protocol.md, docs/experiments/experiment-log.md, docs/architecture/skills/cdp-real-machine-evaluation.md
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\design\README.md": file has not been read — read the file, then retry
-- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\requirements\README.md": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\experiments\README.md": file has not been read — read the file, then retry
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）
@@ -83,11 +80,45 @@ authority: machine
 
 
 
-## slow-leader · 设计：辩证兜底机制（正题—反题—合题）与用户反馈格式
-<!-- task-id: task-53 -->
+## slow-leader · EXP-002 协议 v0.4：windowing-aware R1/P3/P1 量具
+<!-- task-id: task-218 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
 authority: machine
-- 完成任务 task-53「设计：辩证兜底机制（正题—反题—合题）与用户反馈格式」：docs/design/0021-dialectical-review-and-feedback.md, docs/requirements/dialectical-feedback.md, docs/design/README.md, docs/requirements/README.md, docs/slow-leader/README.md
+- 完成任务 task-218「EXP-002 协议 v0.4：windowing-aware R1/P3/P1 量具」：docs/experiments/exp-002-memoria-preview-protocol.md, docs/experiments/experiment-log.md, docs/experiments/README.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\experiments\exp-002-memoria-preview-protocol.md": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\docs\experiments\README.md": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+## slow-leader · EXP-002 v0.6：位置化 P3 与真实公式语料
+<!-- task-id: task-224 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-224「EXP-002 v0.6：位置化 P3 与真实公式语料」：docs/experiments/exp-002-memoria-preview-protocol.md, docs/experiments/experiment-log.md, docs/experiments/README.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: old_string was not found in "D:\AAA_Project\Chorus\docs\experiments\exp-002-memoria-preview-protocol.md"
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+## slow-leader · EXP-002 v0.7：能力等价公式基线与反引号公式语义
+<!-- task-id: task-225 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-225「EXP-002 v0.7：能力等价公式基线与反引号公式语义」：docs/experiments/exp-002-v0.7-amendment.md, docs/experiments/experiment-log.md, docs/experiments/README.md
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
 （本段会话没有记录到失败的调用）
@@ -98,47 +129,14 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
-
-
-## slow-leader · 补辩证机制：下游挑战通道与升级/直面用户边界
-<!-- task-id: task-54 -->
+## slow-leader · EXP-002 追溯登记 uses_skills
+<!-- task-id: task-243 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
 authority: machine
-- 完成任务 task-54「补辩证机制：下游挑战通道与升级/直面用户边界」：docs/design/0021-dialectical-review-and-feedback.md, docs/requirements/dialectical-feedback.md, docs/design/README.md, docs/requirements/README.md, docs/slow-leader/README.md
+- 完成任务 task-243「EXP-002 追溯登记 uses_skills」：docs/experiments/exp-002-memoria-preview-protocol.md, docs/experiments/experiment-log.md, docs/experiments/README.md
 ### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
 authority: machine
 （本段会话没有记录到失败的调用）
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-
-## slow-leader · 架构：多工作区注册/切换与 daemon 生命周期
-<!-- task-id: task-81 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-81「架构：多工作区注册/切换与 daemon 生命周期」：docs/architecture/multi-workspace.md, docs/architecture/README.md
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-（本段会话没有记录到失败的调用）
-### 我留下的坑 / 下一个人该从哪开始
-authority: machine
-（没有未完成任务；从本段会话的结论继续）
-### 我推翻过的假设
-authority: machine
-- （未自动分类；复查上方机器事实时请人工标注被推翻项）
-
-## slow-leader · 审计：src 模块目录组织与重构方案（daemon/runtime/desktop/tasks）
-<!-- task-id: task-94 -->
-### 我确认的事实（带证据：file:line / commit / 命令输出）
-authority: machine
-- 完成任务 task-94「审计：src 模块目录组织与重构方案（daemon/runtime/desktop/tasks）」：docs/architecture/src-module-layout-audit.md, docs/architecture/README.md
-### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
-authority: machine
-- 工具 team_task_update 失败：Error: stale team task "task-94" revision 2; current revision is 1
 ### 我留下的坑 / 下一个人该从哪开始
 authority: machine
 （没有未完成任务；从本段会话的结论继续）

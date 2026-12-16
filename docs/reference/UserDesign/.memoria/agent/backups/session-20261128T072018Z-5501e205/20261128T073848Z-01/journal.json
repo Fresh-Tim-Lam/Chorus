@@ -1,0 +1,70 @@
+{
+ "v": 1,
+ "txid": "20261128T073848Z-01",
+ "session_id": "session-20261128T072018Z-5501e205",
+ "ts": 1795851528894,
+ "plugin": null,
+ "tool_id": null,
+ "files": [
+  {
+   "rel_path": "API_Call/google-gemini.md",
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  {
+   "rel_path": ".memoria/sidecars/API_Call/google-gemini.memoria.yaml",
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  {
+   "rel_path": "API_Call/aws-bedrock-converse.md",
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  {
+   "rel_path": ".memoria/sidecars/API_Call/aws-bedrock-converse.memoria.yaml",
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  {
+   "rel_path": "API_Call/ollama-native.md",
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  {
+   "rel_path": ".memoria/sidecars/API_Call/ollama-native.memoria.yaml",
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  {
+   "rel_path": "API_Call/README.md",
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  {
+   "rel_path": ".memoria/sidecars/API_Call/README.memoria.yaml",
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  {
+   "rel_path": ".memoria/manifest.yaml",
+   "existed": true,
+   "sha256": "7542f0572f8cd52e38d735384957c1af09ea0e44ac8cf5b668de1641044cb3ca",
+   "bytes": 722
+  },
+  {
+   "rel_path": ".memoria/pending.json",
+   "existed": true,
+   "sha256": "c1f45815501d41d3562373d6a0044795c5270c0cefe865752b1f251cde889f5f",
+   "bytes": 84
+  }
+ ]
+}

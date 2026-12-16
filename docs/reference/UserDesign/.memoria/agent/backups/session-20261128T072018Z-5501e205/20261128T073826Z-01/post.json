@@ -1,0 +1,46 @@
+{
+ "v": 1,
+ "txid": "20261128T073826Z-01",
+ "files": {
+  "API_Call/openai-chat-completions.md": {
+   "existed": true,
+   "sha256": "acccefb956db2d5709fd8ed5d403d8dd664b7f79cb864515705f78ad7091c019",
+   "bytes": 7751
+  },
+  ".memoria/sidecars/API_Call/openai-chat-completions.memoria.yaml": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  "API_Call/openai-responses.md": {
+   "existed": true,
+   "sha256": "f4f582495152e9b4147c96464393e6476359c84b783afd86fd75bbd49ae30b21",
+   "bytes": 9127
+  },
+  ".memoria/sidecars/API_Call/openai-responses.memoria.yaml": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  "API_Call/anthropic-messages.md": {
+   "existed": true,
+   "sha256": "f93b7e39726fadcc12fdb22cb17d4ff18695e4ae975d91e5452af1e9a3cdaad6",
+   "bytes": 7572
+  },
+  ".memoria/sidecars/API_Call/anthropic-messages.memoria.yaml": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  ".memoria/manifest.yaml": {
+   "existed": true,
+   "sha256": "d378171efe9709feef68b735b647c63f854740301264fb4bb0f25522efe67927",
+   "bytes": 1307
+  },
+  ".memoria/pending.json": {
+   "existed": true,
+   "sha256": "c1f45815501d41d3562373d6a0044795c5270c0cefe865752b1f251cde889f5f",
+   "bytes": 84
+  }
+ }
+}

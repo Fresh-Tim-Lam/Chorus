@@ -1,0 +1,21 @@
+schema_version: 1
+updated_at: '2026-11-28T07:11:21.485629+00:00'
+files:
+- path: Tools/Grep.md
+  md_mtime: 1795849881.4826303
+  md_size: 0
+  md_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  sidecar_mtime: null
+  sidecar_sha256: null
+- path: Tools/Read.md
+  md_mtime: 1795849868.331803
+  md_size: 0
+  md_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  sidecar_mtime: null
+  sidecar_sha256: null
+- path: Tools/Write.md
+  md_mtime: 1795849873.4351997
+  md_size: 0
+  md_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  sidecar_mtime: null
+  sidecar_sha256: null

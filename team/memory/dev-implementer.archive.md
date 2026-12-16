@@ -1327,3 +1327,858 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
+
+<!-- archived team-memory-card section -->
+## dev-implementer · UI-45：恢复整条页签栏与每个页签的滚动现场
+<!-- task-id: task-134 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-134「UI-45：恢复整条页签栏与每个页签的滚动现场」：src/desktop/renderer/shell/main-state/scene.js, src/desktop/renderer/shell/main-state/page.js, src/desktop/renderer/shell/main-state/main-state.js, src/desktop/renderer/shell/main-state/trigger/trigger-engine.js, src/desktop/renderer/shell/runtime/page-runtime.js, src/desktop/renderer/shell/tabs-view.js, src/desktop/renderer/shell/state/bridge/page-actions.js, src/desktop/renderer/shell/agent-catalog.js, src/desktop/renderer/shell/runtime/README.md, src/desktop/renderer/shell/main-state/README.md, tests/unit/ui45-scene-restore.test.ts, tests/unit/ui45-scroll-runtime.test.ts, tests/unit/main-state.test.ts, tests/unit/main-state-bridge.test.ts, artifacts/s1-shell/task134-ui45.log, artifacts/s1-shell/task134-scenario.out, artifacts/s1-shell/task134-events.log, artifacts/s1-shell/task134-smoke.log, artifacts/s1-shell/task134-01-three-tabs-scroll.png, artifacts/s1-shell/task134-02-restored-tabbar.png, artifacts/s1-shell/task134-03-lead-tab-restored.png, artifacts/s1-shell/task134-03b-worker-tab-restored.png, artifacts/s1-shell/task134-04-file-scroll.png, artifacts/s1-shell/task134-05-file-restored.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\state\bridge\page-actions.js": file has not been read — read the file, then retry
+- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\runtime\page-runtime.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\tabs-view.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\main-state-bridge.test.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: old_string was not found in "D:\AAA_Project\Chorus\src\desktop\renderer\shell\main-state\trigger\trigger-engine.js"
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · UI-47：v0.7 Surface/Agent 单 agent/文件树/Contract 壳
+<!-- task-id: task-146 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-146「UI-47：v0.7 Surface/Agent 单 agent/文件树/Contract 壳」：src/desktop/renderer/index.html, src/desktop/renderer/shell/surface/README.md, src/desktop/renderer/shell/surface/surface-controller.js, src/desktop/renderer/shell/surface/contract-view.js, src/desktop/renderer/shell/surface/contract.css, src/desktop/renderer/shell/state/shell-state.js, src/desktop/renderer/shell/state/actions.js, src/desktop/renderer/shell/state/selectors.js, src/desktop/renderer/shell/main-state/page.js, src/desktop/renderer/shell/main-state/scene.js, src/desktop/renderer/shell/main-state/main-state.js, src/desktop/renderer/shell/state/bridge/page-actions.js, src/desktop/renderer/shell/tabs-view.js, src/desktop/renderer/shell/content/agent-detail-content.js, src/desktop/renderer/shell/content/content-view.js, src/desktop/renderer/shell/agent-catalog.js, src/desktop/renderer/shell/agent-list.js, src/desktop/renderer/shell/shell.js, src/desktop/renderer/shell/shell.css, src/desktop/renderer/shell/README.md, src/desktop/renderer/shell/content/README.md, src/desktop/renderer/shell/main-state/README.md, src/desktop/renderer/shell/state/README.md, src/desktop/renderer/README.md, tests/unit/ui47-v07-surface.test.ts, tests/unit/ui44-retirement.test.ts, artifacts/s1-shell/task146-ui47.log, artifacts/s1-shell/task146-scenario.out, artifacts/s1-shell/task146-events.log, artifacts/s1-shell/task146-smoke.log, artifacts/s1-shell/task146-01-contract-full.png, artifacts/s1-shell/task146-02-file-tabs.png, artifacts/s1-shell/task146-03-agent-single-overview.png, artifacts/s1-shell/task146-04-agent-session.png, artifacts/s1-shell/task146-05-agent-files.png, artifacts/s1-shell/task146-06-dual-agents.png, artifacts/s1-shell/task146-07-dual-replaced.png, artifacts/s1-shell/task146-08-contract-over-dual.png, artifacts/s1-shell/task146-09-after-a6.png, artifacts/s1-shell/task146-10-atlas-file-tree.png, artifacts/s1-shell/task146-10b-workspace-conflict.png, artifacts/s1-shell/task146-11-file-tree-fallback.png, artifacts/s1-shell/task146-12-contract-narrow.png, artifacts/s1-shell/task146-13-narrow-noop.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 bash 失败：Error: unknown tool "bash"
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\state\shell-state.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\state\actions.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\state\selectors.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\main-state\page.js": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · Dev Annotator：记录 bug 复现轨迹并支持按步骤批注
+<!-- task-id: task-148 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-148「Dev Annotator：记录 bug 复现轨迹并支持按步骤批注」：src/desktop/renderer/dev-annotator.js, src/desktop/renderer/ui/dev-annotator/README.md, src/desktop/renderer/ui/dev-annotator/trace-model.js, src/desktop/renderer/ui/dev-annotator/trace-controller.js, src/desktop/renderer/ui/dev-annotator/trace-style.js, src/desktop/renderer/ui/dev-annotator-template.js, src/desktop/renderer/ui/dev-annotator-style.js, src/desktop/renderer/ui/dev-annotator-model.js, src/desktop/renderer/ui/README.md, src/daemon/annotations/dev-trace-store.ts, src/daemon/annotations/dev-trace-routes.ts, src/daemon/annotations/dev-annotation-store.ts, src/daemon/annotations/README.md, src/daemon/http/dev-routes.ts, src/daemon/http/README.md, src/daemon/README.md, tests/unit/dev-trace.test.ts, artifacts/s1-shell/task148-01-trace-steps.png, artifacts/s1-shell/task148-02-step-annotation.png, artifacts/s1-shell/task148-03-after-reload.png, artifacts/s1-shell/task148-04-annotation-link-after-reload.png, artifacts/s1-shell/task148-trace.log, artifacts/s1-shell/task148-scenario-final.out, artifacts/s1-shell/task148-events.log, artifacts/s1-shell/task148-smoke.log, .chorus/dev-traces.jsonl, .chorus/dev-annotations.jsonl
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\daemon\http\dev-routes.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\daemon\annotations\dev-annotation-store.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\dev-annotator-model.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\dev-annotator-template.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\dev-annotator-style.js": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · UI-52：每类 Page 唯一 + Agent 单页替换 + File 单页 tabs
+<!-- task-id: task-150 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-150「UI-52：每类 Page 唯一 + Agent 单页替换 + File 单页 tabs」：src/desktop/renderer/shell/main-state/singleton/singleton.js, src/desktop/renderer/shell/main-state/singleton/README.md, src/desktop/renderer/shell/main-state/main-state.js, src/desktop/renderer/shell/main-state/page.js, src/desktop/renderer/shell/main-state/trigger/trigger-engine.js, src/desktop/renderer/shell/main-state/README.md, src/desktop/renderer/shell/state/shell-state.js, src/desktop/renderer/shell/state/bridge/page-actions.js, src/desktop/renderer/shell/shell.js, src/desktop/renderer/shell/runtime/page-runtime.js, src/desktop/renderer/shell/README.md, tests/unit/ui52-singleton.test.ts, artifacts/s1-shell/task150-ui52.log, artifacts/s1-shell/task150-scenario.out, artifacts/s1-shell/task150-events.log, artifacts/s1-shell/task150-smoke.log, artifacts/s1-shell/task150-01-agent-single-replaced.png, artifacts/s1-shell/task150-02-file-two-tabs.png, artifacts/s1-shell/task150-03-agent-replaced-in-dual.png, artifacts/s1-shell/task150-04-file-page-removed.png, artifacts/s1-shell/task150-05-agent-active-source-replaced.png, artifacts/s1-shell/task150-06-third-type-replaced.png, artifacts/s1-shell/task150-07-contract.png, artifacts/s1-shell/task150-08-narrow.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\main-state\main-state.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\main-state\page.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\main-state\trigger\trigger-engine.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\state\shell-state.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\state\bridge\page-actions.js": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · UI-53：Activity 数据/模型图标占位
+<!-- task-id: task-151 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-151「UI-53：Activity 数据/模型图标占位」：src/desktop/renderer/index.html, src/desktop/renderer/shell/shell.js, src/desktop/renderer/shell/shell.css, src/desktop/renderer/shell/state/shell-state.js, src/desktop/app/startup-check.ts, src/desktop/renderer/shell/README.md, src/desktop/renderer/README.md, tests/unit/ui53-activity-placeholder.test.ts, tests/unit/desktop-shell.test.ts, tests/unit/sessions-static.test.ts, artifacts/s1-shell/task151-ui53.log, artifacts/s1-shell/task151-scenario.out, artifacts/s1-shell/task151-events.log, artifacts/s1-shell/task151-smoke.log, artifacts/s1-shell/task151-01-activity-icons.png, artifacts/s1-shell/task151-02-agent-page.png, artifacts/s1-shell/task151-03-data-sidebar.png, artifacts/s1-shell/task151-04-model-sidebar.png, artifacts/s1-shell/task151-05-architecture-sidebar.png, artifacts/s1-shell/task151-06-workspace-return.png, artifacts/s1-shell/task151-07-activity-bar.png, artifacts/s1-shell/task151-08-narrow.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\shell.css": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\state\shell-state.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\shell.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\app\startup-check.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot edit "D:\AAA_Project\Chorus\src\desktop\renderer\shell\shell.js": file changed since it was read — re-read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · 批注板：统一注释/轨迹列表 + 自定义滚动条
+<!-- task-id: task-153 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-153「批注板：统一注释/轨迹列表 + 自定义滚动条」：src/desktop/renderer/dev-annotator.js, src/desktop/renderer/ui/dev-annotator/feed-view.js, src/desktop/renderer/ui/dev-annotator/trace-controller.js, src/desktop/renderer/ui/dev-annotator/trace-style.js, src/desktop/renderer/ui/dev-annotator/README.md, src/desktop/renderer/ui/dev-annotator-style.js, tests/unit/dev-annotator-feed.test.ts, tests/unit/dev-trace.test.ts, artifacts/s1-shell/task153-ui53-feed.log, artifacts/s1-shell/task153-scenario.out, artifacts/s1-shell/task153-events.log, artifacts/s1-shell/task153-smoke.log, artifacts/s1-shell/task153-01-unified-feed.png, artifacts/s1-shell/task153-08-feed-list.png, artifacts/s1-shell/task153-02-trace-expanded-step-child.png, artifacts/s1-shell/task153-03-step-annotate-bug.png, artifacts/s1-shell/task153-04-normal-annotation-edit.png, artifacts/s1-shell/task153-05-trace-annotation-edit.png, artifacts/s1-shell/task153-06-scrollbar-closeup.png, artifacts/s1-shell/task153-07-after-reload.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\dev-annotator\trace-controller.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: old_string was not found in "D:\AAA_Project\Chorus\src\desktop\renderer\ui\dev-annotator\trace-controller.js"
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\dev-annotator.js": file has not been read — read the file, then retry
+- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\dev-annotator\trace-style.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\dev-annotator-style.js": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · UI-57：Activity 左栏所有权 + IC 左栏 + A6 + 移除 toggle
+<!-- task-id: task-154 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-154「UI-57：Activity 左栏所有权 + IC 左栏 + A6 + 移除 toggle」：src/desktop/renderer/index.html, src/desktop/renderer/shell/shell.js, src/desktop/renderer/shell/shell.css, src/desktop/renderer/shell/state/shell-state.js, src/desktop/renderer/shell/state/sidebar/owner.js, src/desktop/renderer/shell/state/sidebar/transitions.js, src/desktop/renderer/shell/state/sidebar/README.md, src/desktop/renderer/shell/state/README.md, src/desktop/renderer/shell/surface/contract-view.js, src/desktop/renderer/shell/README.md, src/desktop/renderer/README.md, src/desktop/app/startup-check.ts, tests/unit/ui57-activity-owner.test.ts, tests/unit/desktop-shell.test.ts, tests/unit/desktop-renderer.test.ts, tests/unit/sessions-static.test.ts, tests/unit/ui53-activity-placeholder.test.ts, artifacts/s1-shell/task154-ui57.log, artifacts/s1-shell/task154-scenario.out, artifacts/s1-shell/task154-events.log, artifacts/s1-shell/task154-smoke.log, artifacts/s1-shell/task154-01-agent-page.png, artifacts/s1-shell/task154-02-data-sidebar.png, artifacts/s1-shell/task154-03-model-sidebar.png, artifacts/s1-shell/task154-04-architecture-sidebar.png, artifacts/s1-shell/task154-05-ic-contract.png, artifacts/s1-shell/task154-06-a6-data-keeps-agent.png, artifacts/s1-shell/task154-07-return-restored.png, artifacts/s1-shell/task154-08-narrow.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\dev-annotator\trace-controller.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: old_string was not found in "D:\AAA_Project\Chorus\src\desktop\renderer\ui\dev-annotator\trace-controller.js"
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\dev-annotator.js": file has not been read — read the file, then retry
+- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\dev-annotator\trace-style.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\dev-annotator-style.js": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+## dev-implementer · 移除 Agent/架构页头 + 修复架构页批注点选
+<!-- task-id: task-155 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-155「移除 Agent/架构页头 + 修复架构页批注点选」：src/desktop/renderer/shell/content/agent-detail-content.js, src/desktop/renderer/shell/architecture/architecture-page.js, src/desktop/renderer/shell/tabs-view.js, src/desktop/renderer/shell/shell.css, src/desktop/renderer/shell/README.md, src/desktop/renderer/shell/content/README.md, src/desktop/renderer/shell/architecture/README.md, tests/unit/task155-headers-annotator.test.ts, tests/unit/desktop-architecture.test.ts, artifacts/s1-shell/task155-ui-e2e.log, artifacts/s1-shell/task155-scenario.out, artifacts/s1-shell/task155-events.log, artifacts/s1-shell/task155-smoke.log, artifacts/s1-shell/task155-01-agent-no-header.png, artifacts/s1-shell/task155-02-agent-annotate.png, artifacts/s1-shell/task155-03-architecture-no-header.png, artifacts/s1-shell/task155-04-node-popover.png, artifacts/s1-shell/task155-05-architecture-point-select.png, artifacts/s1-shell/task155-06-architecture-annotation-saved.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\content\agent-detail-content.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\architecture\architecture-page.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\content\README.md": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\architecture\README.md": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\README.md": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · 移除 File 页头 + 批注板支持删除轨迹
+<!-- task-id: task-157 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-157「移除 File 页头 + 批注板支持删除轨迹」：src/desktop/renderer/shell/content/file-content.js, src/desktop/renderer/shell/shell.css, src/desktop/renderer/shell/content/README.md, src/desktop/renderer/ui/dev-annotator/feed-view.js, src/desktop/renderer/ui/dev-annotator/trace-style.js, src/desktop/renderer/ui/dev-annotator/trace-controller.js, src/desktop/renderer/ui/dev-annotator/README.md, src/desktop/renderer/dev-annotator.js, src/daemon/annotations/dev-trace-store.ts, src/daemon/annotations/dev-trace-routes.ts, src/daemon/annotations/README.md, tests/unit/dev-trace.test.ts, tests/unit/dev-annotator-feed.test.ts, tests/unit/task157-trace-delete.test.ts, tests/unit/task155-headers-annotator.test.ts, artifacts/s1-shell/task157-ui-e2e.log, artifacts/s1-shell/task157-scenario.out, artifacts/s1-shell/task157-dialogs.log, artifacts/s1-shell/task157-events.log, artifacts/s1-shell/task157-append-only.log, artifacts/s1-shell/task157-smoke.log, artifacts/s1-shell/task157-01-file-no-header.png, artifacts/s1-shell/task157-02-trace-delete-entries.png, artifacts/s1-shell/task157-03-trace-deleted.png, artifacts/s1-shell/task157-04-after-refresh.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\content\file-content.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\dev-annotator\feed-view.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\dev-annotator\trace-style.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\shell.css": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\dev-annotator-feed.test.ts": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · UI-64：拍板看板 + DecisionPage 页面类型
+<!-- task-id: task-178 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-178「UI-64：拍板看板 + DecisionPage 页面类型」：src/desktop/renderer/shell/decisions/decisions-sidebar.js, src/desktop/renderer/shell/decisions/decision-page.js, src/desktop/renderer/shell/decisions/README.md, src/desktop/renderer/index.html, src/desktop/renderer/shell/shell.js, src/desktop/renderer/shell/shell.css, src/desktop/renderer/shell/content/content-view.js, src/desktop/renderer/shell/content/README.md, src/desktop/renderer/shell/main-state/tab-id.js, src/desktop/renderer/shell/main-state/singleton/singleton.js, src/desktop/renderer/shell/state/sidebar/owner.js, src/desktop/renderer/shell/state/tab-id.js, src/desktop/renderer/decisions-view.js, src/desktop/app/startup-check.ts, tests/unit/task178-decisions.test.ts, tests/unit/desktop-shell.test.ts, tests/unit/ui53-activity-placeholder.test.ts, tests/unit/sessions-static.test.ts, tests/unit/desktop-renderer.test.ts, artifacts/s1-shell/task178-ui-e2e.log, artifacts/s1-shell/task178-scenario.out, artifacts/s1-shell/task178-events.log, artifacts/s1-shell/task178-smoke.log, artifacts/s1-shell/task178-01-activity-sidebar-22.png, artifacts/s1-shell/task178-02b-composer-default.png, artifacts/s1-shell/task178-03b-composer-chosen.png, artifacts/s1-shell/task178-04-success-readonly.png, artifacts/s1-shell/task178-05-request-changes-readonly.png, artifacts/s1-shell/task178-06-conflict-error.png, artifacts/s1-shell/task178-07-expired-error.png, artifacts/s1-shell/task178-08-multi-tabs-limit.png, artifacts/s1-shell/task178-09-dual-decision-agent.png, artifacts/s1-shell/task178-10a-contract-open.png, artifacts/s1-shell/task178-10b-contract-a6-restored.png, artifacts/s1-shell/task178-11-narrow-noop.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\decisions-view.js": file has not been read — read the file, then retry
+- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\decisions\decision-page.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\shell.css": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\desktop-shell.test.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\decisions\decisions-sidebar.js": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · UI-64b：DecisionPage 四批注修复（去重/textarea/radio/自由填写）
+<!-- task-id: task-183 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-183「UI-64b：DecisionPage 四批注修复（去重/textarea/radio/自由填写）」：src/desktop/renderer/shell/decisions/decision-page.js, src/desktop/renderer/decisions-view.js, src/desktop/renderer/ui/controls.css, src/desktop/renderer/ui/tokens.css, src/desktop/renderer/shell/shell.css, src/desktop/renderer/shell/decisions/README.md, src/desktop/renderer/shell/README.md, tests/unit/task178-decisions.test.ts, AGENTS.md, artifacts/s1-shell/task183-ui-e2e.log, artifacts/s1-shell/task183-scenario.out, artifacts/s1-shell/task183-events.log, artifacts/s1-shell/task183-smoke.log, artifacts/s1-shell/task183-01-composer-before.png, artifacts/s1-shell/task183-02-after-choice.png, artifacts/s1-shell/task183-03-after-freeform.png, artifacts/s1-shell/task183-04-choice-resolved.png, artifacts/s1-shell/task183-05-freeform-resolved.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · UI-65：跨工作区拍板（控制面聚合 + 在线 resolve）
+<!-- task-id: task-186 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-186「UI-65：跨工作区拍板（控制面聚合 + 在线 resolve）」：src/desktop/control-plane/workspace-registry.ts, src/desktop/control-plane/decisions-aggregate.ts, src/desktop/control-plane/decisions-ipc.ts, src/desktop/control-plane/decisions-channels.ts, src/desktop/control-plane/install.ts, src/desktop/control-plane/preload-bridge.ts, src/desktop/control-plane/README.md, src/desktop/main.ts, src/desktop/preload.ts, src/desktop/README.md, src/desktop/renderer/shell/decisions/decisions-sidebar.js, src/desktop/renderer/shell/decisions/decision-page.js, src/desktop/renderer/shell/decisions/decisions-client.js, src/desktop/renderer/shell/decisions/workspace-strip.js, src/desktop/renderer/shell/decisions/README.md, src/desktop/renderer/shell/shell.css, tests/unit/task186-cross-workspace.test.ts, tests/unit/task186-workspace-ui.test.ts, tests/unit/task178-decisions.test.ts, AGENTS.md, artifacts/s1-shell/task186-ui-e2e.log, artifacts/s1-shell/task186-scenario.out, artifacts/s1-shell/task186-events.log, artifacts/s1-shell/task186-smoke.log, artifacts/s1-shell/task186-01-workspaces-1280.png, artifacts/s1-shell/task186-02-workspaces-1440.png, artifacts/s1-shell/task186-03-workspaces-scroll-end.png, artifacts/s1-shell/task186-04-offline-decision.png, artifacts/s1-shell/task186-05-same-id-tabs.png, artifacts/s1-shell/task186-06-online-resolved.png, artifacts/s1-shell/task186-fixtures/workspaces-env.json
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\decisions\decisions-sidebar.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\task178-decisions.test.ts": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · UI-66：全局滚轮 + 滚动条规范实现
+<!-- task-id: task-188 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-188「UI-66：全局滚轮 + 滚动条规范实现」：src/desktop/renderer/ui/tokens.css, src/desktop/renderer/ui/base.css, src/desktop/renderer/ui/scroll/horizontal-wheel.js, src/desktop/renderer/ui/scroll/README.md, src/desktop/renderer/ui/README.md, src/desktop/renderer/styles.css, src/desktop/renderer/shell/shell.css, src/desktop/renderer/shell/tabs-view.js, src/desktop/renderer/files-workbench.js, src/desktop/renderer/shell/decisions/decisions-sidebar.js, src/desktop/renderer/shell/decisions/workspace-strip.js, src/desktop/renderer/index.html, tests/unit/ui66-scrollbar-wheel.test.ts, tests/unit/ui35-tab-scroll.test.ts, tests/unit/task186-workspace-ui.test.ts, AGENTS.md, artifacts/s1-shell/task188-ui-e2e.log, artifacts/s1-shell/task188-scenario.out, artifacts/s1-shell/task188-events.log, artifacts/s1-shell/task188-run.out, artifacts/s1-shell/task188-smoke.log, artifacts/s1-shell/task188-01-scrollbars-1280.png, artifacts/s1-shell/task188-02-scrollbars-1440.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\shell.css": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\tabs-view.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: old_string was not found in "D:\AAA_Project\Chorus\src\desktop\renderer\shell\tabs-view.js"
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\decisions\workspace-strip.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\index.html": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · UI-67：证据文件页内打开 + 自由填写一体化落地
+<!-- task-id: task-190 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-190「UI-67：证据文件页内打开 + 自由填写一体化落地」：src/desktop/renderer/decisions-view.js, src/desktop/renderer/shell/decisions/evidence-path.js, src/desktop/renderer/shell/decisions/decision-page.js, src/desktop/renderer/shell/content/content-view.js, src/desktop/renderer/shell/main-state/trigger/trigger-engine.js, src/desktop/renderer/shell/runtime/page-runtime.js, src/desktop/renderer/shell/shell.css, src/desktop/renderer/ui/decisions.css, src/desktop/renderer/shell/decisions/README.md, tests/unit/task190-decision-ui.test.ts, tests/unit/task178-decisions.test.ts, AGENTS.md, artifacts/s1-shell/task190-ui-e2e.log, artifacts/s1-shell/task190-scenario.out, artifacts/s1-shell/task190-events.log, artifacts/s1-shell/task190-run.out, artifacts/s1-shell/task190-smoke.log, artifacts/s1-shell/task190-01-none.png, artifacts/s1-shell/task190-02-choice.png, artifacts/s1-shell/task190-03-freeform.png, artifacts/s1-shell/task190-04-evidence-file.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\content\content-view.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\decisions\decision-page.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\task178-decisions.test.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\runtime\page-runtime.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\ui\decisions.css": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · UI-68：Activity 展缩按钮 + 证据链接复用 Agent 样式
+<!-- task-id: task-192 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-192「UI-68：Activity 展缩按钮 + 证据链接复用 Agent 样式」：src/desktop/renderer/index.html, src/desktop/renderer/shell/shell.js, src/desktop/renderer/shell/sidebar-toggle.js, src/desktop/renderer/ui/tooltip/tooltip.js, src/desktop/renderer/ui/tooltip/README.md, src/desktop/renderer/shell/shell.css, src/desktop/renderer/decisions-view.js, src/desktop/renderer/ui/decisions.css, src/desktop/renderer/shell/content/agent-detail-content.js, src/desktop/renderer/ui/README.md, src/desktop/renderer/shell/README.md, src/desktop/renderer/shell/decisions/README.md, tests/unit/task192-sidebar-toggle-evidence.test.ts, tests/unit/task190-decision-ui.test.ts, tests/unit/ui32-activity.test.ts, tests/unit/ui57-activity-owner.test.ts, AGENTS.md, artifacts/s1-shell/task192-ui-e2e.log, artifacts/s1-shell/task192-scenario.out, artifacts/s1-shell/task192-events.log, artifacts/s1-shell/task192-narrow.log, artifacts/s1-shell/task192-run.out, artifacts/s1-shell/task192-smoke.log, artifacts/s1-shell/task192-01-expanded.png, artifacts/s1-shell/task192-02-collapsed.png, artifacts/s1-shell/task192-03-evidence-tooltip.png, artifacts/s1-shell/task192-04-evidence-file.png, artifacts/s1-shell/task192-05-narrow.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\index.html": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\shell.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: old_string and new_string must differ
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\decisions-view.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\task190-decision-ui.test.ts": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · UI-69：Activity 点击展开侧栏 + hover/selected/badge
+<!-- task-id: task-194 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-194「UI-69：Activity 点击展开侧栏 + hover/selected/badge」：src/desktop/renderer/index.html, src/desktop/renderer/shell/shell.js, src/desktop/renderer/ui/tokens.css, src/desktop/renderer/shell/shell.css, src/desktop/renderer/shell/surface/contract.css, tests/unit/task194-activity-expand-hover.test.ts, tests/unit/ui53-activity-placeholder.test.ts, AGENTS.md, artifacts/s1-shell/task194-ui-e2e.log, artifacts/s1-shell/task194-scenario.out, artifacts/s1-shell/task194-events.log, artifacts/s1-shell/task194-run.out, artifacts/s1-shell/task194-smoke.log, artifacts/s1-shell/task194-01-expanded-hover-tooltip.png, artifacts/s1-shell/task194-02-collapsed-click-expand.png, artifacts/s1-shell/task194-03-narrow.png, artifacts/s1-shell/task194-04-expanded-hover-1280.png, artifacts/s1-shell/task194-05-expanded-hover-1440.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 team_task_get 失败：Error: team task "task-194" not found
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\shell.css": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\shell.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: old_string was not found in "D:\AAA_Project\Chorus\tests\unit\task194-activity-expand-hover.test.ts"
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\surface\contract.css": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · Pre-Read 摘要工件与审批流程实现 A1-A3
+<!-- task-id: task-195 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-195「Pre-Read 摘要工件与审批流程实现 A1-A3」：src/contracts/pre-read/protocol.ts, src/contracts/pre-read/validation.ts, src/contracts/pre-read/README.md, src/daemon/pre-read/summary-store.ts, src/daemon/pre-read/README.md, src/cli/pre-read/command.ts, src/cli/pre-read/README.md, src/cli/args/benchmark-args.ts, src/cli/args/README.md, src/cli/main.ts, src/cli/README.md, src/contracts/README.md, src/daemon/README.md, tests/unit/pre-read-summary-contract.test.ts, tests/unit/pre-read-summary-store.test.ts, tests/unit/pre-read-summary-cli.test.ts, artifacts/s3-pre-read/cli-smoke.log, artifacts/s3-pre-read/cli-smoke.mjs
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\cli\main.ts": file has not been read — read the file, then retry
+- 工具 pwsh 失败：Error: spawn C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe ENOENT
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+## dev-implementer · Memoria 阅读迁移 S1a：Markdown 阅读骨架
+<!-- task-id: task-196 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-196「Memoria 阅读迁移 S1a：Markdown 阅读骨架」：src/document/reading/README.md, src/document/reading/table-block.ts, src/document/reading/frontmatter-block.ts, src/document/reading/list-block.ts, src/document/ast/reading-types.ts, src/document/ast/reading-create.ts, src/document/formats/markdown/lexer/reading-scanners.ts, src/document/formats/markdown/source-gen/reading.ts, src/document/render/reading.ts, src/document/render/table.ts, src/document/render/toc.ts, src/document/formats/markdown/capabilities/index.ts, src/document/compiler/result.ts, src/document/contract/formats.ts, src/desktop/renderer/shell/content/file-content.js, src/desktop/renderer/shell/content/content-view.js, src/desktop/renderer/shell/shell.css, src/desktop/renderer/shell/main-state/trigger/trigger-engine.js, src/desktop/renderer/shell/runtime/page-runtime.js, src/desktop/renderer/shell/state/bridge/page-actions.js, tests/unit/document/document-reading-blocks.test.ts, tests/unit/document/document-reading-toc.test.ts, tests/unit/document/document-file-page.test.ts, tests/unit/document/document-reading-capabilities.test.ts, tests/unit/document/document-file-navigation.test.ts, tests/unit/document/README.md, artifacts/memoria-reading-s1a/reading.png, artifacts/memoria-reading-s1a/reading-table.png, artifacts/memoria-reading-s1a/reading-large.png, artifacts/memoria-reading-s1a/capture.json, artifacts/memoria-reading-s1a/capture.log
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\document\ast\types.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\document\formats\markdown\lexer\block.ts": file has not been read — read the file, then retry
+- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\document\formats\markdown\parser\block\list.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\document\formats\markdown\source-gen\block.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\document\position\rendered.ts": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · UI-70：TOC sticky 展缩 + 自由填写输入即选中
+<!-- task-id: task-198 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-198「UI-70：TOC sticky 展缩 + 自由填写输入即选中」：src/desktop/renderer/shell/content/file-content.js, src/desktop/renderer/shell/shell.css, src/desktop/renderer/shell/decisions/decision-page.js, tests/unit/task198-toc-freeform.test.ts, tests/unit/task190-decision-ui.test.ts, artifacts/task198-ui/toc-sticky.png, artifacts/task198-ui/toc-collapsed.png, artifacts/task198-ui/toc-narrow.png, artifacts/task198-ui/freeform-draft.png, artifacts/task198-ui/freeform-a-draft.png, artifacts/task198-ui/capture.json, artifacts/task198-ui/capture.log
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · 自由填写空内容校验提示
+<!-- task-id: task-201 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-201「自由填写空内容校验提示」：src/desktop/renderer/shell/decisions/decision-page.js, src/desktop/renderer/shell/shell.css, tests/unit/task201-freeform-validation.test.ts, artifacts/task201-ui/freeform-empty.png, artifacts/task201-ui/freeform-valid.png, artifacts/task201-ui/capture.json, artifacts/task201-ui/capture.log
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+## dev-implementer · TOC toggle 移到左侧
+<!-- task-id: task-207 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-207「TOC toggle 移到左侧」：src/desktop/renderer/shell/content/file-content.js, src/desktop/renderer/shell/shell.css, tests/unit/task198-toc-freeform.test.ts, artifacts/task207-ui/toc-expanded-left.png, artifacts/task207-ui/toc-collapsed-left.png, artifacts/task207-ui/toc-narrow-left.png, artifacts/task207-ui/capture.json, artifacts/task207-ui/capture.log
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · B1：vendor Memoria 预览骨架实验实现
+<!-- task-id: task-209 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-209「B1：vendor Memoria 预览骨架实验实现」：src/document/vendor/memoria-preview/README.md, src/document/vendor/memoria-preview/UPSTREAM.md, src/document/vendor/memoria-preview/index.ts, src/document/vendor/memoria-preview/block-scan.ts, src/document/vendor/memoria-preview/dom-utils.ts, src/document/vendor/memoria-preview/safety.ts, src/document/vendor/memoria-preview/line-attrs.ts, src/document/vendor/memoria-preview/render-block.ts, src/desktop/renderer/reading/memoria-preview/flag.js, src/desktop/renderer/reading/memoria-preview/loader.js, src/desktop/assets/reading/vendor/marked.min.js, src/desktop/assets/reading/vendor/LICENSE-marked.txt, src/desktop/assets/reading/NOTICE.md, src/desktop/renderer/shell/content/file-content.js, src/desktop/renderer/shell/shell.css, src/desktop/control-plane/preload-bridge.ts, tests/unit/reading-vendor-preview.test.ts, tests/fixtures/reading/rich.md, tests/fixtures/reading/math-mermaid.md, tests/fixtures/reading/images.md, tests/fixtures/reading/xss.md, artifacts/experiments/EXP-002/run.json, artifacts/experiments/EXP-002/manifest.json, artifacts/experiments/EXP-002/env.json, artifacts/experiments/EXP-002/cdp-memoria-vendor.json, artifacts/experiments/EXP-002/cdp-s1a.json, artifacts/experiments/EXP-002/screenshots/rich-memoria-vendor.png, artifacts/experiments/EXP-002/screenshots/rich-s1a.png, artifacts/experiments/EXP-002/screenshots/xss-memoria-vendor.png, artifacts/experiments/EXP-002/security/xss-memoria-vendor.json, artifacts/experiments/EXP-002/citation/selections-memoria-vendor.json
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · B2：MathJax/Mermaid 富渲染 + 预览缓存 + CSP
+<!-- task-id: task-210 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-210「B2：MathJax/Mermaid 富渲染 + 预览缓存 + CSP」：src/document/vendor/memoria-preview/b2/README.md, src/document/vendor/memoria-preview/b2/math-protect.ts, src/document/vendor/memoria-preview/b2/mathjax-runtime.ts, src/document/vendor/memoria-preview/b2/mermaid-runtime.ts, src/document/vendor/memoria-preview/b2/mermaid-theme.ts, src/document/vendor/memoria-preview/b2/highlight.ts, src/document/vendor/memoria-preview/b2/math-normalize.ts, src/document/vendor/memoria-preview/b2/index.ts, src/desktop/assets/reading/vendor/mathjax/es5/tex-svg.js, src/desktop/assets/reading/vendor/mermaid.min.js, src/desktop/assets/reading/vendor/LICENSE-Apache-2.0.txt, src/desktop/assets/reading/vendor/LICENSE-Mermaid-MIT.txt, src/desktop/assets/reading/NOTICE.md, src/desktop/renderer/reading/memoria-preview/loader.js, src/desktop/renderer/reading/memoria-preview/cache.js, src/desktop/renderer/shell/content/file-content.js, src/desktop/renderer/index.html, src/daemon/http/landing/index.ts, src/daemon/http/server.ts, tests/unit/reading-vendor-b2.test.ts, tests/fixtures/reading/xss.md, artifacts/experiments/EXP-002/run.json, artifacts/experiments/EXP-002/manifest.json, artifacts/experiments/EXP-002/env.json, artifacts/experiments/EXP-002/cdp-memoria-vendor.json, artifacts/experiments/EXP-002/cdp-s1a.json, artifacts/experiments/EXP-002/screenshots/math-mermaid-memoria-vendor.png, artifacts/experiments/EXP-002/screenshots/rich-memoria-vendor.png, artifacts/experiments/EXP-002/screenshots/rich-s1a.png, artifacts/experiments/EXP-002/screenshots/xss-memoria-vendor.png, artifacts/experiments/EXP-002/security/xss-memoria-vendor.json, artifacts/experiments/EXP-002/security/xss-s1a.json, artifacts/experiments/EXP-002/citation/selections-memoria-vendor.json
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\assets\reading\NOTICE.md": file has not been read — read the file, then retry
+- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\reading\memoria-preview\loader.js": file has not been read — read the file, then retry
+- 工具 write 失败：Error: cannot write "D:\AAA_Project\Chorus\tests\unit\reading-vendor-b2.test.ts": file changed since it was read — re-read the file, then retry
+- 工具 edit 失败：Error: cannot edit "D:\AAA_Project\Chorus\artifacts\experiments\EXP-002\cdp.mjs": file changed since it was read — re-read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · B3：窗口化渲染 + 双栏同步 + 选区引用
+<!-- task-id: task-211 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-211「B3：窗口化渲染 + 双栏同步 + 选区引用」：src/desktop/renderer/reading/memoria-preview/b3/README.md, src/desktop/renderer/reading/memoria-preview/b3/views.js, src/desktop/renderer/reading/memoria-preview/windowing.js, src/desktop/renderer/reading/memoria-preview/split-sync.js, src/desktop/renderer/reading/memoria-preview/citation.js, src/desktop/renderer/shell/content/file-content.js, src/desktop/renderer/shell/shell.css, src/desktop/renderer/reading/memoria-preview/README.md, tests/unit/reading-vendor-b3.test.ts, tests/fixtures/reading/window-large.md, artifacts/experiments/EXP-002/b3-cdp.mjs, artifacts/experiments/EXP-002/b3-cdp.json, artifacts/experiments/EXP-002/b3-metrics.json, artifacts/experiments/EXP-002/run.json, artifacts/experiments/EXP-002/manifest.json, artifacts/experiments/EXP-002/screenshots/window-large-vendor.png, artifacts/experiments/EXP-002/screenshots/selection-button-vendor.png, artifacts/experiments/EXP-002/screenshots/split-selection-vendor.png, artifacts/experiments/EXP-002/screenshots/rich-memoria-vendor.png, artifacts/experiments/EXP-002/screenshots/rich-s1a.png, artifacts/experiments/EXP-002/security/xss-memoria-vendor.json, artifacts/experiments/EXP-002/security/xss-s1a.json
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: old_string was not found in "D:\AAA_Project\Chorus\artifacts\experiments\EXP-002\b3-cdp.mjs"
+- 工具 edit 失败：Error: cannot edit "D:\AAA_Project\Chorus\artifacts\experiments\EXP-002\b3-cdp.mjs": file changed since it was read — re-read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · 修复启动 ERR_ABORTED（localhost:5178）
+<!-- task-id: task-219 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-219「修复启动 ERR_ABORTED（localhost:5178）」：src/desktop/app/startup-navigation.ts, src/desktop/main.ts, src/daemon/lifecycle/daemon-control.ts, src/desktop/app/README.md, tests/unit/desktop-startup-navigation.test.ts, artifacts/s3-daemon/daemon-events.jsonl, artifacts/s1-shell/chorus-window.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\daemon\lifecycle\daemon-control.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\main.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: old_string was not found in "D:\AAA_Project\Chorus\src\desktop\main.ts"
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · 修复窗口化空白占位块不渲染
+<!-- task-id: task-220 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-220「修复窗口化空白占位块不渲染」：src/desktop/renderer/reading/memoria-preview/windowing.js, src/desktop/renderer/reading/memoria-preview/b3/views.js, src/desktop/renderer/shell/shell.css, tests/unit/reading-vendor-b3.test.ts, tests/unit/fixtures/window-335.md, artifacts/s1-shell/task220-cdp.mjs, artifacts/s1-shell/task220-cdp.json, artifacts/s1-shell/task220-cdp.log, artifacts/s1-shell/task220-window335-top.png, artifacts/s1-shell/task220-window335-block335.png, artifacts/s1-shell/task220-window335-bottom.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\shell.css": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+
+
+## dev-implementer · P3 B fail：优化 vendor 预览内存/DOM
+<!-- task-id: task-221 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-221「P3 B fail：优化 vendor 预览内存/DOM」：artifacts/experiments/EXP-002/work/task221/p3-v07-final-summary.json, artifacts/experiments/EXP-002/work/task221/REPORT-v07.md, artifacts/experiments/EXP-002/work/task221/HANDOFF-dev-reviewer.md, artifacts/experiments/EXP-002/work/task221/v07-l6-r1/course-memoria-vendor-first-section-normal.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\artifacts\experiments\EXP-002\work\task221\positional-probe.mjs": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\reading\memoria-preview\windowing.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\reading\memoria-preview\b3\views.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\reading\memoria-preview\loader.js": file has not been read — read the file, then retry
+- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\artifacts\experiments\EXP-002\work\task221\REPORT-v07.md": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · B3 E2-C1 完成 30 选区与 stale 检测
+<!-- task-id: task-222 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-222「B3 E2-C1 完成 30 选区与 stale 检测」：artifacts/experiments/EXP-002/citation/e2c1-2026-11-22T17-14-14-682Z.json, artifacts/experiments/EXP-002/citation/E2C1-REPORT.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+
+
+## dev-implementer · P3 probe 退回：Home 归零断言与 first-section 重跑
+<!-- task-id: task-228 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-228「P3 probe 退回：Home 归零断言与 first-section 重跑」：artifacts/experiments/EXP-002/work/task228/p3-summary-task228.json, artifacts/experiments/EXP-002/work/task228/TASK228-REPORT.md, artifacts/experiments/EXP-002/work/task228/first-section/reproduction.json
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · 补 R1 v0.7 正确性证据与最终 P1/P2
+<!-- task-id: task-230 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-230「补 R1 v0.7 正确性证据与最终 P1/P2」：artifacts/experiments/EXP-002/work/task230/r1-v07.json, artifacts/experiments/EXP-002/work/task230/TASK230-REPORT.md, artifacts/experiments/EXP-002/work/task230/p1p2.json, artifacts/experiments/EXP-002/work/task230/p1p2-summary.json, artifacts/experiments/EXP-002/work/task230/screenshots/r1-v07-dialect-cases.png
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · 同 build 重跑 R1/P1P2/P3 供 B4 最终签字
+<!-- task-id: task-232 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-232「同 build 重跑 R1/P1P2/P3 供 B4 最终签字」：artifacts/experiments/EXP-002/work/task232/r1-v07.json, artifacts/experiments/EXP-002/work/task232/p1p2.json, artifacts/experiments/EXP-002/work/task232/p3-summary-task232.json, artifacts/experiments/EXP-002/work/task232/TASK232-REPORT.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 write 失败：Error: cannot modify "D:\AAA_Project\Chorus\artifacts\experiments\EXP-002\work\task232\p1p2.mjs": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\artifacts\experiments\EXP-002\work\task232\probe.mjs": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · 实现：源码/预览/分栏控件重定位
+<!-- task-id: task-235 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-235「实现：源码/预览/分栏控件重定位」：artifacts/experiments/EXP-002/work/task235/reader-toolbar-check.json, artifacts/experiments/EXP-002/work/task235/reader-toolbar-check-memoria-vendor.json, artifacts/experiments/EXP-002/work/task235/TASK235-REPORT.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot edit "D:\AAA_Project\Chorus\artifacts\experiments\EXP-002\work\task235\reader-toolbar-check.mjs": file changed since it was read — re-read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+
+## dev-implementer · 实现：分栏预览/源码内容对应
+<!-- task-id: task-237 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-237「实现：分栏预览/源码内容对应」：artifacts/experiments/EXP-002/work/task237/split-correspondence.json, artifacts/experiments/EXP-002/work/task237/split-correspondence-memoria-vendor.json, artifacts/experiments/EXP-002/work/task237/TASK237-REPORT.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\document\render\reading.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\reading-vendor-b3.test.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\shell.css": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · 实现：TOC 顶栏下拉与分栏源码左预览右换行
+<!-- task-id: task-239 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-239「实现：TOC 顶栏下拉与分栏源码左预览右换行」：artifacts/experiments/EXP-002/work/task239/toc-split-wrap.json, artifacts/experiments/EXP-002/work/task239/toc-split-wrap-memoria-vendor.json, artifacts/experiments/EXP-002/work/task239/TASK239-REPORT.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\reading\memoria-preview\b3\reader-toolbar.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\shell.css": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\reading-vendor-b3.test.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\document\document-file-page.test.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot edit "D:\AAA_Project\Chorus\artifacts\experiments\EXP-002\work\task239\toc-split-wrap-check.mjs": file changed since it was read — re-read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+
+## dev-implementer · 分栏模式显示 TOC 顶栏下拉
+<!-- task-id: task-241 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-241「分栏模式显示 TOC 顶栏下拉」：artifacts/experiments/EXP-002/work/task239/toc-split-wrap.json, artifacts/experiments/EXP-002/work/task239/toc-split-wrap-memoria-vendor.json, artifacts/experiments/EXP-002/work/task241/TASK241-REPORT.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\reading\memoria-preview\b3\reader-toolbar.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\reading\memoria-preview\b3\views.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\content\file-content.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\reading-vendor-b3.test.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\artifacts\experiments\EXP-002\work\task239\toc-split-wrap-check.mjs": file has not been read — read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+
+## dev-implementer · 默认阅读引擎切换为 memoria-vendor
+<!-- task-id: task-244 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-244「默认阅读引擎切换为 memoria-vendor」：artifacts/experiments/EXP-002/work/task244/default-engine-check.json, artifacts/experiments/EXP-002/work/task244/TASK244-REPORT.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+（本段会话没有记录到失败的调用）
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+
+## dev-implementer · 分栏目录定位改为平滑滚动
+<!-- task-id: task-245 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-245「分栏目录定位改为平滑滚动」：artifacts/experiments/EXP-002/work/task245/split-smooth-check.json, artifacts/experiments/EXP-002/work/task245/split-smooth-check-s1a.json, artifacts/experiments/EXP-002/work/task245/TASK245-REPORT.md
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\reading\memoria-preview\b3\views.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\tests\unit\reading-vendor-b3.test.ts": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: old_string was not found in "D:\AAA_Project\Chorus\artifacts\experiments\EXP-002\work\task245\split-smooth-check.mjs"
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+
+## dev-implementer · 实现：证据文件打开后定位
+<!-- task-id: task-248 -->
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-248「实现：证据文件打开后定位」：artifacts/experiments/EXP-002/work/task248/TASK248-REPORT.md, artifacts/experiments/EXP-002/work/task248/evidence-locate-check.json, artifacts/experiments/EXP-002/work/task248/evidence-locate-check.mjs, artifacts/experiments/EXP-002/work/task248/screenshots/1280-preview-located.png, artifacts/experiments/EXP-002/work/task248/screenshots/1280-split-located.png, artifacts/experiments/EXP-002/work/task248/screenshots/1280-excerpt-multi-match.png, artifacts/experiments/EXP-002/work/task248/screenshots/960-split-located.png, tests/unit/task248-evidence-locate.test.ts, src/desktop/renderer/shell/decisions/evidence-intent.js, src/desktop/renderer/shell/decisions/evidence-location.js, src/desktop/renderer/reading/memoria-preview/b3/locate.js, src/desktop/renderer/shell/content/file-locate.js
+### 我试过但失败的路（含失败原因 —— 比成功经验更省时间）
+authority: machine
+- 工具 edit 失败：Error: cannot modify "D:\AAA_Project\Chorus\src\desktop\renderer\shell\decisions\evidence-location.js": file has not been read — read the file, then retry
+- 工具 edit 失败：Error: cannot edit "D:\AAA_Project\Chorus\artifacts\experiments\EXP-002\work\task248\evidence-locate-check.mjs": file changed since it was read — re-read the file, then retry
+### 我留下的坑 / 下一个人该从哪开始
+authority: machine
+（没有未完成任务；从本段会话的结论继续）
+### 我推翻过的假设
+authority: machine
+- （未自动分类；复查上方机器事实时请人工标注被推翻项）
+
+
+## dev-implementer · Lead 裁决
+### Lead 裁决（下一个人该知道的 3 件事）
+authority: lead
+- v10 模型路由修复后，旧 inactive session 的 creation-time model 仍是 hy4-flash；该 generation 退役后同名重建为 deepseek-flash，才能承接新任务。
+- 新 generation 只承接 T-0073：按 ADR-0030 §20+§21 实现小窗顶栏；Lead 不直接写产品代码，dev-implementer 不得拉 subagent。
+- D-272/REV-T-0067 C1-C5 是硬前置：tracked src 权威、零 artifacts 读取、rail 真实元素、titleId→aria-labelledby 不变、close 无 pressed、Q11 暂不染色、Q16 无分隔线、shell.css 冻结净减或持平。
+
+
+<!-- archived team-memory-card section -->
+## dev-implementer · 实现：分栏预览/源码内容对应
+### 我确认的事实（带证据：file:line / commit / 命令输出）
+authority: machine
+- 完成任务 task-3「B0-1：最小持久任务板 + chorus task CLI」：src/tasks/task-store.ts, src/cli/task-command.ts, src/cli/main.ts, tests/unit/task-store.test.ts, .chorus/tasks/board.jsonl, .chorus/metrics/events.jsonl, .chorus/tasks/README.md
+- 完成任务 task-7「B0-1 修复：并发 lost-update（F1）+ 错误语义 F2/F3/F4」：src/tasks/task-store.ts, src/tasks/board-lock.ts, src/tasks/workspace-path.ts, src/cli/task-command.ts, tests/unit/task-store.test.ts, src/tasks/README.md, src/cli/README.md, .chorus/tasks/README.md, artifacts/b0-1-fix/20261117-212941/gate-typecheck.log, artifacts/b0-1-fix/20261117-212941/gate-build.log, artifacts/b0-1-fix/20261117-212941/gate-test.log, artifacts/b0-1-fix/20261117-212941/gate-check.log, artifacts/b0-1-fix/20261117-212941/probe-stale-writer.mjs, artifacts/b0-1-fix/20261117-212941/probe-stale-writer.log, artifacts/b0-1-fix/20261117-212941/reviewer-probe-rerun.log, artifacts/b0-1-fix/20261117-212941/smoke-concurrency.mjs, artifacts/b0-1-fix/20261117-212941/smoke-concurrency.log, artifacts/b0-1-fix/20261117-212941/corrupt-lock-release.log
+- 完成任务 task-23「S1-1：Chorus 品牌化 Electron dev 壳 + 本地端口 + 截图」：src/desktop/main.ts, src/desktop/dev-server.ts, src/desktop/preload.ts, src/desktop/renderer/index.html, src/desktop/renderer/styles.css, src/desktop/renderer/app.js, src/desktop/assets/chorus-app.ico, src/desktop/assets/chorus-mark-dark-256.png, src/desktop/README.md, src/README.md, package.json, pnpm-lock.yaml, tests/unit/desktop-dev-server.test.ts, artifacts/s1-shell/chorus-window.png, artifacts/s1-shell/README.md, artifacts/s1-shell/electron-smoke.log, artifacts/s1-shell/electron-window.log, artifacts/s1-shell/electron-smoke-devtools.log, artifacts/s1-shell/port-increment.log, artifacts/s1-shell/gate.log
+- 完成任务 task-27「S1-2：桌面壳图标更新到 v1.4 全圆头并重启验证」：src/desktop/assets/chorus-app.ico, src/desktop/assets/chorus-mark-dark-256.png, src/desktop/README.md, artifacts/s1-shell/chorus-window.png, artifacts/s1-shell/README.md, artifacts/s1-shell/v1.4-restart.log, artifacts/s1-shell/v1.4-smoke.log, artifacts/s1-shell/v1.4-asset-serve.log, artifacts/s1-shell/verify-v1.4-assets.mjs
+- 完成任务 task-28「S2-1：Chorus daemon 数据层 + workspace/tasks/team/timeline/commands API」：src/daemon/workspace-store.ts, src/daemon/command-store.ts, src/daemon/api.ts, src/daemon/jsonl.ts, src/daemon/types.ts, src/daemon/README.md, .chorus/workspace.json, src/desktop/dev-server.ts, tests/unit/workspace-store.test.ts, tests/unit/desktop-dev-server.test.ts
+- 完成任务 task-30「S2-2：五屏 MVP UI（Workspace/Team/Tasks/Command/Timeline）」：src/desktop/renderer/index.html, src/desktop/renderer/styles.css, src/desktop/renderer/app.js, src/desktop/renderer/api.js, src/desktop/renderer/views.js, src/desktop/renderer/README.md, tests/unit/desktop-renderer.test.ts, artifacts/s2-ui/workspace.png, artifacts/s2-ui/tasks.png, artifacts/s2-ui/README.md, artifacts/s2-ui/s1-smoke.log, artifacts/s2-ui/api-snapshot.json, artifacts/s2-ui/screens.json, artifacts/s2-ui/capture-electron.mjs
+- 完成任务 task-32「S3-1：DSH 过渡团队冻结/迁移清单 + chorus-dev taskTeam」：docs/migration/README.md, docs/migration/dsh-transition-2026-11-18/README.md, docs/migration/dsh-transition-2026-11-18/manifest.json, docs/migration/dsh-transition-2026-11-18/roster.json, docs/migration/dsh-transition-2026-11-18/memory-summary.json, docs/migration/dsh-transition-2026-11-18/task-board.json, docs/migration/dsh-transition-2026-11-18/dispatch-summary.json, docs/migration/dsh-transition-2026-11-18/parity-report.md, docs/migration/dsh-transition-2026-11-18/session-rebuild-plan.md, .chorus/workspace.json, scripts/export-dsh-transition.mjs, tests/unit/dsh-transition-export.test.ts
+- 完成任务 task-33「S3-2 spike：DSH SDK 单 session 起 runtime + 单轮对话」：artifacts/research/dsh-spike/spike-report.json, artifacts/research/dsh-spike/spike.log, artifacts/research/dsh-spike/spike.mjs, artifacts/research/dsh-spike/README.md, artifacts/research/dsh-spike/package.json, artifacts/research/dsh-spike/package-lock.json, artifacts/research/dsh-spike/npm-install.log, artifacts/research/dsh-spike/dist-tags.json
+- 完成任务 task-34「S3-3a：单 Lead DSH session + Command 真实派发垂直切片」：src/runtime/dsh-runtime.ts, src/runtime/command-dispatcher.ts, src/runtime/command-results.ts, src/runtime/README.md, src/daemon/api.ts, src/desktop/dev-server.ts, src/desktop/renderer/views.js, src/desktop/renderer/app.js, src/desktop/renderer/api.js, src/desktop/renderer/styles.css, tests/unit/command-dispatcher.test.ts, tests/unit/dsh-runtime.test.ts, tests/unit/desktop-dev-server.test.ts, tests/unit/desktop-renderer.test.ts, package.json, pnpm-lock.yaml, .gitignore, artifacts/s3-lead/dispatch-report.json, artifacts/s3-lead/dispatch.log, artifacts/s3-lead/command.png, artifacts/s3-lead/capture-report.json, artifacts/s3-lead/run-dispatch.mjs, artifacts/s3-lead/capture-command.mjs, artifacts/s3-lead/README.md, artifacts/s3-lead/npm-install.log
+- 完成任务 task-36「S3-3a-fix：Lead runtime 强制 read-only + 危险 env 清洗」：src/runtime/dsh-runtime.ts, src/runtime/README.md, src/daemon/README.md, src/desktop/renderer/views.js, tests/unit/dsh-runtime.test.ts, tests/unit/desktop-renderer.test.ts, artifacts/s3-lead/readonly-report.json, artifacts/s3-lead/readonly.log, artifacts/s3-lead/run-readonly-check.mjs, artifacts/s3-lead/command.png, artifacts/s3-lead/capture-report.json, artifacts/s3-lead/capture-command.mjs, artifacts/s3-lead/README.md, artifacts/s3-lead/dispatch-report.json
+- 完成任务 task-38「S3-3a-fix2：Electron 内 runtime 启动失败（exit 2147483651）+ failed 重试」：src/runtime/runtime-env.ts, src/runtime/dsh-runtime.ts, src/runtime/command-results.ts, src/runtime/command-dispatcher.ts, src/runtime/README.md, src/daemon/README.md, src/desktop/renderer/views.js, src/desktop/renderer/app.js, src/desktop/renderer/styles.css, tests/unit/dsh-runtime.test.ts, tests/unit/command-dispatcher.test.ts, tests/unit/desktop-dev-server.test.ts, tests/unit/desktop-renderer.test.ts, artifacts/s3-lead/electron-retry-report.json, artifacts/s3-lead/electron-retry.log, artifacts/s3-lead/run-electron-retry.mjs, artifacts/s3-lead/command.png, artifacts/s3-lead/README.md
+- 完成任务 task-39「S3-3b-1：独立 chorusd 进程，壳重启不中断 daemon」：src/daemon/main.ts, src/daemon/daemon-control.ts, src/daemon/daemon-recovery.ts, src/daemon/README.md, src/desktop/main.ts, package.json, .gitignore, tests/unit/daemon-control.test.ts, artifacts/s3-daemon/README.md, artifacts/s3-daemon/daemon-lifetime-report.json, artifacts/s3-daemon/daemon-lifetime.log, artifacts/s3-daemon/daemon-events.jsonl, artifacts/s3-daemon/run-daemon-lifetime.mjs, artifacts/s3-daemon/shell-1.png, artifacts/s3-daemon/shell-reused.png
+- 完成任务 task-40「S3-3b-2：daemon graceful drain + Lead session resume」：src/runtime/dsh-runtime.ts, src/runtime/lead-session.ts, src/runtime/runtime-errors.ts, src/runtime/README.md, src/runtime/command-results.ts, src/runtime/command-dispatcher.ts, src/daemon/main.ts, src/daemon/api.ts, src/daemon/daemon-control.ts, src/daemon/drain.ts, src/daemon/drain-state.ts, src/daemon/README.md, src/desktop/renderer/views.js, tests/unit/dsh-runtime.test.ts, tests/unit/daemon-drain.test.ts, tests/unit/desktop-renderer.test.ts, artifacts/s3b2/drain-resume-report.json, artifacts/s3b2/drain-resume.log, artifacts/s3b2/run-drain-resume.mjs, artifacts/s3b2/README.md
+- 完成任务 task-41「S3-3c：工作区简报注入 + Lead 输出预算修复（总结类命令）」：src/daemon/workspace-brief.ts, src/daem
+<!-- truncated: true · content exceeded the 8 KiB memory card limit -->
+

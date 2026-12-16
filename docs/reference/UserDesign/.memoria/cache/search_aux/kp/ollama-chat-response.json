@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "kp_id": "ollama-chat-response",
+  "source_fingerprint": "b9a5cbb00fa9a6781916fe261bde9424",
+  "model_set_id": "memoria-v1.5a-rule",
+  "auto_tags": [
+    "OpenAI",
+    "Anthropic",
+    "Bedrock",
+    "Gemini",
+    "SSE",
+    "请求格式"
+  ],
+  "aliases": [
+    "ollama-chat-response"
+  ],
+  "key_phrases": [
+    "返回",
+    "格式",
+    "流式",
+    "json",
+    "model",
+    "llama3.1",
+    "8b",
+    "created"
+  ],
+  "summary_1l": "```json { \"model\": \"llama3.",
+  "query_hits": [],
+  "embed_text": "ollama-chat-response 返回格式（非流式） LLM API Ollama 返回格式 NDJSON OpenAI Anthropic Bedrock Gemini SSE 请求格式 ollama-chat-response 返回 格式 流式 json model llama3.1 8b created ```json { \"model\": \"llama3. 返回格式（非流式） ```json { \"model\": \"llama3.1:8b\", \"created_at\": \"2026-11-28T07:36:20.123456Z\", \"message\": { \"role\": \"assistant\", \"content\": \"北京晴，22℃。\" }, \"done\": true, \"done_reason\": \"stop\", \"total_duration\": 4883585245, \"load_duration\": 38487163, \"prompt_eval_count\": 26, \"prompt_eval_duration\": 29523000, \"eval_count\": 298, \"eval_duration\": 4647891000 } ``` 返回字段 | 字段 | 说明 | |---|---| | `message.role` / `message.content` | 生成结果；`message.thinking` 承载思考内容（模型支持时） | | `message.tool_calls[]` | 工具调用，`function.name` + `function.arguments`（对象） | | `done` | 是否结束；流式时中间帧为 `false` | | `done_reason` | `stop` / `length` / `load` | | `total_duration` / `load_duration` / `prompt_eval_duration` / `eval_duration` | 纳秒级耗时 | | `prompt_eval_count` / `eval_count` | 输入 / 输出 token 数（**没有 `usage` 对象**） | 流式格式（NDJSON） `st",
+  "generated_by": [
+    {
+      "field": "auto_tags",
+      "pipeline": "suggest_tags"
+    },
+    {
+      "field": "summary_1l",
+      "pipeline": "suggest_description"
+    },
+    {
+      "field": "aliases",
+      "pipeline": "rule"
+    },
+    {
+      "field": "key_phrases",
+      "pipeline": "body_tokens"
+    }
+  ],
+  "promoted": {
+    "auto_tags": [],
+    "aliases": []
+  },
+  "updated_at": "2026-11-28T07:39:20.132699+00:00"
+}

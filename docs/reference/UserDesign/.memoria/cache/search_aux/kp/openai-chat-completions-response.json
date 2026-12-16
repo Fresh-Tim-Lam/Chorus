@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "kp_id": "openai-chat-completions-response",
+  "source_fingerprint": "a8321ca84bcceaf033a22033d464f96f",
+  "model_set_id": "memoria-v1.5a-rule",
+  "auto_tags": [
+    "请求格式"
+  ],
+  "aliases": [
+    "openai-chat-completions-response"
+  ],
+  "key_phrases": [
+    "返回",
+    "格式",
+    "json",
+    "id",
+    "chatcmpl",
+    "abc123",
+    "object",
+    "chat"
+  ],
+  "summary_1l": "```json { \"id\": \"chatcmpl-abc123\", \"object\": \"chat.",
+  "query_hits": [],
+  "embed_text": "openai-chat-completions-response 返回格式 LLM API OpenAI 返回格式 SSE 请求格式 openai-chat-completions-response 返回 格式 json id chatcmpl abc123 object chat ```json { \"id\": \"chatcmpl-abc123\", \"object\": \"chat. 返回格式 ```json { \"id\": \"chatcmpl-abc123\", \"object\": \"chat.completion\", \"created\": 1750000000, \"model\": \"gpt-4o-mini-2024-07-18\", \"system_fingerprint\": \"fp_44709d6fcb\", \"choices\": [ { \"index\": 0, \"message\": { \"role\": \"assistant\", \"content\": \"北京晴，22℃。\", \"refusal\": null, \"annotations\": [] }, \"logprobs\": null, \"finish_reason\": \"stop\" } ], \"usage\": { \"prompt_tokens\": 25, \"completion_tokens\": 18, \"total_tokens\": 43, \"prompt_tokens_details\": {\"cached_tokens\": 0}, \"completion_tokens_details\": {\"reasoning_tokens\": 0} } } ``` 返回字段 | 字段 | 说明 | |---|---| | `id` / `object` / `created` / `model` | 响应标识；`object` 恒为 `chat.completion` | | `system_fingerprint` | 后端配置指纹，用于排查行为漂移 | | `choices[]` | 候选列表；每项含 `index`、`message`、`finish_reason`、`logprobs` | | `choices[].message.tool_calls[]` | 工具调用意图，`id` / `functio",
+  "generated_by": [
+    {
+      "field": "auto_tags",
+      "pipeline": "suggest_tags"
+    },
+    {
+      "field": "summary_1l",
+      "pipeline": "suggest_description"
+    },
+    {
+      "field": "aliases",
+      "pipeline": "rule"
+    },
+    {
+      "field": "key_phrases",
+      "pipeline": "body_tokens"
+    }
+  ],
+  "promoted": {
+    "auto_tags": [],
+    "aliases": []
+  },
+  "updated_at": "2026-11-28T07:39:17.200803+00:00"
+}

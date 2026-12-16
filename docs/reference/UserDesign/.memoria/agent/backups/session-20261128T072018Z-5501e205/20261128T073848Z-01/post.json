@@ -1,0 +1,56 @@
+{
+ "v": 1,
+ "txid": "20261128T073848Z-01",
+ "files": {
+  "API_Call/google-gemini.md": {
+   "existed": true,
+   "sha256": "c9a381d493fcc13b1a34d8b1d26ed9ef58339b8b2ec4d0234d5061af347f0c6f",
+   "bytes": 7173
+  },
+  ".memoria/sidecars/API_Call/google-gemini.memoria.yaml": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  "API_Call/aws-bedrock-converse.md": {
+   "existed": true,
+   "sha256": "b92e5c842234c9532316a5d2c8552e448dfed63302689afa0d1845fc8e705006",
+   "bytes": 5967
+  },
+  ".memoria/sidecars/API_Call/aws-bedrock-converse.memoria.yaml": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  "API_Call/ollama-native.md": {
+   "existed": true,
+   "sha256": "162522f1d10dfcdcd6c252142cf1d9860cf21d01d92bc7237be23e6311d2bb4e",
+   "bytes": 5644
+  },
+  ".memoria/sidecars/API_Call/ollama-native.memoria.yaml": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  "API_Call/README.md": {
+   "existed": true,
+   "sha256": "8e5dbe5a83776c5727fb0d2bc9019519583ed5d049d6b22fd7b35b5713dac532",
+   "bytes": 3802
+  },
+  ".memoria/sidecars/API_Call/README.memoria.yaml": {
+   "existed": false,
+   "sha256": null,
+   "bytes": 0
+  },
+  ".memoria/manifest.yaml": {
+   "existed": true,
+   "sha256": "64030a2d740cd3590b86fecd5d1e24efe71e8bc283f1ff402cabab718ea48e4c",
+   "bytes": 1560
+  },
+  ".memoria/pending.json": {
+   "existed": true,
+   "sha256": "c1f45815501d41d3562373d6a0044795c5270c0cefe865752b1f251cde889f5f",
+   "bytes": 84
+  }
+ }
+}

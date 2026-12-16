@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "kp_id": "openai-responses-response",
+  "source_fingerprint": "575b3addb62c418a49dd67acb4ffc38a",
+  "model_set_id": "memoria-v1.5a-rule",
+  "auto_tags": [
+    "SSE",
+    "请求格式"
+  ],
+  "aliases": [
+    "openai-responses-response"
+  ],
+  "key_phrases": [
+    "返回",
+    "格式",
+    "json",
+    "id",
+    "resp",
+    "68abc",
+    "object",
+    "response"
+  ],
+  "summary_1l": "```json { \"id\": \"resp_68abc\", \"object\": \"response\", \"created_at\": 1750000000, \"status\": \"completed\", \"model\": \"gpt-5\", \"output\": [ {\"type\": \"reasoning\", \"id\": \"rs_1\", \"summary\": []}, {\"type\": \"me",
+  "query_hits": [],
+  "embed_text": "openai-responses-response 返回格式 API OpenAI Responses 协议 返回格式 SSE 请求格式 openai-responses-response 返回 格式 json id resp 68abc object response ```json { \"id\": \"resp_68abc\", \"object\": \"response\", \"created_at\": 1750000000, \"status\": \"completed\", \"model\": \"gpt-5\", \"output\": [ {\"type\": \"reasoning\", \"id\": \"rs_1\", \"summary\": []}, {\"type\": \"me 返回格式 ```json { \"id\": \"resp_68abc\", \"object\": \"response\", \"created_at\": 1750000000, \"status\": \"completed\", \"model\": \"gpt-5\", \"output\": [ {\"type\": \"reasoning\", \"id\": \"rs_1\", \"summary\": []}, {\"type\": \"message\", \"id\": \"msg_1\", \"role\": \"assistant\", \"status\": \"completed\", \"content\": [{\"type\": \"output_text\", \"text\": \"北京晴，22℃。\", \"annotations\": []}]} ], \"error\": null, \"incomplete_details\": null, \"usage\": { \"input_tokens\": 25, \"input_tokens_details\": {\"cached_tokens\": 0}, \"output_tokens\": 18, \"output_tokens_details\": {\"reasoning_tokens\": 64}, \"total_tokens\": 43 }, \"previous_response_id\": null, \"parallel_tool_calls\": true, \"tool_choice\": \"auto\", \"tools\": [], \"temperature\": 1.0, \"top_p\": 1.0, \"store\": true, \"background\": false, \"text\": {\"format\": {\"type\": \"text\"}} } ``` 返回字段 | 字段 | 说明 | |---|---| | `s",
+  "generated_by": [
+    {
+      "field": "auto_tags",
+      "pipeline": "suggest_tags"
+    },
+    {
+      "field": "summary_1l",
+      "pipeline": "suggest_description"
+    },
+    {
+      "field": "aliases",
+      "pipeline": "rule"
+    },
+    {
+      "field": "key_phrases",
+      "pipeline": "body_tokens"
+    }
+  ],
+  "promoted": {
+    "auto_tags": [
+      "API",
+      "OpenAI",
+      "Responses",
+      "协议",
+      "返回格式"
+    ],
+    "aliases": []
+  },
+  "updated_at": "2026-11-28T07:57:42.686323+00:00"
+}

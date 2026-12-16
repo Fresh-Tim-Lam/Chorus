@@ -1,0 +1,48 @@
+{
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "index": 0,
+      "message": {
+        "content": "",
+        "reasoning_content": "We need to call tools. Need compute (12+30)*4. Use add then multiply referencing id. All calls in same response once. Need output final answer likely with tool usage commentary. Need follow \"计算必须用工具。所有调用放在同一条回复里一次发出；后一个可直接引用前一个的 tool_call_id，执行器按顺序执行。\" So in commentary include multi_tool_use.parallel? It says \"all calls in same reply once\"; but if dependent, can reference previous tool_call_id, executor sequential. Use multi_tool_use.parallel wrapper with two tool calls? It says parallel only if can operate in parallel; here dependent but wrapper says can reference previous results via tool_call_id. Need use wrapper? We have tools add and multiply. Need call add with a=12 b=30 tool_call_id maybe \"sum\". Then multiply a=\"sum\" b=4 tool_call_id \"product\". But the wrapper schema for tool_uses includes recipient_name and parameters. We can put both in same wrapper. Need tool call result then final. Let's do.",
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{\"a\": 12, \"b\": 30, \"tool_call_id\": \"sum_12_30\"}",
+              "name": "add"
+            },
+            "id": "chatcmpl-tool-a21e5152506ac31f",
+            "index": 0,
+            "type": "function"
+          },
+          {
+            "function": {
+              "arguments": "{\"a\": \"sum_12_30\", \"b\": 4, \"tool_call_id\": \"product_times_4\"}",
+              "name": "multiply"
+            },
+            "id": "chatcmpl-tool-93309de8611bbbe3",
+            "index": 1,
+            "type": "function"
+          }
+        ]
+      }
+    }
+  ],
+  "created": 1796115822,
+  "id": "d24850fe-1406-49f1-bf9b-bbadeaf5e22e",
+  "model": "hy4-flash",
+  "object": "chat.completion",
+  "usage": {
+    "prompt_tokens": 415,
+    "completion_tokens": 279,
+    "total_tokens": 694,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 217
+    }
+  }
+}

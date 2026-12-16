@@ -1,0 +1,86 @@
+{
+ "v": 1,
+ "txid": "20261128T073915Z-01",
+ "files": {
+  "API_Call/openai-chat-completions.md": {
+   "existed": true,
+   "sha256": "acccefb956db2d5709fd8ed5d403d8dd664b7f79cb864515705f78ad7091c019",
+   "bytes": 7751
+  },
+  ".memoria/sidecars/API_Call/openai-chat-completions.memoria.yaml": {
+   "existed": true,
+   "sha256": "3ca9a088fb9dec9fea1ebf3894d09cfc92a8fd92691c6ab4aed95eea484313bd",
+   "bytes": 659
+  },
+  "API_Call/openai-responses.md": {
+   "existed": true,
+   "sha256": "f4f582495152e9b4147c96464393e6476359c84b783afd86fd75bbd49ae30b21",
+   "bytes": 9127
+  },
+  ".memoria/sidecars/API_Call/openai-responses.memoria.yaml": {
+   "existed": true,
+   "sha256": "63c169beea44cefa06de238c2afde3a0fcaba012fb7149d1edd715d658e0c268",
+   "bytes": 748
+  },
+  "API_Call/anthropic-messages.md": {
+   "existed": true,
+   "sha256": "f93b7e39726fadcc12fdb22cb17d4ff18695e4ae975d91e5452af1e9a3cdaad6",
+   "bytes": 7572
+  },
+  ".memoria/sidecars/API_Call/anthropic-messages.memoria.yaml": {
+   "existed": true,
+   "sha256": "c62840f8ca81a2d9e25c7fe1e6063f7553f9791a97361c740a64760edfa6726c",
+   "bytes": 808
+  },
+  "API_Call/google-gemini.md": {
+   "existed": true,
+   "sha256": "c9a381d493fcc13b1a34d8b1d26ed9ef58339b8b2ec4d0234d5061af347f0c6f",
+   "bytes": 7173
+  },
+  ".memoria/sidecars/API_Call/google-gemini.memoria.yaml": {
+   "existed": true,
+   "sha256": "a9981e9beb7c9d68ac6f18e0d4a12632e53090b499b59aa616889a63cd2fd020",
+   "bytes": 733
+  },
+  "API_Call/aws-bedrock-converse.md": {
+   "existed": true,
+   "sha256": "b92e5c842234c9532316a5d2c8552e448dfed63302689afa0d1845fc8e705006",
+   "bytes": 5967
+  },
+  ".memoria/sidecars/API_Call/aws-bedrock-converse.memoria.yaml": {
+   "existed": true,
+   "sha256": "6a01fe461b99abcf6b49291c548a3893f88e9493d8b9bba39b666e6ca4481722",
+   "bytes": 662
+  },
+  "API_Call/ollama-native.md": {
+   "existed": true,
+   "sha256": "162522f1d10dfcdcd6c252142cf1d9860cf21d01d92bc7237be23e6311d2bb4e",
+   "bytes": 5644
+  },
+  ".memoria/sidecars/API_Call/ollama-native.memoria.yaml": {
+   "existed": true,
+   "sha256": "bad24d663c24db0a495b632b59ac7e97b2c44ddeb642555031a2fcd518ccb97c",
+   "bytes": 793
+  },
+  "API_Call/README.md": {
+   "existed": true,
+   "sha256": "8e5dbe5a83776c5727fb0d2bc9019519583ed5d049d6b22fd7b35b5713dac532",
+   "bytes": 3802
+  },
+  ".memoria/sidecars/API_Call/README.memoria.yaml": {
+   "existed": true,
+   "sha256": "7172b0c02720ac0564fb479dd215dcc00771511bf494fbb55ba17c565591b016",
+   "bytes": 502
+  },
+  ".memoria/manifest.yaml": {
+   "existed": true,
+   "sha256": "7e0ac8803dc27f06ced54b0ac8a60b9df35d618ef116442585e7d81fd6fdb6a1",
+   "bytes": 2076
+  },
+  ".memoria/pending.json": {
+   "existed": true,
+   "sha256": "ea34cff13afab4524c5132036559f114110aea6d78d1cd3d5a06c6814b521fe6",
+   "bytes": 40717
+  }
+ }
+}

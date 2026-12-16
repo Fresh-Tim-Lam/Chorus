@@ -1,0 +1,28 @@
+schema_version: 1
+file: API_Call/anthropic-messages.md
+knowledge_points:
+- id: anthropic-messages-request
+  name: 请求格式
+  range:
+    start:
+      snippet: '## 请求格式'
+      line_hint: 27
+    end:
+      snippet: '模型返回 `stop_reason: "tool_use"`，assistant content 里出现 `tool_use` 块。回传时：把**模型那条
+        as'
+      line_hint: 86
+  tags:
+  - LLM
+  - API
+  - Anthropic
+  - Claude
+  - 请求格式
+- id: anthropic-messages-response
+  name: 返回格式
+  range:
+    start:
+      snippet: '## 返回格式'
+      line_hint: 88
+    end:
+      snippet: '- 工具调用总览：https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview'
+      line_hint: 169

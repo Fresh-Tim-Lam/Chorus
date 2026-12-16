@@ -4,3 +4,256 @@
 {"ts":1794921528610,"kind":"task.completion_rejected","task":"T-0001","agent":"dev-implementer","reason":"invalid-evidence-path:../outside.md"}
 {"ts":1794921528754,"kind":"task.completion_rejected","task":"T-0001","agent":"dev-implementer","reason":"missing-evidence"}
 {"ts":1794921532999,"kind":"task.completed","task":"T-0001","agent":"dev-implementer","evidence":["src/tasks/task-store.ts","tests/unit/task-store.test.ts"],"revision":2}
+{"ts":1795481083341,"kind":"task.created","task":"T-0002","title":"三条品牌文档验收标准","writeScopes":["docs/design/brand"]}
+{"ts":1795481083475,"kind":"task.claimed","task":"T-0002","agent":"design-lead","revision":1}
+{"ts":1795481092419,"kind":"task.completed","task":"T-0002","agent":"design-lead","evidence":["artifacts/runtime-tasks/T-0002.json"],"revision":2}
+{"ts":1795484507699,"kind":"decision.amended","decisionId":"D-0029","previousRevision":2,"revision":3,"previousResolution":{"action":"request_changes"},"newResolution":{"action":"request_changes"},"reason":"用户更正拍板","actor":"user","requiresReexecution":true}
+{"ts":1795537663488,"kind":"task.created","task":"T-0002","title":"Fix Electron main-process EPIPE crash in startup diagnostics","writeScopes":["src/desktop/main.ts","src/desktop/app/startup-navigation.ts","tests/unit","evidence/DESKTOP-EPIPE-001"]}
+{"ts":1795566756898,"kind":"task.claimed","task":"T-0002","agent":"dev-implementer","revision":1}
+{"ts":1795566757045,"kind":"task.completed","task":"T-0002","agent":"dev-implementer","evidence":[".chorus/reviews/REV-T-0002-dev-reviewer.md","evidence/DESKTOP-EPIPE-001/fix-verification.json","evidence/DESKTOP-EPIPE-001/review-verdict.json"],"revision":2,"decisionRefs":["D-197"]}
+{"ts":1795569454490,"kind":"task.created","task":"T-0003","title":"Diagnose Windows Chinese IME failure in annotation and agent composer inputs","writeScopes":["src/desktop/renderer/ui","src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/sessions-ui.js","tests/unit","evidence/DESKTOP-IME-001"]}
+{"ts":1795574791519,"kind":"task.claimed","task":"T-0003","agent":"dev-implementer","revision":1}
+{"ts":1795574791652,"kind":"task.completed","task":"T-0003","agent":"dev-implementer","evidence":[".chorus/reviews/REV-T-0003-dev-reviewer.md","evidence/DESKTOP-IME-001/user-check.json","evidence/DESKTOP-IME-001/findings.md"],"revision":2,"decisionRefs":["D-198"]}
+{"ts":1795575526871,"kind":"task.created","task":"T-0004","title":"Move Agent session history list to top with dropdown button","writeScopes":["src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795577454182,"kind":"task.created","task":"T-0005","title":"Replace history details with rounded rectangle dropdown button","writeScopes":["src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795582642367,"kind":"task.created","task":"T-0006","title":"Make history control a fixed rounded-rectangle top bar","writeScopes":["src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795583530570,"kind":"task.created","task":"T-0007","title":"Move history dropdown bar below Agent detail tabs","writeScopes":["src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795584720076,"kind":"task.created","task":"T-0008","title":"Show history bar only on session tab","writeScopes":["src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795585116728,"kind":"task.created","task":"T-0009","title":"Implement true dropdown popover and same-level command detail","writeScopes":["src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795590219392,"kind":"task.created","task":"T-0010","title":"Match history bar to tab styling and make popover opaque","writeScopes":["src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795592066196,"kind":"task.claimed","task":"T-0010","agent":"dev-implementer","revision":1}
+{"ts":1795592066343,"kind":"task.completed","task":"T-0010","agent":"dev-implementer","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0010-review-gate.json","evidence/AGENT-UI-ANNOTATIONS-001/t0010-closure.json"],"revision":2,"decisionRefs":["D-207","D-208"]}
+{"ts":1795592204457,"kind":"task.created","task":"T-0011","title":"Flatten command detail content to input level","writeScopes":["src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795594615982,"kind":"task.created","task":"T-0012","title":"Design result-message layer above session section","writeScopes":["docs/design/0025-agent-result-layer.md","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795594616144,"kind":"task.created","task":"T-0013","title":"Design Agent workflow/state-machine tab","writeScopes":["docs/design/0026-agent-workflow-tab.md","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795594616291,"kind":"task.created","task":"T-0014","title":"Clarify agent detail edge semantics","writeScopes":["docs/design","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795594616434,"kind":"task.created","task":"T-0015","title":"Design Agent tools display before protocol architecture","writeScopes":["docs/design/0027-agent-tools-display.md","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795595852740,"kind":"task.created","task":"T-0016","title":"Apply user rulings to ADRs 0026-0028","writeScopes":["docs/design/0026-agent-workflow-tab.md","docs/design/0027-agent-tools-display.md","docs/design/0028-agent-detail-edges-semantics.md","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795596214158,"kind":"task.claimed","task":"T-0012","agent":"design-lead","revision":1}
+{"ts":1795596214316,"kind":"task.claimed","task":"T-0013","agent":"design-lead","revision":1}
+{"ts":1795596214469,"kind":"task.claimed","task":"T-0014","agent":"design-lead","revision":1}
+{"ts":1795596214614,"kind":"task.claimed","task":"T-0015","agent":"design-lead","revision":1}
+{"ts":1795596214757,"kind":"task.claimed","task":"T-0016","agent":"design-lead","revision":1}
+{"ts":1795596214905,"kind":"task.completed","task":"T-0012","agent":"design-lead","evidence":["docs/design/0025-agent-result-layer.md","evidence/AGENT-UI-ANNOTATIONS-001/d210-result-layer-design-note.md"],"revision":2,"decisionRefs":["D-210"]}
+{"ts":1795596215051,"kind":"task.completed","task":"T-0013","agent":"design-lead","evidence":["docs/design/0026-agent-workflow-tab.md","evidence/AGENT-UI-ANNOTATIONS-001/annotation-ann-mwvufp5i-d211.md"],"revision":2,"decisionRefs":["D-211"]}
+{"ts":1795596215200,"kind":"task.completed","task":"T-0014","agent":"design-lead","evidence":["docs/design/0028-agent-detail-edges-semantics.md","evidence/AGENT-UI-ANNOTATIONS-001/annotation-d212-edge-semantics.md"],"revision":2,"decisionRefs":["D-212"]}
+{"ts":1795596215356,"kind":"task.completed","task":"T-0015","agent":"design-lead","evidence":["docs/design/0027-agent-tools-display.md","evidence/AGENT-UI-ANNOTATIONS-001/d213-tools-display-design-note.md"],"revision":2,"decisionRefs":["D-213"]}
+{"ts":1795596215503,"kind":"task.completed","task":"T-0016","agent":"design-lead","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/d215-d218-rulings-applied.md"],"revision":2,"decisionRefs":["D-215","D-216","D-217","D-218"]}
+{"ts":1795597542001,"kind":"task.created","task":"T-0017","title":"Implement pane-level result band","writeScopes":["src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795597542173,"kind":"task.created","task":"T-0018","title":"Hide declared placeholder detail edges","writeScopes":["src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795597542339,"kind":"task.created","task":"T-0019","title":"Implement tools type and tools list with detail popover","writeScopes":["src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/shell.css","src/desktop/renderer/contracts","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795597542508,"kind":"task.created","task":"T-0020","title":"Build read-only workflow tab prototype","writeScopes":["src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795602826423,"kind":"task.created","task":"T-0021","title":"Make whole tab scroll and let reply flow naturally","writeScopes":["src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795603319129,"kind":"task.created","task":"T-0022","title":"Sync ADR-0025 with D-219 natural flow","writeScopes":["docs/design/0025-agent-result-layer.md","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795603499402,"kind":"task.claimed","task":"T-0022","agent":"design-lead","revision":1}
+{"ts":1795603499608,"kind":"task.completed","task":"T-0022","agent":"design-lead","evidence":["docs/design/0025-agent-result-layer.md","evidence/AGENT-UI-ANNOTATIONS-001/t0022-adr0025-d219-sync.md"],"revision":2,"decisionRefs":["D-219"]}
+{"ts":1795604396035,"kind":"task.created","task":"T-0023","title":"Add hover detail popover for history dropdown options","writeScopes":["src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795611468737,"kind":"task.claimed","task":"T-0023","agent":"dev-implementer","revision":1}
+{"ts":1795611468891,"kind":"task.completed","task":"T-0023","agent":"dev-implementer","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0023-review-gate.json","evidence/AGENT-UI-ANNOTATIONS-001/t0023-closure.json"],"revision":2,"decisionRefs":["D-220"]}
+{"ts":1795614907385,"kind":"task.claimed","task":"T-0018","agent":"dev-implementer","revision":1}
+{"ts":1795614907533,"kind":"task.completed","task":"T-0018","agent":"dev-implementer","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0018-review-gate.json","evidence/AGENT-UI-ANNOTATIONS-001/t0018-closure.json"],"revision":2,"decisionRefs":["D-216"]}
+{"ts":1795614982822,"kind":"task.created","task":"T-0024","title":"Implement AgentTool display and click detail","writeScopes":["src/desktop/renderer/shell/content/agent-tools.js","src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795695435771,"kind":"task.claimed","task":"T-0024","agent":"dev-implementer","revision":1}
+{"ts":1795695435890,"kind":"task.completed","task":"T-0024","agent":"dev-implementer","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0024-review-gate.json","evidence/AGENT-UI-ANNOTATIONS-001/t0024-closure.json"],"revision":2,"decisionRefs":["D-217","D-218"]}
+{"ts":1795700912352,"kind":"task.created","task":"T-0025","title":"Design independent tool registry and role composition","writeScopes":["docs/design/0029-tool-registry.md","team/tools.json","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795701198974,"kind":"task.claimed","task":"T-0025","agent":"team-architect","revision":1}
+{"ts":1795701199084,"kind":"task.completed","task":"T-0025","agent":"team-architect","evidence":["docs/design/0029-tool-registry.md","team/tools.json","evidence/AGENT-UI-ANNOTATIONS-001/d221-d222-tool-registry-design-note.md"],"revision":2,"decisionRefs":["D-221","D-222"]}
+{"ts":1795702485458,"kind":"task.created","task":"T-0026","title":"Revise tool registry ADR and registry per user rulings","writeScopes":["docs/design/0029-tool-registry.md","team/tools.json","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795702773685,"kind":"task.claimed","task":"T-0026","agent":"team-architect","revision":1}
+{"ts":1795702773819,"kind":"task.completed","task":"T-0026","agent":"team-architect","evidence":["docs/design/0029-tool-registry.md","team/tools.json","evidence/AGENT-UI-ANNOTATIONS-001/d223-d227-tool-registry-revision-note.md"],"revision":2,"decisionRefs":["D-223","D-224","D-225","D-226","D-227"]}
+{"ts":1795703649869,"kind":"task.created","task":"T-0027","title":"Revise tool registry to per-agent bindings and v2","writeScopes":["docs/design/0029-tool-registry.md","team/tools.json","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795703997324,"kind":"task.claimed","task":"T-0027","agent":"team-architect","revision":1}
+{"ts":1795703997476,"kind":"task.completed","task":"T-0027","agent":"team-architect","evidence":["docs/design/0029-tool-registry.md","team/tools.json","evidence/AGENT-UI-ANNOTATIONS-001/d228-d232-tool-registry-v2-revision-note.md"],"revision":2,"decisionRefs":["D-228","D-229","D-230","D-231","D-232"]}
+{"ts":1795706297359,"kind":"task.created","task":"T-0028","title":"Revise tool registry with binding store and count rulings","writeScopes":["docs/design/0029-tool-registry.md","team/tools.json","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795706731438,"kind":"task.claimed","task":"T-0028","agent":"team-architect","revision":1}
+{"ts":1795706731563,"kind":"task.completed","task":"T-0028","agent":"team-architect","evidence":["docs/design/0029-tool-registry.md","team/tools.json","evidence/AGENT-UI-ANNOTATIONS-001/d233-d236-tool-registry-third-revision-note.md"],"revision":2}
+{"ts":1795707037114,"kind":"task.created","task":"T-0029","title":"Create per-agent bindings store and resolver","writeScopes":["team/agent-bindings.json","src/desktop/renderer/shell/content/agent-bindings.js","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795709214371,"kind":"task.created","task":"T-0030","title":"Remove stale binding authority flag without compatibility","writeScopes":["team/tools.json","docs/design/0029-tool-registry.md","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795746022154,"kind":"task.claimed","task":"T-0030","agent":"team-architect","revision":1}
+{"ts":1795746022262,"kind":"task.completed","task":"T-0030","agent":"team-architect","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0030-review-gate.json","evidence/AGENT-UI-ANNOTATIONS-001/t0030-no-compat-authoritative-source-applied.md","team/tools.json"],"revision":2}
+{"ts":1795746022799,"kind":"task.created","task":"T-0031","title":"Implement two-column tools UI and app-wide detail popover","writeScopes":["src/desktop/renderer/shell/content/agent-tools-ui.js","src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795746420461,"kind":"task.created","task":"T-0032","title":"Remove superseded legacy tools module and finish T-0031","writeScopes":["src/desktop/renderer/shell/content/agent-tools.js","src/desktop/renderer/shell/content/agent-tools-ui.js","src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795746542322,"kind":"task.created","task":"T-0033","title":"Rewrite stale agent-bindings lineage comment","writeScopes":["src/desktop/renderer/shell/content/agent-bindings.js","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795747142099,"kind":"task.created","task":"T-0034","title":"Fix M2 popover anchoring and hover lifecycle","writeScopes":["src/desktop/renderer/shell/content/agent-tools-ui.js","src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795749393021,"kind":"task.created","task":"T-0035","title":"Implement bindings writer API and apply approved matrix","writeScopes":["src/team-bindings","tests/unit","team/agent-bindings.json","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795751387764,"kind":"task.created","task":"T-0036","title":"Design Covenant-style draggable popover","writeScopes":["docs/design/0030-popover-covenant-style.md","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795751592967,"kind":"task.claimed","task":"T-0036","agent":"visual-designer","revision":1}
+{"ts":1795751593080,"kind":"task.completed","task":"T-0036","agent":"visual-designer","evidence":["docs/design/0030-popover-covenant-style.md","evidence/AGENT-UI-ANNOTATIONS-001/t0036-covenant-popover-design-evidence.md"],"revision":2,"decisionRefs":["D-239"]}
+{"ts":1795751745601,"kind":"task.created","task":"T-0037","title":"Correct ADR-0030 precision notes","writeScopes":["docs/design/0030-popover-covenant-style.md","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795751860235,"kind":"task.created","task":"T-0038","title":"Amend ADR-0030 with file plan and z-index map","writeScopes":["docs/design/0030-popover-covenant-style.md","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795751860356,"kind":"task.created","task":"T-0039","title":"Apply D-240 to ADR-0030","writeScopes":["docs/design/0030-popover-covenant-style.md","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795751981274,"kind":"task.claimed","task":"T-0037","agent":"visual-designer","revision":1}
+{"ts":1795751981390,"kind":"task.completed","task":"T-0037","agent":"visual-designer","evidence":["docs/design/0030-popover-covenant-style.md","evidence/AGENT-UI-ANNOTATIONS-001/t0037-adr0030-precision-corrections.md"],"revision":2,"decisionRefs":["D-239"]}
+{"ts":1795751981502,"kind":"task.claimed","task":"T-0039","agent":"lead","revision":1}
+{"ts":1795751981617,"kind":"task.completed","task":"T-0039","agent":"lead","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0039-duplicate-task-closure.md"],"revision":2,"decisionRefs":["D-240"]}
+{"ts":1795752194977,"kind":"task.claimed","task":"T-0038","agent":"visual-designer","revision":1}
+{"ts":1795752195091,"kind":"task.completed","task":"T-0038","agent":"visual-designer","evidence":["docs/design/0030-popover-covenant-style.md","evidence/AGENT-UI-ANNOTATIONS-001/t0038-adr0030-d240-preconditions.md"],"revision":2,"decisionRefs":["D-240"]}
+{"ts":1795752432143,"kind":"task.created","task":"T-0040","title":"Implement Covenant-style draggable popover","writeScopes":["src/desktop/renderer/shell/content/popover","src/desktop/renderer/shell/content/agent-tools-ui.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795753513777,"kind":"task.created","task":"T-0041","title":"Fix T-0040 focus color and scroll issues","writeScopes":["src/desktop/renderer/shell/content/popover","src/desktop/renderer/shell/content/agent-tools-ui.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795755694041,"kind":"task.created","task":"T-0042","title":"Revise popover ADR after second L6 rejection","writeScopes":["docs/design/0030-popover-covenant-style.md","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795755977656,"kind":"task.claimed","task":"T-0042","agent":"visual-designer","revision":1}
+{"ts":1795755977776,"kind":"task.completed","task":"T-0042","agent":"visual-designer","evidence":["docs/design/0030-popover-covenant-style.md","evidence/AGENT-UI-ANNOTATIONS-001/t0042-adr0030-chorus-adapted-rework.md"],"revision":2,"decisionRefs":["D-241"]}
+{"ts":1795756229422,"kind":"task.created","task":"T-0043","title":"Define Chorus-native popover tokens and geometry","writeScopes":["docs/design/0030-popover-covenant-style.md","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795756558085,"kind":"task.claimed","task":"T-0043","agent":"visual-designer","revision":1}
+{"ts":1795756558195,"kind":"task.completed","task":"T-0043","agent":"visual-designer","evidence":["docs/design/0030-popover-covenant-style.md","evidence/AGENT-UI-ANNOTATIONS-001/t0043-adr0030-q8-chorus-native-tokens.md"],"revision":2,"decisionRefs":["D-242"]}
+{"ts":1795757104342,"kind":"task.created","task":"T-0044","title":"Implement final Chorus-native smooth popover","writeScopes":["src/desktop/renderer/shell/content/popover","src/desktop/renderer/shell/content/agent-tools-ui.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795764426197,"kind":"task.created","task":"T-0045","title":"Fix popover hover-state bug and remove verify control","writeScopes":["src/desktop/renderer/shell/content/agent-tools-ui.js","src/desktop/renderer/shell/content/popover","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795765396711,"kind":"task.created","task":"T-0046","title":"Sync ADR-0030 verify button removal","writeScopes":["docs/design/0030-popover-covenant-style.md","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795765396821,"kind":"task.created","task":"T-0047","title":"Design popover button group with art team","writeScopes":["docs/design/0030-popover-covenant-style.md","artifacts/brand","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795765632611,"kind":"task.claimed","task":"T-0046","agent":"visual-designer","revision":1}
+{"ts":1795765632725,"kind":"task.completed","task":"T-0046","agent":"visual-designer","evidence":["docs/design/0030-popover-covenant-style.md","evidence/AGENT-UI-ANNOTATIONS-001/t0046-adr0030-verify-control-supersede.md"],"revision":2,"decisionRefs":["D-245"]}
+{"ts":1795766165639,"kind":"task.created","task":"T-0048","title":"Design 10-window popover manager","writeScopes":["docs/design/0031-popover-multiwindow.md","evidence/AGENT-UI-ANNOTATIONS-001/t0048-multiwindow-design.md"]}
+{"ts":1795766165756,"kind":"task.created","task":"T-0049","title":"Design tools.json detail fields for popover","writeScopes":["team/tools.json","docs/design/0029-tool-registry.md","evidence/AGENT-UI-ANNOTATIONS-001/t0049-tool-detail-fields.md"]}
+{"ts":1795766391461,"kind":"task.claimed","task":"T-0048","agent":"slow-leader","revision":1}
+{"ts":1795766391571,"kind":"task.completed","task":"T-0048","agent":"slow-leader","evidence":["docs/design/0031-popover-multiwindow.md","evidence/AGENT-UI-ANNOTATIONS-001/t0048-multiwindow-design.md"],"revision":2,"decisionRefs":["D-247"]}
+{"ts":1795766537787,"kind":"task.claimed","task":"T-0049","agent":"product-architect","revision":1}
+{"ts":1795766537899,"kind":"task.completed","task":"T-0049","agent":"product-architect","evidence":["team/tools.json","docs/design/0029-tool-registry.md","evidence/AGENT-UI-ANNOTATIONS-001/t0049-tool-detail-fields.md"],"revision":2,"decisionRefs":["D-248"]}
+{"ts":1795766593989,"kind":"task.created","task":"T-0050","title":"Revise ADR-0031 multiwindow blockers","writeScopes":["docs/design/0031-popover-multiwindow.md","evidence/AGENT-UI-ANNOTATIONS-001/multiwindow-adr-request-changes-d250.md"]}
+{"ts":1795766820391,"kind":"task.created","task":"T-0051","title":"Render declared tool detail fields in popover","writeScopes":["src/desktop/renderer/shell/content/popover","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795766955520,"kind":"task.claimed","task":"T-0050","agent":"slow-leader","revision":1}
+{"ts":1795766955636,"kind":"task.completed","task":"T-0050","agent":"slow-leader","evidence":["docs/design/0031-popover-multiwindow.md","evidence/AGENT-UI-ANNOTATIONS-001/multiwindow-adr-request-changes-d250.md"],"revision":2,"decisionRefs":["D-250"]}
+{"ts":1795767159958,"kind":"task.created","task":"T-0052","title":"Implement 10-window popover manager","writeScopes":["src/desktop/renderer/shell/content/popover","src/desktop/renderer/shell/content/agent-tools-ui.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795767546124,"kind":"task.created","task":"T-0053","title":"Fix T-0051 guard gaming and risk vocabulary","writeScopes":["src/desktop/renderer/shell/content/popover","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001/t0051-request-changes-d251.md"]}
+{"ts":1795768196262,"kind":"task.claimed","task":"T-0053","agent":"dev-implementer","revision":1}
+{"ts":1795768196372,"kind":"task.completed","task":"T-0053","agent":"dev-implementer","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0053-review-gate.json"],"revision":2,"decisionRefs":["D-251"]}
+{"ts":1795769716605,"kind":"task.created","task":"T-0054","title":"Fix minimized rerender and activeId order","writeScopes":["src/desktop/renderer/shell/content/popover","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001/t0052-request-changes-d252-d253.md"]}
+{"ts":1795770463010,"kind":"task.claimed","task":"T-0054","agent":"dev-implementer","revision":1}
+{"ts":1795770463119,"kind":"task.completed","task":"T-0054","agent":"dev-implementer","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0054-review-gate.json"],"revision":2,"decisionRefs":["D-252","D-253"]}
+{"ts":1795770839251,"kind":"task.claimed","task":"T-0047","agent":"visual-designer","revision":1}
+{"ts":1795770839359,"kind":"task.completed","task":"T-0047","agent":"visual-designer","evidence":["docs/design/0030-popover-covenant-style.md","evidence/AGENT-UI-ANNOTATIONS-001/t0047-popover-button-art.md"],"revision":2,"decisionRefs":["D-246"]}
+{"ts":1795771147051,"kind":"task.created","task":"T-0055","title":"Sync button art conditions into ADR-0030","writeScopes":["docs/design/0030-popover-covenant-style.md","evidence/AGENT-UI-ANNOTATIONS-001/button-art-conditions-d254.md"]}
+{"ts":1795771396689,"kind":"task.claimed","task":"T-0055","agent":"visual-designer","revision":1}
+{"ts":1795771396799,"kind":"task.completed","task":"T-0055","agent":"visual-designer","evidence":["docs/design/0030-popover-covenant-style.md","evidence/AGENT-UI-ANNOTATIONS-001/button-art-conditions-d254.md"],"revision":2,"decisionRefs":["D-254"]}
+{"ts":1795771581712,"kind":"task.created","task":"T-0056","title":"Implement popover vector button group","writeScopes":["src/desktop/renderer/ui/icons.js","src/desktop/renderer/shell/content/popover","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795772499373,"kind":"task.claimed","task":"T-0056","agent":"dev-implementer","revision":1}
+{"ts":1795772499484,"kind":"task.completed","task":"T-0056","agent":"dev-implementer","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0056-review-gate.json"],"revision":2,"decisionRefs":["D-254"]}
+{"ts":1795778029612,"kind":"task.created","task":"T-0057","title":"Revise tools layout and capability docs","writeScopes":["docs/design/0027-agent-tools-display.md","docs/design/0029-tool-registry.md","evidence/AGENT-UI-ANNOTATIONS-001/tools-accordion-and-capability-group-d255-d256.md"]}
+{"ts":1795778336813,"kind":"task.claimed","task":"T-0057","agent":"product-architect","revision":1}
+{"ts":1795778336919,"kind":"task.completed","task":"T-0057","agent":"product-architect","evidence":["docs/design/0027-agent-tools-display.md","docs/design/0029-tool-registry.md","evidence/AGENT-UI-ANNOTATIONS-001/tools-accordion-and-capability-group-d255-d256.md"],"revision":2,"decisionRefs":["D-255","D-256"]}
+{"ts":1795778337025,"kind":"task.created","task":"T-0058","title":"Sync tools registry to accordion and group capability","writeScopes":["team/tools.json","docs/design/0029-tool-registry.md","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795778677587,"kind":"task.created","task":"T-0059","title":"Correct registry schemaChange supersede statement","writeScopes":["team/tools.json","evidence/AGENT-UI-ANNOTATIONS-001/tools-registry-current-state-d257.md"]}
+{"ts":1795778901463,"kind":"task.claimed","task":"T-0058","agent":"team-architect","revision":1}
+{"ts":1795778901574,"kind":"task.completed","task":"T-0058","agent":"team-architect","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0058-t0059-r1-gate.json"],"revision":2,"decisionRefs":["D-257"]}
+{"ts":1795778901675,"kind":"task.claimed","task":"T-0059","agent":"team-architect","revision":1}
+{"ts":1795778901778,"kind":"task.completed","task":"T-0059","agent":"team-architect","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0058-t0059-r1-gate.json"],"revision":2,"decisionRefs":["D-257"]}
+{"ts":1795778901881,"kind":"task.created","task":"T-0060","title":"Revise accordion ADR implementation preconditions","writeScopes":["docs/design/0027-agent-tools-display.md","docs/design/0029-tool-registry.md","evidence/AGENT-UI-ANNOTATIONS-001/tools-accordion-implementation-blockers-d258.md"]}
+{"ts":1795779166983,"kind":"task.claimed","task":"T-0060","agent":"product-architect","revision":1}
+{"ts":1795779167096,"kind":"task.completed","task":"T-0060","agent":"product-architect","evidence":["docs/design/0027-agent-tools-display.md","docs/design/0029-tool-registry.md","evidence/AGENT-UI-ANNOTATIONS-001/tools-accordion-implementation-blockers-d258.md"],"revision":2,"decisionRefs":["D-258"]}
+{"ts":1795779378227,"kind":"task.created","task":"T-0061","title":"Implement tools accordion and group capability","writeScopes":["src/desktop/renderer/shell/content/agent-tools-ui.js","src/desktop/renderer/shell/content/agent-detail-content.js","src/desktop/renderer/shell/content/popover","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795780940519,"kind":"task.claimed","task":"T-0061","agent":"dev-implementer","revision":1}
+{"ts":1795780940632,"kind":"task.completed","task":"T-0061","agent":"dev-implementer","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0061-review-gate.json"],"revision":2,"decisionRefs":["D-255","D-256","D-258"]}
+{"ts":1795785270359,"kind":"task.created","task":"T-0062","title":"Apply frontend annotation fixes to accordion","writeScopes":["src/desktop/renderer/shell/content/popover/tools","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795785754621,"kind":"task.claimed","task":"T-0062","agent":"dev-implementer","revision":1}
+{"ts":1795785754731,"kind":"task.completed","task":"T-0062","agent":"dev-implementer","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0062-review-gate.json"],"revision":2,"decisionRefs":["D-259","D-260"]}
+{"ts":1795786785299,"kind":"task.created","task":"T-0063","title":"Inline tool buttons and differentiate group colors","writeScopes":["src/desktop/renderer/shell/content/popover/tools","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795787551199,"kind":"task.created","task":"T-0064","title":"Sync ADR tools region removal","writeScopes":["docs/design/0027-agent-tools-display.md","docs/design/0029-tool-registry.md","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795787559905,"kind":"task.claimed","task":"T-0064","agent":"slow-leader","revision":1}
+{"ts":1795787620441,"kind":"task.claimed","task":"T-0063","agent":"dev-implementer","revision":1}
+{"ts":1795787620551,"kind":"task.completed","task":"T-0063","agent":"dev-implementer","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0063-review-gate.json"],"revision":2,"decisionRefs":["D-261","D-262"]}
+{"ts":1795792009661,"kind":"task.created","task":"T-0065","title":"Redesign popover header with resident visual designer","writeScopes":["docs/design/0030-popover-covenant-style.md","artifacts/brand/ui/popover-header","evidence/AGENT-UI-ANNOTATIONS-001/popover-header-redesign-d265-d266.md"]}
+{"ts":1795792019412,"kind":"task.claimed","task":"T-0065","agent":"visual-designer","revision":1}
+{"ts":1795841737190,"kind":"task.created","task":"T-0066","title":"Redesign popover header assigned to design-lead","writeScopes":["docs/design/0030-popover-covenant-style.md","artifacts/brand/ui/popover-header","evidence/AGENT-UI-ANNOTATIONS-001/popover-header-redesign-reassign-d267.md"]}
+{"ts":1795841746559,"kind":"task.claimed","task":"T-0066","agent":"design-lead","revision":1}
+{"ts":1795843055447,"kind":"task.created","task":"T-0067","title":"Redesign popover header fresh recruited designer","writeScopes":["docs/design/0030-popover-covenant-style.md","artifacts/brand/ui/popover-header","evidence/AGENT-UI-ANNOTATIONS-001/popover-header-redesign-reassign-d267.md"]}
+{"ts":1795844491221,"kind":"task.claimed","task":"T-0067","agent":"header-art-designer","revision":1}
+{"ts":1795844491337,"kind":"task.completed","task":"T-0067","agent":"header-art-designer","evidence":["docs/design/0030-popover-covenant-style.md","evidence/AGENT-UI-ANNOTATIONS-001/popover-header-redesign-reassign-d267.md"],"revision":2,"decisionRefs":["D-266","D-269"]}
+{"ts":1795845859464,"kind":"task.created","task":"T-0068","title":"Declare team plugin contract v9","writeScopes":["team/plugin-contract.json","docs/architecture/team/team-organization-audit.md","docs/architecture/team/contract-owners.md","evidence/TEAM-PLUGIN-CONTRACT-001"]}
+{"ts":1795845868542,"kind":"task.created","task":"T-0069","title":"Collect resident wake failure evidence","writeScopes":["evidence/TEAM-PLUGIN-CONTRACT-001"]}
+{"ts":1795845977691,"kind":"task.claimed","task":"T-0068","agent":"lead","revision":1}
+{"ts":1795846247802,"kind":"task.claimed","task":"T-0069","agent":"lead","revision":1}
+{"ts":1795846247912,"kind":"task.completed","task":"T-0069","agent":"lead","evidence":["evidence/TEAM-PLUGIN-CONTRACT-001/resident-wake-failure-evidence.md"],"revision":2,"decisionRefs":["D-270"]}
+{"ts":1795964452985,"kind":"task.created","task":"T-0070","title":"Review v10 header design","writeScopes":[".chorus/reviews/REV-T-0067-design-lead.md"]}
+{"ts":1795964465992,"kind":"task.created","task":"T-0071","title":"Review v10 plugin contract","writeScopes":[".chorus/reviews/REV-T-0068-team-architect.md"]}
+{"ts":1795964466306,"kind":"task.completed","task":"T-0066","agent":"design-lead","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/design-lead-runtime-blocked-d268.md"],"revision":2,"decisionRefs":["D-266","D-267"]}
+{"ts":1795964526259,"kind":"task.claimed","task":"T-0070","agent":"design-lead","revision":1}
+{"ts":1795964526455,"kind":"task.claimed","task":"T-0071","agent":"team-architect","revision":1}
+{"ts":1795964758044,"kind":"task.completed","task":"T-0071","agent":"team-architect","evidence":[".chorus/reviews/REV-T-0068-team-architect.md"],"revision":2,"decisionRefs":["D-271"]}
+{"ts":1795964758237,"kind":"task.completed","task":"T-0068","agent":"lead","evidence":["evidence/TEAM-PLUGIN-CONTRACT-001/plugin-contract-v10-upgrade.md",".chorus/reviews/REV-T-0068-team-architect.md"],"revision":2,"decisionRefs":["D-270"]}
+{"ts":1795964785689,"kind":"task.completed","task":"T-0070","agent":"design-lead","evidence":[".chorus/reviews/REV-T-0067-design-lead.md"],"revision":2,"decisionRefs":["D-271"]}
+{"ts":1795964785871,"kind":"task.created","task":"T-0072","title":"Amend header ADR implementation preconditions","writeScopes":["docs/design/0030-popover-covenant-style.md","evidence/AGENT-UI-ANNOTATIONS-001/popover-header-redesign-reassign-d267.md"]}
+{"ts":1795964792602,"kind":"task.claimed","task":"T-0072","agent":"design-lead","revision":1}
+{"ts":1795964953208,"kind":"task.completed","task":"T-0072","agent":"design-lead","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0072-adr-precondition-gate.json"],"revision":2,"decisionRefs":["D-266","D-271"]}
+{"ts":1795964981261,"kind":"task.created","task":"T-0073","title":"Implement v10 popover header redesign","writeScopes":["src/desktop/renderer/shell/content/popover/markup.js","src/desktop/renderer/shell/shell.css","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795965015858,"kind":"task.claimed","task":"T-0073","agent":"dev-implementer","revision":1}
+{"ts":1795965584601,"kind":"task.created","task":"T-0074","title":"Dev review v10 header implementation","writeScopes":[".chorus/reviews/REV-T-0073-dev-reviewer.md"]}
+{"ts":1795965584763,"kind":"task.created","task":"T-0075","title":"Visual review v10 header implementation","writeScopes":[".chorus/reviews/REV-T-0073-visual-designer.md"]}
+{"ts":1795965627302,"kind":"task.created","task":"T-0076","title":"Design review v10 header implementation","writeScopes":[".chorus/reviews/REV-T-0073-design-lead.md"]}
+{"ts":1795965627535,"kind":"task.claimed","task":"T-0074","agent":"dev-reviewer","revision":1}
+{"ts":1795965627762,"kind":"task.claimed","task":"T-0075","agent":"visual-designer","revision":1}
+{"ts":1795965627984,"kind":"task.claimed","task":"T-0076","agent":"design-lead","revision":1}
+{"ts":1795966188290,"kind":"task.created","task":"T-0077","title":"Apply T-0073 review fixes","writeScopes":["src/desktop/renderer/shell/content/popover/markup.js","src/desktop/renderer/shell/shell.css","tests/unit","tests/fixtures/context-packet","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1795966196438,"kind":"task.claimed","task":"T-0077","agent":"dev-implementer","revision":1}
+{"ts":1795966638981,"kind":"task.created","task":"T-0078","title":"Visual recheck D-273 fixes","writeScopes":[".chorus/reviews/REV-T-0077-visual-recheck.md"]}
+{"ts":1795966639188,"kind":"task.created","task":"T-0079","title":"Dev recheck D-273 fixes","writeScopes":[".chorus/reviews/REV-T-0077-dev-recheck.md"]}
+{"ts":1795966639428,"kind":"task.claimed","task":"T-0078","agent":"visual-designer","revision":1}
+{"ts":1795966639632,"kind":"task.claimed","task":"T-0079","agent":"dev-reviewer","revision":1}
+{"ts":1795966925850,"kind":"task.completed","task":"T-0073","agent":"dev-implementer","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0077-review-gate.json"],"revision":2,"decisionRefs":["D-266","D-272"]}
+{"ts":1795966926010,"kind":"task.completed","task":"T-0074","agent":"dev-reviewer","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0077-review-gate.json"],"revision":2,"decisionRefs":["D-272"]}
+{"ts":1795966926216,"kind":"task.completed","task":"T-0075","agent":"visual-designer","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0077-review-gate.json"],"revision":2,"decisionRefs":["D-272"]}
+{"ts":1795966926378,"kind":"task.completed","task":"T-0076","agent":"design-lead","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0077-review-gate.json"],"revision":2,"decisionRefs":["D-272"]}
+{"ts":1795966926582,"kind":"task.completed","task":"T-0077","agent":"dev-implementer","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0077-review-gate.json"],"revision":2,"decisionRefs":["D-273"]}
+{"ts":1795966926756,"kind":"task.completed","task":"T-0078","agent":"visual-designer","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0077-review-gate.json"],"revision":2,"decisionRefs":["D-273"]}
+{"ts":1795966926912,"kind":"task.completed","task":"T-0079","agent":"dev-reviewer","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0077-review-gate.json"],"revision":2,"decisionRefs":["D-273"]}
+{"ts":1796006631617,"kind":"task.created","task":"T-0080","title":"Suppress hover while dragging another popover","writeScopes":["src/desktop/renderer/shell/content/popover","tests/unit","evidence/AGENT-UI-ANNOTATIONS-001"]}
+{"ts":1796007001199,"kind":"task.created","task":"T-0081","title":"Dev review D-274 drag hover gate","writeScopes":[".chorus/reviews/REV-T-0080-dev-reviewer.md"]}
+{"ts":1796007009293,"kind":"task.claimed","task":"T-0081","agent":"dev-reviewer","revision":1}
+{"ts":1796007325082,"kind":"task.claimed","task":"T-0080","agent":"dev-implementer","revision":1}
+{"ts":1796007325189,"kind":"task.completed","task":"T-0080","agent":"dev-implementer","evidence":["evidence/AGENT-UI-ANNOTATIONS-001/t0080-review-gate.json"],"revision":2,"decisionRefs":["D-274"]}
+{"ts":1796007325294,"kind":"task.completed","task":"T-0081","agent":"dev-reviewer","evidence":[".chorus/reviews/REV-T-0080-dev-reviewer.md"],"revision":2,"decisionRefs":["D-274"]}
+{"ts":1796014390029,"kind":"task.created","task":"T-0082","title":"Learn agent frameworks for editable MVP","writeScopes":["docs/research/agent-framework","evidence/AGENT-FRAMEWORK-LEARNING-001"]}
+{"ts":1796014839329,"kind":"task.claimed","task":"T-0082","agent":"agent-framework-mentor","revision":1}
+{"ts":1796014839452,"kind":"task.completed","task":"T-0082","agent":"agent-framework-mentor","evidence":["evidence/AGENT-FRAMEWORK-LEARNING-001/brief-and-questions.md","docs/research/agent-framework/editable-mvp-options.md"],"revision":2,"decisionRefs":["D-276"]}
+{"ts":1796016893104,"kind":"task.created","task":"T-0083","title":"Consolidate editable MVP specification","writeScopes":["docs/research/agent-framework","evidence/AGENT-FRAMEWORK-LEARNING-001"]}
+{"ts":1796016901571,"kind":"task.claimed","task":"T-0083","agent":"agent-framework-mentor","revision":1}
+{"ts":1796017331190,"kind":"task.completed","task":"T-0083","agent":"agent-framework-mentor","evidence":["docs/research/agent-framework/editable-mvp-spec.md","evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-spec-summary.md"],"revision":2,"decisionRefs":["D-277"]}
+{"ts":1796018488907,"kind":"task.created","task":"T-0084","title":"Revise MVP spec with architecture semantics","writeScopes":["docs/research/agent-framework","evidence/AGENT-FRAMEWORK-LEARNING-001"]}
+{"ts":1796018489490,"kind":"task.claimed","task":"T-0084","agent":"agent-framework-mentor","revision":1}
+{"ts":1796018876166,"kind":"task.completed","task":"T-0084","agent":"agent-framework-mentor","evidence":["docs/research/agent-framework/editable-mvp-spec.md","evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-spec-summary.md"],"revision":2,"decisionRefs":["D-279","D-280","D-281"]}
+{"ts":1796019318135,"kind":"task.created","task":"T-0085","title":"Maintain agent framework MVP prerequisites","writeScopes":["todo/plan.md","todo/requests.md"]}
+{"ts":1796019318459,"kind":"task.claimed","task":"T-0085","agent":"todo-curator","revision":1}
+{"ts":1796019400247,"kind":"task.completed","task":"T-0085","agent":"todo-curator","evidence":["todo/plan.md","todo/requests.md"],"revision":2,"decisionRefs":["D-282"]}
+{"ts":1796019410612,"kind":"task.created","task":"T-0086","title":"Design agent framework MVP brief","writeScopes":["docs/research/agent-framework","evidence/AGENT-FRAMEWORK-LEARNING-001"]}
+{"ts":1796019411036,"kind":"task.claimed","task":"T-0086","agent":"agent-framework-mentor","revision":1}
+{"ts":1796019635750,"kind":"task.completed","task":"T-0086","agent":"agent-framework-mentor","evidence":["docs/research/agent-framework/agent-framework-mvp-design.md","evidence/AGENT-FRAMEWORK-LEARNING-001/agent-framework-mvp-summary.md"],"revision":2,"decisionRefs":["D-282"]}
+{"ts":1796020125917,"kind":"task.created","task":"T-0087","title":"Revise MVP spec v0.4 for executable work loop","writeScopes":["docs/research/agent-framework","evidence/AGENT-FRAMEWORK-LEARNING-001"]}
+{"ts":1796020126247,"kind":"task.claimed","task":"T-0087","agent":"agent-framework-mentor","revision":1}
+{"ts":1796020613979,"kind":"task.completed","task":"T-0087","agent":"agent-framework-mentor","evidence":["docs/research/agent-framework/editable-mvp-spec.md","evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-spec-summary.md"],"revision":2,"decisionRefs":["D-284"]}
+{"ts":1796029002283,"kind":"task.created","task":"T-0088","title":"Analyze user MVP domain model draft","writeScopes":["docs/research/agent-framework","evidence/AGENT-FRAMEWORK-LEARNING-001"]}
+{"ts":1796029002608,"kind":"task.claimed","task":"T-0088","agent":"agent-framework-mentor","revision":1}
+{"ts":1796029238828,"kind":"task.completed","task":"T-0088","agent":"agent-framework-mentor","evidence":["docs/research/agent-framework/domain-model-draft-analysis.md","evidence/AGENT-FRAMEWORK-LEARNING-001/domain-model-draft-summary.md"],"revision":2,"decisionRefs":["D-286"]}
+{"ts":1796086756456,"kind":"task.created","task":"T-0089","title":"Map user harness state machine design","writeScopes":["docs/research/agent-framework","evidence/AGENT-FRAMEWORK-LEARNING-001"]}
+{"ts":1796086756732,"kind":"task.claimed","task":"T-0089","agent":"agent-framework-mentor","revision":1}
+{"ts":1796086930842,"kind":"task.completed","task":"T-0089","agent":"agent-framework-mentor","evidence":["docs/research/agent-framework/harness-state-machine-mapping.md","evidence/AGENT-FRAMEWORK-LEARNING-001/harness-mapping-summary.md"],"revision":2,"decisionRefs":["D-288"]}
+{"ts":1796088373204,"kind":"task.created","task":"T-0090","title":"Clarify living shell layer model","writeScopes":["docs/research/agent-framework","evidence/AGENT-FRAMEWORK-LEARNING-001"]}
+{"ts":1796088373487,"kind":"task.claimed","task":"T-0090","agent":"agent-framework-mentor","revision":1}
+{"ts":1796088491590,"kind":"task.completed","task":"T-0090","agent":"agent-framework-mentor","evidence":["docs/research/agent-framework/living-shell-layer-model.md","evidence/AGENT-FRAMEWORK-LEARNING-001/living-shell-layer-summary.md"],"revision":2,"decisionRefs":["D-289"]}
+{"ts":1796091871026,"kind":"task.created","task":"T-0091","title":"Define professional terminology and editability matrix","writeScopes":["docs/research/agent-framework","evidence/AGENT-FRAMEWORK-LEARNING-001"]}
+{"ts":1796091871320,"kind":"task.claimed","task":"T-0091","agent":"agent-framework-mentor","revision":1}
+{"ts":1796091983635,"kind":"task.completed","task":"T-0091","agent":"agent-framework-mentor","evidence":["docs/research/agent-framework/professional-terminology.md","evidence/AGENT-FRAMEWORK-LEARNING-001/professional-terminology-summary.md"],"revision":2,"decisionRefs":["D-290"]}
+{"ts":1796093071248,"kind":"task.created","task":"T-0092","title":"Revise MVP spec v0.6 for Protocol layer","writeScopes":["docs/research/agent-framework","evidence/AGENT-FRAMEWORK-LEARNING-001"]}
+{"ts":1796093071538,"kind":"task.claimed","task":"T-0092","agent":"agent-framework-mentor","revision":1}
+{"ts":1796093306110,"kind":"task.completed","task":"T-0092","agent":"agent-framework-mentor","evidence":["docs/research/agent-framework/editable-mvp-spec.md","evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-spec-summary.md"],"revision":2,"decisionRefs":["D-291"]}
+{"ts":1796095734092,"kind":"task.created","task":"T-0093","title":"Store protocol meta channel original words","writeScopes":["todo/requests.md"]}
+{"ts":1796095734381,"kind":"task.claimed","task":"T-0093","agent":"todo-curator","revision":1}
+{"ts":1796095776890,"kind":"task.completed","task":"T-0093","agent":"todo-curator","evidence":["todo/requests.md"],"revision":2,"decisionRefs":["D-292"]}
+{"ts":1796096137698,"kind":"task.created","task":"T-0094","title":"Store governance and comment original words","writeScopes":["todo/requests.md"]}
+{"ts":1796096137987,"kind":"task.claimed","task":"T-0094","agent":"todo-curator","revision":1}
+{"ts":1796096167519,"kind":"task.completed","task":"T-0094","agent":"todo-curator","evidence":["todo/requests.md"],"revision":2,"decisionRefs":["D-293","D-294"]}
+{"ts":1796096978271,"kind":"task.created","task":"T-0095","title":"Revise MVP spec v0.7 with meta channel and notification comments","writeScopes":["docs/research/agent-framework","evidence/AGENT-FRAMEWORK-LEARNING-001"]}
+{"ts":1796096978558,"kind":"task.claimed","task":"T-0095","agent":"agent-framework-mentor","revision":1}
+{"ts":1796097173820,"kind":"task.completed","task":"T-0095","agent":"agent-framework-mentor","evidence":["docs/research/agent-framework/editable-mvp-spec.md","evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-spec-summary.md"],"revision":2,"decisionRefs":["D-292","D-293","D-294","D-295","D-296","D-297","D-298","D-299","D-300"]}
+{"ts":1796097269647,"kind":"task.created","task":"T-0096","title":"Finalize MVP spec v0.8 with ownership rulings","writeScopes":["docs/research/agent-framework","evidence/AGENT-FRAMEWORK-LEARNING-001"]}
+{"ts":1796097269932,"kind":"task.claimed","task":"T-0096","agent":"agent-framework-mentor","revision":1}
+{"ts":1796097413627,"kind":"task.completed","task":"T-0096","agent":"agent-framework-mentor","evidence":["docs/research/agent-framework/editable-mvp-spec.md","evidence/AGENT-FRAMEWORK-LEARNING-001/mvp-spec-summary.md"],"revision":2,"decisionRefs":["D-301"]}
+{"ts":1796097850732,"kind":"task.created","task":"T-0097","title":"Foundation: definition storage and editagent schema","writeScopes":["docs/architecture/concepts","docs/design/0029-tool-registry.md","team/tools.json","evidence/AGENT-FRAMEWORK-LEARNING-001"]}
+{"ts":1796097850837,"kind":"task.created","task":"T-0098","title":"Meta channel and Protocol registry MVP","writeScopes":["src/desktop/daemon","src/desktop/renderer","tests/unit","evidence/AGENT-FRAMEWORK-LEARNING-001"]}
+{"ts":1796097850939,"kind":"task.created","task":"T-0099","title":"Notification/decision comment MVP","writeScopes":["src/desktop/renderer/shell","tests/unit","evidence/AGENT-FRAMEWORK-LEARNING-001"]}
+{"ts":1796097883575,"kind":"task.claimed","task":"T-0097","agent":"team-architect","revision":1}
+{"ts":1796098299413,"kind":"task.completed","task":"T-0097","agent":"team-architect","evidence":["docs/design/0032-tool-registry-architecture-group.md","evidence/AGENT-FRAMEWORK-LEARNING-001/t0097-gate-record.md"],"revision":2,"decisionRefs":["D-302"]}
+{"ts":1796100158068,"kind":"task.claimed","task":"T-0098","agent":"dev-implementer","revision":1}
+{"ts":1796100581259,"kind":"task.completed","task":"T-0098","agent":"dev-implementer","evidence":["evidence/AGENT-FRAMEWORK-LEARNING-001/t0098-review-gate.json"],"revision":2,"decisionRefs":["D-302"]}
+{"ts":1796100588204,"kind":"task.claimed","task":"T-0099","agent":"dev-implementer","revision":1}
+{"ts":1796100961290,"kind":"task.completed","task":"T-0099","agent":"dev-implementer","evidence":["evidence/AGENT-FRAMEWORK-LEARNING-001/t0099-review-gate.json"],"revision":2,"decisionRefs":["D-302"]}
+{"ts":1796987182464,"kind":"task.created","task":"T-0100","title":"Register todo agent ownership note","writeScopes":["todo/requests.md"]}
+{"ts":1796987182771,"kind":"task.claimed","task":"T-0100","agent":"todo-curator","revision":1}
+{"ts":1796987213937,"kind":"task.completed","task":"T-0100","agent":"todo-curator","evidence":["todo/requests.md"],"revision":2}

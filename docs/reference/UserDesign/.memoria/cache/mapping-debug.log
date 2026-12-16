@@ -1,0 +1,430 @@
+[15:42:39.387] [render] currentFileDir=API_Call/  currentPath=API_Call/anthropic-messages.md
+[15:42:39.387] [lazy] pipeline epoch→9 (render:doc-change)
+[15:42:39.389] [lazy] lazy materialize OFF (full render): blocks=62 threshold=200 hook=unset
+[15:42:39.392] [STAMP] mapped 62/62 blocks ⇒ BlockIndex (reset)
+[15:42:39.392] [F1] rendered 62 blocks in 4.3ms
+[15:44:41.013] [render] currentFileDir=Tools/  currentPath=Tools/ToolsContract.md
+[15:44:41.013] [lazy] pipeline epoch→11 (render:doc-change)
+[15:44:41.013] [lazy] lazy materialize OFF (full render): blocks=1 threshold=200 hook=unset
+[15:44:41.013] [STAMP] mapped 1/1 blocks ⇒ BlockIndex (reset)
+[15:44:41.014] [F1] rendered 1 blocks in 0.2ms
+[15:44:44.528] [render] currentFileDir=API_Call/  currentPath=API_Call/anthropic-messages.md
+[15:44:44.528] [lazy] pipeline epoch→13 (render:doc-change)
+[15:44:44.529] [lazy] lazy materialize OFF (full render): blocks=62 threshold=200 hook=unset
+[15:44:44.530] [STAMP] mapped 62/62 blocks ⇒ BlockIndex (reset)
+[15:44:44.531] [F1] rendered 62 blocks in 2.1ms
+[15:45:45.888] [EH] domToAst: not in any valid block
+[15:45:45.888] [EH] click: not on a valid block
+[15:45:46.689] [render] currentFileDir=API_Call/  currentPath=API_Call/openai-chat-completions.md
+[15:45:46.689] [lazy] pipeline epoch→15 (render:doc-change)
+[15:45:46.690] [lazy] lazy materialize OFF (full render): blocks=70 threshold=200 hook=unset
+[15:45:46.691] [STAMP] mapped 70/70 blocks ⇒ BlockIndex (reset)
+[15:45:46.692] [F1] rendered 70 blocks in 2.2ms
+[15:47:25.514] [STYLE] _extract range=sel
+[15:47:25.515] [STYLE] _extract start=bi=16 path=[] off=7 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=8 | L42:0 [||| 字段 | 类型]
+[15:47:25.515] [STYLE] _extract FAIL splitEnd
+[15:47:25.616] [STYLE] _extract range=sel
+[15:47:25.616] [STYLE] _extract start=bi=16 path=[] off=7 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:47:25.616] [STYLE] _extract FAIL splitEnd
+[15:47:25.639] [STYLE] _extract range=sel
+[15:47:25.639] [STYLE] _extract start=bi=16 path=[] off=7 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=10 | L42:0 [||| 字段 | 类型]
+[15:47:25.639] [STYLE] _extract FAIL splitEnd
+[15:47:25.656] [STYLE] _extract range=sel
+[15:47:25.656] [STYLE] _extract start=bi=16 path=[] off=7 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=12 | L42:0 [||| 字段 | 类型]
+[15:47:25.656] [STYLE] _extract FAIL splitEnd
+[15:47:25.664] [STYLE] _extract range=sel
+[15:47:25.664] [STYLE] _extract start=bi=16 path=[] off=7 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=12 | L42:0 [||| 字段 | 类型]
+[15:47:25.664] [STYLE] _extract FAIL splitEnd
+[15:47:25.681] [STYLE] _extract range=sel
+[15:47:25.682] [STYLE] _extract start=bi=16 path=[] off=7 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=14 | L42:0 [||| 字段 | 类型]
+[15:47:25.682] [STYLE] _extract FAIL splitEnd
+[15:47:25.689] [STYLE] _extract range=sel
+[15:47:25.689] [STYLE] _extract start=bi=16 path=[] off=7 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=14 | L42:0 [||| 字段 | 类型]
+[15:47:25.689] [STYLE] _extract FAIL splitEnd
+[15:47:34.640] [STYLE] _extract range=sel
+[15:47:34.640] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=1 | L42:0 [||| 字段 | 类型]
+[15:47:34.640] [STYLE] _extract FAIL splitEnd
+[15:47:34.656] [STYLE] _extract range=sel
+[15:47:34.656] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=3 | L42:0 [||| 字段 | 类型]
+[15:47:34.656] [STYLE] _extract FAIL splitEnd
+[15:47:34.665] [STYLE] _extract range=sel
+[15:47:34.665] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=4 | L42:0 [||| 字段 | 类型]
+[15:47:34.665] [STYLE] _extract FAIL splitEnd
+[15:47:34.673] [STYLE] _extract range=sel
+[15:47:34.673] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=5 | L42:0 [||| 字段 | 类型]
+[15:47:34.673] [STYLE] _extract FAIL splitEnd
+[15:47:34.681] [STYLE] _extract range=sel
+[15:47:34.681] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=6 | L42:0 [||| 字段 | 类型]
+[15:47:34.681] [STYLE] _extract FAIL splitEnd
+[15:47:34.689] [STYLE] _extract range=sel
+[15:47:34.689] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=6 | L42:0 [||| 字段 | 类型]
+[15:47:34.689] [STYLE] _extract FAIL splitEnd
+[15:47:34.881] [STYLE] _extract range=sel
+[15:47:34.881] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]
+[15:47:34.881] [STYLE] _extract FAIL splitEnd
+[15:47:34.924] [STYLE] _extract range=sel
+[15:47:34.924] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=2 | L42:0 [||| 字段 | 类型]
+[15:47:34.924] [STYLE] _extract FAIL splitEnd
+[15:47:34.931] [STYLE] _extract range=sel
+[15:47:34.931] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=2 | L42:0 [||| 字段 | 类型]
+[15:47:34.931] [STYLE] _extract FAIL splitEnd
+[15:47:34.948] [STYLE] _extract range=sel
+[15:47:34.948] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=4 | L42:0 [||| 字段 | 类型]
+[15:47:34.948] [STYLE] _extract FAIL splitEnd
+[15:47:34.956] [STYLE] _extract range=sel
+[15:47:34.956] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=4 | L42:0 [||| 字段 | 类型]
+[15:47:34.956] [STYLE] _extract FAIL splitEnd
+[15:47:35.223] [STYLE] _extract range=sel
+[15:47:35.223] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]
+[15:47:35.223] [STYLE] _extract FAIL splitEnd
+[15:47:35.289] [STYLE] _extract range=sel
+[15:47:35.289] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=1 | L42:0 [||| 字段 | 类型]
+[15:47:35.289] [STYLE] _extract FAIL splitEnd
+[15:47:35.322] [STYLE] _extract range=sel
+[15:47:35.322] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=2 | L42:0 [||| 字段 | 类型]
+[15:47:35.322] [STYLE] _extract FAIL splitEnd
+[15:47:35.339] [STYLE] _extract range=sel
+[15:47:35.339] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=3 | L42:0 [||| 字段 | 类型]
+[15:47:35.339] [STYLE] _extract FAIL splitEnd
+[15:47:35.364] [STYLE] _extract range=sel
+[15:47:35.364] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=4 | L42:0 [||| 字段 | 类型]
+[15:47:35.364] [STYLE] _extract FAIL splitEnd
+[15:47:35.431] [STYLE] _extract range=sel
+[15:47:35.431] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=5 | L42:0 [||| 字段 | 类型]
+[15:47:35.431] [STYLE] _extract FAIL splitEnd
+[15:47:35.522] [STYLE] _extract range=sel
+[15:47:35.522] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=6 | L42:0 [||| 字段 | 类型]
+[15:47:35.522] [STYLE] _extract FAIL splitEnd
+[15:47:35.573] [STYLE] _extract range=sel
+[15:47:35.573] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=7 | L42:0 [||| 字段 | 类型]
+[15:47:35.573] [STYLE] _extract FAIL splitEnd
+[15:47:35.664] [STYLE] _extract range=sel
+[15:47:35.664] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=8 | L42:0 [||| 字段 | 类型]
+[15:47:35.664] [STYLE] _extract FAIL splitEnd
+[15:47:35.948] [STYLE] _extract range=sel
+[15:47:35.948] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:47:35.948] [STYLE] _extract FAIL splitEnd
+[15:47:38.021] [STYLE] applyFormat fmt=bold color=null path=API_Call/openai-chat-completions.md
+[15:47:38.021] [STYLE] getPreviewSelectionRange -> live collapsed=false [#text="stream":0] -> [#text="是否 SSE 流式":9]
+[15:47:38.021] [STYLE] applyStyle fmt=bold color=null
+[15:47:38.021] [STYLE] _extract range=sel
+[15:47:38.021] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:47:38.021] [STYLE] _extract FAIL splitEnd
+[15:47:38.022] [STYLE] multi domToAst start={"blockIndex":16,"nodePath":[],"offset":0} end={"blockIndex":16,"nodePath":[],"offset":9}
+[15:47:38.022] [STYLE] applyFormat res={"ok":false,"message":"The selection boundary contains unsplittable elements or spans paragraphs"}
+[15:47:40.870] [render] currentFileDir=API_Call/  currentPath=API_Call/openai-chat-completions.md
+[15:47:40.870] [lazy] pipeline epoch→16 (render:doc-change)
+[15:47:40.873] [lazy] lazy materialize OFF (full render): blocks=70 threshold=200 hook=unset
+[15:47:40.874] [STAMP] mapped 70/70 blocks ⇒ BlockIndex (reset)
+[15:47:40.874] [F1] rendered 70 blocks in 2.8ms
+[15:47:43.981] [render] currentFileDir=API_Call/  currentPath=API_Call/openai-chat-completions.md
+[15:47:43.981] [lazy] pipeline epoch→17 (render:doc-change)
+[15:47:43.982] [lazy] lazy materialize OFF (full render): blocks=70 threshold=200 hook=unset
+[15:47:43.984] [STAMP] mapped 70/70 blocks ⇒ BlockIndex (reset)
+[15:47:43.984] [F1] rendered 70 blocks in 2.5ms
+[15:47:45.622] [STYLE] _extract range=sel
+[15:47:45.622] [STYLE] _extract start=bi=16 path=[] off=5 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=6 | L42:0 [||| 字段 | 类型]
+[15:47:45.622] [STYLE] _extract FAIL splitEnd
+[15:47:45.639] [STYLE] _extract range=sel
+[15:47:45.639] [STYLE] _extract start=bi=16 path=[] off=4 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=6 | L42:0 [||| 字段 | 类型]
+[15:47:45.639] [STYLE] _extract FAIL splitEnd
+[15:47:45.664] [STYLE] _extract range=sel
+[15:47:45.664] [STYLE] _extract start=bi=16 path=[] off=3 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=6 | L42:0 [||| 字段 | 类型]
+[15:47:45.664] [STYLE] _extract FAIL splitEnd
+[15:47:45.705] [STYLE] _extract range=sel
+[15:47:45.706] [STYLE] _extract start=bi=16 path=[] off=2 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=6 | L42:0 [||| 字段 | 类型]
+[15:47:45.706] [STYLE] _extract FAIL splitEnd
+[15:47:45.839] [STYLE] _extract range=sel
+[15:47:45.839] [STYLE] _extract start=bi=16 path=[] off=1 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=6 | L42:0 [||| 字段 | 类型]
+[15:47:45.839] [STYLE] _extract FAIL splitEnd
+[15:47:45.989] [STYLE] _extract range=sel
+[15:47:45.989] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=6 | L42:0 [||| 字段 | 类型]
+[15:47:45.989] [STYLE] _extract FAIL splitEnd
+[15:47:47.439] [STYLE] _extract range=sel
+[15:47:47.439] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=1 | L42:0 [||| 字段 | 类型]
+[15:47:47.439] [STYLE] _extract FAIL splitEnd
+[15:47:47.464] [STYLE] _extract range=sel
+[15:47:47.464] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=4 | L42:0 [||| 字段 | 类型]
+[15:47:47.464] [STYLE] _extract FAIL splitEnd
+[15:47:47.473] [STYLE] _extract range=sel
+[15:47:47.473] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=5 | L42:0 [||| 字段 | 类型]
+[15:47:47.473] [STYLE] _extract FAIL splitEnd
+[15:47:47.481] [STYLE] _extract range=sel
+[15:47:47.481] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=7 | L42:0 [||| 字段 | 类型]
+[15:47:47.481] [STYLE] _extract FAIL splitEnd
+[15:47:47.489] [STYLE] _extract range=sel
+[15:47:47.489] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=8 | L42:0 [||| 字段 | 类型]
+[15:47:47.489] [STYLE] _extract FAIL splitEnd
+[15:47:47.497] [STYLE] _extract range=sel
+[15:47:47.497] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=8 | L42:0 [||| 字段 | 类型]
+[15:47:47.497] [STYLE] _extract FAIL splitEnd
+[15:47:47.514] [STYLE] _extract range=sel
+[15:47:47.514] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:47:47.514] [STYLE] _extract FAIL splitEnd
+[15:47:49.256] [STYLE] applyFormat fmt=bold color=null path=API_Call/openai-chat-completions.md
+[15:47:49.256] [STYLE] getPreviewSelectionRange -> live collapsed=false [#text="是否 SSE 流式":0] -> [#text="是否 SSE 流式":9]
+[15:47:49.256] [STYLE] applyStyle fmt=bold color=null
+[15:47:49.256] [STYLE] _extract range=sel
+[15:47:49.256] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:47:49.256] [STYLE] _extract FAIL splitEnd
+[15:47:49.256] [STYLE] multi domToAst start={"blockIndex":16,"nodePath":[],"offset":0} end={"blockIndex":16,"nodePath":[],"offset":9}
+[15:47:49.257] [STYLE] applyFormat res={"ok":false,"message":"The selection boundary contains unsplittable elements or spans paragraphs"}
+[15:47:50.952] [render] currentFileDir=API_Call/  currentPath=API_Call/openai-chat-completions.md
+[15:47:50.952] [lazy] pipeline epoch→18 (render:doc-change)
+[15:47:50.954] [lazy] lazy materialize OFF (full render): blocks=70 threshold=200 hook=unset
+[15:47:50.956] [STAMP] mapped 70/70 blocks ⇒ BlockIndex (reset)
+[15:47:50.956] [F1] rendered 70 blocks in 2.8ms
+[15:47:53.719] [render] currentFileDir=API_Call/  currentPath=API_Call/openai-chat-completions.md
+[15:47:53.719] [lazy] pipeline epoch→19 (render:doc-change)
+[15:47:53.720] [lazy] lazy materialize OFF (full render): blocks=70 threshold=200 hook=unset
+[15:47:53.721] [STAMP] mapped 70/70 blocks ⇒ BlockIndex (reset)
+[15:47:53.721] [F1] rendered 70 blocks in 1.7ms
+[15:48:02.731] [STYLE] _extract range=sel
+[15:48:02.731] [STYLE] _extract start=bi=16 path=[] off=8 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:02.731] [STYLE] _extract FAIL splitEnd
+[15:48:02.747] [STYLE] _extract range=sel
+[15:48:02.748] [STYLE] _extract start=bi=16 path=[] off=6 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:02.748] [STYLE] _extract FAIL splitEnd
+[15:48:02.756] [STYLE] _extract range=sel
+[15:48:02.756] [STYLE] _extract start=bi=16 path=[] off=5 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:02.756] [STYLE] _extract FAIL splitEnd
+[15:48:02.764] [STYLE] _extract range=sel
+[15:48:02.764] [STYLE] _extract start=bi=16 path=[] off=4 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:02.764] [STYLE] _extract FAIL splitEnd
+[15:48:02.772] [STYLE] _extract range=sel
+[15:48:02.772] [STYLE] _extract start=bi=16 path=[] off=3 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:02.772] [STYLE] _extract FAIL splitEnd
+[15:48:02.781] [STYLE] _extract range=sel
+[15:48:02.781] [STYLE] _extract start=bi=16 path=[] off=2 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:02.781] [STYLE] _extract FAIL splitEnd
+[15:48:02.789] [STYLE] _extract range=sel
+[15:48:02.789] [STYLE] _extract start=bi=16 path=[] off=1 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:02.789] [STYLE] _extract FAIL splitEnd
+[15:48:02.797] [STYLE] _extract range=sel
+[15:48:02.797] [STYLE] _extract start=bi=16 path=[] off=1 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:02.797] [STYLE] _extract FAIL splitEnd
+[15:48:02.813] [STYLE] _extract range=sel
+[15:48:02.814] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:02.814] [STYLE] _extract FAIL splitEnd
+[15:48:02.838] [STYLE] _extract range=sel
+[15:48:02.838] [STYLE] _extract start=bi=16 path=[] off=4 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:02.838] [STYLE] _extract FAIL splitEnd
+[15:48:03.289] [STYLE] _extract range=sel
+[15:48:03.289] [STYLE] _extract start=bi=16 path=[] off=2 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:03.289] [STYLE] _extract FAIL splitEnd
+[15:48:03.297] [STYLE] _extract range=sel
+[15:48:03.297] [STYLE] _extract start=bi=16 path=[] off=1 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:03.297] [STYLE] _extract FAIL splitEnd
+[15:48:03.306] [STYLE] _extract range=sel
+[15:48:03.306] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:03.306] [STYLE] _extract FAIL splitEnd
+[15:48:03.314] [STYLE] _extract range=sel
+[15:48:03.314] [STYLE] _extract start=bi=16 path=[] off=6 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:03.314] [STYLE] _extract FAIL splitEnd
+[15:48:03.322] [STYLE] _extract range=sel
+[15:48:03.322] [STYLE] _extract start=bi=16 path=[] off=6 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:03.322] [STYLE] _extract FAIL splitEnd
+[15:48:03.914] [STYLE] _extract range=sel
+[15:48:03.914] [STYLE] _extract start=bi=16 path=[] off=5 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:03.914] [STYLE] _extract FAIL splitEnd
+[15:48:03.939] [STYLE] _extract range=sel
+[15:48:03.939] [STYLE] _extract start=bi=16 path=[] off=4 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:03.939] [STYLE] _extract FAIL splitEnd
+[15:48:03.980] [STYLE] _extract range=sel
+[15:48:03.981] [STYLE] _extract start=bi=16 path=[] off=3 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:03.981] [STYLE] _extract FAIL splitEnd
+[15:48:04.047] [STYLE] _extract range=sel
+[15:48:04.047] [STYLE] _extract start=bi=16 path=[] off=2 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:04.047] [STYLE] _extract FAIL splitEnd
+[15:48:04.214] [STYLE] _extract range=sel
+[15:48:04.214] [STYLE] _extract start=bi=16 path=[] off=1 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:04.214] [STYLE] _extract FAIL splitEnd
+[15:48:04.333] [STYLE] _extract range=sel
+[15:48:04.333] [STYLE] _extract start=bi=16 path=[] off=0 | L42:0 [||| 字段 | 类型]  end=bi=16 path=[] off=9 | L42:0 [||| 字段 | 类型]
+[15:48:04.333] [STYLE] _extract FAIL splitEnd
+[15:48:11.911] [MAP] domToAst block=48 dom=text#流式格式（SSE）@9 seg=[hit:9] renderedOffset=9 -> "text"
+[15:48:11.911] [CTX] SRC L145 C12 [式格式（SSE）|·|]
+[15:48:11.911] [CTX] PV  blk48 C9 [式格式（SSE）|·|]
+[15:48:11.912] [EH] click: L145 C12 (block 48)
+[15:48:26.122] [STYLE] _extract range=sel
+[15:48:26.122] [MAP] domToAst block=68 item=1 listPath=[1] dom=text#流式事件：https://pla@57 seg=[hit:57] renderedOffset=57 -> "text"
+[15:48:26.122] [MAP] domToAst block=68 item=1 listPath=[1] dom=text#流式事件：https://pla@58 seg=[hit:58] renderedOffset=58 -> "text"
+[15:48:26.122] [STYLE] _extract start=bi=68 path=[1,0] off=57 | L181:59 [ce/chat/|s|treaming]  end=bi=68 path=[1,0] off=58 | L181:60 [e/chat/s|t|reaming]
+[15:48:26.122] [STYLE] _extract before=[text["流式事件：https://platform.openai.com/docs/api-reference/chat/"]]
+[15:48:26.122] [STYLE] _extract middle=[text["s"]]
+[15:48:26.122] [STYLE] _extract after=[text["treaming"]]
+[15:48:26.156] [MAP] domToAst block=68 item=1 listPath=[1] dom=text#流式事件：https://pla@58 seg=[hit:58] renderedOffset=58 -> "text"
+[15:48:26.156] [CTX] SRC L181 C60 [e/chat/s|t|reaming]
+[15:48:26.156] [CTX] PV  blk68 C58 [e/chat/s|t|reaming]
+[15:48:26.156] [EH] click: L181 C60 (block 68)
+[15:48:28.175] [MAP] domToAst block=68 item=1 listPath=[1] dom=text#流式事件：https://pla@51 seg=[hit:51] renderedOffset=51 -> "text"
+[15:48:28.175] [CTX] SRC L181 C53 [eference|/|chat/str]
+[15:48:28.175] [CTX] PV  blk68 C51 [eference|/|chat/str]
+[15:48:28.175] [EH] click: L181 C53 (block 68)
+[15:48:36.293] [SCROLL] jump: target already visible (visible=907px of 2023) → no scroll
+[15:48:36.764] [SCROLL] jump: center target delta=1376 (rect.top=1376 h=2154 vp=907 expected=0)
+[15:48:41.930] [SCROLL] jump: center target delta=-3047 (rect.top=-3047 h=2023 vp=907 expected=0)
+[15:48:44.706] [SCROLL] jump: center target delta=1347 (rect.top=1347 h=2154 vp=907 expected=0)
+[15:48:45.680] [SCROLL] jump: center target delta=-2047 (rect.top=-2047 h=2023 vp=907 expected=0)
+[15:48:46.368] [SCROLL] jump: center target delta=2047 (rect.top=2047 h=2154 vp=907 expected=0)
+[15:48:47.064] [SCROLL] jump: center target delta=-2047 (rect.top=-2047 h=2023 vp=907 expected=0)
+[15:48:50.271] [lazy] pipeline epoch→21 (cache-restore)
+[15:48:50.271] [STAMP] mapped 62/62 blocks ⇒ BlockIndex (reset)
+[15:48:50.275] [SCROLL] jump: target already visible (visible=103px of 1668) → no scroll
+[15:48:52.491] [render] currentFileDir=API_Call/  currentPath=API_Call/google-gemini.md
+[15:48:52.491] [lazy] pipeline epoch→23 (render:doc-change)
+[15:48:52.492] [lazy] lazy materialize OFF (full render): blocks=64 threshold=200 hook=unset
+[15:48:52.492] [STAMP] mapped 64/64 blocks ⇒ BlockIndex (reset)
+[15:48:52.495] [F1] rendered 64 blocks in 3.9ms
+[15:48:52.503] [SCROLL] jump: target already visible (visible=166px of 1762) → no scroll
+[15:48:54.517] [lazy] pipeline epoch→25 (cache-restore)
+[15:48:54.518] [STAMP] mapped 70/70 blocks ⇒ BlockIndex (reset)
+[15:48:56.093] [lazy] pipeline epoch→27 (cache-restore)
+[15:48:56.093] [STAMP] mapped 64/64 blocks ⇒ BlockIndex (reset)
+[15:48:56.330] [render] currentFileDir=API_Call/  currentPath=API_Call/google-gemini.md
+[15:48:56.331] [lazy] pipeline epoch→29 (render:doc-change)
+[15:48:56.332] [lazy] lazy materialize OFF (full render): blocks=64 threshold=200 hook=unset
+[15:48:56.332] [STAMP] mapped 64/64 blocks ⇒ BlockIndex (reset)
+[15:48:56.334] [F1] rendered 64 blocks in 3.5ms
+[15:48:56.719] [lazy] pipeline epoch→31 (cache-restore)
+[15:48:56.719] [STAMP] mapped 70/70 blocks ⇒ BlockIndex (reset)
+[15:51:04.278] [STYLE] _extract range=sel
+[15:51:04.278] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=3 | L78:0 [|`|``json]
+[15:51:04.278] [STYLE] _extract FAIL splitEnd
+[15:51:04.319] [STYLE] _extract range=sel
+[15:51:04.320] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=1 | L78:0 [|`|``json]
+[15:51:04.320] [STYLE] _extract FAIL splitEnd
+[15:51:04.337] [STYLE] _extract range=sel
+[15:51:04.337] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=3 | L78:0 [|`|``json]
+[15:51:04.337] [STYLE] _extract FAIL splitEnd
+[15:51:04.344] [STYLE] _extract range=sel
+[15:51:04.344] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=3 | L78:0 [|`|``json]
+[15:51:04.344] [STYLE] _extract FAIL splitEnd
+[15:51:04.362] [STYLE] _extract range=sel
+[15:51:04.362] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=5 | L78:0 [|`|``json]
+[15:51:04.362] [STYLE] _extract FAIL splitEnd
+[15:51:04.370] [STYLE] _extract range=sel
+[15:51:04.370] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=6 | L78:0 [|`|``json]
+[15:51:04.370] [STYLE] _extract FAIL splitEnd
+[15:51:04.378] [STYLE] _extract range=sel
+[15:51:04.378] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=1 | L78:0 [|`|``json]
+[15:51:04.378] [STYLE] _extract FAIL splitEnd
+[15:51:04.386] [STYLE] _extract range=sel
+[15:51:04.387] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=1 | L78:0 [|`|``json]
+[15:51:04.387] [STYLE] _extract FAIL splitEnd
+[15:51:04.395] [STYLE] _extract range=sel
+[15:51:04.395] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=2 | L78:0 [|`|``json]
+[15:51:04.395] [STYLE] _extract FAIL splitEnd
+[15:51:04.403] [STYLE] _extract range=sel
+[15:51:04.403] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=3 | L78:0 [|`|``json]
+[15:51:04.403] [STYLE] _extract FAIL splitEnd
+[15:51:04.412] [STYLE] _extract range=sel
+[15:51:04.412] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=4 | L78:0 [|`|``json]
+[15:51:04.412] [STYLE] _extract FAIL splitEnd
+[15:51:04.420] [STYLE] _extract range=sel
+[15:51:04.420] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=5 | L78:0 [|`|``json]
+[15:51:04.420] [STYLE] _extract FAIL splitEnd
+[15:51:04.428] [STYLE] _extract range=sel
+[15:51:04.429] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=6 | L78:0 [|`|``json]
+[15:51:04.429] [STYLE] _extract FAIL splitEnd
+[15:51:04.436] [STYLE] _extract range=sel
+[15:51:04.436] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=7 | L78:0 [|`|``json]
+[15:51:04.436] [STYLE] _extract FAIL splitEnd
+[15:51:04.445] [STYLE] _extract range=sel
+[15:51:04.445] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=8 | L78:0 [|`|``json]
+[15:51:04.445] [STYLE] _extract FAIL splitEnd
+[15:51:04.453] [STYLE] _extract range=sel
+[15:51:04.453] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=9 | L78:0 [|`|``json]
+[15:51:04.453] [STYLE] _extract FAIL splitEnd
+[15:51:04.462] [STYLE] _extract range=sel
+[15:51:04.462] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=10 | L78:0 [|`|``json]
+[15:51:04.462] [STYLE] _extract FAIL splitEnd
+[15:51:04.470] [STYLE] _extract range=sel
+[15:51:04.470] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=1 | L78:0 [|`|``json]
+[15:51:04.470] [STYLE] _extract FAIL splitEnd
+[15:51:04.478] [STYLE] _extract range=sel
+[15:51:04.478] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=1 | L78:0 [|`|``json]
+[15:51:04.478] [STYLE] _extract FAIL splitEnd
+[15:51:04.487] [STYLE] _extract range=sel
+[15:51:04.487] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=2 | L78:0 [|`|``json]
+[15:51:04.487] [STYLE] _extract FAIL splitEnd
+[15:51:04.494] [STYLE] _extract range=sel
+[15:51:04.494] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=2 | L78:0 [|`|``json]
+[15:51:04.494] [STYLE] _extract FAIL splitEnd
+[15:51:04.512] [STYLE] _extract range=sel
+[15:51:04.512] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=4 | L78:0 [|`|``json]
+[15:51:04.512] [STYLE] _extract FAIL splitEnd
+[15:51:04.519] [STYLE] _extract range=sel
+[15:51:04.519] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=4 | L78:0 [|`|``json]
+[15:51:04.519] [STYLE] _extract FAIL splitEnd
+[15:51:04.536] [STYLE] _extract range=sel
+[15:51:04.536] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=5 | L78:0 [|`|``json]
+[15:51:04.536] [STYLE] _extract FAIL splitEnd
+[15:51:04.554] [STYLE] _extract range=sel
+[15:51:04.554] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=7 | L78:0 [|`|``json]
+[15:51:04.554] [STYLE] _extract FAIL splitEnd
+[15:51:04.561] [STYLE] _extract range=sel
+[15:51:04.561] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=7 | L78:0 [|`|``json]
+[15:51:04.561] [STYLE] _extract FAIL splitEnd
+[15:51:04.578] [STYLE] _extract range=sel
+[15:51:04.578] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=8 | L78:0 [|`|``json]
+[15:51:04.578] [STYLE] _extract FAIL splitEnd
+[15:51:04.594] [STYLE] _extract range=sel
+[15:51:04.594] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=9 | L78:0 [|`|``json]
+[15:51:04.594] [STYLE] _extract FAIL splitEnd
+[15:51:04.619] [STYLE] _extract range=sel
+[15:51:04.619] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=10 | L78:0 [|`|``json]
+[15:51:04.619] [STYLE] _extract FAIL splitEnd
+[15:51:04.653] [STYLE] _extract range=sel
+[15:51:04.653] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=1 | L78:0 [|`|``json]
+[15:51:04.653] [STYLE] _extract FAIL splitEnd
+[15:51:04.686] [STYLE] _extract range=sel
+[15:51:04.686] [STYLE] _extract start=bi=30 path=[] off=2 | L78:0 [|`|``json]  end=bi=30 path=[] off=2 | L78:0 [|`|``json]
+[15:51:04.686] [STYLE] _extract FAIL splitEnd
+[15:54:58.224] [render] currentFileDir=API_Call/  currentPath=API_Call/openai-chat-completions.md
+[15:54:58.224] [lazy] pipeline epoch→33 (render:doc-change)
+[15:54:58.225] [lazy] lazy materialize OFF (full render): blocks=70 threshold=200 hook=unset
+[15:54:58.226] [STAMP] mapped 70/70 blocks ⇒ BlockIndex (reset)
+[15:54:58.229] [F1] rendered 70 blocks in 4.2ms
+[15:54:58.234] [SCROLL] jump: center target delta=-1612 (rect.top=-1244 h=170 vp=907 expected=368)
+[15:54:58.584] [SCROLL] reanchor(350ms): fully visible → no adjust
+[15:54:59.641] [SCROLL] reanchor(1400ms): fully visible → no adjust
+[15:55:22.106] [render] currentFileDir=API_Call/  currentPath=API_Call/openai-chat-completions.md
+[15:55:22.106] [lazy] pipeline epoch→35 (render:doc-change)
+[15:55:22.107] [lazy] lazy materialize OFF (full render): blocks=70 threshold=200 hook=unset
+[15:55:22.108] [STAMP] mapped 70/70 blocks ⇒ BlockIndex (reset)
+[15:55:22.111] [F1] rendered 70 blocks in 3.8ms
+[15:55:22.116] [SCROLL] jump: center target delta=2519 (rect.top=2932 h=81 vp=907 expected=413)
+[15:55:22.466] [SCROLL] reanchor(350ms): fully visible → no adjust
+[15:55:23.517] [SCROLL] reanchor(1400ms): fully visible → no adjust
+[15:55:33.024] [render] currentFileDir=API_Call/  currentPath=API_Call/openai-chat-completions.md
+[15:55:33.024] [lazy] pipeline epoch→37 (render:doc-change)
+[15:55:33.025] [lazy] lazy materialize OFF (full render): blocks=70 threshold=200 hook=unset
+[15:55:33.026] [STAMP] mapped 70/70 blocks ⇒ BlockIndex (reset)
+[15:55:33.028] [F1] rendered 70 blocks in 4.0ms
+[15:55:33.033] [SCROLL] jump: target already visible (visible=22px of 170) → no scroll
+[15:56:57.117] [render] currentFileDir=API_Call/  currentPath=API_Call/openai-chat-completions.md
+[15:56:57.117] [lazy] pipeline epoch→39 (render:doc-change)
+[15:56:57.118] [lazy] lazy materialize OFF (full render): blocks=70 threshold=200 hook=unset
+[15:56:57.119] [STAMP] mapped 70/70 blocks ⇒ BlockIndex (reset)
+[15:56:57.121] [F1] rendered 70 blocks in 4.1ms
+[15:57:48.145] [render] currentFileDir=API_Call/  currentPath=API_Call/openai-chat-completions.md
+[15:57:48.145] [lazy] pipeline epoch→41 (render:doc-change)
+[15:57:48.146] [lazy] lazy materialize OFF (full render): blocks=70 threshold=200 hook=unset
+[15:57:48.147] [STAMP] mapped 70/70 blocks ⇒ BlockIndex (reset)
+[15:57:48.150] [F1] rendered 70 blocks in 4.4ms
+[15:59:18.287] [render] currentFileDir=API_Call/  currentPath=API_Call/openai-responses.md
+[15:59:18.287] [lazy] pipeline epoch→43 (render:doc-change)
+[15:59:18.288] [lazy] lazy materialize OFF (full render): blocks=66 threshold=200 hook=unset
+[15:59:18.289] [STAMP] mapped 66/66 blocks ⇒ BlockIndex (reset)
+[15:59:18.292] [F1] rendered 66 blocks in 4.6ms
+[15:59:18.304] [SCROLL] jump: center target delta=2193 (rect.top=2634 h=24 vp=907 expected=442)
+[15:59:18.655] [SCROLL] reanchor(350ms): fully visible → no adjust
+[23:23:33.275] [render] currentFileDir=Tools/  currentPath=Tools/ToolsContract.md
+[23:23:33.275] [lazy] pipeline epoch→45 (render:doc-change)
+[23:23:33.275] [lazy] lazy materialize OFF (full render): blocks=1 threshold=200 hook=unset
+[23:23:33.275] [STAMP] mapped 1/1 blocks ⇒ BlockIndex (reset)
+[23:23:33.275] [F1] rendered 1 blocks in 0.2ms
+[23:23:33.601] [CTX] SRC L1 C0 [|·|]
+[23:23:33.601] [CTX] PV  blk0 C0 [|·|]
+[23:23:33.601] [EH] click: L1 C0 (block 0)

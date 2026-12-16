@@ -18,6 +18,7 @@ authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
 
+
 ## team-architect · Chorus Concept Model v0：事件/协议/管道/skill/规范/Trigger/工作流
 <!-- task-id: task-140 -->
 ### 我确认的事实（带证据：file:line / commit / 命令输出）
@@ -33,9 +34,16 @@ authority: machine
 authority: machine
 - （未自动分类；复查上方机器事实时请人工标注被推翻项）
 
+
 ## team-architect · Lead 裁决
 ### Lead 裁决（下一个人该知道的 3 件事）
 authority: lead
 - v10 已生效：team/model-overrides.json 由 hy4-flash 改为 deepseek-flash，team/plugin-contract.json 升至 v10（33 项）。旧 inactive session 的 creation-time model 仍是 hy4-flash，不再唤醒；本次退役后同名重建以应用新模型。
 - 新 generation 只承接 T-0068 的 v10 契约复核：验证 team/plugin-contract.json 的 33 项与 team_contract 接受状态，写域 .chorus/reviews；不改插件源码/产品代码。
 - 历史 T-0068 v9 评审阻塞、D-268 runtime block 保留为审计；模型覆盖修复由 D-271 记录。
+
+## team-architect · 退役豁免（Lead）
+### 退役豁免（Lead）
+authority: lead
+- 豁免项：
+- 理由：D-271 v10 model routing recovery: old inactive session retained creation-time hy4-flash and cannot be woken after provider mismatch; Lead ruling written to memory card; force waiver only covers legacy completed-task card sections, not Lead ruling.

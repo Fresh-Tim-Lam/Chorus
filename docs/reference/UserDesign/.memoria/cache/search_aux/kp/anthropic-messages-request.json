@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "kp_id": "anthropic-messages-request",
+  "source_fingerprint": "a9efd00203097537fcc5626ec53135ae",
+  "model_set_id": "memoria-v1.5a-rule",
+  "auto_tags": [
+    "OpenAI",
+    "返回格式"
+  ],
+  "aliases": [
+    "anthropic-messages-request"
+  ],
+  "key_phrases": [
+    "请求",
+    "格式",
+    "json",
+    "model",
+    "claude",
+    "sonnet",
+    "max",
+    "tokens"
+  ],
+  "summary_1l": "```json { \"model\": \"claude-sonnet-4-5\", \"max_tokens\": 1024, \"system\": \"你是简洁的助手\", \"messages\": [ {\"role\": \"user\", \"content\": \"北京今天天气？",
+  "query_hits": [],
+  "embed_text": "anthropic-messages-request 请求格式 LLM API Anthropic Claude 请求格式 OpenAI 返回格式 anthropic-messages-request 请求 格式 json model claude sonnet max tokens ```json { \"model\": \"claude-sonnet-4-5\", \"max_tokens\": 1024, \"system\": \"你是简洁的助手\", \"messages\": [ {\"role\": \"user\", \"content\": \"北京今天天气？ 请求格式 ```json { \"model\": \"claude-sonnet-4-5\", \"max_tokens\": 1024, \"system\": \"你是简洁的助手\", \"messages\": [ {\"role\": \"user\", \"content\": \"北京今天天气？\"} ], \"temperature\": 0.7, \"stop_sequences\": [\"END\"] } ``` 请求字段 | 字段 | 类型 | 说明 | |---|---|---| | `model` | string | **必填** | | `max_tokens` | int | **必填**（缺了直接 400，这是与 OpenAI 最大的手感差异） | | `messages` | array | **必填**；`role` 只能 `user` / `assistant`；必须 user 开头、角色交替（**system 不在这个数组里**） | | `system` | string 或 block 数组 | 系统提示，**顶层字段**；block 形态可加缓存点：`{\"type\":\"text\",\"text\":\"..\",\"cache_control\":{\"type\":\"ephemeral\"}}` | | `temperature` | number | 0～1（开 thinking 时必须为 1） | | `top_p` / `top_k` | number | 采样 | | `stop_sequences` | string[] | 停止序列 | | `stream` | bool | 是否流式 | | `metadata` | object | `{\"user_id\":\"..\"}` | | `tools` / `tool_choice` | array / object | 见下；`to",
+  "generated_by": [
+    {
+      "field": "auto_tags",
+      "pipeline": "suggest_tags"
+    },
+    {
+      "field": "summary_1l",
+      "pipeline": "suggest_description"
+    },
+    {
+      "field": "aliases",
+      "pipeline": "rule"
+    },
+    {
+      "field": "key_phrases",
+      "pipeline": "body_tokens"
+    }
+  ],
+  "promoted": {
+    "auto_tags": [],
+    "aliases": []
+  },
+  "updated_at": "2026-11-28T07:39:17.815761+00:00"
+}

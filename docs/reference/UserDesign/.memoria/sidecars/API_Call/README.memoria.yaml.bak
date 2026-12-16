@@ -1,0 +1,12 @@
+schema_version: 1
+file: API_Call/README.md
+knowledge_points:
+- id: llm-api-protocols-overview
+  name: 大语言模型 API 协议总览
+  range:
+    start:
+      snippet: '# 大语言模型 API 协议总览'
+      line_hint: 1
+    end:
+      snippet: 把「协议适配」做成薄封装层：内部统一成 `messages[]` + `tool_calls` + `usage` 三个中立结构，各家只做进出映射。这样新增一家
+      line_hint: 36
