@@ -35,6 +35,9 @@ config/*.local.*
 # --- 本机实验密钥草稿（已阻止入库） ---
 Experiments/hy4flash.txt
 
+# --- 本机 GitHub 推送凭据（已阻止入库） ---
+GH_TOKEN.txt
+
 # --- 操作系统 / 编辑器 ---
 .DS_Store
 Thumbs.db
