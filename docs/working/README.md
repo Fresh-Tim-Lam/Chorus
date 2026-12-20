@@ -47,6 +47,10 @@
 | [`2026-11-19-architecture-viz-and-aoci.md`](2026-11-19-architecture-viz-and-aoci.md) | 团队架构可视化（Covenant 魔改边界/数据管道）+ AOCI 给 Chorus 配独立实例：提案摘要、缺口、待裁决（对应 0016/0017 / plan D39–D44） | 现行（2026-11-19，task-45） |
 | [`2026-11-19-chronicle.md`](2026-11-19-chronicle.md) | 用户原话时间戳档案（chronicle）：格式/时间戳策略/幂等/脱敏、回填 3 条、turn 40 待补与自动投递缺口（入口 `docs/chronicle/`） | 现行（2026-11-19，task-47） |
 | [`2026-11-19-user-note-skill-research-team.md`](2026-11-19-user-note-skill-research-team.md) | 用户手写笔记：skill 调研团队（网络检索、ref 索引/归档 skill、去重与同步）；从根目录原样移入，保留原文 | inbox（2026-11-19，用户笔记） |
+| [`CDV-Covenant交流底座-需求草稿.md`](CDV-Covenant交流底座-需求草稿.md) | 需求草稿：Covenant CDV 人-agent 交流底座（对齐/批注/桥接）；原文保留，未按 `YYYY-MM-DD-<slug>.md` 命名、缺头部三要素，待确认归属与规范化 | inbox（草稿，原文） |
+| [`TDV-过渡开发设计视图工具-需求草稿.md`](TDV-过渡开发设计视图工具-需求草稿.md) | 需求草稿：Covenant Design View / CDV（L0–L4 视图、17 字段、批注闭环）；原文保留，未按 `YYYY-MM-DD-<slug>.md` 命名、缺头部三要素，待确认归属与规范化 | inbox（草稿，原文） |
+
+> 两份 CDV/TDV 需求草稿由用户提供并原样保存在本目录；是否改名、补头部三要素或迁往 `docs/requirements/`（slow-leader 写域）待归属确认，docs-curator 本轮只登记索引。
 
 ## 变更记录
 
@@ -61,3 +65,4 @@
 | 2026-11-19 | 登记 `2026-11-19-software-engineering-knowledge-team.md`：软件工程知识团队提案（0014 / plan D29–D35）（todo-curator，任务 task-44）。 |
 | 2026-11-19 | 登记 `2026-11-19-architecture-viz-and-aoci.md`：团队架构可视化 + AOCI 独立实例提案（0016/0017 / plan D39–D44）（todo-curator，任务 task-45）。 |
 | 2026-11-19 | 登记 `2026-11-19-chronicle.md`：用户原话时间戳档案机制（`docs/chronicle/`；3 条回填 + turn 40 待补）（todo-curator，任务 task-47）。 |
+| 2026-12-20 | 文档维护自检（docs-curator）：补登记 `CDV-Covenant交流底座-需求草稿.md`、`TDV-过渡开发设计视图工具-需求草稿.md`；同步 `ideas.md` 状态与笔记清单。 |

@@ -27,7 +27,7 @@
 | 安装依赖 | `pnpm install` | 已执行通过（2026-11-16；需在可启动子进程的环境执行） |
 | 静态检查（验收 L0） | `pnpm typecheck` | 已执行通过（2026-11-16） |
 | 单测（验收 L1） | `pnpm test` | 已跑通（2026-11-17；4 files / 13 tests）；`vitest.config.ts` 用 threads 池 |
-| B0-1 任务板 CLI | `node dist/cli/main.js task create/list/show/claim/complete` | 已实现（2026-11-17，待独立评审 verdict） |
+| B0-1 任务板 CLI | `node dist/cli/main.js task create/list/show/claim/complete` | 已实现并通过独立评审（2026-11-17，D-021；`B0-1-review-r2.md` approve） |
 | N1 orchestration 基准 | `pnpm build && node dist/cli/main.js bench --profile orchestration --runs 3 --out benchmarks/n1/results/<id>` | 已跑通（2026-11-16；fake worker、0 token） |
 | 构建（验收 L4） | `pnpm build` | 已执行通过（2026-11-16） |
 | 一键重启桌面壳 + daemon | 双击 `scripts\restart-chorus.cmd`（或 `cmd /c scripts\restart-chorus.cmd`） | 已实现（2026-11-24）；任意工作目录可用，先关旧 Electron 壳、再停旧 daemon、最后启动新壳 |
