@@ -2,8 +2,8 @@
 
 > **用途**：把 `todo/` 与 `docs/chronicle/` 里散落的活跃项、阻塞项、待认领项、最近完成、依赖链与里程碑汇总成一张可核对的地图；只做视图，不新增事实源。
 > **目标读者**：Lead、team-architect、todo-curator、需要知道「现在做到哪、卡在哪、等谁拍板」的成员。
-> **关联文档**：[`README.md`](README.md)、[`plan.md`](plan.md)、[`decisions.md`](decisions.md)、[`requests.md`](requests.md)、[`../docs/chronicle/README.md`](../docs/chronicle/README.md)、[`../AGENTS.md`](../AGENTS.md)。
-> **状态**：第一版（核验于 2026-12-21）。与 `plan.md` / `decisions.md` 冲突时以原文件为准；无法定位来源的条目见 §7「来源待补」。
+> **关联文档**：[`README.md`](README.md)、[`plan.md`](plan.md)、[`decisions.md`](decisions.md)、[`requests.md`](requests.md)、[`cognition-gaps.md`](cognition-gaps.md)、[`../docs/chronicle/README.md`](../docs/chronicle/README.md)、[`../AGENTS.md`](../AGENTS.md)。
+> **状态**：第一版（核验于 2026-12-21）；2026-12-21 并入认知差台账 CG-001–CG-005（阻塞 BL-15–BL-19、待认领 §3.1）。与 `plan.md` / `decisions.md` 冲突时以原文件为准；无法定位来源的条目见 §7「来源待补」。
 
 **读法**：每条都带来源；现有文件没写 owner 的进 §3「待认领」并给建议归属；阻塞项没有解除条件的写「解除条件待补」；日期或复核日期未记录的写「待确认」，不臆造。
 
@@ -38,6 +38,11 @@
 | BL-12 | D-286 领域模型草案一致性与缺口分析未完成 | 等证据 | 草案尚未对照 v0.4 规格校验，不能正式化 | agent-framework-mentor | 完成一致性/缺口分析并给出正式化建议 | team-architect | 待确认 | D-286；D-288 |
 | BL-13 | D-290 Q2/Q3 正式术语表与可编辑性矩阵待产出 | 等证据 | 用户需要概念词典与「可编辑/不可编辑」边界，尚未产出 | agent-framework-mentor | 产出术语表与可编辑性矩阵并经用户确认 | 用户 | 待确认 | D-290 |
 | BL-14 | `plan.md` 与 `decisions.md` 状态冲突（B0-1b、B0-2/3/4、P0-6..P0-10、S1-1/S2-1 等） | 等证据 | `plan.md` 仍写「未开始/待确认」，而 decisions 显示已完成或已实现（D-146/D-147/D-148/D-168–D-170/D-29/D-31 等），缺少逐项回填 | todo-curator | 逐项对照 decisions/evidence 回填 `plan.md`，或明确标「待确认」 | team-architect | 待确认 | [`plan.md`](plan.md) 任务清单 vs [`decisions.md`](decisions.md)；本轮核验 |
+| BL-15 | CG-001 DSH 会话日志能否同时作为产品审计记录（B 席 vs C 条件席分歧） | 等决策（双方分歧） | 认知差台账 CG-001：B 席认为执行态以 session log 为准，C 条件席认为它默认不算产品审计源，尚未定 | product-architect（提议，未确认） | 用户拍板 DSH 会话日志是否可作为产品审计记录 | 用户 | 2026-12-28 | [`cognition-gaps.md`](cognition-gaps.md) CG-001；纪要 §三议程2、§六第10项、§八第1问；`facts-dsh.md`；`c-conditional.md` 改变立场证据第4条 |
+| BL-16 | CG-002 运行态 run-state 由 DSH 会话日志独占，还是 Chorus 控制面自存再引用日志 | 等决策（双方分歧） | 认知差台账 CG-002：B 与 C 直接对立，未对齐 | team-architect（提议，未确认） | 用户拍板 run-state 权威归属（避免双权威/双写） | 用户 | 2026-12-28 | [`cognition-gaps.md`](cognition-gaps.md) CG-002；纪要 §三议程2、§八第2问；`b-minority.md` §二.1；`c-conditional.md` 最强论证 |
+| BL-17 | CG-003 「可编辑的 loop 本身」算不算产品（A 自建 loop vs B loop 交 DSH） | 等决策（双方分歧） | 认知差台账 CG-003：双方分歧、待确认；与 IN-02 Agent 框架 MVP 范围相关但不等同 | product-architect（提议，未确认） | 用户拍板可编辑 loop 是否属于产品范围 | 用户 | 2026-12-28 | [`cognition-gaps.md`](cognition-gaps.md) CG-003；纪要 §三议程1/6、§七、§八第3问；`b-minority.md` §五④ |
+| BL-18 | CG-004 从单 agent 扩到多 agent/任务团队时，接缝验收要验到什么程度 | 等决策 | 认知差台账 CG-004：只验回合边界收件箱够不够，还是要验到子会话语义、持久化、并发和证据 | team-architect（提议，未确认） | 用户拍板接缝验收深度 | 用户 | 2026-12-28 | [`cognition-gaps.md`](cognition-gaps.md) CG-004；纪要 §三议程1/4、§八第4问；`c-seam.md` |
+| BL-19 | CG-005 exp2 权威基线（`5ef202a` 快照 vs 当前 `afa7602` checkout）及证据补齐授权 | 等决策（来源冲突） | 认知差台账 CG-005：两份材料引的基线不同，尚未验证是否等价；当前仓库 `5ef202a` 不是有效对象，**来源冲突，标待确认** | team-architect（提议，未确认） | 用户拍板权威基线，并确认是否授权补齐依赖、DSH 复核与 typecheck/test 证据 | 用户 | 2026-12-28 | [`cognition-gaps.md`](cognition-gaps.md) CG-005；纪要 §一1.2、§六第20项、§八第5问、§九第2/4项；`c-conditional.md` 前提；`facts-exp2.md` |
 
 ---
 
@@ -64,6 +69,16 @@
 | WA-17 | N1-4 orchestrator 核心（独立 `src/scheduler/` 与 roster 未抽离） | team-architect / dev-implementer | 部分完成，owner 未记录 | [`plan.md`](plan.md) N1-4 | 2026-11-16 |
 | WA-18 | D-298 agent name 热更改规格（display name vs 稳定 agentId） | product-architect | 产品要求已记录，规格待产出 | D-298；D-300 | 2026-12-01 |
 | WA-19 | D36 模块 owner 表 + 文件粒度守卫 | team-architect（建议） | plan 列为后续工作项，但 requests 2026-11-19 显示已新增 `team/module-owners.md` 与 `scripts/check-granularity.mjs`，状态待确认 | [`plan.md`](plan.md) D36；[`requests.md`](requests.md) 2026-11-19 节 | 待确认 |
+
+### 3.1 认知差台账条目（负责人均为 todo-curator 提议，尚未经团队架构师或用户确认）
+
+| ID | 一句话 | 建议归属 | 状态 / 说明 | 来源 | 日期 |
+|---|---|---|---|---|---|
+| CG-001 | DSH 会话日志能否同时作为产品审计记录（B 席 vs C 条件席分歧） | product-architect（提议） | 待确认；需用户拍板；已入账阻塞 BL-15 | [`cognition-gaps.md`](cognition-gaps.md) CG-001 | 2026-12-21 |
+| CG-002 | 运行态 run-state 权威归属：DSH 会话日志独占 vs Chorus 控制面自存再引用 | team-architect（提议） | 待确认；需用户拍板；已入账阻塞 BL-16 | [`cognition-gaps.md`](cognition-gaps.md) CG-002 | 2026-12-21 |
+| CG-003 | 「可编辑的 loop 本身」算不算产品（A 自建 loop vs B loop 交 DSH） | product-architect（提议） | 待确认；需用户拍板；已入账阻塞 BL-17 | [`cognition-gaps.md`](cognition-gaps.md) CG-003 | 2026-12-21 |
+| CG-004 | 单 agent 扩到多 agent/任务团队时接缝验收的深度 | team-architect（提议） | 待确认；需用户拍板；已入账阻塞 BL-18 | [`cognition-gaps.md`](cognition-gaps.md) CG-004 | 2026-12-21 |
+| CG-005 | exp2 权威基线 `5ef202a` 快照 vs 当前 `afa7602` checkout，及证据补齐授权 | team-architect（提议） | 待确认；来源冲突（两份材料基线不同、`5ef202a` 当前仓库不存在）；已入账阻塞 BL-19 | [`cognition-gaps.md`](cognition-gaps.md) CG-005 | 2026-12-21 |
 
 ---
 
@@ -138,7 +153,7 @@ flowchart TD
 
 ## 7. 来源待补
 
-- `todo/cognition-gaps.md`：本轮任务指定阅读，但仓库 `todo/` 下不存在该文件；是否应新建、由谁维护：**待确认**。
+- `todo/cognition-gaps.md`：2026-12-21 从共享盘接收并落入 `todo/`；种子条目 CG-001–CG-005 已并入 §2 阻塞（BL-15–BL-19）与 §3.1 待认领。其中 CG-005 来源冲突（`5ef202a` vs `afa7602`）标**待确认**；台账原文未改写。
 - 用户草稿区域 9 条（WA-01–WA-09）：仅有草稿文本，无日期、无 turn/时间戳、无 owner；来源仅为 [`用户草稿区域.txt`](用户草稿区域.txt) 本身。
 - `plan.md` 状态冲突项（BL-14）：相关行内无 evidence 路径，最新状态只能由 `decisions.md` 间接定位，逐项证据**待补**。
 - T-0098 / T-0099：D-302 只定串行顺序，未记录 owner 与启动证据；启动状态与负责人**待确认**。
