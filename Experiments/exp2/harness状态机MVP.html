@@ -896,7 +896,7 @@
   </g>
 </svg>
     </div>
-    <div class="fig-cap">图 2 · DSH 单 agent 分析分层与边界（v2，按独立评审修订）。外层实线框 = DSH 宿主/产品边界；内层虚线框 = 单 agent 核心分析范围（运行循环、上下文、能力）；定义层是创建时声明输入，会话事实层（H）与宿主平台层是共享底座/事实源，单 agent 与 Team 共用；Team/Subagent/Workflow 位于外层 DSH 边界内、单 agent 核心范围外（范围选择）；Chorus <code>DshRuntime</code> 在外层边界之外。图中另标出 ②→⑥ 模型适配 seam、⑤→⑥ 能力 seam、⑥→②③⑤ 宿主底座依赖边；旁路契约见右下图内列表与独立 HTML 图例。</div>
+    <div class="fig-cap">图 2 · DSH 单 agent 分析分层与边界（v3，按二轮评审 N1–N7 修订）。外层实线框 = DSH 宿主/产品边界；内层虚线框 = 单 agent 核心分析范围（运行循环、上下文、能力）；定义层是创建时声明输入，会话事实层（H）与宿主平台层是共享底座/事实源，单 agent 与 Team 共用；Team/Subagent/Workflow 位于外层 DSH 边界内、单 agent 核心范围外（范围选择）；Chorus <code>DshRuntime</code> 在外层边界之外。图中另标出 ②→⑥ 模型适配 seam、⑤→⑥ 能力 seam、⑥→②③⑤ 宿主底座依赖边；旁路契约见右下图内列表与独立 HTML 图例。</div>
   </div>
 </section>
 
@@ -933,7 +933,7 @@
 </section>
 
 <section class="report-section" id="dsh-notes">
-  <h2>DSH 单 agent 分层说明（对应图 2，v2 修订）</h2>
+  <h2>DSH 单 agent 分层说明（对应图 2，按二轮评审 N1–N7 修订）</h2>
   <div class="lead">本图只回答「DSH 单 agent 由哪些层/边界组成」。<b>六层是整理者按仓库文档章节重组的分析框架，不是 DSH 官方统一框架图</b>：DSH 文档 §0 给的是两层 / D-R-H 三层 / 两轴，§6.5 明确没有统一「agent 框架图」数据源；各层内容有文档依据，但分层与边界是范围选择。DSH 内容为 <span class="tag tag-doc">文档转述·DSH</span>（未复核源码/运行），Chorus 适配为 <span class="tag tag-code">已确认·代码</span>。证据：<code>docs/research/agent-framework/dsh-harness-concepts.md</code> §0–§4、§6；<code>docs/refs/dsh-capability-notes.md</code> C10。</div>
 
   <div class="report-card">
@@ -1130,7 +1130,7 @@ delivery：ignore ack=true / refresh 就地刷新=true / 无 user 通告=true，
       </table>
     </div>
     <div class="note-box" style="margin-top:12px;">
-      <b>证据边界（v2 修订）：</b>DSH 六层图是整理者按文档章节重组的分析框架，不是 DSH 官方统一框架图；DSH 文档转述所据外部 checkout 版本为 <code>9fb030ad35</code>（2026-11-02）与 <code>39163dd</code>（2026-11-13）；当前工作区无 <code>.refs/dsh</code>，未复核 DSH 源码或运行行为。exp2 生命壳/缺口与 Chorus 接入代码为本工作区源码静态事实；AgentSpec/通信增量文件在当前工作区存在且被 git 跟踪（分支 <code>trae/agent-148b5606424185cd</code>，引入 commit <code>ef72465</code>；在 <code>5ef202a</code> 中存在），离线 demo 与脚本化场景为本轮重定向复跑结果；真实 API 场景未复跑。历史 <code>.raw/</code>、<code>runs.jsonl</code>、<code>traces/</code> 未被本轮验证改写。
+      <b>证据边界（v3，按二轮评审 N1–N7 修订）：</b>DSH 六层图是整理者按文档章节重组的分析框架，不是 DSH 官方统一框架图；DSH 文档转述所据外部 checkout 版本为 <code>9fb030ad35</code>（2026-11-02）与 <code>39163dd</code>（2026-11-13）；当前工作区无 <code>.refs/dsh</code>，未复核 DSH 源码或运行行为。exp2 生命壳/缺口与 Chorus 接入代码为本工作区源码静态事实；AgentSpec/通信增量文件在当前工作区存在且被 git 跟踪（分支 <code>trae/agent-148b5606424185cd</code>，引入 commit <code>ef72465</code>；在 <code>5ef202a</code> 中存在），离线 demo 与脚本化场景为本轮重定向复跑结果；真实 API 场景未复跑。历史 <code>.raw/</code>、<code>runs.jsonl</code>、<code>traces/</code> 未被本轮验证改写。
     </div>
   </div>
 </section>
