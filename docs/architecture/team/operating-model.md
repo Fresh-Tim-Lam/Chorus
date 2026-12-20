@@ -1,6 +1,6 @@
 # 开发团队协作与组织模型 v0（2026-11-20）
 
-> **状态**：提议 v0（team-architect，task-138）——**不是现行契约**。Lead/用户裁决前只作派单、评审、交接的参考；裁决后由 Lead 改 `AGENTS.md`/`.chorus/workspace.json` 等权威文件，本文件再升版。
+> **状态**：提议 v0（team-architect，task-138）——**不是现行契约 / 历史提案**。2026-12-20 注：角色、写域与 owner 现行唯一口径见 [`AGENTS.md`](../../../AGENTS.md) §2.1 + [`team/roles/manifest.json`](../../../team/roles/manifest.json) + [`team/module-owners.md`](../../../team/module-owners.md)；本文件的旧写域表（如 Lead 写 `docs/`、todo-curator 写 `docs/working/`）已被取代，不得作为派发依据。
 > **用途**：定义开发团队的职责拓扑、角色/写域、动态契约 owner、1–2 并行上限、fresh context、契约文件为事实源、退出/收口/冲突升级、通信与上下文治理，并严格区分“当前可执行”与“Chorus 规划”。
 > **目标读者**：用户、Lead、所有成员、后续接任的组织 owner。
 > **关联**：[`team-organization-audit.md`](team-organization-audit.md)（事实与证据）、[`contract-owners.md`](contract-owners.md)、[`direct-user-channel.md`](direct-user-channel.md)、[`../../../AGENTS.md`](../../../AGENTS.md) §0.5/§3/§6、[`../../design/0018-fast-slow-leadership-and-requirement-triage.md`](../../design/0018-fast-slow-leadership-and-requirement-triage.md)、[`../../design/0021-dialectical-review-and-feedback.md`](../../design/0021-dialectical-review-and-feedback.md)。

@@ -12,7 +12,7 @@
   3. 概念体系：概念定义、边界、关系、状态与证据、注册/准入/冲突机制；
   4. 业务语义域：Intent Contract 的事件源/状态机/权限/审计/存储等产品业务定义；
   5. Agent 运行时语义域：Agent Pre-Read Gate 等执行前语义、配置/证据/门禁与边界。
-- 发现文档与代码/任务板/chronicle 冲突时，登记漂移并交 Lead 处理；不自行改他域事实源。
+- 发现文档与代码/任务板/chronicle 冲突时，登记漂移并交 team-architect（执行 owner）审计、必要时交用户裁决；不自行改他域事实源。
 
 ## 边界
 
@@ -20,7 +20,7 @@
 - **不**维护活跃计划（在 `todo/plan.md`）、不维护决策正文（在 `todo/decisions.md`）、不维护指标口径（在 `.chorus/metrics.yaml`）；
 - **不**复制用户原话或长篇设计正文，只做摘要 + 指针；原话唯一档案在 `docs/chronicle/`；
 - **不**把提案写成现状：overview 用 `last_verified_at`；team/concepts 用 `已实现 / 仅文档约定 / 规划中` 标记与证据；
-- 写者分工：`overview.md`/`multi-workspace.md`/`src-module-layout-audit.md` = slow-leader；`team/**` 与 `concepts/**` = team-architect；`intent/**`、`agent/**` = product-architect（业务/运行时语义，不是 UI/视觉设计）；`README.md` 索引由 team-architect 在索引变更时同步（待 Lead 在 `module-owners.md` 登记后生效；`intent/`、`agent/` 索引由 product-architect 登记，见变更记录）。
+- 写者分工（与 `AGENTS.md` §2.1 同源，已登记进 `team/module-owners.md`）：`overview.md`/`multi-workspace.md`/`src-module-layout-audit.md` = slow-leader；`team/**` 与 `concepts/**` = team-architect；`intent/**`、`agent/**`、`skills/**` = product-architect（业务/运行时语义，不是 UI/视觉设计）；`memoria-markdown/**` = markdown-porter；`README.md` 总索引由 team-architect 维护，子目录 owner 提供条目。
 
 ## 依赖
 
@@ -88,7 +88,7 @@
 | [`skills/cdp-real-machine-evaluation-bootstrap.md`](skills/cdp-real-machine-evaluation-bootstrap.md) | **首个 Skill bootstrap 证据链**：B4 v0.13 signoff/EXP-002 accept/reviewer/失败模式复盘、R1–R5 矩阵、缺口、active 适用范围、kill switch/回退、后续 EXP 引用 | bootstrap v1（active） | product-architect |
 | [`memoria-markdown/README.md`](memoria-markdown/README.md) | Memoria Markdown 阅读迁移方案入口：内核已完成与阅读缺口、最小切片、风险/待拍板 | 方案 v0.1（2026-11-22，未实现，待拍板） | markdown-porter |
 | [`memoria-markdown/migration-plan.md`](memoria-markdown/migration-plan.md) | Memoria v0.4.18 内核/阅读栈盘点、Chorus `src/document` 基线、差距矩阵、选项、slice 计划、许可/性能/测试/集成点、风险与待拍板 | 方案 v0.1（2026-11-22，未实现） | markdown-porter |
-| [`memoria-markdown/preview-and-citation.md`](memoria-markdown/preview-and-citation.md) | 预览/源码双栏、选区引用与 AOCI/KP 关系：A/B/C 路线对比、C 混合推荐、sourceMap 回源、citations 与 BKL-01 | 方案 v0.1（2026-11-22，未实现，待拍板 Q1–Q7） | slow-leader |
+| [`memoria-markdown/preview-and-citation.md`](memoria-markdown/preview-and-citation.md) | 预览/源码双栏、选区引用与 AOCI/KP 关系：A/B/C 路线对比、C 混合推荐、sourceMap 回源、citations 与 BKL-01 | 方案 v0.1（2026-11-22，未实现，待拍板 Q1–Q7） | markdown-porter（原稿 slow-leader） |
 
 ## 变更记录
 
@@ -114,3 +114,4 @@
 | 2026-11-23 | `skills/` task-240：首个 Skill bootstrap 为 **active（P0 文档/命令模板）**；新增 `cdp-real-machine-evaluation-bootstrap.md` 证据链/verdict/缺口/kill switch；EXP-002 `uses_skills` 仍待登记（product-architect，task-240）。 |
 | 2026-11-23 | `agent/` 新增 `decision-evidence-location-authoring.md`（拍板证据必须带行号/定位：path⇒location，excerpt 仅历史兼容；legacy 只读 fallback；authoring 从选区/TOC/citation）（product-architect，task-249）。 |
 | 2026-11-22 | 新增 `memoria-markdown/` 索引（Markdown 阅读迁移方案：内核已移植、阅读缺口、S1a/S1b/S2/S3 切片、8 项待拍板；**方案未实现**，作为实现迁移方案类，不改变本目录五类现状事实职责）（markdown-porter，task-175）。 |
+| 2026-12-20 | 统一 `docs/architecture/` 子目录 owner 归属：`team/**`、`concepts/**`、`README.md` = team-architect；`intent/**`、`agent/**`、`skills/**` = product-architect；`memoria-markdown/**` = markdown-porter；`overview.md`、`multi-workspace.md`、`src-module-layout-audit.md` = slow-leader（team-architect，用户授权自维护）。 |

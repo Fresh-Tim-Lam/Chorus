@@ -1,6 +1,6 @@
 # 团队组织与协作结构审计（2026-11-20）
 
-> **状态**：审计 + 提议（team-architect，task-138）；不改任何权威文件。
+> **状态**：审计 + 提议（team-architect，task-138）；历史证据，不改权威文件。2026-12-20 注：其中 roster 四源漂移已按 [`AGENTS.md`](../../../AGENTS.md) §2.1 统一为 12 人唯一名册并同步 manifest/workspace/module-owners；本文件保留 2026-11-20 快照，不作为现行角色表。
 > **用途**：用可复核证据回答“当前团队到底谁是谁、写域在哪、哪里角色错配、契约 owner 缺什么、上下文/并行风险在哪、哪些规则只有口头没有机器检查”，作为 [`operating-model.md`](operating-model.md) 的输入。
 > **目标读者**：用户、Lead、design-lead、slow-leader、所有常驻成员。
 > **关联**：[`operating-model.md`](operating-model.md)、[`contract-owners.md`](contract-owners.md)、[`../../../AGENTS.md`](../../../AGENTS.md)、[`../../../team/module-owners.md`](../../../team/module-owners.md)、[`../overview.md`](../overview.md)、[`../../design/0018-fast-slow-leadership-and-requirement-triage.md`](../../design/0018-fast-slow-leadership-and-requirement-triage.md)。

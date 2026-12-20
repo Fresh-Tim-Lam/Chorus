@@ -1,6 +1,6 @@
 # 契约 owner 登记表（临时 v0）
 
-> **状态**：临时登记（team-architect，task-138，2026-11-20）；**待 Lead 确认后生效**。登记表是**语义索引**，不是事实源本身；冲突时以各契约的事实源文件为准。
+> **状态**：临时登记（team-architect，task-138，2026-11-20）；**历史提案**。2026-12-20 注：owner/写域现行唯一口径见 [`AGENTS.md`](../../../AGENTS.md) §2.1；本表 C-02/C-04 等旧 owner 行（Lead 写 team/todo/docs）已被取代，保留作历史索引，不得作为派发依据。
 > **用途**：把“谁对哪份契约的语义负责、谁写、谁评审”从口头默认变成可查登记；支撑动态契约 owner、1–2 并发上限、交接与退出检查。
 > **目标读者**：Lead、所有成员、后续组织 owner。
 > **关联**：[`operating-model.md`](operating-model.md) §3、[`team-organization-audit.md`](team-organization-audit.md) §5、[`../../../AGENTS.md`](../../../AGENTS.md) §1（单一事实源）。

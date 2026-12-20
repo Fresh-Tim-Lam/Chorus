@@ -48,7 +48,7 @@
 |---|---|---|---|
 | [`README.md`](README.md) | 方案入口：结论速览、现状对比、最小切片、风险、待拍板 | 方案 v0.1（2026-11-22，未实现） | markdown-porter |
 | [`migration-plan.md`](migration-plan.md) | 完整迁移计划：Memoria/Chorus 盘点、差距矩阵、选项与推荐、slice、测试/性能/集成/风险/待拍板 | 方案 v0.1（2026-11-22，未实现） | markdown-porter |
-| [`preview-and-citation.md`](preview-and-citation.md) | **B 整栈照搬 Memoria 预览栈**（用户拍板）：vendor 范围、用户授权/长期 AGPL 决定、2544 行 L12 拆分、mapper 是什么/何时纳入、与 Chorus sourceMap/双栏/选区对接与冲突优先级、按需加载+窗口化渲染+预览缓存、CSP（nonce/hash/白名单/bridge）、实验分支+S1a 对照与替换/并存门槛 | 决策/设计 v0.3（2026-11-22，未实现） | slow-leader |
+| [`preview-and-citation.md`](preview-and-citation.md) | **B 整栈照搬 Memoria 预览栈**（用户拍板）：vendor 范围、用户授权/长期 AGPL 决定、2544 行 L12 拆分、mapper 是什么/何时纳入、与 Chorus sourceMap/双栏/选区对接与冲突优先级、按需加载+窗口化渲染+预览缓存、CSP（nonce/hash/白名单/bridge）、实验分支+S1a 对照与替换/并存门槛 | 决策/设计 v0.3（2026-11-22，未实现） | markdown-porter（原稿 slow-leader） |
 
 ## 变更记录
 

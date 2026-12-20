@@ -19,7 +19,7 @@
 
 ## 写域
 
-`src/`、`tests/`；临时诊断产物写 `artifacts/`，不得污染正式证据根。
+`src/`、`tests/`（carve-out：`src/contracts/` 归 product-architect，`src/document/` 与 `tests/unit/document/` 归 markdown-porter）；临时诊断产物写 `artifacts/`，不得污染正式证据根。
 
 ## 验收
 

@@ -1,7 +1,7 @@
 # Chorus 开发团队契约（AGENTS.md）
 
 > **用途**：开发、维护、验收 Chorus 的团队（人 + AI）的强制契约，含 L0 可靠性规则与 L1 涌现层追加段。**不约束 Chorus 运行时里的任务团队**；任务团队契约将来另立（`mission contract`）。任何 agent 进入本仓库、任何执行 owner 派发任务前必须读完本文件。
-> **当前团队事实（2026-12-01）**：开发团队（DSH 过渡）= 用户 + Lead（仅人-agent 沟通；不派发/门禁/收口/架构审批）+ **team-architect（架构 leader + 执行 owner；架构审批、派发、门禁、收口、审计；规范通知用户）** + docs-curator（文档辅助，写域 `docs/working/`）+ dev-implementer（实现，写域 `src/`、`tests/`）+ dev-reviewer（独立评审，写域 `.chorus/reviews/`）+ design-lead（品牌/Art Director，写域 `docs/design/brand/`）+ visual-designer（视觉/图标，写域 `artifacts/brand/`）+ todo-curator（需求/待办/原话留痕，写域 `todo/`、`docs/chronicle/`、`docs/working/`）+ slow-leader（低频副手/架构与需求分析，写域 `docs/design/`、`docs/architecture/`、`docs/slow-leader/`）；`chorus-dev` 任务团队 status=active（D-183，12 人范围见 `docs/migration/chorus-dev-2026-11-24/roster.json`）；`research/` 是计划中的研究任务团队，尚未 spawn。宿主 Agent Teams 当前仅 Team Lead 可调 `spawn_teammate`：team-architect 提需求、Lead 代 spawn 属于宿主限制下的过渡，不代表 Lead 恢复派发/审批职责。
+> **当前团队事实（2026-12-20）**：开发团队 = 用户 + `chorus-dev` 12 人名册（status=active，D-183）：**lead**（仅人-agent 沟通；无写域）、**team-architect**（架构 leader + 执行 owner；派发/门禁/收口/审计）、**product-architect**、**dev-implementer**、**dev-reviewer**、**docs-curator**、**todo-curator**、**design-lead**、**visual-designer**、**slow-leader**、**markdown-porter**、**open-source-researcher**。12 人角色与写域的唯一口径见 §2.1；`team/roles/manifest.json` 是机器投影，`.chorus/workspace.json` 是运行时投影，`team/module-owners.md` 是片区视图，四者同轮同步。退役/一次性角色（`frontend-tester`、`header-art-designer`、`agent-framework-mentor`）的 merged-into 记录见 `team/roles/manifest.json#retiredRoles`，不计入 12 人名册。`research/` 是计划中的研究任务团队，尚未 spawn。宿主 Agent Teams 当前仅 Team Lead 可调 `spawn_teammate`：team-architect 提需求、Lead 代 spawn 属于宿主限制下的过渡，不代表 Lead 恢复派发/审批职责。
 > **目标读者**：项目负责人、Lead Agent、所有模块 owner、评审员、后续维护者。
 > **关联文档**：[`AGENT.md`](AGENT.md)（接入指南）、[`docs/README.md`](docs/README.md)（文档总索引）、[`.chorus/metrics.yaml`](.chorus/metrics.yaml)（指标与开关唯一事实源）、[`docs/experiments/experiment-log.md`](docs/experiments/experiment-log.md)（实验预注册）、[`docs/conventions/review-protocol.md`](docs/conventions/review-protocol.md)（评审协议）。
 > **状态**：生效中（核验于 2026-12-01）。
@@ -38,7 +38,7 @@ L13. 禁止补丁式设计：项目不做兼容式补丁，语义/结构/schema 
         历史只能在 ADR/证据/supersede 留痕中保留，不得作为现行配置继续生效；回退走显式 supersede/审计，不靠兼容层。
 ```
 
-> Chorus 当前处于 P0；已 spawn **DSH 过渡开发团队**（Lead + team-architect + docs-curator + dev-implementer + dev-reviewer + design-lead + visual-designer），L1–L13 自第一个常驻成员起生效。
+> Chorus 当前处于 P0；**chorus-dev 12 人开发团队** status=active（D-183），L1–L13 自第一个常驻成员起生效。历史 DSH 过渡团队（6 人）只保留在 `docs/migration/dsh-transition-2026-11-18/` 冻结档，不再作为现行 roster。
 
 ---
 
@@ -51,14 +51,14 @@ L13. 禁止补丁式设计：项目不做兼容式补丁，语义/结构/schema 
 | 指标定义与机制开关 | [`.chorus/metrics.yaml`](.chorus/metrics.yaml) | 指标官（改口径需 team-architect 批且 `metrics_version` +1） |
 | 实验预注册与结论 | [`docs/experiments/experiment-log.md`](docs/experiments/experiment-log.md) | 实验负责人 / team-architect |
 | 评审流程细节 | [`docs/conventions/review-protocol.md`](docs/conventions/review-protocol.md) | 评审协调员（Ask First） |
-| 成员与生态位 | 本文件 §2 / §7.3 + 任务板成员表 | team-architect |
+| 成员、角色与写域 | 本文件 §2.1 角色表（唯一名册）；§7.3 生态位仅作 M1 粗分组。`team/roles/manifest.json`（机器投影）、`.chorus/workspace.json`（运行时投影）、`team/module-owners.md`（片区视图）必须同轮同步 | team-architect |
 | 角色专属规范 | [`team/roles/`](team/roles/README.md)；运行时团队见 [`team/mission-contract.md`](team/mission-contract.md) | 各角色 owner / team-architect |
 | 派发记录 | [`team/dispatch-log.jsonl`](team/dispatch-log.jsonl)（append-only） | team-architect（追加） |
 | 任务板 | 共享任务系统（后续由 Chorus harness 提供） | 各 owner |
-| 计划 / 决策 / 开放问题 | [`todo/`](todo/README.md)（`plan.md`、`decisions.md`、`requests.md`） | 需求解读角色 |
-| 用户原话 | [`todo/requests.md`](todo/requests.md)（只追加） | 需求解读角色 |
+| 计划 / 决策 / 开放问题 | [`todo/`](todo/README.md)（`plan.md`、`decisions.md`、`requests.md`） | todo-curator |
+| 用户原话 | [`todo/requests.md`](todo/requests.md)（只追加） | todo-curator |
 | 索引 | `arch/index.yaml`（待接入 AOCI，`--write` 生成） | team-architect（合并后统一跑） |
-| 架构图 | [`arch/`](arch/README.md) | 架构负责人 |
+| 架构图 | [`arch/`](arch/README.md) | team-architect |
 | 版本号 | [`src/version.ts`](src/version.ts)（`package.json` 由脚本同步） | 人（`pnpm version:check` 校验） |
 | 生成产物 | `dist/**`（gitignore） | 构建脚本，**不手改** |
 
@@ -77,22 +77,30 @@ L13. 禁止补丁式设计：项目不做兼容式补丁，语义/结构/schema 
 辅助人员          支撑角色
 ```
 
-> 当前为 **DSH 过渡开发团队**（成员见头部）；下表是**契约预期**，不是现状；成员必须在 spawn 时声明 mode/task/write_scopes。
+> 当前为 **chorus-dev 12 人开发团队**（status=active，见头部与 §2.1）；成员必须在 spawn 时声明 mode/task/write_scopes。
 
 > **术语**：本节描述的是**开发团队**（造 Chorus）的分层；Chorus 运行时里的**任务团队**不适用本表，见 [`docs/conventions/lexicon.md`](docs/conventions/lexicon.md)。
 
-| 角色 | 职责 | 写域（计划） | 对应生态位 |
+### 2.1 现行角色与写域（唯一名册，2026-12-20）
+
+写域按路径前缀唯一归属；表内 `carve-out` 路径归其专用 owner，父目录 owner 不得写。未列入的临时产物写 `artifacts/`（按任务卡借用，不是正式写域）。`docs/fast-leader/` 仍是未启用提案骨架，无 active 写者，启用前不得作为事实源。
+
+| 角色 | 职责 | 写域（唯一口径） | 生态位 |
 |---|---|---|---|
-| **Lead** | 仅人-agent 沟通、用户裁决转达；不派发、门禁、收口、架构审批 | 无写域（仅沟通） | `lead` |
-| **需求解读角色** | 读用户原话与需求，产出计划/决策/开放问题；维护 `todo/` | `todo/` | `requirements` |
-| **team-architect（架构 leader + 执行 owner）** | 架构设计审批与规范通知用户；派发、门禁、收口、审计；划分架构层次；保证本层内容与 Covenant 看板一致 | `team/`、`.chorus/`、`arch/`、`docs/reference/`、`docs/architecture/team/` | `architect` |
-| **混合角色（架构-开发交织）** | 最底部板块最小粒度架构人员兼职开发，同时负责该板块架构语义与实现 | `src/` | `core-dev` |
-| **开发成员** | 实现模块；遵守文件夹语义单元与 README 五段语料契约 | `src/` | `core-dev` |
-| **评审员 / 评审协调员** | 独立 verdict、盲评协调、汇总、升级 | `.chorus/reviews/` | `reviewer` |
-| **研讨小组（可能多个）** | 专题研讨（架构/协议/指标等），产出规范或决策；不写产品代码 | `docs/`（研讨产出） | `architect` 或 `support` |
-| **辅助人员** | 指标官 / 痕迹管理员 / 拓扑官等支撑角色轮值 | `scripts/`、`.chorus/traces/`、`benchmarks/` | `support` |
-| **todo-curator** | 需求/待办规划、用户原话时间戳档案、工作笔记规范化 | `todo/`、`docs/chronicle/`、`docs/working/` | `requirements` |
-| **slow-leader** | 低频副手：项目 overview、架构/需求分析、场景分类与评测方法 | `docs/design/`、`docs/architecture/`、`docs/slow-leader/` | `architecture` |
+| **lead** | 仅人-agent 沟通、统筹转达用户裁决；不派发、门禁、收口、架构审批 | 无写域（仅沟通；不写仓库文件） | `lead` |
+| **team-architect** | 架构 leader + 执行 owner：组织/契约架构、架构审批、派发、门禁、收口、审计、规范通知；维护 roster 与模块 owner | `team/`、`docs/conventions/`、`docs/architecture/team/`、`docs/architecture/concepts/`、`docs/architecture/README.md`、`arch/`、`.chorus/workspace.json`、`.chorus/metrics.yaml`、`docs/migration/`、`docs/experiments/`、`benchmarks/` | `architect` |
+| **product-architect** | 产品/业务语义、Intent Contract、非品牌 ADR、Agent 运行时语义与 Skill 注册表 | `src/contracts/`、`docs/design/`（carve-out：不含 `docs/design/brand/`）、`docs/architecture/intent/`、`docs/architecture/agent/`、`docs/architecture/skills/` | `architect` |
+| **dev-implementer** | 产品实现、模块边界与 README、文件粒度 | `src/`、`tests/`（carve-out：不含 `src/contracts/`、`src/document/`、`tests/unit/document/`） | `core-dev` |
+| **dev-reviewer** | 独立评审、盲评协调、verdict | `.chorus/reviews/` | `reviewer` |
+| **docs-curator** | 文档辅助：工作笔记规范化、操作指南、docs 总索引与文档归档 | `docs/working/`、`docs/guides/`、`docs/README.md`、`docs/prompts/`、`docs/sessions/` | `support` |
+| **todo-curator** | 需求/待办规划、决策索引、用户原话时间戳档案 | `todo/`、`docs/chronicle/` | `requirements` |
+| **design-lead** | 品牌/Art Director：前端设计体系、视觉规范与设计评审 | `docs/design/brand/` | `architect` |
+| **visual-designer** | 视觉/图标资产与交付 | `artifacts/brand/` | `support` |
+| **slow-leader** | 低频副手：运行态 overview、架构/需求分析、场景分类与评测 | `docs/architecture/overview.md`、`docs/architecture/multi-workspace.md`、`docs/architecture/src-module-layout-audit.md`、`docs/slow-leader/`、`docs/requirements/` | `architect` |
+| **markdown-porter** | Markdown 内核移植与 Memoria 阅读迁移方案 | `src/document/`、`tests/unit/document/`、`docs/architecture/memoria-markdown/` | `core-dev` |
+| **open-source-researcher** | 开源调研、外部参考与来源地图 | `research/`、`docs/research/`、`docs/refs/`、`docs/reference/` | `support` |
+
+**退役/一次性角色（不在 12 人名册）**：`frontend-tester`（merged-into `dev-reviewer`，D-118）、`header-art-designer`（merged-into `design-lead`，D-269 一次性招募）、`agent-framework-mentor`（merged-into `product-architect`，成果在 `docs/research/agent-framework/`）。机器标记见 `team/roles/manifest.json#retiredRoles`。
 
 **铁律**：
 
@@ -190,16 +198,16 @@ L13. 禁止补丁式设计：项目不做兼容式补丁，语义/结构/schema 
 
 ### 7.3 生态位与自组织（M1，默认 off）
 
-生态位 = 角色 × 领域 × 写域（写域沿用 L0 定义）：
+生态位 = 角色 × 领域 × 写域的 L1 粗分组（M1 默认 off）；**实际可写路径以 §2.1 角色表为准**，两者冲突时 §2.1 优先：
 
-| 生态位 | 角色 | 领域 | 写域前缀 | 在飞上限 |
+| 生态位 | 角色 | 领域 | 写域前缀（粗分组） | 在飞上限 |
 |---|---|---|---|---|
-| `lead` | Lead | `coordination` | 无写域（仅人-agent 沟通） | 0 |
-| `requirements` | 需求解读 | `requirements` | `todo/` | 2 |
-| `architect` | team-architect / 架构 leader + 执行 owner | `architecture` | `team/`、`.chorus/`、`arch/`、`docs/reference/`、`docs/architecture/team/` | 3 |
-| `core-dev` | 混合角色 / 开发成员 | `core` | `src/` | 2 |
-| `reviewer` | 评审员 / 评审协调员 | `review` | `.chorus/reviews/` | 2 |
-| `support` | 辅助（指标官 / 痕迹管理员 / 拓扑官轮值） | `ops` | `scripts/`、`.chorus/traces/`、`benchmarks/` | 2 |
+| `lead` | lead | `coordination` | 无写域（仅人-agent 沟通） | 0 |
+| `requirements` | todo-curator | `requirements` | `todo/`、`docs/chronicle/` | 2 |
+| `architect` | team-architect / product-architect / slow-leader / design-lead | `architecture` | 见 §2.1 各自写域（含 carve-out） | 3 |
+| `core-dev` | dev-implementer / markdown-porter | `core` | `src/`、`tests/`（carve-out 见 §2.1） | 2 |
+| `reviewer` | dev-reviewer | `review` | `.chorus/reviews/` | 2 |
+| `support` | docs-curator / visual-designer / open-source-researcher | `ops` | 见 §2.1 各自写域 | 2 |
 
 - 认领唯一路径：读就绪任务 → 域匹配 → 写域不重叠 → CAS `claim`（revision 冲突就重读）→ 记录事件；
 - **前提**：任务建时留 `unassigned_reason`（不指派）或先由 owner release，成员才有可认领任务；对已指派任务 `claim` 的 CAS 行为**需实测确认**；
@@ -291,3 +299,4 @@ L13. 禁止补丁式设计：项目不做兼容式补丁，语义/结构/schema 
 | 2026-11-16 | v0 | 初始化：L0 团队契约 + L1 涌现层追加段（M2=measure，其余 off，基线留空） | Lead |
 | 2026-11-27 | v0.1 | 新增不变量 L13：禁止补丁式设计，语义/结构/schema 变更一律革命式替换；同步 L1–L13 引用 | Lead |
 | 2026-12-01 | v0.2 | Lead 只做人-agent 沟通；team-architect 成为架构 leader + 执行 owner，负责派发、门禁、收口、审计、规范通知；宿主受限代 spawn 标为过渡；生态位 lead 写域归零、architect 接管执行写域与在飞上限 | 用户授权，Lead 执行替换 |
+| 2026-12-20 | v0.3 | 统一 chorus-dev 12 人角色与写域为 §2.1 唯一名册；补齐 docs/guides、docs/research、docs/refs、docs/architecture 子目录、docs/requirements、src/contracts、src/document 归属与 carve-out；登记 3 个退役/一次性角色 merged-into；manifest/workspace/module-owners 作为同步投影 | team-architect（用户授权自维护） |

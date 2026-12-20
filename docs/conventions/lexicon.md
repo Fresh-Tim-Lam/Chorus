@@ -11,8 +11,8 @@
 | 词 | 定义 | 当前实例 | 不要叫 |
 |---|---|---|---|
 | **Chorus** | 产品/运行时：orchestrator、任务板、事件、报告、CLI | 正在开发 | 团队 |
-| **开发团队** | 开发、维护、验收 Chorus 的人 + agent | **你 + Lead（1 人 + 1 agent），无其他常驻成员** | 任务团队 |
-| **任务团队** | 由 Chorus 运行时组织起来、为完成一个任务而工作的 agent 组合 | **当前没有**；研究任务团队是计划 | 开发团队 |
+| **开发团队** | 开发、维护、验收 Chorus 的人 + agent | **用户 + chorus-dev 12 人名册（status=active，D-183）** | 任务团队 |
+| **任务团队** | 由 Chorus 运行时组织起来、为完成一个任务而工作的 agent 组合 | **chorus-dev 已 active（与开发团队同一 12 人名册）**；研究任务团队是计划 | 开发团队 |
 | **运行** | 任务团队的一次执行 | 测试运行、N1 run | 团队 |
 | **开发成果** | 源码、文档、决策、测试、契约 | `src/`、`docs/`、`todo/` | 运行记录 |
 | **运行记录** | 一次运行产生的事件、报告、工作区文件、证据 | `benchmarks/n1/results/*`、`report.html` | 研究成果 |
@@ -24,18 +24,13 @@
 2. **Chorus 不是团队，运行也不是团队**：Chorus 是产品；运行是任务团队的一次执行。
 3. **不用裸词“产物”**：分别说 `开发成果` / `运行记录` / `研究成果`；汇报时标明“这是哪一类”。
 
-## 当前事实（2026-11-17，Lead 裁决 + DSH 过渡团队成员）
+## 当前事实（2026-12-20，chorus-dev 12 人 active）
 
-- **开发团队（DSH 过渡）= 用户 + Lead + docs-curator + dev-implementer + dev-reviewer + design-lead + visual-designer**：
-  - docs-curator：文档辅助（domain=`docs`，写域 `docs/working/`）；
-  - dev-implementer：实现（domain=`core`，写域 `src/`、`tests/`）；
-  - dev-reviewer：独立评审（domain=`review`，写域 `.chorus/reviews/`）；
-  - design-lead：品牌/Art Director（domain=`design`，写域 `docs/design/brand/`）；
-  - visual-designer：视觉/图标（domain=`design`，写域 `artifacts/brand/`）；
-  - 以上均不是任务团队。
-- **没有运行中的任务团队**；integration smoke 的 3 个 DSH session 是一次**测试运行**，跑完即销毁。
+- **开发团队 = 用户 + chorus-dev 12 人名册**：`lead`、`team-architect`、`product-architect`、`dev-implementer`、`dev-reviewer`、`docs-curator`、`todo-curator`、`design-lead`、`visual-designer`、`slow-leader`、`markdown-porter`、`open-source-researcher`。角色职责与写域唯一口径见 [`../../AGENTS.md`](../../AGENTS.md) §2.1；`team/roles/manifest.json` 为机器投影，`.chorus/workspace.json` 为运行时投影，`team/module-owners.md` 为片区视图。
+- **chorus-dev 任务团队 status=active**（D-183，D-182 指定 12 人迁移）；`developmentTeam` 与 `taskTeams.chorus-dev.members` 均列同一 12 人。
+- **退役/一次性角色** `frontend-tester`（merged-into dev-reviewer）、`header-art-designer`（merged-into design-lead）、`agent-framework-mentor`（merged-into product-architect）不计入名册，登记在 `team/roles/manifest.json#retiredRoles`。
+- **Lead 写域**：无（仅人-agent 沟通；不派发/门禁/收口/架构审批）。历史 DSH 过渡团队（6 人）只保留在 `docs/migration/dsh-transition-2026-11-18/` 冻结档，不作为现行 roster。
 - **研究任务团队尚未 spawn**；`research/roster.md` 是编制与写域，不是成员表。
-- **Lead 写域**：`docs/` 的正式文档（`docs/working/` 除外）、`team/`、`todo/`、`.chorus/`。
 
 ## 文件放哪
 
