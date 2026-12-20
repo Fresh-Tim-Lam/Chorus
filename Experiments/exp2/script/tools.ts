@@ -93,6 +93,22 @@ export const SCHEMAS: Record<string, ToolSchema> = {
       },
     },
   },
+  send_message: {
+    type: 'function',
+    function: {
+      name: 'send_message',
+      description: '向另一个 agent 发送消息（对方在回合边界接收）。',
+      parameters: {
+        type: 'object',
+        properties: {
+          to: { type: 'string', description: '目标 agent id' },
+          text: { type: 'string', description: '消息正文' },
+        },
+        required: ['to', 'text'],
+        additionalProperties: false,
+      },
+    },
+  },
 };
 
 /** 投递策略（harness 侧，不给模型看）：默认 fresh。 */
@@ -114,6 +130,11 @@ export function schemasFor(names: string[]): ToolSchema[] {
   });
 }
 
+export type ToolHandler = (
+  args: Record<string, unknown>,
+  call: ToolCall,
+) => Record<string, unknown> | Promise<Record<string, unknown>>;
+
 /**
  * ToolsRouter：核心之外的支撑角色，只被 CALL 调用。
  * 参数校验 / 路由本地函数 / invoke_id 幂等；同一 tool_call_id 只执行一次。
@@ -123,6 +144,12 @@ export class ToolsRouter {
   cache = new Map<string, ToolOutcome>();
   /** 本次运行的结果表：tool_call_id / 模型自报 id → 数值，供后续调用引用。 */
   results = new Map<string, number>();
+  /** 由装配层注入的外部工具（如多 agent 通信），不改变 Kernel/Scheduler。 */
+  handlers = new Map<string, ToolHandler>();
+
+  register(name: string, handler: ToolHandler): void {
+    this.handlers.set(name, handler);
+  }
 
   async invoke(call: ToolCall): Promise<ToolOutcome> {
     const cached = this.cache.get(call.id);
@@ -144,6 +171,16 @@ export class ToolsRouter {
   }
 
   private async run(name: string, args: Record<string, unknown>, call: ToolCall): Promise<ToolOutcome> {
+    const handler = this.handlers.get(name);
+    if (handler) {
+      try {
+        const result = await handler(args, call);
+        return { tool_call_id: call.id, ok: result.ok !== false, content: JSON.stringify(result) };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        return { tool_call_id: call.id, ok: false, content: JSON.stringify({ error: message }) };
+      }
+    }
     if (name === 'add' || name === 'multiply') {
       const a = resolveOperand(args.a as Operand, this.results);
       const b = resolveOperand(args.b as Operand, this.results);

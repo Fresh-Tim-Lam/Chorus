@@ -19,18 +19,32 @@ node Experiments/exp2/script/main.ts bark # 也可用名字
 | 5 | unstable | 真实 API 结果不可知工具 + 反复超时（`EXP2_MAX_ROUNDS` 调上限） |
 | 6 | delivery | 投递策略三态：`notify`=ignore（不阻塞只 ack）、`prefetch`=refresh（迟到就地刷新不打断） |
 
-每次运行先清空 `.raw/` 再写入本次请求/响应；脚本化场景也落盘，`model` 字段标为 `scripted:<场景>`。
+每次运行先清空 `.raw/` 再写入本次请求/响应；脚本化场景也落盘，`model` 字段标为 `scripted:<场景>`。默认仍写回原有 `.raw/`、`traces/`、`runs.jsonl`；设置 `EXP2_OUT_DIR` 可把这些输出重定向到临时目录，不改写历史数据：
+
+```bash
+EXP2_OUT_DIR=/tmp/exp2-verify node Experiments/exp2/script/main.ts bark
+```
+
+## AgentSpec 与多 agent 通信
+
+- `agent-spec.ts`：最小 `AgentSpec`（`id` / `role` / `duty` / `seed` / `tools` / `model` / `entry` / `runtime`）与装配函数；只组装现有 `Kernel`/`Scheduler` 外围，不重写生命壳。`main.ts` 的 6 个场景已改为由 `AgentSpec` 装配，状态机行为不变。
+- `communication.ts`：`MessageBus`（按 agent id 投递到 inbox）+ `AgentSession`（每回合新建 Kernel、复用同一上下文/队列/工具/模型；inbox 只在回合边界注入，回合中收到消息只排队不打断）。`send_message` 是装配层注入的通信工具。
+- `multi-agent-demo.ts`：不依赖真实 API key 的离线 demo，脚本化两个 agent（alpha/beta）演示投递、回合中排队、回合边界接收与回复；默认输出到系统临时目录，也可用 `EXP2_DEMO_OUT` 指定目录：
+
+```bash
+node Experiments/exp2/script/multi-agent-demo.ts
+```
 
 ## 职责
 
-- `script/`：内核与调度层实现。`types.ts` 是事件契约（CI / TCRR / ERR），scheduler 与 fsm 共同 import。
+- `script/`：内核与调度层实现。`types.ts` 是事件契约（CI / TCRR / ERR），scheduler 与 fsm 共同 import；`agent-spec.ts` 是 agent 装配层，`communication.ts` 是最小多 agent 通信层。
 - `script/` 之外只有数据目录：`.raw/`（真实 API 请求/响应原文）、`traces/`（逐场景 JSONL 回放）、`runs.jsonl`（运行台账）。
 
 ## 边界
 
 - 只在 `Experiments/exp2/` 内读写；密钥 `Experiments/hy4flash.txt` 只读、不打印、不落日志。
 - 内核只管状态转移；Model Server / ToolsRouter / 上下文 / 前端 / trace 均为核心之外的外围支撑，只被调用、不改变状态。
-- 不追求多工具复杂语义，工具保留 `add` / `multiply` / `sleep` / `set_watcher`，外加演示投递策略的 `unstable_op`（fresh）/ `prefetch`（refresh）/ `notify`（ignore）。
+- 不追求多工具复杂语义，工具保留 `add` / `multiply` / `sleep` / `set_watcher`，外加演示投递策略的 `unstable_op`（fresh）/ `prefetch`（refresh）/ `notify`（ignore）；多 agent 通信工具 `send_message` 只在 agent 装配层绑定 `MessageBus` 时可用。
 
 ## 依赖
 

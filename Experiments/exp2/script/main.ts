@@ -1,21 +1,19 @@
 import { appendFileSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import { ContextManager } from './context.ts';
-import { Kernel } from './fsm.ts';
+import { assembleAgent, type AgentSpec } from './agent-spec.ts';
 import type { KernelResult } from './kernel-types.ts';
-import { RealModelClient, ScriptedModelClient } from './model.ts';
-import { Scheduler } from './scheduler.ts';
-import { ToolsRouter, schemasFor } from './tools.ts';
-import { Trace } from './trace.ts';
+import type { Scheduler } from './scheduler.ts';
 import type { FrontendSink, ToolCall } from './types.ts';
 
 const BASE_URL = process.env.OPENAI_BASE_URL ?? 'https://tokenhub.tencentmaas.com/v1/chat/completions';
 const MODEL = process.env.OPENAI_MODEL ?? 'hy4-flash';
 const EXP_DIR = path.resolve(import.meta.dirname, '..');
 const KEY_FILE = path.resolve(EXP_DIR, '../hy4flash.txt');
-const RAW_DIR = path.join(EXP_DIR, '.raw');
-const TRACE_DIR = path.join(EXP_DIR, 'traces');
-const RUNS_FILE = path.join(EXP_DIR, 'runs.jsonl');
+/** 默认仍写回原有 .raw/traces/runs.jsonl；设置 EXP2_OUT_DIR 可重定向（用于不改历史数据的复跑）。 */
+const OUT_DIR = process.env.EXP2_OUT_DIR ? path.resolve(process.env.EXP2_OUT_DIR) : EXP_DIR;
+const RAW_DIR = path.join(OUT_DIR, '.raw');
+const TRACE_DIR = path.join(OUT_DIR, 'traces');
+const RUNS_FILE = path.join(OUT_DIR, 'runs.jsonl');
 
 /** 前端展示：只接收 PROCESS 推送。 */
 const frontend: FrontendSink = {
@@ -35,26 +33,35 @@ function readKey(): string {
   return readFileSync(KEY_FILE, 'utf8').trim();
 }
 
+async function runSpec(
+  spec: AgentSpec,
+  mode: 'real' | 'scripted' = 'scripted',
+  setup?: (scheduler: Scheduler) => void,
+) {
+  clearRaw();
+  const assembled = assembleAgent(spec, {
+    rawDir: RAW_DIR,
+    traceDir: TRACE_DIR,
+    frontend,
+    ...(mode === 'real' ? { apiKey: readKey() } : {}),
+  });
+  setup?.(assembled.scheduler);
+  const result = await assembled.kernel.run();
+  return { ...assembled, result };
+}
+
 /** 场景 A：真实 API 主流程，期望 2 轮收敛。 */
 async function scenarioHappy(): Promise<KernelResult> {
-  clearRaw();
-  const trace = new Trace(path.join(TRACE_DIR, 'happy.jsonl'), 'happy');
-  const scheduler = new Scheduler();
-  const context = new ContextManager();
-  context.seed(SYSTEM_HAPPY, CI_TEXT);
-  const model = new RealModelClient({ baseUrl: BASE_URL, model: MODEL, apiKey: readKey(), rawDir: RAW_DIR });
-  const tools = new ToolsRouter();
-  const kernel = new Kernel({
-    model,
-    tools,
-    context,
-    trace,
-    scheduler,
-    frontend,
-    toolSchemas: schemasFor(['add', 'multiply', 'set_watcher']),
-  });
-  scheduler.pushCI(CI_TEXT, 'user');
-  const result = await kernel.run();
+  const spec: AgentSpec = {
+    id: 'happy',
+    role: '算术计算代理',
+    duty: '用 add/multiply 两轮计算 (12 + 30) × 4',
+    seed: { system: SYSTEM_HAPPY, user: CI_TEXT },
+    tools: ['add', 'multiply', 'set_watcher'],
+    model: { kind: 'openai-chat', name: MODEL, baseUrl: BASE_URL },
+    entry: { text: CI_TEXT, source: 'user' },
+  };
+  const { context, result } = await runSpec(spec, 'real');
   console.log('\n最终上下文：');
   console.log(context.transcript());
   return result;
@@ -62,37 +69,30 @@ async function scenarioHappy(): Promise<KernelResult> {
 
 /** 场景 B：watcher bark（快通道）+ 迟到 TCRR 按 tool_call_id 打断重发（脚本化，确定性）。 */
 async function scenarioBark(): Promise<KernelResult> {
-  clearRaw();
-  const trace = new Trace(path.join(TRACE_DIR, 'bark.jsonl'), 'bark');
-  const scheduler = new Scheduler();
-  const context = new ContextManager();
-  context.seed('执行慢任务；可用 set_watcher 调超时。', '跑一个 300ms 的慢任务');
   const calls: ToolCall[] = [
     { id: 'call_w', type: 'function', function: { name: 'set_watcher', arguments: JSON.stringify({ ms: 80 }) } },
     { id: 'call_s', type: 'function', function: { name: 'sleep', arguments: JSON.stringify({ ms: 300 }) } },
   ];
-  const model = new ScriptedModelClient(
-    [
-      { reply: { finish_reason: 'tool_calls', content: null, tool_calls: calls } },
-      { delayMs: 600, reply: { finish_reason: 'stop', content: '（本回应应被迟到 TCRR 打断，不应出现）' } },
-      { reply: { finish_reason: 'stop', content: '慢任务完成：真实结果已按 tool_call_id 回填' } },
-    ],
-    'bark',
-    RAW_DIR,
-  );
-  const tools = new ToolsRouter();
-  const kernel = new Kernel({
-    model,
-    tools,
-    context,
-    trace,
-    scheduler,
-    frontend,
-    toolSchemas: schemasFor(['sleep', 'set_watcher']),
-    defaultWatcherMs: 5000,
-  });
-  scheduler.pushCI('跑一个 300ms 的慢任务', 'program');
-  const result = await kernel.run();
+  const spec: AgentSpec = {
+    id: 'bark',
+    role: '慢任务代理',
+    duty: '用 set_watcher 缩短超时并演示 bark 快通道与迟到真实结果回填',
+    seed: { system: '执行慢任务；可用 set_watcher 调超时。', user: '跑一个 300ms 的慢任务' },
+    tools: ['sleep', 'set_watcher'],
+    model: {
+      kind: 'scripted',
+      name: MODEL,
+      label: 'bark',
+      steps: [
+        { reply: { finish_reason: 'tool_calls', content: null, tool_calls: calls } },
+        { delayMs: 600, reply: { finish_reason: 'stop', content: '（本回应应被迟到 TCRR 打断，不应出现）' } },
+        { reply: { finish_reason: 'stop', content: '慢任务完成：真实结果已按 tool_call_id 回填' } },
+      ],
+    },
+    entry: { text: '跑一个 300ms 的慢任务', source: 'program' },
+    runtime: { defaultWatcherMs: 5000 },
+  };
+  const { context, result } = await runSpec(spec);
   console.log('\n最终上下文：');
   console.log(context.transcript());
   return result;
@@ -100,70 +100,56 @@ async function scenarioBark(): Promise<KernelResult> {
 
 /** 场景 C：重试计数器，超阈值切 ERR（脚本化，确定性）。 */
 async function scenarioRetry(): Promise<KernelResult> {
-  clearRaw();
-  const trace = new Trace(path.join(TRACE_DIR, 'retry.jsonl'), 'retry');
-  const scheduler = new Scheduler();
-  const context = new ContextManager();
-  context.seed('测试重试', '触发重试');
-  const model = new ScriptedModelClient(
-    [
-      { error: { reason: 'network', detail: 'ECONNRESET' } },
-      { error: { reason: 'timeout', detail: '504 Gateway Timeout' } },
-      { error: { reason: 'network', detail: 'ECONNRESET' } },
-    ],
-    'retry',
-    RAW_DIR,
-  );
-  const tools = new ToolsRouter();
-  const kernel = new Kernel({
-    model,
-    tools,
-    context,
-    trace,
-    scheduler,
-    frontend,
-    toolSchemas: schemasFor(['add', 'multiply']),
-    maxRetry: 2,
-  });
-  scheduler.pushCI('触发重试', 'timer');
-  const result = await kernel.run();
-  return result;
+  const spec: AgentSpec = {
+    id: 'retry',
+    role: '重试测试代理',
+    duty: '连续两次模型错误后触发重试，第三次失败切 ERR',
+    seed: { system: '测试重试', user: '触发重试' },
+    tools: ['add', 'multiply'],
+    model: {
+      kind: 'scripted',
+      name: MODEL,
+      label: 'retry',
+      steps: [
+        { error: { reason: 'network', detail: 'ECONNRESET' } },
+        { error: { reason: 'timeout', detail: '504 Gateway Timeout' } },
+        { error: { reason: 'network', detail: 'ECONNRESET' } },
+      ],
+    },
+    entry: { text: '触发重试', source: 'timer' },
+    runtime: { maxRetry: 2 },
+  };
+  return (await runSpec(spec)).result;
 }
 
 /** 场景 E：剧本 + 交错（超时 / 超时后返回 / 非本轮返回），断言上下文一致性。 */
 async function scenarioInterleave(): Promise<KernelResult> {
-  clearRaw();
-  const trace = new Trace(path.join(TRACE_DIR, 'interleave.jsonl'), 'interleave');
-  const scheduler = new Scheduler();
-  const context = new ContextManager();
-  context.seed('执行任务；可用 set_watcher 调超时。', '跑一个 300ms 任务');
   const calls: ToolCall[] = [
     { id: 'w1', type: 'function', function: { name: 'set_watcher', arguments: JSON.stringify({ ms: 80 }) } },
     { id: 's1', type: 'function', function: { name: 'sleep', arguments: JSON.stringify({ ms: 300 }) } },
   ];
-  const model = new ScriptedModelClient(
-    [
-      { reply: { finish_reason: 'tool_calls', content: null, tool_calls: calls } },
-      { delayMs: 600, reply: { finish_reason: 'stop', content: '（本回应应被打断，不应出现）' } },
-      { reply: { finish_reason: 'stop', content: '完成：交错已处理' } },
-    ],
-    'interleave',
-    RAW_DIR,
-  );
-  const tools = new ToolsRouter();
-  const kernel = new Kernel({
-    model,
-    tools,
-    context,
-    trace,
-    scheduler,
-    frontend,
-    toolSchemas: schemasFor(['sleep', 'set_watcher']),
+  const spec: AgentSpec = {
+    id: 'interleave',
+    role: '交错场景代理',
+    duty: '演示 watcher 超时、迟到返回与 ghost TCRR 交错',
+    seed: { system: '执行任务；可用 set_watcher 调超时。', user: '跑一个 300ms 任务' },
+    tools: ['sleep', 'set_watcher'],
+    model: {
+      kind: 'scripted',
+      name: MODEL,
+      label: 'interleave',
+      steps: [
+        { reply: { finish_reason: 'tool_calls', content: null, tool_calls: calls } },
+        { delayMs: 600, reply: { finish_reason: 'stop', content: '（本回应应被打断，不应出现）' } },
+        { reply: { finish_reason: 'stop', content: '完成：交错已处理' } },
+      ],
+    },
+    entry: { text: '跑一个 300ms 任务', source: 'program' },
+  };
+  const { context, result } = await runSpec(spec, 'scripted', (scheduler) => {
+    // 150ms 注入一条「非本轮」TCRR：应被丢弃、不打断、不写回上下文
+    setTimeout(() => scheduler.pushTcrr({ tool_call_id: 'ghost', ok: true, content: '{}' }), 150);
   });
-  // 150ms 注入一条「非本轮」TCRR：应被丢弃、不打断、不写回上下文
-  setTimeout(() => scheduler.pushTcrr({ tool_call_id: 'ghost', ok: true, content: '{}' }), 150);
-  scheduler.pushCI('跑一个 300ms 任务', 'program');
-  const result = await kernel.run();
   const hasGhost = context.messages.some((m) => m.role === 'tool' && m.tool_call_id === 'ghost');
   const dup = context.messages.filter((m) => m.role === 'assistant').length;
   console.log(`\n[断言] 非本轮 ghost 未写回：${hasGhost ? 'FAIL' : 'PASS'}；assistant 条数=${dup}`);
@@ -174,29 +160,17 @@ async function scenarioInterleave(): Promise<KernelResult> {
 
 /** 场景 D：结果不可知工具 + 反复超时，观察真实模型如何决策（真实 API，有轮数上限）。 */
 async function scenarioUnstable(): Promise<KernelResult> {
-  clearRaw();
-  const trace = new Trace(path.join(TRACE_DIR, 'unstable.jsonl'), 'unstable');
-  const scheduler = new Scheduler();
-  const context = new ContextManager();
-  context.seed(
-    '调用 unstable_op 获取一个数值，然后把数值告诉用户。',
-    '用 unstable_op 拿一个数并告诉我',
-  );
-  const model = new RealModelClient({ baseUrl: BASE_URL, model: MODEL, apiKey: readKey(), rawDir: RAW_DIR });
-  const tools = new ToolsRouter();
-  const kernel = new Kernel({
-    model,
-    tools,
-    context,
-    trace,
-    scheduler,
-    frontend,
-    toolSchemas: schemasFor(['unstable_op']),
-    defaultWatcherMs: 300,
-    maxRounds: Number(process.env.EXP2_MAX_ROUNDS ?? 10),
-  });
-  scheduler.pushCI('用 unstable_op 拿一个数并告诉我', 'user');
-  const result = await kernel.run();
+  const spec: AgentSpec = {
+    id: 'unstable',
+    role: '不确定结果代理',
+    duty: '反复调用永不返回的工具，在轮数上限内收口',
+    seed: { system: '调用 unstable_op 获取一个数值，然后把数值告诉用户。', user: '用 unstable_op 拿一个数并告诉我' },
+    tools: ['unstable_op'],
+    model: { kind: 'openai-chat', name: MODEL, baseUrl: BASE_URL },
+    entry: { text: '用 unstable_op 拿一个数并告诉我', source: 'user' },
+    runtime: { defaultWatcherMs: 300, maxRounds: Number(process.env.EXP2_MAX_ROUNDS ?? 10) },
+  };
+  const { context, result } = await runSpec(spec, 'real');
   console.log('\n最终上下文：');
   console.log(context.transcript());
   return result;
@@ -204,36 +178,32 @@ async function scenarioUnstable(): Promise<KernelResult> {
 
 /** 场景 F：投递策略三态——notify=ignore（不阻塞，只 ack）、prefetch=refresh（迟到就地刷新，不打断）。 */
 async function scenarioDelivery(): Promise<KernelResult> {
-  clearRaw();
-  const trace = new Trace(path.join(TRACE_DIR, 'delivery.jsonl'), 'delivery');
-  const scheduler = new Scheduler();
-  const context = new ContextManager();
-  context.seed('投递策略演示：notify=ignore（不阻塞）、prefetch=refresh（迟到刷新不打断）。', '先 notify，再 prefetch 300ms');
   const calls: ToolCall[] = [
     { id: 'n1', type: 'function', function: { name: 'notify', arguments: JSON.stringify({ text: 'hello' }) } },
     { id: 'p1', type: 'function', function: { name: 'prefetch', arguments: JSON.stringify({ ms: 300 }) } },
   ];
-  const model = new ScriptedModelClient(
-    [
-      { reply: { finish_reason: 'tool_calls', content: null, tool_calls: calls } },
-      { delayMs: 600, reply: { finish_reason: 'stop', content: 'refresh 不打断：我基于超时信息收尾（记忆已刷新）' } },
-    ],
-    'delivery',
-    RAW_DIR,
-  );
-  const tools = new ToolsRouter();
-  const kernel = new Kernel({
-    model,
-    tools,
-    context,
-    trace,
-    scheduler,
-    frontend,
-    toolSchemas: schemasFor(['notify', 'prefetch', 'set_watcher']),
-    defaultWatcherMs: 80,
-  });
-  scheduler.pushCI('先 notify，再 prefetch 300ms', 'user');
-  const result = await kernel.run();
+  const spec: AgentSpec = {
+    id: 'delivery',
+    role: '投递策略代理',
+    duty: '演示 notify(ignore) 与 prefetch(refresh) 的投递语义',
+    seed: {
+      system: '投递策略演示：notify=ignore（不阻塞）、prefetch=refresh（迟到刷新不打断）。',
+      user: '先 notify，再 prefetch 300ms',
+    },
+    tools: ['notify', 'prefetch', 'set_watcher'],
+    model: {
+      kind: 'scripted',
+      name: MODEL,
+      label: 'delivery',
+      steps: [
+        { reply: { finish_reason: 'tool_calls', content: null, tool_calls: calls } },
+        { delayMs: 600, reply: { finish_reason: 'stop', content: 'refresh 不打断：我基于超时信息收尾（记忆已刷新）' } },
+      ],
+    },
+    entry: { text: '先 notify，再 prefetch 300ms', source: 'user' },
+    runtime: { defaultWatcherMs: 80 },
+  };
+  const { context, result } = await runSpec(spec);
   const toolContent = (id: string): string => {
     const message = context.messages.find((m) => m.role === 'tool' && m.tool_call_id === id) as
       | { content?: string }
