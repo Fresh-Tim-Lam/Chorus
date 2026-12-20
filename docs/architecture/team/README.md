@@ -52,6 +52,7 @@
 | [`operating-model.md`](operating-model.md) | 团队协作与组织模型 v0：职责拓扑、角色/写域、动态契约 owner、1–2 并行上限、fresh context、契约文件为事实源、生命周期、通信、冲突升级、上下文治理、当前可执行 vs Chorus 规划 | 提议 v0 |
 | [`contract-owners.md`](contract-owners.md) | 契约 owner 登记表（语义 owner / 写者 / 评审者 / 状态）与动态指派、交接、1–2 上限规则 | 提议 v0（临时登记） |
 | [`direct-user-channel.md`](direct-user-channel.md) | 用户硬需求：成员回复直通用户、不经 Lead 转述；当前 DSH 只能原样转发+标注（不得改写）；Chorus 规划：身份/权限/审计/预算/离线处理；与 0018/0019/0021 的冲突与调和 | 硬需求 + 规划 |
+| [`role-lifecycle.md`](role-lifecycle.md) | 角色生命周期与自适应招募流程草案：缺口触发、提案模板、四路审查、用户拍板边界、试用/退役与残留影响、记录审计、现状 vs 平台支持 | 流程草案 v0（待裁决） |
 | [`README.md`](README.md) | 本目录规则与索引 | 生效（本目录） |
 
 ## 变更记录
@@ -59,3 +60,4 @@
 | 日期 | 变更 |
 |---|---|
 | 2026-11-20 | 首版（team-architect，task-138）：团队结构审计、组织模型 v0、契约 owner 登记、用户直通通道硬需求与 Chorus 规划；只写本目录，未 commit，未改权威契约。 |
+| 2026-12-21 | 追加 `role-lifecycle.md` 角色生命周期与自适应招募流程草案 v0（team-architect）；只写本目录与索引，未创建 Agent、未改 roster 与代码。 |

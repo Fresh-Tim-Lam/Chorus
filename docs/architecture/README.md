@@ -55,6 +55,7 @@
 | [`team/operating-model.md`](team/operating-model.md) | 团队协作与组织模型 v0：职责拓扑、角色/写域、动态契约 owner、并行/上下文、生命周期、通信、冲突升级 | 提议 v0（待 Lead/用户裁决） | team-architect |
 | [`team/contract-owners.md`](team/contract-owners.md) | 契约 owner 登记（C-01…C-19）与动态指派/交接规则、当前偏差 | 提议 v0（临时登记） | team-architect |
 | [`team/direct-user-channel.md`](team/direct-user-channel.md) | 成员→用户直通通道硬需求、DSH 当前原样转发协议、Chorus 身份/权限/审计/预算/离线规划 | 硬需求 + 规划 | team-architect |
+| [`team/role-lifecycle.md`](team/role-lifecycle.md) | 角色生命周期与自适应招募流程草案：缺口触发、提案模板、四路审查、用户拍板边界、试用/退役残留、记录审计与平台支持 | 流程草案 v0（待裁决） | team-architect |
 | [`concepts/README.md`](concepts/README.md) | 概念模型 v0：分层/关系图/总表/命名规则/状态标记/索引 | 定义 v0（2026-11-20） | team-architect |
 | [`concepts/concept-audit.md`](concepts/concept-audit.md) | 概念现状审计：散落位置、同词异义/异词同义、无单一权威源证据 | 审计（2026-11-20） | team-architect |
 | [`concepts/event-log-audit.md`](concepts/event-log-audit.md) | Event / Log / Audit 定义与现状 | 定义 v0 | team-architect |
@@ -114,3 +115,4 @@
 | 2026-11-23 | `skills/` task-240：首个 Skill bootstrap 为 **active（P0 文档/命令模板）**；新增 `cdp-real-machine-evaluation-bootstrap.md` 证据链/verdict/缺口/kill switch；EXP-002 `uses_skills` 仍待登记（product-architect，task-240）。 |
 | 2026-11-23 | `agent/` 新增 `decision-evidence-location-authoring.md`（拍板证据必须带行号/定位：path⇒location，excerpt 仅历史兼容；legacy 只读 fallback；authoring 从选区/TOC/citation）（product-architect，task-249）。 |
 | 2026-11-22 | 新增 `memoria-markdown/` 索引（Markdown 阅读迁移方案：内核已移植、阅读缺口、S1a/S1b/S2/S3 切片、8 项待拍板；**方案未实现**，作为实现迁移方案类，不改变本目录五类现状事实职责）（markdown-porter，task-175）。 |
+| 2026-12-21 | `team/` 新增 `role-lifecycle.md` 索引（角色生命周期与自适应招募流程草案 v0，待裁决；未创建 Agent、未改 roster 与代码）（team-architect）。 |
