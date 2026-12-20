@@ -21,7 +21,7 @@
 
 ## 设计取舍
 
-一个角色一份文档，避免把八种职责塞进 AGENTS；每份规范短而可执行，详细领域规范继续留在各自 README（如 `docs/design/brand/`）。
+一个角色一份文档，避免把十二种职责塞进 AGENTS；每份规范短而可执行，详细领域规范继续留在各自 README（如 `docs/design/brand/`）。
 
 ## 约束
 
@@ -39,19 +39,31 @@ manifest.json
 node scripts/role-onboarding.mjs <role> [task-id]
 ```
 
-## 角色索引
+## 角色索引（chorus-dev 12 人，active）
 
-| 角色 | 规范 |
-|---|---|
-| Lead | [`lead.md`](lead.md) |
-| dev-implementer | [`dev-implementer.md`](dev-implementer.md) |
-| dev-reviewer | [`dev-reviewer.md`](dev-reviewer.md) |
-| docs-curator | [`docs-curator.md`](docs-curator.md) |
-| todo-curator | [`todo-curator.md`](todo-curator.md) |
-| slow-leader | [`slow-leader.md`](slow-leader.md) |
-| design-lead | [`design-lead.md`](design-lead.md) |
-| visual-designer | [`visual-designer.md`](visual-designer.md) |
-| markdown-porter | [`markdown-porter.md`](markdown-porter.md) |
-| team-architect | [`team-architect.md`](team-architect.md) |
-| product-architect | [`product-architect.md`](product-architect.md) |
-| open-source-researcher | [`open-source-researcher.md`](open-source-researcher.md) |
+角色与写域唯一口径见 `AGENTS.md` §2.1；`manifest.json` 是机器投影（含 `writeScopes` / `carveOuts` / `retiredRoles`）。
+
+| 角色 | 规范 | 状态 |
+|---|---|---|
+| lead | [`lead.md`](lead.md) | active |
+| team-architect | [`team-architect.md`](team-architect.md) | active |
+| product-architect | [`product-architect.md`](product-architect.md) | active |
+| dev-implementer | [`dev-implementer.md`](dev-implementer.md) | active |
+| dev-reviewer | [`dev-reviewer.md`](dev-reviewer.md) | active |
+| docs-curator | [`docs-curator.md`](docs-curator.md) | active |
+| todo-curator | [`todo-curator.md`](todo-curator.md) | active |
+| design-lead | [`design-lead.md`](design-lead.md) | active |
+| visual-designer | [`visual-designer.md`](visual-designer.md) | active |
+| slow-leader | [`slow-leader.md`](slow-leader.md) | active |
+| markdown-porter | [`markdown-porter.md`](markdown-porter.md) | active |
+| open-source-researcher | [`open-source-researcher.md`](open-source-researcher.md) | active |
+
+## 退役 / 一次性角色（不计入 12 人名册）
+
+机器登记：`manifest.json#retiredRoles`（单一事实源）。
+
+| 角色 | 状态 | merged-into | 证据 |
+|---|---|---|---|
+| frontend-tester | retired / merged-into | dev-reviewer | D-118、`team/dispatch-log.jsonl`、`team/memory/frontend-tester.md` |
+| header-art-designer | one-off / merged-into | design-lead | D-269、`evidence/AGENT-UI-ANNOTATIONS-001/popover-header-redesign-reassign-d267.md` |
+| agent-framework-mentor | one-off / merged-into | product-architect | D-276、`evidence/AGENT-FRAMEWORK-LEARNING-001/`、`docs/research/agent-framework/` |

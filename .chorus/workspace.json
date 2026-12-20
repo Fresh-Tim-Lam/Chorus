@@ -14,6 +14,22 @@
       "source": "dsh-transition-2026-11-18"
     },
     {
+      "id": "team-architect",
+      "name": "team-architect",
+      "role": "Team Architect",
+      "domain": "organization",
+      "status": "active",
+      "source": "team-expansion-2026-11-19"
+    },
+    {
+      "id": "product-architect",
+      "name": "product-architect",
+      "role": "Product Architect",
+      "domain": "product",
+      "status": "active",
+      "source": "team-expansion-2026-11-19"
+    },
+    {
       "id": "dev-implementer",
       "name": "dev-implementer",
       "role": "Implementer",
@@ -38,10 +54,18 @@
       "source": "dsh-transition-2026-11-18"
     },
     {
+      "id": "todo-curator",
+      "name": "todo-curator",
+      "role": "Requirements Curator",
+      "domain": "requirements",
+      "status": "active",
+      "source": "team-expansion-2026-11-19"
+    },
+    {
       "id": "design-lead",
       "name": "design-lead",
       "role": "Art Director",
-      "domain": "brand",
+      "domain": "design",
       "status": "active",
       "source": "dsh-transition-2026-11-18"
     },
@@ -54,18 +78,26 @@
       "source": "dsh-transition-2026-11-18"
     },
     {
-      "id": "todo-curator",
-      "name": "todo-curator",
-      "role": "Requirements Curator",
-      "domain": "requirements",
-      "status": "active",
-      "source": "team-expansion-2026-11-19"
-    },
-    {
       "id": "slow-leader",
       "name": "slow-leader",
       "role": "Slow Leader",
       "domain": "architecture",
+      "status": "active",
+      "source": "team-expansion-2026-11-19"
+    },
+    {
+      "id": "markdown-porter",
+      "name": "markdown-porter",
+      "role": "Markdown Porter",
+      "domain": "core",
+      "status": "active",
+      "source": "team-expansion-2026-11-19"
+    },
+    {
+      "id": "open-source-researcher",
+      "name": "open-source-researcher",
+      "role": "Open Source Researcher",
+      "domain": "research",
       "status": "active",
       "source": "team-expansion-2026-11-19"
     }
@@ -79,26 +111,25 @@
       "source": "chorus-dev-2026-11-24",
       "members": [
         "lead",
-        "docs-curator",
-        "dev-implementer",
-        "dev-reviewer",
-        "design-lead",
-        "visual-designer",
-        "todo-curator",
-        "slow-leader",
-        "markdown-porter",
         "team-architect",
         "product-architect",
+        "dev-implementer",
+        "dev-reviewer",
+        "docs-curator",
+        "todo-curator",
+        "design-lead",
+        "visual-designer",
+        "slow-leader",
+        "markdown-porter",
         "open-source-researcher"
       ],
-      "notes": "用户 D-182 指定 12 人全部迁移；D-183 授权 active。迁移清单见 docs/migration/chorus-dev-2026-11-24/。API key 仅代表当前 Chorus 模型凭据，不代表服务商识别 chorus-dev 团队。"
+      "notes": "用户 D-182 指定 12 人全部迁移；D-183 授权 active。成员与 AGENTS.md §2.1、team/roles/manifest.json 同名册；迁移范围原始记录见 docs/migration/chorus-dev-2026-11-24/。API key 仅代表当前 Chorus 模型凭据，不代表服务商识别 chorus-dev 团队。"
     }
   ],
   "notes": [
-    "S2 种子：当前 developmentTeam 是 DSH 过渡开发团队；taskTeams 初为空，S2 只做只读展示。",
-    "S3 迁移：建立任务团队后导入任务/记忆卡/历史事件并替换本 roster；届时旧 DSH 任务板不再作为真相源。",
-    "本文件是 tracked seed（.chorus/workspace.json），不是运行时临时文件；成员变更需同步 AGENTS.md 团队事实与任务板成员表。",
-    "S3-1 冻结：DSH 过渡团队（6 人）已冻结到 docs/migration/dsh-transition-2026-11-18/（历史档，不覆盖）。",
-    "S3-4：用户 D-182/D-183 决定当前 runtime 12 人全部迁移并把 chorus-dev 切 active；D-184 授权自主接单与新增用户可见 UI（UI 仍走设计评审）；服务商团队身份不是目标，本地 context 记忆管理才是目标。"
+    "本文件是 tracked seed（.chorus/workspace.json），不是运行时临时文件；成员变更需同轮同步 AGENTS.md §2.1、team/roles/manifest.json、team/module-owners.md。角色与写域唯一语义名册在 AGENTS.md §2.1。",
+    "developmentTeam 与 taskTeams.chorus-dev.members 都列出当前 12 名 active 成员；source 字段保留迁移 provenance 枚举（dsh-transition-2026-11-18 / team-expansion-2026-11-19），供迁移导出脚本消费，不表示角色归组。",
+    "历史 DSH 过渡团队（6 人）冻结在 docs/migration/dsh-transition-2026-11-18/；退役/一次性角色 frontend-tester、header-art-designer、agent-framework-mentor 登记在 team/roles/manifest.json#retiredRoles，不列入 developmentTeam/taskTeams。",
+    "D-183 授权 chorus-dev active；D-184 授权自主接单与新增用户可见 UI（UI 仍走 design-lead/visual-designer 评审）；服务商团队身份不是目标，本地 context 记忆管理才是目标。"
   ]
 }

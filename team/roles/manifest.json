@@ -1,5 +1,7 @@
 {
   "schema": "chorus/role-manifest/v1",
+  "roleTable": "AGENTS.md §2.1",
+  "scopeRule": "写域按路径前缀唯一归属；carveOuts 列出父目录中的例外（归其专用 owner），父目录 owner 不得写 carve-out；具体路径优先于父目录。",
   "common": [
     "AGENTS.md",
     "AGENT.md",
@@ -13,74 +15,136 @@
     "lead": {
       "spec": "team/roles/lead.md",
       "memoryCard": "team/memory/lead.md",
-      "writeScopes": ["team/", "todo/", "docs/"],
-      "requiredReads": ["AGENTS.md §0.5", "todo/plan.md", "team/dispatch-log.jsonl", "team/roles/lead.md"]
+      "writeScopes": [],
+      "carveOuts": [],
+      "requiredReads": ["AGENTS.md §0.5", "AGENTS.md §2.1", "todo/plan.md", "team/dispatch-log.jsonl", "team/roles/lead.md"]
+    },
+    "team-architect": {
+      "spec": "team/roles/team-architect.md",
+      "memoryCard": "team/memory/team-architect.md",
+      "writeScopes": [
+        "team/",
+        "docs/conventions/",
+        "docs/architecture/team/",
+        "docs/architecture/concepts/",
+        "docs/architecture/README.md",
+        "arch/",
+        ".chorus/workspace.json",
+        ".chorus/metrics.yaml",
+        "docs/migration/",
+        "docs/experiments/",
+        "benchmarks/"
+      ],
+      "carveOuts": [],
+      "requiredReads": ["AGENTS.md §2.1", "team/module-owners.md", ".chorus/workspace.json", "docs/architecture/README.md", "docs/conventions/lexicon.md", "team/roles/team-architect.md"]
+    },
+    "product-architect": {
+      "spec": "team/roles/product-architect.md",
+      "memoryCard": "team/memory/product-architect.md",
+      "writeScopes": [
+        "src/contracts/",
+        "docs/design/",
+        "docs/architecture/intent/",
+        "docs/architecture/agent/",
+        "docs/architecture/skills/"
+      ],
+      "carveOuts": ["docs/design/brand/"],
+      "requiredReads": ["AGENTS.md §2.1", "docs/design/README.md", "src/contracts/README.md", "docs/architecture/intent/README.md", "team/roles/product-architect.md"]
     },
     "dev-implementer": {
       "spec": "team/roles/dev-implementer.md",
       "memoryCard": "team/memory/dev-implementer.md",
       "writeScopes": ["src/", "tests/"],
+      "carveOuts": ["src/contracts/", "src/document/", "tests/unit/document/"],
       "requiredReads": ["AGENTS.md L12", "docs/guides/operations.md", "team/roles/dev-implementer.md"]
     },
     "dev-reviewer": {
       "spec": "team/roles/dev-reviewer.md",
       "memoryCard": "team/memory/dev-reviewer.md",
       "writeScopes": [".chorus/reviews/"],
+      "carveOuts": [],
       "requiredReads": ["docs/conventions/review-protocol.md", "team/roles/dev-reviewer.md"]
     },
     "docs-curator": {
       "spec": "team/roles/docs-curator.md",
       "memoryCard": "team/memory/docs-curator.md",
-      "writeScopes": ["docs/working/"],
+      "writeScopes": ["docs/working/", "docs/guides/", "docs/README.md", "docs/prompts/", "docs/sessions/"],
+      "carveOuts": [],
       "requiredReads": ["docs/README.md", "docs/conventions/docs-management.md", "team/roles/docs-curator.md"]
     },
     "todo-curator": {
       "spec": "team/roles/todo-curator.md",
       "memoryCard": "team/memory/todo-curator.md",
       "writeScopes": ["todo/", "docs/chronicle/"],
+      "carveOuts": [],
       "requiredReads": ["todo/README.md", "todo/requests.md", "team/roles/todo-curator.md"]
     },
     "slow-leader": {
       "spec": "team/roles/slow-leader.md",
       "memoryCard": "team/memory/slow-leader.md",
-      "writeScopes": ["docs/architecture/", "docs/slow-leader/"],
-      "requiredReads": ["docs/architecture/README.md", "docs/slow-leader/README.md", "team/roles/slow-leader.md"]
+      "writeScopes": [
+        "docs/architecture/overview.md",
+        "docs/architecture/multi-workspace.md",
+        "docs/architecture/src-module-layout-audit.md",
+        "docs/slow-leader/",
+        "docs/requirements/"
+      ],
+      "carveOuts": [],
+      "requiredReads": ["docs/architecture/README.md", "docs/slow-leader/README.md", "docs/requirements/README.md", "team/roles/slow-leader.md"]
     },
     "design-lead": {
       "spec": "team/roles/design-lead.md",
       "memoryCard": "team/memory/design-lead.md",
       "writeScopes": ["docs/design/brand/"],
+      "carveOuts": [],
       "requiredReads": ["docs/design/brand/README.md", "docs/design/brand/design-source-read-protocol.md", "team/roles/design-lead.md"]
     },
     "visual-designer": {
       "spec": "team/roles/visual-designer.md",
       "memoryCard": "team/memory/visual-designer.md",
       "writeScopes": ["artifacts/brand/"],
+      "carveOuts": [],
       "requiredReads": ["docs/design/brand/README.md", "artifacts/brand/README.md", "team/roles/visual-designer.md"]
     },
     "markdown-porter": {
       "spec": "team/roles/markdown-porter.md",
       "memoryCard": "team/memory/markdown-porter.md",
-      "writeScopes": ["src/document/", "tests/unit/document/"],
-      "requiredReads": ["src/document/README.md", "team/roles/markdown-porter.md"]
-    },
-    "team-architect": {
-      "spec": "team/roles/team-architect.md",
-      "memoryCard": "team/memory/team-architect.md",
-      "writeScopes": ["team/", "docs/architecture/", "docs/conventions/"],
-      "requiredReads": ["docs/architecture/README.md", "docs/conventions/lexicon.md", "team/roles/team-architect.md"]
-    },
-    "product-architect": {
-      "spec": "team/roles/product-architect.md",
-      "memoryCard": "team/memory/product-architect.md",
-      "writeScopes": ["docs/design/", "src/contracts/"],
-      "requiredReads": ["docs/design/README.md", "src/contracts/README.md", "team/roles/product-architect.md"]
+      "writeScopes": ["src/document/", "tests/unit/document/", "docs/architecture/memoria-markdown/"],
+      "carveOuts": [],
+      "requiredReads": ["src/document/README.md", "docs/architecture/memoria-markdown/README.md", "team/roles/markdown-porter.md"]
     },
     "open-source-researcher": {
       "spec": "team/roles/open-source-researcher.md",
       "memoryCard": "team/memory/open-source-researcher.md",
-      "writeScopes": ["research/", "docs/reference/"],
-      "requiredReads": ["research/README.md", "docs/reference/README.md", "team/roles/open-source-researcher.md"]
+      "writeScopes": ["research/", "docs/research/", "docs/refs/", "docs/reference/"],
+      "carveOuts": [],
+      "requiredReads": ["research/README.md", "docs/reference/README.md", "docs/research/README.md", "team/roles/open-source-researcher.md"]
+    }
+  },
+  "retiredRoles": {
+    "frontend-tester": {
+      "status": "merged-into",
+      "mergedInto": "dev-reviewer",
+      "oneOff": true,
+      "lastActivityAt": "2026-11-23",
+      "evidence": ["todo/decisions.md D-118", "team/dispatch-log.jsonl", "team/memory/frontend-tester.md"],
+      "note": "三次 spawn 均失败；独立前端验收由 dev-reviewer 临时承接（D-118），不计入 12 人名册。"
+    },
+    "header-art-designer": {
+      "status": "merged-into",
+      "mergedInto": "design-lead",
+      "oneOff": true,
+      "lastActivityAt": "2026-11-28",
+      "evidence": ["todo/decisions.md D-269", "team/dispatch-log.jsonl", "evidence/AGENT-UI-ANNOTATIONS-001/popover-header-redesign-reassign-d267.md"],
+      "note": "T-0067 顶栏视觉专项一次性招募；后续视觉方向归 design-lead / visual-designer。"
+    },
+    "agent-framework-mentor": {
+      "status": "merged-into",
+      "mergedInto": "product-architect",
+      "oneOff": true,
+      "lastActivityAt": "2026-12-01",
+      "evidence": ["todo/decisions.md D-276", "evidence/AGENT-FRAMEWORK-LEARNING-001/", "docs/research/agent-framework/README.md"],
+      "note": "知识梳理/术语澄清一次性专项（T-0082–T-0096）；产品语义归 product-architect，调研文档在 docs/research/agent-framework/ 由 open-source-researcher 写域维护。"
     }
   }
 }

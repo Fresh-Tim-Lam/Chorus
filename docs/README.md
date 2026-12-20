@@ -4,30 +4,31 @@
 > **目标读者**：所有 Agent 与维护者；跨会话交接先读本页。
 > **关联文档**：[`../AGENTS.md`](../AGENTS.md)（团队契约）、[`../AGENT.md`](../AGENT.md)（接入指南）、[`../todo/plan.md`](../todo/plan.md)（活跃计划）。
 
-## 子目录
+## 子目录（owner 唯一口径见 `AGENTS.md` §2.1）
 
-| 目录 | 职责 | 入口 |
-|---|---|---|
-| `conventions/` | 契约性规范（人机都遵守的规则） | [`conventions/README.md`](conventions/README.md) |
-| `guides/` | 操作指引 how-to | [`guides/README.md`](guides/README.md) |
-| `reference/` | 参考说明 understand（是什么/为何） | [`reference/README.md`](reference/README.md) |
-| `design/` | 设计文档与决策记录（ADR） | [`design/README.md`](design/README.md) |
-| `experiments/` | 机制实验预注册与结论 | [`experiments/README.md`](experiments/README.md) |
-| `sessions/` | 会话交接摘要 | [`sessions/README.md`](sessions/README.md) |
-| `working/` | 工作笔记与临时想法规范化（docs-curator 维护） | [`working/README.md`](working/README.md) |
-| `chronicle/` | 用户原话时间戳档案（append-only；todo-curator 维护） | [`chronicle/README.md`](chronicle/README.md) |
-| `architecture/` | 项目运行态 overview（慢 leader 维护；事实/提案分离） | [`architecture/README.md`](architecture/README.md) |
-| `slow-leader/` | 慢 leader 记忆工作区（低频触发/第二意见） | [`slow-leader/README.md`](slow-leader/README.md) |
-| `requirements/` | 需求分类、路由规则、评测与演练（slow-leader 起草、Lead 批） | [`requirements/README.md`](requirements/README.md) |
-| `fast-leader/` | 快 leader 的指针记忆与检索缓存（只存指针，不复制事实） | [`fast-leader/README.md`](fast-leader/README.md) |
-| `prompts/` | 可复用提示词模板 | [`prompts/README.md`](prompts/README.md) |
-| `refs/` | 开发参考资料摘录 | [`refs/README.md`](refs/README.md) |
-| `migration/` | DSH 过渡团队/工作区迁移冻结包与 parity 记录 | [`migration/README.md`](migration/README.md) |
-| `research/` | 开源调研：外部项目机制、术语与实现方案映射 | [`research/README.md`](research/README.md) |
+| 目录 | 职责 | owner | 入口 |
+|---|---|---|---|
+| `conventions/` | 契约性规范（人机都遵守的规则） | team-architect | [`conventions/README.md`](conventions/README.md) |
+| `guides/` | 操作指引 how-to | docs-curator | [`guides/README.md`](guides/README.md) |
+| `reference/` | 参考说明 understand（是什么/为何） | open-source-researcher | [`reference/README.md`](reference/README.md) |
+| `design/` | 设计文档与决策记录（ADR；非 brand） | product-architect | [`design/README.md`](design/README.md) |
+| `design/brand/` | 品牌与前端设计体系（设计小组） | design-lead | [`design/brand/README.md`](design/brand/README.md) |
+| `experiments/` | 机制实验预注册与结论 | team-architect（代管） | [`experiments/README.md`](experiments/README.md) |
+| `sessions/` | 会话交接摘要 | docs-curator | [`sessions/README.md`](sessions/README.md) |
+| `working/` | 工作笔记与临时想法规范化 | docs-curator | [`working/README.md`](working/README.md) |
+| `chronicle/` | 用户原话时间戳档案（append-only） | todo-curator | [`chronicle/README.md`](chronicle/README.md) |
+| `architecture/` | 运行态 overview、团队/概念、业务语义、Agent 语义、Skill、Memoria 方案（按子目录分 owner） | 见 `architecture/README.md` 索引 | [`architecture/README.md`](architecture/README.md) |
+| `slow-leader/` | 慢 leader 记忆工作区（低频触发/第二意见） | slow-leader | [`slow-leader/README.md`](slow-leader/README.md) |
+| `requirements/` | 需求分类、路由规则、评测与演练 | slow-leader（规则生效待用户批准） | [`requirements/README.md`](requirements/README.md) |
+| `fast-leader/` | 快 leader 指针记忆（提案骨架，未启用） | 未启用（无 active 写者） | [`fast-leader/README.md`](fast-leader/README.md) |
+| `prompts/` | 可复用提示词模板 | docs-curator | [`prompts/README.md`](prompts/README.md) |
+| `refs/` | 开发参考资料摘录 | open-source-researcher | [`refs/README.md`](refs/README.md) |
+| `migration/` | 团队迁移冻结包与 parity 记录 | team-architect | [`migration/README.md`](migration/README.md) |
+| `research/` | 开源调研：外部项目机制、术语与实现方案映射 | open-source-researcher | [`research/README.md`](research/README.md) |
 
 ## 决策表（新文档放哪）
 
-`契约规则? → conventions` ｜ `how-to? → guides` ｜ `理解系统? → reference` ｜ `设计决策? → design` ｜ `实验? → experiments` ｜ `会话? → sessions` ｜ `提示词? → prompts` ｜ `参考摘录? → refs`
+`契约规则? → conventions（team-architect）` ｜ `how-to? → guides（docs-curator）` ｜ `理解系统/参考? → reference（open-source-researcher）` ｜ `设计决策/ADR? → design（product-architect；品牌/UI → design/brand，design-lead）` ｜ `工作笔记/未定想法? → working（docs-curator）` ｜ `用户原话? → chronicle（todo-curator）` ｜ `活跃计划/决策/需求处理? → ../todo/（todo-curator）` ｜ `实验? → experiments（team-architect 代管）` ｜ `会话? → sessions（docs-curator）` ｜ `提示词? → prompts（docs-curator）` ｜ `外部资料摘录? → refs（open-source-researcher）` ｜ `开源调研? → research（open-source-researcher）` ｜ `迁移冻结包? → migration（team-architect）`
 
 ## 关键文档
 
@@ -98,6 +99,7 @@
 ## 纪律
 
 - docs 根只放本索引与子目录；正文文档按决策表落位；
+- **写域**：`docs/README.md` 由 docs-curator 维护，各子目录正文归其 owner；新增/移动/删除文档必须由创建者同步父目录 README 与本索引（子目录 owner 提供条目，docs-curator 合并索引）；
+- `docs/architecture/` 按子目录分 owner，唯一归属见 `docs/architecture/README.md` 索引表；`docs/design/brand/` 是 `docs/design/` 的 carve-out，归 design-lead；
 - 头部三要素（用途 / 目标读者 / 关联文档）缺失的文档视为未完成，不得正式引用；
-- 新增 / 移动 / 删除文档必须同步父目录 README 与本索引；
 - 活跃计划与待办在 [`../todo/plan.md`](../todo/plan.md)，不在 docs 设并行 `to-dolist.md`（决策 D-009）。

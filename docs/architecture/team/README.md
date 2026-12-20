@@ -1,6 +1,6 @@
 # docs/architecture/team/ — 开发团队组织与协作模型（team-architect 工作区）
 
-> **状态**：提议 v0（2026-11-20，待 Lead/用户裁决；不是现行契约）。
+> **状态**：提议 v0（2026-11-20，历史提案；不是现行契约）。**2026-12-20 注**：角色/写域现行唯一口径已改为 [`AGENTS.md`](../../../AGENTS.md) §2.1 + [`team/roles/manifest.json`](../../../team/roles/manifest.json)；本目录历史提案与现行口径冲突时以 AGENTS §2.1 为准。
 > **用途**：回答“谁负责团队拓扑、角色与写域、契约 owner、通信与派发、上下文治理、成员→用户通道”，给出一份可执行、可审计、可回滚的**开发团队组织模型**；不改写 `AGENTS.md`、产品代码、品牌设计文档。
 > **目标读者**：用户、Lead、所有常驻成员、后续接任 team-architect 的维护者。
 > **关联**：[`../overview.md`](../overview.md)（慢 leader 维护的运行态 overview）、[`../../../AGENTS.md`](../../../AGENTS.md)（团队强制契约，唯一权威）、[`../../../team/module-owners.md`](../../../team/module-owners.md)（片区 owner）、[`../../../todo/plan.md`](../../../todo/plan.md)、[`../../design/0018-fast-slow-leadership-and-requirement-triage.md`](../../design/0018-fast-slow-leadership-and-requirement-triage.md)、[`../../design/0019-human-facing-communication-skill.md`](../../design/0019-human-facing-communication-skill.md)、[`../../design/0021-dialectical-review-and-feedback.md`](../../design/0021-dialectical-review-and-feedback.md)、[`../../../AGENTS.md`](../../../AGENTS.md) §0.5（不变量 L1–L12）。
