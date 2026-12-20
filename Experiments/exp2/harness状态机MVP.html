@@ -625,264 +625,209 @@
 </section>
 
 <section class="report-section" id="fig-dsh">
-  <h2>架构图 2：DSH 单 agent 框架与 Chorus 接入边界</h2>
-  <div class="lead">DSH 本体概念来自仓库文档对外部 checkout 的转述（<span class="tag tag-doc">文档证据·DSH</span>）；Chorus 接入部分来自 <code>src/runtime/</code> 与 <code>src/daemon/commands/</code> 的已确认代码（<span class="tag tag-code">已确认·代码</span>）。</div>
+  <h2>架构图 2：DSH 单 agent 的分层与边界</h2>
+  <div class="lead">本图只回答一个问题：DSH 单 agent 由哪些层组成、边界在哪。全图统一到「层 / 边界 / 跨边界契约」一个抽象层级；DSH 层为 <span class="tag tag-doc">文档证据·DSH</span>（仓库内文档对外部 checkout 的转述），左侧 Chorus 适配层为 <span class="tag tag-code">已确认·代码</span>。</div>
   <div class="report-figure">
     <div class="figure-scroll">
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1390" viewBox="0 0 1800 1390" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1320" viewBox="0 0 1800 1320" font-family="-apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">
   <defs>
-    <marker id="dsh-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <marker id="dsh-layer-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
     </marker>
-    <marker id="dsh-arrowDash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c3aed"/>
+    <marker id="dsh-boundary-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
     </marker>
   </defs>
 
-  <rect width="1800" height="1390" fill="#f8fafc"/>
-  <text x="36" y="42" font-size="26" font-weight="700" fill="#0f172a">DSH 单 agent 框架（概念）与 Chorus 的 DSH 接入边界（代码）</text>
-  <text x="36" y="68" font-size="13" fill="#64748b">DSH 本体来自仓库文档对外部 checkout 的转述（未在本工作区复核源码/运行）；Chorus 接入来自 src/runtime 与 src/daemon/commands 的已确认代码</text>
+  <rect width="1800" height="1320" fill="#f8fafc"/>
+  <text x="36" y="38" font-size="25" font-weight="700" fill="#0f172a">DSH 单 agent：由哪些层组成、边界在哪</text>
+  <text x="36" y="62" font-size="12.5" fill="#64748b">统一抽象层级：只画层、边界与跨边界契约；不混类名 / 函数名 / 调用时序。DSH 层为仓库文档转述（文档证据），左侧 Chorus 适配层为已确认代码。</text>
 
-  <g font-size="12" fill="#334155">
-    <rect x="1240" y="28" width="14" height="14" rx="3" fill="#eff6ff" stroke="#2563eb"/>
-    <text x="1260" y="40">定义层</text>
-    <rect x="1330" y="28" width="14" height="14" rx="3" fill="#ecfdf5" stroke="#059669"/>
-    <text x="1350" y="40">运行态/上下文</text>
-    <rect x="1450" y="28" width="14" height="14" rx="3" fill="#f5f3ff" stroke="#7c3aed"/>
-    <text x="1470" y="40">能力/工具</text>
-    <rect x="1550" y="28" width="14" height="14" rx="3" fill="#fffbeb" stroke="#d97706"/>
-    <text x="1570" y="40">Chorus 接入（代码）</text>
-    <rect x="1695" y="28" width="14" height="14" rx="3" fill="#fef2f2" stroke="#dc2626"/>
-    <text x="1715" y="40">边界/未接入</text>
+  <!-- 边界之外：可选扩展 / 外部依赖 -->
+  <rect x="330" y="96" width="940" height="86" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="7 5"/>
+  <text x="352" y="120" font-size="13" font-weight="700" fill="#334155">DSH 单 agent 边界之外（不纳入本图六层）</text>
+  <text x="352" y="143" font-size="11.2" fill="#475569">可选扩展（插件）：Team / Subagent / Workflow · Ralph —— 不属于单 agent 核心层</text>
+  <text x="352" y="165" font-size="11.2" fill="#475569">外部依赖：模型 provider、文件 / 进程 / 沙箱等执行面 —— 经宿主 capability seam 接入</text>
+
+  <!-- DSH 单 agent 边界 -->
+  <rect x="330" y="200" width="940" height="1060" rx="18" fill="#ffffff" stroke="#0f172a" stroke-width="2.4"/>
+  <text x="360" y="224" font-size="12.5" font-weight="700" fill="#0f172a">DSH 单 agent 边界（框内六层 = 单 agent 组成）</text>
+
+  <!-- Layer 1 -->
+  <rect x="360" y="236" width="720" height="116" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="384" y="264" font-size="14.5" font-weight="700" fill="#1e3a8a">① 定义层（Declare）</text>
+  <text x="384" y="288" font-size="11.2" fill="#1e3a8a">职责：定义单个 agent 是什么：预设、人格、模型路由、创建档位与工具可见范围。</text>
+  <text x="384" y="311" font-size="11.2" fill="#1e3a8a">契约：创建时绑定定义；编辑只影响之后创建的 agent，不改活实例。</text>
+  <text x="384" y="334" font-size="10.5" fill="#64748b">层内示例（仅示例，不成块）：preset · persona · model route · spawn mode · tool filter</text>
+
+  <!-- Layer 2 -->
+  <rect x="360" y="394" width="720" height="116" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+  <text x="384" y="422" font-size="14.5" font-weight="700" fill="#92400e">② 运行循环层（Agent Loop）</text>
+  <text x="384" y="446" font-size="11.2" fill="#78350f">职责：持有 agent 活实例与会话身份，推进 turn / step / round 工作循环并产生事件。</text>
+  <text x="384" y="469" font-size="11.2" fill="#78350f">契约：接收外部输入 / 恢复；产出执行结果与 durable 事件。</text>
+  <text x="384" y="492" font-size="10.5" fill="#64748b">层内示例（仅示例，不成块）：Agent 实例 · Session · turn / step / round · session / agent / capability 事件</text>
+
+  <!-- Layer 3 -->
+  <rect x="360" y="552" width="720" height="116" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <text x="384" y="580" font-size="14.5" font-weight="700" fill="#065f46">③ 上下文层（Context）</text>
+  <text x="384" y="604" font-size="11.2" fill="#047857">职责：组装模型可见上下文：系统提示、注入内容、历史与压缩、goal / plan 引导。</text>
+  <text x="384" y="627" font-size="11.2" fill="#047857">契约：向上提供模型可见上下文；durable 注入 / 摘要写入会话事实。</text>
+  <text x="384" y="650" font-size="10.5" fill="#64748b">层内示例（仅示例，不成块）：system prompt 组装 · context 注入 · compaction · goal · plan</text>
+
+  <!-- Layer 4 -->
+  <rect x="360" y="710" width="720" height="116" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+  <text x="384" y="738" font-size="14.5" font-weight="700" fill="#4c1d95">④ 会话事实层（Session Facts）</text>
+  <text x="384" y="762" font-size="11.2" fill="#5b21b6">职责：持久化 append-only 会话事件，提供回放、投影、恢复与格式迁移。</text>
+  <text x="384" y="785" font-size="11.2" fill="#5b21b6">契约：唯一上下文事实源；接收事件追加，输出 replay / projection / resume。</text>
+  <text x="384" y="808" font-size="10.5" fill="#64748b">层内示例（仅示例，不成块）：SessionEvent 日志 · projection · JSONL 存储 / 版本迁移 / checkpoint</text>
+
+  <!-- Layer 5 -->
+  <rect x="360" y="868" width="720" height="116" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6"/>
+  <text x="384" y="896" font-size="14.5" font-weight="700" fill="#312e81">⑤ 能力层（Capability）</text>
+  <text x="384" y="920" font-size="11.2" fill="#3730a3">职责：声明并执行模型可调用工具与程序性知识，实施执行策略与循环卫生。</text>
+  <text x="384" y="943" font-size="11.2" fill="#3730a3">契约：向模型暴露工具 schema；接收调用并返回 canonical / 缺失结果；经宿主 seam 执行。</text>
+  <text x="384" y="966" font-size="10.5" fill="#64748b">层内示例（仅示例，不成块）：ToolRegistry · 工具执行管线 · Skill · Guard</text>
+
+  <!-- Layer 6 -->
+  <rect x="360" y="1026" width="720" height="116" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="384" y="1054" font-size="14.5" font-weight="700" fill="#0f172a">⑥ 宿主平台层（Host Platform）</text>
+  <text x="384" y="1078" font-size="11.2" fill="#334155">职责：插件化装载与运行底座：插件、profile / bundle / patch、服务注入与可替换能力 seam。</text>
+  <text x="384" y="1101" font-size="11.2" fill="#334155">契约：向上方 1–5 层提供插件生命周期、ctx 服务、事件总线与能力 seam（模型 / 文件 / 进程 / 沙箱）。</text>
+  <text x="384" y="1124" font-size="10.5" fill="#64748b">层内示例（仅示例，不成块）：Cordis 插件 · profile / bundle / patch · capability seam</text>
+
+  <!-- 层间主链：依赖方向 + 跨层数据 -->
+  <g stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#dsh-layer-arrow)">
+    <line x1="720" y1="352" x2="720" y2="390"/>
+    <line x1="720" y1="668" x2="720" y2="706" marker-start="url(#dsh-layer-arrow)"/>
+    <line x1="720" y1="984" x2="720" y2="1022"/>
+  </g>
+  <line x1="720" y1="510" x2="720" y2="548" stroke="#475569" stroke-width="1.8" marker-start="url(#dsh-layer-arrow)" marker-end="url(#dsh-layer-arrow)"/>
+  <g font-size="11" fill="#334155">
+    <text x="736" y="378">定义绑定（创建时）</text>
+    <text x="736" y="536">上下文请求 ⇄ 模型可见上下文（system / 历史 / 工具 schema）</text>
+    <text x="736" y="694">读历史 / 投影 ⇄ 写 durable 注入 / 压缩摘要</text>
+    <text x="736" y="1010">经宿主 capability seam 执行（模型请求、文件 / 进程 / 沙箱）</text>
   </g>
 
-  <!-- Definition layer -->
-  <rect x="30" y="90" width="1740" height="250" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="50" y="118" font-size="15" font-weight="700" fill="#334155">定义层（declare）— DSH 个人框架定义【文档证据·DSH】</text>
-  <text x="50" y="138" font-size="11.5" fill="#64748b">session 创建时绑定；编辑只影响之后创建的 Agent；活着的 Agent 组合保持不变（文档转述）</text>
-
-  <g>
-    <rect x="48" y="150" width="252" height="174" rx="10" fill="#eff6ff" stroke="#2563eb"/>
-    <text x="62" y="172" font-size="12.5" font-weight="700" fill="#1e3a8a">agent preset</text>
-    <text x="62" y="193" font-size="11" fill="#1e3a8a">Cordis YAML 子插件：tools /</text>
-    <text x="62" y="210" font-size="11" fill="#1e3a8a">prompt section / skill 等</text>
-    <text x="62" y="232" font-size="11" fill="#1e3a8a">session 选一个 preset</text>
-    <text x="62" y="250" font-size="11" fill="#b91c1c">编辑只影响新 Agent</text>
-    <text x="62" y="268" font-size="11" fill="#1e3a8a">revision 保留；恢复用当前定义</text>
-    <text x="62" y="290" font-size="10.5" fill="#64748b">无内置写回 GUI/API（bundle patch）</text>
-
-    <rect x="316" y="150" width="222" height="174" rx="10" fill="#eff6ff" stroke="#2563eb"/>
-    <text x="330" y="172" font-size="12.5" font-weight="700" fill="#1e3a8a">persona</text>
-    <text x="330" y="193" font-size="11" fill="#1e3a8a">可组合人格 / 角色提示</text>
-    <text x="330" y="211" font-size="11" fill="#1e3a8a">属于 preset 子插件之一</text>
-    <text x="330" y="233" font-size="11" fill="#1e3a8a">per-agent shadowing</text>
-    <text x="330" y="251" font-size="11" fill="#1e3a8a">覆盖同名全局项</text>
-
-    <rect x="554" y="150" width="246" height="174" rx="10" fill="#eff6ff" stroke="#2563eb"/>
-    <text x="568" y="172" font-size="12.5" font-weight="700" fill="#1e3a8a">model route</text>
-    <text x="568" y="193" font-size="11" fill="#1e3a8a">provider / model / reasoningEffort</text>
-    <text x="568" y="211" font-size="11" fill="#1e3a8a">创建 child Session 前解析</text>
-    <text x="568" y="233" font-size="11" fill="#b91c1c">model 在 Session 创建时固定</text>
-    <text x="568" y="251" font-size="11" fill="#1e3a8a">改 model 只影响下一次新 child</text>
-    <text x="568" y="273" font-size="10.5" fill="#64748b">选中后经 ctx.llm 适配器发请求</text>
-
-    <rect x="816" y="150" width="200" height="174" rx="10" fill="#eff6ff" stroke="#2563eb"/>
-    <text x="830" y="172" font-size="12.5" font-weight="700" fill="#1e3a8a">spawn mode</text>
-    <text x="830" y="193" font-size="11" fill="#1e3a8a">mechanical / standard</text>
-    <text x="830" y="211" font-size="11" fill="#1e3a8a">deep / creator</text>
-    <text x="830" y="233" font-size="11" fill="#1e3a8a">映射部署模型 / 预设</text>
-    <text x="830" y="251" font-size="11" fill="#1e3a8a">Pro 模型默认拒</text>
-    <text x="830" y="273" font-size="10.5" fill="#64748b">team-spec 中 mode 仅展示/审计</text>
-
-    <rect x="1032" y="150" width="214" height="174" rx="10" fill="#eff6ff" stroke="#2563eb"/>
-    <text x="1046" y="172" font-size="12.5" font-weight="700" fill="#1e3a8a">tool filter / restriction</text>
-    <text x="1046" y="193" font-size="11" fill="#1e3a8a">按 agent scope allow / deny</text>
-    <text x="1046" y="211" font-size="11" fill="#1e3a8a">被过滤工具：不在 prompt</text>
-    <text x="1046" y="229" font-size="11" fill="#1e3a8a">且拒绝执行，像不存在</text>
-    <text x="1046" y="251" font-size="11" fill="#1e3a8a">scope 内交集过滤后再注册</text>
-
-    <rect x="1262" y="150" width="258" height="174" rx="10" fill="#eff6ff" stroke="#2563eb"/>
-    <text x="1276" y="172" font-size="12.5" font-weight="700" fill="#1e3a8a">context 注入插件</text>
-    <text x="1276" y="193" font-size="11" fill="#1e3a8a">AGENTS.md / CLAUDE.md</text>
-    <text x="1276" y="211" font-size="11" fill="#1e3a8a">@file / 其他 session 快照 / 时间 / tmux</text>
-    <text x="1276" y="233" font-size="11" fill="#1e3a8a">durable：作为 user 消息进入历史</text>
-    <text x="1276" y="251" font-size="11" fill="#1e3a8a">可持久、replay、compact</text>
-    <text x="1276" y="273" font-size="10.5" fill="#64748b">默认只挂 agent-instructions</text>
-
-    <rect x="1536" y="150" width="216" height="174" rx="10" fill="#eff6ff" stroke="#2563eb"/>
-    <text x="1550" y="172" font-size="12.5" font-weight="700" fill="#1e3a8a">goal / plan / skill</text>
-    <text x="1550" y="193" font-size="11" fill="#1e3a8a">goal：active/paused/blocked/complete</text>
-    <text x="1550" y="211" font-size="11" fill="#1e3a8a">每次变更 durable goal/change</text>
-    <text x="1550" y="233" font-size="11" fill="#1e3a8a">plan mode：软引导，非沙箱</text>
-    <text x="1550" y="251" font-size="11" fill="#1e3a8a">Skill：SKILL.md，按需加载</text>
-    <text x="1550" y="273" font-size="10.5" fill="#64748b">均不是单 agent 的可执行 FSM</text>
+  <!-- 右侧层间契约旁路 -->
+  <g stroke="#475569" stroke-width="1.6" fill="none">
+    <path d="M 1080 900 L 1105 900 L 1105 610 L 1084 610" marker-end="url(#dsh-layer-arrow)"/>
+    <path d="M 1080 470 L 1155 470 L 1155 768 L 1084 768" marker-start="url(#dsh-layer-arrow)" marker-end="url(#dsh-layer-arrow)"/>
+    <path d="M 1080 495 L 1215 495 L 1215 926 L 1084 926" marker-start="url(#dsh-layer-arrow)" marker-end="url(#dsh-layer-arrow)"/>
+  </g>
+  <g font-size="10.2" fill="#334155" transform="rotate(-90)" text-anchor="middle">
+    <text x="-755" y="1124">工具 schema（模型可见）</text>
+    <text x="-620" y="1174">事件追加 ⇄ 恢复投影</text>
+    <text x="-710" y="1234">工具调用 ⇄ canonical 结果</text>
   </g>
 
-  <line x1="900" y1="342" x2="900" y2="366" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#dsh-arrowDash)"/>
-  <text x="914" y="360" font-size="11" fill="#6d28d9">定义在 Session 创建时绑定；编辑影响之后创建的 Agent</text>
-
-  <!-- Runtime layer -->
-  <rect x="30" y="372" width="1740" height="570" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="50" y="400" font-size="15" font-weight="700" fill="#334155">运行态层（runtime）— DSH 单 agent 运行时【文档证据·DSH】</text>
-  <text x="50" y="420" font-size="11.5" fill="#64748b">Agent 是活实例；Session 是持久日志；turn/step/round 是循环层次；事件分 session / agent / capability 三类</text>
-
-  <!-- Agent/session/events -->
-  <rect x="48" y="436" width="356" height="486" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
-  <text x="64" y="460" font-size="13.5" font-weight="700" fill="#065f46">身份 / 会话 / 事件</text>
-
-  <rect x="64" y="474" width="324" height="112" rx="9" fill="#ffffff" stroke="#6ee7b7"/>
-  <text x="78" y="495" font-size="12" font-weight="700" fill="#065f46">Agent（活实例，不是角色定义）</text>
-  <text x="78" y="514" font-size="11" fill="#047857">由 AgentLoop 创建；running / inactive</text>
-  <text x="78" y="532" font-size="11" fill="#047857">独立会话 + 工具权限；卸载或退役</text>
-  <text x="78" y="550" font-size="11" fill="#047857">agent scope：贡献 global 或属于本 scope</text>
-  <text x="78" y="568" font-size="11" fill="#047857">lineage（parentSession 等）只是数据</text>
-
-  <rect x="64" y="598" width="324" height="148" rx="9" fill="#ffffff" stroke="#6ee7b7"/>
-  <text x="78" y="619" font-size="12" font-weight="700" fill="#065f46">Session（持久、可恢复）</text>
-  <text x="78" y="638" font-size="11" fill="#047857">append-only SessionEvent 日志</text>
-  <text x="78" y="656" font-size="11" fill="#b91c1c">是模型上下文的唯一来源</text>
-  <text x="78" y="674" font-size="11" fill="#047857">create → run（多 turn）→ persist</text>
-  <text x="78" y="692" font-size="11" fill="#047857">→ resume / fork / export</text>
-  <text x="78" y="710" font-size="11" fill="#047857">JSONL 存储；版本与迁移链</text>
-  <text x="78" y="728" font-size="10.5" fill="#64748b">写打开先编码/校验/独占发布新代</text>
-
-  <rect x="64" y="758" width="324" height="148" rx="9" fill="#ffffff" stroke="#6ee7b7"/>
-  <text x="78" y="779" font-size="12" font-weight="700" fill="#065f46">事件三分 / projection</text>
-  <text x="78" y="798" font-size="11" fill="#047857">session event：durable 事实，可 replay</text>
-  <text x="78" y="816" font-size="11" fill="#047857">agent event：live 协调，不落日志</text>
-  <text x="78" y="834" font-size="11" fill="#047857">capability event：策略/适配器</text>
-  <text x="78" y="852" font-size="11" fill="#047857">session projection：折叠已提交事件</text>
-  <text x="78" y="870" font-size="11" fill="#047857">→ typed state（stateOf/snapshot）</text>
-  <text x="78" y="890" font-size="10.5" fill="#64748b">Team 的 roster/task 也是 session 投影</text>
-
-  <!-- Turn loop -->
-  <rect x="420" y="436" width="610" height="486" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
-  <text x="436" y="460" font-size="13.5" font-weight="700" fill="#0f172a">Turn 循环（turn → step → round）</text>
-
-  <rect x="436" y="474" width="578" height="100" rx="9" fill="#ffffff" stroke="#94a3b8"/>
-  <text x="450" y="495" font-size="12" font-weight="700" fill="#0f172a">turn：排空已接纳输入</text>
-  <text x="450" y="514" font-size="11" fill="#334155">开 turn → 认领输入 → 组装 prompt → 0..n step → agent/turn-stopping → 关 turn</text>
-  <text x="450" y="532" font-size="11" fill="#334155">durable turn/start / turn/end；模型与工具停下或终止策略介入后结束</text>
-  <text x="450" y="554" font-size="10.5" fill="#64748b">turn 内 0..n step；一个 turn 不等于一个 WorkflowRun</text>
-
-  <rect x="436" y="586" width="578" height="128" rx="9" fill="#ffffff" stroke="#94a3b8"/>
-  <text x="450" y="607" font-size="12" font-weight="700" fill="#0f172a">step：一次模型请求 + 它引发的工具执行</text>
-  <text x="450" y="627" font-size="11" fill="#334155">step/start → agent/request → llm/stream → assistant/message</text>
-  <text x="450" y="645" font-size="11" fill="#334155">→ tool/call* → tool/result* → step/end</text>
-  <text x="450" y="665" font-size="11" fill="#334155">系统提示词每步由 waterfall 组装（prompt sections + tool schemas）</text>
-  <text x="450" y="683" font-size="11" fill="#334155">工具调用走统一管线，结果按模型顺序回填</text>
-  <text x="450" y="703" font-size="10.5" fill="#64748b">agent/turn-stopping 是 serial 终点；agent event 不落日志</text>
-
-  <rect x="436" y="726" width="578" height="72" rx="9" fill="#ffffff" stroke="#94a3b8"/>
-  <text x="450" y="747" font-size="12" font-weight="700" fill="#0f172a">round：更外层策略迭代</text>
-  <text x="450" y="766" font-size="11" fill="#334155">goal round / Ralph round 等；包含一个 turn</text>
-  <text x="450" y="784" font-size="11" fill="#64748b">round 计数属于对应策略，不统计 session 内每个 turn</text>
-
-  <rect x="436" y="810" width="578" height="96" rx="9" fill="#ffffff" stroke="#6ee7b7"/>
-  <text x="450" y="831" font-size="12" font-weight="700" fill="#065f46">上下文（每步可见内容）</text>
-  <text x="450" y="850" font-size="11" fill="#047857">system prompt：prompt sections + tool schemas；只以 system/message 历史进模型</text>
-  <text x="450" y="868" font-size="11" fill="#047857">durable 注入：AGENTS.md / CLAUDE.md / @file / session 快照 / 时间 / tmux</text>
-  <text x="450" y="886" font-size="11" fill="#047857">自动/手动 compaction、工具输出裁剪、图片 offload、token 计量</text>
-
-  <!-- Capability panel -->
-  <rect x="1046" y="436" width="706" height="486" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
-  <text x="1062" y="460" font-size="13.5" font-weight="700" fill="#4c1d95">能力层：工具 / Skill / Guard / 记忆 / 通信</text>
-
-  <rect x="1062" y="474" width="674" height="164" rx="9" fill="#ffffff" stroke="#c4b5fd"/>
-  <text x="1076" y="495" font-size="12" font-weight="700" fill="#4c1d95">ToolRegistry / ToolDefinition（scoped registry）</text>
-  <text x="1076" y="514" font-size="11" fill="#5b21b6">模型可见 schema：name / description / parameters；canonical output + execute + 调度元数据 + presenter</text>
-  <text x="1076" y="532" font-size="11" fill="#5b21b6">管线：tools/pre-execute → execute → tools/post-execute → tool/result</text>
-  <text x="1076" y="550" font-size="11" fill="#5b21b6">执行模式分类：barrier / 有界滚动并发池；仅 isConcurrencySafe=true 显式并行</text>
-  <text x="1076" y="568" font-size="11" fill="#5b21b6">结果按模型顺序回填；失败也记录 missing tool result</text>
-  <text x="1076" y="588" font-size="11" fill="#5b21b6">工具过滤器 allow/deny 后：不在 prompt 且拒绝执行</text>
-  <text x="1076" y="610" font-size="10.5" fill="#64748b">ToolDefinition 注册 → 按 scope 可用 → 调用走管线 → presenter 可选</text>
-
-  <rect x="1062" y="650" width="674" height="96" rx="9" fill="#ffffff" stroke="#c4b5fd"/>
-  <text x="1076" y="671" font-size="12" font-weight="700" fill="#4c1d95">Skill / Guard</text>
-  <text x="1076" y="690" font-size="11" fill="#5b21b6">Skill：可复用程序性知识包（SKILL.md / &lt;name&gt;.md）；不是可执行代码、不是 session event</text>
-  <text x="1076" y="708" font-size="11" fill="#5b21b6">provider 注册 → 目录发现（project/user/custom/bundled）→ catalog → skill 工具按需加载</text>
-  <text x="1076" y="726" font-size="11" fill="#5b21b6">Guard：循环卫生策略（重复工具调用提醒、工具超时策略）；base bundle 插件可调可移除</text>
-
-  <rect x="1062" y="758" width="674" height="76" rx="9" fill="#ffffff" stroke="#c4b5fd"/>
-  <text x="1076" y="779" font-size="12" font-weight="700" fill="#4c1d95">记忆</text>
-  <text x="1076" y="798" font-size="11" fill="#5b21b6">单 agent 底座：SessionEvent 日志 + compaction + 注入的上下文文档</text>
-  <text x="1076" y="816" font-size="11" fill="#5b21b6">记忆卡 / trajectory / dispatch audit 属 Team 插件（team framework），不是单 agent 必然自带</text>
-
-  <rect x="1062" y="846" width="674" height="64" rx="9" fill="#ffffff" stroke="#c4b5fd"/>
-  <text x="1076" y="867" font-size="12" font-weight="700" fill="#4c1d95">通信边界</text>
-  <text x="1076" y="886" font-size="11" fill="#5b21b6">单 agent inbox / agent events；跨 agent 委托走 subagent seam（fresh/历史 seed/外部 ACP/Codex/Claude Code/DSH SDK）</text>
-  <text x="1076" y="904" font-size="11" fill="#5b21b6">Team send_message 压入目标 inbox（接受≠已处理，运行中在 step 边界收到）；无跨 session 全局 run 注册表</text>
-
-  <!-- Chorus adapter -->
-  <line x1="900" y1="946" x2="900" y2="976" stroke="#b45309" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#dsh-arrowDash)"/>
-  <text x="914" y="970" font-size="11" fill="#b45309">Chorus 只经过 SDK 单轮入口，DSH 内部工具/事件/记忆 API 未暴露给 Chorus</text>
-
-  <rect x="30" y="982" width="1740" height="384" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="50" y="1010" font-size="15" font-weight="700" fill="#334155">Chorus 的 DSH 接入实际边界（已确认·代码：src/runtime/、src/daemon/commands/）</text>
-
-  <rect x="48" y="1026" width="560" height="322" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
-  <text x="64" y="1050" font-size="13" font-weight="700" fill="#92400e">DshRuntime（启动 / 单轮 / 关闭）</text>
-  <g font-size="11" fill="#78350f">
-    <text x="64" y="1072">· 动态 import @deepseek-ai/dsh-sdk-client 的 DeepSeekHarness</text>
-    <text x="64" y="1090">· profile=sdk；provider=deepseek-official；model=deepseek-v4-flash</text>
-    <text x="64" y="1108">· maxTokens=4096；dshHome=.chorus/runtime/dsh-home</text>
-    <text x="64" y="1126">· 强制 DSH_PERMISSION_MODE=read-only（覆盖宿主危险模式）</text>
-    <text x="64" y="1144">· Electron 宿主追加 ELECTRON_RUN_AS_NODE=1</text>
-    <text x="64" y="1162">· key 从 env / .env 解析，不打印/不落日志，错误 redactSecrets</text>
-    <text x="64" y="1180">· runLeadTurn(prompt)：读 .chorus/runtime/&lt;session&gt;.json</text>
-    <text x="64" y="1198">  （chorus/lead-session/v1）取 sessionId</text>
-    <text x="64" y="1216">· 有 id：resumeSession(savedId) + session.run(prompt)</text>
-    <text x="64" y="1234">· 失败/无 id：harness.run(prompt)，resumed=false + reason</text>
-    <text x="64" y="1252">· 返回 finalResponse / finishReason / sessionId / durationMs /</text>
-    <text x="64" y="1270">  events 数 / notifications 数 / resumed / resumeReason</text>
-    <text x="64" y="1288">· 超时/错误分类；timeout 关闭 runtime；close() 幂等</text>
-    <text x="64" y="1310" fill="#b91c1c">· 不消费 DSH SessionEvent 流；只记 events/notifications 数量</text>
-    <text x="64" y="1328" fill="#b91c1c">· 无审批 answerer；不直接调用 DSH 工具/上下文/记忆 API</text>
+  <!-- 宿主平台层作为底座：向上方 1–5 层提供依赖 -->
+  <g stroke="#475569" stroke-width="1.5" fill="none">
+    <path d="M 360 1068 L 346 1068 L 346 294"/>
+    <path d="M 346 294 L 354 294" marker-end="url(#dsh-layer-arrow)"/>
+    <path d="M 346 452 L 354 452" marker-end="url(#dsh-layer-arrow)"/>
+    <path d="M 346 610 L 354 610" marker-end="url(#dsh-layer-arrow)"/>
+    <path d="M 346 768 L 354 768" marker-end="url(#dsh-layer-arrow)"/>
+    <path d="M 346 926 L 354 926" marker-end="url(#dsh-layer-arrow)"/>
   </g>
 
-  <rect x="628" y="1026" width="520" height="322" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
-  <text x="644" y="1050" font-size="13" font-weight="700" fill="#92400e">RolePool / createRoleSession / 单 worker 切片</text>
-  <g font-size="11" fill="#78350f">
-    <text x="644" y="1072">· 冻结 roster（docs/migration/dsh-transition-2026-11-18）：6 角色</text>
-    <text x="644" y="1090">· manifest 校验 roster sha256；只读，不写回冻结包</text>
-    <text x="644" y="1108">· 每角色独立 runtime + .chorus/runtime/&lt;role&gt;-session.json</text>
-    <text x="644" y="1126">· RolePool：get / create / list / close；同角色复用</text>
-    <text x="644" y="1144">· 底座不接 UI / 派发；不自动启动 harness</text>
-    <text x="644" y="1162">· runSlice：快 leader → 可选慢 leader → 单 worker</text>
-    <text x="644" y="1180">· 各自独立 runtime / session；finally 全部 close</text>
-    <text x="644" y="1198">· slice-events.jsonl：append-only 阶段事件</text>
-    <text x="644" y="1216">· 失败/空结果/事件写失败 → fail，不伪造 completed</text>
-    <text x="644" y="1234">· 备选 OpenAiCompatRuntime：纯 Chat Completions</text>
-    <text x="644" y="1252">  消息 JSON（chorus/openai-session/v1），截最后 24 条</text>
-    <text x="644" y="1270">  无 tools；maxTokens 默认 1024</text>
-    <text x="644" y="1292" fill="#b91c1c">· 多个 runtime 之间没有 agent 间消息通道</text>
-    <text x="644" y="1310" fill="#b91c1c">· 编排靠 runSlice 串行函数调用，不是 DSH Team</text>
+  <!-- 边界外：Chorus 适配层 -->
+  <rect x="30" y="300" width="270" height="430" rx="14" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
+  <text x="48" y="328" font-size="14" font-weight="700" fill="#92400e">Chorus DshRuntime 适配层</text>
+  <text x="48" y="346" font-size="11" fill="#92400e">（位于 DSH 边界之外）</text>
+
+  <text x="48" y="378" font-size="12" font-weight="700" fill="#1d4ed8">跨边界使用</text>
+  <g font-size="10.7" fill="#1e3a8a">
+    <text x="48" y="400">→ 单轮 prompt 文本</text>
+    <text x="48" y="418">→ 已保存的会话标识（恢复）</text>
+    <text x="48" y="436">→ 只读权限约束（环境）</text>
+    <text x="48" y="454">← 最终回复 / 结束原因</text>
+    <text x="48" y="472">← 会话标识</text>
+    <text x="48" y="490">← 事件数 / 通知数</text>
   </g>
 
-  <rect x="1164" y="1026" width="588" height="322" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
-  <text x="1180" y="1050" font-size="13" font-weight="700" fill="#b91c1c">Chorus 实际用到 vs 未接入</text>
-  <text x="1180" y="1074" font-size="12" font-weight="700" fill="#991b1b">已接入（代码）</text>
-  <g font-size="11" fill="#7f1d1d">
-    <text x="1180" y="1094">· 单 prompt 字符串进 → finalResponse 出；sessionId 持久恢复</text>
-    <text x="1180" y="1112">· 上下文包文本拼成 prompt 前缀：</text>
-    <text x="1180" y="1130">  buildRoleContextPacket / buildTeamContextPacket（sha256）</text>
-    <text x="1180" y="1148">· 只读权限 + 密钥脱敏 + 子进程 close 回收</text>
-    <text x="1180" y="1166">· 错误分类：timeout/auth/protocol/runtime-exit/dependency 等</text>
+  <text x="48" y="524" font-size="12" font-weight="700" fill="#b91c1c">未跨边界使用</text>
+  <g font-size="10.7" fill="#7f1d1d">
+    <text x="48" y="546">· 工具注册 / 调用 / 审批</text>
+    <text x="48" y="564">· 上下文注入 / 压缩 /</text>
+    <text x="48" y="582">  goal / plan / skill</text>
+    <text x="48" y="600">· 会话事件流（只记数量）</text>
+    <text x="48" y="618">· 记忆卡（仅拼进 prompt 文本）</text>
+    <text x="48" y="636">· Team / Subagent / 工作流</text>
+    <text x="48" y="654">· 多 worker 编排</text>
   </g>
-  <text x="1180" y="1190" font-size="12" font-weight="700" fill="#991b1b">未接入 / 边界</text>
-  <g font-size="11" fill="#7f1d1d">
-    <text x="1180" y="1210">· 不注册/不消费 DSH 工具；prompt 要求不得调用工具或改文件</text>
-    <text x="1180" y="1228">· 不导出 DSH SessionEvent 流；不读 projection</text>
-    <text x="1180" y="1246">· 不用 DSH context 注入 / compaction / goal / plan / skill</text>
-    <text x="1180" y="1264">· 记忆卡通过 prompt 前缀注入，不是 session 原生记忆</text>
-    <text x="1180" y="1282">· 无工具审批流；只读拦截后回复文本可能仍让命令 completed</text>
-    <text x="1180" y="1300">· model 在 Session 创建时固定；control 通信仍 BLOCKED</text>
-    <text x="1180" y="1322" fill="#64748b">· 不要把 probe / watcher 误当 agent 间 control 通信</text>
+  <text x="48" y="700" font-size="10.2" fill="#64748b">不展开适配层内部实现</text>
+
+  <g stroke="#b45309" stroke-width="1.9" fill="none">
+    <line x1="300" y1="445" x2="356" y2="445" marker-end="url(#dsh-boundary-arrow)"/>
+    <line x1="360" y1="485" x2="304" y2="485" marker-end="url(#dsh-boundary-arrow)"/>
   </g>
+  <text x="306" y="438" font-size="10" fill="#b45309">入</text>
+  <text x="306" y="502" font-size="10" fill="#b45309">出</text>
+
+  <!-- 边界内底部说明 -->
+  <text x="360" y="1192" font-size="11" fill="#64748b">框内只表达层、边界与跨层契约；框外为调用方适配、可选扩展与外部依赖。</text>
+  <text x="360" y="1214" font-size="11" fill="#64748b">层间箭头只表示依赖方向与跨层数据，不表示调用时序或内部实现。</text>
+
+  <!-- 图例 / 抽象约定 -->
+  <rect x="1300" y="84" width="470" height="1180" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="1320" y="118" font-size="18" font-weight="700" fill="#0f172a">图例 / 抽象约定</text>
+  <text x="1320" y="142" font-size="11" fill="#64748b">全图只画：层、边界、跨边界契约</text>
+
+  <text x="1320" y="176" font-size="12.5" font-weight="700" fill="#334155">层名与职责（框内六层，同一层级）</text>
+  <g font-size="12">
+    <text x="1320" y="204"><tspan font-weight="700" fill="#1e3a8a">① 定义层</tspan><tspan fill="#334155"> — 规定 agent 是什么</tspan></text>
+    <text x="1320" y="234"><tspan font-weight="700" fill="#92400e">② 运行循环层</tspan><tspan fill="#334155"> — 持有实例并推进工作循环</tspan></text>
+    <text x="1320" y="264"><tspan font-weight="700" fill="#065f46">③ 上下文层</tspan><tspan fill="#334155"> — 决定模型看到什么</tspan></text>
+    <text x="1320" y="294"><tspan font-weight="700" fill="#4c1d95">④ 会话事实层</tspan><tspan fill="#334155"> — 持久化事实与恢复</tspan></text>
+    <text x="1320" y="324"><tspan font-weight="700" fill="#312e81">⑤ 能力层</tspan><tspan fill="#334155"> — 工具/知识声明与执行</tspan></text>
+    <text x="1320" y="354"><tspan font-weight="700" fill="#0f172a">⑥ 宿主平台层</tspan><tspan fill="#334155"> — 插件、服务与能力 seam 底座</tspan></text>
+  </g>
+
+  <text x="1320" y="398" font-size="12.5" font-weight="700" fill="#334155">边界含义</text>
+  <g font-size="11.5" fill="#334155">
+    <text x="1320" y="424">实线外框 = DSH 单 agent 边界。</text>
+    <text x="1320" y="446">框内六层 = 单 agent 组成；框外 = 调用方适配、</text>
+    <text x="1320" y="468">可选扩展与外部依赖。</text>
+    <text x="1320" y="490">层间箭头 = 依赖方向 + 跨层契约数据，</text>
+    <text x="1320" y="512">不代表调用时序。</text>
+  </g>
+
+  <text x="1320" y="550" font-size="12.5" font-weight="700" fill="#334155">符号与颜色</text>
+  <g font-size="11.5" fill="#334155">
+    <text x="1320" y="576">实线箭头：层间依赖 / 跨层数据</text>
+    <text x="1320" y="598">双向箭头：双向契约</text>
+    <text x="1320" y="620">左侧橙色框：边界外 Chorus 适配层</text>
+    <text x="1320" y="642">顶部虚线框：边界外可选扩展 / 外部依赖</text>
+  </g>
+
+  <text x="1320" y="680" font-size="12.5" font-weight="700" fill="#334155">刻意不画</text>
+  <g font-size="11.5" fill="#7f1d1d">
+    <text x="1320" y="706">· 类名 / 函数名 / 方法名 / 字段名</text>
+    <text x="1320" y="728">· 调用时序、状态机转移、线程/进程模型</text>
+    <text x="1320" y="750">· 层内对象拆成独立块；类级概念只作示例</text>
+    <text x="1320" y="772">· 事件名清单、参数 schema、实现细节</text>
+    <text x="1320" y="794">· 把 Team / Subagent / Workflow 当单 agent 层</text>
+    <text x="1320" y="816">· Chorus 适配层内部实现</text>
+  </g>
+
+  <text x="1320" y="856" font-size="12.5" font-weight="700" fill="#334155">证据与边界</text>
+  <g font-size="11.5" fill="#64748b">
+    <text x="1320" y="882">DSH 六层：仓库内文档对外部 checkout 的转述</text>
+    <text x="1320" y="904">（文档证据，未在本工作区复核源码/运行）</text>
+    <text x="1320" y="926">Chorus 适配：src/runtime 已确认代码</text>
+    <text x="1320" y="948">Chorus 适配层只列跨边界使用 / 未使用，</text>
+    <text x="1320" y="970">其本地 prompt 拼接、session 文件与编排不展开。</text>
+  </g>
+
+  <line x1="1320" y1="998" x2="1750" y2="998" stroke="#e2e8f0"/>
+  <text x="1320" y="1024" font-size="11.5" font-weight="700" fill="#334155">一句话回答</text>
+  <text x="1320" y="1048" font-size="11.5" fill="#334155">DSH 单 agent = 定义 → 运行循环 → 上下文 → 会话事实</text>
+  <text x="1320" y="1070" font-size="11.5" fill="#334155">+ 能力层，五层都依赖宿主平台层；边界外是调用方</text>
+  <text x="1320" y="1092" font-size="11.5" fill="#334155">适配、可选团队/工作流扩展与外部模型/执行面。</text>
 </svg>
-
     </div>
-    <div class="fig-cap">图 2 · DSH 单 agent 框架（概念）与 Chorus 的 DSH 接入边界（代码）。DSH 文档转述所据 checkout 版本见文末证据索引；本工作区没有 <code>.refs/dsh</code>，未复核 DSH 源码或运行行为。</div>
+    <div class="fig-cap">图 2 · DSH 单 agent 的分层与边界。实线外框 = DSH 单 agent 边界；框外左侧为 Chorus DshRuntime 适配层，框外上方为可选扩展与外部依赖。层内类级概念仅作示例、不单独成块；层间箭头只表示依赖方向与跨层数据。图例见图右侧。</div>
   </div>
 </section>
 
@@ -919,60 +864,21 @@
 </section>
 
 <section class="report-section" id="dsh-notes">
-  <h2>DSH 单 agent 框架要点（文档证据）与 Chorus 接入边界</h2>
-  <div class="lead">本节保留原分析文档中 DSH 框架的独有梳理；DSH 本体均为 <span class="tag tag-doc">文档证据·DSH</span>，Chorus 接入为 <span class="tag tag-code">已确认·代码</span>。</div>
-  <div class="report-grid">
-    <div class="report-card">
-      <h3>对象与分层</h3>
-      <div class="flow">平台/装载：
-  Cordis plugin（service + 类型化事件 + 可逆副作用）
-  profile（有序 bundle + patch）/ bundle / patch / config row
-  capability seam（Service Definition + Provider + Consumer）
-
-个人框架 definition（declare）：
-  agent preset（Cordis YAML 子插件：tools/prompt section/skill 等）
-  persona（可组合人格/角色提示，按 agent scope shadowing）
-  model route（provider/model/reasoningEffort；Session 创建时固定）
-  spawn mode（mechanical / standard / deep / creator）
-  tool filter / restriction（按 scope allow/deny）
-  context 注入插件（AGENTS.md/CLAUDE.md、@file、其他 session 快照、时间、tmux）
-  goal、plan mode、skill catalog
-
-运行态（runtime）：
-  Agent（活实例；AgentLoop 创建；running/inactive）
-  Session（持久化可恢复对话上下文；append-only SessionEvent 是模型上下文唯一来源）
-  scope（全局或按 agent scope 注册；lineage 只是数据，不影响可见性）
-  turn → 0..n step；step = 一次模型请求 + 其引发的工具执行
-  event 三分：session event（durable）/ agent event（live）/ capability event
-
-历史（history）：
-  SessionEvent log（可 replay / projection）
-  团队插件侧另有 memory card / trajectory / dispatch audit（属 team framework）</div>
-      <p style="margin-top:8px;color:#64748b;">来源：<code>docs/research/agent-framework/dsh-harness-concepts.md</code> §1–§4；<code>docs/refs/dsh-capability-notes.md</code> C2/C3/C8。</p>
-    </div>
-    <div class="report-card">
-      <h3>一轮生命周期（turn / step / round）与持久化</h3>
-      <ul>
-        <li><b>turn</b>：一个 session 里一次「排空已接纳输入」的过程；开 turn → 认领输入 → 组装 prompt → 0..n step → <code>agent/turn-stopping</code> → 关 turn；durable <code>turn/start</code> / <code>turn/end</code>。</li>
-        <li><b>step</b>：一次模型请求 + 它引发的工具执行；<code>step/start</code> → <code>agent/request</code> → <code>llm/stream</code> → <code>assistant/message</code> → <code>tool/call*</code> → <code>tool/result*</code> → <code>step/end</code>。</li>
-        <li><b>round</b>：更外层策略迭代（如 goal round、Ralph round），包含一个 turn；不属于 session 内每个 turn 的计数。</li>
-        <li><b>事件三类</b>：session event 进 append-only 日志可 replay；agent event 是 live 协调扩展点不落日志；capability event 给 seam 挂策略/适配器。</li>
-        <li><b>工具调用管线</b>：<code>tools/pre-execute</code> → <code>execute</code> → <code>tools/post-execute</code> → <code>tool/result</code>；barrier / 有界滚动并发池、按模型顺序回填结果；失败也要记录 missing tool result；只有显式 <code>isConcurrencySafe=true</code> 才并行。</li>
-        <li><b>持久化</b>：JSONL session 存储、格式版本与迁移链、checkpoint；写打开先编码、校验、独占发布新代；已发布代路径不重命名/替换/删除。</li>
-      </ul>
-    </div>
-  </div>
+  <h2>DSH 单 agent 分层说明（对应图 2）</h2>
+  <div class="lead">只回答「由哪些层组成、边界在哪」。DSH 层均为 <span class="tag tag-doc">文档证据·DSH</span>；Chorus 适配为 <span class="tag tag-code">已确认·代码</span>。证据：<code>docs/research/agent-framework/dsh-harness-concepts.md</code> §1–§4、<code>docs/refs/dsh-capability-notes.md</code>；版本与边界见证据索引。</div>
 
   <div class="report-card">
-    <h3>上下文、工具、记忆、通信边界</h3>
+    <h3>六层：职责与对外契约</h3>
     <div class="table-wrap">
-      <table class="cmp mini" style="min-width:720px;">
-        <thead><tr><th>维度</th><th>DSH 单 agent 框架的做法</th><th>证据</th></tr></thead>
+      <table class="cmp mini" style="min-width:760px;">
+        <thead><tr><th>层</th><th>职责</th><th>对外契约（跨层 / 跨边界）</th><th>层内示例（仅示例，不成块）</th></tr></thead>
         <tbody>
-          <tr><td>上下文</td><td>每步请求前由 <code>ctx.systemPrompt</code> 组装 prompt section 与工具 schema（瀑布式 <code>system-prompt/assemble</code>）；prompt 只以 <code>system/message</code> 历史进入模型；context 注入插件把 AGENTS.md/CLAUDE.md、<code>@file</code>、其他 session 快照、时间、tmux 等作为 durable user 消息注入；有自动/手动 compaction、工具输出裁剪、图片 offload、token 计量；goal 是持久目标状态机，plan mode 是每 agent 记录型协作状态（软引导，不是沙箱）。</td><td><code>dsh-harness-concepts.md</code> §2.4；<code>dsh-capability-notes.md</code> C3</td></tr>
-          <tr><td>工具</td><td>scoped <code>ToolRegistry</code> 中的 <code>ToolDefinition</code>：模型可见 schema（name/description/parameters）+ canonical output + <code>execute</code> + 宿主调度元数据 + 可选 presenter；<code>schemas()</code> 只把 name/description/parameters 发给模型；工具过滤器 allow/deny 后，被过滤工具既不在 prompt 里也拒绝执行；Skill 是程序性知识包（<code>SKILL.md</code>），模型用 <code>skill</code> 工具按需加载，本身不是可执行代码/session event；Guard 提供重复工具调用提醒与超时策略。</td><td><code>dsh-harness-concepts.md</code> §2.3、§2.5；<code>dsh-capability-notes.md</code> C4</td></tr>
-          <tr><td>记忆</td><td>单 agent 的持久记忆底座是 Session 的 append-only <code>SessionEvent</code> 日志 + compaction + 注入的上下文文档；团队插件侧另有有界记忆卡（lead/human/self 权威）、结构化 trajectory、dispatch audit。<code>dsh-harness-concepts.md</code> 明确把 memory card 放在 team framework 下，不是单 agent 必然自带字段。</td><td><code>dsh-harness-concepts.md</code> §2.1、§3.2</td></tr>
-          <tr><td>通信边界</td><td>单 agent 内部通过 inbox / agent events 接收输入与打断；跨 agent 委托走 subagent seam（child 可以是进程内 fresh/历史 seed、进程外 ACP/Codex/Claude Code/DSH SDK，one-shot 或 continuable）；团队消息走 Team 插件的 <code>send_message</code> 压入目标 inbox（接受 ≠ 模型已处理，运行中目标在最近 step 边界收到）；没有跨 Session 全局 run 注册表；DSH 单 agent 框架没有正式可编辑 FSM，只有 turn/step/round + goal/plan/workflow 策略。</td><td><code>dsh-harness-concepts.md</code> §3.1、§3.2、§6；<code>dsh-capability-notes.md</code> C6</td></tr>
+          <tr><td>① 定义层<br><span style="font-weight:400;color:#64748b;">Declare</span></td><td>定义单个 agent 是什么：预设、人格、模型路由、创建档位与工具可见范围。</td><td>创建时绑定定义；编辑只影响之后创建的 agent，不改活实例。</td><td>preset、persona、model route、spawn mode、tool filter</td></tr>
+          <tr><td>② 运行循环层<br><span style="font-weight:400;color:#64748b;">Agent Loop</span></td><td>持有 agent 活实例与会话身份，推进 turn / step / round 工作循环并产生事件。</td><td>接收外部输入 / 恢复；产出执行结果与 durable 事件。</td><td>Agent 实例、Session、turn / step / round、session / agent / capability 事件</td></tr>
+          <tr><td>③ 上下文层<br><span style="font-weight:400;color:#64748b;">Context</span></td><td>组装模型可见上下文：系统提示、注入内容、历史与压缩、goal / plan 引导。</td><td>向上提供模型可见上下文；durable 注入 / 摘要写入会话事实。</td><td>system prompt 组装、context 注入、compaction、goal、plan</td></tr>
+          <tr><td>④ 会话事实层<br><span style="font-weight:400;color:#64748b;">Session Facts</span></td><td>持久化 append-only 会话事件，提供回放、投影、恢复与格式迁移。</td><td>唯一上下文事实源；接收事件追加，输出 replay / projection / resume。</td><td>SessionEvent 日志、projection、JSONL 存储 / 版本迁移 / checkpoint</td></tr>
+          <tr><td>⑤ 能力层<br><span style="font-weight:400;color:#64748b;">Capability</span></td><td>声明并执行模型可调用工具与程序性知识，实施执行策略与循环卫生。</td><td>向模型暴露工具 schema；接收调用并返回 canonical / 缺失结果；经宿主 seam 执行。</td><td>ToolRegistry、工具执行管线、Skill、Guard</td></tr>
+          <tr><td>⑥ 宿主平台层<br><span style="font-weight:400;color:#64748b;">Host Platform</span></td><td>插件化装载与运行底座：插件、profile / bundle / patch、服务注入与可替换能力 seam。</td><td>向上方 1–5 层提供插件生命周期、ctx 服务、事件总线与能力 seam（模型 / 文件 / 进程 / 沙箱）。</td><td>Cordis 插件、profile / bundle / patch、capability seam</td></tr>
         </tbody>
       </table>
     </div>
@@ -980,25 +886,24 @@
 
   <div class="report-grid">
     <div class="report-card">
-      <h3>可编辑性边界</h3>
+      <h3>边界在哪</h3>
       <ul>
-        <li>agent preset 定义会立即装载，但<b>编辑只影响之后创建的 Agent</b>，活着的 Agent 组合保持不变；session log 记 preset id，恢复时用该 id 的<b>当前</b>定义，缺失定义会被拒。</li>
-        <li>model 在 Session 创建时固定；改 model 只对下一次新 child Session 生效。</li>
-        <li>工具集/scope 在 Session 创建时固定；同一 session 内换工具集没有标准接口。</li>
-        <li>DSH 没有内置 preset 写回 API/GUI 编辑器；新增/改 preset 走 bundle patch + plugin manager（Creator mode 可在对话里写 bundle）。</li>
-        <li>DSH 没有「agent 个人工作流的正式 FSM」、没有统一的 team definition 权威对象；TeamSpec 只是导入/导出视图。</li>
+        <li><b>DSH 单 agent 边界（实线外框）</b>：框内六层构成一个 DSH 单 agent；框外是调用方适配、可选扩展与外部依赖。</li>
+        <li><b>边界外：可选扩展</b>：Team / Subagent / Workflow · Ralph 是 DSH 的插件扩展，不属于单 agent 核心层；团队记忆卡 / trajectory / dispatch audit 也归 Team 插件，不是单 agent 必然自带的层。</li>
+        <li><b>边界外：外部依赖</b>：模型 provider、文件 / 进程 / 沙箱等执行面经宿主 capability seam 接入，不单独算作单 agent 内层。</li>
+        <li><b>边界外：Chorus DshRuntime 适配层</b>：只通过单轮 prompt 文本、已保存的会话标识（恢复）与只读权限约束跨入，拿回最终回复、结束原因、会话标识、事件与通知计数；不展开内部实现。</li>
       </ul>
     </div>
     <div class="report-card">
-      <h3>Chorus 的 DSH 接入实际做了什么</h3>
-      <ul>
-        <li><b>启动与权限</b>：<code>DshRuntime.ensureHarness()</code> 动态 import <code>@deepseek-ai/dsh-sdk-client</code> 的 <code>DeepSeekHarness</code>；默认 <code>profile:'sdk'</code>、<code>provider:'deepseek-official'</code>、<code>model:'deepseek-v4-flash'</code>、<code>maxTokens:4096</code>、<code>dshHome:.chorus/runtime/dsh-home</code>。启动前解析 <code>DEEPSEEK_API_KEY</code>（不打印、不落日志、错误脱敏），只放进子进程 env；<code>sanitizeLeadRuntimeEnv()</code> 强制 <code>DSH_PERMISSION_MODE=read-only</code>；<code>getInfo()</code> 暴露 permission 审计字段。</li>
-        <li><b>单轮执行与恢复</b>：<code>runLeadTurn(prompt, options?)</code> → <code>ensureHarness()</code> → 读 <code>chorus/lead-session/v1</code> 的 sessionId → 有 saved session 且支持 <code>resumeSession</code> 时先 resume 再 <code>session.run(prompt)</code>；resume 失败 fallback <code>harness.run(prompt)</code> 并记录脱敏原因；超时/内部 <code>DshRuntimeError</code> 不 fallback；成功才原子写 session 文件。返回 <code>{finalResponse, finishReason, sessionId, durationMs, events(个数), notifications(个数), resumed, resumeReason}</code>。</li>
-        <li><b>上下文注入方式</b>：<code>buildRoleContextPacket()</code> 读 AGENTS.md 摘要、角色 manifest、角色记忆卡（≤30k 字符）、plan/decisions 尾部 2000 字，拼文本并返回 sha256；<code>buildTeamContextPacket()</code> 读全队记忆卡原文与当前角色 session 文件（≤12k）。<code>runtime-slice.ts</code> 与 <code>task-orchestrator.ts</code> 把它们作为 <b>prompt 前缀</b> 拼进传给 <code>runLeadTurn(prompt)</code> 的字符串，不是结构化 system/user 消息，也没用 DSH context 插件或 <code>agent.inject()</code>。</li>
-        <li><b>角色与会话</b>：<code>RolePool</code>/<code>createRoleSession()</code> 从冻结 roster 读 6 角色，每角色独立 runtime 与 <code>.chorus/runtime/&lt;role&gt;-session.json</code>；<code>runSlice()</code> 快 leader → 可选慢 leader → 单 worker，每次各自 close，事件写 <code>slice-events.jsonl</code>；另有 <code>OpenAiCompatRuntime</code>（纯 OpenAI-compatible，无 tools，保存消息列表并截取最后 24 条）。</li>
-        <li><b>没有接入的 DSH 能力</b>：没有注册/调用 DSH 工具、没有消费 DSH <code>SessionEvent</code> 事件流（只记 SDK 返回数量）、没有用 DSH 的 context 注入/compaction/goal/plan/skill/team 能力；没有把记忆卡注入 DSH session（只是拼进 prompt）；没有审批 answerer；只读模式下工具被拦截时模型回复文本可能仍让命令状态为 <code>completed</code>，调用方需按文本判断；没有多 worker 编排/工具审批流。</li>
-      </ul>
+      <h3>Chorus 适配层跨边界用了什么 / 没用什么</h3>
+      <p><b>用了：</b>单轮 prompt 文本；已保存的会话标识（恢复）；只读权限约束；最终回复、结束原因、会话标识、事件与通知计数（恢复标记由适配层记录）。</p>
+      <p><b>没用：</b>工具注册 / 调用 / 审批；上下文注入 / 压缩 / goal / plan / skill；会话事件流（只记数量）；记忆卡（仅在 prompt 前缀文本里）；Team / Subagent / 工作流；多 worker 编排。</p>
+      <p style="color:#64748b;">适配层内部如何拼上下文包、如何保存角色 session 文件、如何编排 slice，均不在本图展开。</p>
     </div>
+  </div>
+
+  <div class="note-box">
+    <b>读法与抽象约定：</b>全图统一到「层 / 边界 / 跨边界契约」一个抽象层级；层内类级概念只作示例，不单独成块；层间箭头只表示依赖方向与跨层数据，不表示调用时序。证据为仓库内文档对外部 DSH checkout 的转述（版本见证据索引），当前工作区未复核 DSH 源码或运行行为。
   </div>
 </section>
 
