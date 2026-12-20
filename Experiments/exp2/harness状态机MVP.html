@@ -337,7 +337,7 @@
     <h3>五条结论（按评审修订后）</h3>
     <ol>
       <li><span class="tag tag-code">已确认·代码</span><b>exp2 有一套可运行的单进程、单事件循环 L0 生命壳</b>：5 状态 <code>Kernel</code>、两分区 <code>Scheduler</code>、上下文/工具/模型/观测外围，以及 watcher bark 与迟到 TCRR 打断重发机制；源码在 <code>Experiments/exp2/script/</code>，入口在 <code>main.ts</code> 的 6 个场景函数。图 1 是组件/状态转移/确认缺陷级。</li>
-      <li><span class="tag tag-code">已确认·代码</span><b>exp2 没有完整的单 agent 框架层</b>；当前工作区另有最小 <code>AgentSpec</code> + <code>MessageBus</code>/<code>AgentSession</code> 实验增量（<code>agent-spec.ts</code>、<code>communication.ts</code>、<code>multi-agent-demo.ts</code>，已确认存在于当前工作区且被 git 跟踪，见 <code>#exp2-increment</code>）。它仍是单进程、内存态、每回合新建 Kernel 的实验封装；没有完整 RoleSpec/PersonalFrameworkDefinition、AgentIdentity + Generation、Session 持久化、WorkflowDefinition/WorkflowRun、记忆卡、必读清单、工具绑定/审批。</li>
+      <li><span class="tag tag-code">已确认·代码</span><b>exp2 没有完整的单 agent 框架层</b>；当前工作区另有最小 <code>AgentSpec</code> + <code>MessageBus</code>/<code>AgentSession</code> 实验增量（<code>agent-spec.ts</code>、<code>communication.ts</code>、<code>multi-agent-demo.ts</code>，当前工作区被 git 跟踪（分支 <code>trae/agent-148b5606424185cd</code>，引入 <code>ef72465</code>，在 <code>5ef202a</code> 中存在），见 <code>#exp2-increment</code>）。它仍是单进程、内存态、每回合新建 Kernel 的实验封装；没有完整 RoleSpec/PersonalFrameworkDefinition、AgentIdentity + Generation、Session 持久化、WorkflowDefinition/WorkflowRun、记忆卡、必读清单、工具绑定/审批。</li>
       <li><span class="tag tag-code">已确认·代码</span> + <span class="tag tag-guess">推断·未验证</span><b>生命壳本身仍是 MVP</b>：状态机/队列/投递三态可读且结构清楚，但保留 16 项可证缺口；最小 AgentSpec/通信增量没有修改 Kernel/Scheduler，因此这些缺口仍在。真实 API 场景未复跑，不宣称其独立验证通过。</li>
       <li><span class="tag tag-doc">文档转述·DSH</span> + <span class="tag tag-frame">分析框架</span><b>DSH 侧是仓库文档描述的个人框架</b>，不是官方统一六层图：文档 §0 用两层 / D-R-H 三层 / 两轴，§6.5 明确没有统一「agent 框架图」数据源；本页图 2 的六层是整理者按文档章节重组的分析框架，各层内容有文档依据，但分层与边界是范围选择。DSH 文档描述了 Agent 活实例、Session 持久日志、turn/step 循环、创建时绑定定义、能力管线、上下文注入/压缩、goal/plan 等机制；未复核外部 checkout 源码或运行行为。</li>
       <li><span class="tag tag-code">已确认·代码</span> + <span class="tag tag-doc">文档转述</span><b>Chorus 现有 DSH 接入是薄适配层</b>：<code>DshRuntime</code> 在外层 DSH 边界之外，通过 SDK 起子进程；逐轮输入单轮 prompt、已保存 sessionId（恢复）、超时，逐轮返回 finalResponse、finishReason、sessionId、events/notifications 计数；另有启动配置（profile/provider/model/maxTokens/dshHome/超时/API key env）、只读权限约束与 close 生命周期。适配层未调用/未消费 DSH 工具、结构化上下文注入/压缩/goal/plan/skill、会话事件流内容、Team/Subagent/Workflow；记忆卡/多 worker 编排是 Chorus 本地自建，不进入 DSH 边界。「DSH 本体能力」与「Chorus 实际用到的 DSH 能力」必须分开看。</li>
@@ -649,7 +649,7 @@
 
   <!-- 外层 DSH 宿主/产品边界 -->
   <rect x="300" y="150" width="1060" height="1140" rx="18" fill="#ffffff" stroke="#0f172a" stroke-width="2.4"/>
-  <text x="320" y="174" font-size="12.5" font-weight="700" fill="#0f172a">外层实线框：DSH 宿主/产品边界（所有内置/可选插件与共享底座都在框内；Chorus 适配层、外部服务在框外）</text>
+  <text x="320" y="174" font-size="12.5" font-weight="700" fill="#0f172a">外层实线框：DSH 宿主/产品边界（内置/可选插件与共享底座在框内；Chorus 适配层、远程外部服务 / 远程 provider 在框外）</text>
 
   <!-- Layer 1: D -->
   <rect x="330" y="190" width="720" height="108" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
@@ -680,7 +680,7 @@
   <rect x="338" y="644" width="660" height="112" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6"/>
   <text x="362" y="670" font-size="14" font-weight="700" fill="#312e81">⑤ 能力层（Capability：功能关注点）</text>
   <text x="362" y="694" font-size="10.5" fill="#3730a3">职责：声明并执行模型可调用工具与程序性知识，实施执行策略与循环卫生。</text>
-  <text x="362" y="717" font-size="10.5" fill="#3730a3">契约：向模型提供工具 schema；接收调用并返回规范 / 缺失结果；工具副作用经宿主可替换能力 seam 执行。</text>
+  <text x="362" y="717" font-size="10.5" fill="#3730a3">契约：向模型提供工具 schema；接收调用并返回规范 / 缺失结果；工具在宿主内执行，外部副作用经可替换能力 seam。</text>
   <text x="362" y="740" font-size="9.6" fill="#64748b">层内示例：工具声明与执行管线 · 按需加载知识包 · 循环卫生策略（专名仅示例，不单独成块）。</text>
 
   <!-- Layer 4: H -->
@@ -695,7 +695,7 @@
   <text x="354" y="1026" font-size="14" font-weight="700" fill="#0f172a">⑥ 宿主平台层（Host Platform：all-plugin 共享底座）</text>
   <text x="354" y="1050" font-size="10.7" fill="#334155">职责：插件化装载与运行底座：配置分层、服务注入、可替换能力 seam；是跨 agent / 团队共享底座。</text>
   <text x="354" y="1073" font-size="10.7" fill="#334155">契约：为框内各层与扩展插件提供插件生命周期、服务/事件总线、模型适配与可替换能力 seam（provider 可本地或远程）。</text>
-  <text x="354" y="1096" font-size="9.8" fill="#64748b">层内示例：插件装载 · 配置分层 · 服务注入 · 能力 seam；AgentLoop / 工具注册 / 会话日志 / Team 本身都是插件。</text>
+  <text x="354" y="1096" font-size="9.8" fill="#64748b">层内示例：插件装载 · 配置分层 · 服务注入 · 能力 seam；运行循环 / 工具注册 / 会话日志 / 团队插件等本身都是插件。</text>
 
   <!-- Range choice box: inside DSH outer boundary, outside single-agent core -->
   <rect x="1080" y="190" width="260" height="660" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="1.6" stroke-dasharray="7 5"/>
@@ -743,10 +743,26 @@
     <text x="-565" y="1056">工具调用 ⇄ 规范 / 缺失结果</text>
   </g>
 
+  <!-- 新增：②→⑥ 模型适配 seam、⑤→⑥ 能力 seam、⑥→核心依赖边 -->
+  <g stroke="#475569" stroke-width="1.5" fill="none">
+    <path d="M 998 390 L 1072 390 L 1072 1050 L 1054 1050" marker-end="url(#dsh-layer-arrow)"/>
+    <path d="M 998 740 L 1060 740 L 1060 1090 L 1054 1090" marker-end="url(#dsh-layer-arrow)"/>
+    <path d="M 330 1110 L 310 1110 L 310 805 L 322 800" marker-end="url(#dsh-layer-arrow)"/>
+  </g>
+  <g font-size="9.6" fill="#334155">
+    <text x="1090" y="878" font-size="10.2" font-weight="700">跨层契约旁路（补充）</text>
+    <text x="1090" y="898">②→⑥ 模型请求经模型适配 seam</text>
+    <text x="1090" y="914">  → 外部模型 provider（模型路由在①）</text>
+    <text x="1090" y="934">⑤→⑥ 工具宿主内执行；外部副作用</text>
+    <text x="1090" y="950">  经可替换能力 seam</text>
+    <text x="1090" y="970">⑥→②③⑤ 宿主底座依赖：插件生命周期 /</text>
+    <text x="1090" y="986">  服务 / 事件总线 / seam</text>
+  </g>
+
   <!-- 外层边界内底部说明 -->
   <g font-size="10.4" fill="#475569">
     <text x="330" y="1170">all-plugin：各层实现本身都是插件（模型适配器、工具注册、会话日志、agent loop、Team 等）；边界不按“是否插件”划分，而按职责与范围选择。</text>
-    <text x="330" y="1196">外部关系：Chorus DshRuntime 在外层 DSH 边界之外；模型 provider 是外部服务（运行循环经宿主模型适配 seam 请求）；fs/subprocess/sandbox 等 capability provider 可本地或远程。</text>
+    <text x="330" y="1196">外部关系：Chorus DshRuntime、远程外部服务 / 远程 provider 在外层边界之外；模型 provider 为外部服务（运行循环经宿主模型适配 seam 请求）；fs/subprocess/sandbox 等 capability provider 可本地（宿主内）或远程（框外）。</text>
     <text x="330" y="1222">箭头只表示依赖 / 契约数据，不表示调用顺序；层内示例仅作说明、不单独成块；round 属 goal/Ralph 外层策略，不入运行循环核心。</text>
     <text x="330" y="1248">六层是整理者按 DSH 文档章节重组的分析框架，不是 DSH 官方统一框架图；D 声明 / R 运行 / H 历史不能互相冒充（文档 §0 读法）。</text>
   </g>
@@ -834,8 +850,8 @@
 
   <text x="1410" y="526" font-size="12" font-weight="700" fill="#334155">边界含义</text>
   <g font-size="10.9" fill="#334155">
-    <text x="1410" y="550">· 外层实线框 = DSH 宿主/产品边界：所有插件与</text>
-    <text x="1410" y="571">  共享底座在内；Chorus 适配层、外部服务在外。</text>
+    <text x="1410" y="550">· 外层实线框 = DSH 宿主/产品边界：内置/可选插件与</text>
+    <text x="1410" y="571">  共享底座在内；Chorus 适配层与远程服务 / provider 在外。</text>
     <text x="1410" y="592">· 内层虚线框 = 单 agent 核心范围（②③⑤）。</text>
     <text x="1410" y="613">· ① 是创建时声明输入；④H 与 ⑥ 宿主平台是</text>
     <text x="1410" y="634">  共享底座/事实源，单 agent 与 Team 共用。</text>
@@ -847,7 +863,7 @@
   <text x="1410" y="734" font-size="12" font-weight="700" fill="#334155">符号</text>
   <g font-size="10.9" fill="#334155">
     <text x="1410" y="758">实线箭头 = 依赖 / 契约数据；双向箭头 = 双向契约；</text>
-    <text x="1410" y="779">虚线框 = 分析范围 / 共享边界；左侧橙框 = 外层</text>
+    <text x="1410" y="779">内层虚线框 = 单 agent 核心分析范围；左侧橙框 = 外层</text>
     <text x="1410" y="800">边界外的 Chorus 适配层；右侧橙框 = 范围选择。</text>
   </g>
 
@@ -880,29 +896,29 @@
   </g>
 </svg>
     </div>
-    <div class="fig-cap">图 2 · DSH 单 agent 分析分层与边界（v2，按独立评审修订）。外层实线框 = DSH 宿主/产品边界；内层虚线框 = 单 agent 核心分析范围（运行循环、上下文、能力）；定义层是创建时声明输入，会话事实层（H）与宿主平台层是共享底座/事实源，单 agent 与 Team 共用；Team/Subagent/Workflow 位于外层 DSH 边界内、单 agent 核心范围外（范围选择）；Chorus <code>DshRuntime</code> 在外层边界之外。图例见图右侧。</div>
+    <div class="fig-cap">图 2 · DSH 单 agent 分析分层与边界（v2，按独立评审修订）。外层实线框 = DSH 宿主/产品边界；内层虚线框 = 单 agent 核心分析范围（运行循环、上下文、能力）；定义层是创建时声明输入，会话事实层（H）与宿主平台层是共享底座/事实源，单 agent 与 Team 共用；Team/Subagent/Workflow 位于外层 DSH 边界内、单 agent 核心范围外（范围选择）；Chorus <code>DshRuntime</code> 在外层边界之外。图中另标出 ②→⑥ 模型适配 seam、⑤→⑥ 能力 seam、⑥→②③⑤ 宿主底座依赖边；旁路契约见右下图内列表与独立 HTML 图例。</div>
   </div>
 </section>
 
 <section class="report-section" id="cmp-table">
   <h2>逐项对比表：exp2 生命壳 vs DSH 单 agent 框架</h2>
-  <div class="lead"><b>先看层级与证据：</b>图 1 / exp2 是 L0 生命壳的组件、方法、状态转移与确认缺陷级（本仓库代码/数据）；图 2 / DSH 是整理者按文档章节重组的层、边界与契约级（文档转述，未复核源码/运行），且六层含 D 声明、R 运行、H 历史与共享底座，不是同一类运行组件。<b>本表不能逐格当作同类架构评分</b>：新增「层级/范围与可比性」列，把 DSH 单 agent 核心与边界外的 Team/Subagent/Workflow 分列，跨层或范围不同的维度标「不适用/仅部分可比」。</div>
+  <div class="lead"><b>先看层级与证据：</b>图 1 / exp2 是 L0 生命壳的组件、方法、状态转移与确认缺陷级（本仓库代码/数据）；图 2 / DSH 是整理者按文档章节重组的层、边界与契约级（文档转述，未复核源码/运行），且六层含 D 声明、R 运行、H 历史与共享底座，不是同一类运行组件。<b>本表不能逐格当作同类架构评分</b>：新增「层级/范围与可比性」列，把 DSH 单 agent 核心与「外层 DSH 边界内、单 agent 核心外」的 Team/Subagent/Workflow 分列，跨层或范围不同的维度标「不适用/仅部分可比」。</div>
   <div class="report-card">
     <div class="table-wrap">
       <table class="cmp" style="min-width:1360px;">
-        <thead><tr><th>对比项</th><th>层级 / 范围与可比性</th><th>exp2 现状 <span class="tag tag-code">代码</span></th><th>DSH 单 agent 核心 <span class="tag tag-doc">文档转述</span></th><th>DSH 边界外：多 agent / 编排 <span class="tag tag-doc">文档转述</span></th><th>Chorus DshRuntime 实际 <span class="tag tag-code">代码</span></th><th>结论 / 限制</th></tr></thead>
+        <thead><tr><th>对比项</th><th>层级 / 范围与可比性</th><th>exp2 现状 <span class="tag tag-code">代码</span></th><th>DSH 单 agent 核心 <span class="tag tag-doc">文档转述</span></th><th>DSH 外层边界内、单 agent 核心外：多 agent / 编排 <span class="tag tag-doc">文档转述</span></th><th>Chorus DshRuntime 实际 <span class="tag tag-code">代码</span></th><th>结论 / 限制</th></tr></thead>
         <tbody>
           <tr><td>职责定位</td><td>对象不同：L0 实验壳 vs 宿主级个人框架（文档描述）</td><td>最小 Harness MVP v2：5 状态 turn-level 内核 + 两分区事件队列 + 最小 AgentSpec/单进程通信实验；不负责角色持久化、验收、团队。</td><td>个人框架（文档 §0 读法）：身份/实例、工作循环、定义、上下文、能力；文档描述为宿主级运行时（未复核运行）。</td><td>Team / Subagent / Workflow·Ralph 属多 agent 委托与编排范围；与单 agent 核心分列。</td><td>Chorus 的 DSH 接入是只读单轮薄适配；另有 RolePool/slice 在 Chorus 本地做角色会话与串行编排。</td><td>范围/成熟度对照，不是同层能力评分；DSH 为文档级证据。</td></tr>
           <tr><td>入口 / 运行载体</td><td>基本可比；DSH 侧为文档级</td><td><code>Experiments/exp2/script/main.ts</code>；<code>node main.ts [1-6|名称]</code>；单进程、单线程事件循环；AgentSpec 在进程内装配。</td><td>all-plugin 宿主（文档 §1）：插件是扩展单元；profile/bundle/patch 选择插件树；agent loop 本身也是可替换插件（<code>dsh-capability-notes.md</code> C10）。</td><td>Workflow 是可选编排能力，文档明确不属于 agent loop（§3.4）；Team/Subagent 通过插件/seam 提供。</td><td><code>DshRuntime</code> 动态 import SDK 的 <code>DeepSeekHarness</code> 起 <code>profile=sdk</code> 子进程，<code>close()</code> 回收；<code>OpenAiCompatRuntime</code> 为无工具 HTTP 备选。</td><td>exp2 是场景脚本；DSH 是插件化宿主（文档）；Chorus 用 SDK 子进程。</td></tr>
-          <tr><td>角色 / 身份 / 创建</td><td>部分可比；定义与创建属 D/R 层差异</td><td>最小 <code>AgentSpec</code>（id/role/duty/seed/tools/model/entry/runtime）；<code>main.ts</code> 场景与 <code>AgentSession</code> 使用。无完整 RoleSpec/AgentIdentity/Generation/sessionId；多 agent demo 仅内存态。</td><td>Agent 是活实例（独立 session 与工具权限），由 AgentLoop 创建；Session 有 sessionId；preset/persona/model route 在创建时绑定（§2.1、§2.3）。</td><td>Team 的 spawn mode 与 spawn 时 tool_filter 属 Team 插件参数（§2.3 证据指向 tool-agent-team）；Team 把 session 升格为 Lead，管理 roster/task（§3.2）。</td><td><code>RolePool</code> 从冻结 roster 读 6 角色，每角色独立 <code>&lt;role&gt;-session.json</code>；<code>runSlice</code> 用独立 runtime 编排 lead/slow/worker；无角色定义编辑面。</td><td>exp2 有最小 spec，无完整定义/身份层；Chorus 角色是冻结 roster + 独立 session 文件；spawn mode/tool filter 归 Team 边界外。</td></tr>
+          <tr><td>角色 / 身份 / 创建</td><td>部分可比；定义与创建属 D/R 层差异</td><td>最小 <code>AgentSpec</code>（id/role/duty/seed/tools/model/entry/runtime）；<code>main.ts</code> 场景与 <code>AgentSession</code> 使用。无完整 RoleSpec/AgentIdentity/Generation/sessionId；多 agent demo 仅内存态。</td><td>Agent 是活实例（独立 session 与工具权限），由运行循环组件创建；Session 有 sessionId；preset/persona/model route 在创建时绑定（§2.1、§2.3）。</td><td>Team 的 spawn mode 与 spawn 时 tool_filter 属 Team 插件参数（§2.3 证据指向 tool-agent-team）；Team 把 session 升格为 Lead，管理 roster/task（§3.2）。</td><td><code>RolePool</code> 从冻结 roster 读 6 角色，每角色独立 <code>&lt;role&gt;-session.json</code>；<code>runSlice</code> 用独立 runtime 编排 lead/slow/worker；无角色定义编辑面。</td><td>exp2 有最小 spec，无完整定义/身份层；Chorus 角色是冻结 roster + 独立 session 文件；spawn mode/tool filter 归 Team 边界外。</td></tr>
           <tr><td>会话与持久化</td><td>基本可比；DSH 为文档级</td><td><code>ContextManager.messages</code> 只在内存；<code>AgentSession</code> 同样只在内存复用；无 sessionId/resume；只落 trace/runs/.raw 观测文件；<code>.raw</code> 每场景清空；trace 追加而 seq 重置。</td><td>Session 是持久化、可恢复的 LLM 对话上下文；append-only 会话事件日志是模型上下文唯一来源；create→run→persist→resume/fork，含格式版本/迁移/checkpoint（§2.1、§4）。</td><td>Team 状态写在 Lead Session 日志；会话事件列表含 team/member、team/task（§3.2、§4）——即 H 层事实由单 agent 与 Team 共用。</td><td>只把 DSH <code>sessionId</code> 写入 <code>.chorus/runtime/&lt;session&gt;.json</code>；下一轮先 restore/resume 再 run，失败 fallback 新 session 并记录 <code>resumed/resumeReason</code>。</td><td>exp2 无恢复；Chorus 只做 sessionId 级恢复；DSH 会话日志是完整事实源（文档描述）。</td></tr>
           <tr><td>运行循环 / 状态机</td><td><b>不适用同层对比</b>：显式 FSM vs 文档描述循环</td><td>显式 5 状态 <code>PENDING→REQUEST→WAIT→CALL/PROCESS→PENDING</code>；<code>Kernel.run()</code> 单循环；<code>round</code> = 请求数；<code>AgentSession</code> 每回合新建 Kernel；<code>PROCESS</code> 不判验收。</td><td>turn（排空输入）→ 0..n step（模型请求 + 工具执行）；文档 §6.1 明确没有正式个人工作流 FSM；没有可编辑状态集合/转换规则。</td><td>round 属 goal/Ralph 等外层策略迭代，不属于 session 核心循环（§2.2）；Ralph round 每个是一个 fresh child session（§3.4）。</td><td>不实现 DSH 的 turn/step；只发起一次 <code>runLeadTurn</code> 并读取 finishReason、events/notifications 数量；超时/错误处理见 Chorus 代码。</td><td>exp2 的 FSM 是 L0 实验资产；DSH 文档明确没有同类正式 FSM；不要把「状态机」写成 DSH 已实现能力。</td></tr>
           <tr><td>上下文组织</td><td><b>仅部分可比</b>：L0 消息缓冲 vs 功能关注点（跨上下文/会话/策略）</td><td><code>messages[]</code> OpenAI 形态；<code>seed(system,user)</code>；<code>inject()</code> 全量浅拷贝；<code>commitAssistant/Tool/User</code>；<code>rollback()</code> 到 <code>requestStart</code>；<code>replaceToolResult()</code> 原地刷新；<code>AgentSession</code> 回合边界 <code>commitUser</code>；无必读/压缩/预算；<code>CIEvent.text</code> 仍不被 Kernel 注入。</td><td>每步组装 system prompt 与工具 schema；context 注入作为 durable user 消息进入历史；compaction/裁剪/图片 offload/token 计量；goal 是持久子状态机（active/paused/blocked/complete、revision、durable goal/change）；plan mode 是 log-only 事件 + 软引导（§2.4）。</td><td>—（Team 的记忆卡/轨迹属 §3.2 Team 插件；不属于单 agent 核心上下文层）。</td><td><code>buildRoleContextPacket</code>/<code>buildTeamContextPacket</code> 生成文本包（AGENTS 摘要、记忆卡、plan/decisions 片段，带 sha256），在 slice/task-orchestrator 里作为 prompt 前缀拼进单字符串；不用 DSH 结构化注入/压缩 API。</td><td>只能比「消息装配」一小部分；goal 状态/事件归 H 层；压缩摘要是否落 session 事件=<span class="tag tag-guess">推断·待复核</span>。</td></tr>
           <tr><td>工具挂载</td><td>部分可比；范围与证据强度不同</td><td>全局 <code>SCHEMAS</code> 8 个工具（含 <code>send_message</code>）；场景用 <code>schemasFor([...])</code> 选子集；<code>ToolsRouter</code> 本地函数、按 <code>call.id</code> 缓存幂等、<code>results</code> 引用；装配层可注册 handler；<code>DELIVERY</code> 三态；无并发分类/权限校验。</td><td>作用域工具注册与统一执行管线：模型可见 schema、规范输出、执行、缺失结果记录、按模型顺序回填、仅显式并发安全才并行；Skill 按需加载；Guard 循环卫生（§2.5）。</td><td>—（Team 工具面中的 memory/trajectory 等属 Team 插件，不在核心列）。</td><td>DSH 接入不注册/不消费工具；worker/task prompt 直接要求不得调用工具或修改文件；适配层未接工具事件/审批。</td><td>exp2 的 watcher/bark/投递三态是实验增量；DSH 为文档描述（未复核运行）；Chorus 当前实际不用 DSH 工具面。</td></tr>
           <tr><td>权限 / 沙箱</td><td><b>跨层/跨范围</b>：exp2 无宿主平台；DSH 工具过滤属宿主/Team 能力，sandbox 细节文档未覆盖</td><td>无权限模型、无白名单执行校验（<code>schemasFor</code> 只影响模型可见 schema）、无写域/审批/沙箱；<code>ignore</code> 运行安全未建模。</td><td>作用域内工具过滤/限制：被过滤工具既不在 prompt 也不执行（§2.3 表格的 tool filter/restriction 行）；两份被引 DSH 文档未描述 sandbox-policy 或错误分类，本表不断言。</td><td>Team 的 <code>tool_filter.allow/deny</code> 在 spawn 时传入；Team 还有 domain/group/quota 等团队约束（§3.2）。</td><td><code>sanitizeLeadRuntimeEnv()</code> 强制 <code>DSH_PERMISSION_MODE=read-only</code>；Electron 宿主追加 <code>ELECTRON_RUN_AS_NODE=1</code>；<code>getInfo()</code> 暴露 permission 审计字段。</td><td>exp2 无安全边界；DSH 工具过滤有文档依据但沙箱策略不在被引文档；Chorus 用只读环境约束（代码事实）。</td></tr>
           <tr><td>记忆</td><td><b>对 DSH 单 agent 核心不成立</b>：记忆卡属 Team 插件</td><td>无记忆卡/长期记忆/必读文件；只有对话消息、trace、runs；无 compaction。</td><td>单 agent 核心的持久底座是会话事件日志 + compaction + 注入的上下文文档（§2.1、§2.4、§4）；文档未把记忆卡列为单 agent 核心字段。</td><td>有界记忆卡（lead/human/self 权威）、结构化 trajectory、dispatch audit 属 Team 插件（§3.2）。</td><td>记忆卡是 <code>team/memory/</code> Markdown；由 <code>buildRoleContextPacket</code> 等读取并拼进 prompt；没有写入 DSH session 原生记忆；属 Chorus 本地机制，不进 DSH 边界。</td><td>该维度只对 Team 插件/Chorus 本地机制成立；不应作为 DSH 单 agent 核心能力对比。</td></tr>
-          <tr><td>通信边界</td><td><b>跨层/跨范围</b>：exp2 内核队列 vs DSH 单 agent inbox vs 边界外 Team/Subagent</td><td>内核内部 <code>Scheduler</code> CI/TCRR/ERR 队列；另有最小 <code>MessageBus</code>/<code>AgentSession</code>（send_message 投递 inbox、回合边界注入、回合中排队不打断）；单进程 demo，无持久化/Protocol/Channel/control。</td><td>单 agent inbox / agent events 是其内部协调边界（§2.2、§3.2 对 inbox 的说明）；Team <code>send_message</code> 与 subagent 委托不属单 agent 核心表。</td><td>Subagent seam：agent 把任务委托给 child 的服务/提供商注册机制（§3.1）；Team <code>send_message</code> 压入目标 inbox、运行中在 step 边界收到（§3.2）；Workflow 批量编排。</td><td><code>DshRuntime</code> 单轮输入/输出；slice 用独立 runtime 串行编排 lead→slow→worker，不经 agent 间消息；<code>slice-events.jsonl</code> 只记阶段事件；无 Team/Subagent/Workflow 调用。</td><td>exp2 有最小同进程消息实验；DSH 核心通信与 Team/Subagent 分属不同范围，不混为一列。</td></tr>
-          <tr><td>模型路由与适配</td><td>基本可比；DSH 侧为文档级</td><td><code>ModelClient.chat(req, signal)</code>；<code>AgentSpec.model</code> 支持 <code>openai-chat</code> 或 <code>scripted</code>；<code>RealModelClient</code> OpenAI Chat Completions 非流式；<code>ScriptedModelClient</code> 脚本；默认 <code>hy4-flash</code>；无流式/退避；<code>normalizeFinish</code> 简化。</td><td>agent 通过模型适配器请求模型 provider（§2.3 model route）；provider/model/reasoningEffort 解析；<b>model 在 Session 创建时固定</b>；文档对 Team 另有「改 model 只对下一次新 child Session 生效」。</td><td>Team 在创建子 Session 前解析 provider/model/reasoningEffort（§2.3 证据指向 agent-team）；属 Team 插件语境。</td><td><code>DshRuntime</code> 默认 provider <code>deepseek-official</code>/model <code>deepseek-v4-flash</code>/maxTokens 4096；<code>OpenAiCompatRuntime</code> 默认 <code>hy4-flash</code>/maxTokens 1024；可由配置或调用方传入。</td><td>DSH 单 agent 核心表述为「Session 创建时固定」；child Session 表述留在边界外 Team 列。</td></tr>
+          <tr><td>通信边界</td><td><b>跨层/跨范围</b>：exp2 内核队列 vs DSH 单 agent inbox vs 核心外 Team/Subagent</td><td>内核内部 <code>Scheduler</code> CI/TCRR/ERR 队列；另有最小 <code>MessageBus</code>/<code>AgentSession</code>（send_message 投递 inbox、回合边界注入、回合中排队不打断）；单进程 demo，无持久化/Protocol/Channel/control。</td><td>单 agent inbox / agent events 是其内部协调边界（<b>§3.2 / §4</b>）；Team <code>send_message</code> 与 subagent 委托不属单 agent 核心表。</td><td>Subagent seam：agent 把任务委托给 child 的服务/提供商注册机制（§3.1）；Team <code>send_message</code> 压入目标 inbox、运行中在 step 边界收到（§3.2）；Workflow 批量编排。</td><td><code>DshRuntime</code> 单轮输入/输出；slice 用独立 runtime 串行编排 lead→slow→worker，不经 agent 间消息；<code>slice-events.jsonl</code> 只记阶段事件；无 Team/Subagent/Workflow 调用。</td><td>exp2 有最小同进程消息实验；DSH 核心通信与 Team/Subagent 分属不同范围，不混为一列。</td></tr>
+          <tr><td>模型路由与适配</td><td>基本可比；DSH 侧为文档级</td><td><code>ModelClient.chat(req, signal)</code>；<code>AgentSpec.model</code> 支持 <code>openai-chat</code> 或 <code>scripted</code>；<code>RealModelClient</code> OpenAI Chat Completions 非流式；<code>ScriptedModelClient</code> 脚本；默认 <code>hy4-flash</code>；无流式/退避；<code>normalizeFinish</code> 简化。</td><td>agent 通过模型适配器请求模型 provider（§2.3 model route）；<b>model 在 Session 创建时固定</b>。</td><td>Team 在创建子 Session 前解析 provider / model / reasoningEffort；改 model 只对下一次新 child Session 生效（§2.3 证据指向 agent-team）。</td><td><code>DshRuntime</code> 默认 provider <code>deepseek-official</code>/model <code>deepseek-v4-flash</code>/maxTokens 4096；<code>OpenAiCompatRuntime</code> 默认 <code>hy4-flash</code>/maxTokens 1024；可由配置或调用方传入。</td><td>DSH 单 agent 核心表述为「Session 创建时固定」；child Session 表述留在边界外 Team 列。</td></tr>
           <tr><td>可观测 / 审计</td><td>部分可比；「审计」主要属 Team 插件</td><td><code>Trace</code> 逐条 append 到 <code>traces/&lt;scenario&gt;.jsonl</code>；<code>runs.jsonl</code> 摘要；<code>.raw</code> 报文；多 agent demo 另写 messages/alpha/beta trace；无事件分类；trace 重跑 seq 从 1 重来。</td><td>事件三分：session event（durable 可 replay）/ agent event（live 不落日志）/ capability event（策略与适配器）；session projection 把已提交事件折叠为当前值；持久化含版本/迁移/checkpoint（§2.2、§4）。</td><td>Team 的 dispatch audit、trajectory 属 Team 插件事实与审计（§3.2）；不是单 agent 核心自带。</td><td>DSH 接入只拿 <code>events</code>/<code>notifications</code> 数量；slice 写 <code>slice-events.jsonl</code> 阶段事件；任务结果写 evidence JSON；不导出 DSH 会话事件流内容。</td><td>exp2 观测够实验回放；DSH 文档描述事件溯源/投影；Chorus 审计粒度较粗；「审计」不要放 DSH 核心列。</td></tr>
           <tr><td>错误 / 重试 / 恢复</td><td>exp2/Chorus 为代码事实；DSH 错误分类未被被引文档覆盖（<span class="tag tag-guess">推断·未验证</span>）</td><td><code>retries</code> 按模型错误计数，超 <code>maxRetry=2</code> 切 <code>err:&lt;reason&gt;</code>；<code>maxRounds</code> 强制 PROCESS（<code>truncated</code> 统一标 length）；probe 打断不 abort 旧请求；WAIT 内 ERR 被当 stale 丢弃；工具 watched 异常未捕获。</td><td>文档只描述 turn/step 循环、turn stopping、工具失败记录 missing tool result 等（§2.2、§2.5）；没有错误分类/重试策略的文档依据，本列不断言。</td><td>—（不涉及单 agent 核心错误分类；Team 退役/失败状态见 §3.2）。</td><td>resume 失败才 fallback <code>harness.run</code>；timeout / 内部 <code>DshRuntimeError</code> 不 fallback；成功才原子写 session 文件；失败信息脱敏；错误分类全在 Chorus 适配层代码。</td><td>不能把 Chorus 的错误分类/超时 fallback 写进 DSH 列；DSH 侧仅陈述文档覆盖的事实。</td></tr>
           <tr><td>可编辑 / 扩展</td><td><b>范围差异</b>：exp2 L0 无 agent 定义层</td><td>改代码 / AgentSpec 对象；无定义文件、无 revision/generation、无 apply/rollback；工具/投递表硬编码。</td><td>preset 定义装载后编辑只影响之后创建的 Agent，活实例保持旧组合/revision；恢复 session 时按 preset id 取当前定义，缺失被拒；无内置 preset 写回 API/GUI，改动走 bundle patch/plugin manager（§2.3）。</td><td>TeamSpec 是导入导出视图、不是持久事实源；Team 面板可写任务/成员/消息等，但没有 TeamSpec 编辑器（§3.3）。</td><td>RolePool 读冻结 roster（sha 校验）不写回；Chorus 侧可编辑框架仍是规格提案，未实现。</td><td>拿 exp2 改代码对比 DSH preset/persona 是范围差异，不是同层实现差距。</td></tr>
@@ -927,11 +943,11 @@
         <thead><tr><th>块 / 性质</th><th>职责</th><th>对外契约（跨层 / 跨边界）</th><th>层内示例（仅示例，不成块）</th></tr></thead>
         <tbody>
           <tr><td>① 定义层<br><span style="font-weight:400;color:#64748b;">D · 创建时声明 / 配置</span></td><td>描述 agent 被期望是什么：预设声明、人格提示、模型路由（Session 创建时固定）。</td><td>创建时绑定；编辑只影响之后创建的 agent（活实例保持旧 revision）；<b>恢复 session 时按 preset id 取当前定义，缺失定义会被拒</b>。Team 的 spawn mode 与 spawn 时 tool_filter 属 Team 插件参数，不放在本层。</td><td>预设声明、人格提示、模型路由；核心 scope 工具限制（<code>tools.restrict</code>）仅在核心 scope 语境使用。</td></tr>
-          <tr><td>② 运行循环层<br><span style="font-weight:400;color:#64748b;">R · 运行态</span></td><td>持有 agent 活实例与 live Session 句柄；推进 turn / step 循环并产生事件。</td><td>接收输入 / 恢复；产出执行结果；提交事件。只有 session event 是 durable（可 replay）；agent event 仅 live 不落日志；capability event 用于策略/适配器。AgentLoop 本身是可替换插件（C10）。<b>round 属 goal/Ralph 等外层策略，不归本层。</b></td><td>Agent 活实例、live Session 句柄、turn / step、事件三分；live 句柄归本层，durable log 归 H 层。</td></tr>
+          <tr><td>② 运行循环层<br><span style="font-weight:400;color:#64748b;">R · 运行态</span></td><td>持有 agent 活实例与 live Session 句柄；推进 turn / step 循环并产生事件。</td><td>接收输入 / 恢复；产出执行结果；提交事件。只有 session event 是 durable（可 replay）；agent event 仅 live 不落日志；capability event 用于策略/适配器。运行循环组件本身是可替换插件（C10）。<b>round 属 goal/Ralph 等外层策略，不归本层。</b></td><td>Agent 活实例、live Session 句柄、turn / step、事件三分；live 句柄归本层，durable log 归 H 层。</td></tr>
           <tr><td>③ 上下文层<br><span style="font-weight:400;color:#64748b;">运行态功能关注点</span></td><td>组装模型可见上下文：系统提示、durable 注入、历史与压缩/裁剪、goal/plan 引导。</td><td>提供模型可见上下文（每步组装契约，非调用顺序）；durable 注入作为 user 消息进入会话历史；goal 的持久状态/事件归 H 层；plan mode 是 log-only 会话事件 + 引导；<b>压缩摘要是否作为会话事件落日志：<span class="tag tag-guess">推断·待复核源码</span></b>。</td><td>系统提示组装、durable 上下文注入、压缩/裁剪、goal 激活引导、plan 引导。</td></tr>
           <tr><td>④ 会话事实层<br><span style="font-weight:400;color:#64748b;">H · 历史 / 持久事实</span></td><td>append-only 持久化会话事件，提供回放、投影、恢复与格式迁移；模型上下文唯一事实源。</td><td>接收 durable 事件追加；输出历史/投影/恢复。<b>不是单 agent 专属</b>：单 agent 与 Team 共用同一 session log，Team 状态写在 Lead Session 日志（§3.2）；会话事件列表含 team/member、team/task（§4）。</td><td>会话事件日志、历史投影、恢复/版本迁移、goal/plan 状态事件；live 句柄归 ②，durable log 归本层。</td></tr>
-          <tr><td>⑤ 能力层<br><span style="font-weight:400;color:#64748b;">功能关注点</span></td><td>声明并执行模型可调用工具与程序性知识，实施执行策略与循环卫生。</td><td>向模型提供工具 schema；接收调用并返回规范结果/缺失结果；工具副作用经宿主可替换能力 seam 执行（provider 可本地或远程；<b>模型请求不在本层</b>，运行循环经宿主模型适配 seam 请求外部 provider）。</td><td>工具声明与执行管线、按需加载知识包、循环卫生策略（专名仅示例，不单独成块）。</td></tr>
-          <tr><td>⑥ 宿主平台层<br><span style="font-weight:400;color:#64748b;">all-plugin 共享底座</span></td><td>插件化装载与运行底座：配置分层、服务注入、可替换能力 seam；跨 agent/团队共享。</td><td>为框内各层与扩展插件提供插件生命周期、服务/事件总线、模型适配与可替换能力 seam（provider 可本地或远程）。DSH 是 all-plugin：AgentLoop、工具注册、会话日志、Team 等本身都是插件，边界不按「是否插件」划分。</td><td>插件装载、配置分层、服务注入、能力 seam。</td></tr>
+          <tr><td>⑤ 能力层<br><span style="font-weight:400;color:#64748b;">功能关注点</span></td><td>声明并执行模型可调用工具与程序性知识，实施执行策略与循环卫生。</td><td>向模型提供工具 schema；接收调用并返回规范结果/缺失结果；<b>工具在宿主内执行；外部副作用经可替换能力 seam</b>（provider 可本地或远程；模型请求不在本层，运行循环经宿主模型适配 seam 请求外部 provider）。</td><td>工具声明与执行管线、按需加载知识包、循环卫生策略（专名仅示例，不单独成块）。</td></tr>
+          <tr><td>⑥ 宿主平台层<br><span style="font-weight:400;color:#64748b;">all-plugin 共享底座</span></td><td>插件化装载与运行底座：配置分层、服务注入、可替换能力 seam；跨 agent/团队共享。</td><td>为框内各层与扩展插件提供插件生命周期、服务/事件总线、模型适配与可替换能力 seam（provider 可本地或远程）。DSH 是 all-plugin：运行循环、工具注册、会话日志、团队插件等本身都是插件，边界不按「是否插件」划分。</td><td>插件装载、配置分层、服务注入、能力 seam。</td></tr>
         </tbody>
       </table>
     </div>
@@ -941,12 +957,12 @@
     <div class="report-card">
       <h3>两条边界与范围判据</h3>
       <ul>
-        <li><b>外层实线框 = DSH 宿主/产品边界</b>：所有内置/可选插件与共享底座都在框内；<b>Chorus DshRuntime 适配层、外部模型 provider、远程 capability provider 在框外</b>。</li>
+        <li><b>外层实线框 = DSH 宿主/产品边界</b>：内置/可选插件与共享底座都在框内；<b>Chorus DshRuntime 适配层、远程外部服务 / 远程 provider 在框外</b>；本地 capability provider 可在宿主内。</li>
         <li><b>内层虚线框 = 单 agent 核心范围（本图分析边界）</b>：运行循环（R）、上下文、能力三类运行关注点；不是 DSH 官方边界，而是本图范围选择。</li>
         <li><b>① 定义层（D）</b>是创建时声明/配置输入，由宿主装载，不在核心运行范围内；契约含恢复 session 取当前定义。</li>
         <li><b>④ 会话事实层（H）与 ⑥ 宿主平台层</b>是共享底座/事实源：H 由单 agent 与 Team 共用（Team 事实写入 Lead Session），宿主平台同时承载单 agent 核心插件与 Team/Subagent/Workflow 插件。</li>
         <li><b>右侧橙框 = 范围选择</b>：<b>Team</b> 是实验性团队插件（把 session 升格为 Lead，管理 roster/task/消息）；<b>Subagent</b> 是 agent 把任务委托给 child 的 seam/服务，是否算单 agent 能力取决于范围选择，不是普通可选插件；<b>Workflow / Ralph</b> 是可选编排能力（Workflow 文档明确不属于 agent loop；Ralph 是 fresh-agent 工作流策略，round 属外层策略）。三者都在外层 DSH 边界内、单 agent 核心范围外，不是「不属于 DSH」。</li>
-        <li><b>外部关系</b>：模型 provider 是外部服务（运行循环经宿主模型适配 seam 请求）；文件/进程/沙箱等是 capability seam 的可替换 provider，可本地或远程，不统称「外部依赖」。</li>
+        <li><b>外部关系</b>：模型 provider 是远程外部服务（运行循环经宿主模型适配 seam 请求）；fs/subprocess/sandbox 等 capability provider 可本地（宿主内）或远程（框外），不统称「外部依赖」。</li>
       </ul>
     </div>
     <div class="report-card">
@@ -977,7 +993,7 @@
 
 <section class="report-section" id="exp2-increment">
   <h2>exp2 增量：最小 AgentSpec 与多 agent 通信（当前工作区复核）</h2>
-  <div class="lead">这是分析之后落地的代码增量。核对当前工作区：<code>Experiments/exp2/script/agent-spec.ts</code>（4,061 字节）、<code>communication.ts</code>（5,964 字节）、<code>multi-agent-demo.ts</code>（7,272 字节）均存在，且被 git 跟踪（<code>git ls-files</code> 可见；当前工作区提交 <code>5ef202a feat: update workspace</code>）。若评审 v1 快照中缺少这些文件，请以包含该 commit 的工作区为准；未修改 <code>fsm.ts</code>/<code>scheduler.ts</code>，也未改写历史 <code>.raw/</code>、<code>runs.jsonl</code>、<code>traces/</code>。</div>
+  <div class="lead">这是分析之后落地的代码增量。核对当前工作区：<code>Experiments/exp2/script/agent-spec.ts</code>（4,061 字节）、<code>communication.ts</code>（5,964 字节）、<code>multi-agent-demo.ts</code>（7,272 字节）均存在，且被 git 跟踪；当前分支 <code>trae/agent-148b5606424185cd</code>，引入 commit <code>ef72465</code>，这三个文件在 <code>5ef202a feat: update workspace</code> 中也存在（<code>git ls-files</code> 可见）。若评审快照中缺少这些文件，请以包含该分支/commit 的工作区为准；未修改 <code>fsm.ts</code>/<code>scheduler.ts</code>，也未改写历史 <code>.raw/</code>、<code>runs.jsonl</code>、<code>traces/</code>。</div>
   <div class="report-grid">
     <div class="report-card">
       <h3>最小 AgentSpec（<code>agent-spec.ts</code>）</h3>
@@ -1002,6 +1018,7 @@
     <div class="report-card">
       <h3>可复现命令（当前工作区根目录执行）</h3>
       <div class="cmd"># 先确认文件存在与被跟踪
+git branch --show-current
 ls -l Experiments/exp2/script/agent-spec.ts \
       Experiments/exp2/script/communication.ts \
       Experiments/exp2/script/multi-agent-demo.ts
@@ -1105,7 +1122,7 @@ delivery：ignore ack=true / refresh 就地刷新=true / 无 user 通告=true，
           <tr><td>exp2 事件/队列</td><td><code>Experiments/exp2/script/types.ts</code>、<code>scheduler.ts</code>（本工作区可复核）</td></tr>
           <tr><td>exp2 CALL/工具/投递三态</td><td><code>Experiments/exp2/script/call.ts</code>、<code>tools.ts</code>、<code>util.ts</code>（本工作区可复核）</td></tr>
           <tr><td>exp2 上下文 / 模型适配 / 观测</td><td><code>Experiments/exp2/script/context.ts</code>、<code>model.ts</code>、<code>trace.ts</code>；数据在 <code>Experiments/exp2/traces/</code>、<code>runs.jsonl</code>、<code>.raw/</code></td></tr>
-          <tr><td>exp2 AgentSpec / 通信增量</td><td><code>Experiments/exp2/script/agent-spec.ts</code>、<code>communication.ts</code>、<code>multi-agent-demo.ts</code>、<code>Experiments/exp2/README.md</code>。<b>核实：当前工作区存在且被 git 跟踪（commit <code>5ef202a</code>）；若查看旧快照请核对 commit。</b></td></tr>
+          <tr><td>exp2 AgentSpec / 通信增量</td><td><code>Experiments/exp2/script/agent-spec.ts</code>、<code>communication.ts</code>、<code>multi-agent-demo.ts</code>、<code>Experiments/exp2/README.md</code>。<b>核实：当前工作区存在且被 git 跟踪（分支 <code>trae/agent-148b5606424185cd</code>，引入 commit <code>ef72465</code>；在 <code>5ef202a</code> 中存在）；若查看旧快照请核对分支/commit。</b></td></tr>
           <tr><td>exp2 规格图 / 报告 / 独立图页</td><td><code>Experiments/exp2/harness状态机MVP.html</code>（本文）、<code>report.md</code>、<code>Experiments/exp2/dsh-single-agent-layers.html</code>、<code>Experiments/exp2/dsh-single-agent-layers.svg</code></td></tr>
           <tr><td>Chorus DSH 接入</td><td><code>src/runtime/session/</code>（dsh-runtime.ts、lead-session.ts、runtime-env.ts、context-packet.ts）、<code>src/runtime/pool/</code>、<code>src/runtime/slice/</code>、<code>src/daemon/commands/</code>、<code>src/contracts/</code>（本工作区可复核）</td></tr>
           <tr><td>DSH 概念整理（文档转述）</td><td><code>docs/research/agent-framework/dsh-harness-concepts.md</code>（§0 读法、§1 平台、§2.1–2.5、§3.1–3.4、§4、§6.1/6.5）；<code>docs/refs/dsh-capability-notes.md</code>（all-plugin、C10 agent loop 可替换）；相关现状/缺口/术语：<code>chorus-framework-gap.md</code>、<code>harness-state-machine-mapping.md</code>、<code>agent-framework-mvp-design.md</code>、<code>living-shell-layer-model.md</code>、<code>professional-terminology.md</code>、<code>editable-mvp-spec.md</code>、<code>docs/conventions/lexicon.md</code></td></tr>
@@ -1113,7 +1130,7 @@ delivery：ignore ack=true / refresh 就地刷新=true / 无 user 通告=true，
       </table>
     </div>
     <div class="note-box" style="margin-top:12px;">
-      <b>证据边界（v2 修订）：</b>DSH 六层图是整理者按文档章节重组的分析框架，不是 DSH 官方统一框架图；DSH 文档转述所据外部 checkout 版本为 <code>9fb030ad35</code>（2026-11-02）与 <code>39163dd</code>（2026-11-13）；当前工作区无 <code>.refs/dsh</code>，未复核 DSH 源码或运行行为。exp2 生命壳/缺口与 Chorus 接入代码为本工作区源码静态事实；AgentSpec/通信增量文件在当前工作区存在且被 git 跟踪（commit <code>5ef202a</code>），离线 demo 与脚本化场景为本轮重定向复跑结果；真实 API 场景未复跑。历史 <code>.raw/</code>、<code>runs.jsonl</code>、<code>traces/</code> 未被本轮验证改写。
+      <b>证据边界（v2 修订）：</b>DSH 六层图是整理者按文档章节重组的分析框架，不是 DSH 官方统一框架图；DSH 文档转述所据外部 checkout 版本为 <code>9fb030ad35</code>（2026-11-02）与 <code>39163dd</code>（2026-11-13）；当前工作区无 <code>.refs/dsh</code>，未复核 DSH 源码或运行行为。exp2 生命壳/缺口与 Chorus 接入代码为本工作区源码静态事实；AgentSpec/通信增量文件在当前工作区存在且被 git 跟踪（分支 <code>trae/agent-148b5606424185cd</code>，引入 commit <code>ef72465</code>；在 <code>5ef202a</code> 中存在），离线 demo 与脚本化场景为本轮重定向复跑结果；真实 API 场景未复跑。历史 <code>.raw/</code>、<code>runs.jsonl</code>、<code>traces/</code> 未被本轮验证改写。
     </div>
   </div>
 </section>
