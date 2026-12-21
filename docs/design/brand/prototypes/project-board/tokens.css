@@ -1,0 +1,105 @@
+/*
+ * 项目看板原型 · 设计 token
+ * 复制自 src/desktop/renderer/ui/tokens.css 的品牌语义层，并补充看板专用表面/tint。
+ * 品牌色只允许出现在本文件；其他 CSS 一律引用变量。
+ */
+:root {
+  /* 品牌语义色 */
+  --color-bg-canvas: #10201d;
+  --color-bg-deep: #0a1714;
+  --color-bg-raised: #1b2e2a;
+  --color-bg-panel: rgba(246, 237, 225, 0.045);
+  --color-border: rgba(246, 237, 225, 0.1);
+  --color-border-strong: rgba(246, 237, 225, 0.22);
+  --color-text-primary: #f6ede1;
+  --color-text-secondary: #8fa39d;
+  --color-text-tertiary: rgba(246, 237, 225, 0.62);
+  --color-text-disabled: rgba(246, 237, 225, 0.38);
+  --color-action: #e4572e;
+  --color-highlight: #f2a93b;
+  --color-success: #46c2b0;
+  --color-danger: #e06c75;
+  --color-on-action: #10201d;
+  --color-focus-ring: #f2a93b;
+
+  /* 看板专用表面（品牌底色的层级延伸） */
+  --surface-1: #13241f;
+  --surface-2: #172b26;
+  --surface-3: #1b2e2a;
+  --surface-bar: rgba(10, 23, 20, 0.92);
+  --tint-paper: rgba(246, 237, 225, 0.06);
+  --tint-paper-strong: rgba(246, 237, 225, 0.11);
+  --tint-amber: rgba(242, 169, 59, 0.1);
+  --tint-amber-line: rgba(242, 169, 59, 0.42);
+  --tint-action: rgba(228, 87, 46, 0.1);
+  --tint-action-line: rgba(228, 87, 46, 0.46);
+  --tint-success: rgba(70, 194, 176, 0.1);
+  --tint-success-line: rgba(70, 194, 176, 0.4);
+  --tint-danger: rgba(224, 108, 117, 0.1);
+  --tint-danger-line: rgba(224, 108, 117, 0.42);
+  --line-soft: rgba(246, 237, 225, 0.07);
+  --state-hover-bg: rgba(246, 237, 225, 0.08);
+  --state-selected-bg: rgba(242, 169, 59, 0.12);
+  --overlay: rgba(10, 23, 20, 0.72);
+
+  /* 字体 */
+  --font-ui: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", Consolas, "SFMono-Regular", monospace;
+  --fs-display: 28px;
+  --fs-h1: 22px;
+  --fs-h2: 16px;
+  --fs-body: 14px;
+  --fs-sm: 13px;
+  --fs-xs: 12px;
+  --fs-2xs: 11px;
+
+  /* 间距 / 圆角 */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 10px;
+  --space-6: 12px;
+  --space-7: 14px;
+  --space-8: 16px;
+  --space-9: 18px;
+  --space-10: 22px;
+  --space-11: 28px;
+  --space-12: 32px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --radius-pill: 999px;
+
+  /* 控件尺寸 */
+  --topbar-h: 64px;
+  --inspector-w: 352px;
+  --btn-radius: var(--radius-md);
+  --btn-height-sm: 26px;
+  --btn-height-md: 32px;
+  --input-height: 32px;
+
+  /* 阴影 / 动效 / 层级 */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-2: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --shadow-pin: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --dur-fast: 120ms;
+  --dur-base: 160ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --z-sticky: 40;
+  --z-layer: 55;
+  --z-pins: 60;
+  --z-inspector: 70;
+  --z-composer: 80;
+  --z-toast: 90;
+  --z-dialog: 100;
+
+  /* 滚动条 */
+  --scrollbar-size: 10px;
+  --scrollbar-thumb: rgba(246, 237, 225, 0.22);
+  --scrollbar-thumb-hover: rgba(242, 169, 59, 0.55);
+  --scrollbar-thumb-active: rgba(228, 87, 46, 0.72);
+}

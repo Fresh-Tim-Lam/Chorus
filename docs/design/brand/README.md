@@ -51,6 +51,7 @@
 | [`frontend-visual-review.md`](frontend-visual-review.md) | **视觉资产评审 v0.2（task-66）**：对 92 个交付文件独立核验，verdict=request-changes；必改 M1–M5、可选 O1–O7、v0.3 要求与证据 | 评审记录 2026-11-19（v0.3 已复审通过，见下条） |
 | [`frontend-visual-review-v03.md`](frontend-visual-review-v03.md) | **视觉资产复审 v0.3（task-67）**：M1–M5 + O1/O2 复核、v0.2 保留核验、机器校验；verdict=approve；三类集成边界；C1 非阻塞文字订正 | 复审记录 2026-11-19（approve；待 visual 收口 C1/C2） |
 | [`frontend-visual-review-files-icons.md`](frontend-visual-review-files-icons.md) | **P0-E Files 图标评审（task-73）**：8 图标/44 主源/58 光学、旧 36 未变核验、16px 预览；verdict=approve；dev 可补 `ui/icons.js` 8 项；C1/C2 文档订正 | 评审记录 2026-11-19（approve；待 visual 收口 C1/C2） |
+| [`project-board-design.md`](project-board-design.md) | **项目看板前端设计 v0.1**：信息架构（全景/事项/依赖/里程碑 + 检查器）、布局、视觉、编辑态、任意元素批注、空/错态、直接打开 vs 本地服务差异；配套静态原型 [`prototypes/project-board/`](prototypes/project-board/README.md)（真实 todo-map 种子、localStorage、不接后端） | 设计原型 v0.1（2026-12-21；待评审，未进 `src/`） |
 
 ## 职责
 
