@@ -12,6 +12,10 @@
 | [`plan.md`](plan.md) | 当前阶段、任务清单、验收状态 | 需求解读角色维护；状态变化当轮更新 |
 | [`decisions.md`](decisions.md) | 决策索引（含被推翻记录） | 结论产生后 1 轮内追加；推翻不改旧行，新增行 |
 | [`用户草稿区域.txt`](用户草稿区域.txt) | 用户直接在这里写草稿 | todo agent要是看到记得进行维护入库操作并清理草稿或者标记已经整理|
+| [`todo-map.md`](todo-map.md) | 活跃 / 阻塞 / 待认领 / 最近完成 / 依赖与里程碑地图（视图，不新增事实源） | 需求解读角色维护；与源文件冲突时以源文件为准 |
+| [`cognition-gaps.md`](cognition-gaps.md) | 团队认知差台账（待确认 / 已确认 / 已决策） | 团队只追加提议与确认记录；状态升格由用户确认 |
+| [`dashboard-data.json`](dashboard-data.json) | 看板数据 JSON（由 `todo/tools/build-dashboard-data.mjs` 从地图与台账生成） | 生成物，不手改；改源文件后重跑脚本 |
+| [`tools/`](tools/README.md) | 看板数据刷新脚本与字段说明 | 用法与字段表见 `tools/README.md` |
 
 ## 规矩
 

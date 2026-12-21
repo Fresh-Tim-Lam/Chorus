@@ -1,0 +1,1020 @@
+{
+  "schemaVersion": "1.0.0",
+  "lastUpdated": {
+    "generatedAt": "2026-12-21T10:51:10+08:00",
+    "dataAsOf": "2026-12-21",
+    "sources": [
+      {
+        "path": "todo/todo-map.md",
+        "sha256": "f4b2ace0b8793c671106ad8afb8b608397f2a22ce7643dfdc4682b35d2df6f56",
+        "bytes": 24629
+      },
+      {
+        "path": "todo/cognition-gaps.md",
+        "sha256": "d11cdb0757594fa7893223a87c3f3972b3ed6e8c243d8a708aaafa1ebc84cd81",
+        "bytes": 7732
+      }
+    ]
+  },
+  "summary": {
+    "inProgress": 4,
+    "blocked": 14,
+    "blockedByType": {
+      "等决策": 7,
+      "等证据": 4,
+      "等依赖": 2,
+      "等权限": 1
+    },
+    "unclaimed": 19,
+    "recentlyCompleted": 10,
+    "confirmedDecisions": 5,
+    "cognitionGaps": 5,
+    "cognitionGapEntries": 5,
+    "agents": 14,
+    "agentsReferenced": 10
+  },
+  "inProgress": [
+    {
+      "id": "IN-01",
+      "title": "P0 阶段：L0 可靠性底座（四契约、验收阶梯、审计）",
+      "owner": "team-architect（执行 owner，[`AGENTS.md`](../AGENTS.md) §0.5/§2）",
+      "nextAction": "推进下一阶段三包（见 WA-15/WA-16）并回填 plan 状态冲突（见 BL-14）",
+      "dependency": "L0 自检通过 + 任务板字段规范",
+      "source": "[`plan.md`](plan.md) 阶段总览；[`AGENTS.md`](../AGENTS.md) §2",
+      "date": "2026-11-16（状态更新 2026-12-01）"
+    },
+    {
+      "id": "IN-02",
+      "title": "Agent 框架 MVP 设计（前置任务：规格修订、术语/可编辑性矩阵、队列项解释）",
+      "owner": "agent-framework-mentor（D-276 授权招聘；常驻状态待确认）",
+      "nextAction": "修订 `docs/research/agent-framework/editable-mvp-spec.md`，完成 D-287 Q1/Q2 大白话解释与 D-290 Q2/Q3 术语表",
+      "dependency": "D-282/D-283/D-284/D-285/D-286/D-290/D-291/D-292",
+      "source": "[`plan.md`](plan.md) 通信边节；[`decisions.md`](decisions.md) D-276–D-292",
+      "date": "2026-12-01"
+    },
+    {
+      "id": "IN-03",
+      "title": "开发事项先后顺序图机制：todo 地图第一版",
+      "owner": "todo-curator",
+      "nextAction": "维护本文件；后续接入封装接口自动维护（接口形态待确认）",
+      "dependency": "无（第一版基于现有 `todo/` 与 `docs/chronicle/`）",
+      "source": "[`requests.md`](requests.md) 2026-12-11 节；本轮用户请求",
+      "date": "2026-12-11"
+    },
+    {
+      "id": "IN-04",
+      "title": "用户草稿区域 9 条草稿待整理入库",
+      "owner": "todo-curator",
+      "nextAction": "逐条整理进 `plan.md` / `decisions.md`，或标「待确认」交用户确认；草稿条目见 §3 WA-01–WA-09",
+      "dependency": "无",
+      "source": "[`用户草稿区域.txt`](用户草稿区域.txt)；[`README.md`](README.md) 文件职责表",
+      "date": "待确认"
+    }
+  ],
+  "blocked": {
+    "total": 14,
+    "byType": {
+      "等决策": [
+        {
+          "id": "BL-03",
+          "title": "D-287 Q1/Q2：带类型队列项含义未理解、Q2 暂缓",
+          "blockType": "等决策",
+          "blockTypeRaw": "等决策",
+          "reason": "用户对 Q1 不理解、Q2 回答「等等」，不视为接受",
+          "owner": "agent-framework-mentor（解释）；Lead（转达）",
+          "releaseCondition": "用大白话解释 queue itemKind 与 Event 区别，并获用户确认 Q1/Q2",
+          "escalateTo": "用户",
+          "nextReview": "待确认",
+          "source": "D-287"
+        },
+        {
+          "id": "BL-04",
+          "title": "0013 skill 沉淀与日志机制（D20–D27）",
+          "blockType": "等决策",
+          "blockTypeRaw": "等决策",
+          "reason": "0013 §10 Q1–Q7 未裁决；裁决前不启动实现",
+          "owner": "待确认（建议 todo-curator 跟踪）",
+          "releaseCondition": "0013 §10 Q1–Q7 获用户/Lead 裁决",
+          "escalateTo": "用户",
+          "nextReview": "待确认",
+          "source": "[`plan.md`](plan.md) D20–D27；[`requests.md`](requests.md) 2026-11-18 节"
+        },
+        {
+          "id": "BL-05",
+          "title": "0014 软件工程知识团队（D29–D35）",
+          "blockType": "等决策",
+          "blockTypeRaw": "等决策",
+          "reason": "0014 §11 Q1–Q7 未裁决；裁决前不建目录、不 spawn",
+          "owner": "待确认（建议 todo-curator 跟踪）",
+          "releaseCondition": "0014 §11 Q1–Q7 获裁决",
+          "escalateTo": "用户",
+          "nextReview": "待确认",
+          "source": "[`plan.md`](plan.md) D29–D35；[`requests.md`](requests.md) 2026-11-19 节"
+        },
+        {
+          "id": "BL-06",
+          "title": "0016 团队架构可视化（D39–D42）",
+          "blockType": "等决策",
+          "blockTypeRaw": "等决策",
+          "reason": "0016 §10 Q1–Q7 未裁决；裁决前不改 `tool/covenant/`、不建生成器",
+          "owner": "待确认（建议 todo-curator 跟踪）",
+          "releaseCondition": "0016 §10 Q1–Q7 获裁决",
+          "escalateTo": "用户",
+          "nextReview": "待确认",
+          "source": "[`plan.md`](plan.md) D39–D42；[`requests.md`](requests.md) 2026-11-19 节"
+        },
+        {
+          "id": "BL-07",
+          "title": "0017 AOCI 独立实例（D43–D44）",
+          "blockType": "等决策",
+          "blockTypeRaw": "等决策",
+          "reason": "0017 §9 Q1–Q7 未裁决；只规划，不执行 init/不写索引",
+          "owner": "待确认（建议 todo-curator 跟踪）",
+          "releaseCondition": "0017 §9 Q1–Q7 获裁决并由执行 owner 指派 Indexer",
+          "escalateTo": "用户",
+          "nextReview": "待确认",
+          "source": "[`plan.md`](plan.md) D43–D44；[`requests.md`](requests.md) 2026-11-19 节"
+        },
+        {
+          "id": "BL-08",
+          "title": "`plan.md` 开放问题 1–8（产出形态、LICENSE/远端、起始编制、must-have、skill、SE 团队、可视化、AOCI；含 D-007/D-019/D-020）",
+          "blockType": "等决策",
+          "blockTypeRaw": "等决策",
+          "reason": "逐项未获用户确认",
+          "owner": "待确认（建议 todo-curator 跟踪）",
+          "releaseCondition": "8 项逐项获用户确认/裁决",
+          "escalateTo": "用户",
+          "nextReview": "待确认",
+          "source": "[`plan.md`](plan.md) 开放问题；D-007/D-019/D-020"
+        },
+        {
+          "id": "BL-09",
+          "title": "多项 UI/桌面功能 L6 用户点检未完成（D9/D10/D67/D75/D77/D80/A1 等）",
+          "blockType": "等决策",
+          "blockTypeRaw": "等决策（用户点检）",
+          "reason": "L6 不可由 Agent 替代，用户尚未完成对应点检",
+          "owner": "用户（Lead 协调，team-architect 收口）",
+          "releaseCondition": "用户完成对应 L6 点检并记录到 `evidence/` 与 `todo/plan.md`",
+          "escalateTo": "用户",
+          "nextReview": "待确认",
+          "source": "[`plan.md`](plan.md) D9/D10/D67/D75/D77/D80/A1；[`AGENTS.md`](../AGENTS.md) §4"
+        }
+      ],
+      "等证据": [
+        {
+          "id": "BL-11",
+          "title": "D-284 的 D-215 supersede 条款待逐条列清",
+          "blockType": "等证据",
+          "blockTypeRaw": "等证据",
+          "reason": "规格/ADR 尚未逐条列出 supersede 条款，不得口头覆盖",
+          "owner": "待确认（建议 team-architect / product-architect）",
+          "releaseCondition": "ADR/规格逐条列出 D-215 被 supersede 条款",
+          "escalateTo": "team-architect",
+          "nextReview": "待确认",
+          "source": "D-284；D-215"
+        },
+        {
+          "id": "BL-12",
+          "title": "D-286 领域模型草案一致性与缺口分析未完成",
+          "blockType": "等证据",
+          "blockTypeRaw": "等证据",
+          "reason": "草案尚未对照 v0.4 规格校验，不能正式化",
+          "owner": "agent-framework-mentor",
+          "releaseCondition": "完成一致性/缺口分析并给出正式化建议",
+          "escalateTo": "team-architect",
+          "nextReview": "待确认",
+          "source": "D-286；D-288"
+        },
+        {
+          "id": "BL-13",
+          "title": "D-290 Q2/Q3 正式术语表与可编辑性矩阵待产出",
+          "blockType": "等证据",
+          "blockTypeRaw": "等证据",
+          "reason": "用户需要概念词典与「可编辑/不可编辑」边界，尚未产出",
+          "owner": "agent-framework-mentor",
+          "releaseCondition": "产出术语表与可编辑性矩阵并经用户确认",
+          "escalateTo": "用户",
+          "nextReview": "待确认",
+          "source": "D-290"
+        },
+        {
+          "id": "BL-14",
+          "title": "`plan.md` 与 `decisions.md` 状态冲突（B0-1b、B0-2/3/4、P0-6..P0-10、S1-1/S2-1 等）",
+          "blockType": "等证据",
+          "blockTypeRaw": "等证据",
+          "reason": "`plan.md` 仍写「未开始/待确认」，而 decisions 显示已完成或已实现（D-146/D-147/D-148/D-168–D-170/D-29/D-31 等），缺少逐项回填",
+          "owner": "todo-curator",
+          "releaseCondition": "逐项对照 decisions/evidence 回填 `plan.md`，或明确标「待确认」",
+          "escalateTo": "team-architect",
+          "nextReview": "待确认",
+          "source": "[`plan.md`](plan.md) 任务清单 vs [`decisions.md`](decisions.md)；本轮核验"
+        }
+      ],
+      "等依赖": [
+        {
+          "id": "BL-01",
+          "title": "control 通信语义",
+          "blockType": "等依赖",
+          "blockTypeRaw": "等依赖",
+          "reason": "前置「Agent 框架 MVP 设计」未完成，且需用户理解后裁决；MVP 不得提前定义/实现/拍板",
+          "owner": "team-architect（新决策由用户裁决，Lead 转达）",
+          "releaseCondition": "Agent 框架 MVP 设计完成 + 用户理解并明确裁决（新决策）；否则保持 BLOCKED",
+          "escalateTo": "用户（经 Lead）",
+          "nextReview": "待确认",
+          "source": "[`plan.md`](plan.md) 通信边节；D-282"
+        },
+        {
+          "id": "BL-10",
+          "title": "T-0065/T-0066 design-lead 唤醒运行时阻塞",
+          "blockType": "等依赖",
+          "blockTypeRaw": "等依赖（执行环境）",
+          "reason": "连续两次 background agent 未登记失败、无产物；已停止重复派发",
+          "owner": "team-architect（执行 owner）",
+          "releaseCondition": "可用执行环境恢复，或用户授权改派（D-269 曾授权新成员 `header-art-designer`）",
+          "escalateTo": "用户",
+          "nextReview": "待确认",
+          "source": "D-267/D-268；`evidence/AGENT-UI-ANNOTATIONS-001/design-lead-runtime-blocked-d268.md`"
+        }
+      ],
+      "等权限": [
+        {
+          "id": "BL-02",
+          "title": "宿主限制：team-architect 不能自行 `spawn_teammate`，需 Lead 代 spawn",
+          "blockType": "等权限",
+          "blockTypeRaw": "等权限",
+          "reason": "宿主 Agent Teams 当前仅 Team Lead 可调 `spawn_teammate`",
+          "owner": "Lead + team-architect",
+          "releaseCondition": "宿主开放成员 spawn，或用户确认长期由 Lead 代 spawn 的过渡方案",
+          "escalateTo": "用户 / 宿主",
+          "nextReview": "待确认",
+          "source": "[`AGENTS.md`](../AGENTS.md) 头部；D-299/D-300/D-301"
+        }
+      ]
+    }
+  },
+  "unclaimed": [
+    {
+      "id": "WA-01",
+      "title": "看板展示式：内嵌 HTML 浏览 + 批注版选取元素（含状态机 UI / 轨迹）",
+      "suggestedOwner": "design-lead / visual-designer",
+      "status": "草稿，未确认",
+      "source": "[`用户草稿区域.txt`](用户草稿区域.txt) 第 1 段",
+      "date": "待确认"
+    },
+    {
+      "id": "WA-02",
+      "title": "模型 activity：用户配置 API 与模型（api n:m 模型；模型 1:1 自然语言描述，MVP 暂用）",
+      "suggestedOwner": "product-architect",
+      "status": "草稿，未确认",
+      "source": "[`用户草稿区域.txt`](用户草稿区域.txt) 第 2 段",
+      "date": "待确认"
+    },
+    {
+      "id": "WA-03",
+      "title": "统计看板：显示各 API 使用数据",
+      "suggestedOwner": "product-architect / design-lead",
+      "status": "草稿，未确认",
+      "source": "[`用户草稿区域.txt`](用户草稿区域.txt) 第 3 段",
+      "date": "待确认"
+    },
+    {
+      "id": "WA-04",
+      "title": "VS Code 自由布局（参考本地 HTML 原型）",
+      "suggestedOwner": "design-lead / visual-designer",
+      "status": "草稿；原型为本地文件路径，未入库",
+      "source": "[`用户草稿区域.txt`](用户草稿区域.txt) 第 4 段",
+      "date": "待确认"
+    },
+    {
+      "id": "WA-05",
+      "title": "模型切换后重新了解上下文（提供商切换是否导致上下文记忆不同）",
+      "suggestedOwner": "product-architect",
+      "status": "草稿，问题待确认",
+      "source": "[`用户草稿区域.txt`](用户草稿区域.txt) 第 5 段",
+      "date": "待确认"
+    },
+    {
+      "id": "WA-06",
+      "title": "单 agent 工作流砖块化，让架构团队自主设计",
+      "suggestedOwner": "product-architect / team-architect",
+      "status": "草稿，未确认",
+      "source": "[`用户草稿区域.txt`](用户草稿区域.txt) 第 6 段",
+      "date": "待确认"
+    },
+    {
+      "id": "WA-07",
+      "title": "任务对象：标注/类型、任务相关文档、注册/完成、节点数据结构、前缀任务（先决）与关联任务",
+      "suggestedOwner": "product-architect",
+      "status": "草稿，未确认",
+      "source": "[`用户草稿区域.txt`](用户草稿区域.txt) 第 7 段",
+      "date": "待确认"
+    },
+    {
+      "id": "WA-08",
+      "title": "Chorus 内部「设计模式」（软件工程面向对象设计概念）",
+      "suggestedOwner": "slow-leader / team-architect",
+      "status": "草稿，未确认",
+      "source": "[`用户草稿区域.txt`](用户草稿区域.txt) 第 8 段",
+      "date": "待确认"
+    },
+    {
+      "id": "WA-09",
+      "title": "内嵌人的知识库：agent 汇报写入工作区文件、逐项汇报、「确认汇报」作为事件、未确认认知阻塞开发（可开关）",
+      "suggestedOwner": "product-architect / design-lead",
+      "status": "草稿，未确认",
+      "source": "[`用户草稿区域.txt`](用户草稿区域.txt) 第 9 段",
+      "date": "待确认"
+    },
+    {
+      "id": "WA-10",
+      "title": "R0-1 研究线来源地图（30 篇目标；当前 11 条）",
+      "suggestedOwner": "research-lead / 研究团队（尚未 spawn）",
+      "status": "plan 标进行中，owner 未记录",
+      "source": "[`plan.md`](plan.md) R0-1",
+      "date": "2026-11-17"
+    },
+    {
+      "id": "WA-11",
+      "title": "R0-2 Feng-Feng Wei EC×MAS 深读",
+      "suggestedOwner": "研究团队（尚未 spawn）",
+      "status": "plan 标进行中（初始笔记），owner 未记录",
+      "source": "[`plan.md`](plan.md) R0-2",
+      "date": "2026-11-17"
+    },
+    {
+      "id": "WA-12",
+      "title": "R0-5 选 2 篇 LLM MAS 基准做复现计划",
+      "suggestedOwner": "研究团队（尚未 spawn）",
+      "status": "未开始",
+      "source": "[`plan.md`](plan.md) R0-5",
+      "date": "待确认"
+    },
+    {
+      "id": "WA-13",
+      "title": "R0-6 研究基准 v0（协作任务 + 确定性验收 + 成本口径）",
+      "suggestedOwner": "研究团队（尚未 spawn）",
+      "status": "未开始",
+      "source": "[`plan.md`](plan.md) R0-6",
+      "date": "待确认"
+    },
+    {
+      "id": "WA-14",
+      "title": "BKL-01 Memoria 知识点索引 × AOCI（提升 agent 阅读效率）",
+      "suggestedOwner": "slow-leader / 研究线（实验负责人待定）",
+      "status": "待实验设计，不排期、不实现、不拍板",
+      "source": "[`plan.md`](plan.md) BKL-01；[`requests.md`](requests.md) 2026-11-22 节；chronicle `U-20261122-01`",
+      "date": "2026-11-22"
+    },
+    {
+      "id": "WA-15",
+      "title": "T-0098 meta channel / Protocol 实现包",
+      "suggestedOwner": "team-architect 派发 / dev-implementer（待确认）",
+      "status": "D-302 三包之二；T-0097 已完成，是否已启动待确认",
+      "source": "D-302；D-305",
+      "date": "2026-12-01"
+    },
+    {
+      "id": "WA-16",
+      "title": "T-0099 通知/拍板 comment 实现包",
+      "suggestedOwner": "team-architect 派发 / dev-implementer + design-lead（待确认）",
+      "status": "D-302 三包之三，排在 T-0098 后；启动状态待确认",
+      "source": "D-302；D-297；D-301",
+      "date": "2026-12-01"
+    },
+    {
+      "id": "WA-17",
+      "title": "N1-4 orchestrator 核心（独立 `src/scheduler/` 与 roster 未抽离）",
+      "suggestedOwner": "team-architect / dev-implementer",
+      "status": "部分完成，owner 未记录",
+      "source": "[`plan.md`](plan.md) N1-4",
+      "date": "2026-11-16"
+    },
+    {
+      "id": "WA-18",
+      "title": "D-298 agent name 热更改规格（display name vs 稳定 agentId）",
+      "suggestedOwner": "product-architect",
+      "status": "产品要求已记录，规格待产出",
+      "source": "D-298；D-300",
+      "date": "2026-12-01"
+    },
+    {
+      "id": "WA-19",
+      "title": "D36 模块 owner 表 + 文件粒度守卫",
+      "suggestedOwner": "team-architect（建议）",
+      "status": "plan 列为后续工作项，但 requests 2026-11-19 显示已新增 `team/module-owners.md` 与 `scripts/check-granularity.mjs`，状态待确认",
+      "source": "[`plan.md`](plan.md) D36；[`requests.md`](requests.md) 2026-11-19 节",
+      "date": "待确认"
+    }
+  ],
+  "recentlyCompleted": [
+    {
+      "id": "DN-01",
+      "title": "T-0097 底座/schema（Definition Store、tool-registry/v3、schema owner、Approval）返工后复检通过",
+      "date": "2026-12-01",
+      "evidence": "`evidence/AGENT-FRAMEWORK-LEARNING-001/t0097-gate-record.md`；`docs/design/0032-tool-registry-architecture-group.md`",
+      "source": "D-304"
+    },
+    {
+      "id": "DN-02",
+      "title": "AGENTS.md v0.2：Lead 只做人-agent 沟通；team-architect 为架构 leader + 执行 owner",
+      "date": "2026-12-01",
+      "evidence": "[`AGENTS.md`](../AGENTS.md)；`evidence/AGENT-FRAMEWORK-LEARNING-001/agents-contract-v02.md`",
+      "source": "D-302"
+    },
+    {
+      "id": "DN-03",
+      "title": "T-0080 拖拽状态下禁止触发其他小窗 hover",
+      "date": "2026-11-30",
+      "evidence": "`evidence/AGENT-UI-ANNOTATIONS-001/t0080-drag-hover-gate.md`；`.chorus/reviews/REV-T-0080-dev-reviewer.md`",
+      "source": "D-274/D-275"
+    },
+    {
+      "id": "DN-04",
+      "title": "T-0073 顶栏三类评审条件合并返工",
+      "date": "2026-11-29",
+      "evidence": "`.chorus/reviews/REV-T-0067-design-lead.md`；`docs/design/0030-popover-covenant-style.md` §21",
+      "source": "D-272/D-273"
+    },
+    {
+      "id": "DN-05",
+      "title": "T-0068 `team/plugin-contract.json` v9 契约声明与 notice=ok 复验",
+      "date": "2026-11-28",
+      "evidence": "`evidence/TEAM-PLUGIN-CONTRACT-001/`；`team/plugin-contract.json`",
+      "source": "D-270"
+    },
+    {
+      "id": "DN-06",
+      "title": "D84 `src` 模块目录组织审计 B0–B6 完成并独立复审 approve",
+      "date": "2026-11-24",
+      "evidence": "[`plan.md`](plan.md) D84（50 files/399 tests；L5 Electron smoke 13/13）",
+      "source": "[`plan.md`](plan.md) D84"
+    },
+    {
+      "id": "DN-07",
+      "title": "D83 Memoria Markdown AST 内核移植完成并通过独立复审",
+      "date": "2026-11-24",
+      "evidence": "[`plan.md`](plan.md) D83（review 87/89/91/93 approve）",
+      "source": "[`plan.md`](plan.md) D83"
+    },
+    {
+      "id": "DN-08",
+      "title": "A2 并发批量调度（concurrency 1–4；仅不同角色 + 写域不相交同波）",
+      "date": "2026-11-24",
+      "evidence": "`evidence/D28-L5/amendments/v0.7/`；[`plan.md`](plan.md) A2",
+      "source": "[`plan.md`](plan.md) A2；D-161"
+    },
+    {
+      "id": "DN-09",
+      "title": "A3 剩余 SDB 风险巡查第一批（store 装配/冻结角色校验收口；NAV6/NAV7 selftest）",
+      "date": "2026-11-24",
+      "evidence": "[`plan.md`](plan.md) A3；`scripts/check-shared-navigation.mjs`",
+      "source": "[`plan.md`](plan.md) A3；D-162"
+    },
+    {
+      "id": "DN-10",
+      "title": "A4 正式证据与状态收口（append-only 写入 `evidence/`）",
+      "date": "2026-11-24",
+      "evidence": "`evidence/D28-L5/amendments/v0.8/`；[`plan.md`](plan.md) A4",
+      "source": "[`plan.md`](plan.md) A4"
+    }
+  ],
+  "confirmedDecisions": [
+    {
+      "id": "BL-15",
+      "gapId": "CG-001",
+      "title": "CG-001 DSH 会话日志能否同时作为产品审计权威记录",
+      "status": "已确认",
+      "quote": "用户已拍板：CG-001（DSH 会话日志能否同时当产品审计权威记录）= 可以；CG-003（可编辑的 agent 主循环是否算产品）= 算。",
+      "date": "2026-12-21",
+      "owner": "product-architect（提议）",
+      "direction": "用户→团队",
+      "needsUser": "不用管",
+      "reviewDate": "2026-12-28",
+      "source": "[`cognition-gaps.md`](cognition-gaps.md) CG-001、§5；纪要 §三议程2、§六第10项、§八第1问；`facts-dsh.md`；`c-conditional.md` 改变立场证据第4条"
+    },
+    {
+      "id": "BL-16",
+      "gapId": "CG-002",
+      "title": "CG-002 运行状态以底层运行时为准，界面能展示每个 agent 的实际运行状态（Chorus 的设计特色）",
+      "status": "已确认",
+      "quote": "用户已拍板三条：CG-002（运行状态以哪边为准）= 界面以底层运行时为准，能展示每个 agent 实际运行状态，这是 Chorus 的设计特色；CG-004（单 agent 接到多 agent 的接口和验收标准）= 具体过程定义托管给通信协议，协议包含文档和对应程序，验收按协议走；CG-005（exp2 基准）= 以新的当前检出为准。",
+      "date": "2026-12-21",
+      "owner": "team-architect（提议）",
+      "direction": "用户→团队",
+      "needsUser": "不用管",
+      "reviewDate": "2026-12-28",
+      "source": "[`cognition-gaps.md`](cognition-gaps.md) CG-002、§5；纪要 §三议程2、§八第2问；`b-minority.md` §二.1；`c-conditional.md` 最强论证"
+    },
+    {
+      "id": "BL-17",
+      "gapId": "CG-003",
+      "title": "CG-003 「可编辑的 agent 主循环本身」算产品",
+      "status": "已确认",
+      "quote": "用户已拍板：CG-001（DSH 会话日志能否同时当产品审计权威记录）= 可以；CG-003（可编辑的 agent 主循环是否算产品）= 算。",
+      "date": "2026-12-21",
+      "owner": "product-architect（提议）",
+      "direction": "用户→团队",
+      "needsUser": "不用管",
+      "reviewDate": "2026-12-28",
+      "source": "[`cognition-gaps.md`](cognition-gaps.md) CG-003、§5；纪要 §三议程1/6、§七、§八第3问；`b-minority.md` §五④"
+    },
+    {
+      "id": "BL-18",
+      "gapId": "CG-004",
+      "title": "CG-004 单 agent 到多 agent 的接口与验收：具体过程定义托管给通信协议（协议包含文档和对应程序），验收按协议走",
+      "status": "已确认",
+      "quote": "用户已拍板三条：CG-002（运行状态以哪边为准）= 界面以底层运行时为准，能展示每个 agent 实际运行状态，这是 Chorus 的设计特色；CG-004（单 agent 接到多 agent 的接口和验收标准）= 具体过程定义托管给通信协议，协议包含文档和对应程序，验收按协议走；CG-005（exp2 基准）= 以新的当前检出为准。",
+      "date": "2026-12-21",
+      "owner": "team-architect（提议）",
+      "direction": "用户→团队",
+      "needsUser": "不用管",
+      "reviewDate": "2026-12-28",
+      "source": "[`cognition-gaps.md`](cognition-gaps.md) CG-004、§5；纪要 §三议程1/4、§八第4问；`c-seam.md`（多 agent 仅回合边界 inbox）"
+    },
+    {
+      "id": "BL-19",
+      "gapId": "CG-005",
+      "title": "CG-005 exp2 基准以新的当前检出为准（原 `5ef202a` 快照 vs 当前 `afa7602` checkout 的来源冲突已由用户裁决）",
+      "status": "已确认",
+      "quote": "用户已拍板三条：CG-002（运行状态以哪边为准）= 界面以底层运行时为准，能展示每个 agent 实际运行状态，这是 Chorus 的设计特色；CG-004（单 agent 接到多 agent 的接口和验收标准）= 具体过程定义托管给通信协议，协议包含文档和对应程序，验收按协议走；CG-005（exp2 基准）= 以新的当前检出为准。",
+      "date": "2026-12-21",
+      "owner": "team-architect（提议）",
+      "direction": "用户→团队",
+      "needsUser": "不用管",
+      "reviewDate": "2026-12-28",
+      "source": "[`cognition-gaps.md`](cognition-gaps.md) CG-005、§5；纪要 §一1.2、§六第20项、§八第5问、§九第2/4项；`c-conditional.md` 前提；`facts-exp2.md`"
+    }
+  ],
+  "cognitionGaps": [
+    {
+      "id": "CG-001",
+      "title": "执行时留下的 DSH 会话日志（session log）可以同时当成产品审计权威记录——用户已于 2026-12-21 拍板确认。",
+      "direction": "用户→团队",
+      "status": "已确认",
+      "basis": "纪要 §三议程2、§六第10项、§八第1问；facts-dsh.md；c-conditional.md 改变立场证据第4条；用户原话见 §5",
+      "impact": "若猜错：产品审计链与验收证据会建错层次，可能把运行日志误当全量审计；C 路线是否成立也会判断反。",
+      "needsUser": "不用管",
+      "owner": "product-architect（提议）",
+      "date": "2026-12-21",
+      "reviewDate": "2026-12-28"
+    },
+    {
+      "id": "CG-002",
+      "title": "运行状态以底层运行时为准，界面能展示每个 agent 的实际运行状态（Chorus 的设计特色）——用户已于 2026-12-21 拍板确认。",
+      "direction": "用户→团队",
+      "status": "已确认",
+      "basis": "纪要 §三议程2、§八第2问；b-minority.md §二.1；c-conditional.md 最强论证；用户原话见 §5",
+      "impact": "若猜错：要么控制面缺运行态、接缝设计返工，要么与 DSH 会话日志形成双权威/双写，恢复与对账都不可信。",
+      "needsUser": "不用管",
+      "owner": "team-architect（提议）",
+      "date": "2026-12-21",
+      "reviewDate": "2026-12-28"
+    },
+    {
+      "id": "CG-003",
+      "title": "「可编辑的 agent 主循环本身」算产品——用户已于 2026-12-21 拍板确认。",
+      "direction": "用户→团队",
+      "status": "已确认",
+      "basis": "纪要 §三议程1/6、§七、§八第3问；b-minority.md §五④；用户原话见 §5",
+      "impact": "若猜错：要么放弃用户真正想要的产品能力，要么重造 DSH 成熟底座、背上长期维护与安全债。",
+      "needsUser": "不用管",
+      "owner": "product-architect（提议）",
+      "date": "2026-12-21",
+      "reviewDate": "2026-12-28"
+    },
+    {
+      "id": "CG-004",
+      "title": "单 agent 到多 agent 的接口与验收：具体过程定义托管给通信协议（协议包含文档和对应程序），验收按协议走——用户已于 2026-12-21 拍板确认。",
+      "direction": "用户→团队",
+      "status": "已确认",
+      "basis": "纪要 §三议程1/4、§八第4问；c-seam.md（多 agent 仅回合边界 inbox）；用户原话见 §5",
+      "impact": "若猜错：验收过松会把 demo 当能力、后面在持久化/并发/证据上返工；过严会拖慢 MVP、错杀可行方案。",
+      "needsUser": "不用管",
+      "owner": "team-architect（提议）",
+      "date": "2026-12-21",
+      "reviewDate": "2026-12-28"
+    },
+    {
+      "id": "CG-005",
+      "title": "exp2 基准以新的当前检出为准——用户已于 2026-12-21 拍板确认。",
+      "direction": "用户→团队",
+      "status": "已确认",
+      "basis": "纪要 §一1.2、§六第20项、§八第5问、§九第2/4项；c-conditional.md 前提；facts-exp2.md；用户原话见 §5",
+      "impact": "若选错或不补证据：exp2/DSH 的结论只能停在「代码存在」，行号与结论可能对不上，路线取舍和 L0/L1 验收都会建立在错基线上。",
+      "needsUser": "不用管",
+      "owner": "team-architect（提议）",
+      "date": "2026-12-21",
+      "reviewDate": "2026-12-28"
+    }
+  ],
+  "cognitionGapEntries": [
+    {
+      "id": "CG-001",
+      "title": "DSH 会话日志能否同时作为产品审计权威记录",
+      "suggestedOwner": "product-architect（提议）",
+      "status": "已确认（用户 2026-12-21 拍板）；已从阻塞移至 §2.1（原 BL-15）",
+      "source": "[`cognition-gaps.md`](cognition-gaps.md) CG-001、§5",
+      "date": "2026-12-21"
+    },
+    {
+      "id": "CG-002",
+      "title": "运行状态以底层运行时为准，界面能展示每个 agent 的实际运行状态",
+      "suggestedOwner": "team-architect（提议）",
+      "status": "已确认（用户 2026-12-21 拍板）；已从阻塞移至 §2.1（原 BL-16）",
+      "source": "[`cognition-gaps.md`](cognition-gaps.md) CG-002、§5",
+      "date": "2026-12-21"
+    },
+    {
+      "id": "CG-003",
+      "title": "「可编辑的 agent 主循环本身」算产品",
+      "suggestedOwner": "product-architect（提议）",
+      "status": "已确认（用户 2026-12-21 拍板）；已从阻塞移至 §2.1（原 BL-17）",
+      "source": "[`cognition-gaps.md`](cognition-gaps.md) CG-003、§5",
+      "date": "2026-12-21"
+    },
+    {
+      "id": "CG-004",
+      "title": "单 agent 到多 agent 的接口与验收：过程定义托管给通信协议（含文档与程序），验收按协议走",
+      "suggestedOwner": "team-architect（提议）",
+      "status": "已确认（用户 2026-12-21 拍板）；已从阻塞移至 §2.1（原 BL-18）",
+      "source": "[`cognition-gaps.md`](cognition-gaps.md) CG-004、§5",
+      "date": "2026-12-21"
+    },
+    {
+      "id": "CG-005",
+      "title": "exp2 基准以新的当前检出为准",
+      "suggestedOwner": "team-architect（提议）",
+      "status": "已确认（用户 2026-12-21 拍板）；原来源冲突已裁决；已从阻塞移至 §2.1（原 BL-19）",
+      "source": "[`cognition-gaps.md`](cognition-gaps.md) CG-005、§5",
+      "date": "2026-12-21"
+    }
+  ],
+  "userConfirmations": [
+    {
+      "date": "2026-12-21",
+      "items": [
+        "CG-001",
+        "CG-003"
+      ],
+      "quote": "用户已拍板：CG-001（DSH 会话日志能否同时当产品审计权威记录）= 可以；CG-003（可编辑的 agent 主循环是否算产品）= 算。",
+      "recorder": "todo-curator"
+    },
+    {
+      "date": "2026-12-21",
+      "items": [
+        "CG-002",
+        "CG-004",
+        "CG-005"
+      ],
+      "quote": "用户已拍板三条：CG-002（运行状态以哪边为准）= 界面以底层运行时为准，能展示每个 agent 实际运行状态，这是 Chorus 的设计特色；CG-004（单 agent 接到多 agent 的接口和验收标准）= 具体过程定义托管给通信协议，协议包含文档和对应程序，验收按协议走；CG-005（exp2 基准）= 以新的当前检出为准。",
+      "recorder": "todo-curator"
+    }
+  ],
+  "agents": [
+    {
+      "id": "lead",
+      "role": "团队助理",
+      "referenced": true,
+      "counts": {
+        "inProgress": 0,
+        "blocked": 4,
+        "unclaimed": 0,
+        "cognitionGapEntries": 0,
+        "confirmedDecisions": 0
+      },
+      "items": {
+        "inProgress": [],
+        "blocked": [
+          "BL-01",
+          "BL-02",
+          "BL-03",
+          "BL-09"
+        ],
+        "unclaimed": [],
+        "cognitionGapEntries": [],
+        "confirmedDecisions": []
+      }
+    },
+    {
+      "id": "team-architect",
+      "role": "团队架构师 / 执行 owner",
+      "referenced": true,
+      "counts": {
+        "inProgress": 1,
+        "blocked": 5,
+        "unclaimed": 6,
+        "cognitionGapEntries": 3,
+        "confirmedDecisions": 3
+      },
+      "items": {
+        "inProgress": [
+          "IN-01"
+        ],
+        "blocked": [
+          "BL-01",
+          "BL-02",
+          "BL-09",
+          "BL-10",
+          "BL-11"
+        ],
+        "unclaimed": [
+          "WA-06",
+          "WA-08",
+          "WA-15",
+          "WA-16",
+          "WA-17",
+          "WA-19"
+        ],
+        "cognitionGapEntries": [
+          "CG-002",
+          "CG-004",
+          "CG-005"
+        ],
+        "confirmedDecisions": [
+          "BL-16",
+          "BL-18",
+          "BL-19"
+        ]
+      }
+    },
+    {
+      "id": "product-architect",
+      "role": "产品架构师",
+      "referenced": true,
+      "counts": {
+        "inProgress": 0,
+        "blocked": 1,
+        "unclaimed": 7,
+        "cognitionGapEntries": 2,
+        "confirmedDecisions": 2
+      },
+      "items": {
+        "inProgress": [],
+        "blocked": [
+          "BL-11"
+        ],
+        "unclaimed": [
+          "WA-02",
+          "WA-03",
+          "WA-05",
+          "WA-06",
+          "WA-07",
+          "WA-09",
+          "WA-18"
+        ],
+        "cognitionGapEntries": [
+          "CG-001",
+          "CG-003"
+        ],
+        "confirmedDecisions": [
+          "BL-15",
+          "BL-17"
+        ]
+      }
+    },
+    {
+      "id": "dev-implementer",
+      "role": "实现工程师",
+      "referenced": true,
+      "counts": {
+        "inProgress": 0,
+        "blocked": 0,
+        "unclaimed": 3,
+        "cognitionGapEntries": 0,
+        "confirmedDecisions": 0
+      },
+      "items": {
+        "inProgress": [],
+        "blocked": [],
+        "unclaimed": [
+          "WA-15",
+          "WA-16",
+          "WA-17"
+        ],
+        "cognitionGapEntries": [],
+        "confirmedDecisions": []
+      }
+    },
+    {
+      "id": "dev-reviewer",
+      "role": "代码评审官",
+      "referenced": false,
+      "counts": {
+        "inProgress": 0,
+        "blocked": 0,
+        "unclaimed": 0,
+        "cognitionGapEntries": 0,
+        "confirmedDecisions": 0
+      },
+      "items": {
+        "inProgress": [],
+        "blocked": [],
+        "unclaimed": [],
+        "cognitionGapEntries": [],
+        "confirmedDecisions": []
+      }
+    },
+    {
+      "id": "docs-curator",
+      "role": "文档管理员",
+      "referenced": false,
+      "counts": {
+        "inProgress": 0,
+        "blocked": 0,
+        "unclaimed": 0,
+        "cognitionGapEntries": 0,
+        "confirmedDecisions": 0
+      },
+      "items": {
+        "inProgress": [],
+        "blocked": [],
+        "unclaimed": [],
+        "cognitionGapEntries": [],
+        "confirmedDecisions": []
+      }
+    },
+    {
+      "id": "todo-curator",
+      "role": "需求管理员",
+      "referenced": true,
+      "counts": {
+        "inProgress": 2,
+        "blocked": 6,
+        "unclaimed": 0,
+        "cognitionGapEntries": 0,
+        "confirmedDecisions": 0
+      },
+      "items": {
+        "inProgress": [
+          "IN-03",
+          "IN-04"
+        ],
+        "blocked": [
+          "BL-04",
+          "BL-05",
+          "BL-06",
+          "BL-07",
+          "BL-08",
+          "BL-14"
+        ],
+        "unclaimed": [],
+        "cognitionGapEntries": [],
+        "confirmedDecisions": []
+      }
+    },
+    {
+      "id": "design-lead",
+      "role": "设计负责人",
+      "referenced": true,
+      "counts": {
+        "inProgress": 0,
+        "blocked": 0,
+        "unclaimed": 5,
+        "cognitionGapEntries": 0,
+        "confirmedDecisions": 0
+      },
+      "items": {
+        "inProgress": [],
+        "blocked": [],
+        "unclaimed": [
+          "WA-01",
+          "WA-03",
+          "WA-04",
+          "WA-09",
+          "WA-16"
+        ],
+        "cognitionGapEntries": [],
+        "confirmedDecisions": []
+      }
+    },
+    {
+      "id": "visual-designer",
+      "role": "视觉设计师",
+      "referenced": true,
+      "counts": {
+        "inProgress": 0,
+        "blocked": 0,
+        "unclaimed": 2,
+        "cognitionGapEntries": 0,
+        "confirmedDecisions": 0
+      },
+      "items": {
+        "inProgress": [],
+        "blocked": [],
+        "unclaimed": [
+          "WA-01",
+          "WA-04"
+        ],
+        "cognitionGapEntries": [],
+        "confirmedDecisions": []
+      }
+    },
+    {
+      "id": "slow-leader",
+      "role": "慢思考顾问",
+      "referenced": true,
+      "counts": {
+        "inProgress": 0,
+        "blocked": 0,
+        "unclaimed": 2,
+        "cognitionGapEntries": 0,
+        "confirmedDecisions": 0
+      },
+      "items": {
+        "inProgress": [],
+        "blocked": [],
+        "unclaimed": [
+          "WA-08",
+          "WA-14"
+        ],
+        "cognitionGapEntries": [],
+        "confirmedDecisions": []
+      }
+    },
+    {
+      "id": "markdown-porter",
+      "role": "Markdown 内核工程师",
+      "referenced": false,
+      "counts": {
+        "inProgress": 0,
+        "blocked": 0,
+        "unclaimed": 0,
+        "cognitionGapEntries": 0,
+        "confirmedDecisions": 0
+      },
+      "items": {
+        "inProgress": [],
+        "blocked": [],
+        "unclaimed": [],
+        "cognitionGapEntries": [],
+        "confirmedDecisions": []
+      }
+    },
+    {
+      "id": "open-source-researcher",
+      "role": "开源调研员",
+      "referenced": false,
+      "counts": {
+        "inProgress": 0,
+        "blocked": 0,
+        "unclaimed": 0,
+        "cognitionGapEntries": 0,
+        "confirmedDecisions": 0
+      },
+      "items": {
+        "inProgress": [],
+        "blocked": [],
+        "unclaimed": [],
+        "cognitionGapEntries": [],
+        "confirmedDecisions": []
+      }
+    },
+    {
+      "id": "agent-framework-mentor",
+      "role": "Agent 框架导师（D-276 授权）",
+      "referenced": true,
+      "counts": {
+        "inProgress": 1,
+        "blocked": 3,
+        "unclaimed": 0,
+        "cognitionGapEntries": 0,
+        "confirmedDecisions": 0
+      },
+      "items": {
+        "inProgress": [
+          "IN-02"
+        ],
+        "blocked": [
+          "BL-03",
+          "BL-12",
+          "BL-13"
+        ],
+        "unclaimed": [],
+        "cognitionGapEntries": [],
+        "confirmedDecisions": []
+      }
+    },
+    {
+      "id": "research-lead",
+      "role": "研究负责人（研究团队尚未 spawn）",
+      "referenced": true,
+      "counts": {
+        "inProgress": 0,
+        "blocked": 0,
+        "unclaimed": 1,
+        "cognitionGapEntries": 0,
+        "confirmedDecisions": 0
+      },
+      "items": {
+        "inProgress": [],
+        "blocked": [],
+        "unclaimed": [
+          "WA-10"
+        ],
+        "cognitionGapEntries": [],
+        "confirmedDecisions": []
+      }
+    }
+  ],
+  "warnings": []
+}
